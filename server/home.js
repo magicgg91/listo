@@ -1,67 +1,90 @@
-// Réglage « Accueil » d'un compte (Réglages › Accueil, migrations 40 et
-// 50) : Accueil affiché ou désactivé, premier écran, ordre des tuiles,
-// tuiles masquées et contenu de la tuile « Projets » (« Mes cartes »,
-// « Mes projets » ou « Un projet »). Le même sur tous les appareils de la personne : envoyé avec
-// /api/me et chaque synchronisation (/api/sync, « home »), modifié par l'opération
+// Réglage « Accueil » d'un compte (Réglages › Accueil, migrations 40, 50
+// et 56) : Accueil affiché ou désactivé, premier écran, ordre des tuiles,
+// tuiles masquées, contenu de la tuile « Projets » (« Mes cartes », « Mes
+// projets » ou « Un projet »), et, depuis le 1er décembre 2026 (« Accueil à
+// la carte », docs/cadrage-accueil-perso.md), la largeur de chaque tuile et
+// ce que montrent les tuiles Agenda, Listes, Notes et « À offrir ». Le même
+// sur tous les appareils de la personne : envoyé avec /api/me et chaque
+// synchronisation (/api/sync, « home »), modifié par l'opération
 // « account.home » (/api/ops, file d'attente : hors ligne compris).
 //
 // Chacun ne lit et ne modifie que son propre réglage : le compte vient
 // toujours de la session (jamais d'un identifiant envoyé par le téléphone).
 // Les règles (tuiles connues, chacune une fois, « Compte » jamais masqué,
-// premier écran possible) sont celles de public/js/home-tiles.js, vérifiées
-// ici avant toute écriture. Rien de tout cela n'est montré aux assistants IA
-// ni sur le lien public.
+// premier écran possible, choix « à la carte » connus) sont celles de
+// public/js/home-tiles.js, vérifiées ici avant toute écriture. Rien de tout
+// cela n'est montré aux autres comptes, aux assistants IA ni sur le lien
+// public, et rien n'est écrit dans les journaux.
 
-import { normalizeHome, homeChangeProblem, applyHomeChange } from '../public/js/home-tiles.js';
+import { normalizeHome, homeChangeProblem, applyHomeChange, homeOptionsToKeep } from '../public/js/home-tiles.js';
+
+// Texte JSON gardé, lu sans jamais lever d'erreur (texte abîmé : rien)
+function parsed(text) {
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
 
 // Réglage lu dans une ligne de la table users (complet ; valeurs de départ
-// si rien n'est choisi). Sert aussi à /api/me (server/auth.js, publicUser) :
-// à l'ouverture, le téléphone connaît le premier écran avant même la
-// synchronisation.
+// si rien n'est choisi, ou pour une valeur abîmée). Sert aussi à /api/me
+// (server/auth.js, publicUser) : à l'ouverture, le téléphone connaît le
+// premier écran avant même la synchronisation.
 export function homeFromRow(row) {
   if (!row || row.home_enabled === undefined) return normalizeHome(null);
-  let tiles = null;
-  try {
-    tiles = row.home_tiles ? JSON.parse(row.home_tiles) : null;
-  } catch {
-    tiles = null; // texte abîmé : ordre de départ
-  }
+  const tiles = parsed(row.home_tiles); // texte abîmé : ordre de départ
+  const options = parsed(row.home_options); // texte abîmé : l'Accueil d'avant
   return normalizeHome({
     enabled: row.home_enabled === 1, start: row.home_start, order: tiles?.order, hidden: tiles?.hidden,
     projectsTile: { mode: row.home_projects, projectId: row.home_project_id },
+    widths: options?.widths, agendaTile: options?.agendaTile, listsTile: options?.listsTile, notesTile: options?.notesTile, giftsTile: options?.giftsTile,
   });
 }
 
 export function createHome(db) {
-  const read = db.prepare('SELECT home_enabled, home_start, home_tiles, home_projects, home_project_id FROM users WHERE id = ?');
-  const write = db.prepare('UPDATE users SET home_enabled = ?, home_start = ?, home_tiles = ?, home_projects = ?, home_project_id = ? WHERE id = ?');
+  const read = db.prepare('SELECT home_enabled, home_start, home_tiles, home_projects, home_project_id, home_options FROM users WHERE id = ?');
+  const write = db.prepare('UPDATE users SET home_enabled = ?, home_start = ?, home_tiles = ?, home_projects = ?, home_project_id = ?, home_options = ? WHERE id = ?');
 
   // Réglage d'une personne
   const homeFor = (userId) => homeFromRow(read.get(userId));
 
   // Modifie le réglage de la personne. change : { enabled?, start?, order?,
-  // hidden?, projectsTile? }. Renvoie { problem } (nom du texte de refus) si
-  // la modification n'est pas valable (rien n'est écrit), sinon { changed }.
-  // checkProject(projectId) : appelée pour « Un projet », une fois la
-  // forme vérifiée et avant d'écrire ; elle lève une erreur si la personne
-  // ne voit pas ce projet (opération « account.home », server/lists.js).
-  function setHome(userId, rawChange, { checkProject = null } = {}) {
-    // Identifiant du projet enregistré en minuscules, comme partout ailleurs
-    // (sinon la tuile ne le reconnaîtrait pas et montrerait « Mes cartes »)
+  // hidden?, projectsTile?, widths?, agendaTile?, listsTile?, notesTile?,
+  // giftsTile? }. Renvoie { problem } (nom du texte de refus) si la
+  // modification n'est pas valable (rien n'est écrit), sinon { changed }.
+  // checkProject(projectId) : appelée pour « Un projet », une fois la forme
+  // vérifiée et avant d'écrire ; elle lève une erreur si la personne ne
+  // voit pas ce projet. checkLists(listIds) : de même pour les listes
+  // choisies de la tuile « Listes » (même vide : la personne utilise-t-elle
+  // les listes ?) ; elle lève une erreur si la personne n'utilise pas les
+  // listes ou n'est pas membre d'une de ces listes (opération
+  // « account.home », server/lists.js).
+  function setHome(userId, rawChange, { checkProject = null, checkLists = null } = {}) {
+    // Identifiants enregistrés en minuscules, comme partout ailleurs (sinon
+    // la tuile ne les reconnaîtrait pas)
     const tile = rawChange?.projectsTile;
-    const change = typeof tile?.projectId === 'string'
-      ? { ...rawChange, projectsTile: { ...tile, projectId: tile.projectId.toLowerCase() } }
-      : rawChange;
+    const lists = rawChange?.listsTile;
+    const change = {
+      ...rawChange,
+      ...(typeof tile?.projectId === 'string' ? { projectsTile: { ...tile, projectId: tile.projectId.toLowerCase() } } : {}),
+      ...(Array.isArray(lists?.listIds) && lists.listIds.every((listId) => typeof listId === 'string')
+        ? { listsTile: { ...lists, listIds: lists.listIds.map((listId) => listId.toLowerCase()) } } : {}),
+    };
     const problem = homeChangeProblem(change);
     if (problem) return { problem };
     if (change.projectsTile?.mode === 'project') checkProject?.(change.projectsTile.projectId);
+    if (change.listsTile) checkLists?.(change.listsTile.listIds);
     const before = homeFor(userId);
     const next = applyHomeChange(before, change);
     // Ordre de départ et rien de masqué : rien à garder (vide)
     const tiles = JSON.stringify({ order: next.order, hidden: next.hidden });
     const plain = JSON.stringify({ order: normalizeHome(null).order, hidden: [] });
     const { mode, projectId } = next.projectsTile;
-    write.run(next.enabled ? 1 : 0, next.start, tiles === plain ? null : tiles, mode, mode === 'project' ? projectId : null, userId);
+    // « À la carte » : seulement ce qui diffère de l'Accueil d'avant
+    const options = homeOptionsToKeep(next);
+    write.run(next.enabled ? 1 : 0, next.start, tiles === plain ? null : tiles, mode, mode === 'project' ? projectId : null, options ? JSON.stringify(options) : null, userId);
     return { changed: JSON.stringify(next) !== JSON.stringify(before) };
   }
 

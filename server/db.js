@@ -1355,6 +1355,20 @@ export const MIGRATIONS = [
     `);
     inboxAppointmentTargetMigration(db);
   },
+
+  // --- Migration 56 : « Accueil à la carte » (1er décembre 2026, décision
+  // du propriétaire ; docs/cadrage-accueil-perso.md) ---
+  // users.home_options : la largeur de chaque tuile de l'Accueil (« Moitié »
+  // ou « Pleine largeur ») et ce que montrent les tuiles Agenda, Listes
+  // (dont les listes choisies, quatre au plus), Notes et « À offrir », un
+  // petit texte JSON (public/js/home-tiles.js, server/home.js). Vide :
+  // aucun choix, l'Accueil d'avant. Une colonne de plus plutôt que le texte
+  // home_tiles : il est limité à 200 caractères (contrainte CHECK que
+  // SQLite ne sait pas changer), trop juste avec quatre identifiants de
+  // listes. Rien ne change pour les comptes existants.
+  `
+  ALTER TABLE users ADD COLUMN home_options TEXT CHECK (home_options IS NULL OR length(home_options) <= 1000);
+  `,
 ];
 
 // Migration 55 : la table inbox recréée pour accepter la cible

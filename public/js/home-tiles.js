@@ -19,6 +19,14 @@
 //   supprimé, dans la corbeille, projets désactivés) : la tuile montre
 //   « Mes cartes », sans rien dire (projects-tile.js, projectsTileShown).
 //
+// - widths, agendaTile, listsTile, notesTile, giftsTile : « Accueil à la
+//   carte » (décision du propriétaire du 1er décembre 2026,
+//   docs/cadrage-accueil-perso.md) : la largeur de chaque tuile (« Moitié »
+//   ou « Pleine largeur ») et ce que montrent les tuiles Agenda, Listes,
+//   Notes et « À offrir ». Les valeurs de départ reproduisent l'Accueil
+//   d'avant, exactement. Une valeur inconnue ou abîmée reprend sa valeur de
+//   départ, sans rien dire. Gardés dans users.home_options (migration 56).
+//
 // Une fonction coupée par la personne (Réglages › Fonctions, features.js,
 // 24 novembre 2026 ; les notes, par exemple) retire sa tuile, son bouton du
 // bandeau et son premier écran : les fonctions ci-dessous prennent aussi
@@ -42,10 +50,13 @@ export const HOME_TILES = ['deadlines', 'lists', 'notes', 'gifts', 'account', 'p
 export const FORMER_HOME_ORDER = ['deadlines', 'lists', 'gifts', 'notes', 'account', 'projects'];
 // La tuile toujours affichée
 export const ALWAYS_SHOWN = 'account';
-// Tuiles qui prennent toujours toute la largeur du téléphone (« Agenda » :
-// ses trois nombres côte à côte et les rendez-vous du jour ; « À offrir »,
-// « Projets » : leurs lignes ont deux étages)
+// Tuiles en « Pleine largeur » au départ (« Agenda » : ses trois nombres
+// côte à côte et les rendez-vous du jour ; « À offrir », « Projets » : leurs
+// lignes ont deux étages). Depuis le 1er décembre 2026, chacun choisit la
+// largeur de chaque tuile (widths) ; celles-ci sont les valeurs de départ.
 export const WIDE_TILES = ['deadlines', 'gifts', 'projects'];
+// Largeurs possibles d'une tuile : « Moitié », « Pleine largeur »
+export const TILE_WIDTHS = ['half', 'full'];
 // Écrans possibles quand l'Accueil est coupé (« Projets » seulement quand
 // la fonction est allumée, startScreens)
 export const START_SCREENS = ['deadlines', 'lists', 'notes', 'projects'];
@@ -56,14 +67,47 @@ export const PROJECTS_TILE_MODES = ['cards', 'projects', 'project'];
 // Identifiant d'un projet (un UUID ; contrôle de forme seulement : le
 // serveur vérifie en plus que la personne voit ce projet)
 const PROJECT_ID = /^[0-9A-Za-z-]{1,64}$/;
+// Identifiant d'une liste (un UUID ; même chose : le serveur vérifie en
+// plus que la personne est membre de chaque liste choisie)
+const LIST_ID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 
-// Contenu de départ de la tuile « Projets »
+// Tuile « Agenda » (1er décembre 2026) : ce qu'elle montre
+// - appointments, tasks : « Rendez-vous », « Tâches et cartes » (au moins
+//   un des deux) ;
+// - counts : « Les trois nombres » ;
+// - below : « En dessous » : 'none' « Rien », 'today' « Les rendez-vous du
+//   jour » (ou « Les tâches du jour » sans les rendez-vous), 'next' « Les
+//   prochains », au nombre de next (2, 3 ou 5).
+// Les trois nombres ou ce qui est dessous : jamais aucun des deux (avec
+// « Rien », les trois nombres restent affichés).
+export const AGENDA_BELOW = ['none', 'today', 'next'];
+export const AGENDA_NEXT = [2, 3, 5];
+// Tuile « Listes » : 'types' « Par type » (au départ) ou 'chosen' « Des
+// listes choisies » (LISTS_TILE_MAX au plus)
+export const LISTS_TILE_MODES = ['types', 'chosen'];
+export const LISTS_TILE_MAX = 4;
+// Tuiles « Notes » et « À offrir » : combien de lignes
+export const TILE_COUNTS = [2, 3, 5];
+
+// Contenus de départ (l'Accueil d'avant le 1er décembre 2026)
 export const defaultProjectsTile = () => ({ mode: 'cards', projectId: null });
+export const defaultWidths = () => Object.fromEntries(HOME_TILES.map((name) => [name, WIDE_TILES.includes(name) ? 'full' : 'half']));
+export const defaultAgendaTile = () => ({ appointments: true, tasks: true, counts: true, below: 'today', next: 3 });
+export const defaultListsTile = () => ({ mode: 'types', listIds: [] });
+export const defaultNotesTile = () => ({ count: 2 });
+export const defaultGiftsTile = () => ({ count: 3 });
 
 // Réglage de départ (aucun choix fait)
 export function defaultHome() {
-  return { enabled: true, start: DEFAULT_START, order: [...HOME_TILES], hidden: [], projectsTile: defaultProjectsTile() };
+  return {
+    enabled: true, start: DEFAULT_START, order: [...HOME_TILES], hidden: [], projectsTile: defaultProjectsTile(),
+    widths: defaultWidths(), agendaTile: defaultAgendaTile(), listsTile: defaultListsTile(), notesTile: defaultNotesTile(), giftsTile: defaultGiftsTile(),
+  };
 }
+
+// Les parties « à la carte » du réglage (gardées ensemble dans
+// users.home_options, server/home.js)
+export const HOME_OPTIONS = ['widths', 'agendaTile', 'listsTile', 'notesTile', 'giftsTile'];
 
 const isTile = (name) => typeof name === 'string' && HOME_TILES.includes(name);
 const unique = (names) => new Set(names).size === names.length;
@@ -75,6 +119,81 @@ export function normalizeProjectsTile(value) {
   if (value.mode === 'projects') return { mode: 'projects', projectId: null };
   if (value.mode === 'project' && typeof value.projectId === 'string' && PROJECT_ID.test(value.projectId)) return { mode: 'project', projectId: value.projectId };
   return defaultProjectsTile();
+}
+
+const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+const sameKeys = (value, keys) => isObject(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+
+// Largeurs complètes et valables : celle de départ pour une tuile sans choix
+// (ou un choix abîmé)
+export function normalizeWidths(value) {
+  const widths = defaultWidths();
+  if (!isObject(value)) return widths;
+  for (const name of HOME_TILES) if (TILE_WIDTHS.includes(value[name])) widths[name] = value[name];
+  return widths;
+}
+
+// Tuile « Agenda » complète et valable : chaque champ abîmé reprend sa
+// valeur de départ ; aucun des deux cochés : les deux ; ni les trois
+// nombres ni rien dessous : les trois nombres
+export function normalizeAgendaTile(value) {
+  const tile = defaultAgendaTile();
+  if (!isObject(value)) return tile;
+  for (const key of ['appointments', 'tasks', 'counts']) if (typeof value[key] === 'boolean') tile[key] = value[key];
+  if (AGENDA_BELOW.includes(value.below)) tile.below = value.below;
+  if (AGENDA_NEXT.includes(value.next)) tile.next = value.next;
+  if (!tile.appointments && !tile.tasks) Object.assign(tile, { appointments: true, tasks: true });
+  if (!tile.counts && tile.below === 'none') tile.counts = true;
+  return tile;
+}
+
+// Tuile « Listes » complète et valable : identifiants de liste bien formés,
+// en minuscules, sans doublon, quatre au plus (la liste choisie que la
+// personne ne voit plus est écartée à l'affichage, lists-tile.js)
+export function normalizeListsTile(value) {
+  if (!isObject(value)) return defaultListsTile();
+  const ids = Array.isArray(value.listIds)
+    ? value.listIds.filter((listId) => typeof listId === 'string' && LIST_ID.test(listId)).map((listId) => listId.toLowerCase())
+    : [];
+  return {
+    mode: LISTS_TILE_MODES.includes(value.mode) ? value.mode : 'types',
+    listIds: ids.filter((listId, i) => ids.indexOf(listId) === i).slice(0, LISTS_TILE_MAX),
+  };
+}
+
+// Tuiles « Notes » et « À offrir » : un nombre de lignes connu, sinon celui
+// de départ
+const normalizeCount = (value, fallback) => ({ count: isObject(value) && TILE_COUNTS.includes(value.count) ? value.count : fallback().count });
+export const normalizeNotesTile = (value) => normalizeCount(value, defaultNotesTile);
+export const normalizeGiftsTile = (value) => normalizeCount(value, defaultGiftsTile);
+
+// Problème d'une partie « à la carte » demandée (opération
+// « account.home ») : vrai si elle n'est pas valable. Chaque tuile est
+// envoyée entière (tous ses champs, rien d'autre) ; les largeurs, tuile
+// par tuile (une au moins).
+function optionInvalid(key, value) {
+  switch (key) {
+    case 'widths': {
+      if (!isObject(value)) return true;
+      const names = Object.keys(value);
+      return names.length === 0 || !names.every((name) => isTile(name) && TILE_WIDTHS.includes(value[name]));
+    }
+    case 'agendaTile':
+      return !sameKeys(value, ['appointments', 'tasks', 'counts', 'below', 'next'])
+        || !['appointments', 'tasks', 'counts'].every((field) => typeof value[field] === 'boolean')
+        || !AGENDA_BELOW.includes(value.below) || !AGENDA_NEXT.includes(value.next)
+        || (!value.appointments && !value.tasks) || (!value.counts && value.below === 'none');
+    case 'listsTile':
+      return !sameKeys(value, ['mode', 'listIds']) || !LISTS_TILE_MODES.includes(value.mode)
+        || !Array.isArray(value.listIds) || value.listIds.length > LISTS_TILE_MAX
+        || !value.listIds.every((listId) => typeof listId === 'string' && LIST_ID.test(listId))
+        || new Set(value.listIds.map((listId) => listId.toLowerCase())).size !== value.listIds.length;
+    case 'notesTile':
+    case 'giftsTile':
+      return !sameKeys(value, ['count']) || !TILE_COUNTS.includes(value.count);
+    default:
+      return true;
+  }
 }
 
 // Vrai si le contenu demandé pour la tuile « Projets » n'est pas valable :
@@ -95,9 +214,16 @@ function projectsTileInvalid(value) {
 // de « order » est simplement remise à la fin (normalizeHome). (Le projet
 // choisi pour « Un projet » est en plus vérifié par le serveur : un projet
 // que la personne voit, sinon la réponse d'un projet inconnu.)
+//
+// « À la carte » (1er décembre 2026) : widths, agendaTile, listsTile,
+// notesTile, giftsTile, chacune vérifiée par optionInvalid ; refusée :
+// 'ops.accueilTuileInvalide'. (Les listes choisies sont en plus vérifiées
+// par le serveur : des listes dont la personne est membre, sinon la
+// réponse d'une liste inconnue.)
 export function homeChangeProblem(change) {
   const { enabled, start, order, hidden, projectsTile } = change ?? {};
-  if (enabled === undefined && start === undefined && order === undefined && hidden === undefined && projectsTile === undefined) return 'ops.rienAModifier';
+  const options = HOME_OPTIONS.filter((key) => change?.[key] !== undefined);
+  if (enabled === undefined && start === undefined && order === undefined && hidden === undefined && projectsTile === undefined && !options.length) return 'ops.rienAModifier';
   if (enabled !== undefined && typeof enabled !== 'boolean') return 'ops.accueilReglageInvalide';
   if (start !== undefined && !START_SCREENS.includes(start)) return 'ops.accueilPremierEcranInvalide';
   for (const names of [order, hidden]) {
@@ -106,6 +232,7 @@ export function homeChangeProblem(change) {
   }
   if (hidden?.includes(ALWAYS_SHOWN)) return 'ops.accueilCompteToujours';
   if (projectsTile !== undefined && projectsTileInvalid(projectsTile)) return 'ops.accueilTuileProjetsInvalide';
+  if (options.some((key) => optionInvalid(key, change[key]))) return 'ops.accueilTuileInvalide';
   return null;
 }
 
@@ -124,10 +251,17 @@ export function normalizeHome(value) {
   const hidden = Array.isArray(value.hidden) ? value.hidden : [];
   home.hidden = HOME_TILES.filter((name) => name !== ALWAYS_SHOWN && hidden.includes(name));
   home.projectsTile = normalizeProjectsTile(value.projectsTile);
+  home.widths = normalizeWidths(value.widths);
+  home.agendaTile = normalizeAgendaTile(value.agendaTile);
+  home.listsTile = normalizeListsTile(value.listsTile);
+  home.notesTile = normalizeNotesTile(value.notesTile);
+  home.giftsTile = normalizeGiftsTile(value.giftsTile);
   return home;
 }
 
-// Applique une modification valable à un réglage (renvoie un nouveau réglage)
+// Applique une modification valable à un réglage (renvoie un nouveau
+// réglage). Les largeurs s'ajoutent à celles déjà choisies (une tuile à la
+// fois) ; une tuile « à la carte » est remplacée entière.
 export function applyHomeChange(home, change) {
   const current = normalizeHome(home);
   return normalizeHome({
@@ -136,8 +270,39 @@ export function applyHomeChange(home, change) {
     order: change.order ?? current.order,
     hidden: change.hidden ?? current.hidden,
     projectsTile: change.projectsTile ?? current.projectsTile,
+    widths: { ...current.widths, ...(change.widths ?? {}) },
+    agendaTile: change.agendaTile ?? current.agendaTile,
+    listsTile: change.listsTile ?? current.listsTile,
+    notesTile: change.notesTile ?? current.notesTile,
+    giftsTile: change.giftsTile ?? current.giftsTile,
   });
 }
+
+// Parties « à la carte » qui diffèrent de leur valeur de départ (ce que
+// garde users.home_options ; rien de choisi : null)
+export function homeOptionsToKeep(home) {
+  const value = normalizeHome(home);
+  const start = defaultHome();
+  const kept = Object.fromEntries(HOME_OPTIONS
+    .filter((key) => JSON.stringify(value[key]) !== JSON.stringify(start[key]))
+    .map((key) => [key, value[key]]));
+  return Object.keys(kept).length ? kept : null;
+}
+
+// Largeur d'une tuile : 'half' (« Moitié ») ou 'full' (« Pleine largeur »)
+export const tileWidth = (home, name) => normalizeHome(home).widths[name] ?? 'half';
+
+// Tuiles en « Pleine largeur » (pour tileLayout)
+export const fullTiles = (home) => HOME_TILES.filter((name) => tileWidth(home, name) === 'full');
+
+// Nombre de notes de la tuile « Notes » : le choix (2 au départ) ; sur
+// ordinateur, deux de plus (la tuile y est plus haute : quatre au départ,
+// comme avant)
+export const NOTES_PC_EXTRA = 2;
+export const notesShown = (home, pc = false) => normalizeHome(home).notesTile.count + (pc ? NOTES_PC_EXTRA : 0);
+
+// Nombre de cadeaux de la tuile « À offrir » (3 au départ, comme avant)
+export const giftsShown = (home) => normalizeHome(home).giftsTile.count;
 
 // Premiers écrans possibles pour cette personne (sans ceux d'une fonction
 // coupée : « Premier écran » de Réglages › Accueil)
@@ -197,21 +362,36 @@ export function mergeTileOrder(order, visible) {
 }
 
 // Disposition sur les deux colonnes du téléphone : pour chaque tuile
-// présente (dans l'ordre), { name, wide }. Une tuile de WIDE_TILES prend
-// toute la largeur ; une tuile d'une demi-largeur restée seule sur sa ligne
-// (suivie d'une tuile large, ou de rien) la prend aussi : jamais de trou.
-// Sous 340 px (une colonne) et sur ordinateur (tile--wide sans effet), rien
-// ne change.
+// présente (dans l'ordre), { name, wide, alone }. Une tuile de wideTiles
+// (« Pleine largeur » ; fullTiles(home)) prend toute la largeur ; une tuile
+// « Moitié » restée seule sur sa ligne (suivie d'une tuile large, ou de
+// rien) la prend aussi : jamais de trou (alone : vrai pour elle, le
+// pointillé de l'« Aperçu »). Sous 340 px (une colonne) et sur ordinateur
+// (tile--wide sans effet), rien ne change.
 export function tileLayout(names, wideTiles = WIDE_TILES) {
   const layout = names.map((name) => ({ name, wide: wideTiles.includes(name) }));
   let alone = null; // tuile d'une demi-largeur en attente d'une voisine
+  const stretch = (tile) => Object.assign(tile, { wide: true, alone: true });
   for (const tile of layout) {
     if (tile.wide) {
-      if (alone) alone.wide = true;
+      if (alone) stretch(alone);
       alone = null;
     } else if (alone) alone = null;
     else alone = tile;
   }
-  if (alone) alone.wide = true;
+  if (alone) stretch(alone);
   return layout;
+}
+
+// Lignes de l'Accueil (« Aperçu » de Réglages › Accueil) : des tuiles
+// groupées par ligne, [[{ name, wide, alone? }], [{…}, {…}], …] : une
+// tuile large seule, ou deux « Moitié » côte à côte
+export function layoutRows(layout) {
+  const rows = [];
+  for (const tile of layout) {
+    const last = rows.at(-1);
+    if (!tile.wide && last && last.length === 1 && !last[0].wide) last.push(tile);
+    else rows.push([tile]);
+  }
+  return rows;
 }

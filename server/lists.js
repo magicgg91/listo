@@ -1477,9 +1477,21 @@ export function createListService(ctx) {
     // 404 comme un projet qui n'existe pas). Ses autres appareils sont
     // prévenus (même synchronisation que les nouveautés) ; personne d'autre
     // ne reçoit ce réglage.
+    // « Accueil à la carte » (1er décembre 2026, migration 56) : largeurs
+    // (widths) et contenu des tuiles Agenda, Listes, Notes et « À offrir ».
+    // Listes choisies : la personne utilise les listes (LE contrôle,
+    // listsRefusal : 403 sinon) et est membre de chacune (sinon 404 comme
+    // une liste qui n'existe pas) ; rien n'est écrit sur un refus.
     'account.home'(user, op) {
-      const change = { enabled: op.enabled, start: op.start, order: op.order, hidden: op.hidden, projectsTile: op.projectsTile };
-      const { problem, changed } = home.setHome(user.id, change, { checkProject: (projectId) => projects.projectFor(user, projectId) });
+      const change = {
+        enabled: op.enabled, start: op.start, order: op.order, hidden: op.hidden, projectsTile: op.projectsTile,
+        widths: op.widths, agendaTile: op.agendaTile, listsTile: op.listsTile, notesTile: op.notesTile, giftsTile: op.giftsTile,
+      };
+      const checkLists = (listIds) => {
+        requireLists(user);
+        for (const listId of listIds) listForMember(user, listId);
+      };
+      const { problem, changed } = home.setHome(user.id, change, { checkProject: (projectId) => projects.projectFor(user, projectId), checkLists });
       if (problem) throw new OpError(400, problem);
       if (changed) changedForMe(null);
       return {};

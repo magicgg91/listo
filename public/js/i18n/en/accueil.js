@@ -7,7 +7,7 @@ export default {
   'accueil.chargement': 'Loading…',
 
   // Tuile « Échéances »
-  'accueil.echeances': 'Due',
+  'accueil.echeances': 'Agenda',
   'accueil.echeances.retard': 'Overdue',
   'accueil.echeances.aujourdhui': 'Today',
   'accueil.echeances.plusTard': 'Later',
@@ -15,6 +15,7 @@ export default {
   'accueil.echeances.aujourdhui.lu': { one: 'Today, {count} task', other: 'Today, {count} tasks' },
   'accueil.echeances.plusTard.lu': { one: 'Later, {count} task', other: 'Later, {count} tasks' },
   'accueil.echeances.aucune': 'No due tasks',
+  'accueil.agenda.rendezVous': 'Today\'s appointments',
   // Avec des cartes des projets montrés dans Échéances (étape 4 des projets)
   'accueil.echeances.retard.lu.cartes': { one: 'Overdue, {count} task or card', other: 'Overdue, {count} tasks or cards' },
   'accueil.echeances.aujourdhui.lu.cartes': { one: 'Today, {count} task or card', other: 'Today, {count} tasks or cards' },

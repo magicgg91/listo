@@ -165,7 +165,10 @@ test('Accueil et premier écran : tuile « Projets » en dernier, toute la large
   assert.deepEqual(tilesFor(null, on).at(-1), 'projects');
   assert.equal(tilesFor(null, null).includes('projects'), false);
   assert.equal(shownTiles({ hidden: ['projects'] }, on).includes('projects'), false);
-  assert.deepEqual(tileLayout(['deadlines', 'lists', 'notes', 'account', 'projects']).filter((t) => t.wide).map((t) => t.name), ['projects']);
+  // (« Agenda » toute la largeur aussi, depuis le 1er décembre 2026 ; Listes
+  // et Notes côte à côte, puis Compte, resté seul)
+  assert.deepEqual(tileLayout(['deadlines', 'lists', 'notes', 'account', 'projects']).filter((t) => t.wide).map((t) => t.name), ['deadlines', 'account', 'projects']);
+  assert.deepEqual(tileLayout(['lists', 'notes', 'account', 'projects']).filter((t) => t.wide).map((t) => t.name), ['account', 'projects']);
   assert.deepEqual(startScreens(on), ['deadlines', 'lists', 'notes', 'projects']);
   assert.deepEqual(startScreens(null), ['deadlines', 'lists', 'notes']);
   assert.equal(firstScreen({ enabled: false, start: 'projects' }, on), 'projects');

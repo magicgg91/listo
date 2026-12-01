@@ -6,9 +6,9 @@ export default {
   'accueil.bonjour': 'Bonjour {name}',
   'accueil.chargement': 'Chargement…',
 
-  // Tuile « Échéances » : mêmes tâches et même choix « Toutes / Les
-  // miennes » que l'écran Échéances
-  'accueil.echeances': 'Échéances',
+  // Tuile « Agenda » (« Échéances » jusqu'au 1er décembre 2026) : mêmes
+  // tâches et même choix « Toutes / Les miennes » que l'écran Agenda
+  'accueil.echeances': 'Agenda',
   'accueil.echeances.retard': 'En retard',
   'accueil.echeances.aujourdhui': 'Aujourd\'hui',
   'accueil.echeances.plusTard': 'Plus tard',
@@ -16,6 +16,8 @@ export default {
   'accueil.echeances.aujourdhui.lu': { one: 'Aujourd\'hui, {count} tâche', other: 'Aujourd\'hui, {count} tâches' },
   'accueil.echeances.plusTard.lu': { one: 'Plus tard, {count} tâche', other: 'Plus tard, {count} tâches' },
   'accueil.echeances.aucune': 'Aucune échéance',
+  // « Rendez-vous du jour » sous les trois nombres (étape 2 de l'Agenda)
+  'accueil.agenda.rendezVous': 'Rendez-vous du jour',
   // Avec des cartes des projets montrés dans Échéances (étape 4 des projets)
   'accueil.echeances.retard.lu.cartes': { one: 'En retard, {count} tâche ou carte', other: 'En retard, {count} tâches ou cartes' },
   'accueil.echeances.aujourdhui.lu.cartes': { one: 'Aujourd\'hui, {count} tâche ou carte', other: 'Aujourd\'hui, {count} tâches ou cartes' },

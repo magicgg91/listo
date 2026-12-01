@@ -9,10 +9,12 @@
 //   de non lues en pastille (« 9+ » au-delà de 9 ; le nombre est dans son
 //   nom lu, « Notifications, 3 non lues » ; bell.js). Ce nombre n'est
 //   montré que sur la cloche (pas dans la tuile Compte) ; Accueil coupé, la
-//   cloche passe dans la barre du haut d'Échéances, Listes et Notes.
-// - Tuiles : Échéances, Listes, « À offrir » (mes réservations dans les
-//   listes d'envies, seulement si j'en ai ; toute la largeur sur le
-//   téléphone), Notes (étape 2 du cadrage), Compte. Depuis le 23 novembre
+//   cloche passe dans la barre du haut de l'Agenda, de Listes et de Notes.
+// - Tuiles : Agenda (« Échéances » jusqu'au 1er décembre 2026 ; toute la
+//   largeur du téléphone, en tête), Listes, Notes (étape 2 du cadrage),
+//   « À offrir » (mes réservations dans les listes d'envies, seulement si
+//   j'en ai ; toute la largeur sur le téléphone), Compte (ordre de départ
+//   du 1er décembre 2026, home-tiles.js). Depuis le 23 novembre
 //   2026, chacun choisit leur ordre et masque celles qu'il veut (sauf
 //   Compte) dans Réglages › Accueil (home-tiles.js) ; sans choix, cet
 //   ordre-là, toutes affichées. Deux colonnes sur le téléphone (une sous
@@ -48,6 +50,7 @@ import { app, onDataChange, refreshData, isDesktop, shownFeatures, canCreateProj
 import { welcomeHint } from '../access.js';
 import { syncPill, drawWhenIdle, offlineBanner, watchNewDay, watchMinute } from '../ui.js';
 import { deadlineCounts, deadlineSectionFor, effectiveMine, loadDeadlineScope, deadlineProjects } from '../deadlines.js';
+import { tileAppointments } from '../agenda-calendar.js';
 import { setPcListType } from './pc-side.js';
 import { sortedNotes, titleOf, openQuickNote } from './notes.js';
 import { dictationAvailable, openDictatedNote } from './dictation.js';
@@ -120,15 +123,21 @@ function dictateRow() {
 
 // --- Les tuiles ---
 
-// Échéances : « En retard » (rouge), « Aujourd'hui » (vert), « Plus tard »
-// (gris) ; mêmes nombres que l'écran Échéances, avec son choix « Toutes /
-// Les miennes » (deadlines.js), cartes des projets montrés dans Échéances
-// comprises. Un nombre nul reste gris.
-function deadlinesTile() {
+// Agenda (« Échéances » jusqu'au 1er décembre 2026 ; variante B des
+// maquettes design/agenda, 7b) : toute la largeur du téléphone, en tête ;
+// « En retard » (rouge), « Aujourd'hui » (vert), « Plus tard » (gris) côte
+// à côte, le nombre au-dessus du mot ; mêmes nombres que l'écran Agenda,
+// avec son choix « Toutes / Les miennes » (deadlines.js), cartes des
+// projets montrées dans l'Agenda comprises. Un nombre nul reste gris.
+// Dessous, « Rendez-vous du jour » : deux lignes au plus (heure, titre,
+// lieu ou personnes ; icône de répétition), seulement s'il y en a ; les
+// rendez-vous arrivent à l'étape 2 du cadrage (docs/cadrage-agenda.md) :
+// d'ici là, la liste est vide et la section n'est pas montrée.
+function deadlinesTile(appointments = []) {
   const open = () => navigate('deadlines');
   const options = { today: todayKey(), mine: effectiveMine(app.data, loadDeadlineScope()), me: app.user.id };
   const counts = deadlineCounts(app.data, options);
-  // Une ligne ouvre Échéances à sa section (screens/deadlines.js)
+  // Une ligne ouvre l'Agenda à sa section, vue « Liste » (screens/deadlines.js)
   const openAt = (name) => () => {
     app.openDeadlines = deadlineSectionFor(app.data, name, options);
     navigate('deadlines');
@@ -142,15 +151,32 @@ function deadlinesTile() {
     ['later', t('accueil.echeances.plusTard'), (count) => t(cards ? 'accueil.echeances.plusTard.lu.cartes' : 'accueil.echeances.plusTard.lu', { count }), ''],
   ];
   const total = counts.late + counts.today + counts.later;
-  return tile(t('accueil.echeances'), 'calendar', open, total === 0
-    ? emptyText(t('accueil.echeances.aucune'))
-    : rowsOf(lines.map(([name, label, spoken, tone]) => row({
-      label,
-      spoken: spoken(counts[name]),
-      count: counts[name],
-      tone: counts[name] ? tone : '',
-      onClick: openAt(name),
-    }))));
+  const today = appointmentRows(appointments);
+  if (total === 0 && !today) return tile(t('accueil.echeances'), 'calendar', open, emptyText(t('accueil.echeances.aucune')));
+  // Les trois nombres côte à côte : le nombre, puis le mot
+  const stats = h('ul', { class: 'rdv-tile__stats' }, lines.map(([name, label, spoken, tone]) => h('li', {},
+    h('button', { class: 'tile__row rdv-tile__stat', type: 'button', 'aria-label': spoken(counts[name]), onClick: openAt(name) },
+      h('span', { class: `count${counts[name] && tone ? ` count--${tone}` : ''}`, 'aria-hidden': 'true' }, String(counts[name])),
+      h('span', { class: 'tile__label' }, label)))));
+  return tile(t('accueil.echeances'), 'calendar', open, [stats, today]);
+}
+
+// « Rendez-vous du jour » de la tuile Agenda (étape 2 du cadrage) : la
+// légende, puis deux lignes au plus (agenda-calendar.js, tileAppointments).
+// Chaque rendez-vous : { start, end, allDay, title, sub, repeats, spoken,
+// onOpen } ; rien (null) sans rendez-vous.
+function appointmentRows(appointments) {
+  const shown = tileAppointments(appointments);
+  if (!shown.length) return null;
+  return [
+    h('p', { class: 'rdv-tile__caption', 'aria-hidden': 'true' }, t('accueil.agenda.rendezVous')),
+    rowsOf(shown.map((a) => h('button', { class: 'tile__row tile__row--two', type: 'button', 'aria-label': a.spoken, onClick: a.onOpen },
+      h('span', { class: 'rdv-tile__when', 'aria-hidden': 'true' }, h('b', {}, a.start), a.end ? h('span', {}, a.end) : null),
+      h('span', { class: 'tile__label' },
+        h('span', { class: 'tile__strong rdv-tile__strong' }, a.title, a.repeats ? icon('repeat') : null),
+        a.sub ? h('span', { class: 'tile__sub' }, a.sub) : null),
+      icon('chev-r', 'icon--sm')))),
+  ];
 }
 
 // Listes : une ligne par type que la personne a, avec son nombre de listes
@@ -454,7 +480,7 @@ export function renderHome(onLeave) {
     // seulement si j'ai des réservations ; pas de tuile d'une fonction
     // coupée (Notes) ; une tuile seule sur sa ligne du téléphone prend
     // toute la largeur
-    const build = { deadlines: deadlinesTile, lists: () => listsTile(pc), gifts: giftsTile, notes: () => notesTile(pc), account: accountTile, projects: projectsTile };
+    const build = { deadlines: () => deadlinesTile(), lists: () => listsTile(pc), gifts: giftsTile, notes: () => notesTile(pc), account: accountTile, projects: projectsTile };
     const present = shownTiles(app.data.home, shownFeatures()).map((name) => [name, build[name]()]).filter(([, el]) => el);
     const layout = tileLayout(present.map(([name]) => name));
     present.forEach(([, el], i) => el.classList.toggle('tile--wide', layout[i].wide));

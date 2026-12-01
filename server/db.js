@@ -1224,7 +1224,46 @@ export const MIGRATIONS = [
   `
   ALTER TABLE users ADD COLUMN dictation_enabled INTEGER NOT NULL DEFAULT 0 CHECK (dictation_enabled IN (0, 1));
   `,
+
+  // --- Migration 54 : « Agenda » (« Échéances » renommé, 1er décembre
+  // 2026, docs/cadrage-agenda.md, étape 1) ---
+  // La tuile « Agenda » de l'Accueil prend toute la largeur, en tête, et
+  // l'ordre de départ des tuiles change (Agenda, Listes, Notes, À offrir,
+  // Compte, Projets ; public/js/home-tiles.js). users.home_tiles ne garde
+  // un ordre que si la personne a changé quelque chose dans Réglages ›
+  // Accueil : un ordre gardé égal à l'ANCIEN ordre de départ (elle avait
+  // seulement masqué une tuile) est remplacé par le nouveau, ses tuiles
+  // masquées gardées ; un ordre qu'elle a choisi elle-même ne change pas.
+  // Aucune table, aucune colonne : seulement ce texte (voir
+  // homeOrderMigration).
+  (db) => homeOrderMigration(db),
 ];
+
+// Migration 54 : ordre de départ des tuiles de l'Accueil. Les deux ordres
+// sont écrits ici (et non lus dans home-tiles.js) : une migration ne change
+// jamais une fois livrée. Un texte abîmé est laissé tel quel (le serveur le
+// lit déjà comme l'ordre de départ, server/home.js).
+const FORMER_HOME_ORDER = ['deadlines', 'lists', 'gifts', 'notes', 'account', 'projects'];
+const AGENDA_HOME_ORDER = ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects'];
+export function homeOrderMigration(db) {
+  const rows = db.prepare('SELECT id, home_tiles FROM users WHERE home_tiles IS NOT NULL').all();
+  const write = db.prepare('UPDATE users SET home_tiles = ? WHERE id = ?');
+  for (const row of rows) {
+    let tiles;
+    try {
+      tiles = JSON.parse(row.home_tiles);
+    } catch {
+      continue;
+    }
+    // Ordre complet tel que l'application le lit : tuiles connues, sans
+    // doublon, celles qui manquent ajoutées à la fin (normalizeHome)
+    const kept = Array.isArray(tiles?.order) ? tiles.order.filter((name, i, all) => FORMER_HOME_ORDER.includes(name) && all.indexOf(name) === i) : [];
+    const order = [...kept, ...FORMER_HOME_ORDER.filter((name) => !kept.includes(name))];
+    if (order.join() !== FORMER_HOME_ORDER.join()) continue; // ordre choisi : gardé
+    const hidden = Array.isArray(tiles?.hidden) ? tiles.hidden : [];
+    write.run(hidden.length ? JSON.stringify({ order: AGENDA_HOME_ORDER, hidden }) : null, row.id);
+  }
+}
 
 // Migration 45 (étape 3 des projets) : commentaires, cartes suivies, et la
 // table inbox recréée pour accepter les cibles 'project' et 'card' (SQLite

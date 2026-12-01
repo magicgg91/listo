@@ -366,8 +366,8 @@ export function mergeTileOrder(order, visible) {
 // (« Pleine largeur » ; fullTiles(home)) prend toute la largeur ; une tuile
 // « Moitié » restée seule sur sa ligne (suivie d'une tuile large, ou de
 // rien) la prend aussi : jamais de trou (alone : vrai pour elle, le
-// pointillé de l'« Aperçu »). Sous 340 px (une colonne) et sur ordinateur
-// (tile--wide sans effet), rien ne change.
+// pointillé de l'« Aperçu »). Sous 340 px (une colonne), rien ne change ;
+// l'ordinateur a sa propre règle (pcTileSpans, plus bas).
 export function tileLayout(names, wideTiles = WIDE_TILES) {
   const layout = names.map((name) => ({ name, wide: wideTiles.includes(name) }));
   let alone = null; // tuile d'une demi-largeur en attente d'une voisine
@@ -392,6 +392,67 @@ export function layoutRows(layout) {
     const last = rows.at(-1);
     if (!tile.wide && last && last.length === 1 && !last[0].wide) last.push(tile);
     else rows.push([tile]);
+  }
+  return rows;
+}
+
+// --- Accueil de l'ordinateur (décision du propriétaire du 1er décembre
+// 2026, option « A », docs/cadrage-accueil-perso.md) ---
+// La grille de l'ordinateur a trois colonnes, quelle que soit la largeur de
+// la fenêtre (décision du propriétaire du 1er décembre 2026 : plus de
+// quatrième colonne à partir de 1 441 px ; la même règle que .app--pc
+// .tiles dans listo.css). Le téléphone ne lit rien d'ici : il garde
+// tileLayout.
+export const PC_COLUMNS = 3;
+
+// Place de chaque tuile sur l'ordinateur : pour chaque tuile présente (dans
+// l'ordre choisi), { name, span, stretched }, span étant le nombre de
+// colonnes qu'elle prend.
+// - « Moitié » = une colonne, « Pleine largeur » (wideTiles, fullTiles(home))
+//   = deux colonnes ;
+// - jamais de trou : quand la tuile suivante ne tient pas au bout de la
+//   ligne (une tuile de deux colonnes, une seule colonne libre), la tuile
+//   d'avant, sur cette ligne, s'étire jusqu'au bout, et la suivante commence
+//   la ligne d'après (stretched : vrai pour la tuile étirée) ;
+// - la dernière ligne aussi : sa dernière tuile s'étire jusqu'au bout, même
+//   une « Moitié » seule (décision du propriétaire du 1er décembre 2026 :
+//   « jamais de trou ») ; la règle du téléphone (une « Moitié » suivie d'une
+//   tuile large prend toute la ligne) ne vaut pas pour les lignes du milieu.
+// columns : PC_COLUMNS (3) au départ ; toute autre valeur entière d'au
+// moins 1 marche aussi.
+export function pcTileSpans(names, wideTiles = WIDE_TILES, columns = PC_COLUMNS) {
+  const count = Number.isInteger(columns) && columns > 0 ? columns : PC_COLUMNS;
+  const placed = names.map((name) => ({ name, span: Math.min(wideTiles.includes(name) ? 2 : 1, count), stretched: false }));
+  const stretch = (tile, extra) => {
+    if (extra > 0) Object.assign(tile, { span: tile.span + extra, stretched: true });
+  };
+  let used = 0; // colonnes déjà prises sur cette ligne
+  placed.forEach((tile, i) => {
+    // Ne tient pas au bout de la ligne : la tuile d'avant s'étire
+    if (used + tile.span > count) {
+      stretch(placed[i - 1], count - used);
+      used = 0;
+    }
+    used += tile.span;
+    if (used === count) used = 0;
+  });
+  // Dernière ligne pas remplie : sa dernière tuile s'étire jusqu'au bout
+  if (used > 0) stretch(placed.at(-1), count - used);
+  return placed;
+}
+
+// Lignes de la grille de l'ordinateur (« Aperçu » de Réglages › Accueil sur
+// ordinateur) : les tuiles de pcTileSpans groupées par ligne
+export function pcRows(placed, columns = PC_COLUMNS) {
+  const rows = [];
+  let used = columns;
+  for (const tile of placed) {
+    if (used + tile.span > columns) {
+      rows.push([]);
+      used = 0;
+    }
+    rows.at(-1).push(tile);
+    used += tile.span;
   }
   return rows;
 }

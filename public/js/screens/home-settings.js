@@ -24,7 +24,9 @@
 //   maquettes design/accueil-perso) : « Aperçu », un schéma de l'Accueil
 //   (deux « Moitié » qui se suivent partagent une ligne ; une « Moitié »
 //   seule sur sa ligne prend toute la largeur, pointillé et phrase « Seule
-//   sur sa ligne : prend toute la largeur ») ; il est lu en une phrase
+//   sur sa ligne : prend toute la largeur » ; sur ordinateur, la grille de
+//   l'ordinateur, trois colonnes, « Moitié » = une colonne, « Pleine
+//   largeur » = deux, pcTileSpans) ; il est lu en une phrase
 //   courte (« Aperçu de l'Accueil : Agenda sur toute la largeur ; Listes et
 //   Notes côte à côte ; … »). Chaque ligne de « Tuiles affichées » a deux
 //   zones, comme la ligne « Projets » : la partie gauche (icône, nom, et
@@ -46,7 +48,7 @@
 
 import { h, icon, replace } from '../dom.js';
 import { goBack } from '../router.js';
-import { app, onDataChange, shownFeatures } from '../app.js';
+import { app, onDataChange, shownFeatures, isDesktop } from '../app.js';
 import * as actions from '../actions.js';
 import { announce } from '../announce.js';
 import { drawWhenIdle, openSheet } from '../ui.js';
@@ -54,6 +56,7 @@ import { projectsTileShown } from '../projects-tile.js';
 import { projectsInOrder } from './projects.js';
 import {
   normalizeHome, ALWAYS_SHOWN, tilesFor, startScreens, firstScreen, mergeTileOrder, shownTiles, tileLayout, layoutRows, fullTiles, tileWidth,
+  pcTileSpans, pcRows, PC_COLUMNS,
   TILE_WIDTHS, AGENDA_NEXT, TILE_COUNTS, LISTS_TILE_MAX,
 } from '../home-tiles.js';
 import { agendaTileShown } from '../agenda-tile.js';
@@ -193,6 +196,7 @@ export function renderHomeSettings(onLeave = () => {}) {
   // (role="img") ; le dessin lui-même est caché aux lecteurs d'écran.
   const previewPart = (home, features) => {
     const names = shownTiles(home, features).filter((name) => name !== 'gifts' || hasGifts(app.data, app.user.id));
+    if (isDesktop()) return pcPreviewPart(home, names);
     const rows = layoutRows(tileLayout(names, fullTiles(home)));
     const nameOf = (tile) => TILE_INFO[tile.name].name();
     const spoken = rows.map((row) => (row.length === 2
@@ -206,6 +210,36 @@ export function renderHomeSettings(onLeave = () => {}) {
           class: `home-preview__tile${tile.alone ? ' home-preview__tile--alone' : tile.wide ? ' home-preview__tile--wide' : ''}`,
         }, icon(TILE_INFO[tile.name].iconName), h('span', {}, nameOf(tile))))),
         stretched ? h('p', { class: 'home-preview__hint', 'aria-hidden': 'true' }, h('span', { class: 'home-preview__swatch' }), t('reglages.accueil.apercu.seule')) : null),
+    ];
+  };
+
+  // « Aperçu » sur ordinateur (décision du 1er décembre 2026, option « A ») :
+  // la grille de l'ordinateur, trois colonnes (pcTileSpans) : « Moitié » =
+  // une colonne, « Pleine largeur » = deux ; une tuile étirée pour ne
+  // laisser aucun trou (la dernière ligne comprise) a un pointillé sur ses
+  // colonnes en plus, et la phrase
+  // dessous. Lu en une phrase : « Agenda sur 2 colonnes et Listes sur 1
+  // colonne côte à côte ; … ». Le téléphone garde son « Aperçu » (au-dessus).
+  const pcPreviewPart = (home, names) => {
+    const rows = pcRows(pcTileSpans(names, fullTiles(home), PC_COLUMNS), PC_COLUMNS);
+    const nameOf = (tile) => TILE_INFO[tile.name].name();
+    const partOf = (tile) => t('reglages.accueil.apercu.colonnes', { name: nameOf(tile), count: tile.span });
+    const spoken = rows.map((row) => {
+      if (row.length > 1) return t('reglages.accueil.apercu.cote', { names: formatList(row.map(partOf)) });
+      return row[0].span === PC_COLUMNS ? t('reglages.accueil.apercu.pleine', { name: nameOf(row[0]) }) : partOf(row[0]);
+    });
+    const stretched = rows.flat().some((tile) => tile.stretched);
+    // Colonnes en plus d'une tuile étirée : une (pointillé sur la dernière)
+    // ou deux (une « Moitié » seule sur la dernière ligne : --stretched2)
+    const wide = fullTiles(home);
+    const extraOf = (tile) => (tile.span - (wide.includes(tile.name) ? 2 : 1) === 2 ? ' home-preview__tile--stretched2' : '');
+    return [
+      h('h2', { class: 'section-title' }, t('reglages.accueil.apercu')),
+      h('div', { class: 'group home-preview', role: 'img', 'aria-label': t('reglages.accueil.apercu.lu', { rows: spoken.join(t('reglages.accueil.apercu.separateur')) }) },
+        h('div', { class: 'home-preview__grid home-preview__grid--pc', 'aria-hidden': 'true' }, rows.flat().map((tile) => h('div', {
+          class: `home-preview__tile${tile.span > 1 ? ` home-preview__tile--span${tile.span}` : ''}${tile.stretched ? ` home-preview__tile--stretched${extraOf(tile)}` : ''}`,
+        }, icon(TILE_INFO[tile.name].iconName), h('span', {}, nameOf(tile))))),
+        stretched ? h('p', { class: 'home-preview__hint', 'aria-hidden': 'true' }, h('span', { class: 'home-preview__swatch' }), t('reglages.accueil.apercu.etireePc')) : null),
     ];
   };
 

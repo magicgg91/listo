@@ -1102,8 +1102,9 @@
      avant comme le type choisi (aria-current="true" : même aspect que
      aria-current="page", jamais la couleur seule : fond ET texte en gras).
    - Accueil : en-tête .pc-head (« Bonjour Guillaume », date ; pastille
-     d'état à droite, .pc-head__tools) ; tuiles sur trois colonnes (quatre
-     au-delà de 1 440 px). */
+     d'état à droite, .pc-head__tools) ; tuiles sur trois colonnes (à
+     toutes les largeurs depuis le 1er décembre 2026 ; une ou deux colonnes
+     par tuile, 16.58). */
 .pc-side__main { display: flex; flex: none; flex-direction: column; gap: 2px; margin: 4px 8px 0; padding-bottom: 6px; border-bottom: 1px solid var(--color-border); }
 .pc-side__main .news-badge { position: static; flex: none; margin-left: auto; border: 0; }
 .pc-nav__item[aria-current="true"] { background: var(--color-accent-soft); color: var(--color-accent-ink); font-weight: 700; }
@@ -1112,7 +1113,6 @@
 .pc-head__tools { display: flex; flex: none; align-items: center; gap: 8px; }
 .pc-head__hello { font-size: var(--text-display); font-weight: 700; line-height: 1.15; }
 .app--pc .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 4px var(--pc-gutter) var(--pc-gutter); }
-@media (min-width: 1441px) { .app--pc .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .app--pc .tile { padding: 8px 10px 10px; }
 .app--pc .tile__row { min-height: var(--tap); }
 .app--pc .tile__row:hover { background: var(--color-border); }
@@ -2343,7 +2343,19 @@ span.nf-task__box::after { display: none; }
      titre (« Rendez-vous et tâches ») ; une tâche ou une carte dans « Les
      prochains » : petit carré gris .agenda-tile__task à la place de l'heure
      (comme dans le Calendrier) ; en « Moitié », lignes d'une seule ligne
-     .agenda-tile__line, l'heure en couleur d'accent .agenda-tile__time. */
+     .agenda-tile__line, l'heure en couleur d'accent .agenda-tile__time.
+   - Ordinateur (décision du propriétaire du 1er décembre 2026, option
+     « A ») : « Moitié » = une colonne, « Pleine largeur » = deux, dans la
+     grille de trois colonnes, à toutes les largeurs (plus de quatrième
+     colonne à partir de 1 441 px) ; .tile--span2, .tile--span3, posées par
+     l'Accueil d'après pcTileSpans
+     (home-tiles.js) : la tuile d'avant s'étire pour ne laisser aucun trou
+     (la dernière tuile aussi, jusqu'au bout de la dernière ligne).
+     Sans effet sur le téléphone (.tile--wide y reste seule). « Aperçu » de
+     l'ordinateur : .home-preview__grid--pc (trois colonnes),
+     .home-preview__tile--span2, --span3 ; .home-preview__tile--stretched :
+     une tuile étirée, pointillé sur sa colonne en plus (--stretched2 : deux
+     colonnes en plus, une « Moitié » seule sur la dernière ligne). */
 .home-preview { padding: 12px; }
 .home-preview__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .home-preview__tile { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-neutral-soft); color: var(--color-text); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
@@ -2353,6 +2365,14 @@ span.nf-task__box::after { display: none; }
 .home-preview__tile--alone::after { content: ""; position: absolute; top: 4px; bottom: 4px; right: 4px; left: calc(50% + 3px); border: 1.5px dashed var(--color-control); border-radius: 7px; }
 .home-preview__hint { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: var(--text-sm); color: var(--color-text-2); line-height: 1.3; }
 .home-preview__swatch { flex: none; width: 22px; height: 14px; border: 1.5px dashed var(--color-control); border-radius: 4px; }
+.app--pc .tile--span2 { grid-column: span 2; }
+.app--pc .tile--span3 { grid-column: span 3; }
+.home-preview__grid--pc { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.home-preview__tile--span2 { grid-column: span 2; }
+.home-preview__tile--span3 { grid-column: span 3; }
+.home-preview__tile--span2.home-preview__tile--stretched::after { content: ""; position: absolute; top: 4px; bottom: 4px; right: 4px; left: calc(50% + 3px); border: 1.5px dashed var(--color-control); border-radius: 7px; }
+.home-preview__tile--span3.home-preview__tile--stretched::after { content: ""; position: absolute; top: 4px; bottom: 4px; right: 4px; left: calc(66.67% + 2px); border: 1.5px dashed var(--color-control); border-radius: 7px; }
+.home-preview__tile--span3.home-preview__tile--stretched2::after { left: calc(33.33% + 4px); }
 .row__open .row__sub { line-height: 1.3; }
 .home-sum__part { white-space: nowrap; }
 .home-sheet__sec > .sheet__section { margin: 0 4px 8px; }

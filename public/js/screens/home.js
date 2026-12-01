@@ -19,8 +19,8 @@
 //   Compte) dans Réglages › Accueil (home-tiles.js) ; sans choix, cet
 //   ordre-là, toutes affichées. Deux colonnes sur le téléphone (une sous
 //   340 px) : une tuile restée seule sur sa ligne prend toute la largeur
-//   (tileLayout), jamais de trou ; trois sur ordinateur (quatre au-delà de
-//   1 440 px), où « toute la largeur » n'a pas d'effet. Notes coupées
+//   (tileLayout), jamais de trou ; trois sur ordinateur, à toutes les
+//   largeurs, avec sa propre règle (pcTileSpans, plus bas). Notes coupées
 //   (Réglages › Fonctions, features.js) : pas de tuile Notes. « Projets »
 //   (docs/cadrage-projets.md, 3.3) : seulement quand la personne a activé
 //   la fonction ; en dernier, sur toute la largeur ; son contenu (« Mes
@@ -33,8 +33,11 @@
 //   (home-tiles.js) ; au départ, l'Accueil d'avant, exactement. Sur le
 //   téléphone, le contenu suit la largeur que la tuile a vraiment (une
 //   « Moitié » seule sur sa ligne prend toute la largeur, et le contenu
-//   d'une tuile large) ; sur ordinateur (une case de la grille pour
-//   chaque tuile), il suit la largeur choisie.
+//   d'une tuile large). Sur ordinateur (décision du 1er décembre 2026,
+//   option « A ») : « Moitié » = une colonne, « Pleine largeur » = deux,
+//   dans la grille de trois colonnes (à toutes les largeurs) ; la tuile
+//   d'avant s'étire pour ne laisser aucun trou (pcTileSpans) ; une
+//   tuile de deux colonnes ou plus montre le contenu d'une tuile large.
 // - Accueil coupé dans les Réglages : cet écran mène tout de suite au
 //   premier écran choisi (app.js le fait aussi pour #/accueil).
 // - Chaque ligne est un vrai bouton (au moins 44 px), lu avec son nombre
@@ -80,7 +83,7 @@ import { computeGifts, recentGifts, hasGifts } from '../gifts.js';
 import { openGift, forLabel } from './gifts.js';
 import { lockWhenFits } from '../scroll-lock.js';
 import { bell } from '../bell.js';
-import { shownTiles, tileLayout, firstScreen, fullTiles, tileWidth, normalizeHome, notesShown, giftsShown } from '../home-tiles.js';
+import { shownTiles, tileLayout, firstScreen, fullTiles, normalizeHome, notesShown, giftsShown, pcTileSpans, PC_COLUMNS } from '../home-tiles.js';
 import { t } from '../i18n.js';
 
 // --- Morceaux d'une tuile (balisage de design/accueil-notes) ---
@@ -90,7 +93,7 @@ import { t } from '../i18n.js';
 // count : petite pastille grise au bout du titre (tuile Notes : « 12 »),
 // muette pour les lecteurs d'écran (le nombre est dans spoken)
 // (« toute la largeur » sur le téléphone : tile--wide, posé par renderHome
-// d'après tileLayout) ; aside : petit texte à droite du titre (tuile Agenda :
+// d'après tileLayout ; sur ordinateur, tile--span2… d'après pcTileSpans) ; aside : petit texte à droite du titre (tuile Agenda :
 // ce qu'elle compte, « Rendez-vous et tâches » ; lu avec le titre)
 function tile(name, iconName, onOpen, rows, { spoken = null, count = null, dot = false, aside = null } = {}) {
   return h('section', { class: 'card tile', 'aria-label': name },
@@ -616,6 +619,14 @@ function welcomeCard(hint) {
 
 // --- Écran ---
 
+// Place des tuiles sur l'ordinateur (pcTileSpans, home-tiles.js) : la
+// grille a toujours trois colonnes (PC_COLUMNS, comme .app--pc .tiles dans
+// listo.css) ; wide : la tuile prend deux colonnes ou plus (contenu d'une
+// tuile large)
+function pcLayout(names, home) {
+  return pcTileSpans(names, fullTiles(home), PC_COLUMNS).map(({ name, span }) => ({ name, span, wide: span >= 2 }));
+}
+
 export function renderHome(onLeave) {
   const pc = isDesktop();
   const tiles = h('div', { class: 'tiles' });
@@ -651,14 +662,16 @@ export function renderHome(onLeave) {
     // seulement si j'ai des réservations ; pas de tuile d'une fonction
     // coupée (Notes) ; chacune dans sa largeur (« Moitié » ou « Pleine
     // largeur », au choix de chacun) ; une « Moitié » seule sur sa ligne du
-    // téléphone prend toute la largeur. Le contenu suit la largeur
-    // qu'elle a vraiment (téléphone) ou celle choisie (ordinateur).
+    // téléphone prend toute la largeur. Sur ordinateur, une ou deux
+    // colonnes, et la tuile d'avant s'étire pour ne laisser aucun trou
+    // (pcTileSpans). Le contenu suit la largeur qu'elle a vraiment.
     const home = app.data.home;
     const names = shownTiles(home, shownFeatures()).filter((name) => name !== 'gifts' || hasGifts(app.data, app.user.id));
-    const layout = tileLayout(names, fullTiles(home));
+    const layout = pc ? pcLayout(names, home) : tileLayout(names, fullTiles(home));
     const build = { deadlines: deadlinesTile, lists: () => listsTile(pc), gifts: giftsTile, notes: () => notesTile(pc), account: accountTile, projects: projectsTile };
-    const present = layout.map(({ name, wide }) => [name, build[name](pc ? tileWidth(home, name) === 'full' : wide), wide]).filter(([, el]) => el);
-    present.forEach(([, el, wide]) => el.classList.toggle('tile--wide', wide));
+    const present = layout.map(({ name, wide, span }) => [name, build[name](wide), wide, span]).filter(([, el]) => el);
+    if (pc) present.forEach(([, el, , span]) => { if (span > 1) el.classList.add(`tile--span${span}`); });
+    else present.forEach(([, el, wide]) => el.classList.toggle('tile--wide', wide));
     // Aucune fonction utilisée : l'invitation en tête (access.js, welcomeHint)
     const hint = welcomeHint(shownFeatures(), allowedNow());
     replace(tiles, hint ? welcomeCard(hint) : null, present.map(([, el]) => el));

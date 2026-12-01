@@ -76,6 +76,8 @@ export default {
   'reglages.accueil.apercu.pleine': '{name} across the full width',
   'reglages.accueil.apercu.cote': '{names} side by side',
   'reglages.accueil.apercu.etiree': '{name}, alone on its row, takes the full width',
+  'reglages.accueil.apercu.colonnes': { one: '{name} across {count} column', other: '{name} across {count} columns' },
+  'reglages.accueil.apercu.etireePc': 'Stretched to leave no gap',
   'reglages.accueil.tuile.ouvrir': '{name}, tile settings: {summary}',
   'reglages.accueil.tuile.titre': '{name} tile',
   'reglages.accueil.largeur': 'Width',

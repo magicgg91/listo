@@ -76,6 +76,8 @@ export default {
   'reglages.accueil.apercu.pleine': '{name} sur toute la largeur',
   'reglages.accueil.apercu.cote': '{names} côte à côte',
   'reglages.accueil.apercu.etiree': '{name}, seule sur sa ligne, prend toute la largeur',
+  'reglages.accueil.apercu.colonnes': { one: '{name} sur {count} colonne', other: '{name} sur {count} colonnes' },
+  'reglages.accueil.apercu.etireePc': 'Étirée pour ne laisser aucun trou',
   'reglages.accueil.tuile.ouvrir': '{name}, réglages de la tuile : {summary}',
   'reglages.accueil.tuile.titre': 'Tuile {name}',
   'reglages.accueil.largeur': 'Largeur',

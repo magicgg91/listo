@@ -102,6 +102,10 @@ const ALLOWED_FOCUS = new Map([
   // flèches, Début, Fin, Page précédente et suivante d'un jour à l'autre
   // (role="grid"), geste de la personne ; la case d'un jour est un bouton
   ['public/js/screens/deadlines.js: day', 'flèches dans le mois du calendrier de l\'Agenda (la case d\'un jour, un bouton, jamais un champ)'],
+  // Agenda, barre du haut du téléphone (1er décembre 2026) : après un appui,
+  // le focus reste sur un bouton de la barre quand celui touché disparaît
+  ['public/js/screens/deadlines.js: other', 'barre étroite de l\'Agenda : le bouton de l\'autre vue remplace celui touché (un bouton, jamais un champ)'],
+  ['public/js/screens/deadlines.js: mineToggle', '« Tout afficher » de l\'Agenda : le bandeau disparaît, retour au bouton « personne » (un bouton, jamais un champ)'],
   ['public/js/screens/list.js: row', 'retour d\'une sous-page : la ligne résumée qui l\'a ouverte (un bouton, jamais un champ)'],
   ['public/js/screens/list.js: moveTarget', '« Réordonner » des sous-tâches : après Monter, Descendre, Réordonner ou Terminé, le focus reste sur le bouton touché (un bouton, jamais un champ)'],
   ['public/js/screens/home-settings.js: target', 'Réglages › Accueil : après un interrupteur, un choix, Monter, Descendre, Réordonner ou Terminé, le focus reste sur le bouton touché (data-key : des boutons seulement, jamais un champ)'],

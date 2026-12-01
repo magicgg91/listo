@@ -265,6 +265,16 @@ export function saveDeadlineScope(mine, storage = () => globalThis.localStorage)
 // « Les miennes » vraiment appliqué : choisi ET proposé
 export const effectiveMine = (state, mine) => Boolean(mine) && scopeOffered(state);
 
+// Téléphone (1er décembre 2026, « C ») : le bouton « personne » de la barre
+// du haut est montré quand le choix est proposé (même condition que
+// « Toutes | Les miennes ») ; il est enfoncé, et le bandeau « Seulement les
+// miennes · Tout afficher » montré, quand « Les miennes » est appliqué ;
+// sinon, aucune ligne sous la barre
+export function mineBar(state, mine) {
+  const on = effectiveMine(state, mine);
+  return { toggle: scopeOffered(state), pressed: on, banner: on };
+}
+
 // --- Tuile « Échéances » de l'Accueil (décision du 23 novembre 2026) ---
 // Trois lignes : « En retard », « Aujourd'hui », « Plus tard » (Demain,
 // Cette semaine et Plus tard de l'écran, réunis). Les nombres sont ceux de

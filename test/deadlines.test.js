@@ -212,9 +212,11 @@ test('écran : cocher seulement avec le droit, par l\'opération de la liste (fi
   assert.match(screen, /if \(current && current\.dueDate === next\) actions\.updateItem\(current, before\);/);
   assert.match(read('public/js/actions.js'), /export function checkItem\(item, checked\) \{\s*const next = checked \? nextDueOf\(item\) : null;\s*return perform\(\{ type: 'item\.check', itemId: item\.id, checked, \.\.\.\(next \? \{ nextDue: next \} : \{\}\) \}\);\s*\}/);
   assert.doesNotMatch(screen, /fetch\(|api\.js|innerHTML/);
-  // Un seul .focus() : la case d'un jour du calendrier, après une flèche du
-  // clavier (un bouton, jamais un champ ; test/focus.test.js)
-  assert.deepEqual([...code('public/js/screens/deadlines.js').matchAll(/([\w$.]+?)\??\.focus\(/g)].map((m) => m[1]), ['day']);
+  // Trois .focus(), tous sur un bouton, jamais un champ (test/focus.test.js) :
+  // l'autre vue (barre étroite du téléphone, après un appui), le bouton
+  // « personne » (après « Tout afficher »), la case d'un jour du calendrier
+  // (après une flèche du clavier)
+  assert.deepEqual([...code('public/js/screens/deadlines.js').matchAll(/([\w$.]+?)\??\.focus\(/g)].map((m) => m[1]), ['other', 'mineToggle', 'day']);
   // Toucher la ligne : la tâche s'ouvre dans sa liste (fiche à l'arrivée, à consulter en lecture seule)
   assert.match(screen, /app\.openItem = \{ listId: item\.listId, itemId: item\.id \};\s*navigate\('list', \{ id: item\.listId \}\);/);
   const list = read('public/js/screens/list.js');

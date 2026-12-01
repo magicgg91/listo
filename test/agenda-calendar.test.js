@@ -206,11 +206,12 @@ test('choix de la vue : « Liste » au départ, retenu sur cet appareil seulemen
   for (const file of ['public/js/store.js', 'public/js/actions.js', 'public/js/queue.js']) assert.doesNotMatch(read(file), /listo-agenda-vue|saveAgendaView/, file);
 });
 
-test('écran : « Liste | Calendrier » sous le titre, grille accessible, jour choisi et aujourd\'hui sans la couleur seule, jour vide', () => {
+test('écran : « Liste | Calendrier » (barre du haut du téléphone, sous le titre sur ordinateur), grille accessible, jour choisi et aujourd\'hui sans la couleur seule, jour vide', () => {
   const screen = code('public/js/screens/deadlines.js');
-  // Le choix de la vue : un groupe de boutons radio nommé, au-dessus de « Toutes | Les miennes » (téléphone), à côté (ordinateur)
-  assert.match(screen, /h\('div', \{ class: 'segmented rdv-view', role: 'radiogroup', 'aria-label': t\('agenda\.vue\.label'\) \}, viewButtons\)/);
-  assert.match(screen, /search\.bar,\s*viewSwitch,\s*scope,\s*content\);/);
+  // Le choix de la vue : un groupe de boutons radio nommé ; ordinateur : en mots, à côté de « Toutes | Les miennes » ;
+  // téléphone (1er décembre 2026) : deux icônes dans la barre du haut (test/agenda-barre.test.js)
+  assert.match(screen, /h\('div', \{ class: pc \? 'segmented rdv-view' : 'rdv-views', role: 'radiogroup', 'aria-label': t\('agenda\.vue\.label'\) \}, viewButtons\)/);
+  assert.match(screen, /search\.bar,\s*mineBanner,\s*content\);/);
   assert.match(screen, /h\('div', \{ class: 'pc-tools' \}, viewSwitch, scope, searchMeta\)/);
   assert.match(screen, /saveAgendaView\(view\);/);
   // Ouvert depuis une ligne de la tuile : la vue Liste à sa section, sans changer le choix retenu

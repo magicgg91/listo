@@ -109,7 +109,17 @@ export const STOP_FALLBACK_MS = 3000;
 // commit() : finit tout de suite en gardant le texte affiché (« + » touché
 // pendant l'écoute) et le renvoie ; cancel() : abandonne sans rien garder
 // ni prévenir (écran quitté, « Annuler »).
-export function createDictation({ Recognition = recognitionOf(), onChange = () => {}, onError = () => {}, timers = { set: setTimeout, clear: clearTimeout } } = {}) {
+// Minuteries du navigateur. Appelées par une petite fonction, jamais comme
+// « timers.set(…) » : un navigateur refuse setTimeout appelé comme méthode
+// d'un autre objet (« Illegal invocation ») ; c'est ce qui empêchait le
+// micro rouge et la fermeture de « Note dictée » d'arrêter l'écoute
+// (corrigé le 1er décembre 2026, test/dictee.test.js).
+const BROWSER_TIMERS = {
+  set: (fn, ms) => setTimeout(fn, ms),
+  clear: (id) => clearTimeout(id),
+};
+
+export function createDictation({ Recognition = recognitionOf(), onChange = () => {}, onError = () => {}, timers = BROWSER_TIMERS } = {}) {
   let recognition = null;
   let state = 'idle';
   let session = 0; // chaque dictée a son numéro : les événements d'une ancienne sont ignorés
@@ -187,8 +197,17 @@ export function createDictation({ Recognition = recognitionOf(), onChange = () =
       return;
     }
     timers.clear(fallback);
+    // Le navigateur n'a pas fini à temps (certains ignorent stop()) : la
+    // reconnaissance est coupée, le texte affiché est gardé
     fallback = timers.set(() => {
-      if (id === session && state === 'listening') finish();
+      if (id !== session || state !== 'listening') return;
+      const current = recognition;
+      finish();
+      try {
+        current?.abort();
+      } catch {
+        // déjà arrêtée : rien à faire
+      }
     }, STOP_FALLBACK_MS);
   }
 

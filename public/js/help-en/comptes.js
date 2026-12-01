@@ -66,7 +66,7 @@ export default {
         { sub: "Changing an account's role" },
         { ul: [
           "Administration, “Accounts” tab, the account's ⋮ button: its page opens (on a computer, to the right of the list). Tap “User”, “Guest” or “Admin”.",
-          "From “User” to “Guest”: a confirmation says what changes, and what they keep (their allowed and enabled features don't change, lists included: untick what's needed afterwards). What's already shared with the person stays shared; their public links are stopped. Not possible while a wish list is meant for them.",
+          "From “User” to “Guest”: a confirmation says what changes, and what they keep (their allowed and enabled features don't change, lists included: untick what's needed afterwards). What's already shared with the person stays shared, except appointments: their appointments are then seen by them only, even those they had shared (nothing is erased: back as a user, their shares come back); their public links are stopped. Not possible while a wish list is meant for them.",
           "From “Guest” to “User”: a confirmation says they'll be visible to the whole family again, and will see all the accounts.",
           "A guest doesn't become an Admin directly, nor an Admin a guest: go through “User” first. Nobody changes their own role, and there's always at least one active Admin.",
         ] },

@@ -670,7 +670,7 @@ On an account's page (Administration, “Accounts” tab, ⋮ button), under “
 **Changing an account's role**
 
 - Administration, “Accounts” tab, the account's ⋮ button: its page opens (on a computer, to the right of the list). Tap “User”, “Guest” or “Admin”.
-- From “User” to “Guest”: a confirmation says what changes, and what they keep (their allowed and enabled features don't change, lists included: untick what's needed afterwards). What's already shared with the person stays shared; their public links are stopped. Not possible while a wish list is meant for them.
+- From “User” to “Guest”: a confirmation says what changes, and what they keep (their allowed and enabled features don't change, lists included: untick what's needed afterwards). What's already shared with the person stays shared, except appointments: their appointments are then seen by them only, even those they had shared (nothing is erased: back as a user, their shares come back); their public links are stopped. Not possible while a wish list is meant for them.
 - From “Guest” to “User”: a confirmation says they'll be visible to the whole family again, and will see all the accounts.
 - A guest doesn't become an Admin directly, nor an Admin a guest: go through “User” first. Nobody changes their own role, and there's always at least one active Admin.
 
@@ -984,7 +984,7 @@ Tap an appointment: its sheet says when, the repeat, the place, the reminder, th
 - Deleting a whole appointment puts it in the “Trash” in Settings, “Appointments” tab, for 30 days; “Restore” brings it back, for its people too ([8.7 Owner: duplicating, deleting, restoring](#corbeille)).
 - A blue dot marks an appointment changed by someone else since your last visit; opening its sheet clears it. When someone changes or cancels an appointment you see, a “Changes” notification tells you, at most one per appointment every quarter of an hour; when one is shared with you, a “Sharing” notification.
 - Everything works offline, except sharing.
-- A guest account only sees its own appointments, when the Admin ticked “Agenda” for it ([4.3 Account roles: Admin, User, Guest](#roles-comptes)); nobody shares any with it.
+- A guest account only sees its own appointments, when the Admin ticked “Agenda” for it ([4.3 Account roles: Admin, User, Guest](#roles-comptes)); nobody shares any with it. Those of a user who became a guest are then seen by them only, even if they had shared them before (nothing is erased).
 - An AI assistant can read your appointments and, if you allow it, create, edit or delete them, with your rights ([9.8 The Agenda](#claude-agenda)).
 
 <a id="notes"></a>

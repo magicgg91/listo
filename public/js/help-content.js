@@ -541,7 +541,7 @@ export const GUIDE = [
           { sub: 'Changer le rôle d\'un compte' },
           { ul: [
             'Administration, onglet « Comptes », bouton ⋮ du compte : sa page s\'ouvre (sur ordinateur, à droite de la liste). Touchez « Utilisateur », « Invité » ou « Admin ».',
-            'D\'« Utilisateur » à « Invité » : une confirmation dit ce qui change, et ce qu\'elle garde (ses fonctions autorisées et activées ne changent pas, listes comprises : décochez ensuite ce qu\'il faut). Ce qui est déjà partagé avec la personne le reste ; ses liens publics sont arrêtés. Impossible tant qu\'une liste d\'envies lui est destinée.',
+            'D\'« Utilisateur » à « Invité » : une confirmation dit ce qui change, et ce qu\'elle garde (ses fonctions autorisées et activées ne changent pas, listes comprises : décochez ensuite ce qu\'il faut). Ce qui est déjà partagé avec la personne le reste, sauf les rendez-vous : ses rendez-vous ne sont plus vus que d\'elle, même ceux qu\'elle avait partagés (rien n\'est effacé : redevenue utilisateur, ses partages reviennent) ; ses liens publics sont arrêtés. Impossible tant qu\'une liste d\'envies lui est destinée.',
             'D\'« Invité » à « Utilisateur » : une confirmation dit qu\'elle sera de nouveau visible de toute la famille, et verra tous les comptes.',
             'Un invité ne devient pas Admin directement, ni un Admin invité : on passe d\'abord par « Utilisateur ». Personne ne change son propre rôle, et il reste toujours au moins un Admin actif.',
           ] },
@@ -863,7 +863,7 @@ export const GUIDE = [
             'Supprimer tout un rendez-vous le met dans la « Corbeille » des Réglages, onglet « Rendez-vous », pendant 30 jours ; « Restaurer » le remet, pour ses personnes aussi ([[corbeille]]).',
             'Un point bleu signale un rendez-vous changé par quelqu\'un d\'autre depuis votre dernière visite ; ouvrir sa fiche l\'efface. Quand quelqu\'un change ou annule un rendez-vous que vous voyez, une notification « Modifications » vous le dit, une par rendez-vous et par quart d\'heure au plus ; quand on vous en partage un, une notification « Partage ».',
             'Tout marche hors ligne, sauf le partage.',
-            'Un compte invité ne voit que ses propres rendez-vous, quand l\'Admin lui a coché « Agenda » ([[roles-comptes]]) ; personne ne lui en partage.',
+            'Un compte invité ne voit que ses propres rendez-vous, quand l\'Admin lui a coché « Agenda » ([[roles-comptes]]) ; personne ne lui en partage. Ceux d\'un utilisateur devenu invité ne sont plus vus que de lui, même s\'il les avait partagés avant (rien n\'est effacé).',
             'Un assistant IA peut lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer, avec vos droits ([[claude-agenda]]).',
           ] },
         ],

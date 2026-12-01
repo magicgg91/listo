@@ -76,4 +76,21 @@ export default {
   // Cloche de l'Accueil
   'inbox.cloche': 'Notifications',
   'inbox.cloche.nonLues': { one: 'Notifications, {count} non lue', other: 'Notifications, {count} non lues' },
+
+  // Rendez-vous de l'Agenda : titre relu à l'affichage, jamais gardé
+  'inbox.rdv.modifie': { one: '{people} a modifié « {title} »', other: '{people} ont modifié « {title} »' },
+  'inbox.rdv.modifie.sansTitre': { one: '{people} a modifié un rendez-vous', other: '{people} ont modifié un rendez-vous' },
+  'inbox.rdv.annuleFois': { one: '{people} a annulé « {title} » du {date}', other: '{people} ont annulé « {title} » du {date}' },
+  'inbox.rdv.annuleFois.sansTitre': { one: '{people} a annulé un rendez-vous du {date}', other: '{people} ont annulé un rendez-vous du {date}' },
+  'inbox.rdv.annule': { one: '{people} a annulé le rendez-vous du {date}', other: '{people} ont annulé le rendez-vous du {date}' },
+  'inbox.rdv.partage': '{actor} a partagé le rendez-vous « {title} » avec vous',
+  'inbox.rdv.partage.sansTitre': '{actor} a partagé un rendez-vous avec vous',
+  'inbox.rdv.unRendezVous': 'Un rendez-vous',
+  'inbox.rdv.rappel.aujourdhui': '{name} à {time}',
+  'inbox.rdv.rappel.demain': '{name} demain à {time}',
+  'inbox.rdv.rappel.date': '{name} le {date} à {time}',
+  'inbox.rdv.rappel.journee.aujourdhui': '{name} aujourd\'hui',
+  'inbox.rdv.rappel.journee.demain': '{name} demain',
+  'inbox.rdv.rappel.journee.date': '{name} le {date}',
+  'inbox.indisponible.rdv': 'Ce rendez-vous n\'est plus disponible',
 };

@@ -121,4 +121,22 @@ export default {
   'alertes.test.expire': 'This device\'s subscription has expired. Turn notifications off, then on again.',
   'alertes.test.refuse': 'The notification service refused to send it. Try again later.',
   'alertes.test.sansReponse': 'The notification service didn\'t respond. Try again later.',
+
+  // Agenda appointments (server/notify.js): changes, cancellations,
+  // sharing, reminders, morning summary
+  'alertes.rdv.modifie': { one: '{people} changed “{title}”', other: '{people} changed “{title}”' },
+  'alertes.rdv.annuleFois': { one: '{people} cancelled “{title}” on {date}', other: '{people} cancelled “{title}” on {date}' },
+  'alertes.rdv.annule': { one: '{people} cancelled “{title}”', other: '{people} cancelled “{title}”' },
+  'alertes.rdv.le': 'On {date}',
+  'alertes.rdv.partage': '{actor} shared the appointment “{title}” with you',
+  'alertes.rdv.partage.modification': 'You can edit it.',
+  'alertes.rdv.partage.lecture': 'Read only.',
+  'alertes.rdv.activer': 'Enable “Agenda” in Settings › Features to see it.',
+  'alertes.rdv.rappel.aujourdhui': '{title} at {time}',
+  'alertes.rdv.rappel.demain': '{title} tomorrow at {time}',
+  'alertes.rdv.rappel.date': '{title} on {date} at {time}',
+  'alertes.rdv.rappel.journee.aujourdhui': '{title} today',
+  'alertes.rdv.rappel.journee.demain': '{title} tomorrow',
+  'alertes.rdv.rappel.journee.date': '{title} on {date}',
+  'alertes.rdv.aujourdhui': { one: '{count} appointment today', other: '{count} appointments today' },
 };

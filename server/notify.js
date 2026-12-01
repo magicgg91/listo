@@ -117,6 +117,7 @@ import { noteAccess } from './notes.js';
 import { noteTitle, noteExcerpt } from '../public/js/notes.js';
 import { projectAccess } from './projects.js';
 import { createFeatures, LISTS_NOT_ALLOWED } from './features.js';
+import { occurrenceAt } from '../public/js/appointments.js';
 
 export const CATEGORIES = ['changes', 'due', 'wishes', 'sharing'];
 export const DEFAULT_SETTINGS = { changes: true, due: true, wishes: true, sharing: true, detail: false };
@@ -171,6 +172,7 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
   const noteUrl = (noteId) => `${origin}/#/notes/${encodeURIComponent(noteId)}`;
   const projectUrl = (projectId) => `${origin}/#/projets/${encodeURIComponent(projectId)}`;
   const cardUrl = (projectId, cardId) => `${projectUrl(projectId)}/cartes/${encodeURIComponent(cardId)}`;
+  const appointmentUrl = (id) => `${origin}/#/agenda/rendez-vous/${encodeURIComponent(id)}`;
 
   const q = {
     settings: db.prepare('SELECT changes, due, wishes, sharing, detail FROM push_settings WHERE user_id = ?'),
@@ -526,7 +528,7 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
   // Envoie les groupes dont la fenêtre de 60 s est passée (listes), puis
   // ceux des notes qui sont mûrs
   async function flushDue() {
-    await Promise.all([flushLists(), flushNotes(), flushProjects()]);
+    await Promise.all([flushLists(), flushNotes(), flushProjects(), flushAppointments()]);
   }
   async function flushLists() {
     const due = [...groups.values()].filter((group) => ctx.now() - group.firstAt >= GROUP_MS);
@@ -822,6 +824,173 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
     }));
   }
 
+  // --- Rendez-vous de l'Agenda (docs/cadrage-agenda.md, étape 2) ---
+  // « Modifications » : quelqu'un change ou annule un rendez-vous que je
+  // vois ; regroupées comme les notes (la première une minute après la
+  // première action, puis une seule par rendez-vous et par personne par
+  // quart d'heure), jamais à l'auteur ; déjà vu (la fiche ouverte a dépassé
+  // cette version) : rien. « Couper les notifications » du rendez-vous
+  // (appointment_user_state.muted_push) ; Agenda non utilisé : rien. La
+  // page Notifications ne garde ni le titre, ni le lieu, ni la note : le
+  // titre est relu à l'affichage (server/inbox.js) ; un rendez-vous annulé
+  // en entier y est désigné par sa date.
+  // Ce qui est gardé en attendant l'envoi : des identifiants et des dates.
+  const appointmentGroups = new Map(); // `${compte}:${rendez-vous}` -> groupe
+  const appointmentSentAt = new Map(); // `${compte}:${rendez-vous}` -> dernier envoi
+  // entry (server/appointments.js, après une écriture réussie) : { kind
+  // ('changed', 'cancelled'), appointmentId, actorId, version, people (qui
+  // le voyait à ce moment), date (fois annulée), all (tout le rendez-vous),
+  // quiet (rien à dire : l'ancienne série d'un « Celui-ci et les suivants ») }
+  function appointmentChanged({ kind, appointmentId, actorId, version = 0, people = [], date = null, all = false, quiet = false }) {
+    if (!actorId || quiet) return;
+    for (const userId of new Set(people)) {
+      if (userId === actorId) continue;
+      const key = `${userId}:${appointmentId}`;
+      let group = appointmentGroups.get(key);
+      if (!group) {
+        group = { userId, appointmentId, firstAt: ctx.now(), actors: [], version: 0, cancelled: [], all: null };
+        appointmentGroups.set(key, group);
+      }
+      if (!group.actors.includes(actorId)) group.actors.push(actorId);
+      group.version = Math.max(group.version, version);
+      if (kind === 'cancelled' && all) group.all = date;
+      else if (kind === 'cancelled' && date && !group.cancelled.includes(date)) group.cancelled.push(date);
+    }
+  }
+
+  // Ligne d'un rendez-vous lue en base pour les règles communes
+  // (public/js/appointments.js)
+  const seriesFromRow = (row) => ({
+    id: row.id, title: row.title, date: row.date, allDay: row.all_day === 1, start: row.start_time, end: row.end_time, place: row.place, note: row.note,
+    repeat: row.repeat, repeatUntil: row.repeat_until, repeatCount: row.repeat_count, remindBefore: row.remind_before,
+    exceptions: db.prepare('SELECT * FROM appointment_exceptions WHERE appointment_id = ?').all(row.id).map((e) => ({
+      date: e.date, deleted: e.deleted === 1,
+      ...(e.title !== null ? { title: e.title } : {}), ...(e.new_date !== null ? { newDate: e.new_date } : {}),
+      ...(e.all_day !== null ? { allDay: e.all_day === 1 } : {}), ...(e.start_time !== null ? { start: e.start_time } : {}),
+      ...(e.end_time !== null ? { end: e.end_time } : {}), ...(e.place !== null ? { place: e.place } : {}), ...(e.note !== null ? { note: e.note } : {}),
+    })),
+  });
+  // Date d'une fois dans la langue du destinataire : « lundi 30 novembre »
+  const longDate = (key, locale) => {
+    const [y, m, d] = key.split('-').map(Number);
+    return formatDate(new Date(Date.UTC(y, m - 1, d)), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }, { locale });
+  };
+  // Annulation du rendez-vous entier : la personne ne le voit plus (il est
+  // dans la corbeille de son propriétaire). Relu : compte actif, Agenda
+  // utilisé, toujours parmi ses personnes, notifications du rendez-vous
+  // non coupées.
+  const cancelledFor = db.prepare(`SELECT appointments.title, appointments.owner_id, appointments.deleted_at,
+      (SELECT 1 FROM appointment_members m WHERE m.appointment_id = appointments.id AND m.user_id = :userId) AS member,
+      COALESCE((SELECT muted_push FROM appointment_user_state s WHERE s.appointment_id = appointments.id AND s.user_id = :userId), 0) AS muted_push,
+      (SELECT active FROM users WHERE users.id = :userId) AS user_active
+    FROM appointments WHERE appointments.id = :id`);
+
+  async function flushAppointments() {
+    const now = ctx.now();
+    const work = [];
+    for (const [key, group] of [...appointmentGroups]) {
+      if (now - group.firstAt < GROUP_MS) continue;
+      if (now - (appointmentSentAt.get(key) ?? -Infinity) < NOTE_QUIET_MS) continue;
+      appointmentGroups.delete(key);
+      if (!settingsOf(group.userId).changes || !features.agendaOn(group.userId)) continue;
+      const locale = localeOf(group.userId);
+      const people = peopleList(locale, group.actors.map((id) => q.name.get(id) ?? translate(locale, 'alertes.ancienMembre')));
+      const actors = group.actors.map((id) => q.name.get(id)).filter(Boolean);
+      const detail = settingsOf(group.userId).detail;
+      if (group.all) {
+        // Tout le rendez-vous annulé (corbeille)
+        const row = cancelledFor.get({ id: group.appointmentId, userId: group.userId });
+        if (!row || !row.deleted_at || row.user_active !== 1 || row.muted_push === 1 || (row.owner_id !== group.userId && row.member !== 1)) continue;
+        appointmentSentAt.set(key, now);
+        const entry = { category: 'changes', textKey: 'appointment.cancelled', params: { actors, date: group.all }, targetType: 'appointment', targetId: group.appointmentId };
+        work.push(deliver(group.userId, entry, () => buildMessage({
+          title: translate(locale, 'alertes.rdv.annule', { people, count: group.actors.length, title: row.title }),
+          body: detail ? translate(locale, 'alertes.rdv.le', { date: longDate(group.all, locale) }) : '',
+          navigate: `${origin}/#/agenda`, tag: `rdv-${group.appointmentId}`, locale,
+        })));
+        continue;
+      }
+      const seen = ctx.appointments?.visibleTo(group.userId, group.appointmentId);
+      if (!seen || seen.state.muted_push === 1) continue;
+      if (seen.state.last_seen_version >= group.version) continue; // déjà vu
+      appointmentSentAt.set(key, now);
+      const entry = {
+        category: 'changes',
+        textKey: 'appointment.changes',
+        params: { actors, cancelled: group.cancelled.slice(0, 20) },
+        targetType: 'appointment',
+        targetId: seen.row.id,
+        groupKey: `changes:appointment:${seen.row.id}`,
+      };
+      const one = group.cancelled.length === 1 ? group.cancelled[0] : null;
+      work.push(deliver(group.userId, entry, () => buildMessage({
+        title: one
+          ? translate(locale, 'alertes.rdv.annuleFois', { people, count: group.actors.length, title: seen.row.title, date: longDate(one, locale) })
+          : translate(locale, 'alertes.rdv.modifie', { people, count: group.actors.length, title: seen.row.title }),
+        body: '',
+        navigate: appointmentUrl(seen.row.id), tag: `rdv-${seen.row.id}`, locale,
+      })));
+    }
+    await Promise.all(work);
+  }
+
+  // « Partage » : on m'ajoute à un rendez-vous. Remise même si la personne
+  // a désactivé l'Agenda (avec l'invitation à l'activer, comme les projets) ;
+  // jamais à un compte qui n'a pas l'Agenda autorisé (un invité : ne
+  // reçoit jamais de partage de toute façon).
+  function appointmentShared({ appointmentId, userId, actorId }) {
+    if (userId === actorId || !settingsOf(userId).sharing) return;
+    const refusal = features.agendaRefusal(userId);
+    if (refusal === 'ops.agendaNonAutorise') return;
+    const row = db.prepare(`SELECT appointments.id, appointments.title, appointments.deleted_at,
+        (SELECT access FROM appointment_members m WHERE m.appointment_id = appointments.id AND m.user_id = ?) AS member_access
+      FROM appointments WHERE id = ?`).get(userId, appointmentId);
+    if (!row || row.deleted_at || !row.member_access) return;
+    const off = refusal !== null;
+    const locale = localeOf(userId);
+    const actor = q.name.get(actorId) ?? translate(locale, 'alertes.quelquun');
+    const canEdit = row.member_access === 'modification';
+    const entry = {
+      category: 'sharing',
+      textKey: 'appointment.shared',
+      params: { actor: q.name.get(actorId) ?? null, access: canEdit ? 'modification' : 'lecture' },
+      targetType: 'appointment',
+      targetId: appointmentId,
+    };
+    deliver(userId, entry, () => buildMessage({
+      title: translate(locale, 'alertes.rdv.partage', { actor, title: row.title }),
+      body: translate(locale, off ? 'alertes.rdv.activer' : canEdit ? 'alertes.rdv.partage.modification' : 'alertes.rdv.partage.lecture'),
+      navigate: off ? `${origin}/#/reglages/fonctions` : appointmentUrl(appointmentId), tag: `partage-rdv-${appointmentId}`, locale,
+    }));
+  }
+
+  // Rappel d'une fois : page Notifications (ni titre ni lieu : relus à
+  // l'affichage) ; téléphone : le titre (c'est le rendez-vous lui-même),
+  // l'heure, et avec le détail le lieu
+  function appointmentReminderEntry(id, occurrence, today) {
+    const when = occurrence.date === today ? 'today' : occurrence.date === dayShift(today, 1) ? 'tomorrow' : 'date';
+    return {
+      category: 'due',
+      textKey: 'appointment.reminder',
+      params: { time: occurrence.allDay ? null : occurrence.start, date: occurrence.date, when, allDay: occurrence.allDay },
+      targetType: 'appointment',
+      targetId: id,
+    };
+  }
+  function appointmentReminderMessage(id, occurrence, detail, today, locale) {
+    const when = occurrence.date === today ? 'aujourdhui' : occurrence.date === dayShift(today, 1) ? 'demain' : 'date';
+    const time = occurrence.allDay ? null : timeLabel(occurrence.start, { locale });
+    const values = { title: occurrence.title, time, date: longDate(occurrence.date, locale) };
+    const keys = {
+      aujourdhui: ['alertes.rdv.rappel.aujourdhui', 'alertes.rdv.rappel.journee.aujourdhui'],
+      demain: ['alertes.rdv.rappel.demain', 'alertes.rdv.rappel.journee.demain'],
+      date: ['alertes.rdv.rappel.date', 'alertes.rdv.rappel.journee.date'],
+    }[when];
+    const key = keys[occurrence.allDay ? 1 : 0];
+    const body = detail && occurrence.place ? occurrence.place : '';
+    return buildMessage({ title: translate(locale, key, values), body, navigate: appointmentUrl(id), tag: `rappel-rdv-${id}-${occurrence.original}`, locale });
+  }
+
   // --- c) Envies : réservation ou participation ---
   // recipients : membres qui voient les réservations (calculés par
   // server/reservations.js) ; actor : { userId } ou { visitorName }
@@ -889,12 +1058,14 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
   // tasks : les tâches ; cards : les cartes des projets montrés dans
   // Échéances (étape 4 du cadrage des projets). Sans carte, le message est
   // celui d'avant (« 3 tâches à faire aujourd'hui »).
-  function digestMessage(tasks, cards, today, detail, locale) {
+  function digestMessage(tasks, cards, today, detail, locale, appointments = 0) {
     const all = [...tasks, ...cards];
     const dueToday = all.filter((t) => t.due_date === today).length;
     const late = all.length - dueToday;
     const mixed = cards.length > 0;
     const parts = [];
+    // Rendez-vous du jour d'abord : « 2 rendez-vous aujourd'hui »
+    if (appointments) parts.push(translate(locale, 'alertes.rdv.aujourdhui', { count: appointments }));
     if (dueToday) parts.push(translate(locale, mixed ? 'alertes.echeances.aujourdhui.cartes' : 'alertes.echeances.aujourdhui', { count: dueToday }));
     if (late) parts.push(translate(locale, dueToday ? 'alertes.echeances.retard' : mixed ? 'alertes.echeances.retard.seules.cartes' : 'alertes.echeances.retard.seules', { count: late }));
     const lists = [...new Map(tasks.map((t) => [t.list_id, t.list_name])).entries()];
@@ -911,7 +1082,9 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
     // Une seule liste (sans carte) : on l'ouvre ; plusieurs : « Listes » ;
     // avec des cartes : l'écran Agenda (#/agenda, « Échéances » jusqu'au
     // 1er décembre 2026), qui les montre toutes
-    const navigate = mixed ? `${origin}/#/agenda` : lists.length === 1 ? listUrl(lists[0][0]) : `${origin}/#/listes`;
+    const navigate = mixed || appointments ? `${origin}/#/agenda` : lists.length === 1 ? listUrl(lists[0][0]) : `${origin}/#/listes`;
+    // Seulement des rendez-vous : pas de phrase « Dans … »
+    if (!all.length) return buildMessage({ title: parts.join(' · '), body: '', navigate, tag: 'echeances', locale });
     return buildMessage({ title: parts.join(' · '), body, navigate, tag: 'echeances', locale });
   }
 
@@ -936,13 +1109,16 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
       const tasks = features.listsUsed(userId) ? q.dueTasks.all({ userId, today }) : [];
       // Cartes : seulement projets utilisés (autorisés et allumés)
       const cards = features.featuresFor(userId).projects ? q.dueCards.all({ userId, today }) : [];
-      if (!tasks.length && !cards.length) continue;
+      // Rendez-vous du jour (Agenda utilisé ; la même règle que la pastille
+      // verte et la tuile : public/js/appointments.js, countOn)
+      const appointments = ctx.appointments?.countToday(userId, today) ?? 0;
+      if (!tasks.length && !cards.length && !appointments) continue;
       const dueToday = [...tasks, ...cards].filter((task) => task.due_date === today).length;
       // (les nombres seulement : ni nom de tâche, ni titre de carte en base)
-      const params = { today: dueToday, late: tasks.length + cards.length - dueToday, ...(cards.length ? { cards: cards.length } : {}) };
+      const params = { today: dueToday, late: tasks.length + cards.length - dueToday, ...(cards.length ? { cards: cards.length } : {}), ...(appointments ? { appointments } : {}) };
       const entry = { category: 'due', textKey: 'digest', params, targetType: 'deadlines' };
       // Hors plafond horaire, comme avant (une fois par jour)
-      work.push(deliver(userId, entry, () => digestMessage(tasks, cards, today, settings.detail, localeOf(userId)), { ttl, cap: false }));
+      work.push(deliver(userId, entry, () => digestMessage(tasks, cards, today, settings.detail, localeOf(userId), appointments), { ttl, cap: false }));
     }
     await Promise.all(work);
   }
@@ -1003,6 +1179,17 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
         work.push(deliver(userId, reminderEntry(task, list, today), () => reminderMessage(task, list, settingsOf(userId).detail, today, localeOf(userId))));
       }
     }
+    // Rappels des rendez-vous de l'Agenda : choisis (et notés, une fois par
+    // fois et par signature) par server/appointments.js ; ici, les réglages
+    // de chacun (catégorie « Échéances », rendez-vous dont il a coupé les
+    // notifications)
+    for (const reminder of ctx.appointments?.takeReminders(now) ?? []) {
+      const seen = ctx.appointments.visibleTo(reminder.userId, reminder.appointmentId);
+      if (!seen || seen.state.muted_push === 1 || !settingsOf(reminder.userId).due) continue;
+      const occurrence = occurrenceAt(seriesFromRow(seen.row), reminder.occurrence);
+      if (!occurrence) continue;
+      work.push(deliver(reminder.userId, appointmentReminderEntry(seen.row.id, occurrence, today), () => appointmentReminderMessage(seen.row.id, occurrence, settingsOf(reminder.userId).detail, today, localeOf(reminder.userId))));
+    }
     // Rappels des cartes : choisis (et notés, une fois par signature) par
     // server/projects.js ; ici, les réglages de chacun
     for (const reminder of ctx.projects?.takeCardReminders(now) ?? []) {
@@ -1056,12 +1243,13 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
 
   return {
     activity, assigned, wish, sharing, flushDue, runDigest, runReminders, settingsOf, setSettings, mutedLists, setMuted, isMember,
-    noteChanged, noteShared, mutedNotes, setNoteMuted, seesNote, projectActivity, projectShared,
-    pending: () => groups.size + noteGroups.size + projectGroups.size + cardGroups.size,
+    noteChanged, noteShared, mutedNotes, setNoteMuted, seesNote, projectActivity, projectShared, appointmentChanged, appointmentShared,
+    pending: () => groups.size + noteGroups.size + projectGroups.size + cardGroups.size + appointmentGroups.size,
     prune: () => {
       for (const [userId, times] of sentAt) if (!times.some((t) => t > ctx.now() - HOUR)) sentAt.delete(userId);
       for (const [key, at] of noteSentAt) if (ctx.now() - at >= NOTE_QUIET_MS) noteSentAt.delete(key);
       for (const [key, at] of projectSentAt) if (ctx.now() - at >= NOTE_QUIET_MS) projectSentAt.delete(key);
+      for (const [key, at] of appointmentSentAt) if (ctx.now() - at >= NOTE_QUIET_MS) appointmentSentAt.delete(key);
     },
     stop: () => {
       clearInterval(timer);

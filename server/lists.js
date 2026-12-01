@@ -33,6 +33,7 @@
 import { createNewsService } from './news.js';
 import { createNoteService } from './notes.js';
 import { createProjectService } from './projects.js';
+import { createAppointmentService } from './appointments.js';
 import { createInbox, inboxHandlers } from './inbox.js';
 import { createHome } from './home.js';
 import { createFeatures } from './features.js';
@@ -324,6 +325,8 @@ export function createListService(ctx) {
   const notes = ctx.notes ?? (ctx.notes = createNoteService(ctx, { OpError }));
   // Projets (server/projects.js, migration 43) : de même
   const projects = ctx.projects ?? (ctx.projects = createProjectService(ctx, { OpError }));
+  // Rendez-vous de l'Agenda (server/appointments.js, migration 55) : de même
+  const appointments = ctx.appointments ?? (ctx.appointments = createAppointmentService(ctx, { OpError }));
   // Page Notifications (server/inbox.js) : ses opérations hors ligne
   // (« inbox.read », « inbox.delete ») et son empreinte dans la synchronisation
   const inbox = ctx.inbox ?? (ctx.inbox = createInbox(ctx));
@@ -1522,6 +1525,8 @@ export function createListService(ctx) {
   for (const [type, handler] of Object.entries(notes.handlers)) handlers[type] = handler;
   // Opérations des projets (server/projects.js)
   for (const [type, handler] of Object.entries(projects.handlers)) handlers[type] = handler;
+  // Opérations des rendez-vous (server/appointments.js)
+  for (const [type, handler] of Object.entries(appointments.handlers)) handlers[type] = handler;
   // Opérations de la page Notifications (server/inbox.js) : lire, effacer
   for (const [type, handler] of Object.entries(inboxHandlers(inbox, { OpError, now: nowIso }))) handlers[type] = handler;
 
@@ -1563,6 +1568,7 @@ export function createListService(ctx) {
     touchedMine.clear();
     notes.clearNotify();
     projects.clearNotify();
+    appointments.clearNotify();
     try {
       result = db.transaction(() => {
         if (!handler) throw new OpError(400, 'ops.operationInconnue');
@@ -1573,11 +1579,13 @@ export function createListService(ctx) {
       notifyTouched(user); // écriture réussie : les membres sont prévenus
       notes.flushNotify();
       projects.flushNotify();
+      appointments.flushNotify();
     } catch (err) {
       touched.clear(); // refus ou panne : rien n'a changé, personne n'est prévenu
       touchedMine.clear();
       notes.clearNotify();
       projects.clearNotify();
+      appointments.clearNotify();
       if (!(err instanceof OpError)) throw err; // vraie panne : erreur 500
       // Un refus est lui aussi mémorisé : renvoyée, l'opération donnera le
       // même refus (sans rien modifier). extra : ce que le refus apporte en
@@ -1730,6 +1738,9 @@ export function createListService(ctx) {
       // Projets que je vois, leurs cartes et mes réglages (server/projects.js ;
       // rien quand j'ai coupé les projets)
       ...projects.syncFor(user, since),
+      // Rendez-vous de l'Agenda que je vois et mes réglages
+      // (server/appointments.js ; rien quand je n'utilise pas l'Agenda)
+      ...appointments.syncFor(user, since),
       // Page Notifications : seulement son empreinte (le téléphone relit la
       // page, GET /api/inbox, quand elle a changé)
       inboxStamp: inbox.stamp(user.id),

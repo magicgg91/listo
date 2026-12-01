@@ -90,7 +90,7 @@ import { PERSONAL_FEATURES } from '../../public/js/features.js';
 
 // Cases d'un compte écrites dans le journal (en anglais, en chiffres) :
 // notes=1 projects=0 create=0 mcp=0
-const JOURNAL_NAMES = { lists: 'lists', notes: 'notes', projects: 'projects', projectsCreate: 'create', mcp: 'mcp' };
+const JOURNAL_NAMES = { lists: 'lists', notes: 'notes', projects: 'projects', projectsCreate: 'create', mcp: 'mcp', agenda: 'agenda' };
 const journalAccess = (allowed) => Object.fromEntries(PERMISSIONS.map((name) => [JOURNAL_NAMES[name], allowed[name] ? 1 : 0]));
 
 // Cases reçues pour un compte à créer (facultatives : sinon celles du

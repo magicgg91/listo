@@ -33,6 +33,8 @@ import { shareRoutes } from './routes/shares.js';
 import { createNoteShareService } from './note-shares.js';
 import { noteRoutes } from './routes/notes.js';
 import { projectRoutes } from './routes/projects.js';
+import { appointmentRoutes } from './routes/appointments.js';
+import { APPOINTMENT_WRITES_PER_HOUR } from '../public/js/appointments.js';
 import { labelRoutes } from './routes/labels.js';
 import { publicRoutes } from './routes/public.js';
 import { createBackups } from './backup.js';
@@ -193,6 +195,9 @@ export function createApp({
     // Commentaires des cartes : 120 par heure et par compte au plus
     // (server/projects.js, compté par la route POST /api/ops)
     commentWrites: createSaveCounter({ limit: COMMENTS_PER_HOUR, now }),
+    // Écritures des rendez-vous de l'Agenda : 600 par heure et par compte
+    // au plus (server/appointments.js, compté par la route POST /api/ops)
+    appointmentWrites: createSaveCounter({ limit: APPOINTMENT_WRITES_PER_HOUR, now }),
   };
   // Annuaire de chaque compte (server/directory.js) : qui il peut choisir
   // pour partager ; un invité n'y apparaît que pour les Admin
@@ -346,6 +351,7 @@ export function createApp({
   api.use(noteRoutes(ctx));    // partage et lien public d'une note (après listRoutes : utilise ctx.notes)
   api.use(labelRoutes(ctx));   // nouvelle étiquette de note (après listRoutes : utilise ctx.labels)
   api.use(projectRoutes(ctx)); // partage, départ, effacements définitifs des projets (après listRoutes : utilise ctx.projects)
+  api.use(appointmentRoutes(ctx)); // partage d'un rendez-vous de l'Agenda (après listRoutes : utilise ctx.appointments)
   // Page Notifications (GET /api/inbox…) et réglages des notifications
   // (catégories, sourdines par liste et par note) : toujours, car ils
   // valent pour la page comme pour le téléphone
@@ -431,10 +437,12 @@ export function createApp({
     ctx.lists.purgeDeleted();
     ctx.notes.purgeDeleted();     // notes dans la corbeille depuis plus de 30 jours
     ctx.projects.purgeDeleted();  // projets et cartes dans une corbeille depuis plus de 30 jours
+    ctx.appointments.purgeDeleted(); // rendez-vous dans la corbeille depuis plus de 30 jours
     ctx.noteSaves.prune();
     ctx.projectCreations.prune();
     ctx.cardSaves.prune();
     ctx.commentWrites.prune();
+    ctx.appointmentWrites.prune();
     ctx.lists.news.purgeOld();   // nouveautés : journal de plus de 30 jours, 500 événements par liste
     ctx.limiter.prune();
     ctx.uploads.prune();

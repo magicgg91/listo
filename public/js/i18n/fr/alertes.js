@@ -123,4 +123,22 @@ export default {
   'alertes.test.expire': 'L\'abonnement de cet appareil a expiré. Désactivez puis réactivez les notifications.',
   'alertes.test.refuse': 'Le service de notification a refusé l\'envoi. Réessayez plus tard.',
   'alertes.test.sansReponse': 'Le service de notification n\'a pas répondu. Réessayez plus tard.',
+
+  // Rendez-vous de l'Agenda (server/notify.js) : modifications, annulations,
+  // partage, rappels, résumé du matin
+  'alertes.rdv.modifie': { one: '{people} a modifié « {title} »', other: '{people} ont modifié « {title} »' },
+  'alertes.rdv.annuleFois': { one: '{people} a annulé « {title} » du {date}', other: '{people} ont annulé « {title} » du {date}' },
+  'alertes.rdv.annule': { one: '{people} a annulé « {title} »', other: '{people} ont annulé « {title} »' },
+  'alertes.rdv.le': 'Le {date}',
+  'alertes.rdv.partage': '{actor} a partagé le rendez-vous « {title} » avec vous',
+  'alertes.rdv.partage.modification': 'Vous pouvez le modifier.',
+  'alertes.rdv.partage.lecture': 'En lecture seule.',
+  'alertes.rdv.activer': 'Activez « Agenda » dans Réglages › Fonctions pour le voir.',
+  'alertes.rdv.rappel.aujourdhui': '{title} à {time}',
+  'alertes.rdv.rappel.demain': '{title} demain à {time}',
+  'alertes.rdv.rappel.date': '{title} le {date} à {time}',
+  'alertes.rdv.rappel.journee.aujourdhui': '{title} aujourd\'hui',
+  'alertes.rdv.rappel.journee.demain': '{title} demain',
+  'alertes.rdv.rappel.journee.date': '{title} le {date}',
+  'alertes.rdv.aujourdhui': { one: '{count} rendez-vous aujourd\'hui', other: '{count} rendez-vous aujourd\'hui' },
 };

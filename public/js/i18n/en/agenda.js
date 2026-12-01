@@ -6,6 +6,10 @@ export default {
   'agenda.vue.liste': 'List',
   'agenda.vue.calendrier': 'Calendar',
 
+  'agenda.miennes.bouton': 'Only mine',
+  'agenda.miennes.bandeau': 'Only mine',
+  'agenda.miennes.toutAfficher': 'Show all',
+
   'agenda.mois.precedent': 'Previous month, {month}',
   'agenda.mois.suivant': 'Next month, {month}',
   'agenda.aujourdhui': 'Today',

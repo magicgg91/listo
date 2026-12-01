@@ -2261,3 +2261,56 @@ span.nf-task__box::after { display: none; }
 .app--pc .rdv-mark { width: 44px; }
 .app--pc .rdv-mark__tile { width: 28px; height: 28px; border-radius: 8px; }
 .app--pc .rdv-mark .icon { width: 18px; height: 18px; }
+
+/* 16.57 Barre du haut de l'Agenda sur le téléphone (décision du propriétaire
+   du 1er décembre 2026, « B + C » ; l'ordinateur ne change pas : .rdv-view
+   et .deadlines-scope dans .pc-tools). Variables du kit seulement (clair et
+   sombre sans rien de plus). Ordre dans la barre : titre, pastille .sync
+   (réduite à l'icône quand la place manque, 16.10), cloche (Accueil
+   désactivé), .rdv-mine, .rdv-views, « + » .rdv-plus.
+   - Choix de la vue « B » : .rdv-views (role="radiogroup"), pilule de 44 px
+     de haut, deux boutons-icônes .rdv-views__opt (role="radio", nom lu
+     « Liste » / « Calendrier », 40 × 38 px, zone touchée de 44 × 44 px).
+     Vue choisie : aria-checked="true", relevée (fond de surface, bordure,
+     ombre, icône d'accent) ; l'autre est simple.
+   - « Les miennes » « C » : bouton rond .rdv-mine (44 px, icône « personne »,
+     aria-pressed, nom lu « Seulement les miennes »). Relâché : neutre
+     (surface, bordure) ; enfoncé : bordure et icône d'accent, fond d'accent
+     doux. Jamais la couleur seule : aria-pressed, et le bandeau.
+   - Bandeau .rdv-mine-banner sous la barre, seulement quand le filtre est
+     là (dans les deux vues) : icône « personne », .rdv-mine-banner__text
+     (« Seulement les miennes ») et le bouton texte .rdv-mine-banner__all
+     (« Tout afficher », zone touchée de 44 px de haut). Filtre retiré :
+     aucune ligne.
+   - Place (360 px de large, cloche comprise) : .rdv-bar sur la barre ; si le
+     titre « Agenda » ne tient plus en entier une fois la pastille réduite,
+     .rdv-bar--tight resserre les espaces entre les boutons (4 px ; rien
+     entre la pastille et la cloche, dont l'icône est centrée, mais 6 px
+     après elle pour son nombre de non lues ; pilule de 84 px, zones touchées de
+     44 px gardées), puis, en dernier recours,
+     .rdv-bar--narrow montre un seul bouton rond de 44 px, celui de l'autre
+     vue (comme .rdv-mine relâché). Posées par l'écran, qui mesure. */
+.rdv-views { display: inline-flex; flex: none; gap: 2px; margin-right: 8px; padding: 3px; border-radius: var(--radius-pill); background: var(--color-neutral-soft); }
+.rdv-views__opt { position: relative; display: inline-grid; place-items: center; width: 40px; height: 38px; padding: 0; border: 1px solid transparent; border-radius: var(--radius-pill); background: transparent; color: var(--color-text-2); }
+.rdv-views__opt::after { content: ""; position: absolute; inset: -3px -2px -3px -4px; }
+.rdv-views__opt + .rdv-views__opt::after { inset: -3px -4px -3px -2px; }
+.rdv-views__opt[aria-checked="true"] { border-color: var(--color-border); background: var(--color-surface); color: var(--color-accent); box-shadow: var(--shadow-1); }
+.rdv-mine { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-1); margin-right: 6px; }
+.rdv-mine[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); }
+.rdv-mine[hidden], .rdv-mine-banner[hidden] { display: none; }
+.rdv-mine-banner { display: flex; align-items: center; gap: 8px; margin: 0 var(--space-2) var(--space-1); padding: 6px 6px 6px 12px; border-radius: 12px; background: var(--color-accent-soft); color: var(--color-text); font-size: var(--text-sm); font-weight: 600; }
+.rdv-mine-banner .icon { flex: none; width: 16px; height: 16px; }
+.rdv-mine-banner__text { flex: 1; min-width: 0; }
+.rdv-mine-banner__all { position: relative; flex: none; min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-accent-ink); font: inherit; font-weight: 600; }
+.rdv-mine-banner__all::after { content: ""; position: absolute; inset: -6px 0; }
+.rdv-bar--tight .rdv-mine { margin-left: -4px; margin-right: 0; }
+.rdv-bar--tight .icon-btn--badge:not([hidden]) { margin-left: -8px; }
+.rdv-bar--tight .icon-btn--badge:not([hidden]) + .rdv-mine { margin-left: -2px; }
+.rdv-bar--tight .rdv-views { gap: 0; margin-left: -4px; margin-right: 0; padding: 3px 2px; }
+.rdv-bar--tight .rdv-views__opt::after { inset: -3px 0 -3px -4px; }
+.rdv-bar--tight .rdv-views__opt + .rdv-views__opt::after { inset: -3px -4px -3px 0; }
+.rdv-bar--tight .rdv-plus { margin-left: -4px; }
+.rdv-bar--narrow .rdv-views { gap: 0; padding: 0; background: transparent; }
+.rdv-bar--narrow .rdv-views__opt[aria-checked="true"] { display: none; }
+.rdv-bar--narrow .rdv-views__opt { width: 44px; height: 44px; border-color: var(--color-border); border-radius: 50%; background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-1); }
+.rdv-bar--narrow .rdv-views__opt::after { content: none; }

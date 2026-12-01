@@ -5,10 +5,17 @@
 // « echeances. » (public/js/i18n/fr/echeances.js).
 
 export default {
-  // Choix de la vue, sous le titre (retenu sur l'appareil)
+  // Choix de la vue (retenu sur l'appareil ; téléphone : deux icônes dans la
+  // barre du haut, noms lus ; ordinateur : sous le titre)
   'agenda.vue.label': 'Vue de l\'agenda',
   'agenda.vue.liste': 'Liste',
   'agenda.vue.calendrier': 'Calendrier',
+
+  // Téléphone (1er décembre 2026) : bouton « personne » de la barre du haut
+  // (« Les miennes », aria-pressed) et bandeau dessous quand il est enfoncé
+  'agenda.miennes.bouton': 'Seulement les miennes',
+  'agenda.miennes.bandeau': 'Seulement les miennes',
+  'agenda.miennes.toutAfficher': 'Tout afficher',
 
   // Calendrier : navigation dans les mois
   'agenda.mois.precedent': 'Mois précédent, {month}',

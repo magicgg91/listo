@@ -13,8 +13,9 @@
 //   (« Rien ce jour-là » s'il est vide). Les flèches du clavier passent
 //   d'un jour à l'autre (role="grid"). Ordinateur : le mois à gauche (420
 //   px), l'agenda du jour à droite ; « Liste | Calendrier » à côté de
-//   « Toutes | Les miennes ». Téléphone : au-dessus, et pas de loupe dans
-//   le calendrier (la recherche est celle de la vue « Liste »).
+//   « Toutes | Les miennes ». Téléphone (1er décembre 2026, « B ») : deux
+//   icônes dans la barre du haut, juste avant le « + », et pas de loupe
+//   dans le calendrier (la recherche est celle de la vue « Liste »).
 // - Rendez-vous (étape 2 du cadrage, 1er décembre 2026 ;
 //   screens/appointment.js) : « + » rond dans la barre du haut (ordinateur :
 //   « Nouveau rendez-vous » dans l'en-tête et la touche R), qui prend le
@@ -44,7 +45,9 @@
 //   premier plan.
 // - Attribution (11 novembre 2026) : si une de mes listes l'active, un choix
 //   « Toutes / Les miennes » (retenu sur l'appareil) ; « Les miennes » ne
-//   garde que les tâches qui me sont attribuées. Chaque ligne montre aussi
+//   garde que les tâches qui me sont attribuées. Téléphone (1er décembre
+//   2026, « C ») : un bouton rond « personne » dans la barre du haut, et le
+//   bandeau « Seulement les miennes · Tout afficher » quand il est enfoncé. Chaque ligne montre aussi
 //   à qui est la tâche (« Moi » ou le prénom).
 // - Cartes des projets (étape 4 du cadrage docs/cadrage-projets.md,
 //   section 8) : celles des projets où j'ai allumé « Afficher dans
@@ -67,7 +70,7 @@ import { syncPill, toast, drawWhenIdle, offlineBanner, watchNewDay, watchMinute 
 import { topBell } from '../bell.js';
 import { createSearchRow } from '../search-row.js';
 import { isSearching, highlightParts, resultsLabel } from '../search.js';
-import { computeDeadlines, deadlineEntries, appointmentEntries, compareEntries, entryDate, assigneesFor, scopeOffered, loadDeadlineScope, saveDeadlineScope, deadlineProjects } from '../deadlines.js';
+import { computeDeadlines, deadlineEntries, appointmentEntries, compareEntries, entryDate, assigneesFor, scopeOffered, mineBar, loadDeadlineScope, saveDeadlineScope, deadlineProjects } from '../deadlines.js';
 import { appointmentsOn } from '../features.js';
 import { appointmentRow, openAppointment, openAppointmentForm } from './appointment.js';
 import {
@@ -132,20 +135,37 @@ export function renderDeadlines(onLeave) {
   // ligne de la tuile de l'Accueil (« En retard »…) : la vue « Liste »,
   // à sa section, pour cette fois (le choix retenu ne change pas)
   let view = app.openDeadlines ? 'list' : loadAgendaView();
-  const viewButtons = [['list', 'menu-lines', t('agenda.vue.liste')], ['calendar', 'calendar', t('agenda.vue.calendrier')]].map(([value, iconName, label]) => {
-    const button = h('button', { class: 'segmented__opt', type: 'button', role: 'radio', 'data-view': value, onClick: () => {
-      if (view === value) return;
-      view = value;
-      saveAgendaView(view);
-      // Téléphone : la recherche (vue « Liste ») se referme dans le calendrier
-      if (!pc && view === 'calendar') search.close();
-      paintView();
-      draw();
-    } }, icon(iconName, 'icon--sm'), label);
+  // Barre du haut du téléphone : mise à la place disponible (plus bas)
+  let fitBar = () => {};
+  const chooseView = (value, event) => {
+    if (view === value) return;
+    view = value;
+    saveAgendaView(view);
+    // Téléphone : la recherche (vue « Liste ») se referme dans le calendrier
+    if (!pc && view === 'calendar') search.close();
+    paintView();
+    draw();
+    // Barre étroite (.rdv-bar--narrow) : un seul bouton, celui de l'autre
+    // vue ; le bouton touché disparaît, le focus passe à celui qui le
+    // remplace (un bouton, jamais un champ)
+    const touched = event?.currentTarget;
+    if (touched && document.activeElement === touched && !touched.offsetParent) {
+      const other = viewButtons.find((button) => button !== touched);
+      other?.focus();
+    }
+  };
+  const VIEWS = [['list', 'menu-lines', t('agenda.vue.liste')], ['calendar', 'calendar', t('agenda.vue.calendrier')]];
+  // Ordinateur : « Liste | Calendrier » en mots, dans .pc-tools.
+  // Téléphone (1er décembre 2026, « B ») : deux icônes dans la barre du
+  // haut, juste avant le « + » ; le nom de chacune est lu (aria-label)
+  const viewButtons = VIEWS.map(([value, iconName, label]) => {
+    const button = pc
+      ? h('button', { class: 'segmented__opt', type: 'button', role: 'radio', 'data-view': value, onClick: () => chooseView(value) }, icon(iconName, 'icon--sm'), label)
+      : h('button', { class: 'rdv-views__opt', type: 'button', role: 'radio', 'data-view': value, 'aria-label': label, onClick: (event) => chooseView(value, event) }, icon(iconName));
     button.dataset.value = value;
     return button;
   });
-  const viewSwitch = h('div', { class: 'segmented rdv-view', role: 'radiogroup', 'aria-label': t('agenda.vue.label') }, viewButtons);
+  const viewSwitch = h('div', { class: pc ? 'segmented rdv-view' : 'rdv-views', role: 'radiogroup', 'aria-label': t('agenda.vue.label') }, viewButtons);
   const paintView = () => {
     for (const button of viewButtons) button.setAttribute('aria-checked', String(button.dataset.value === view));
     // La loupe du téléphone ne sert que la vue « Liste »
@@ -153,24 +173,48 @@ export function renderDeadlines(onLeave) {
   };
 
   // « Toutes / Les miennes » : seulement si une de mes listes de tâches a
-  // l'attribution activée ; le choix est retenu sur cet appareil
+  // l'attribution activée (ou qu'un projet est montré : scopeOffered) ; le
+  // choix est retenu sur cet appareil. Ordinateur : le choix « Toutes |
+  // Les miennes » dans .pc-tools. Téléphone (1er décembre 2026, « C ») :
+  // un bouton rond « personne » dans la barre du haut (aria-pressed), et,
+  // quand il est enfoncé, le bandeau « Seulement les miennes · Tout
+  // afficher » sous la barre (jamais la couleur seule) ; rien sinon.
   let mine = loadDeadlineScope();
-  const scopeButtons = [['all', t('echeances.filtre.toutes')], ['mine', t('echeances.filtre.miennes')]].map(([value, label]) => {
-    const button = h('button', { class: 'segmented__opt', type: 'button', role: 'radio', onClick: () => {
-      mine = value === 'mine';
-      saveDeadlineScope(mine);
-      paintScope();
-      draw();
-    } });
+  const setMine = (value) => {
+    mine = value;
+    saveDeadlineScope(mine);
+    paintScope();
+    draw();
+  };
+  const scopeButtons = pc ? [['all', t('echeances.filtre.toutes')], ['mine', t('echeances.filtre.miennes')]].map(([value, label]) => {
+    const button = h('button', { class: 'segmented__opt', type: 'button', role: 'radio', onClick: () => setMine(value === 'mine') });
     button.dataset.value = value;
     button.dataset.label = label;
     return button;
-  });
-  const scope = h('div', { class: 'segmented deadlines-scope', role: 'radiogroup', 'aria-label': t('echeances.filtre.label') }, scopeButtons);
+  }) : [];
+  const scope = pc ? h('div', { class: 'segmented deadlines-scope', role: 'radiogroup', 'aria-label': t('echeances.filtre.label') }, scopeButtons) : null;
+  const mineToggle = pc ? null : h('button', { class: 'rdv-mine', type: 'button', hidden: true, 'aria-pressed': 'false', 'aria-label': t('agenda.miennes.bouton'), onClick: () => setMine(!mine) }, icon('user'));
+  // « Tout afficher » : le filtre est retiré, le bandeau disparaît ; le
+  // focus revient sur le bouton « personne » (un bouton, jamais un champ)
+  const mineBanner = pc ? null : h('div', { class: 'rdv-mine-banner', hidden: true },
+    icon('user', 'icon--sm'),
+    h('span', { class: 'rdv-mine-banner__text' }, t('agenda.miennes.bandeau')),
+    h('button', { class: 'rdv-mine-banner__all', type: 'button', onClick: () => {
+      setMine(false);
+      mineToggle.focus();
+    } }, t('agenda.miennes.toutAfficher')));
   const paintScope = () => {
     const offered = scopeOffered(app.data);
-    scope.hidden = !offered;
     if (!offered) mine = false;
+    if (!pc) {
+      const bar = mineBar(app.data, mine);
+      mineToggle.hidden = !bar.toggle;
+      mineToggle.setAttribute('aria-pressed', String(bar.pressed));
+      mineBanner.hidden = !bar.banner;
+      fitBar();
+      return;
+    }
+    scope.hidden = !offered;
     for (const button of scopeButtons) {
       const on = (button.dataset.value === 'mine') === mine;
       button.setAttribute('aria-checked', String(on));
@@ -516,16 +560,42 @@ export function renderDeadlines(onLeave) {
       offlineBanner(),
       content);
   }
-  return h('div', { class: 'screen' },
-    h('header', { class: 'topbar topbar--plain topbar--status' },
-      h('div', { class: 'topbar__main' }, h('h1', { class: 'topbar__title' }, t('echeances.titre'))),
-      syncPill(() => refreshData({ full: true }), { inBar: true }),
-      // Cloche des notifications : Accueil coupé seulement (bell.js)
-      topBell(onLeave),
-      // « + » Nouveau rendez-vous (étape 2 du cadrage)
-      plusButton),
-    search.bar,
+  const title = h('h1', { class: 'topbar__title' }, t('echeances.titre'));
+  const header = h('header', { class: 'topbar topbar--plain topbar--status rdv-bar' },
+    h('div', { class: 'topbar__main' }, title),
+    syncPill(() => refreshData({ full: true }), { inBar: true }),
+    // Cloche des notifications : Accueil coupé seulement (bell.js)
+    topBell(onLeave),
+    // « Les miennes » (bouton « personne »), puis « Liste | Calendrier »
+    // en deux icônes (1er décembre 2026, « C » et « B »)
+    mineToggle,
     viewSwitch,
-    scope,
+    // « + » Nouveau rendez-vous (étape 2 du cadrage)
+    plusButton);
+  // La barre doit tenir sur une ligne, titre « Agenda » entier, jusqu'à
+  // 360 px de large, cloche comprise (Accueil désactivé). La pastille .sync
+  // se réduit d'abord à son icône (ui.js) ; si le titre ne tient toujours pas,
+  // les espaces entre les boutons se resserrent (.rdv-bar--tight), puis,
+  // en dernier recours, « Liste | Calendrier » devient un seul bouton rond,
+  // celui de l'autre vue (.rdv-bar--narrow).
+  fitBar = () => {
+    if (!header.isConnected) return;
+    header.classList.remove('rdv-bar--tight', 'rdv-bar--narrow');
+    for (const step of ['rdv-bar--tight', 'rdv-bar--narrow']) {
+      if (title.scrollWidth <= title.clientWidth + 0.5) return;
+      header.classList.add(step);
+    }
+  };
+  if (typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(() => fitBar());
+    observer.observe(header);
+    onLeave(() => observer.disconnect());
+  }
+  // La cloche apparaît ou disparaît sans que l'écran soit refait (bell.js)
+  onLeave(onDataChange(() => requestAnimationFrame(fitBar)));
+  return h('div', { class: 'screen' },
+    header,
+    search.bar,
+    mineBanner,
     content);
 }

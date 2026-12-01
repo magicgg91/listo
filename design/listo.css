@@ -2178,7 +2178,10 @@ span.nf-task__box::after { display: none; }
 .cal__legend .cal__dot { flex: none; }
 .rdv-pc { display: grid; grid-template-columns: 420px minmax(0, 1fr); align-items: start; gap: 24px; padding: 0 var(--pc-gutter) 24px; }
 .rdv-pc .cal { position: sticky; top: 0; margin: 0; padding: 6px 12px 10px; }
-.rdv-pc .cal__day { height: 54px; gap: 4px; padding-top: 4px; }
+/* Le double cercle du jour choisi qui est aujourd'hui déborde de 4 px
+   autour du numéro : 8 px sous le numéro et des jours de 60 px, pour qu'il
+   ne touche ni ses repères ni ceux de la semaine du dessus */
+.rdv-pc .cal__day { height: 60px; gap: 8px; padding-top: 6px; }
 .rdv-pc .cal__num { width: 34px; height: 34px; }
 .rdv-pc .aisle { position: static; padding: 0 2px; min-height: 40px; }
 .rdv-pc section > ul { margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-1); list-style: none; }

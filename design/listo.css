@@ -2158,6 +2158,10 @@ span.nf-task__box::after { display: none; }
 .cal__month { min-width: 0; margin: 0; padding: 0 2px; font-size: var(--text-item); font-weight: 700; white-space: nowrap; }
 .cal__nav .grow { flex: 1; }
 .cal__nav .btn { margin-right: 2px; }
+/* Petit téléphone : en-tête resserré quand le mois ne tient pas
+   (fitMonthNav, screens/deadlines.js), puis mois abrégé */
+.cal__nav--tight .cal__month { font-size: var(--text-base); }
+.cal__nav--tight .btn--sm { padding: 0 10px; }
 .cal__head, .cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .cal__week { display: contents; }
 .cal__head span { padding: 2px 0 4px; font-size: var(--text-sm); font-weight: 700; color: var(--color-text-2); text-align: center; }

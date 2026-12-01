@@ -17,7 +17,7 @@ import { emptyState } from '../public/js/store.js';
 import { computeDeadlines, deadlineEntries, entryDate } from '../public/js/deadlines.js';
 import {
   isDayKey, monthOf, shiftMonth, daysInMonth, monthGrid, dayForMonth, dayAfterKey, markOfEntry, marksByDay, dayDots,
-  monthTitle, weekdayInitials, dayTitle, dayLabel, legendItems, loadAgendaView, saveAgendaView, VIEW_KEY, tileAppointments, EMPTY_DAY,
+  monthTitle, monthShortTitle, weekdayInitials, dayTitle, dayLabel, legendItems, loadAgendaView, saveAgendaView, VIEW_KEY, tileAppointments, EMPTY_DAY,
 } from '../public/js/agenda-calendar.js';
 import fr from '../public/js/i18n/fr.js';
 import en from '../public/js/i18n/en.js';
@@ -263,4 +263,28 @@ test('tuile « Agenda » de l\'Accueil : trois nombres côte à côte ; rendez-v
   assert.match(home, /return \[caption\(t\('accueil\.agenda\.rendezVous'\)\), rowsOf\(shownToday\.map\(\(info\) => entryRow\(info, wide\)\)\)\];/);
   assert.equal(fr['accueil.echeances'], 'Agenda');
   assert.equal(en['accueil.echeances'], 'Agenda');
+});
+
+// En-tête du calendrier d'un petit téléphone (1er décembre 2026) : le mois
+// abrégé quand il ne tient pas, son nom lu restant entier
+test('en-tête du calendrier : mois abrégé et resserrement sur petit téléphone', async () => {
+  const { setLocale } = await import('../public/js/i18n.js');
+  setLocale('fr');
+  assert.equal(monthShortTitle({ year: 2026, month: 9 }), 'Sept. 2026');
+  assert.equal(monthShortTitle({ year: 2026, month: 11 }), 'Nov. 2026');
+  setLocale('en');
+  assert.equal(monthShortTitle({ year: 2026, month: 9 }), 'Sep 2026');
+  setLocale('fr');
+  const fs = await import('node:fs');
+  const screen = fs.readFileSync(new URL('../public/js/screens/deadlines.js', import.meta.url), 'utf8');
+  // Mois entier d'abord, puis .cal__nav--tight, puis mois abrégé avec le nom lu entier
+  assert.match(screen, /function fitMonthNav\(nav, monthEl, full, short\)/);
+  assert.match(screen, /classList\.add\('cal__nav--tight'\)[\s\S]*textContent = short;[\s\S]*setAttribute\('aria-label', full\)/);
+  // Refait à chaque dessin du mois et quand la largeur change
+  assert.match(screen, /requestAnimationFrame\(fitCalendarNav\)/);
+  assert.match(screen, /fitBar\(\); fitCalendarNav\(\);/);
+  for (const file of ['../public/css/listo.css', '../design/listo.css']) {
+    const css = fs.readFileSync(new URL(file, import.meta.url), 'utf8');
+    assert.match(css, /\.cal__nav--tight \.cal__month \{ font-size: var\(--text-base\); \}/);
+  }
 });

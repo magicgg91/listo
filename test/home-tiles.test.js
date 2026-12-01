@@ -50,7 +50,14 @@ test('réglage de départ : Accueil affiché, toutes les tuiles dans l\'ordre d\
   assert.deepEqual(FORMER_HOME_ORDER, ['deadlines', 'lists', 'gifts', 'notes', 'account', 'projects']);
   assert.deepEqual(START_SCREENS, ['deadlines', 'lists', 'notes', 'projects']);
   assert.deepEqual(WIDE_TILES, ['deadlines', 'gifts', 'projects']);
-  assert.deepEqual(defaultHome(), { enabled: true, start: 'lists', order: HOME_TILES, hidden: [], projectsTile: { mode: 'cards', projectId: null } });
+  // (Accueil à la carte, 1er décembre 2026 : largeurs et contenu des
+  // tuiles, valeurs de départ = l'Accueil d'avant ; test/accueil-perso.test.js)
+  assert.deepEqual(defaultHome(), {
+    enabled: true, start: 'lists', order: HOME_TILES, hidden: [], projectsTile: { mode: 'cards', projectId: null },
+    widths: { deadlines: 'full', lists: 'half', notes: 'half', gifts: 'full', account: 'half', projects: 'full' },
+    agendaTile: { appointments: true, tasks: true, counts: true, below: 'today', next: 3 },
+    listsTile: { mode: 'types', listIds: [] }, notesTile: { count: 2 }, giftsTile: { count: 3 },
+  });
   for (const value of [null, undefined, 'abîmé', 42, {}]) assert.deepEqual(normalizeHome(value), defaultHome());
   assert.equal(firstScreen(null), 'home');
   assert.deepEqual(shownTiles(null), HOME_TILES.filter((name) => name !== 'projects'));
@@ -62,7 +69,7 @@ test('normalizeHome : tuiles inconnues et doublons écartés, tuiles manquantes 
   assert.deepEqual(normalizeHome({ hidden: ['account', 'notes', 'x', 'notes'] }).hidden, ['notes']);
   assert.equal(normalizeHome({ start: 'settings' }).start, 'lists');
   assert.equal(normalizeHome({ enabled: 'non' }).enabled, true);
-  assert.deepEqual(normalizeHome({ enabled: false, start: 'notes' }), { enabled: false, start: 'notes', order: HOME_TILES, hidden: [], projectsTile: { mode: 'cards', projectId: null } });
+  assert.deepEqual(normalizeHome({ enabled: false, start: 'notes' }), { ...defaultHome(), enabled: false, start: 'notes' });
 });
 
 test('homeChangeProblem : tuile inconnue, en double, Compte masqué, premier écran inconnu, rien à modifier', () => {
@@ -81,7 +88,7 @@ test('homeChangeProblem : tuile inconnue, en double, Compte masqué, premier éc
   assert.equal(homeChangeProblem({ start: 'notes' }), null);
   assert.equal(homeChangeProblem({ order: ['notes', 'lists'] }), null);
   assert.deepEqual(applyHomeChange(null, { order: ['notes', 'lists'] }).order, ['notes', 'lists', 'deadlines', 'gifts', 'account', 'projects']);
-  assert.deepEqual(applyHomeChange({ enabled: false, start: 'notes' }, { hidden: ['gifts'] }), { enabled: false, start: 'notes', order: HOME_TILES, hidden: ['gifts'], projectsTile: { mode: 'cards', projectId: null } });
+  assert.deepEqual(applyHomeChange({ enabled: false, start: 'notes' }, { hidden: ['gifts'] }), { ...defaultHome(), enabled: false, start: 'notes', hidden: ['gifts'] });
   // Textes de refus, dans les deux langues
   for (const key of ['ops.accueilReglageInvalide', 'ops.accueilPremierEcranInvalide', 'ops.accueilTuilesInvalides', 'ops.accueilCompteToujours']) {
     assert.ok(fr[key] && en[key], key);
@@ -123,8 +130,8 @@ test('disposition du téléphone : une tuile seule sur sa ligne prend toute la l
 
 test('migration 40 : trois colonnes sur users, valeurs de départ, contrôles ; une base d\'avant migre sans rien changer', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 55);
-  assert.equal(schemaVersion(db), 55);
+  assert.equal(MIGRATIONS.length, 56);
+  assert.equal(schemaVersion(db), 56);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   const row = db.prepare('SELECT home_enabled, home_start, home_tiles FROM users WHERE id = ?').get(id);
   assert.deepEqual(row, { home_enabled: 1, home_start: 'lists', home_tiles: null });
@@ -141,7 +148,7 @@ test('migration 40 : trois colonnes sur users, valeurs de départ, contrôles ; 
   old.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('paul', 'Paul', 'x', 'user')").run();
   old.close();
   const migrated = openDatabase(file);
-  assert.equal(schemaVersion(migrated), 55);
+  assert.equal(schemaVersion(migrated), 56);
   assert.deepEqual(homeFromRow(migrated.prepare("SELECT * FROM users WHERE username = 'paul'").get()), defaultHome());
   migrated.close();
 });
@@ -157,7 +164,7 @@ test('migration 54 (Agenda, 1er décembre 2026) : un ordre gardé égal à l\'an
   add('abime', 'abîmé');
   old.close();
   const db = openDatabase(file);
-  assert.equal(schemaVersion(db), 55);
+  assert.equal(schemaVersion(db), 56);
   const tiles = (username) => db.prepare('SELECT home_tiles FROM users WHERE username = ?').pluck().get(username);
   const home = (username) => homeFromRow(db.prepare('SELECT * FROM users WHERE username = ?').get(username));
   assert.equal(tiles('rien'), null);
@@ -194,7 +201,7 @@ test('serveur : chacun modifie son seul réglage ; /api/me et la synchronisation
   assert.deepEqual(await run(admin, { type: 'account.home', hidden: ['notes'] }), { status: 200 });
   assert.deepEqual(await run(admin, { type: 'account.home', order: ['lists', 'notes', 'deadlines', 'gifts', 'account'] }), { status: 200 });
   assert.deepEqual(await run(admin, { type: 'account.home', enabled: false, start: 'notes' }), { status: 200 });
-  const expected = { enabled: false, start: 'notes', order: ['lists', 'notes', 'deadlines', 'gifts', 'account', 'projects'], hidden: ['notes'], projectsTile: { mode: 'cards', projectId: null } };
+  const expected = { ...defaultHome(), enabled: false, start: 'notes', order: ['lists', 'notes', 'deadlines', 'gifts', 'account', 'projects'], hidden: ['notes'] };
   assert.deepEqual((await admin.get('/api/sync')).body.home, expected);
   assert.deepEqual((await admin.get('/api/me')).body.user.home, expected);
   // Un autre appareil du même compte reçoit le même réglage
@@ -243,7 +250,7 @@ test('serveur : une tuile connue absente de l\'ordre est remise à la fin ; reto
   assert.deepEqual(JSON.parse(app.db.prepare('SELECT home_tiles FROM users WHERE id = 1').pluck().get()), { order: ['notes', 'lists', 'deadlines', 'gifts', 'account', 'projects'], hidden: [] });
   // Une ancienne valeur gardée sans une tuile (ajoutée plus tard) : complétée à la lecture
   app.db.prepare('UPDATE users SET home_tiles = ? WHERE id = 1').run(JSON.stringify({ order: ['account', 'lists'], hidden: ['lists', 'inconnue'] }));
-  assert.deepEqual((await admin.get('/api/sync')).body.home, { enabled: true, start: 'lists', order: ['account', 'lists', 'deadlines', 'notes', 'gifts', 'projects'], hidden: ['lists'], projectsTile: { mode: 'cards', projectId: null } });
+  assert.deepEqual((await admin.get('/api/sync')).body.home, { ...defaultHome(), order: ['account', 'lists', 'deadlines', 'notes', 'gifts', 'projects'], hidden: ['lists'] });
   assert.deepEqual(await run(admin, { type: 'account.home', order: HOME_TILES, hidden: [] }), { status: 200 });
   assert.equal(app.db.prepare('SELECT home_tiles FROM users WHERE id = 1').pluck().get(), null);
 });
@@ -255,9 +262,11 @@ test('ni les assistants IA, ni le lien public, ni l\'administration ne voient ce
   }
   // Seul server/home.js lit et écrit les colonnes
   for (const file of ['server/lists.js', 'server/auth.js', 'server/routes/me.js']) assert.doesNotMatch(read(file), /home_enabled|home_start|home_tiles/, file);
-  assert.match(read('server/home.js'), /UPDATE users SET home_enabled = \?, home_start = \?, home_tiles = \?, home_projects = \?, home_project_id = \? WHERE id = \?/);
+  assert.match(read('server/home.js'), /UPDATE users SET home_enabled = \?, home_start = \?, home_tiles = \?, home_projects = \?, home_project_id = \?, home_options = \? WHERE id = \?/);
+  for (const file of ['server/mcp-tools.js', 'server/mcp.js', 'server/routes/public.js', 'server/routes/admin-users.js', 'server/lists.js', 'server/auth.js']) assert.doesNotMatch(read(file), /home_options/, file);
   // Le compte vient toujours de la session (user.id), jamais de l'opération
-  assert.match(read('server/lists.js'), /const change = \{ enabled: op\.enabled, start: op\.start, order: op\.order, hidden: op\.hidden, projectsTile: op\.projectsTile \};\s*const \{ problem, changed \} = home\.setHome\(user\.id, change, \{ checkProject: \(projectId\) => projects\.projectFor\(user, projectId\) \}\);/);
+  assert.match(read('server/lists.js'), /const change = \{\s*enabled: op\.enabled, start: op\.start, order: op\.order, hidden: op\.hidden, projectsTile: op\.projectsTile,\s*widths: op\.widths, agendaTile: op\.agendaTile, listsTile: op\.listsTile, notesTile: op\.notesTile, giftsTile: op\.giftsTile,\s*\};/);
+  assert.match(read('server/lists.js'), /const \{ problem, changed \} = home\.setHome\(user\.id, change, \{ checkProject: \(projectId\) => projects\.projectFor\(user, projectId\), checkLists \}\);/);
 });
 
 // --- Copie locale du téléphone ---
@@ -266,7 +275,7 @@ test('copie locale : synchronisation, opération hors ligne (mêmes règles), co
   const state = emptyState();
   assert.deepEqual(state.home, defaultHome());
   loadSync(state, { serverTime: 't', listIds: [], lists: [], items: [], stores: [], aisles: [], history: [], home: { enabled: false, start: 'notes', order: ['notes'], hidden: [] } });
-  assert.deepEqual(state.home, { enabled: false, start: 'notes', order: ['notes', 'deadlines', 'lists', 'gifts', 'account', 'projects'], hidden: [], projectsTile: { mode: 'cards', projectId: null } });
+  assert.deepEqual(state.home, { ...defaultHome(), enabled: false, start: 'notes', order: ['notes', 'deadlines', 'lists', 'gifts', 'account', 'projects'] });
   applyOp(state, { type: 'account.home', enabled: true, hidden: ['gifts'] }, { user: { id: 1 } });
   assert.equal(state.home.enabled, true);
   assert.deepEqual(state.home.hidden, ['gifts']);
@@ -292,10 +301,12 @@ test('copie locale : synchronisation, opération hors ligne (mêmes règles), co
 
 test('Accueil : tuiles dans l\'ordre choisi, sans les masquées, une tuile seule en pleine largeur ; coupé, il mène au premier écran', () => {
   const home = code('public/js/screens/home.js');
-  assert.match(home, /import \{ shownTiles, tileLayout, firstScreen \} from '\.\.\/home-tiles\.js';/);
-  assert.match(home, /const present = shownTiles\(app\.data\.home, shownFeatures\(\)\)\.map\(\(name\) => \[name, build\[name\]\(\)\]\)\.filter\(\(\[, el\]\) => el\);/);
-  assert.match(home, /const layout = tileLayout\(present\.map\(\(\[name\]\) => name\)\);/);
-  assert.match(home, /el\.classList\.toggle\('tile--wide', layout\[i\]\.wide\)/);
+  assert.match(home, /import \{ shownTiles, tileLayout, firstScreen, fullTiles, tileWidth, normalizeHome, notesShown, giftsShown \} from '\.\.\/home-tiles\.js';/);
+  // (Accueil à la carte : la largeur choisie de chaque tuile ; « À offrir »
+  // retirée avant la disposition quand je n'ai rien réservé)
+  assert.match(home, /const names = shownTiles\(home, shownFeatures\(\)\)\.filter\(\(name\) => name !== 'gifts' \|\| hasGifts\(app\.data, app\.user\.id\)\);/);
+  assert.match(home, /const layout = tileLayout\(names, fullTiles\(home\)\);/);
+  assert.match(home, /el\.classList\.toggle\('tile--wide', wide\)/);
   // « À offrir » n'est plus large d'office dans le code de la tuile
   assert.doesNotMatch(home, /wide: true/);
   assert.match(home, /const first = firstScreen\(app\.data\.home, shownFeatures\(\)\);\s*if \(first !== 'home'\) \{/);
@@ -402,8 +413,10 @@ test('écran Réglages › Accueil : interrupteurs reliés, Compte grisé, Réor
   assert.match(screen, /role: 'radio', 'aria-checked': String\(chosen\)/);
   assert.match(screen, /chosen \? icon\('check', 'home-start__check'\) : null/);
   // Tout passe par la file d'attente (hors ligne compris)
-  // (Accueil affiché, tuile masquée, ordre, premier écran, contenu de la tuile « Projets »)
-  assert.equal((screen.match(/actions\.setHome\(/g) ?? []).length, 5);
+  // (Accueil affiché, tuile masquée, ordre, premier écran, contenu de la
+  // tuile « Projets » ; Accueil à la carte : largeur, Agenda, Listes, Notes
+  // et « À offrir »)
+  assert.equal((screen.match(/actions\.setHome\(/g) ?? []).length, 9);
   assert.doesNotMatch(screen, /\bput\(|\bpost\(|fetch\(/);
   // Textes
   assert.equal(translate('fr', 'reglages.accueil.monter', { name: 'Notes' }), 'Monter Notes');

@@ -144,8 +144,8 @@ test('tuiles : la tuile Notes n\'est ni affichée ni proposée quand les notes s
 
 test('migration 41 : colonne notes_enabled (1 au départ, 0 ou 1 seulement) ; une base en version 40 migre sans rien changer', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 55);
-  assert.equal(schemaVersion(db), 55);
+  assert.equal(MIGRATIONS.length, 56);
+  assert.equal(schemaVersion(db), 56);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.equal(db.prepare('SELECT notes_enabled FROM users WHERE id = ?').pluck().get(id), 1);
   assert.deepEqual(featuresFromRow(db.prepare('SELECT * FROM users WHERE id = ?').get(id)), defaultFeatures());
@@ -163,7 +163,7 @@ test('migration 41 : colonne notes_enabled (1 au départ, 0 ou 1 seulement) ; un
   old.prepare("INSERT INTO users (username, display_name, password_hash, role, home_enabled, home_start) VALUES ('paul', 'Paul', 'x', 'user', 0, 'notes')").run();
   old.close();
   const migrated = openDatabase(file);
-  assert.equal(schemaVersion(migrated), 55);
+  assert.equal(schemaVersion(migrated), 56);
   const paul = migrated.prepare("SELECT * FROM users WHERE username = 'paul'").get();
   assert.equal(paul.notes_enabled, 1);
   assert.equal(paul.home_enabled, 0);
@@ -431,7 +431,7 @@ test('adresses des notes : menées au premier écran quand les notes sont coupé
 });
 
 test('Accueil, bandeau, menu de gauche, raccourcis : rien des notes quand elles sont coupées', () => {
-  assert.match(code('public/js/screens/home.js'), /const present = shownTiles\(app\.data\.home, shownFeatures\(\)\)\.map/);
+  assert.match(code('public/js/screens/home.js'), /const names = shownTiles\(home, shownFeatures\(\)\)\.filter/);
   const side = code('public/js/screens/pc-side.js');
   // (« Nouvelle liste » et « Nouvelle note » laissent la place à « Nouveau
   // projet » ou « Nouvelle carte » sur les écrans des projets, 25 novembre 2026)
@@ -448,7 +448,7 @@ test('Accueil, bandeau, menu de gauche, raccourcis : rien des notes quand elles 
   assert.match(homeSettings, /const tiles = tilesFor\(home, features\);/);
   assert.match(homeSettings, /startScreens\(features\)\.map\(/);
   assert.match(homeSettings, /actions\.setHome\(\{ order: mergeTileOrder\(home\.order, order\) \}\);/);
-  assert.match(homeSettings, /const key = JSON\.stringify\(\[home, features, reordering, home\.order\.includes\('projects'\) \? choiceText\(home\) : ''\]\);/);
+  assert.match(homeSettings, /const key = JSON\.stringify\(\[home, features, reordering, tilesFor\(home, features\)\.map\(\(name\) => summaryOf\(home, name\)\), hasGifts\(app\.data, app\.user\.id\)\]\);/);
 });
 
 test('Réglages : « Fonctions » juste après « Accueil » (téléphone et ordinateur) ; une seule ligne « Corbeille » (24 novembre 2026)', () => {

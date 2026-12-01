@@ -126,7 +126,7 @@ export const GUIDE = [
             'En français ou en anglais, au choix de chacun dans « Mon compte » ([[langue]]) ; cette aide aussi.',
             'La page Notifications (la cloche de l\'Accueil) garde ce que Listo vous signale. Les notifications sur le téléphone ou l\'ordinateur sont facultatives : désactivées par défaut sur le serveur, puis activées par chacun sur ses appareils ([[notifications]]).',
             'Pas de paiement : pour un cadeau commun, Listo dit qui participe, jamais combien.',
-            'Aucune donnée envoyée ailleurs que sur votre serveur, sauf trois exceptions que l\'on peut désactiver : la vérification d\'une nouvelle version (GitHub, [[version]]), le nom d\'un produit scanné (Open Food Facts, [guide d\'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)) et les notifications, désactivées par défaut (le service de notification de l\'appareil voit l\'heure, la taille et l\'appareil, jamais le texte : [[notif-confidentialite]]). Si vous connectez un assistant IA (Claude, par exemple), le contenu des listes et des notes autorisées lui est envoyé quand vous l\'interrogez ([[claude]]).',
+            'Aucune donnée envoyée ailleurs que sur votre serveur, sauf quatre exceptions que l\'on peut désactiver : la vérification d\'une nouvelle version (GitHub, [[version]]), le nom d\'un produit scanné (Open Food Facts, [guide d\'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)), les notifications, désactivées par défaut (le service de notification de l\'appareil voit l\'heure, la taille et l\'appareil, jamais le texte : [[notif-confidentialite]]), et la dictée vocale, désactivée au départ (votre voix va au service de reconnaissance d\'Apple, de Google ou de Microsoft, jamais à Listo : [[dictee]]). Si vous connectez un assistant IA (Claude, par exemple), le contenu des listes et des notes autorisées lui est envoyé quand vous l\'interrogez ([[claude]]).',
           ] },
         ],
       },
@@ -221,6 +221,7 @@ export const GUIDE = [
           'Quantité lue dans le nom : “6 oeufs” ou “oeufs x6” ([[quantite]]).',
           'Mode scan : le code-barres d\'un produit, photographié, donne son nom ([[scan]]).',
           'Photo d\'un article ([[photo]]).',
+          'Dictée vocale, si vous l\'activez : dicter dans la barre d\'ajout d\'une liste, ou une note rapide ([[dictee]]).',
         ] }],
       },
       {
@@ -619,7 +620,7 @@ export const GUIDE = [
         id: 'ajouter',
         title: 'Ajouter, modifier, cocher, supprimer',
         blocks: [{ ul: [
-          'Ajouter : tapez le nom dans le champ en bas de la liste, puis touchez « + ». Des suggestions s\'affichent pendant la saisie. Dans une liste de courses, pour un nouvel article, Listo demande son rayon, puis s\'en souvient.',
+          'Ajouter : tapez le nom dans le champ en bas de la liste, puis touchez « + ». Des suggestions s\'affichent pendant la saisie. Dans une liste de courses, pour un nouvel article, Listo demande son rayon, puis s\'en souvient. Avec la « Dictée vocale », un micro au bout du champ écrit ce que vous dites ([[dictee]]).',
           '« Souvent ajoutés » (listes de courses) : touchez le champ sans rien taper, ou « + » directement (sans clavier), pour voir les articles les plus ajoutés dans ce magasin ces deux derniers mois, sauf ceux déjà à acheter. Un appui ajoute l\'article (s\'il est dans « Dans le panier », il revient dans la liste) ; l\'encart reste ouvert pour en ajouter d\'autres. La croix « Fermer », ou toucher la liste, le referme ; dès que vous tapez, les suggestions habituelles reprennent. Un article qu\'on n\'achète plus : faites glisser sa ligne vers la gauche, puis « Retirer » (sur ordinateur, l\'œil barré au bout de la ligne). Il n\'est plus proposé dans ce magasin, pour toute la famille, jusqu\'à ce que quelqu\'un l\'ajoute de nouveau.',
           'Après l\'ajout, le clavier se replie. Si la liste est réglée sur « Ouvrir la fiche », la fiche de ce qui vient d\'être ajouté s\'ouvre (sans clavier) : réglez quantité, note, priorité ou échéance, puis la disquette ; la croix la referme sans rien changer, la ligne reste ajoutée.',
           'Modifier : touchez la ligne. La fiche s\'ouvre ; la disquette enregistre.',
@@ -717,6 +718,24 @@ export const GUIDE = [
         ],
       },
       {
+        id: 'dictee',
+        title: 'Dicter au lieu de taper',
+        blocks: [
+          'La « Dictée vocale » écrit ce que vous dites. Elle est désactivée au départ : activez-la pour vous dans Réglages, « Fonctions », groupe « Saisie ». Une feuille dit d\'abord où va votre voix ; « Activer » confirme. Le choix vaut pour tous vos appareils, mais le micro n\'apparaît que sur un navigateur qui sait reconnaître la voix (Safari sur iPhone, Chrome sur Android et sur ordinateur, Edge) ; ailleurs, la ligne est grisée : « Non disponible sur ce navigateur ».',
+          { ul: [
+            'Dans une liste (courses, tâches ou envies) : touchez le micro au bout du champ d\'ajout, avant « Scanner un produit » dans une liste de courses. Le micro devient rouge, le champ prend un liseré rouge et « Je vous écoute… » s\'affiche au-dessus : parlez, le texte s\'écrit dans le champ. L\'écoute s\'arrête toute seule après un silence, ou d\'un appui sur le micro ou sur « Je vous écoute… ».',
+            'Rien n\'est ajouté avant « + » (ou Entrée) : relisez, corrigez si besoin en touchant le champ, puis « + ». Dans une liste de courses ou de tâches, “3 articles seront ajoutés” prévient quand le texte dicté en donne plusieurs (les virgules séparent, comme à la main : [[plusieurs]]) ; une liste d\'envies garde un seul souhait.',
+            'Le clavier ne s\'ouvre pas pour dicter, et la dictée ne met jamais le curseur dans le champ.',
+            'Note rapide : sur l\'écran « Notes », le micro juste avant « + » ; sur l\'Accueil, « Dicter » sous « Nouvelle note » (lu « Dicter une note ») ; sur ordinateur, le micro à côté de « Nouvelle note », en bas du menu de gauche. La feuille « Note dictée » écoute tout de suite et montre le texte. Un appui sur le grand micro arrête, un autre reprend (« Touchez pour reprendre ») : le texte s\'ajoute à la suite. « Enregistrer la note » (grisé pendant l\'écoute et tant que rien n\'est dit) crée une note sans titre, dont les premiers mots servent de titre ; « Note créée » s\'affiche, avec « Ouvrir ». « Annuler » ne garde rien.',
+            'Dans une note ou une description de carte ouverte, il n\'y a pas de micro : celui du clavier du téléphone suffit.',
+            'Hors ligne, le micro est grisé et barré, car la reconnaissance de la voix passe par Internet ; un appui dit « Dictée indisponible hors ligne ». Une note dictée déjà écrite s\'enregistre, elle, même hors ligne.',
+            'La première fois, le téléphone (ou le navigateur) demande l\'autorisation d\'utiliser le micro. Si elle est refusée, un message le dit (« Accès au micro refusé. ») : autorisez le micro pour Listo dans les réglages du téléphone ou du navigateur. Listo ne réessaie jamais tout seul.',
+          ] },
+          { sub: 'Où va votre voix' },
+          'Pour transformer la voix en texte, c\'est le navigateur qui l\'envoie au service de reconnaissance de son éditeur : Apple (iPhone, Safari), Google (Android, Chrome) ou Microsoft (Edge). Listo ne reçoit jamais votre voix et n\'en garde aucun enregistrement : seulement le texte, quand vous l\'ajoutez ou l\'enregistrez, comme si vous l\'aviez tapé. C\'est la quatrième exception au principe “aucune donnée envoyée ailleurs que sur votre serveur”, après la vérification de version, le mode scan et les notifications ([[limites]]) ; désactivée au départ, elle ne concerne que les personnes qui l\'activent.',
+        ],
+      },
+      {
         id: 'scan',
         title: 'Scanner un code-barres',
         blocks: [
@@ -771,7 +790,7 @@ export const GUIDE = [
             'Tuile « Échéances » : « En retard », « Aujourd\'hui » et « Plus tard », avec le nombre de tâches, les mêmes que sur l\'écran « Échéances » (avec son choix « Toutes » ou « Les miennes »). Une ligne ouvre « Échéances » à cet endroit ; sans tâche à faire : « Aucune échéance ». Elle n\'est pas là si vous avez désactivé « Échéances » (voir plus bas).',
             'Tuile « Listes » : une ligne par type de liste que vous avez (« Courses », « Tâches », « Envies »), avec le nombre de listes, et un point bleu si l\'une d\'elles a des nouveautés. Le titre de la tuile ouvre « Listes » sur « Toutes » ; une ligne ouvre « Listes » sur ce type ; sans liste : « Aucune liste » et « Nouvelle liste ».',
             'Tuile « À offrir », sur toute la largeur, seulement si vous réservez un souhait ou participez à un cadeau : le nombre de cadeaux encore à acheter (au bout du titre, qui ouvre la page « À offrir » : [[a-offrir]]) et les trois derniers réservés pas encore achetés (“Pour Zoé · réservé”) ; une ligne ouvre le souhait dans sa liste. Quand tout est acheté : « Tout est acheté ».',
-            'Tuile « Notes » : le nombre de vos notes (au bout du titre), les deux dernières modifiées, quatre sur ordinateur (une ligne ouvre la note) et « Nouvelle note », qui ouvre une nouvelle note ([[notes]]) ; sans note : « Aucune note ».',
+            'Tuile « Notes » : le nombre de vos notes (au bout du titre), les deux dernières modifiées, quatre sur ordinateur (une ligne ouvre la note) et « Nouvelle note », qui ouvre une nouvelle note ([[notes]]) ; sans note : « Aucune note ». Avec la dictée vocale, « Dicter », juste dessous, ouvre la feuille « Note dictée » ([[dictee]]).',
             'Tuile « Compte » : « Mon compte », « Notifications » (la page Notifications, comme la cloche) et « Réglages ». Pour l\'Admin, quand la connexion par un fournisseur d\'identité est activée, « Demandes de compte » apparaît avec leur nombre s\'il y en a en attente.',
             'Le titre d\'une tuile ouvre l\'écran entier. Une adresse inconnue mène aussi à l\'Accueil (Accueil désactivé : au premier écran choisi) ; un lien vers une liste ouvre toujours cette liste.',
           ] },
@@ -792,7 +811,7 @@ export const GUIDE = [
             '« Afficher l\'Accueil » désactivé : Listo s\'ouvre sur le « Premier écran » choisi (« Échéances » quand il est activé, « Listes », « Notes », ou « Projets » quand ils sont activés ; « Listes » au départ), et le bouton « Accueil » disparaît du bandeau du bas. La cloche des notifications passe alors en haut d\'« Échéances », de « Listes » et de « Notes » ([[notif-page]]). Sur ordinateur, l\'entrée « Accueil » du menu de gauche disparaît, et le logo mène au premier écran choisi.',
           ] },
           { sub: 'Choisir ses fonctions' },
-          'Réglages, « Fonctions » (juste sous « Accueil ») choisit les fonctions que vous utilisez : « Échéances » (activé au départ), les notes (activées au départ) et les projets (désactivés au départ : [[projets]]). Une fonction désactivée disparaît de vos écrans, pour vous seul ; rien n\'est effacé. Le choix vaut pour tous vos appareils, et se fait aussi hors ligne. Seules les fonctions que l\'Admin a autorisées pour votre compte sont proposées ([[roles-comptes]]) ; « Échéances » n\'a pas de case de l\'Admin : c\'est votre choix seulement. Un compte invité y trouve aussi « Listes », quand l\'Admin les lui a ouvertes.',
+          'Réglages, « Fonctions » (juste sous « Accueil ») choisit les fonctions que vous utilisez : « Échéances » (activé au départ), les notes (activées au départ) et les projets (désactivés au départ : [[projets]]). Une fonction désactivée disparaît de vos écrans, pour vous seul ; rien n\'est effacé. Le choix vaut pour tous vos appareils, et se fait aussi hors ligne. Seules les fonctions que l\'Admin a autorisées pour votre compte sont proposées ([[roles-comptes]]) ; « Échéances » n\'a pas de case de l\'Admin : c\'est votre choix seulement. Un compte invité y trouve aussi « Listes », quand l\'Admin les lui a ouvertes. Dessous, le groupe « Saisie » propose la « Dictée vocale », désactivée au départ, votre choix seulement elle aussi ([[dictee]]).',
           { ul: [
             'Désactiver « Échéances » : plus de bouton « Échéances » dans le bandeau du bas (un bouton de moins), ni ses deux nombres, plus de tuile « Échéances » sur l\'Accueil ni dans Réglages, « Accueil », plus d\'« Afficher dans Échéances » dans le menu ⋮ des projets ; sur ordinateur, plus d\'entrée « Échéances » dans le menu de gauche. « Échéances » n\'est plus proposé comme premier écran : s\'il l\'était, Listo s\'ouvre sur « Listes ». Un lien vers « Échéances » mène au premier écran.',
             'Rien n\'est effacé : les échéances restent sur les tâches et les cartes, avec « En retard » dans les listes et les projets. Réactivé, tout revient, vos choix « Afficher dans Échéances » compris.',
@@ -812,7 +831,7 @@ export const GUIDE = [
           'Une note garde un texte libre : un code, une recette, des idées. Au départ, elle est à vous seul : personne d\'autre ne la voit, pas même l\'Admin ; vous pouvez la partager ([[notes-partage]]). Le texte garde ses retours à la ligne et peut être mis en forme : titres, gras, listes, cases à cocher, liens (voir « Mise en forme » plus bas) ; les adresses web en http ou https deviennent des liens. Vous ne vous servez pas des notes ? Désactivez-les pour vous seul dans Réglages, « Fonctions » ([[echeances]]) : elles disparaissent de vos écrans, sans rien effacer.',
           { ul: [
             'Écran « Notes » (bandeau du bas, ou tuile « Notes » de l\'Accueil) : les notes « Épinglées » d\'abord, puis les « Autres notes », les plus récemment modifiées en haut. Le bouton de tri en haut (comme dans « Listes ») passe des plus récentes d\'abord à l\'ordre alphabétique, et inversement. La loupe cherche dans les titres, les textes et les noms des étiquettes.',
-            '« + », en haut à droite, ouvre une nouvelle note : le curseur va tout de suite dans le texte. Sur l\'Accueil, « Nouvelle note » fait de même.',
+            '« + », en haut à droite, ouvre une nouvelle note : le curseur va tout de suite dans le texte. Sur l\'Accueil, « Nouvelle note » fait de même. Avec la dictée vocale, le micro juste avant « + » crée une note en la dictant ([[dictee]]).',
             'Une note s\'enregistre toute seule : une seconde après votre dernière frappe, en quittant la note et quand Listo passe en arrière-plan. La mention sous la barre dit « Enregistré », « Enregistrement… » ou « Hors ligne · enregistrée sur ce téléphone » ; hors ligne, la note part au retour du réseau.',
             'Pour écrire dans une note, touchez son texte : le curseur se place à cet endroit. Un lien, lui, s\'ouvre dans un nouvel onglet, et une case se coche.',
             'Menu ⋮ d\'une note (sur sa carte, ou dans la note) : « Épingler » ou « Désépingler », « Partager » (vos notes : avec des personnes ou par un lien) ou « Personnes » (une note qu\'on vous a partagée), « Étiquettes » (si vous pouvez la modifier), « Dupliquer » (une copie à vous, non partagée, dont le titre finit par “(copie)”), « Supprimer » (vos notes) ou « Quitter ».',
@@ -842,7 +861,7 @@ export const GUIDE = [
           { sub: 'Corbeille' },
           'Vos notes supprimées vont dans la « Corbeille » des Réglages, onglet « Notes » (à côté de l\'onglet « Listes ») : elles y restent 30 jours, puis elles sont effacées pour de bon (on n\'y voit jamais les notes des autres). « Restaurer » la remet à sa place (épinglée si elle l\'était) ; « Supprimer définitivement » et « Vider la corbeille » demandent une confirmation. Une note partagée disparaît pour tout le monde ; restaurée, elle revient pour chacun, avec son épingle. Hors ligne, tout cela attend le retour du réseau.',
           { sub: 'Sur ordinateur' },
-          '« Notes » est dans le menu de gauche, avec le nombre de notes (et un point s\'il y a des nouveautés) ; sur les écrans des notes, « Nouvelle note » (touche N) remplace « Nouvelle liste » en bas du menu. Une carte ouvre sa note à la place des cartes, seule au centre, comme une liste ouverte : en haut, « Retour aux notes » (la flèche à gauche), la mention « Enregistré », « Partager » ou « Personnes », l\'épingle et le menu ⋮ ; dessous, le titre et le texte, en lignes pas trop longues pour se lire facilement. Elle s\'enregistre toute seule (hors ligne : « Hors ligne · enregistrée sur cet appareil »). La flèche, Échap (quand vous n\'écrivez pas) ou le retour du navigateur ramènent aux cartes. Sur l\'écran « Notes », la touche « / » cherche dans les notes.',
+          '« Notes » est dans le menu de gauche, avec le nombre de notes (et un point s\'il y a des nouveautés) ; sur les écrans des notes, « Nouvelle note » (touche N) remplace « Nouvelle liste » en bas du menu (avec la dictée vocale, le micro à côté ouvre « Note dictée »). Une carte ouvre sa note à la place des cartes, seule au centre, comme une liste ouverte : en haut, « Retour aux notes » (la flèche à gauche), la mention « Enregistré », « Partager » ou « Personnes », l\'épingle et le menu ⋮ ; dessous, le titre et le texte, en lignes pas trop longues pour se lire facilement. Elle s\'enregistre toute seule (hors ligne : « Hors ligne · enregistrée sur cet appareil »). La flèche, Échap (quand vous n\'écrivez pas) ou le retour du navigateur ramènent aux cartes. Sur l\'écran « Notes », la touche « / » cherche dans les notes.',
         ],
       },
       {
@@ -1080,7 +1099,7 @@ export const GUIDE = [
         title: 'Ce que voient Apple, Google, Mozilla et Microsoft',
         blocks: [
           'Une notification passe par le service de votre appareil : Apple (iPhone, iPad, Safari sur Mac), Google (Chrome, Android, Edge sur Android), Mozilla (Firefox) ou Microsoft (Edge sur Windows). Le texte est chiffré pour votre appareil seul : ces services ne peuvent pas le lire. Ils voient l\'heure, la taille du message et l\'appareil qui le reçoit.',
-          'C\'est la troisième exception au principe “aucune donnée envoyée ailleurs que sur votre serveur”, avec la vérification de version et le mode scan ([[limites]]). Elle n\'existe que si la personne qui gère le serveur active la fonction.',
+          'C\'est la troisième exception au principe “aucune donnée envoyée ailleurs que sur votre serveur”, avec la vérification de version et le mode scan ; la dictée vocale est la quatrième ([[limites]]). Elle n\'existe que si la personne qui gère le serveur active la fonction.',
         ],
       },
       {

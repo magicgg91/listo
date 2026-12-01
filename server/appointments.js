@@ -40,7 +40,7 @@
 // l'affichage). Les dates sont posées ici, par le serveur.
 
 import {
-  APPOINTMENTS_MAX, APPOINTMENT_MEMBERS_MAX, APPOINTMENT_ACCESS, APPOINTMENT_TRASH_DAYS, APPOINTMENT_SCOPES, EXCEPTIONS_MAX,
+  APPOINTMENTS_MAX, APPOINTMENT_TITLE_MAX, APPOINTMENT_MEMBERS_MAX, APPOINTMENT_ACCESS, APPOINTMENT_TRASH_DAYS, APPOINTMENT_SCOPES, EXCEPTIONS_MAX,
   SERIES_FIELDS, OCCURRENCE_FIELDS, isUuid, isDate, plusDays, cleanFields, withChanges, appointmentProblem, occurrenceProblem,
   isSeriesDate, indexOfDate, occurrenceAt, occurrencesBetween, occurrenceCount, repeats, reminderMoment, reminderSignature, countOn,
 } from '../public/js/appointments.js';
@@ -249,8 +249,9 @@ export function createAppointmentService(ctx, { OpError }) {
     if (!Object.keys(changes).length) throw new OpError(400, 'ops.rienAModifier');
     return changes;
   }
+  // (le texte « titre trop long » dit le nombre de caractères permis)
   const check = (problem) => {
-    if (problem) throw new OpError(400, problem);
+    if (problem) throw new OpError(400, problem, problem === 'ops.rdv.titreTropLong' ? { max: APPOINTMENT_TITLE_MAX } : {});
   };
   // Portée et fois visée d'une modification ou d'une suppression
   function scopeOf(op, series) {

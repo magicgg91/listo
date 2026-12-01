@@ -19,6 +19,9 @@
 // delete_column, create_labels, update_labels, delete_label, create_cards,
 // update_cards, move_cards, add_comments, delete_cards (écriture ; jamais
 // d'effacement définitif ni de partage).
+// Agenda (étape 3 du cadrage docs/cadrage-agenda.md, server/mcp-agenda.js) :
+// list_events, read_event (lecture) ; create_event, update_event,
+// delete_event (écriture ; corbeille seulement, jamais de partage).
 // Jamais, quel que soit le niveau : supprimer un élément, modifier son lien
 // ou son prix, créer, renommer, supprimer ou partager une liste, gérer les
 // personnes, le lien public, la corbeille, un compte ou l'administration.
@@ -55,6 +58,7 @@ import {
 import { translate } from '../public/js/i18n.js';
 import { NOTE_TOOLS, createMcpNoteTools } from './mcp-notes.js';
 import { PROJECT_TOOLS, createMcpProjectTools } from './mcp-projects.js';
+import { AGENDA_TOOLS, createMcpAgendaTools } from './mcp-agenda.js';
 import { createFeatures, LISTS_OFF as FEATURE_LISTS_OFF } from './features.js';
 
 // Refus communs avec l'application (READ_ONLY, SUBTASKS_OFF… : noms de
@@ -346,6 +350,9 @@ export const TOOLS = [
   // Projets (server/mcp-projects.js) : les dix-sept outils de la section
   // 12.2 du cadrage docs/cadrage-projets.md
   ...PROJECT_TOOLS,
+  // Agenda (server/mcp-agenda.js) : list_events, read_event, create_event,
+  // update_event, delete_event (section 11 du cadrage docs/cadrage-agenda.md)
+  ...AGENDA_TOOLS,
 ];
 
 // Argument invalide : erreur JSON-RPC -32602 (Invalid params)
@@ -1119,7 +1126,12 @@ export function createMcpTools(ctx) {
   const notes = createMcpNoteTools(ctx, { ParamsError, clip, READ_ONLY_GRANT });
   // Outils des projets (server/mcp-projects.js)
   const projects = createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT });
-  const handlers = { list_lists: listLists, read_list: readList, add_items: addItems, set_checked: setChecked, update_items: updateItems, ...notes.handlers, ...projects.handlers };
+  // Outils de l'Agenda (server/mcp-agenda.js)
+  const agenda = createMcpAgendaTools(ctx, { ParamsError, clip, READ_ONLY_GRANT });
+  const handlers = {
+    list_lists: listLists, read_list: readList, add_items: addItems, set_checked: setChecked, update_items: updateItems,
+    ...notes.handlers, ...projects.handlers, ...agenda.handlers,
+  };
 
   // Appelle un outil. Renvoie { result, count } ; un nom d'outil inconnu ou
   // des arguments invalides lancent une ParamsError (-32602).
@@ -1154,6 +1166,7 @@ export function createMcpTools(ctx) {
     }
     notes.prune();
     projects.prune();
+    agenda.prune();
   }
 
   return { call, prune };

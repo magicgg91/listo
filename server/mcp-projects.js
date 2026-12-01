@@ -84,7 +84,7 @@ export const PROJECTS_OFF = 'Les projets sont désactivés pour ce compte (Régl
 export const PROJECTS_NOT_ALLOWED = 'Les projets ne sont pas ouverts pour ce compte (c\'est l\'Admin de Listo qui les autorise) : les outils des projets sont indisponibles.';
 // « Peut créer ses propres projets » pas autorisé : create_project refusé
 export const PROJECT_CREATION_NOT_ALLOWED = 'Ce compte ne peut pas créer de projet (c\'est l\'Admin de Listo qui l\'autorise). Rien n\'a été créé.';
-export const PROJECTS_NEED_ALL_LISTS = 'Cette connexion est limitée à certaines listes : elle n\'a pas accès aux projets. Pour les projets, la personne doit reconnecter l\'assistant avec « Toutes mes listes, mes notes et mes projets ».';
+export const PROJECTS_NEED_ALL_LISTS = 'Cette connexion est limitée à certaines listes : elle n\'a pas accès aux projets. Pour les projets, la personne doit reconnecter l\'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda ».';
 export const PROJECT_NOT_FOUND = 'Projet introuvable.';
 export const CARD_NOT_FOUND = 'Carte introuvable.';
 export const NOTHING_WRITTEN = 'Rien n\'a été écrit.';

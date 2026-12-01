@@ -191,7 +191,7 @@ function consentForm(id, { request, account, twoFactor, lists, listsUsed = true,
 
   // Listes : toutes, ou une sélection. Un compte sans Listes (un invité,
   // docs/cadrage-comptes.md, 4.3) : pas de choix, une phrase (l'assistant
-  // ne verra que ses notes et ses projets, s'il les utilise)
+  // ne verra que ses notes, ses projets et son agenda, s'il les utilise)
   const picker = h('div', { class: 'card card--clip', hidden: true },
     lists.length ? lists.map((list) => listTick(list, chosen)) : h('p', { class: 'muted' }, t('claude.autoriser.aucuneListe')));
   const listsField = !listsUsed ? h('div', { class: 'field' },

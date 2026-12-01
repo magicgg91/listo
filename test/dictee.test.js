@@ -338,6 +338,56 @@ test('dictée : erreurs en messages courts, jamais de nouvel essai tout seul ; a
   assert.deepEqual(made.at(-1).calls, ['start', 'stop']);
 });
 
+test('dictée : minuteries du navigateur appelées comme il faut (sinon « Illegal invocation ») ; le micro rouge et la fermeture de « Note dictée » arrêtent l\'écoute', async () => {
+  // Comme un navigateur : setTimeout et clearTimeout refusent d'être
+  // appelés comme méthode d'un autre objet (c'est ce qui bloquait l'arrêt,
+  // trouvé sur iPhone le 1er décembre 2026)
+  const realSet = globalThis.setTimeout;
+  const realClear = globalThis.clearTimeout;
+  function strictSet(fn, ms) {
+    if (this !== undefined && this !== globalThis) throw new TypeError('Illegal invocation');
+    return realSet(fn, ms);
+  }
+  function strictClear(id) {
+    if (this !== undefined && this !== globalThis) throw new TypeError('Illegal invocation');
+    return realClear(id);
+  }
+  globalThis.setTimeout = strictSet;
+  globalThis.clearTimeout = strictClear;
+  try {
+    const { Fake, made } = fakeRecognition();
+    const changes = [];
+    // Minuteries par défaut (celles du navigateur)
+    const d = createDictation({ Recognition: Fake, onChange: (c) => changes.push(c) });
+    // Micro rouge : arrêt demandé, puis fin donnée par le navigateur
+    d.start({ lang: 'fr-FR', base: '' });
+    made[0].say('du pain', true);
+    assert.doesNotThrow(() => d.toggle(), 'le micro rouge ne plante pas');
+    assert.deepEqual(made[0].calls, ['start', 'stop']);
+    made[0].onend();
+    assert.equal(d.listening, false);
+    assert.deepEqual(changes.at(-1), { state: 'idle', text: 'du pain', done: true });
+    // Navigateur qui ignore stop() : le délai de secours coupe l'écoute et garde le texte
+    d.start({ lang: 'fr-FR', base: '' });
+    made[1].say('des œufs');
+    d.stop();
+    await new Promise((resolve) => realSet(resolve, STOP_FALLBACK_MS + 50));
+    assert.equal(d.listening, false, 'arrêt de secours');
+    assert.deepEqual(made[1].calls, ['start', 'stop', 'abort']);
+    assert.deepEqual(changes.at(-1), { state: 'idle', text: 'des œufs', done: true });
+    // Fermeture de « Note dictée » (cancel) : l'écoute s'arrête aussitôt
+    d.start({ lang: 'fr-FR', base: '' });
+    assert.doesNotThrow(() => d.cancel(), 'fermer la feuille ne plante pas');
+    assert.equal(d.listening, false);
+    assert.deepEqual(made[2].calls, ['start', 'abort']);
+  } finally {
+    globalThis.setTimeout = realSet;
+    globalThis.clearTimeout = realClear;
+  }
+  // La feuille « Note dictée » arrête l'écoute à sa fermeture
+  assert.match(fs.readFileSync(path.join(ROOT, 'public/js/screens/dictation.js'), 'utf8'), /onClose: \(\) => dictation\.cancel\(\),/);
+});
+
 test('dictée : prise en charge du navigateur, langue du compte, état du micro hors ligne, texte', () => {
   // Prise en charge : SpeechRecognition, ou webkitSpeechRecognition (Safari, Chrome)
   class A {}

@@ -1,4 +1,6 @@
-// Textes de public/js/screens/deadlines.js et public/js/deadlines.js, en français.
+// Textes de public/js/screens/deadlines.js (écran « Agenda », « Échéances »
+// jusqu'au 1er décembre 2026 : les noms gardent « echeances. ») et de
+// public/js/deadlines.js, en français.
 // Chaque nom commence par « echeances. ».
 
 export default {
@@ -49,7 +51,7 @@ export default {
   'echeances.recherche.effacer': 'Effacer la recherche',
 
   // En-tête
-  'echeances.titre': 'Échéances',
+  'echeances.titre': 'Agenda',
   'echeances.pc.sousTitre': 'Les tâches à faire de toutes vos listes',
 
   // Cartes des projets montrés dans Échéances (étape 4 du cadrage des
@@ -57,7 +59,7 @@ export default {
   // un projet est montré (sinon l'écran ne change pas)
   'echeances.recherche.label.cartes': 'Rechercher une tâche ou une carte',
   'echeances.vide.miennes.cartes': 'Rien pour vous : aucune tâche à faire ne vous est attribuée, ni aucune carte à vous ou à personne. « Toutes » montre aussi celles des autres.',
-  'echeances.vide.texte.cartes': 'Les tâches à faire qui ont une échéance apparaissent ici, toutes listes confondues, avec les cartes datées des projets où « Afficher dans Échéances » est activé.',
+  'echeances.vide.texte.cartes': 'Les tâches à faire qui ont une échéance apparaissent ici, toutes listes confondues, avec les cartes datées des projets où « Afficher dans l\'Agenda » est activé.',
   'echeances.groupe.nombre.cartes': { one: '{count} tâche ou carte', other: '{count} tâches ou cartes' },
   'echeances.recherche.aucun.texte.cartes': 'Aucune tâche ni carte ne correspond à « {query} ».',
   'echeances.pc.sousTitre.cartes': 'Les tâches de toutes vos listes et les cartes de vos projets',

@@ -98,6 +98,10 @@ const ALLOWED_FOCUS = new Map([
   // Barre de mise en forme d'une note (24 novembre 2026) : flèches,
   // Début et Fin d'un bouton à l'autre (role="toolbar"), des boutons
   ['public/js/screens/note-toolbar.js: next', 'flèches dans la barre de mise en forme d\'une note (un bouton, jamais un champ)'],
+  // Agenda, vue « Calendrier » (1er décembre 2026, docs/cadrage-agenda.md) :
+  // flèches, Début, Fin, Page précédente et suivante d'un jour à l'autre
+  // (role="grid"), geste de la personne ; la case d'un jour est un bouton
+  ['public/js/screens/deadlines.js: day', 'flèches dans le mois du calendrier de l\'Agenda (la case d\'un jour, un bouton, jamais un champ)'],
   ['public/js/screens/list.js: row', 'retour d\'une sous-page : la ligne résumée qui l\'a ouverte (un bouton, jamais un champ)'],
   ['public/js/screens/list.js: moveTarget', '« Réordonner » des sous-tâches : après Monter, Descendre, Réordonner ou Terminé, le focus reste sur le bouton touché (un bouton, jamais un champ)'],
   ['public/js/screens/home-settings.js: target', 'Réglages › Accueil : après un interrupteur, un choix, Monter, Descendre, Réordonner ou Terminé, le focus reste sur le bouton touché (data-key : des boutons seulement, jamais un champ)'],

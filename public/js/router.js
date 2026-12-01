@@ -8,12 +8,17 @@
 // Les écrans et leur adresse. « :id » est une partie variable.
 export const ROUTES = [
   { name: 'login', path: '/connexion' },
-  // Accueil : premier écran (tuiles Échéances, Listes, Notes, Compte ; home.js)
+  // Accueil : premier écran (tuiles Agenda, Listes, Notes, Compte ; home.js)
   { name: 'home', path: '/accueil' },
   // Listes (« Mes listes » jusqu'au 23 novembre 2026 ; même adresse)
   { name: 'lists', path: '/listes' },
-  // Échéances : les tâches à faire de toutes mes listes (deadlines.js)
-  { name: 'deadlines', path: '/echeances' },
+  // Agenda (« Échéances » jusqu'au 1er décembre 2026, docs/cadrage-agenda.md) :
+  // les tâches à faire de toutes mes listes, vues « Liste » ou « Calendrier »
+  // (screens/deadlines.js). Le nom interne « deadlines » est gardé.
+  { name: 'deadlines', path: '/agenda' },
+  // Ancienne adresse (#/echeances : favoris, anciennes notifications) :
+  // app.js la remplace par #/agenda
+  { name: 'oldDeadlines', path: '/echeances' },
   { name: 'newList', path: '/listes/nouvelle' },
   // « À offrir » : liste automatique de mes réservations (gifts.js) ;
   // déclarée avant /listes/:id (jamais prise pour l'identifiant d'une liste)

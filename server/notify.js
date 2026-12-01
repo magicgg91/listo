@@ -909,8 +909,9 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
     else if (!lists.length && projects.length === 1) body = translate(locale, 'alertes.carte.dansProjet', { project: projects[0][1] });
     else body = translate(locale, 'alertes.echeances.dansListesProjets', { count: lists.length + projects.length });
     // Une seule liste (sans carte) : on l'ouvre ; plusieurs : « Listes » ;
-    // avec des cartes : l'écran Échéances, qui les montre toutes
-    const navigate = mixed ? `${origin}/#/echeances` : lists.length === 1 ? listUrl(lists[0][0]) : `${origin}/#/listes`;
+    // avec des cartes : l'écran Agenda (#/agenda, « Échéances » jusqu'au
+    // 1er décembre 2026), qui les montre toutes
+    const navigate = mixed ? `${origin}/#/agenda` : lists.length === 1 ? listUrl(lists[0][0]) : `${origin}/#/listes`;
     return buildMessage({ title: parts.join(' · '), body, navigate, tag: 'echeances', locale });
   }
 

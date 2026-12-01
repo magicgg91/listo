@@ -71,11 +71,11 @@ export default {
 
   // Réglages › Fonctions (screens/features.js ; features.js)
   'reglages.fonctions': 'Fonctions',
-  'reglages.fonctions.detail': 'Échéances, Notes, Projets',
+  'reglages.fonctions.detail': 'Agenda, Notes, Projets',
   'reglages.fonctions.intro': 'Choisissez les fonctions que vous utilisez. Une fonction désactivée disparaît de vos écrans ; rien n\'est effacé.',
   // « Échéances » (26 novembre 2026, migration 52 : sans case de l'Admin)
-  'reglages.fonctions.echeances': 'Échéances',
-  'reglages.fonctions.echeances.detail': 'L\'écran des tâches et des cartes datées. Les rappels restent réglés dans Notifications.',
+  'reglages.fonctions.echeances': 'Agenda',
+  'reglages.fonctions.echeances.detail': 'Les tâches et les cartes datées, en liste ou en calendrier. Les rappels restent réglés dans Notifications.',
   'reglages.fonctions.listes': 'Listes',
   'reglages.fonctions.listes.detail': 'Courses, tâches et envies, avec « À offrir ».',
   'reglages.fonctions.notes': 'Notes',
@@ -90,15 +90,15 @@ export default {
   // Fonctions autorisées par l'Admin (docs/cadrage-comptes.md, étape 2)
   'reglages.fonctions.note.autorisees': 'Seules les fonctions que l\'Admin a autorisées pour votre compte sont proposées. Vaut pour tous vos appareils.',
   'reglages.fonctions.aucune': 'Aucune fonction n\'est encore ouverte pour votre compte : l\'Admin s\'en charge.',
-  'reglages.fonctions.detail.echeances': 'Échéances',
-  'reglages.fonctions.detail.echeancesNotes': 'Échéances, Notes',
-  'reglages.fonctions.detail.echeancesProjets': 'Échéances, Projets',
+  'reglages.fonctions.detail.echeances': 'Agenda',
+  'reglages.fonctions.detail.echeancesNotes': 'Agenda, Notes',
+  'reglages.fonctions.detail.echeancesProjets': 'Agenda, Projets',
   'reglages.fonctions.detail.notes': 'Notes',
   'reglages.fonctions.detail.aucune': 'Aucune pour l\'instant',
-  'reglages.fonctions.detail.listes': 'Échéances, Listes',
-  'reglages.fonctions.detail.listesNotes': 'Échéances, Listes, Notes',
-  'reglages.fonctions.detail.listesProjets': 'Échéances, Listes, Projets',
-  'reglages.fonctions.detail.tout': 'Échéances, Listes, Notes, Projets',
+  'reglages.fonctions.detail.listes': 'Agenda, Listes',
+  'reglages.fonctions.detail.listesNotes': 'Agenda, Listes, Notes',
+  'reglages.fonctions.detail.listesProjets': 'Agenda, Listes, Projets',
+  'reglages.fonctions.detail.tout': 'Agenda, Listes, Notes, Projets',
 
   // Raccourcis à une touche (ordinateur)
   'reglages.touches.activees': 'Raccourcis à une touche activés',

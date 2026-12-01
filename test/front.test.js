@@ -40,7 +40,10 @@ test('routeur : adresse vide, inconnue ou mal encodée → Accueil (23 novembre 
   // Les anciennes adresses mènent toujours à leur écran
   assert.deepEqual(matchRoute('#/listes'), { name: 'lists', params: {} });
   assert.deepEqual(matchRoute('#/listes/abc'), { name: 'list', params: { id: 'abc' } });
-  assert.deepEqual(matchRoute('#/echeances'), { name: 'deadlines', params: {} });
+  // « Échéances » s'appelle « Agenda » (1er décembre 2026) : #/agenda ;
+  // l'ancienne adresse #/echeances est remplacée par la nouvelle (app.js)
+  assert.deepEqual(matchRoute('#/agenda'), { name: 'deadlines', params: {} });
+  assert.deepEqual(matchRoute('#/echeances'), { name: 'oldDeadlines', params: {} });
 });
 
 test("routeur : fabrication d'une adresse, aller-retour sans perte", () => {

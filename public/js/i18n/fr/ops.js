@@ -81,7 +81,7 @@ export default {
 
   // Réglage « Accueil » (Réglages › Accueil, public/js/home-tiles.js)
   'ops.accueilReglageInvalide': 'Réglage « Afficher l\'Accueil » invalide.',
-  'ops.accueilPremierEcranInvalide': 'Premier écran inconnu : Échéances, Listes ou Notes.',
+  'ops.accueilPremierEcranInvalide': 'Premier écran inconnu : Agenda, Listes ou Notes.',
   'ops.accueilTuilesInvalides': 'Tuiles de l\'Accueil invalides : chaque tuile connue, une seule fois.',
   'ops.accueilCompteToujours': 'La tuile Compte est toujours affichée.',
   'ops.accueilTuileProjetsInvalide': 'Contenu de la tuile Projets invalide : Mes cartes, Mes projets ou Un projet.',

@@ -81,7 +81,7 @@ export default {
 
   // Réglage « Accueil » (Réglages › Accueil, public/js/home-tiles.js)
   'ops.accueilReglageInvalide': 'Invalid “Show the Home screen” setting.',
-  'ops.accueilPremierEcranInvalide': 'Unknown first screen: Due, Lists or Notes.',
+  'ops.accueilPremierEcranInvalide': 'Unknown first screen: Agenda, Lists or Notes.',
   'ops.accueilTuilesInvalides': 'Invalid Home tiles: each known tile, only once.',
   'ops.accueilCompteToujours': 'The Account tile is always shown.',
   'ops.accueilTuileProjetsInvalide': 'Invalid Projects tile content: My cards, My projects or One project.',

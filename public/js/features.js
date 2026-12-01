@@ -7,7 +7,8 @@
 //
 // Le réglage : { deadlines, lists, notes, projects, dictation } (vrai : la
 // fonction est utilisée).
-// - deadlines : l'écran « Échéances » (décision du propriétaire du 26
+// - deadlines : l'écran « Agenda » (« Échéances » jusqu'au 1er décembre
+//   2026, docs/cadrage-agenda.md ; décision du propriétaire du 26
 //   novembre 2026, réponse A ; migration 52), ACTIVÉ au départ pour tous
 //   les comptes (Admin, Utilisateur, Invité). Un choix de la personne
 //   seulement : aucune case de l'Admin (featureAllowed, ci-dessous : proposé

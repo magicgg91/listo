@@ -267,7 +267,8 @@ test('champ : curseur seulement après la loupe ; touche « rechercher », croix
   for (const file of ['public/js/screens/list.js', 'public/js/screens/lists.js', 'public/js/screens/deadlines.js']) assert.doesNotMatch(read(file), /iconButton\('search'/, file);
   assert.match(read('public/js/screens/list.js'), /const loupe = pc \? null : loupeButton\(\);/);
   assert.match(read('public/js/screens/lists.js'), /tabBar\(\)\.loupe\.set\(search\.loupe\);/);
-  assert.match(read('public/js/screens/deadlines.js'), /if \(!pc\) tabBar\(\)\.loupe\.set\(search\.loupe\);/);
+  // Agenda : la loupe sert la vue « Liste » seulement (pas le calendrier)
+  assert.match(read('public/js/screens/deadlines.js'), /if \(!pc\) tabBar\(\)\.loupe\.set\(view === 'list' \? search\.loupe : null\);/);
   // Plus de champ caché à révéler en tirant vers le bas
   assert.doesNotMatch(row, /searchrow|hideOnce|searchroom/);
 });

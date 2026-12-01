@@ -54,7 +54,10 @@ test('règle : « Échéances » activée au départ, en tête de Réglages › 
   assert.deepEqual(PERSONAL_FEATURES, ['deadlines', 'dictation']);
   assert.ok(!PERMISSIONS.includes('deadlines'), 'pas de case « Échéances » dans « Fonctions autorisées »');
   assert.deepEqual(FEATURE_ROUTES.deadlines, ['deadlines']);
-  assert.equal(featureOf(matchRoute('#/echeances').name), 'deadlines');
+  assert.equal(featureOf(matchRoute('#/agenda').name), 'deadlines');
+  // Ancienne adresse (« Échéances » renommé « Agenda » le 1er décembre
+  // 2026) : app.js la remplace par #/agenda, qui suit la règle ci-dessus
+  assert.equal(matchRoute('#/echeances').name, 'oldDeadlines');
   // Proposée à tout Admin et Utilisateur (ils ont toujours les Listes) ; à un
   // invité qui a les Listes ou les Projets ; pas à un invité sans l'un ni
   // l'autre (il n'a rien à y voir)
@@ -99,8 +102,8 @@ test('écran montré : interrupteur ET règle d\'un invité (ses Listes, ou un p
     assert.equal(value.deadlines, expected, JSON.stringify({ deadlines, lists, projects, option }));
   }
   // L'adresse suit la même règle (routeur : app.js, screenAllowed(name, shownFeatures()))
-  assert.equal(screenAllowed(matchRoute('#/echeances').name, shown({ deadlines: false })), false);
-  assert.equal(screenAllowed(matchRoute('#/echeances').name, shown({ deadlines: true })), true);
+  assert.equal(screenAllowed(matchRoute('#/agenda').name, shown({ deadlines: false })), false);
+  assert.equal(screenAllowed(matchRoute('#/agenda').name, shown({ deadlines: true })), true);
   for (const hash of ['#/listes', '#/notes', '#/accueil', '#/reglages', '#/reglages/fonctions', '#/notifications']) {
     assert.equal(screenAllowed(matchRoute(hash).name, shown({ deadlines: false })), true, hash);
   }
@@ -232,8 +235,8 @@ test('copie locale : l\'opération s\'applique hors ligne (mêmes règles), gard
 
 test('migration 52 : colonne deadlines_enabled, 1 pour tous (Admin, Utilisateur, Invité), 0 ou 1 seulement ; rien d\'autre ne change', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 53);
-  assert.equal(schemaVersion(db), 53);
+  assert.equal(MIGRATIONS.length, 54);
+  assert.equal(schemaVersion(db), 54);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.equal(db.prepare('SELECT deadlines_enabled FROM users WHERE id = ?').pluck().get(id), 1);
   for (const bad of [2, -1, null]) assert.throws(() => db.prepare('UPDATE users SET deadlines_enabled = ? WHERE id = ?').run(bad, id), /CHECK|NOT NULL/);
@@ -248,7 +251,7 @@ test('migration 52 : colonne deadlines_enabled, 1 pour tous (Admin, Utilisateur,
   old.close();
   const migrated = openDatabase(file);
   t.after(() => migrated.close());
-  assert.equal(schemaVersion(migrated), 53);
+  assert.equal(schemaVersion(migrated), 54);
   const after = migrated.prepare('SELECT * FROM users ORDER BY id').all();
   assert.deepEqual(after.map(({ deadlines_enabled, dictation_enabled, ...rest }) => rest), before);
   assert.deepEqual(after.map((row) => row.deadlines_enabled), [1, 1, 1]);
@@ -386,18 +389,20 @@ test('Réglages › Fonctions : la ligne « Échéances » (nom, phrase, interru
     }
   }
   for (const combo of combos) assert.match(table, new RegExp(`(^|[ {])'?${combo}'?: 'reglages`), combo || '(aucune)');
-  assert.equal(fr['reglages.fonctions.detail'], 'Échéances, Notes, Projets');
-  assert.equal(en['reglages.fonctions.detail'], 'Due, Notes, Projects');
-  assert.equal(fr['reglages.fonctions.echeances'], 'Échéances');
-  assert.equal(fr['reglages.fonctions.echeances.detail'], 'L\'écran des tâches et des cartes datées. Les rappels restent réglés dans Notifications.');
-  assert.equal(en['reglages.fonctions.echeances'], 'Due');
-  assert.equal(en['reglages.fonctions.echeances.detail'], 'The screen of dated tasks and cards. Reminders stay set in Notifications.');
+  // « Échéances » s'appelle « Agenda » depuis le 1er décembre 2026 (même
+  // interrupteur, même colonne users.deadlines_enabled)
+  assert.equal(fr['reglages.fonctions.detail'], 'Agenda, Notes, Projets');
+  assert.equal(en['reglages.fonctions.detail'], 'Agenda, Notes, Projects');
+  assert.equal(fr['reglages.fonctions.echeances'], 'Agenda');
+  assert.equal(fr['reglages.fonctions.echeances.detail'], 'Les tâches et les cartes datées, en liste ou en calendrier. Les rappels restent réglés dans Notifications.');
+  assert.equal(en['reglages.fonctions.echeances'], 'Agenda');
+  assert.equal(en['reglages.fonctions.echeances.detail'], 'Dated tasks and cards, as a list or a calendar. Reminders stay set in Notifications.');
 });
 
-test('aide : « Échéances » désactivable, notifications inchangées, dans les deux langues', () => {
+test('aide : « Agenda » (« Échéances » jusqu\'au 1er décembre 2026) désactivable, notifications inchangées, dans les deux langues', () => {
   const text = (guide) => JSON.stringify(guide);
-  assert.match(text(GUIDE), /Désactiver « Échéances »/);
+  assert.match(text(GUIDE), /Désactiver « Agenda »/);
   assert.match(text(GUIDE), /rappels et le résumé du matin ne changent pas/);
-  assert.match(text(GUIDE_EN), /Disabling “Due”/);
+  assert.match(text(GUIDE_EN), /Disabling “Agenda”/);
   assert.match(text(GUIDE_EN), /reminders and the morning summary do not change/);
 });

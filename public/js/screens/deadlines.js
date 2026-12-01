@@ -1,4 +1,22 @@
-// Écran « Échéances » (décision du 11 novembre 2026) : les tâches à faire
+// Écran « Agenda » (« Échéances » jusqu'au 1er décembre 2026, renommé par
+// le propriétaire ; docs/cadrage-agenda.md, maquettes design/agenda/ ;
+// adresse #/agenda, l'ancienne #/echeances y mène). Deux vues sous le titre,
+// « Liste | Calendrier » (choix retenu sur l'appareil, agenda-calendar.js) :
+// - « Liste » : l'écran d'avant, décrit plus bas ;
+// - « Calendrier » : le mois en grille (lundi d'abord), « < Mois Année > »
+//   et « Aujourd'hui » ; sous chaque jour, trois repères au plus (carré gris
+//   : une tâche ou une carte ; carré rouge : en retard ; point rond : un
+//   rendez-vous, étape 2 du cadrage), une légende sous la grille, et un nom
+//   lu par jour (« lundi 23 novembre, aujourd'hui, 2 tâches, 1 en
+//   retard ») ; aujourd'hui est cerclé, le jour choisi est plein. Dessous,
+//   l'agenda du jour choisi, avec les mêmes lignes que la vue « Liste »
+//   (« Rien ce jour-là » s'il est vide). Les flèches du clavier passent
+//   d'un jour à l'autre (role="grid"). Ordinateur : le mois à gauche (420
+//   px), l'agenda du jour à droite ; « Liste | Calendrier » à côté de
+//   « Toutes | Les miennes ». Téléphone : au-dessus, et pas de loupe dans
+//   le calendrier (la recherche est celle de la vue « Liste »).
+//
+// Vue « Liste » (décision du 11 novembre 2026) : les tâches à faire
 // qui ont une échéance, dans toutes mes listes de tâches où l'option
 // « Échéance » est activée, rangées en « En retard », « Aujourd'hui »,
 // « Demain », « Cette semaine » et « Plus tard » (calculs : deadlines.js).
@@ -22,7 +40,7 @@
 //   à qui est la tâche (« Moi » ou le prénom).
 // - Cartes des projets (étape 4 du cadrage docs/cadrage-projets.md,
 //   section 8) : celles des projets où j'ai allumé « Afficher dans
-//   Échéances » (menu ⋮ du projet), mêlées aux tâches, avec l'icône des
+//   l'Agenda » (menu ⋮ du projet), mêlées aux tâches, avec l'icône des
 //   projets et « Projet · Colonne » à la place de la liste ; toucher la
 //   ligne ouvre la carte ; la case coche « Fait » pour qui peut modifier
 //   cette carte (cardRights ; le serveur revérifie), sinon pas de case.
@@ -41,13 +59,27 @@ import { syncPill, toast, drawWhenIdle, offlineBanner, watchNewDay, watchMinute 
 import { topBell } from '../bell.js';
 import { createSearchRow } from '../search-row.js';
 import { isSearching, highlightParts, resultsLabel } from '../search.js';
-import { computeDeadlines, assigneesFor, scopeOffered, loadDeadlineScope, saveDeadlineScope, deadlineProjects } from '../deadlines.js';
+import { computeDeadlines, deadlineEntries, entryDate, assigneesFor, scopeOffered, loadDeadlineScope, saveDeadlineScope, deadlineProjects } from '../deadlines.js';
+import {
+  monthGrid, monthOf, shiftMonth, dayForMonth, dayAfterKey, markOfEntry, marksByDay, dayDots, dayLabel, dayTitle,
+  monthTitle, weekdayInitials, legendItems, loadAgendaView, saveAgendaView, EMPTY_DAY,
+} from '../agenda-calendar.js';
+import { nowTime } from '../due-time.js';
 import { myCardRights } from '../project-store.js';
 import * as projectActions from '../project-actions.js';
 import { tabBar } from '../tabbar.js';
 import { keycap } from '../shortcuts.js';
 import * as actions from '../actions.js';
 import { t, lowerFirst } from '../i18n.js';
+
+// Jour choisi dans le calendrier et mois montré : gardés pour la visite
+// (retour depuis une tâche ouverte : le même jour) ; un nouveau jour
+// ramène à aujourd'hui
+const calendar = { today: null, selected: null, month: null };
+function calendarState(today) {
+  if (calendar.today !== today) Object.assign(calendar, { today, selected: today, month: monthOf(today) });
+  return calendar;
+}
 
 export function renderDeadlines(onLeave) {
   const pc = isDesktop();
@@ -66,7 +98,30 @@ export function renderDeadlines(onLeave) {
     onChange: () => draw(),
     onOpen: () => tabBar().loupe.sync(),
   });
-  if (!pc) tabBar().loupe.set(search.loupe);
+
+  // « Liste | Calendrier » (retenu sur cet appareil). Ouvert depuis une
+  // ligne de la tuile de l'Accueil (« En retard »…) : la vue « Liste »,
+  // à sa section, pour cette fois (le choix retenu ne change pas)
+  let view = app.openDeadlines ? 'list' : loadAgendaView();
+  const viewButtons = [['list', 'menu-lines', t('agenda.vue.liste')], ['calendar', 'calendar', t('agenda.vue.calendrier')]].map(([value, iconName, label]) => {
+    const button = h('button', { class: 'segmented__opt', type: 'button', role: 'radio', 'data-view': value, onClick: () => {
+      if (view === value) return;
+      view = value;
+      saveAgendaView(view);
+      // Téléphone : la recherche (vue « Liste ») se referme dans le calendrier
+      if (!pc && view === 'calendar') search.close();
+      paintView();
+      draw();
+    } }, icon(iconName, 'icon--sm'), label);
+    button.dataset.value = value;
+    return button;
+  });
+  const viewSwitch = h('div', { class: 'segmented rdv-view', role: 'radiogroup', 'aria-label': t('agenda.vue.label') }, viewButtons);
+  const paintView = () => {
+    for (const button of viewButtons) button.setAttribute('aria-checked', String(button.dataset.value === view));
+    // La loupe du téléphone ne sert que la vue « Liste »
+    if (!pc) tabBar().loupe.set(view === 'list' ? search.loupe : null);
+  };
 
   // « Toutes / Les miennes » : seulement si une de mes listes de tâches a
   // l'attribution activée ; le choix est retenu sur cet appareil
@@ -241,9 +296,13 @@ export function renderDeadlines(onLeave) {
       search.show(h('p', { class: 'empty muted', role: 'status' }, t('echeances.chargement')));
       return;
     }
+    paintScope();
+    if (view === 'calendar') {
+      drawCalendar();
+      return;
+    }
     const today = todayKey();
     const query = search.value;
-    paintScope();
     const groups = computeDeadlines(app.data, { today, query: isSearching(query) ? query : '', mine, me: app.user.id });
     const count = groups.reduce((sum, group) => sum + group.entries.length, 0);
     const cards = withCards();
@@ -265,7 +324,85 @@ export function renderDeadlines(onLeave) {
       h('ul', {}, group.entries.map((entry) => (entry.card ? cardRow(entry, today) : row(entry, today)))))));
     showSection();
   };
-  // Ouvert depuis une ligne de la tuile « Échéances » de l'Accueil
+  // --- Vue « Calendrier » ---
+
+  // Choisir un jour (toucher, clic, flèches) : le mois suit ; focus : la
+  // case du jour reçoit le focus (flèches du clavier seulement : un bouton,
+  // jamais un champ)
+  const selectDay = (key, { focus = false } = {}) => {
+    calendar.selected = key;
+    calendar.month = monthOf(key);
+    draw();
+    const day = focus ? content.querySelector(`[data-day="${key}"]`) : null;
+    day?.focus();
+  };
+  const showMonth = (month) => {
+    calendar.month = month;
+    calendar.selected = dayForMonth(month, todayKey());
+    draw();
+  };
+  const onGridKey = (event) => {
+    const key = event.target.closest?.('[data-day]')?.dataset.day;
+    const next = key ? dayAfterKey(key, event.key) : null;
+    if (!next || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    event.stopPropagation();
+    selectDay(next, { focus: true });
+  };
+
+  // Repères d'un jour : rond (rendez-vous), carré gris, carré rouge
+  const DOT_CLASSES = { appointment: 'cal__dot', task: 'cal__dot cal__dot--task', late: 'cal__dot cal__dot--late' };
+  const dotsOf = (info) => h('span', { class: 'cal__dots', 'aria-hidden': 'true' }, dayDots(info).map((kind) => h('i', { class: DOT_CLASSES[kind] })));
+
+  const drawCalendar = () => {
+    const today = todayKey();
+    const now = nowTime();
+    const state = calendarState(today);
+    const query = isSearching(search.value) ? search.value : '';
+    const cards = withCards();
+    const entries = deadlineEntries(app.data, { query, mine, me: app.user.id });
+    const days = marksByDay(entries.map((entry) => markOfEntry(entry, today, now)));
+    searchMeta.textContent = query ? resultsLabel(entries.length) : '';
+    searchMeta.classList.toggle('visually-hidden', Boolean(query) && entries.length === 0);
+    const month = state.month;
+    const title = monthTitle(month);
+    const week = (cells) => h('div', { role: 'row', class: 'cal__week' }, cells.map((cell) => h('button', {
+      class: `cal__day${cell.inMonth ? '' : ' is-out'}`,
+      type: 'button',
+      role: 'gridcell',
+      'data-day': cell.key,
+      tabindex: cell.key === state.selected ? '0' : '-1',
+      'aria-selected': String(cell.key === state.selected),
+      'aria-current': cell.key === today ? 'date' : null,
+      'aria-label': dayLabel(cell.key, days.get(cell.key) ?? EMPTY_DAY, today, { cards }),
+      onClick: () => selectDay(cell.key),
+    }, h('span', { class: 'cal__num' }, String(cell.day)), dotsOf(days.get(cell.key) ?? EMPTY_DAY))));
+    const before = shiftMonth(month, -1);
+    const after = shiftMonth(month, 1);
+    const card = h('div', { class: 'cal' },
+      h('div', { class: 'cal__nav' },
+        h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('agenda.mois.precedent', { month: monthTitle(before) }), onClick: () => showMonth(before) }, icon('chev-l')),
+        h('h2', { class: 'cal__month', 'aria-live': 'polite' }, title),
+        h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('agenda.mois.suivant', { month: monthTitle(after) }), onClick: () => showMonth(after) }, icon('chev-r')),
+        h('span', { class: 'grow' }),
+        h('button', { class: 'btn btn--secondary btn--sm', type: 'button', onClick: () => selectDay(today) }, t('agenda.aujourdhui'))),
+      h('div', { class: 'cal__head', 'aria-hidden': 'true' }, weekdayInitials().map((name) => h('span', {}, name))),
+      h('div', { class: 'cal__grid', role: 'grid', 'aria-label': title, onKeydown: onGridKey }, monthGrid(month).map(week)),
+      h('p', { class: 'cal__legend' }, legendItems({ cards }).map(([kind, key]) => h('span', {}, h('i', { class: DOT_CLASSES[kind], 'aria-hidden': 'true' }), t(key)))));
+    // Agenda du jour choisi : les lignes de la vue « Liste »
+    const chosen = entries.filter((entry) => entryDate(entry) === state.selected);
+    const n = chosen.length;
+    const agenda = h('section', { 'data-group': 'day' },
+      h('h2', { class: 'aisle' },
+        h('span', { class: 'aisle__name' }, dayTitle(state.selected, today)),
+        n ? h('span', { class: 'aisle__count', 'aria-label': t(cards ? 'echeances.groupe.nombre.cartes' : 'echeances.groupe.nombre', { count: n }) }, String(n)) : null),
+      h('ul', {}, n
+        ? chosen.map((entry) => (entry.card ? cardRow(entry, today) : row(entry, today)))
+        : h('li', { class: 'rdv-none' }, t('agenda.jour.rien'))));
+    search.show(pc ? h('div', { class: 'rdv-pc' }, card, h('div', {}, agenda)) : [card, agenda]);
+  };
+
+  // Ouvert depuis une ligne de la tuile « Agenda » de l'Accueil
   // (app.openDeadlines : « late », « today », « tomorrow »…) : la section
   // est amenée en haut de la zone qui défile, une seule fois (jamais de
   // curseur mis dans un champ)
@@ -301,6 +438,7 @@ export function renderDeadlines(onLeave) {
   onLeave(watchNewDay(draw));
   // Une tâche du jour à heure précise passe « En retard » à son heure
   onLeave(watchMinute(() => idle.request()));
+  paintView();
   draw();
   refreshData({ quiet: true });
 
@@ -310,13 +448,14 @@ export function renderDeadlines(onLeave) {
     search.field.append(keycap('/'));
     return h('div', { class: 'screen' },
       // Ligne du titre : titre, « À jour », cloche (Accueil coupé), recherche
-      // (comme dans une liste ouverte) ; dessous : « Toutes / Les miennes »
+      // (comme dans une liste ouverte) ; dessous : « Liste | Calendrier »,
+      // puis « Toutes / Les miennes »
       h('header', { class: 'pc-head' },
         h('div', { class: 'pc-head__main' }, h('h1', { class: 'pc-head__title' }, t('echeances.titre')),
           h('p', { class: 'pc-head__sub' }, t(cardsAtStart ? 'echeances.pc.sousTitre.cartes' : 'echeances.pc.sousTitre'))),
         syncPill(() => refreshData({ full: true })), topBell(onLeave),
         search.field),
-      h('div', { class: 'pc-tools' }, scope, searchMeta),
+      h('div', { class: 'pc-tools' }, viewSwitch, scope, searchMeta),
       offlineBanner(),
       content);
   }
@@ -327,6 +466,7 @@ export function renderDeadlines(onLeave) {
       // Cloche des notifications : Accueil coupé seulement (bell.js)
       topBell(onLeave)),
     search.bar,
+    viewSwitch,
     scope,
     content);
 }

@@ -1,5 +1,8 @@
-// Écran « Échéances » : les tâches à faire qui ont une échéance, toutes
-// listes confondues, rangées par moment (décision du 11 novembre 2026).
+// Écran « Agenda » (« Échéances » jusqu'au 1er décembre 2026, renommé par
+// le propriétaire ; docs/cadrage-agenda.md) : les tâches à faire qui ont une
+// échéance, toutes listes confondues, rangées par moment (décision du 11
+// novembre 2026). Les noms internes (deadlines, echeances.* des textes,
+// users.deadlines_enabled) gardent l'ancien nom : seul ce qu'on lit change.
 //
 // Ce module ne fait que des calculs sur la copie locale (aucune page, aucun
 // réseau) : il est testé automatiquement (test/deadlines.test.js).
@@ -135,13 +138,23 @@ function collect(state, { keepTask = () => true, keepCard = () => true } = {}) {
     || compareNames(nameOf(a), nameOf(b)));
 }
 
+// Tâches et cartes retenues, triées, sans groupes (vue « Calendrier » de
+// l'Agenda, agenda-calendar.js : les mêmes que la vue « Liste »). query et
+// mine : comme computeDeadlines, ci-dessous.
+export function deadlineEntries(state, { query = '', mine = false, me = null } = {}) {
+  const keep = mine ? { keepTask: (item, list) => assigneesFor(item, list).includes(me), keepCard: (card) => cardForMe(card, me) } : undefined;
+  return collect(state, keep).filter((entry) => !query || matches(nameOf(entry), query));
+}
+
+// Date d'échéance d'une entrée (tâche ou carte)
+export const entryDate = (entry) => dueOf(entry).dueDate;
+
 // Groupes à afficher (vides retirés) : [{ key, title, entries }].
 // query : texte cherché (nom de la tâche, titre de la carte), facultatif ;
 // mine : seulement les tâches attribuées à moi et les cartes attribuées à
 // moi ou à personne (« Les miennes »).
 export function computeDeadlines(state, { today = todayKey(), query = '', mine = false, me = null, now = nowTime() } = {}) {
-  const keep = mine ? { keepTask: (item, list) => assigneesFor(item, list).includes(me), keepCard: (card) => cardForMe(card, me) } : undefined;
-  const entries = collect(state, keep).filter((entry) => !query || matches(nameOf(entry), query));
+  const entries = deadlineEntries(state, { query, mine, me });
   return deadlineGroups()
     .map(([key, title]) => ({ key, title, entries: entries.filter((entry) => deadlineGroup(dueOf(entry).dueDate, today, dueOf(entry).dueTime, now) === key) }))
     .filter((group) => group.entries.length > 0);

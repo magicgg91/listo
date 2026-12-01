@@ -16,6 +16,8 @@ import fr from '../public/js/i18n/fr.js';
 import { setLocale } from '../public/js/i18n.js';
 
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+// Code sans les commentaires de fin de ligne
+const code = (file) => read(file).split('\n').map((line) => line.replace(/\/\/.*$/, '')).join('\n');
 
 // Mercredi 11 novembre 2026
 const TODAY = '2026-11-11';
@@ -141,18 +143,19 @@ test('pastilles (24 novembre 2026) : rouge pour les tâches en retard, verte pou
 });
 
 test('pastilles : nom lu « Échéances, 2 en retard, 1 aujourd\'hui » (seulement les nombres non nuls), en français et en anglais', () => {
-  assert.equal(deadlinesLabel({ late: 2, today: 1 }), 'Échéances, 2 en retard, 1 aujourd\'hui');
-  assert.equal(deadlinesLabel({ late: 1, today: 0 }), 'Échéances, 1 en retard');
-  assert.equal(deadlinesLabel({ late: 0, today: 3 }), 'Échéances, 3 aujourd\'hui');
-  assert.equal(deadlinesLabel({ late: 0, today: 0 }), 'Échéances');
-  assert.equal(deadlinesLabel(), 'Échéances');
-  assert.equal(deadlinesLabel({ late: 120, today: 0 }), 'Échéances, 120 en retard', 'le vrai nombre (pas « 99+ »)');
+  // (« Échéances » s'appelle « Agenda » depuis le 1er décembre 2026)
+  assert.equal(deadlinesLabel({ late: 2, today: 1 }), 'Agenda, 2 en retard, 1 aujourd\'hui');
+  assert.equal(deadlinesLabel({ late: 1, today: 0 }), 'Agenda, 1 en retard');
+  assert.equal(deadlinesLabel({ late: 0, today: 3 }), 'Agenda, 3 aujourd\'hui');
+  assert.equal(deadlinesLabel({ late: 0, today: 0 }), 'Agenda');
+  assert.equal(deadlinesLabel(), 'Agenda');
+  assert.equal(deadlinesLabel({ late: 120, today: 0 }), 'Agenda, 120 en retard', 'le vrai nombre (pas « 99+ »)');
   setLocale('en');
   try {
-    assert.equal(deadlinesLabel({ late: 2, today: 1 }), 'Due, 2 overdue, 1 today');
-    assert.equal(deadlinesLabel({ late: 1, today: 0 }), 'Due, 1 overdue');
-    assert.equal(deadlinesLabel({ late: 0, today: 1 }), 'Due, 1 today');
-    assert.equal(deadlinesLabel({ late: 0, today: 0 }), 'Due');
+    assert.equal(deadlinesLabel({ late: 2, today: 1 }), 'Agenda, 2 overdue, 1 today');
+    assert.equal(deadlinesLabel({ late: 1, today: 0 }), 'Agenda, 1 overdue');
+    assert.equal(deadlinesLabel({ late: 0, today: 1 }), 'Agenda, 1 today');
+    assert.equal(deadlinesLabel({ late: 0, today: 0 }), 'Agenda');
   } finally {
     setLocale('fr');
   }
@@ -208,7 +211,10 @@ test('écran : cocher seulement avec le droit, par l\'opération de la liste (fi
   assert.deepEqual([...new Set(writes)], ['nextDueOf', 'undoOfRepeat', 'nextTurnOf', 'checkItem', 'updateItem']);
   assert.match(screen, /if \(current && current\.dueDate === next\) actions\.updateItem\(current, before\);/);
   assert.match(read('public/js/actions.js'), /export function checkItem\(item, checked\) \{\s*const next = checked \? nextDueOf\(item\) : null;\s*return perform\(\{ type: 'item\.check', itemId: item\.id, checked, \.\.\.\(next \? \{ nextDue: next \} : \{\}\) \}\);\s*\}/);
-  assert.doesNotMatch(screen, /fetch\(|api\.js|innerHTML|\.focus\(/);
+  assert.doesNotMatch(screen, /fetch\(|api\.js|innerHTML/);
+  // Un seul .focus() : la case d'un jour du calendrier, après une flèche du
+  // clavier (un bouton, jamais un champ ; test/focus.test.js)
+  assert.deepEqual([...code('public/js/screens/deadlines.js').matchAll(/([\w$.]+?)\??\.focus\(/g)].map((m) => m[1]), ['day']);
   // Toucher la ligne : la tâche s'ouvre dans sa liste (fiche à l'arrivée, à consulter en lecture seule)
   assert.match(screen, /app\.openItem = \{ listId: item\.listId, itemId: item\.id \};\s*navigate\('list', \{ id: item\.listId \}\);/);
   const list = read('public/js/screens/list.js');
@@ -223,7 +229,7 @@ test('bandeau du bas : cinq boutons (Accueil, Échéances, Listes, Notes, Régla
   assert.match(tabbar, /\['home', 'home', \(\) => t\('navigation\.accueil'\)\],\s*\['deadlines', 'calendar', \(\) => t\('navigation\.echeances'\)\],\s*\['lists', 'tasks', \(\) => t\('navigation\.listes'\)\],\s*\['notes', 'note', \(\) => t\('navigation\.notes'\)\],\s*\['projects', 'kanban', \(\) => t\('navigation\.projets'\)\],\s*\['settings', 'sliders', \(\) => t\('navigation\.reglages'\)\],/);
   assert.equal(fr['navigation.accueil'], 'Accueil');
   assert.equal(fr['navigation.listes'], 'Listes');
-  assert.equal(fr['navigation.echeances'], 'Échéances');
+  assert.equal(fr['navigation.echeances'], 'Agenda');
   assert.equal(fr['navigation.reglages'], 'Réglages');
   assert.equal(fr['navigation.notes'], 'Notes');
   // Retour vers l'Accueil : un retour en arrière ; entre les autres, un écran remplace l'autre
@@ -252,9 +258,12 @@ test('bandeau du bas : cinq boutons (Accueil, Échéances, Listes, Notes, Régla
   // Réglages sur téléphone : plus de bouton Retour
   assert.match(read('public/js/screens/settings.js'), /topbar\(t\('reglages\.titre'\)\),/);
   assert.equal(fr['reglages.titre'], 'Réglages');
-  // Adresse de l'écran
-  assert.deepEqual(matchRoute('#/echeances'), { name: 'deadlines', params: {} });
-  assert.equal(pathFor('deadlines'), '#/echeances');
+  // Adresse de l'écran (#/agenda depuis le 1er décembre 2026 ; l'ancienne
+  // est remplacée par la nouvelle, app.js)
+  assert.deepEqual(matchRoute('#/agenda'), { name: 'deadlines', params: {} });
+  assert.equal(pathFor('deadlines'), '#/agenda');
+  assert.deepEqual(matchRoute('#/echeances'), { name: 'oldDeadlines', params: {} });
+  assert.match(read('public/js/app.js'), /case 'oldDeadlines': navigate\('deadlines', \{\}, \{ replace: true \}\); break;/);
 });
 
 test('style verre : repli opaque sans flou ou avec « moins de transparence » ; mouvement réduit', () => {

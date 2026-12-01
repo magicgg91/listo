@@ -75,8 +75,8 @@ export const app = {
   data: emptyState(),    // copie des listes, articles, rayons… (store.js)
   route: null,
   afterLogin: null,      // écran demandé avant la connexion
-  openItem: null,        // { listId, itemId } : fiche à ouvrir en arrivant dans la liste (Échéances)
-  openDeadlines: null,   // section d'Échéances à montrer en arrivant (ligne de la tuile de l'Accueil)
+  openItem: null,        // { listId, itemId } : fiche à ouvrir en arrivant dans la liste (Agenda)
+  openDeadlines: null,   // section de l'Agenda à montrer en arrivant (ligne de la tuile de l'Accueil)
 };
 
 // Premier écran de Listo : l'Accueil, ou l'écran choisi par la personne
@@ -388,7 +388,7 @@ export function refreshData({ quiet = false, full = false } = {}) {
   return refreshing;
 }
 
-// Ouvrir une liste, une note ou Échéances rend lues les notifications de
+// Ouvrir une liste, une note ou l'Agenda rend lues les notifications de
 // la page qui les visent (une notification du téléphone touchée ouvre sa
 // cible). Ouvrir la page Notifications ne marque rien (décision du 23
 // novembre 2026).
@@ -898,7 +898,10 @@ function show(route) {
     case 'lists': mount((onLeave) => renderLists(onLeave)); break;
     // « À offrir » : liste automatique de mes réservations (gifts.js)
     case 'gifts': mount((onLeave) => renderGifts(onLeave)); break;
+    // Agenda (« Échéances » jusqu'au 1er décembre 2026) ; l'ancienne
+    // adresse #/echeances est remplacée par #/agenda
     case 'deadlines': mount((onLeave) => renderDeadlines(onLeave)); break;
+    case 'oldDeadlines': navigate('deadlines', {}, { replace: true }); break;
     // Notes (étape 2) : une note s'ouvre à la place des cartes, seule à
     // l'écran (téléphone) ou dans la colonne (ordinateur, comme une liste
     // ouverte ; décision du 24 novembre 2026)

@@ -533,6 +533,58 @@ test('list_events : fois calculées par les règles communes (fin de mois, 29 f�
   assert.deepEqual([byDefault.from, byDefault.to], ['2026-10-16', '2026-11-15']);
 });
 
+test('list_events : beaucoup de rendez-vous qui se répètent, dépliés seulement jusqu\'à la coupure ; les 500 premières fois exactes, total un minimum', async (t) => {
+  const f = await family(t);
+  const lea = await f.as('lea');
+  // Huit rendez-vous de chaque jour ; les derniers créés commencent plus tôt
+  // (la coupure doit garder les bonnes fois, quel que soit l'ordre)
+  const series = [];
+  for (let k = 0; k < 8; k += 1) {
+    const s = { title: `S${k}`, date: `2026-01-0${8 - k}`, start: `07:0${k}` };
+    series.push(s);
+    assert.equal((await f.one('lea', { type: 'appointment.create', appointmentId: uuid(), fields: { ...s, allDay: false, repeat: 'day' } })).status, 200);
+  }
+  // Attendu, calculé à part : toutes les fois de l'année, triées, les 500 premières
+  const all = [];
+  for (const s of series) {
+    for (let d = new Date(`${s.date}T12:00:00Z`); d <= new Date('2026-12-31T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1)) {
+      all.push([s.title, d.toISOString().slice(0, 10), s.start]);
+    }
+  }
+  all.sort((a, b) => a[1].localeCompare(b[1]) || a[2].localeCompare(b[2]));
+  const year = data(await lea.tool('list_events', { from: '2026-01-01', to: '2026-12-31' }));
+  assert.deepEqual(year.occurrences.map((o) => [o.title, o.date, o.start]), all.slice(0, LIST_EVENTS_MAX));
+  assert.equal(year.truncated, true);
+  assert.ok(year.total > LIST_EVENTS_MAX && year.total < all.length, `total, un minimum : ${year.total}`);
+  // Sans coupure : total exact, comme avant
+  const january = data(await lea.tool('list_events', { from: '2026-01-01', to: '2026-01-31' }));
+  const expected = all.filter(([, date]) => date <= '2026-01-31');
+  assert.equal(january.truncated, false);
+  assert.equal(january.total, expected.length);
+  assert.deepEqual(january.occurrences.map((o) => [o.title, o.date, o.start]), expected);
+});
+
+// --- Changement de rôle (décision du 1er décembre 2026) ---
+
+test('propriétaire devenu invité : son rendez-vous partagé disparaît pour la famille (list_events, read_event, update_event) ; lui le voit seul', async (t) => {
+  const f = await family(t);
+  const id = uuid();
+  assert.equal((await f.one('paul', { type: 'appointment.create', appointmentId: id, fields: { title: 'Garage', date: '2026-10-20', allDay: true } })).status, 200);
+  assert.equal((await f.share(id, { lea: 'modification' }, 'paul')).status, 200);
+  const lea = await f.as('lea');
+  assert.ok(data(await lea.tool('list_events', { from: '2026-10-16', to: '2026-10-31' })).occurrences.some((o) => o.event_id === id));
+  assert.equal((await f.people.guillaume.client.request('PATCH', `/api/admin/users/${f.people.paul.id}`, { role: 'guest', allowed: { agenda: true, mcp: true } })).status, 200);
+  const out = data(await lea.tool('list_events', { from: '2026-10-16', to: '2026-10-31' }));
+  assert.ok(!out.occurrences.some((o) => o.event_id === id));
+  assert.doesNotMatch(JSON.stringify(out), /Garage|Paul/);
+  assert.equal(toolError(await lea.tool('read_event', { event_id: id })), EVENT_NOT_FOUND);
+  const before = f.snapshot();
+  assert.equal(toolError(await lea.tool('update_event', { event_id: id, title: 'X' })), EVENT_NOT_FOUND);
+  assert.equal(f.snapshot(), before, 'rien d\'écrit');
+  const paul = await f.as('paul');
+  assert.deepEqual(data(await paul.tool('read_event', { event_id: id })).event.people, [{ name: 'Paul', role: 'owner' }]);
+});
+
 // --- Textes ---
 
 test('textes : consignes du serveur, écran d\'autorisation et aide (français et anglais) parlent de l\'Agenda', () => {

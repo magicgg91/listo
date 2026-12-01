@@ -231,6 +231,12 @@ async function everything(h, client, mcpToken) {
     const projects = data(await ai.tool('list_projects')).projects;
     out.mcpProjects = JSON.stringify(projects);
     out.mcpReadProjects = JSON.stringify(await Promise.all(projects.map(async (p) => data(await ai.tool('read_project', { project_id: p.id })))));
+    // Agenda (étape 3 du cadrage docs/cadrage-agenda.md) : les fois de la
+    // période, puis chaque rendez-vous (refus compris, tels quels)
+    const events = (await ai.tool('list_events', { from: '2026-10-01', to: '2026-12-31' })).body.result;
+    out.mcpEvents = JSON.stringify(events);
+    const eventIds = [...new Set((events.structuredContent?.occurrences ?? []).map((o) => o.event_id))];
+    out.mcpReadEvents = JSON.stringify(await Promise.all(eventIds.map(async (id) => (await ai.tool('read_event', { event_id: id })).body.result)));
   }
   return out;
 }
@@ -294,6 +300,8 @@ test('annuaire identique avec ou sans invités : Léa (famille) reçoit exacteme
   const tokens = await connect(h, h.lea, pass('lea'), { scope: 'read', lists: 'all' });
 
   const before = await everything(h, h.lea, tokens.access_token);
+  assert.ok(JSON.parse(before.mcpEvents).structuredContent.occurrences.length > 0, 'l\'assistant de Léa voit son rendez-vous');
+  assert.equal(JSON.parse(before.mcpReadEvents).length, 1);
   const stream = await openStream(h.app, h.lea);
   await pause(50);
 

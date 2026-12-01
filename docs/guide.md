@@ -82,7 +82,7 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 - [5.9 Ajouter une photo](#photo)
 - [5.10 Groupes, tri et compteur](#tri)
 - [5.11 Rechercher](#recherche)
-- [5.12 Se déplacer : Accueil, Échéances](#echeances)
+- [5.12 Se déplacer : Accueil, Agenda](#echeances)
 - [5.13 Les notes](#notes)
 - [5.14 Partager une note](#notes-partage)
 - [5.15 Réserver un souhait, cotiser](#reserver)
@@ -122,7 +122,7 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 - [7.4 Une carte ouverte](#projets-carte)
 - [7.5 Commentaires, historique, suivre une carte](#projets-commentaires)
 - [7.6 Nouveautés et notifications des projets](#projets-notifications)
-- [7.7 Les cartes d'un projet dans « Échéances »](#projets-echeances)
+- [7.7 Les cartes d'un projet dans l'« Agenda »](#projets-echeances)
 - [7.8 Colonnes et étiquettes du projet](#projets-colonnes)
 - [7.9 Partager un projet, les quatre rôles](#projets-roles)
 - [7.10 Corbeilles des projets](#projets-corbeilles)
@@ -315,7 +315,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 - Des tableaux de cartes rangées en colonnes de couleur (idées, en cours, fait…), désactivés au départ : chacun les active pour lui dans Réglages, « Fonctions » ([7.1 Activer les projets](#projets-activer)).
 - Chaque carte a ses personnes, ses étiquettes, son échéance avec une case « Fait », sa priorité, une description mise en forme, des liens, des commentaires et un historique ([7.4 Une carte ouverte](#projets-carte), [7.5 Commentaires, historique, suivre une carte](#projets-commentaires)).
 - Un projet se partage avec des personnes de Listo, selon quatre rôles : propriétaire, « Peut modifier », « Contributeur » et « Lecture seule » ([7.9 Partager un projet, les quatre rôles](#projets-roles)).
-- Deux options par projet, « Priorité » et « Échéances », activées ou désactivées sans rien effacer ; chacun peut montrer les cartes datées d'un projet dans « Échéances » ([7.8 Colonnes et étiquettes du projet](#projets-colonnes), [7.7 Les cartes d'un projet dans « Échéances »](#projets-echeances)).
+- Deux options par projet, « Priorité » et « Échéances », activées ou désactivées sans rien effacer ; chacun peut montrer les cartes datées d'un projet dans l'« Agenda » ([7.8 Colonnes et étiquettes du projet](#projets-colonnes), [7.7 Les cartes d'un projet dans l'« Agenda »](#projets-echeances)).
 - Nouveautés et notifications : nouvelles cartes, attributions, commentaires, rappels ; « Suivre » une carte ([7.6 Nouveautés et notifications des projets](#projets-notifications)).
 - Dupliquer un projet, sa corbeille et les « Cartes supprimées » de chaque projet, 30 jours ([7.2 Créer, dupliquer, supprimer un projet](#projets-creer), [7.10 Corbeilles des projets](#projets-corbeilles)).
 - Une colonne à la fois sur le téléphone ; tout le tableau sur ordinateur, avec le glisser-déposer et le clavier ([7.11 Sur ordinateur](#projets-ordinateur)).
@@ -336,8 +336,8 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 - Double authentification, avec des codes de secours ([4.7 Double authentification et codes de secours](#double-auth)).
 - Sauvegarde automatique chaque nuit ([3.8 Sauvegardes](#sauvegardes)).
 - Thème clair, sombre ou automatique ([5.19 Thème clair ou sombre](#theme)).
-- Un Accueil à votre goût : tuiles masquées ou dans un autre ordre, ou pas d'Accueil du tout ([5.12 Se déplacer : Accueil, Échéances](#echeances)).
-- Seulement les fonctions dont vous vous servez : les notes et les projets s'activent ou se désactivent pour vous seul, sans rien effacer ([5.12 Se déplacer : Accueil, Échéances](#echeances)).
+- Un Accueil à votre goût : tuiles masquées ou dans un autre ordre, ou pas d'Accueil du tout ([5.12 Se déplacer : Accueil, Agenda](#echeances)).
+- Seulement les fonctions dont vous vous servez : les notes et les projets s'activent ou se désactivent pour vous seul, sans rien effacer ([5.12 Se déplacer : Accueil, Agenda](#echeances)).
 - Installation sur l'écran d'accueil du téléphone, comme une application ([4.5 Installer Listo sur le téléphone](#telephone)).
 - Un assistant IA, par exemple Claude, peut lire vos listes, vos notes et vos projets et, si vous le permettez, y écrire ([9. Assistants IA (MCP)](#claude)).
 
@@ -636,23 +636,23 @@ Sur son compte, un invité voit la pastille « Invité » (Réglages, « Mon com
 
 **Ce que voit un invité**
 
-- Seulement les fonctions que l'Admin lui a autorisées. Un invité qui n'a que les projets a un bandeau du bas à trois boutons, « Accueil », « Projets » et « Réglages », et quatre avec « Échéances » quand un projet qu'il voit a l'option « Échéances » activée ; sur ordinateur, un menu de gauche réduit de même.
+- Seulement les fonctions que l'Admin lui a autorisées. Un invité qui n'a que les projets a un bandeau du bas à trois boutons, « Accueil », « Projets » et « Réglages », et quatre avec « Agenda » quand un projet qu'il voit a l'option « Échéances » activée ; sur ordinateur, un menu de gauche réduit de même.
 - Tant qu'aucune de ses fonctions n'est activée, l'Accueil l'accueille par une carte « Bienvenue » : elle nomme la fonction à activer (par exemple “Activez les projets dans Réglages › Fonctions pour voir ceux qu'on vous partage”) et mène à Réglages, « Fonctions » ; sans aucune fonction autorisée, elle dit que l'Admin ne lui en a encore ouvert aucune.
 - Dans « Partager » et « Pour qui ? », il ne voit personne ; il ne voit que les membres de ce qu'on lui partage.
 - Les assistants IA seulement si l'Admin les lui a autorisés ([9.9 Connecter un assistant IA](#claude-connecter)).
 
 **Fonctions autorisées**
 
-Sur la page d'un compte (Administration, onglet « Comptes », bouton ⋮), sous « Rôle », l'Admin coche ce que la personne peut utiliser. La case autorise ; c'est la personne qui active ensuite la fonction dans Réglages, « Fonctions » ([5.12 Se déplacer : Accueil, Échéances](#echeances)). Décochée, la fonction disparaît de ses écrans et Listo la refuse ; rien n'est effacé, tout revient si vous la cochez de nouveau.
+Sur la page d'un compte (Administration, onglet « Comptes », bouton ⋮), sous « Rôle », l'Admin coche ce que la personne peut utiliser. La case autorise ; c'est la personne qui active ensuite la fonction dans Réglages, « Fonctions » ([5.12 Se déplacer : Accueil, Agenda](#echeances)). Décochée, la fonction disparaît de ses écrans et Listo la refuse ; rien n'est effacé, tout revient si vous la cochez de nouveau.
 
-- « Listes » : pour un invité seulement, en premier (un utilisateur et un Admin ont toujours les listes, sans case). Sans elle, l'invité ne voit rien des listes : ni « Listes », ni « À offrir », ni les listes qu'on lui a partagées (elles restent pour les autres membres), et « Échéances » seulement si un projet qu'il voit a l'option « Échéances » activée ([7.7 Les cartes d'un projet dans « Échéances »](#projets-echeances)). On ne peut pas lui partager de liste : « N'utilise pas les listes » sous son prénom.
+- « Listes » : pour un invité seulement, en premier (un utilisateur et un Admin ont toujours les listes, sans case). Sans elle, l'invité ne voit rien des listes : ni « Listes », ni « À offrir », ni les listes qu'on lui a partagées (elles restent pour les autres membres), et l'« Agenda » seulement si un projet qu'il voit a l'option « Échéances » activée ([7.7 Les cartes d'un projet dans l'« Agenda »](#projets-echeances)). On ne peut pas lui partager de liste : « N'utilise pas les listes » sous son prénom.
 - « Notes » et « Projets » : pour un utilisateur, cochées au départ ; il les active lui-même. Pour un invité, rien n'est coché au départ ; une fonction cochée (« Listes », « Notes » ou « Projets ») s'active aussitôt pour lui, et il peut la désactiver ensuite.
 - Décocher « Notes » arrête aussi les liens publics de ses notes, et décocher « Listes » ceux de ses listes ; la confirmation le dit.
 - « Peut créer ses propres projets » (sous « Projets ») : sans elle, ni « Nouveau projet », ni « Dupliquer le projet » ; les projets qu'on lui partage restent utilisables.
 - « Assistants IA » : sans elle, la personne ne peut pas relier d'assistant IA ([9.9 Connecter un assistant IA](#claude-connecter)), et ses connexions sont déconnectées tout de suite.
 - Les étiquettes des notes sont communes au foyer : un invité qui a les notes les voit.
 - Un Admin a accès à tout : sa page n'a pas de cases.
-- « Échéances » n'a pas de case : chacun l'active ou le désactive pour lui dans Réglages, « Fonctions » (activé au départ, pour un invité aussi ; proposé dès qu'il a les listes ou les projets) ; l'Admin ne voit pas ce choix.
+- L'« Agenda » (« Échéances » jusqu'au 1er décembre 2026) n'a pas de case : chacun l'active ou le désactive pour lui dans Réglages, « Fonctions » (activé au départ, pour un invité aussi ; proposé dès qu'il a les listes ou les projets) ; l'Admin ne voit pas ce choix.
 
 **Changer le rôle d'un compte**
 
@@ -763,7 +763,7 @@ Dans une liste de tâches où l'échéance est activée ([8.3 Propriétaire : mo
 
 - Sur la ligne, la pastille montre la date et l'heure : “Aujourd'hui · 18:30”, “Demain · 9:00”.
 - Une tâche avec une heure passe « En retard » dès que l'heure est dépassée, sans attendre le lendemain. Sans heure, rien ne change : elle passe en retard le lendemain.
-- À la même date, les tâches avec une heure passent avant les autres, dans l'ordre des heures (tri « Par échéance » et écran « Échéances »).
+- À la même date, les tâches avec une heure passent avant les autres, dans l'ordre des heures (tri « Par échéance » et écran « Agenda »).
 - Une tâche qui se répète garde son heure à chaque fois ([5.3 Tâches qui se répètent](#repeter)).
 - Le lien public montre l'heure, jamais le rappel.
 
@@ -788,7 +788,7 @@ Dans une liste de tâches où l'échéance est activée ([8.3 Propriétaire : mo
 - Une phrase sous le choix résume la règle, par exemple : Chaque lundi et jeudi. Si la tâche n'a pas encore d'échéance, Listo pose la première date tout seul.
 - Sur la ligne, une pastille montre la répétition (par exemple ↻ Lu, Je).
 
-Quand vous cochez une tâche qui se répète, elle ne va pas dans « Terminés » : elle revient aussitôt, décochée, à sa date suivante. Un message dit « Prochaine fois : » et la date ; « Annuler » remet l'ancienne date. Une tâche faite en retard revient à la prochaine date à venir, jamais déjà en retard. Cela marche pareil depuis « Échéances » et hors ligne.
+Quand vous cochez une tâche qui se répète, elle ne va pas dans « Terminés » : elle revient aussitôt, décochée, à sa date suivante. Un message dit « Prochaine fois : » et la date ; « Annuler » remet l'ancienne date. Une tâche faite en retard revient à la prochaine date à venir, jamais déjà en retard. Cela marche pareil depuis l'« Agenda » et hors ligne.
 
 « Passer cette fois », dans la fiche, avance à la date suivante sans cocher la tâche (une semaine où il n'y a rien à faire). Les autres le voient comme une modification.
 
@@ -802,7 +802,7 @@ Dans une liste de tâches, le propriétaire active « Attribution » dans « Opt
 
 - Sur la ligne, une pastille dit à qui est la tâche : « Moi » (en bleu) ou le prénom.
 - « Trier la liste », « Par personne » : les tâches de « Moi » d'abord, puis celles de chacun, puis celles de « Personne ».
-- « Échéances » propose « Toutes » ou « Les miennes » ([5.12 Se déplacer : Accueil, Échéances](#echeances)).
+- L'« Agenda » propose « Toutes » ou « Les miennes » ([5.12 Se déplacer : Accueil, Agenda](#echeances)).
 - Une tâche qui se répète garde la même personne quand elle revient (sauf « Chacun son tour… »).
 - Si la personne quitte la liste, en est retirée ou passe en « Lecture seule », ses tâches reviennent à « Personne » (à plusieurs ou à tour de rôle : elle est retirée du groupe ou du tour ; s'il ne reste qu'une personne, la tâche est à elle seule).
 - Le lien public ne montre jamais à qui est une tâche.
@@ -893,7 +893,7 @@ Dans la fiche d'un article, « Ajouter une photo » prend une photo ou en choisi
 - Touchez la loupe ronde, en bas à droite : le champ s'ouvre sous le titre, prêt à écrire, et ne bouge pas quand le clavier s'ouvre. Dans une liste, elle flotte au-dessus de la barre d'ajout, et se cache pendant que vous y écrivez.
 - Dans une liste, « Rechercher dans la liste » cherche dans le nom des articles, pas dans les notes. La barre d'ajout se cache pendant la recherche.
 - Sur « Listes », « Rechercher une liste » cherche dans le titre des listes du type choisi (« Toutes » pour tout voir), celles partagées avec vous comprises.
-- Sur « Échéances », « Rechercher une tâche » cherche dans le nom des tâches.
+- Dans l'« Agenda » (vue « Liste »), « Rechercher une tâche » cherche dans le nom des tâches.
 - Majuscules et accents ne comptent pas : “eclair” trouve “Éclair”. Le texte trouvé est surligné, et le nombre de résultats s'affiche.
 - Les articles cochés trouvés restent visibles, barrés, dans « Dans le panier ». Vous pouvez cocher, ouvrir ou supprimer un article depuis les résultats.
 - La touche “rechercher” du clavier ferme le clavier et garde la recherche ; « Effacer la recherche » la vide. Pour refermer : la croix du champ, la loupe retouchée ou le bouton Retour du téléphone ; si vous touchez ailleurs sans avoir rien tapé, elle se referme d'elle-même. Changer de liste ou quitter l'écran la vide aussi.
@@ -901,24 +901,26 @@ Dans la fiche d'un article, « Ajouter une photo » prend une photo ou en choisi
 
 <a id="echeances"></a>
 
-### 5.12 Se déplacer : Accueil, Échéances
+### 5.12 Se déplacer : Accueil, Agenda
 
 Listo s'ouvre sur l'« Accueil » (sauf si vous l'avez désactivé, voir plus bas) : « Bonjour » et votre prénom, la date du jour, la pastille d'état et la cloche des notifications (avec le nombre de non lues : [6.1 La page Notifications](#notif-page)), puis des tuiles qui montrent d'un coup d'œil ce qui attend. Elles marchent hors ligne et se mettent à jour toutes seules.
 
-- Tuile « Échéances » : « En retard », « Aujourd'hui » et « Plus tard », avec le nombre de tâches, les mêmes que sur l'écran « Échéances » (avec son choix « Toutes » ou « Les miennes »). Une ligne ouvre « Échéances » à cet endroit ; sans tâche à faire : « Aucune échéance ». Elle n'est pas là si vous avez désactivé « Échéances » (voir plus bas).
+- Tuile « Agenda », en tête et sur toute la largeur du téléphone : « En retard », « Aujourd'hui » et « Plus tard » côte à côte, chacun avec son nombre de tâches au-dessus, les mêmes que dans l'« Agenda » (avec son choix « Toutes » ou « Les miennes »). Un nombre ouvre l'« Agenda » à cet endroit, en vue « Liste » ; sans tâche à faire : « Aucune échéance ». Elle n'est pas là si vous avez désactivé l'« Agenda » (voir plus bas).
 - Tuile « Listes » : une ligne par type de liste que vous avez (« Courses », « Tâches », « Envies »), avec le nombre de listes, et un point bleu si l'une d'elles a des nouveautés. Le titre de la tuile ouvre « Listes » sur « Toutes » ; une ligne ouvre « Listes » sur ce type ; sans liste : « Aucune liste » et « Nouvelle liste ».
 - Tuile « À offrir », sur toute la largeur, seulement si vous réservez un souhait ou participez à un cadeau : le nombre de cadeaux encore à acheter (au bout du titre, qui ouvre la page « À offrir » : [5.16 À offrir : vos cadeaux](#a-offrir)) et les trois derniers réservés pas encore achetés (“Pour Zoé · réservé”) ; une ligne ouvre le souhait dans sa liste. Quand tout est acheté : « Tout est acheté ».
 - Tuile « Notes » : le nombre de vos notes (au bout du titre), les deux dernières modifiées, quatre sur ordinateur (une ligne ouvre la note) et « Nouvelle note », qui ouvre une nouvelle note ([5.13 Les notes](#notes)) ; sans note : « Aucune note ». Avec la dictée vocale, « Dicter », juste dessous, ouvre la feuille « Note dictée » ([5.7 Dicter au lieu de taper](#dictee)).
 - Tuile « Compte » : « Mon compte », « Notifications » (la page Notifications, comme la cloche) et « Réglages ». Pour l'Admin, quand la connexion par un fournisseur d'identité est activée, « Demandes de compte » apparaît avec leur nombre s'il y en a en attente.
 - Le titre d'une tuile ouvre l'écran entier. Une adresse inconnue mène aussi à l'Accueil (Accueil désactivé : au premier écran choisi) ; un lien vers une liste ouvre toujours cette liste.
 
-Sur le téléphone, le bandeau du bas mène aux écrans principaux : « Accueil », « Échéances », « Listes », « Notes » et « Réglages » (quatre boutons, sans « Accueil », quand l'Accueil est désactivé ; six, avec « Projets », quand vous avez activé les projets : [7.1 Activer les projets](#projets-activer) ; un de moins, sans « Échéances », si vous l'avez désactivé : voir plus bas) ; il descend jusqu'au trait du bas de l'iPhone. Il n'est pas sur l'Accueil, dont les tuiles mènent déjà partout. Quand tout l'Accueil tient dans l'écran, il ne défile pas (et ne rebondit pas) ; sinon, il défile normalement. La loupe ronde, juste au-dessus à droite, ouvre la recherche (pas sur « Réglages »). Pour créer une liste : « + », en haut à droite de « Listes ».
+Sur le téléphone, le bandeau du bas mène aux écrans principaux : « Accueil », « Agenda », « Listes », « Notes » et « Réglages » (quatre boutons, sans « Accueil », quand l'Accueil est désactivé ; six, avec « Projets », quand vous avez activé les projets : [7.1 Activer les projets](#projets-activer) ; un de moins, sans « Agenda », si vous l'avez désactivé : voir plus bas) ; il descend jusqu'au trait du bas de l'iPhone. Il n'est pas sur l'Accueil, dont les tuiles mènent déjà partout. Quand tout l'Accueil tient dans l'écran, il ne défile pas (et ne rebondit pas) ; sinon, il défile normalement. La loupe ronde, juste au-dessus à droite, ouvre la recherche (pas sur « Réglages », ni dans la vue « Calendrier » de l'« Agenda »). Pour créer une liste : « + », en haut à droite de « Listes ».
 
-- « Échéances » réunit les tâches à faire qui ont une échéance, dans toutes vos listes de tâches où l'option « Échéance » est activée : « En retard », « Aujourd'hui », « Demain », « Cette semaine », puis « Plus tard ». Jamais les listes d'envies ni de courses. Il peut aussi montrer les cartes datées d'un projet, si vous l'avez choisi pour ce projet ([7.7 Les cartes d'un projet dans « Échéances »](#projets-echeances)).
+- L'« Agenda » (qui s'appelait « Échéances » jusqu'au 1er décembre 2026) réunit les tâches à faire qui ont une échéance, dans toutes vos listes de tâches où l'option « Échéance » est activée. Jamais les listes d'envies ni de courses. Il peut aussi montrer les cartes datées d'un projet, si vous l'avez choisi pour ce projet ([7.7 Les cartes d'un projet dans l'« Agenda »](#projets-echeances)). Sous son titre, deux vues : « Liste » et « Calendrier » ; la vue choisie est retenue sur l'appareil.
+- Vue « Liste » : « En retard », « Aujourd'hui », « Demain », « Cette semaine », puis « Plus tard ».
+- Vue « Calendrier » : le mois, la semaine commençant le lundi ; les flèches changent de mois, « Aujourd'hui » revient au jour même (cerclé). Sous chaque jour, trois petits repères au plus : un carré gris pour une tâche ou une carte, un carré rouge pour ce qui est en retard ; la légende est sous le mois. Touchez un jour (il devient plein) : ce qu'il y a ce jour-là s'affiche dessous, avec les mêmes lignes que la vue « Liste » ; un jour vide dit « Rien ce jour-là ». Au clavier, les flèches passent d'un jour à l'autre. Sur ordinateur, le mois est à gauche et le jour choisi à droite.
 - Chaque ligne montre la tâche, sa liste, sa priorité, sa date et son heure. Touchez la case pour la cocher (si vous pouvez modifier la liste) : elle quitte l'écran, « Annuler » la remet ; une tâche qui se répète reste, à sa date suivante ([5.3 Tâches qui se répètent](#repeter)). Touchez la ligne pour ouvrir la tâche dans sa liste.
 - Si une de vos listes a l'attribution activée, « Toutes » ou « Les miennes » choisit ce qui s'affiche ; « Les miennes » ne garde que les tâches qui vous sont attribuées ([5.4 Attribuer une tâche](#attribuer)). Le choix est retenu sur l'appareil.
-- « Échéances » porte deux nombres : en rouge, en haut à gauche de l'icône, les tâches en retard ; en vert, en haut à droite, celles du jour. Chacun n'apparaît que s'il y en a. Les tâches attribuées à quelqu'un d'autre ne comptent pas. Les cartes des projets montrés dans « Échéances » comptent de même (les vôtres et celles de personne).
-- L'écran marche hors ligne, comme les listes. Sur ordinateur, « Échéances » est dans le menu de gauche, avec les mêmes nombres au bout de la ligne (le rouge, puis le vert).
+- « Agenda » porte deux nombres : en rouge, en haut à gauche de l'icône, les tâches en retard ; en vert, en haut à droite, celles du jour. Chacun n'apparaît que s'il y en a. Les tâches attribuées à quelqu'un d'autre ne comptent pas. Les cartes des projets montrés dans l'« Agenda » comptent de même (les vôtres et celles de personne).
+- L'écran marche hors ligne, comme les listes. Sur ordinateur, « Agenda » est dans le menu de gauche, avec les mêmes nombres au bout de la ligne (le rouge, puis le vert), et « Liste » et « Calendrier » sont à côté de « Toutes » et « Les miennes ». Un ancien lien vers « Échéances » ouvre l'« Agenda ».
 
 **Choisir ses tuiles, ou désactiver l'Accueil**
 
@@ -926,27 +928,27 @@ Réglages, « Accueil » (la première ligne de « Général ») règle l'Accuei
 
 - « Tuiles affichées » : un interrupteur par tuile, pour la masquer ou l'afficher (« À offrir » n'apparaît de toute façon que si vous avez réservé un cadeau). La tuile « Compte » est toujours affichée : sur l'Accueil, il n'y a pas de bandeau du bas, et c'est elle qui mène aux Réglages.
 - Tuile « Projets » (quand vous avez activé les projets) : touchez la ligne « Projets » elle-même (pas son interrupteur) pour choisir ce que montre la tuile ; le choix actuel est écrit dessous, et s'applique tout de suite. « Mes cartes » (au départ) : vos trois cartes les plus urgentes, tous projets confondus. « Mes projets » : une ligne par projet, la plus récente activité d'abord, avec le nombre de cartes, celles pour vous et celles en retard (en rouge), ou « lecture seule » ; au-delà de trois projets, les deux premiers et « Tous les projets ». « Un projet », choisi dans la liste de vos projets : le titre de la tuile est son nom (il ouvre le projet), puis ses colonnes avec leur nombre de cartes (sur deux lignes au plus, “+2” pour les autres) et vos deux cartes les plus urgentes de ce projet ; sans carte pour vous dans ce projet, toutes ses colonnes sont montrées. Si vous ne voyez plus ce projet (quitté, supprimé, projets désactivés), la tuile revient d'elle-même à « Mes cartes ».
-- « Réordonner » : glissez une tuile par sa poignée, ou utilisez les flèches « Monter » et « Descendre » ; « Terminé » ferme ce mode. L'Accueil suit cet ordre ; sur le téléphone, une tuile restée seule sur sa ligne prend toute la largeur.
-- « Afficher l'Accueil » désactivé : Listo s'ouvre sur le « Premier écran » choisi (« Échéances » quand il est activé, « Listes », « Notes », ou « Projets » quand ils sont activés ; « Listes » au départ), et le bouton « Accueil » disparaît du bandeau du bas. La cloche des notifications passe alors en haut d'« Échéances », de « Listes » et de « Notes » ([6.1 La page Notifications](#notif-page)). Sur ordinateur, l'entrée « Accueil » du menu de gauche disparaît, et le logo mène au premier écran choisi.
+- « Réordonner » : glissez une tuile par sa poignée, ou utilisez les flèches « Monter » et « Descendre » ; « Terminé » ferme ce mode. L'Accueil suit cet ordre ; sur le téléphone, une tuile restée seule sur sa ligne prend toute la largeur. Au départ : « Agenda », « Listes » et « Notes », « À offrir », « Compte », puis « Projets ».
+- « Afficher l'Accueil » désactivé : Listo s'ouvre sur le « Premier écran » choisi (« Agenda » quand il est activé, « Listes », « Notes », ou « Projets » quand ils sont activés ; « Listes » au départ), et le bouton « Accueil » disparaît du bandeau du bas. La cloche des notifications passe alors en haut de l'« Agenda », de « Listes » et de « Notes » ([6.1 La page Notifications](#notif-page)). Sur ordinateur, l'entrée « Accueil » du menu de gauche disparaît, et le logo mène au premier écran choisi.
 
 **Choisir ses fonctions**
 
-Réglages, « Fonctions » (juste sous « Accueil ») choisit les fonctions que vous utilisez : « Échéances » (activé au départ), les notes (activées au départ) et les projets (désactivés au départ : [7. Projets](#projets)). Une fonction désactivée disparaît de vos écrans, pour vous seul ; rien n'est effacé. Le choix vaut pour tous vos appareils, et se fait aussi hors ligne. Seules les fonctions que l'Admin a autorisées pour votre compte sont proposées ([4.3 Rôles des comptes : Admin, Utilisateur, Invité](#roles-comptes)) ; « Échéances » n'a pas de case de l'Admin : c'est votre choix seulement. Un compte invité y trouve aussi « Listes », quand l'Admin les lui a ouvertes. Dessous, le groupe « Saisie » propose la « Dictée vocale », désactivée au départ, votre choix seulement elle aussi ([5.7 Dicter au lieu de taper](#dictee)).
+Réglages, « Fonctions » (juste sous « Accueil ») choisit les fonctions que vous utilisez : « Agenda » (activé au départ), les notes (activées au départ) et les projets (désactivés au départ : [7. Projets](#projets)). Une fonction désactivée disparaît de vos écrans, pour vous seul ; rien n'est effacé. Le choix vaut pour tous vos appareils, et se fait aussi hors ligne. Seules les fonctions que l'Admin a autorisées pour votre compte sont proposées ([4.3 Rôles des comptes : Admin, Utilisateur, Invité](#roles-comptes)) ; « Agenda » n'a pas de case de l'Admin : c'est votre choix seulement. Un compte invité y trouve aussi « Listes », quand l'Admin les lui a ouvertes. Dessous, le groupe « Saisie » propose la « Dictée vocale », désactivée au départ, votre choix seulement elle aussi ([5.7 Dicter au lieu de taper](#dictee)).
 
-- Désactiver « Échéances » : plus de bouton « Échéances » dans le bandeau du bas (un bouton de moins), ni ses deux nombres, plus de tuile « Échéances » sur l'Accueil ni dans Réglages, « Accueil », plus d'« Afficher dans Échéances » dans le menu ⋮ des projets ; sur ordinateur, plus d'entrée « Échéances » dans le menu de gauche. « Échéances » n'est plus proposé comme premier écran : s'il l'était, Listo s'ouvre sur « Listes ». Un lien vers « Échéances » mène au premier écran.
-- Rien n'est effacé : les échéances restent sur les tâches et les cartes, avec « En retard » dans les listes et les projets. Réactivé, tout revient, vos choix « Afficher dans Échéances » compris.
+- Désactiver « Agenda » : plus de bouton « Agenda » dans le bandeau du bas (un bouton de moins), ni ses deux nombres, plus de tuile « Agenda » sur l'Accueil ni dans Réglages, « Accueil », plus d'« Afficher dans l'Agenda » dans le menu ⋮ des projets ; sur ordinateur, plus d'entrée « Agenda » dans le menu de gauche. « Agenda » n'est plus proposé comme premier écran : s'il l'était, Listo s'ouvre sur « Listes ». Un lien vers l'« Agenda » mène au premier écran.
+- Rien n'est effacé : les échéances restent sur les tâches et les cartes, avec « En retard » dans les listes et les projets. Réactivé, tout revient, vos choix « Afficher dans l'Agenda » compris.
 - Les notifications ne dépendent pas de ce choix : les rappels et le résumé du matin ne changent pas ; ils se règlent toujours dans Réglages, « Notifications » ([6.3 Ce que vous recevez, et quand](#notif-recevoir)). Écran désactivé, toucher le résumé du matin ouvre le premier écran.
 - Désactiver les notes : plus de bouton « Notes » dans le bandeau du bas (quatre boutons, ou trois si l'Accueil est aussi désactivé), plus de tuile « Notes » sur l'Accueil ni dans Réglages, « Accueil », plus d'onglet « Notes » dans la « Corbeille » des Réglages ; sur ordinateur, plus d'entrée « Notes » ni de « Nouvelle note » dans le menu de gauche (la touche N ouvre toujours « Nouvelle liste »). Un lien vers une note mène au premier écran ; si « Notes » était votre premier écran, Listo s'ouvre sur « Listes ».
 - Notes désactivées, vous ne recevez plus rien des notes : ni nouveautés, ni notifications (page Notifications et téléphone). Les autres peuvent toujours partager une note avec vous ; rien ne change pour eux.
 - Réactiver les notes ramène tout : vos notes, celles qu'on vous a partagées, vos épingles et les notifications déjà reçues.
-- Invité, listes désactivées : plus de bouton « Listes » ni d'« À offrir », plus d'onglet « Listes » dans la « Corbeille », plus de catégorie « Envies » dans Réglages, « Notifications » ; sur ordinateur, ni « Listes », ni recherche des listes, ni « Nouvelle liste ». « Échéances » reste (s'il est activé pour vous) si un projet que vous voyez a l'option « Échéances » activée. Vous ne recevez plus rien des listes, sauf l'avis qu'une liste vous est partagée (il ouvre Réglages, « Fonctions »).
+- Invité, listes désactivées : plus de bouton « Listes » ni d'« À offrir », plus d'onglet « Listes » dans la « Corbeille », plus de catégorie « Envies » dans Réglages, « Notifications » ; sur ordinateur, ni « Listes », ni recherche des listes, ni « Nouvelle liste ». L'« Agenda » reste (s'il est activé pour vous) si un projet que vous voyez a l'option « Échéances » activée. Vous ne recevez plus rien des listes, sauf l'avis qu'une liste vous est partagée (il ouvre Réglages, « Fonctions »).
 - Rien n'est activé ? L'Accueil vous le dit, avec « Ouvrir Réglages › Fonctions ».
 
 <a id="notes"></a>
 
 ### 5.13 Les notes
 
-Une note garde un texte libre : un code, une recette, des idées. Au départ, elle est à vous seul : personne d'autre ne la voit, pas même l'Admin ; vous pouvez la partager ([5.14 Partager une note](#notes-partage)). Le texte garde ses retours à la ligne et peut être mis en forme : titres, gras, listes, cases à cocher, liens (voir « Mise en forme » plus bas) ; les adresses web en http ou https deviennent des liens. Vous ne vous servez pas des notes ? Désactivez-les pour vous seul dans Réglages, « Fonctions » ([5.12 Se déplacer : Accueil, Échéances](#echeances)) : elles disparaissent de vos écrans, sans rien effacer.
+Une note garde un texte libre : un code, une recette, des idées. Au départ, elle est à vous seul : personne d'autre ne la voit, pas même l'Admin ; vous pouvez la partager ([5.14 Partager une note](#notes-partage)). Le texte garde ses retours à la ligne et peut être mis en forme : titres, gras, listes, cases à cocher, liens (voir « Mise en forme » plus bas) ; les adresses web en http ou https deviennent des liens. Vous ne vous servez pas des notes ? Désactivez-les pour vous seul dans Réglages, « Fonctions » ([5.12 Se déplacer : Accueil, Agenda](#echeances)) : elles disparaissent de vos écrans, sans rien effacer.
 
 - Écran « Notes » (bandeau du bas, ou tuile « Notes » de l'Accueil) : les notes « Épinglées » d'abord, puis les « Autres notes », les plus récemment modifiées en haut. Le bouton de tri en haut (comme dans « Listes ») passe des plus récentes d'abord à l'ordre alphabétique, et inversement. La loupe cherche dans les titres, les textes et les noms des étiquettes.
 - « + », en haut à droite, ouvre une nouvelle note : le curseur va tout de suite dans le texte. Sur l'Accueil, « Nouvelle note » fait de même. Avec la dictée vocale, le micro juste avant « + » crée une note en la dictant ([5.7 Dicter au lieu de taper](#dictee)).
@@ -1076,9 +1078,9 @@ Les noms des listes, des articles, des rayons et des magasins ne sont pas tradui
 
 Dans une fenêtre d'au moins 1 024 pixels de large (ordinateur, tablette tournée en largeur), Listo prend une disposition en deux zones. En dessous, c'est l'affichage du téléphone ; passer de l'un à l'autre garde la liste ouverte et ferme les fenêtres ouvertes.
 
-- À gauche, le menu : « Rechercher une liste », puis « Accueil », « Échéances », « Listes » (avec le nombre de listes) et « Notes » (avec le nombre de notes), et en bas « Nouvelle liste » (« Nouvelle note » sur les écrans des notes), votre compte et Réglages. Le logo ramène à l'« Accueil » (Accueil désactivé : au premier écran choisi). Les tuiles de l'Accueil y sont sur trois colonnes.
-- Le menu suit l'écran : sur « Listes », dans une liste et sur « À offrir » (Envies mis en avant), il montre aussi « Types » (Courses, Tâches, Envies, avec leur nombre de listes et le point des nouveautés). Un type ne montre au centre que ses listes ; « Listes » les montre toutes. Une liste ouverte met en avant son type. Ailleurs (Accueil, Échéances, Notes, Réglages…), le menu n'a que ses entrées fixes. Pendant une recherche dans le menu, les listes trouvées s'affichent dessous.
-- Au centre, chaque écran (Accueil, Échéances, Listes, une liste, « À offrir », Notes, Réglages, Aide…) a la même largeur. En haut, sur la ligne du titre : la pastille d'état, les boutons de l'écran et la recherche ; la ligne du dessous garde le reste (compteur, « Toutes » / « Les miennes », tri).
+- À gauche, le menu : « Rechercher une liste », puis « Accueil », « Agenda », « Listes » (avec le nombre de listes) et « Notes » (avec le nombre de notes), et en bas « Nouvelle liste » (« Nouvelle note » sur les écrans des notes), votre compte et Réglages. Le logo ramène à l'« Accueil » (Accueil désactivé : au premier écran choisi). Les tuiles de l'Accueil y sont sur trois colonnes.
+- Le menu suit l'écran : sur « Listes », dans une liste et sur « À offrir » (Envies mis en avant), il montre aussi « Types » (Courses, Tâches, Envies, avec leur nombre de listes et le point des nouveautés). Un type ne montre au centre que ses listes ; « Listes » les montre toutes. Une liste ouverte met en avant son type. Ailleurs (Accueil, Agenda, Notes, Réglages…), le menu n'a que ses entrées fixes. Pendant une recherche dans le menu, les listes trouvées s'affichent dessous.
+- Au centre, chaque écran (Accueil, Agenda, Listes, une liste, « À offrir », Notes, Réglages, Aide…) a la même largeur. En haut, sur la ligne du titre : la pastille d'état, les boutons de l'écran et la recherche ; la ligne du dessous garde le reste (compteur, « Toutes » / « Les miennes », tri).
 - À droite, la liste ouverte : en haut, sur la ligne du titre, la pastille d'état, « Partager » et la recherche, toujours affichée ; dessous, le compteur ([5.10 Groupes, tri et compteur](#tri)), puis le champ d'ajout, au-dessus des articles. Au survol d'une ligne (ou quand elle a le focus du clavier), un crayon et une corbeille apparaissent l'un au-dessus de l'autre ; sur un écran tactile, ils restent affichés.
 - La fiche d'un article s'ouvre dans un panneau à droite ; « Partager », « Nouvelle liste », « Modifier la liste » et les confirmations dans une fenêtre au centre. Le reste de l'écran est grisé et inactif ; Échap ferme. Une fiche modifiée et pas enregistrée demande « Abandonner les modifications ? » avant de se fermer.
 - « Partager » (en haut de la liste, ou touche P) ouvre le même choix que sur le téléphone ([8.4 Propriétaire : partager et choisir les droits](#partager)) : « Avec des personnes de Listo » ou « Par un lien temporaire ». Les autres membres ont « Personnes » à la place : la liste des personnes et de leur droit, sans rien pouvoir changer.
@@ -1131,7 +1133,7 @@ Dans une liste de tâches, le propriétaire active « Sous-tâches » dans « Op
 - Les sous-tâches gardent l'ordre choisi à la main, quel que soit le tri de la liste : au départ, l'ordre où elles ont été ajoutées (une nouvelle va à la fin). Pour le changer : dépliez la tâche principale et touchez les deux flèches à droite de « Ajouter une sous-tâche » (« Réordonner »). Glissez une sous-tâche par sa poignée (les trois traits à gauche), ou touchez « Monter » et « Descendre » ; « Terminé » ferme le mode. Chaque déplacement est enregistré tout de suite, hors ligne compris ; si deux personnes déplacent en même temps, le dernier déplacement l'emporte.
 - Les sous-tâches cochées restent à leur place, barrées : on voit où on en est. Une tâche principale cochée va dans « Terminés » avec ses sous-tâches. « Retirer les terminés » ne retire pas les sous-tâches cochées d'une tâche principale encore à faire.
 - Supprimer une tâche principale supprime aussi ses sous-tâches ; « Annuler » les ramène toutes.
-- La recherche trouve aussi les sous-tâches : elles s'affichent sous leur tâche principale. Dans « Échéances » ([5.12 Se déplacer : Accueil, Échéances](#echeances)), une sous-tâche montre le nom de sa tâche principale. Le lien public montre les sous-tâches sous leur tâche principale, en lecture seule.
+- La recherche trouve aussi les sous-tâches : elles s'affichent sous leur tâche principale. Dans l'« Agenda » ([5.12 Se déplacer : Accueil, Agenda](#echeances)), une sous-tâche montre le nom de sa tâche principale. Le lien public montre les sous-tâches sous leur tâche principale, en lecture seule.
 - Désactiver « Sous-tâches » n'efface rien : les tâches s'affichent à plat, et se regroupent de nouveau si l'option revient. Une liste dupliquée garde ses sous-tâches.
 
 <a id="notifications"></a>
@@ -1146,11 +1148,11 @@ L'écran Réglages, « Notifications » a deux parties : « Dans l'application �
 
 ### 6.1 La page Notifications
 
-La cloche, en haut de l'Accueil (Accueil désactivé : en haut d'« Échéances », de « Listes » et de « Notes »), ouvre la page Notifications ; sa pastille donne le nombre de notifications non lues (« 9+ » au-delà de 9). La ligne « Notifications » de la tuile « Compte » y mène aussi. En haut à droite de la page, le bouton des réglages ouvre Réglages, « Notifications ».
+La cloche, en haut de l'Accueil (Accueil désactivé : en haut de l'« Agenda », de « Listes » et de « Notes »), ouvre la page Notifications ; sa pastille donne le nombre de notifications non lues (« 9+ » au-delà de 9). La ligne « Notifications » de la tuile « Compte » y mène aussi. En haut à droite de la page, le bouton des réglages ouvre Réglages, « Notifications ».
 
 - Les notifications sont groupées par jour (« Aujourd'hui », « Hier », puis la date), la plus récente en haut. Une notification non lue est en gras, avec un point bleu ; « 3 non lues » le dit en haut.
 - Toucher une notification la marque comme lue et ouvre ce qu'elle concerne : la liste, la tâche, la note ou les échéances. Si la liste a été supprimée ou ne vous est plus partagée : « Cette liste n'est plus disponible ».
-- Ouvrir la page ne marque rien comme lu : « Tout marquer comme lu » le fait. Ouvrir une liste, une note ou l'écran « Échéances » (par une notification du téléphone, par exemple) marque comme lues les notifications qui les concernent. Lu sur un appareil, c'est lu sur tous.
+- Ouvrir la page ne marque rien comme lu : « Tout marquer comme lu » le fait. Ouvrir une liste, une note ou l'écran « Agenda » (par une notification du téléphone, par exemple) marque comme lues les notifications qui les concernent. Lu sur un appareil, c'est lu sur tous.
 - Marquer comme lue sans l'ouvrir : glissez une notification non lue vers la droite (zone verte « Lue ») ; ou son bouton ⋮, « Marquer comme lue ».
 - Effacer : glissez une notification vers la gauche, puis « Effacer » ; ou son bouton ⋮ (clavier, lecteur d'écran). « Tout effacer », en bas, demande confirmation.
 - Les notifications sont gardées 30 jours, 300 au plus (les plus anciennes partent).
@@ -1183,9 +1185,9 @@ Quatre catégories, chacune activée ou désactivée dans Réglages, « Notifica
 | « Modifications » | Quelqu'un d'autre ajoute, modifie ou coche dans une liste partagée avec vous, ou vous attribue une tâche. Les changements d'une minute sont regroupés en une seule notification par liste. Une note partagée modifiée par quelqu'un d'autre : une notification par note et par quart d'heure au plus. Projets : nouvelles cartes, carte attribuée, commentaires et changements d'une carte suivie ([7.6 Nouveautés et notifications des projets](#projets-notifications)). | “Léa a modifié « Courses »”, “Léa vous a attribué une tâche dans « Maison »”, “Léa a modifié la note « Vacances »” |
 | « Envies » | Quelqu'un réserve un souhait ou participe à un cadeau, dans une liste d'envies dont vous voyez les réservations. | “Marc a réservé un souhait” |
 | « Partage » | On vous ajoute à une liste, à une note ou à un projet, ou votre droit change. | “Léa vous a ajouté à « Maison »”, “Léa a partagé la note « Vacances » avec vous” |
-| « Échéances » | Chaque matin vers 8 h, un seul résumé des tâches à faire aujourd'hui et en retard, s'il y en a (avec les cartes des projets montrés dans « Échéances » : [7.7 Les cartes d'un projet dans « Échéances »](#projets-echeances)). Et le rappel d'une tâche, au moment choisi dans sa fiche ([5.2 Heure et rappel](#heure)). | “3 tâches à faire aujourd'hui · 1 en retard”, “Rappel : une tâche aujourd'hui à 14:00” |
+| « Échéances » | Chaque matin vers 8 h, un seul résumé des tâches à faire aujourd'hui et en retard, s'il y en a (avec les cartes des projets montrés dans l'« Agenda » : [7.7 Les cartes d'un projet dans l'« Agenda »](#projets-echeances)). Et le rappel d'une tâche, au moment choisi dans sa fiche ([5.2 Heure et rappel](#heure)). | “3 tâches à faire aujourd'hui · 1 en retard”, “Rappel : une tâche aujourd'hui à 14:00” |
 
-Vous n'êtes jamais prévenu de ce que vous faites vous-même (ni de ce qu'un assistant IA fait pour vous : [9. Assistants IA (MCP)](#claude)). Ni les décochés ni les suppressions ne sont notifiés. Le résumé des échéances ne compte que les listes de tâches dont l'échéance est activée, et jamais les tâches attribuées à quelqu'un d'autre. Le rappel d'une tâche part vers la personne à qui elle est attribuée, sinon vers tous les membres de la liste. L'écran « Échéances » désactivé (Réglages, « Fonctions » : [5.12 Se déplacer : Accueil, Échéances](#echeances)), le résumé du matin et les rappels arrivent comme avant.
+Vous n'êtes jamais prévenu de ce que vous faites vous-même (ni de ce qu'un assistant IA fait pour vous : [9. Assistants IA (MCP)](#claude)). Ni les décochés ni les suppressions ne sont notifiés. Le résumé des échéances ne compte que les listes de tâches dont l'échéance est activée, et jamais les tâches attribuées à quelqu'un d'autre. Le rappel d'une tâche part vers la personne à qui elle est attribuée, sinon vers tous les membres de la liste. L'écran « Agenda » désactivé (Réglages, « Fonctions » : [5.12 Se déplacer : Accueil, Agenda](#echeances)), le résumé du matin et les rappels arrivent comme avant.
 
 <a id="notif-detail"></a>
 
@@ -1262,8 +1264,8 @@ La fonction est désactivée au départ, pour chaque compte : rien ne change tan
 
 Réglages, « Fonctions », « Projets » : activez l'interrupteur. Le choix vaut pour vous seul, sur tous vos appareils, et se fait aussi hors ligne. Désactivés de nouveau, les projets disparaissent de vos écrans sans rien effacer : vos projets et ceux qu'on vous a partagés reviennent quand vous les réactivez.
 
-- Sur le téléphone, le bandeau du bas a alors six boutons : « Accueil », « Échéances », « Listes », « Notes », « Projets » et « Réglages » (cinq si l'Accueil ou les notes sont désactivés). Avec un texte agrandi par le téléphone, un libellé peut être coupé (“Échéanc…”) : le nom lu par le lecteur d'écran reste entier.
-- L'Accueil a une tuile « Projets », en bas, sur toute la largeur : au départ, le nombre de vos cartes (attribuées à vous, pas faites), et les trois plus urgentes (en retard d'abord, puis par échéance) ; dessous, le projet, la colonne et l'échéance (“En retard” en rouge). Une ligne ouvre la carte ; sans carte pour vous, « Aucune carte pour vous ». Le titre ouvre l'écran « Projets ». Dans Réglages, « Accueil », la ligne « Projets » choisit ce qu'elle montre : « Mes cartes », « Mes projets » ou « Un projet » ([5.12 Se déplacer : Accueil, Échéances](#echeances)). Comme les autres tuiles, elle s'y masque et s'y déplace ; « Projets » peut aussi devenir votre premier écran quand l'Accueil est désactivé.
+- Sur le téléphone, le bandeau du bas a alors six boutons : « Accueil », « Agenda », « Listes », « Notes », « Projets » et « Réglages » (cinq si l'Accueil ou les notes sont désactivés). Avec un texte agrandi par le téléphone, un libellé peut être coupé (“Réglag…”) : le nom lu par le lecteur d'écran reste entier.
+- L'Accueil a une tuile « Projets », en bas, sur toute la largeur : au départ, le nombre de vos cartes (attribuées à vous, pas faites), et les trois plus urgentes (en retard d'abord, puis par échéance) ; dessous, le projet, la colonne et l'échéance (“En retard” en rouge). Une ligne ouvre la carte ; sans carte pour vous, « Aucune carte pour vous ». Le titre ouvre l'écran « Projets ». Dans Réglages, « Accueil », la ligne « Projets » choisit ce qu'elle montre : « Mes cartes », « Mes projets » ou « Un projet » ([5.12 Se déplacer : Accueil, Agenda](#echeances)). Comme les autres tuiles, elle s'y masque et s'y déplace ; « Projets » peut aussi devenir votre premier écran quand l'Accueil est désactivé.
 - La « Corbeille » des Réglages a un onglet « Projets » ([7.10 Corbeilles des projets](#projets-corbeilles)).
 
 <a id="projets-creer"></a>
@@ -1272,7 +1274,7 @@ Réglages, « Fonctions », « Projets » : activez l'interrupteur. Le choix vau
 
 - Écran « Projets » : une carte par projet, les plus récemment modifiés en haut, avec ses colonnes (point de couleur, nom, nombre de cartes), les pastilles des personnes, l'œil « Lecture seule » ou « Contributeur » selon votre rôle, “2 cartes pour vous · 1 en retard” (vos cartes pas faites), et un point quand quelqu'un d'autre y a fait quelque chose depuis votre dernière visite. La loupe cherche un projet par son nom.
 - « + », en haut à droite (« Nouveau projet » quand vous n'en avez aucun) : donnez un nom (80 caractères au plus), puis « Créer ». Le projet commence avec trois colonnes, « À faire », « En cours » et « Fait », à renommer à votre goût ; il s'ouvre tout de suite.
-- Menu ⋮ d'un projet : « Ouvrir », « Partager » (vos projets) ou « Personnes », « Réglages du projet » (propriétaire et « Peut modifier », [7.8 Colonnes et étiquettes du projet](#projets-colonnes)), « Dupliquer le projet », « Cartes supprimées » ([7.10 Corbeilles des projets](#projets-corbeilles)), « Couper les notifications » ([7.6 Nouveautés et notifications des projets](#projets-notifications)), « Masquer les nouveautés » (projet partagé), « Afficher dans Échéances » (quand l'option « Échéances » du projet est activée, [7.7 Les cartes d'un projet dans « Échéances »](#projets-echeances)), puis « Supprimer » (vos projets) ou « Quitter le projet ». Dans un projet ouvert, le menu ⋮ du haut est le même, sans « Ouvrir ».
+- Menu ⋮ d'un projet : « Ouvrir », « Partager » (vos projets) ou « Personnes », « Réglages du projet » (propriétaire et « Peut modifier », [7.8 Colonnes et étiquettes du projet](#projets-colonnes)), « Dupliquer le projet », « Cartes supprimées » ([7.10 Corbeilles des projets](#projets-corbeilles)), « Couper les notifications » ([7.6 Nouveautés et notifications des projets](#projets-notifications)), « Masquer les nouveautés » (projet partagé), « Afficher dans l'Agenda » (quand l'option « Échéances » du projet est activée, [7.7 Les cartes d'un projet dans l'« Agenda »](#projets-echeances)), puis « Supprimer » (vos projets) ou « Quitter le projet ». Dans un projet ouvert, le menu ⋮ du haut est le même, sans « Ouvrir ».
 - « Dupliquer le projet » (tout membre, même en « Lecture seule ») : un nouveau projet à vous, non partagé, dont le nom finit par “(copie)”, avec les mêmes colonnes, les mêmes étiquettes et les mêmes options « Priorité » et « Échéances », mais sans aucune carte. Pratique pour en faire un modèle. Cela marche aussi hors ligne.
 - « Supprimer » (propriétaire) : le projet va dans la « Corbeille » des Réglages pour 30 jours, avec ses cartes ; il disparaît aussi pour les personnes avec qui il est partagé. « Annuler », dans le message qui suit, le remet tout de suite.
 
@@ -1331,15 +1333,15 @@ Sous les liens d'une carte ouverte, deux onglets : « Commentaires » (avec leur
 
 <a id="projets-echeances"></a>
 
-### 7.7 Les cartes d'un projet dans « Échéances »
+### 7.7 Les cartes d'un projet dans l'« Agenda »
 
-Menu ⋮ d'un projet : « Afficher dans Échéances », un interrupteur, désactivé au départ (une coche le dit quand il est activé) ; il n'y est que si l'option « Échéances » du projet est activée ([7.8 Colonnes et étiquettes du projet](#projets-colonnes)). C'est votre choix pour ce projet seulement : Léa peut vouloir “Travaux maison” dans ses Échéances, et Guillaume non. Personne d'autre ne le voit ; il se fait aussi hors ligne, quel que soit votre rôle.
+Menu ⋮ d'un projet : « Afficher dans l'Agenda », un interrupteur, désactivé au départ (une coche le dit quand il est activé) ; il n'y est que si l'option « Échéances » du projet est activée ([7.8 Colonnes et étiquettes du projet](#projets-colonnes)). C'est votre choix pour ce projet seulement : Léa peut vouloir “Travaux maison” dans son Agenda, et Guillaume non. Personne d'autre ne le voit ; il se fait aussi hors ligne, quel que soit votre rôle.
 
-- Activé, les cartes datées et pas faites de ce projet apparaissent dans l'écran « Échéances » ([5.12 Se déplacer : Accueil, Échéances](#echeances)), mêlées aux tâches, dans les mêmes groupes (« En retard », « Aujourd'hui », « Demain », « Cette semaine », « Plus tard »), avec l'icône des projets et “DomoPi Articles · Relecture” (le projet et la colonne) à la place du nom de la liste, puis la priorité (si l'option du projet est activée), la date et l'heure, et les personnes.
+- Activé, les cartes datées et pas faites de ce projet apparaissent dans l'« Agenda » ([5.12 Se déplacer : Accueil, Agenda](#echeances)), mêlées aux tâches (vue « Liste » et vue « Calendrier »), dans les mêmes groupes (« En retard », « Aujourd'hui », « Demain », « Cette semaine », « Plus tard »), avec l'icône des projets et “DomoPi Articles · Relecture” (le projet et la colonne) à la place du nom de la liste, puis la priorité (si l'option du projet est activée), la date et l'heure, et les personnes.
 - Toucher la ligne ouvre la carte. La case coche « Fait » si vous pouvez modifier la carte ([7.9 Partager un projet, les quatre rôles](#projets-roles)) : la carte quitte l'écran, « Annuler » la remet. Sinon, la ligne n'a pas de case.
 - « Les miennes » garde les cartes qui vous sont attribuées et celles qui ne sont attribuées à personne ; « Toutes », toutes les cartes datées de ces projets.
-- Les nombres d'« Échéances » (bandeau du bas, menu de gauche), la tuile « Échéances » de l'Accueil et le résumé du matin les comptent aussi (le résumé dit alors “2 échéances aujourd'hui · 1 en retard” et ouvre « Échéances »). Un projet dont vous avez coupé les notifications reste à l'écran, mais n'est pas dans le résumé.
-- Le rappel d'une carte ne dépend pas de ce choix ([7.6 Nouveautés et notifications des projets](#projets-notifications)). Projets désactivés (Réglages, « Fonctions ») : aucune carte dans « Échéances » ; le choix est gardé pour quand vous les réactivez. « Échéances » désactivé pour vous (Réglages, « Fonctions » : [5.12 Se déplacer : Accueil, Échéances](#echeances)) : « Afficher dans Échéances » n'est plus dans le menu ⋮, et votre choix est gardé de même.
+- Les nombres d'« Agenda » (bandeau du bas, menu de gauche), la tuile « Agenda » de l'Accueil et le résumé du matin les comptent aussi (le résumé dit alors “2 échéances aujourd'hui · 1 en retard” et ouvre l'« Agenda »). Un projet dont vous avez coupé les notifications reste à l'écran, mais n'est pas dans le résumé.
+- Le rappel d'une carte ne dépend pas de ce choix ([7.6 Nouveautés et notifications des projets](#projets-notifications)). Projets désactivés (Réglages, « Fonctions ») : aucune carte dans l'« Agenda » ; le choix est gardé pour quand vous les réactivez. « Agenda » désactivé pour vous (Réglages, « Fonctions » : [5.12 Se déplacer : Accueil, Agenda](#echeances)) : « Afficher dans l'Agenda » n'est plus dans le menu ⋮, et votre choix est gardé de même.
 
 <a id="projets-colonnes"></a>
 
@@ -1351,7 +1353,7 @@ Menu ⋮ d'un projet : « Afficher dans Échéances », un interrupteur, désact
 
 - Nom du projet (le propriétaire seulement).
 - « Priorité » (le propriétaire) : une option du projet, désactivée au départ. Activée, chaque carte a une priorité, « Basse », « Normale » ou « Élevée » ([7.4 Une carte ouverte](#projets-carte)) ; désactivée de nouveau, les priorités sont gardées sans être montrées.
-- « Échéances » (le propriétaire et « Peut modifier ») : une option du projet, activée au départ : une date, une heure et un rappel sur les cartes, et la case « Fait » ([7.4 Une carte ouverte](#projets-carte)). Désactivée, rien n'est effacé, mais les cartes n'ont plus ni échéance, ni rappel, ni case « Fait » : elles ne sont plus en retard, ne vont plus dans « Échéances » ni dans le résumé du matin, et « Afficher dans Échéances » disparaît du menu ⋮. Réactivée, tout revient tel quel.
+- « Échéances » (le propriétaire et « Peut modifier ») : une option du projet, activée au départ : une date, une heure et un rappel sur les cartes, et la case « Fait » ([7.4 Une carte ouverte](#projets-carte)). Désactivée, rien n'est effacé, mais les cartes n'ont plus ni échéance, ni rappel, ni case « Fait » : elles ne sont plus en retard, ne vont plus dans l'« Agenda » ni dans le résumé du matin, et « Afficher dans l'Agenda » disparaît du menu ⋮. Réactivée, tout revient tel quel.
 - Colonnes : une ligne par colonne, avec son nombre de cartes. Glissez la poignée à gauche pour changer l'ordre, ou touchez le crayon : nom (40 caractères au plus, une seule fois dans le projet), couleur parmi huit, place (“Avant « Brouillons »”, “Après « Planifiés »”) et « Supprimer la colonne ». « Ajouter une colonne » en ajoute une à la fin (20 au plus).
 - Supprimer une colonne vide : elle part tout de suite. Une colonne qui a des cartes : choisissez de déplacer ses cartes vers une autre colonne, ou de les supprimer avec elle (elles vont dans les « Cartes supprimées » du projet). Une colonne supprimée ne se restaure pas ; un projet garde toujours au moins une colonne.
 - « Supprimer le projet » (le propriétaire), tout en bas.
@@ -1649,7 +1651,7 @@ Un assistant IA voit vos notes comme vous ([5.13 Les notes](#notes)) : les vôtr
 - Supprimer : seulement vos notes, et seulement vers la corbeille, d'où vous pouvez la restaurer pendant 30 jours ([5.13 Les notes](#notes)). Il doit vous demander confirmation avant ; il ne peut jamais l'effacer pour de bon.
 - Avec le droit « Lecture seule » sur une note, il ne peut que la lire, même en « Lecture et écriture ».
 
-Les notes désactivées pour vous dans Réglages, « Fonctions » ([5.12 Se déplacer : Accueil, Échéances](#echeances)), ou que l'Admin n'a pas autorisées pour votre compte : l'assistant n'y a plus accès du tout, et il vous le dit. Une connexion limitée à « Certaines listes » ne voit aucune note : reconnectez l'assistant avec « Toutes mes listes, mes notes et mes projets » ([9.9 Connecter un assistant IA](#claude-connecter)).
+Les notes désactivées pour vous dans Réglages, « Fonctions » ([5.12 Se déplacer : Accueil, Agenda](#echeances)), ou que l'Admin n'a pas autorisées pour votre compte : l'assistant n'y a plus accès du tout, et il vous le dit. Une connexion limitée à « Certaines listes » ne voit aucune note : reconnectez l'assistant avec « Toutes mes listes, mes notes et mes projets » ([9.9 Connecter un assistant IA](#claude-connecter)).
 
 <a id="claude-projets"></a>
 
@@ -1667,7 +1669,7 @@ Un assistant IA voit vos projets comme vous ([7. Projets](#projets)) : les vôtr
 
 Exemple : reprendre un tableau Planka. Si votre assistant peut lire votre tableau Planka, demandez-lui : “Recrée mon tableau Blog dans Listo, avec ses colonnes, ses étiquettes, ses cartes et leurs commentaires.” Il crée le projet et ses colonnes (avec les couleurs les plus proches), les étiquettes, puis les cartes par lots, avec les personnes reconnues par leur prénom, et enfin les commentaires. Un commentaire repris garde le nom de son auteur et sa date d'origine, et s'affiche « importé par » vous : il n'est relié à aucun compte de Listo. L'assistant ne partage jamais le projet : vous le partagez ensuite vous-même, en choisissant le rôle de chacun ([7.9 Partager un projet, les quatre rôles](#projets-roles)).
 
-Jamais : partager un projet, changer un rôle, quitter un projet, restaurer, effacer pour de bon un projet ou une carte, vider une corbeille, ni toucher à vos réglages à vous (nouveautés, notifications, Échéances).
+Jamais : partager un projet, changer un rôle, quitter un projet, restaurer, effacer pour de bon un projet ou une carte, vider une corbeille, ni toucher à vos réglages à vous (nouveautés, notifications, « Afficher dans l'Agenda »).
 
 Les projets désactivés pour vous dans Réglages, « Fonctions » ([7.1 Activer les projets](#projets-activer)), ou que l'Admin n'a pas autorisés pour votre compte : l'assistant n'y a pas accès du tout, et il vous le dit ; sans « Peut créer ses propres projets », il ne crée pas de projet. Une connexion limitée à « Certaines listes » ne voit aucun projet : reconnectez l'assistant avec « Toutes mes listes, mes notes et mes projets » ([9.9 Connecter un assistant IA](#claude-connecter)).
 

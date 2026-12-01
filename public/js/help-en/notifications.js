@@ -11,11 +11,11 @@ export default {
       id: 'notif-page',
       title: 'The Notifications page',
       blocks: [
-        "The bell, at the top of Home (Home disabled: at the top of “Due”, “Lists” and “Notes”), opens the Notifications page; its badge gives the number of unread notifications (9+ above 9). The “Notifications” row of the “Account” tile leads there too. At the top right of the page, the settings button opens Settings, “Notifications”.",
+        "The bell, at the top of Home (Home disabled: at the top of the “Agenda”, “Lists” and “Notes”), opens the Notifications page; its badge gives the number of unread notifications (9+ above 9). The “Notifications” row of the “Account” tile leads there too. At the top right of the page, the settings button opens Settings, “Notifications”.",
         { ul: [
           "Notifications are grouped by day (“Today”, “Yesterday”, then the date), newest first. An unread notification is in bold, with a blue dot; “3 unread” says so at the top.",
           "Tapping a notification marks it as read and opens what it's about: the list, the task, the note or the due tasks. If the list was deleted or is no longer shared with you: “This list is no longer available”.",
-          "Opening the page marks nothing as read: “Mark all as read” does. Opening a list, a note or the “Due” screen (from a phone notification, for example) marks the notifications about them as read. Read on one device means read on all of them.",
+          "Opening the page marks nothing as read: “Mark all as read” does. Opening a list, a note or the “Agenda” screen (from a phone notification, for example) marks the notifications about them as read. Read on one device means read on all of them.",
           "Marking as read without opening: swipe an unread notification to the right (green “Read” area); or its ⋮ button, “Mark as read”.",
           "Clearing: swipe a notification to the left, then “Clear”; or use its ⋮ button (keyboard, screen reader). “Clear all”, at the bottom, asks for confirmation.",
           "Notifications are kept for 30 days, 300 at most (the oldest ones go).",
@@ -49,10 +49,10 @@ export default {
             ['“Changes”', "Someone else adds, edits or checks something in a list shared with you, or assigns you a task. Changes made within a minute are grouped into a single notification per list. A shared note changed by someone else: at most one notification per note every quarter of an hour. Projects: new cards, a card assigned to you, comments and changes of a followed card ([[projets-notifications]]).", "‘Léa edited “Shopping”’, ‘Léa assigned you a task in “Home”’, ‘Léa edited the note “Travel”’"],
             ['“Wishes”', "Someone reserves a wish or chips in for a gift, in a wish list where you can see the reservations.", "‘Marc reserved a wish’"],
             ['“Sharing”', "You're added to a list, a note or a project, or your access changes.", "‘Léa added you to “Home”’, ‘Léa shared the note “Travel” with you’"],
-            ['“Due”', "Every morning around 8 AM, a single summary of the tasks due today and overdue, if there are any (with the cards of the projects shown in “Due”: [[projets-echeances]]). And a task's reminder, at the time chosen in its details ([[heure]]).", "‘3 tasks due today · 1 overdue’, ‘Reminder: a task today at 2:00 PM’"],
+            ['“Due”', "Every morning around 8 AM, a single summary of the tasks due today and overdue, if there are any (with the cards of the projects shown in the “Agenda”: [[projets-echeances]]). And a task's reminder, at the time chosen in its details ([[heure]]).", "‘3 tasks due today · 1 overdue’, ‘Reminder: a task today at 2:00 PM’"],
           ],
         } },
-        "You're never notified about what you do yourself (or about what an AI assistant does for you: [[claude]]). Unchecking and deleting are not notified. The due-date summary only counts task lists where due dates are turned on, and never tasks assigned to someone else. A task's reminder goes to the person it's assigned to, otherwise to all the members of the list. With the “Due” screen disabled (Settings, “Features”: [[echeances]]), the morning summary and reminders arrive as before.",
+        "You're never notified about what you do yourself (or about what an AI assistant does for you: [[claude]]). Unchecking and deleting are not notified. The due-date summary only counts task lists where due dates are turned on, and never tasks assigned to someone else. A task's reminder goes to the person it's assigned to, otherwise to all the members of the list. With the “Agenda” screen disabled (Settings, “Features”: [[echeances]]), the morning summary and reminders arrive as before.",
       ],
     },
     {

@@ -77,7 +77,7 @@ export default {
         "Boards of cards sorted into colored columns (ideas, in progress, done…), disabled at first: each person enables them for themselves in Settings, “Features” ([[projets-activer]]).",
         "Each card has its people, its labels, a due date with a “Done” box, a priority, a formatted description, links, comments and a history ([[projets-carte]], [[projets-commentaires]]).",
         "A project is shared with people on Listo, with four roles: owner, “Can edit”, “Contributor” and “Read only” ([[projets-roles]]).",
-        "Two options per project, “Priority” and “Due dates”, enabled or disabled without deleting anything; each person can show a project's dated cards in “Due” ([[projets-colonnes]], [[projets-echeances]]).",
+        "Two options per project, “Priority” and “Due dates”, enabled or disabled without deleting anything; each person can show a project's dated cards in the “Agenda” ([[projets-colonnes]], [[projets-echeances]]).",
         "What's new and notifications: new cards, assignments, comments, reminders; “Follow” a card ([[projets-notifications]]).",
         "Duplicate a project, its trash and each project's “Deleted cards”, 30 days ([[projets-creer]], [[projets-corbeilles]]).",
         "One column at a time on the phone; the whole board on a computer, with drag and drop and the keyboard ([[projets-ordinateur]]).",

@@ -46,7 +46,7 @@ export default {
         "On their account, a guest sees the “Guest” badge (Settings, “My account”) and the “Guest account” box.",
         { sub: "What a guest sees" },
         { ul: [
-          "Only the features the Admin allowed them. A guest who only has projects has a bottom bar with three buttons, “Home”, “Projects” and “Settings”, and four with “Due” when a project they see has the “Due dates” option enabled; on a computer, a menu on the left reduced the same way.",
+          "Only the features the Admin allowed them. A guest who only has projects has a bottom bar with three buttons, “Home”, “Projects” and “Settings”, and four with “Agenda” when a project they see has the “Due dates” option enabled; on a computer, a menu on the left reduced the same way.",
           "As long as none of their features is enabled, Home greets them with a “Welcome” card: it names the feature to enable (for example ‘Enable projects in Settings › Features to see the ones shared with you’) and leads to Settings, “Features”; with no feature allowed at all, it says the Admin hasn't opened any for them yet.",
           "In “Share” and “For whom?”, they see nobody; they only see the members of what's shared with them.",
           "AI assistants only if the Admin allowed them ([[claude-connecter]]).",
@@ -54,14 +54,14 @@ export default {
         { sub: "Allowed features" },
         "On an account's page (Administration, “Accounts” tab, ⋮ button), under “Role”, the Admin ticks what the person can use. The tick allows; the person then enables the feature in Settings, “Features” ([[echeances]]). Unticked, the feature disappears from their screens and Listo refuses it; nothing is erased, everything comes back if you tick it again.",
         { ul: [
-          "“Lists”: for a guest only, first (a user and an Admin always have lists, without a tick). Without it, the guest sees nothing of lists: no “Lists”, no “To give”, none of the lists shared with them (they stay for the other members), and “Due” only if a project they see has the “Due” option on ([[projets-echeances]]). No list can be shared with them: “Doesn't use lists” under their name.",
+          "“Lists”: for a guest only, first (a user and an Admin always have lists, without a tick). Without it, the guest sees nothing of lists: no “Lists”, no “To give”, none of the lists shared with them (they stay for the other members), and the “Agenda” only if a project they see has the “Due dates” option on ([[projets-echeances]]). No list can be shared with them: “Doesn't use lists” under their name.",
           "“Notes” and “Projects”: for a user, ticked at first; they enable them themselves. For a guest, nothing is ticked at first; a ticked feature (“Lists”, “Notes” or “Projects”) is enabled for them right away, and they can disable it later.",
           "Unticking “Notes” also stops the public links of their notes, and unticking “Lists” those of their lists; the confirmation says so.",
           "“Can create their own projects” (under “Projects”): without it, neither “New project” nor “Duplicate project”; projects shared with them stay usable.",
           "“AI assistants”: without it, the person can't connect an AI assistant ([[claude-connecter]]), and their connections are disconnected right away.",
           "Note labels are shared by the household: a guest who has notes sees them.",
           "An Admin has access to everything: their page has no ticks.",
-          "“Due” has no tick: everyone enables or disables it for themselves in Settings, “Features” (enabled at first, for a guest too; offered as soon as they have lists or projects); the Admin doesn't see this choice.",
+          "The “Agenda” (called “Due” until December 1, 2026) has no tick: everyone enables or disables it for themselves in Settings, “Features” (enabled at first, for a guest too; offered as soon as they have lists or projects); the Admin doesn't see this choice.",
         ] },
         { sub: "Changing an account's role" },
         { ul: [

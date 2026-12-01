@@ -100,7 +100,7 @@ export default {
           'Columns, labels and people: it names them (capitals and accents ignored). With an unknown name, nothing is done: it lists the possible names for you. A person with “Read only” is never given a card.',
         ] },
         'Example: bringing over a Planka board. If your assistant can read your Planka board, ask it: ‘Recreate my Blog board in Listo, with its columns, labels, cards and their comments.’ It creates the project and its columns (with the closest colors), the labels, then the cards in batches, with people recognized by their first name, and finally the comments. A comment brought over keeps its author\'s name and its original date, and shows ‘imported by’ you: it isn\'t linked to any Listo account. The assistant never shares the project: you share it yourself afterwards, choosing each person\'s role ([[projets-roles]]).',
-        'Never: share a project, change a role, leave a project, restore, delete a project or a card for good, empty a trash, or touch your own settings (what\'s new, notifications, Due dates).',
+        'Never: share a project, change a role, leave a project, restore, delete a project or a card for good, empty a trash, or touch your own settings (what\'s new, notifications, “Show in Agenda”).',
         'Projects disabled for you in Settings, “Features” ([[projets-activer]]), or not allowed for your account by the Admin: the assistant can\'t reach them at all, and it tells you so; without “Can create their own projects”, it creates no project. A connection limited to “Some lists” sees no projects: reconnect the assistant with “All my lists, notes and projects” ([[claude-connecter]]).',
       ],
     },

@@ -82,7 +82,7 @@ test('serveur : messages et journal neutres, identifiants internes inchangés', 
 
 // Fonctions et options (décision du 25 novembre 2026) : on les « active » et
 // on les « désactive » (Listes, Notes, Projets, Accueil, options « Priorité »
-// et « Échéances » d'un projet, « Afficher dans Échéances »…), jamais
+// et « Échéances » d'un projet, « Afficher dans l'Agenda »…), jamais
 // « allumer », « éteindre » ni « couper ». Restent permis : la sourdine
 // « Couper les notifications » (d'une liste, d'une note, d'un projet) et
 // les autres sens (un ordinateur allumé, une connexion coupée, un libellé
@@ -131,4 +131,27 @@ test('fonctions et options : « activer / désactiver », jamais « allumer / é
   assert.ok(!allStrings(help.GUIDE).includes('projets-allumer'));
   // Fichiers servis changés : nouvelle version du service worker
   assert.ok(Number(/const VERSION = `v(\d+)-/.exec(read('public/sw.js'))?.[1]) >= 182);
+});
+
+// L'écran « Échéances » s'appelle « Agenda » (décision du propriétaire du
+// 1er décembre 2026, docs/cadrage-agenda.md). Gardent le mot « Échéances » :
+// la catégorie de notifications (rappels, résumé du matin) et l'option
+// « Échéances » d'un projet (date, heure, rappel, « Fait » sur les cartes).
+// Les noms internes (route « deadlines », textes « echeances. ») ne changent pas.
+test('« Agenda » : l\'écran ne s\'appelle plus « Échéances », sauf la catégorie de notifications et l\'option d\'un projet', async () => {
+  const KEEP = ['notifications.sujet.echeances', 'projets.reglages.echeances', 'ops.echeancesProjetInvalide', 'ops.echeancesProjetCoupees', 'ops.echeancesProjetModifierSeulement'];
+  for (const [key, value] of Object.entries(fr)) {
+    if (KEEP.includes(key)) continue;
+    for (const text of allStrings(value)) assert.doesNotMatch(text, /Échéances/, `${key} : ${text}`);
+  }
+  assert.equal(fr['navigation.echeances'], 'Agenda');
+  assert.equal(fr['echeances.titre'], 'Agenda');
+  assert.equal(fr['accueil.echeances'], 'Agenda');
+  assert.equal(fr['reglages.fonctions.echeances'], 'Agenda');
+  assert.equal(fr['projets.menu.echeances'], 'Afficher dans l\'Agenda');
+  // Aide : plus d'« Afficher dans Échéances » ni d'écran « Échéances »
+  const help = await import('../public/js/help-content.js');
+  for (const text of allStrings(help.GUIDE)) {
+    assert.doesNotMatch(text, /Afficher dans Échéances|écran « Échéances »|bouton « Échéances »|tuile « Échéances »/, text);
+  }
 });

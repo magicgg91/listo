@@ -123,8 +123,8 @@ test('disposition du téléphone : une tuile seule sur sa ligne prend toute la l
 
 test('migration 40 : trois colonnes sur users, valeurs de départ, contrôles ; une base d\'avant migre sans rien changer', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 54);
-  assert.equal(schemaVersion(db), 54);
+  assert.equal(MIGRATIONS.length, 55);
+  assert.equal(schemaVersion(db), 55);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   const row = db.prepare('SELECT home_enabled, home_start, home_tiles FROM users WHERE id = ?').get(id);
   assert.deepEqual(row, { home_enabled: 1, home_start: 'lists', home_tiles: null });
@@ -141,7 +141,7 @@ test('migration 40 : trois colonnes sur users, valeurs de départ, contrôles ; 
   old.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('paul', 'Paul', 'x', 'user')").run();
   old.close();
   const migrated = openDatabase(file);
-  assert.equal(schemaVersion(migrated), 54);
+  assert.equal(schemaVersion(migrated), 55);
   assert.deepEqual(homeFromRow(migrated.prepare("SELECT * FROM users WHERE username = 'paul'").get()), defaultHome());
   migrated.close();
 });
@@ -157,7 +157,7 @@ test('migration 54 (Agenda, 1er décembre 2026) : un ordre gardé égal à l\'an
   add('abime', 'abîmé');
   old.close();
   const db = openDatabase(file);
-  assert.equal(schemaVersion(db), 54);
+  assert.equal(schemaVersion(db), 55);
   const tiles = (username) => db.prepare('SELECT home_tiles FROM users WHERE username = ?').pluck().get(username);
   const home = (username) => homeFromRow(db.prepare('SELECT * FROM users WHERE username = ?').get(username));
   assert.equal(tiles('rien'), null);
@@ -361,8 +361,8 @@ test('cloche partagée (bell.js) : sur l\'Accueil, et dans la barre du haut d\'�
   // après « À jour », avant la recherche (24 novembre 2026)
   assert.match(code('public/js/screens/lists.js'), /syncPill\(\(\) => refreshData\(\{ full: true \}\), \{ inBar: true \}\),\s*topBell\(onLeave\),\s*sorter\.button,/);
   assert.match(code('public/js/screens/lists.js'), /syncPill\(\(\) => refreshData\(\{ full: true \}\)\), topBell\(onLeave\),\s*search\.field\),/);
-  assert.match(code('public/js/screens/deadlines.js'), /syncPill\(\(\) => refreshData\(\{ full: true \}\), \{ inBar: true \}\),\s*topBell\(onLeave\)\),/);
-  assert.match(code('public/js/screens/deadlines.js'), /syncPill\(\(\) => refreshData\(\{ full: true \}\)\), topBell\(onLeave\),\s*search\.field\),/);
+  assert.match(code('public/js/screens/deadlines.js'), /syncPill\(\(\) => refreshData\(\{ full: true \}\), \{ inBar: true \}\),\s*topBell\(onLeave\),\s*plusButton\),/);
+  assert.match(code('public/js/screens/deadlines.js'), /syncPill\(\(\) => refreshData\(\{ full: true \}\)\), topBell\(onLeave\),\s*plusButton,\s*search\.field\),/);
   assert.match(code('public/js/screens/notes.js'), /syncPill\(\(\) => refreshData\(\{ full: true \}\), \{ inBar: true \}\),\s*topBell\(onLeave\),\s*sortButton\(\(\) => draw\(\)\),/);
   assert.match(code('public/js/screens/notes.js'), /syncPill\(\(\) => refreshData\(\{ full: true \}\)\), topBell\(onLeave\),\s*search\.field\),/);
   // Le bouton caché ne se voit pas : [hidden] l'emporte sur l'affichage des boutons-icônes

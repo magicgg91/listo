@@ -130,10 +130,10 @@ test('migration 47 : colonne guest à 0 pour tous, rien d\'autre ne change ; la 
   migrate(db);
   t.after(() => db.close());
   assert.equal(schemaVersion(db), MIGRATIONS.length);
-  assert.equal(MIGRATIONS.length, 54);
+  assert.equal(MIGRATIONS.length, 55);
   const after = db.prepare('SELECT * FROM users ORDER BY id').all();
   // (migrations 47 et 48 : guest, puis les fonctions autorisées, tout à 1)
-  assert.deepEqual(after.map(({ guest, notes_allowed, projects_allowed, projects_create, mcp_allowed, lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ guest, notes_allowed, projects_allowed, projects_create, mcp_allowed, lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, ...rest }) => rest), before);
   // (migration 49 : les Listes, lues pour un invité seulement : 1 pour la famille)
   assert.deepEqual(after.map((row) => [row.lists_allowed, row.lists_enabled]), [[1, 1], [1, 1]]);
   assert.deepEqual(after.map((row) => [row.notes_allowed, row.projects_allowed, row.projects_create, row.mcp_allowed]), [[1, 1, 1, 1], [1, 1, 1, 1]]);
@@ -145,7 +145,7 @@ test('migration 47 : colonne guest à 0 pour tous, rien d\'autre ne change ; la 
   assert.throws(() => db.prepare('UPDATE users SET guest = 2 WHERE id = 2').run(), /CHECK/);
   // Relancer les migrations ne refait rien
   migrate(db);
-  assert.equal(schemaVersion(db), 54);
+  assert.equal(schemaVersion(db), 55);
 });
 
 // --- Une seule lecture du rôle ---
@@ -197,7 +197,7 @@ test('annuaire : l\'Admin voit tout le monde avec le rôle, la famille ne voit p
   // Champ par champ : id, prénom et fonctions autorisées (étape 2 : notes,
   // projets), ni rôle ni identifiant
   for (const u of lea) assert.deepEqual(Object.keys(u).sort(), ['displayName', 'id', 'uses']);
-  for (const u of lea) assert.deepEqual(Object.keys(u.uses).sort(), ['lists', 'notes', 'projects']);
+  for (const u of lea) assert.deepEqual(Object.keys(u.uses).sort(), ['agenda', 'lists', 'notes', 'projects']);
   assert.deepEqual(await sync(h.lea), lea);
 
   assert.deepEqual(await users(h.max), []);
@@ -278,6 +278,11 @@ test('annuaire identique avec ou sans invités : Léa (famille) reçoit exacteme
   await h.lea.request('PUT', `/api/lists/${L.courses}/members`, { userIds: [h.ids.zoe, h.ids.guillaume], access: { [h.ids.zoe]: 'modification', [h.ids.guillaume]: 'lecture' } });
   await h.lea.request('PUT', `/api/notes/${note}/members`, { userIds: [h.ids.zoe], access: { [h.ids.zoe]: 'lecture' } });
   await h.lea.request('PUT', `/api/projects/${projet}/members`, { userIds: [h.ids.hugo], access: { [h.ids.hugo]: 'contribution' } });
+  // Un rendez-vous de Léa qui se répète, partagé avec Zoé et Guillaume
+  // (Agenda, docs/cadrage-agenda.md, étape 2)
+  const rdv = uuid();
+  await ops(h.lea, [{ type: 'appointment.create', appointmentId: rdv, fields: { title: 'Judo', date: '2026-10-19', allDay: false, start: '18:30', end: '19:30', place: 'Gymnase', repeat: 'week', remindBefore: 60 } }]);
+  assert.equal((await h.lea.request('PUT', `/api/appointments/${rdv}/members`, { userIds: [h.ids.zoe, h.ids.guillaume], access: { [h.ids.zoe]: 'lecture', [h.ids.guillaume]: 'modification' } })).status, 200);
   // Une liste d'envies de Guillaume pour Zoé, partagée avec Léa (réservation de Léa)
   const wish = uuid();
   await ops(h.guillaume, [
@@ -317,10 +322,20 @@ test('annuaire identique avec ou sans invités : Léa (famille) reçoit exacteme
   // (retire puis rend les notes, retire les assistants IA, la création de
   // projets) : rien n'en parvient à Léa, pas même un message temps réel
   // (étape 3 : de même pour ses Listes, retirées puis rendues)
-  for (const allowed of [{ notes: false }, { notes: true }, { mcp: false, projectsCreate: false }, { lists: false }, { lists: true }]) {
+  for (const allowed of [{ notes: false }, { notes: true }, { mcp: false, projectsCreate: false }, { lists: false }, { lists: true }, { agenda: true }]) {
     const res = await h.guillaume.request('PATCH', `/api/admin/users/${h.ids.max}`, { allowed });
     assert.equal(res.status, 200, res.text);
   }
+  // Rendez-vous (étape 2 de l'Agenda) : Max (« Agenda » cochée) a les siens ;
+  // l'Admin ne peut pas les partager avec lui (refus nommé), il partage un
+  // des siens avec Hugo, et Guillaume modifie celui de Léa
+  const maxRdv = uuid();
+  await ops(h.max, [{ type: 'appointment.create', appointmentId: maxRdv, fields: { title: 'Dentiste Max', date: '2026-10-16', allDay: false, start: '14:00', remindBefore: 15 } }]);
+  const gRdv = uuid();
+  await ops(h.guillaume, [{ type: 'appointment.create', appointmentId: gRdv, fields: { title: 'Réunion', date: '2026-10-20', allDay: true } }]);
+  const refused = await h.guillaume.request('PUT', `/api/appointments/${gRdv}/members`, { userIds: [h.ids.max], access: {} });
+  assert.equal(refused.status, 400, refused.text);
+  assert.equal((await h.guillaume.request('PUT', `/api/appointments/${gRdv}/members`, { userIds: [h.ids.hugo], access: {} })).status, 200);
   await h.app.ctx.notify?.flushDue?.();
   await pause(150);
 

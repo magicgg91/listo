@@ -53,7 +53,7 @@ test('règle : « Échéances » activée au départ, en tête de Réglages › 
   assert.equal(defaultFeatures().deadlines, true);
   assert.deepEqual(PERSONAL_FEATURES, ['deadlines', 'dictation']);
   assert.ok(!PERMISSIONS.includes('deadlines'), 'pas de case « Échéances » dans « Fonctions autorisées »');
-  assert.deepEqual(FEATURE_ROUTES.deadlines, ['deadlines']);
+  assert.deepEqual(FEATURE_ROUTES.deadlines, ['deadlines', 'appointment']);
   assert.equal(featureOf(matchRoute('#/agenda').name), 'deadlines');
   // Ancienne adresse (« Échéances » renommé « Agenda » le 1er décembre
   // 2026) : app.js la remplace par #/agenda, qui suit la règle ci-dessus
@@ -235,8 +235,8 @@ test('copie locale : l\'opération s\'applique hors ligne (mêmes règles), gard
 
 test('migration 52 : colonne deadlines_enabled, 1 pour tous (Admin, Utilisateur, Invité), 0 ou 1 seulement ; rien d\'autre ne change', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 54);
-  assert.equal(schemaVersion(db), 54);
+  assert.equal(MIGRATIONS.length, 55);
+  assert.equal(schemaVersion(db), 55);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.equal(db.prepare('SELECT deadlines_enabled FROM users WHERE id = ?').pluck().get(id), 1);
   for (const bad of [2, -1, null]) assert.throws(() => db.prepare('UPDATE users SET deadlines_enabled = ? WHERE id = ?').run(bad, id), /CHECK|NOT NULL/);
@@ -251,9 +251,9 @@ test('migration 52 : colonne deadlines_enabled, 1 pour tous (Admin, Utilisateur,
   old.close();
   const migrated = openDatabase(file);
   t.after(() => migrated.close());
-  assert.equal(schemaVersion(migrated), 54);
+  assert.equal(schemaVersion(migrated), 55);
   const after = migrated.prepare('SELECT * FROM users ORDER BY id').all();
-  assert.deepEqual(after.map(({ deadlines_enabled, dictation_enabled, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ deadlines_enabled, dictation_enabled, agenda_allowed, ...rest }) => rest), before);
   assert.deepEqual(after.map((row) => row.deadlines_enabled), [1, 1, 1]);
   // Seul server/features.js lit ou écrit la colonne de la table users
   // (projects.deadlines_enabled, l'option « Échéances » d'un projet,
@@ -394,9 +394,9 @@ test('Réglages › Fonctions : la ligne « Échéances » (nom, phrase, interru
   assert.equal(fr['reglages.fonctions.detail'], 'Agenda, Notes, Projets');
   assert.equal(en['reglages.fonctions.detail'], 'Agenda, Notes, Projects');
   assert.equal(fr['reglages.fonctions.echeances'], 'Agenda');
-  assert.equal(fr['reglages.fonctions.echeances.detail'], 'Les tâches et les cartes datées, en liste ou en calendrier. Les rappels restent réglés dans Notifications.');
+  assert.equal(fr['reglages.fonctions.echeances.detail'], 'Vos rendez-vous, les tâches et les cartes datées, en liste ou en calendrier. Désactivé, vos rendez-vous sont gardés mais cachés. Les rappels des tâches restent réglés dans Notifications.');
   assert.equal(en['reglages.fonctions.echeances'], 'Agenda');
-  assert.equal(en['reglages.fonctions.echeances.detail'], 'Dated tasks and cards, as a list or a calendar. Reminders stay set in Notifications.');
+  assert.equal(en['reglages.fonctions.echeances.detail'], 'Your appointments, dated tasks and cards, as a list or a calendar. Disabled, your appointments are kept but hidden. Task reminders stay set in Notifications.');
 });
 
 test('aide : « Agenda » (« Échéances » jusqu\'au 1er décembre 2026) désactivable, notifications inchangées, dans les deux langues', () => {

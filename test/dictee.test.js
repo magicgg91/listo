@@ -91,8 +91,8 @@ test('règle : « Dictée vocale » désactivée au départ, groupe « Saisie »
 
 test('migration 53 : colonne dictation_enabled, 0 pour tous (désactivée au départ), 0 ou 1 seulement ; rien d\'autre ne change', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 54);
-  assert.equal(schemaVersion(db), 54);
+  assert.equal(MIGRATIONS.length, 55);
+  assert.equal(schemaVersion(db), 55);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.equal(db.prepare('SELECT dictation_enabled FROM users WHERE id = ?').pluck().get(id), 0);
   for (const bad of [2, -1, null]) assert.throws(() => db.prepare('UPDATE users SET dictation_enabled = ? WHERE id = ?').run(bad, id), /CHECK|NOT NULL/);
@@ -107,9 +107,9 @@ test('migration 53 : colonne dictation_enabled, 0 pour tous (désactivée au dé
   old.close();
   const migrated = openDatabase(file);
   t.after(() => migrated.close());
-  assert.equal(schemaVersion(migrated), 54);
+  assert.equal(schemaVersion(migrated), 55);
   const after = migrated.prepare('SELECT * FROM users ORDER BY id').all();
-  assert.deepEqual(after.map(({ dictation_enabled, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ dictation_enabled, agenda_allowed, ...rest }) => rest), before);
   assert.deepEqual(after.map((row) => row.dictation_enabled), [0, 0, 0]);
   // Seul server/features.js lit ou écrit la colonne
   const serverFiles = fs.readdirSync(path.join(ROOT, 'server'), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => `server/${f}`);

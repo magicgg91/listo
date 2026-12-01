@@ -319,7 +319,7 @@ test('guide : section « Sur ordinateur » dans « Au quotidien » (disposition,
   const text = JSON.stringify(section.blocks);
   for (const words of ['1 024 pixels', 'panneau à droite', 'Raccourcis à une touche', 'Ctrl+Z', 'Modifié entre-temps', 'Ne s\'annulent pas', 'aucun raccourci ne réserve']) assert.ok(text.includes(words), words);
   const keys = section.blocks.find((b) => b.table).table.rows.map((r) => r[0]);
-  assert.deepEqual(keys, ['?', 'N', '/', ',', 'Échap', '[ et ]', 'P', 'A', '↓ et ↑', 'Espace', 'Entrée', 'E', 'Suppr', 'Ctrl+Z', 'Ctrl+Entrée', 'S']);
+  assert.deepEqual(keys, ['?', 'N', '/', ',', 'Échap', '[ et ]', 'P', 'A', '↓ et ↑', 'Espace', 'Entrée', 'E', 'Suppr', 'Ctrl+Z', 'Ctrl+Entrée', 'S', 'R']);
   // Toujours 9 chapitres, dans l'ordre demandé (Notifications ajouté le 10 novembre 2026)
   assert.deepEqual(GUIDE.map((c) => c.id), ['presentation', 'possibilites', 'installation', 'comptes', 'quotidien', 'notifications', 'projets', 'roles', 'claude', 'faq']);
 });

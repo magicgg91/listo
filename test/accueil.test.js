@@ -203,7 +203,7 @@ test('Accueil : ni bandeau du bas ni loupe ; nombres lus avec leur libellé ; co
   // Tuiles dans l'ordre choisi (au départ : Échéances, Listes, « À offrir »
   // si j'ai des réservations, Notes, Compte, puis Projets quand la
   // fonction est allumée ; test/home-tiles.test.js)
-  assert.match(home, /const build = \{ deadlines: \(\) => deadlinesTile\(\), lists: \(\) => listsTile\(pc\), gifts: giftsTile, notes: \(\) => notesTile\(pc\), account: accountTile, projects: projectsTile \};/);
+  assert.match(home, /const build = \{ deadlines: \(\) => deadlinesTile\(tileAppointmentsNow\(\)\), lists: \(\) => listsTile\(pc\), gifts: giftsTile, notes: \(\) => notesTile\(pc\), account: accountTile, projects: projectsTile \};/);
   assert.match(home, /const present = shownTiles\(app\.data\.home, shownFeatures\(\)\)\.map\(\(\[?name\]?\) => \[name, build\[name\]\(\)\]\)\.filter\(\(\[, el\]\) => el\);/);
   // « Demandes de compte » : Admin seulement, et seulement s'il y en a
   assert.match(home, /const requests = app\.user\.role === 'admin' \? app\.user\.accountRequests \?\? 0 : 0;/);

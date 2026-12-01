@@ -227,7 +227,7 @@ test('écran : « Liste | Calendrier » sous le titre, grille accessible, jour c
   assert.match(screen, /h\('h2', \{ class: 'cal__month', 'aria-live': 'polite' \}, title\)/);
   assert.match(screen, /'aria-label': t\('agenda\.mois\.precedent', \{ month: monthTitle\(before\) \}\)/);
   // Agenda du jour : les lignes de la vue Liste ; jour vide : « Rien ce jour-là » (pas de « + Nouveau rendez-vous »)
-  assert.match(screen, /chosen\.map\(\(entry\) => \(entry\.card \? cardRow\(entry, today\) : row\(entry, today\)\)\)/);
+  assert.match(screen, /chosen\.map\(\(entry\) => entryRow\(entry, today\)\)/);
   assert.match(screen, /h\('li', \{ class: 'rdv-none' \}, t\('agenda\.jour\.rien'\)\)/);
   assert.doesNotMatch(screen, /rdv-add|nouveau rendez-vous/i);
   // Ordinateur : le mois à gauche, l'agenda du jour à droite

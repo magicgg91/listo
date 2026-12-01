@@ -103,17 +103,17 @@ test('migration 49 : lists_allowed et lists_enabled, 1 pour la famille, 0 pour u
   db.pragma('foreign_keys = ON');
   migrate(db);
   t.after(() => db.close());
-  assert.equal(MIGRATIONS.length, 54);
-  assert.equal(schemaVersion(db), 54);
+  assert.equal(MIGRATIONS.length, 55);
+  assert.equal(schemaVersion(db), 55);
   const after = db.prepare('SELECT * FROM users ORDER BY id').all();
-  assert.deepEqual(after.map(({ lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, ...rest }) => rest), before);
   assert.deepEqual(after.map((row) => [row.lists_allowed, row.lists_enabled]), [[1, 1], [1, 1], [0, 0]], 'invité déjà créé : listes non autorisées (le plus sûr)');
   for (const column of ['lists_allowed', 'lists_enabled']) {
     assert.throws(() => db.prepare(`UPDATE users SET ${column} = 2 WHERE id = 3`).run(), /CHECK/, column);
     assert.throws(() => db.prepare(`UPDATE users SET ${column} = NULL WHERE id = 3`).run(), /NOT NULL/, column);
   }
   migrate(db);
-  assert.equal(schemaVersion(db), 54);
+  assert.equal(schemaVersion(db), 55);
 });
 
 // --- Règles pures ---
@@ -128,7 +128,7 @@ test('règle : Listes toujours pour un Admin et un Utilisateur ; pour un invité
     for (const on of [true, false]) assert.equal(usedFeatures({ lists: on }, { lists: allowed }, 'guest').lists, allowed && on, `invité ${allowed} ${on}`);
   }
   // Cases proposées : « Listes » pour un invité seulement, en premier
-  assert.deepEqual(permissionsFor('guest'), ['lists', 'notes', 'projects', 'projectsCreate', 'mcp']);
+  assert.deepEqual(permissionsFor('guest'), ['lists', 'agenda', 'notes', 'projects', 'projectsCreate', 'mcp']);
   assert.deepEqual(permissionsFor('user'), ['notes', 'projects', 'projectsCreate', 'mcp']);
   assert.deepEqual(permissionsFor('admin'), []);
   assert.equal(defaultAllowed('guest').lists, false);
@@ -243,7 +243,7 @@ test('Admin : case « Listes » d\'un invité seulement ; cochée = allumée aus
   const row = (await h.guillaume.get('/api/admin/users')).body.users.find((u) => u.id === h.ids.max);
   assert.deepEqual([row.allowed.lists, row.allowed.projects, row.used.lists], [true, true, true]);
   const journal = h.app.logs.join('\n');
-  assert.match(journal, /admin_access_changed admin="g\.admin" user="max\.login" ip="[^"]+" lists=1 notes=0 projects=0 create=0 mcp=0 previous="lists=0 notes=0 projects=0 create=0 mcp=0" turned_on="lists"/);
+  assert.match(journal, /admin_access_changed admin="g\.admin" user="max\.login" ip="[^"]+" lists=1 agenda=0 notes=0 projects=0 create=0 mcp=0 previous="lists=0 agenda=0 notes=0 projects=0 create=0 mcp=0" turned_on="lists"/);
 });
 
 // --- Le contrôle des routes : toutes, une à une ---
@@ -635,7 +635,7 @@ test('écrans : Réglages › Fonctions (« Listes » d\'un invité), page d\'un
   assert.match(keys, /else if \(listsShown\(\)\) navigate\('newList'\);\s*else return false;/);
   assert.match(read('public/js/app.js'), /listsOn: \(\) => shownFeatures\(\)\.lists,/);
   // Partage de l'Admin : un invité sans Listes est grisé
-  assert.match(code('public/js/screens/share-picker.js'), /const feature = project \? 'projects' : note \? 'notes' : 'lists';/);
+  assert.match(code('public/js/screens/share-picker.js'), /const feature = project \? 'projects' : note \? 'notes' : appointment \? 'agenda' : 'lists';/);
   // Accueil : l'invitation suit les fonctions montrées (Listes comprises)
   assert.match(code('public/js/screens/home.js'), /const hint = welcomeHint\(shownFeatures\(\), allowedNow\(\)\);/);
   // Service worker : nouvelle version

@@ -61,7 +61,7 @@ export default {
           "“AI assistants”: without it, the person can't connect an AI assistant ([[claude-connecter]]), and their connections are disconnected right away.",
           "Note labels are shared by the household: a guest who has notes sees them.",
           "An Admin has access to everything: their page has no ticks.",
-          "The “Agenda” (called “Due” until December 1, 2026) has no tick: everyone enables or disables it for themselves in Settings, “Features” (enabled at first, for a guest too; offered as soon as they have lists or projects); the Admin doesn't see this choice.",
+          "The “Agenda” switch (called “Due” until December 1, 2026) is everyone's own choice, in Settings, “Features” (enabled at first, for a guest too; offered as soon as they have lists, projects or their own appointments); the Admin doesn't see this choice. For a guest only, the “Agenda” tick opens their own appointments ([[rendez-vous]]): ticked, the “Agenda” is enabled for them at once; nobody shares appointments with them (“Only sees their own appointments” under their name, for the Admin). A user always has theirs.",
         ] },
         { sub: "Changing an account's role" },
         { ul: [

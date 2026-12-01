@@ -132,7 +132,7 @@ Toute la largeur sur le téléphone (une tuile ordinaire sur ordinateur, où les
 
 ## 6. Partage et droits
 
-Une seule fonction côté serveur, `eventAccess` (comme `noteAccess`), rend `owner`, `editor` ou `reader` ; la même règle, écrite une fois dans un module partagé, sert au téléphone pour cacher les boutons, et le serveur la revérifie à **chaque** requête et **chaque** opération de la file d'attente.
+Une seule fonction côté serveur, `appointmentAccess` (comme `noteAccess`), rend `owner`, `editor` ou `reader` ; la même règle, écrite une fois dans un module partagé, sert au téléphone pour cacher les boutons, et le serveur la revérifie à **chaque** requête et **chaque** opération de la file d'attente.
 
 | Action | Propriétaire | Peut modifier | Lecture seule | Non-membre, Admin non membre |
 | --- | --- | --- | --- | --- |
@@ -173,23 +173,23 @@ Mêmes conventions que l'existant : UUID créés sur le téléphone, dates ISO p
 | Table | Colonnes proposées | Remarques |
 | --- | --- | --- |
 | users | `home_tiles` réécrit (migration 54, étape 1) ; + `agenda_allowed` (case de l'Admin pour un invité ; étape 3) | `deadlines_enabled` (migration 52) reste l'interrupteur « Agenda » |
-| events | id (UUID), owner_id, title (1 à 200), date, all_day, start_time, end_time, place (200), note (2 000), repeat (liste fermée), repeat_until, repeat_count, remind_before, created_at, updated_at, updated_by, changed_at, deleted_at, deleted_by | index (owner_id), (updated_at) ; 1 000 rendez-vous par propriétaire, corbeille comprise |
-| event_members | event_id, user_id, access ('modification' ou 'lecture') | le propriétaire n'y figure pas (comme `note_members`) |
-| event_exceptions | event_id, date (la fois visée), deleted (0/1), champs remplacés (titre, heures, lieu, note ; vides = ceux de la série), updated_at | « Ce rendez-vous seulement » ; clé (event_id, date) |
-| event_user_state | event_id, user_id, last_seen_at, muted_news, muted_push | propre à chacun, jamais transmis, effacé avec l'accès |
-| event_reminders | event_id, user_id, occurrence, signature, sent_at | un rappel par fois et par signature (comme `push_reminders`) |
-| inbox | `target_type` accepte 'event' (table recréée en gardant tout, comme la migration 45) | jamais de titre ni de note |
+| appointments | id (UUID), owner_id, title (1 à 200), date, all_day, start_time, end_time, place (200), note (2 000), repeat (liste fermée), repeat_until, repeat_count, remind_before, created_at, updated_at, updated_by, changed_at, deleted_at, deleted_by | index (owner_id), (updated_at) ; 1 000 rendez-vous par propriétaire, corbeille comprise |
+| appointment_members | appointment_id, user_id, access ('modification' ou 'lecture') | le propriétaire n'y figure pas (comme `note_members`) |
+| appointment_exceptions | appointment_id, date (la fois visée), deleted (0/1), champs remplacés (titre, heures, lieu, note ; vides = ceux de la série), updated_at | « Ce rendez-vous seulement » ; clé (event_id, date) |
+| appointment_user_state | appointment_id, user_id, last_seen_version, muted_news, muted_push | propre à chacun, jamais transmis, effacé avec l'accès |
+| appointment_reminders | appointment_id, user_id, occurrence, signature, sent_at | un rappel par fois et par signature (comme `push_reminders`) |
+| inbox | `target_type` accepte 'appointment' (table recréée en gardant tout, comme la migration 45) | jamais de titre ni de note |
 
 ## 10. Synchronisation, hors ligne, temps réel
 
-- **Temps réel** : « event: agenda », sans aucune donnée, aux seuls appareils des personnes qui voient le rendez-vous (et une dernière fois à une personne retirée).
-- **Synchronisation** (`/api/sync`) : `eventIds` (tous ceux que je vois) et les rendez-vous changés depuis, **construits champ par champ** (jamais l'objet de la base) : champs du rendez-vous, exceptions, personnes et droits (prénoms de l'annuaire), mon droit, mes réglages à moi. Agenda non utilisé (interrupteur, ou case de l'Admin d'un invité) : rien de tout cela, `eventIds` vide.
-- **Hors ligne** : création, modification, suppression, quitter, réglages à soi passent par la file d'attente (`event.create`, `event.update` avec la portée, `event.delete` avec la portée, `event.leave`, `event.state`) et s'appliquent d'abord à la copie locale (IndexedDB) ; partager se fait en ligne seulement (comme les listes). Le serveur revérifie chaque opération ; un refus est signalé et la copie locale reprend l'état du serveur.
+- **Temps réel** : « event: appointment », sans aucune donnée, aux seuls appareils des personnes qui voient le rendez-vous (et une dernière fois à une personne retirée).
+- **Synchronisation** (`/api/sync`) : `appointmentIds` (tous ceux que je vois) et les rendez-vous changés depuis, **construits champ par champ** (jamais l'objet de la base) : champs du rendez-vous, exceptions, personnes et droits (prénoms de l'annuaire), mon droit, mes réglages à moi. Agenda non utilisé (interrupteur, ou case de l'Admin d'un invité) : rien de tout cela, `appointmentIds` vide.
+- **Hors ligne** : création, modification, suppression, quitter, réglages à soi passent par la file d'attente (`appointment.create`, `appointment.update` avec la portée, `appointment.delete` avec la portée, `appointment.restore`, `appointment.purge`, `appointment.leave`, `appointment.state`) et s'appliquent d'abord à la copie locale (IndexedDB) ; partager se fait en ligne seulement (comme les listes). Le serveur revérifie chaque opération ; un refus est signalé et la copie locale reprend l'état du serveur.
 - **Conflits** : la dernière modification reçue gagne, champ par champ (une opération n'envoie que ce qui a changé) ; une suppression l'emporte sur une modification ; la note est un texte court (pas de numéro de version, la dernière gagne).
 
 ## 11. Assistants IA (MCP)
 
-Connexion « Toutes mes listes, mes notes et mes projets » seulement (refusé pour « Certaines listes »). Contrôles dans l'ordre : Agenda non utilisé par le compte (interrupteur ou case d'un invité) → refus nommé ; portée (lecture, ou lecture et écriture) ; droit sur le rendez-vous (`eventAccess`, 404 « Rendez-vous introuvable. » pour qui n'est pas membre, Admin compris).
+Connexion « Toutes mes listes, mes notes et mes projets » seulement (refusé pour « Certaines listes »). Contrôles dans l'ordre : Agenda non utilisé par le compte (interrupteur ou case d'un invité) → refus nommé ; portée (lecture, ou lecture et écriture) ; droit sur le rendez-vous (`appointmentAccess`, 404 « Rendez-vous introuvable. » pour qui n'est pas membre, Admin compris).
 
 | Outil | Niveau | Ce qu'il fait |
 | --- | --- | --- |
@@ -210,12 +210,12 @@ Jamais : partager, changer un droit, quitter, restaurer, effacer pour de bon. Le
 
 ## 13. Sécurité
 
-- **Droits côté serveur** à chaque requête et chaque opération (`eventAccess`) ; 404 pour les non-membres et l'Admin non membre ; exceptions cherchées dans leur rendez-vous.
+- **Droits côté serveur** à chaque requête et chaque opération (`appointmentAccess`) ; 404 pour les non-membres et l'Admin non membre ; exceptions cherchées dans leur rendez-vous.
 - **Annuaire et fonctions** : toute personne montrée passe par `directoryFor` / `canSee` ; tout chemin de données (route, opération, champ de synchronisation, notification, message temps réel, outil MCP) passe par `featuresFor` / `allowedFor` ; rien ne lit `deadlines_enabled` ni `agenda_allowed` hors de `server/features.js`.
 - **SQL paramétré** ; valeurs fermées (répétition, droits, délais) vérifiées par le serveur et par des contraintes `CHECK`.
 - **Affichage** par `textContent`, jamais `innerHTML` ; aucun style en ligne (CSP stricte inchangée) ; le lieu n'est jamais un lien appelé.
 - **Textes** : longueurs vérifiées, caractères de contrôle refusés ; jamais le titre, le lieu ni la note dans le journal ni dans `inbox`.
-- **Journal de sécurité** (en anglais, sans titre ni texte) : `event_shared` (comptes ajoutés, retirés ou changés de droit), `event_left`, `event_deleted`, `event_restored`, `event_purged` ; avec `via=mcp` quand il vient d'un outil.
+- **Journal de sécurité** (en anglais, sans titre ni texte) : `appointment_shared` (comptes ajoutés, retirés ou changés de droit), `appointment_left`, `appointment_deleted`, `appointment_restored`, `appointment_purged` ; avec `via=mcp` quand il vient d'un outil.
 - **Listes d'envies** : l'Agenda n'y touche pas ; le test « identique avec ou sans réservation » reste vert.
 - **Pas de lien public** et aucune adresse sans session pour les rendez-vous (l'abonnement iCal est pour plus tard, section 18).
 
@@ -237,8 +237,8 @@ Jamais : partager, changer un droit, quitter, restaurer, effacer pour de bon. Le
 Trois étapes, une seule PR à la fin ; le propriétaire essaie l'ensemble à la fin. À chaque étape : tests sur les points sensibles, captures du téléphone avant / après pour les écrans existants (identiques au pixel près, chaque différence expliquée).
 
 1. **L'écran « Agenda », ses deux vues et la tuile de l'Accueil** (pas encore de rendez-vous ; migration 54) : ce document et les maquettes dans `design/agenda/` ; « Échéances » renommé partout (`#/agenda`, `#/echeances` redirigé) ; « Liste | Calendrier » retenu sur l'appareil ; le Calendrier avec les tâches et les cartes, sa légende, ses noms lus, le clavier, l'agenda du jour, « Rien ce jour-là », la disposition de l'ordinateur ; les calculs du calendrier dans un module pur prêt pour les rendez-vous (`public/js/agenda-calendar.js`) ; la tuile « Agenda » toute la largeur, en tête, ses trois nombres côte à côte et la place des « Rendez-vous du jour » (vide). **Tests** : grille (lundi d'abord, changements d'heure, années bissextiles), repères (règle « en retard »), noms lus, choix de la vue, ancienne adresse, libellés, ordre des tuiles (départ et ordres gardés, migration 54), focus, textes et aide dans les deux langues, vocabulaire.
-2. **Les rendez-vous** (tables `events`, `event_members`, `event_exceptions`, `event_user_state`) : « + » et touche R, feuille « Nouveau rendez-vous », fiche, répétitions et portées, droits, partage, quitter, corbeille, synchronisation, file d'attente, temps réel ; rendez-vous dans la vue Liste (prochaine fois) et le Calendrier (chaque fois), « Les miennes », tuile (« Rendez-vous du jour »), pastille verte et résumé du matin. **Tests** : chaque route et chaque opération pour le propriétaire, « Peut modifier », « Lecture seule », un non-membre, l'Admin non membre et un invité ; répétitions (fin de mois, 29 février, changements d'heure, exceptions, « les suivants ») ; hors ligne ; champs envoyés un par un.
-3. **Rappels, nouveautés, notifications, invités, MCP** (tables `event_reminders`, `inbox` avec la cible 'event', `users.agenda_allowed`) : rappels par `deliver`, nouveautés, « Partage », « Modifications » regroupées, deux sourdines, page Notifications ; case « Agenda » d'un invité ; les cinq outils MCP et les consignes du serveur. **Tests** : rappels une fois par fois et par signature, jamais à l'auteur, sourdines séparées ; « annuaire identique avec ou sans invités » étendu aux rendez-vous ; « identique avec ou sans réservation » ; outils MCP avec les droits exacts du compte.
+2. **Les rendez-vous** (tables `appointments`, `appointment_members`, `appointment_exceptions`, `appointment_user_state`) : « + » et touche R, feuille « Nouveau rendez-vous », fiche, répétitions et portées, droits, partage, quitter, corbeille, synchronisation, file d'attente, temps réel ; rendez-vous dans la vue Liste (prochaine fois) et le Calendrier (chaque fois), « Les miennes », tuile (« Rendez-vous du jour »), pastille verte et résumé du matin. **Tests** : chaque route et chaque opération pour le propriétaire, « Peut modifier », « Lecture seule », un non-membre, l'Admin non membre et un invité ; répétitions (fin de mois, 29 février, changements d'heure, exceptions, « les suivants ») ; hors ligne ; champs envoyés un par un.
+3. **Rappels, nouveautés, notifications, invités, MCP** (tables `appointment_reminders`, `inbox` avec la cible 'appointment', `users.agenda_allowed`) : rappels par `deliver`, nouveautés, « Partage », « Modifications » regroupées, deux sourdines, page Notifications ; case « Agenda » d'un invité ; les cinq outils MCP et les consignes du serveur. **Tests** : rappels une fois par fois et par signature, jamais à l'auteur, sourdines séparées ; « annuaire identique avec ou sans invités » étendu aux rendez-vous ; « identique avec ou sans réservation » ; outils MCP avec les droits exacts du compte.
 
 ## 17. Maquettes
 
@@ -261,3 +261,20 @@ Dans [design/agenda/](../design/agenda/README.md), validées par le propriétair
 - **Recherche** : sur le téléphone, la loupe sert la vue Liste (fermée en passant au Calendrier) ; sur ordinateur, le champ de l'en-tête filtre aussi le Calendrier.
 - **Ordre des tuiles** : nouvel ordre de départ Agenda, Listes, Notes, « À offrir », Compte, Projets ; « Compte », resté seul sur sa ligne, prend toute la largeur (règle « jamais de trou ») ; la migration 54 ne touche qu'un ordre gardé égal à l'ancien ordre de départ.
 - **Tuile sans rien** : « Aucune échéance », comme avant.
+
+Étape 2 (1er décembre 2026, migration 55), là où les décisions ne disaient rien :
+
+- **Ce qui est construit à l'étape 2** : en plus de la section 16, ce que le cadrage plaçait à l'étape 3, sauf les outils MCP : rappels, nouveautés, « Partage », « Modifications », deux sourdines, page Notifications, résumé du matin, case « Agenda » d'un invité. Une seule migration (55) pour tout cela. L'étape 3 garde les cinq outils MCP et les consignes du serveur.
+- **Noms internes** : « appointment » (tables `appointments`…, opérations `appointment.*`, cible `appointment` de la page Notifications, temps réel « event: appointment », adresse `#/agenda/rendez-vous/<id>` des notifications), plutôt que « event » (le temps réel s'appelle déjà server/events.js). Les outils MCP garderont leurs noms (`list_events`…).
+- **Agenda utilisé** : interrupteur « Agenda » (users.deadlines_enabled) ET, pour un invité, la case de l'Admin (users.agenda_allowed) : une règle (access.js, agendaUsed ; server/features.js, agendaRefusal). Désactivé : rien des rendez-vous (données, opérations, temps réel, notifications, page Notifications), sauf l'avis « Partage », remis avec l'invitation à activer l'Agenda (comme les projets). Rien d'effacé. Les notifications des tâches et des cartes ne changent toujours pas.
+- **Case « Agenda » de l'Admin** : en deuxième, juste après « Listes » (invité seulement) ; cochée, l'interrupteur « Agenda » de l'invité s'allume. Directory `uses.agenda` : faux pour un invité (« Ne voit que ses rendez-vous » sous son prénom, grisé, chez l'Admin).
+- **Vue « Liste »** : les fois d'aujourd'hui (une fois déplacée vers aujourd'hui comprise) ; sinon la prochaine. Dans une journée : « Toute la journée », puis l'heure (rendez-vous avant une tâche à la même heure), puis ce qui n'a pas d'heure. La recherche porte aussi sur le lieu. Une pastille « Terminé » (icône coche) ET la ligne grisée.
+- **Nombres du jour** : toutes les fois d'aujourd'hui, terminées comprises (pastille verte, nombre « Aujourd'hui » de la tuile, résumé du matin), une seule règle (appointments.js, countOn). La tuile ne montre en lignes que celles qui ne sont pas terminées. Nombres lus de la tuile avec des rendez-vous : « Aujourd'hui : 3 ».
+- **Rappel « La veille »** : 24 h avant le début ; pour « Toute la journée », la veille à 18:00 (seul rappel proposé alors ; passer en « Toute la journée » retire un rappel de 15 min ou d'1 h).
+- **« Ce rendez-vous seulement »** : seulement les champs changés sont gardés pour cette fois (la dernière modification reçue gagne, champ par champ) ; pas la répétition ni le rappel. 500 fois modifiées ou supprimées par série au plus.
+- **« Celui-ci et les suivants »** : l'ancienne série s'arrête la veille (sa fin devient une date) ; la nouvelle reprend la même fin, ou ce qui reste d'un « après N fois » ; elle reprend les exceptions de ses dates, les personnes et leurs droits, et les sourdines de chacun ; elle est une nouveauté pour les autres. Depuis la première fois : comme « Tous ». Supprimer « Celui-ci et les suivants » ne va pas dans la corbeille (la série s'arrête), sauf depuis la première fois.
+- **Annulation de tout un rendez-vous** : la notification dit « Léa a annulé « Judo » » sur le téléphone ; la page Notifications, qui ne garde pas le titre, dit « Léa a annulé le rendez-vous du lundi 19 octobre » (la date, jamais le contenu) et n'ouvre rien.
+- **Fiche** : la fois touchée (lien d'une notification : la prochaine fois) ; la ligne « Personnes » dit les droits (« Léa peut modifier · Hugo en lecture », ou « Propriétaire : Léa · vous : lecture seule ») ; « Quitter le rendez-vous » en bouton sous la fiche et dans le menu ⋮ ; ouvrir la fiche marque vues ses nouveautés et lues ses lignes de la page Notifications.
+- **Formulaire** : « Personnes » seulement pour le propriétaire qui n'est pas un invité, et pas pour « Ce rendez-vous seulement » ni « Celui-ci et les suivants » (mêmes personnes) ; le partage part après l'enregistrement, en ligne ; hors ligne, le rendez-vous est enregistré et un message dit que le partage se fera depuis sa fiche. Heure de fin effaçable (une croix). « Après N fois » : un champ nombre (2 à 500).
+- **Plafonds** : 1 000 rendez-vous par propriétaire (corbeille comprise), 50 personnes, 600 écritures par heure et par compte ; rappels remis gardés 60 jours.
+

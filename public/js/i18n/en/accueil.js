@@ -83,4 +83,21 @@ export default {
   'accueil.agenda.lu.heures': 'from {start} to {end}',
   'accueil.agenda.lu.journee': 'all day',
   'accueil.agenda.lu.rien': 'appointment',
+
+  // Home à la carte (1 December 2026): the Agenda tile as each person chose
+  'accueil.agenda.compte.tout': 'Appointments and tasks',
+  'accueil.agenda.compte.rendezVous': 'Appointments',
+  'accueil.agenda.compte.taches': 'Tasks and cards',
+  'accueil.agenda.demain': 'Tomorrow',
+  'accueil.agenda.rdv.aujourdhui.lu': { one: 'Today, {count} appointment', other: 'Today, {count} appointments' },
+  'accueil.agenda.rdv.demain.lu': { one: 'Tomorrow, {count} appointment', other: 'Tomorrow, {count} appointments' },
+  'accueil.agenda.rdv.plusTard.lu': { one: 'Later, {count} appointment', other: 'Later, {count} appointments' },
+  'accueil.agenda.aucunRendezVous': 'No appointments',
+  'accueil.agenda.tachesDuJour': 'Today\'s tasks',
+  'accueil.agenda.prochains': { one: 'Next', other: 'Next {count}' },
+  'accueil.agenda.lu.jour': '{day}, {when}',
+  'accueil.agenda.tache.lu': '{title}, {when}, {place}',
+  // Lists tile, “Chosen lists”: name and how many are left
+  'accueil.listes.liste.lu': '{name}, {progress}',
+  'accueil.listes.liste.lu.nouveautes': '{name}, {progress}, new updates',
 };

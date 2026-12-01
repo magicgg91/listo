@@ -117,7 +117,9 @@ test('tuile Échéances : même choix « Toutes / Les miennes » que l\'écran (
   assert.match(screen, /const offered = scopeOffered\(app\.data\);/);
   const home = read('public/js/screens/home.js');
   assert.match(home, /mine: effectiveMine\(app\.data, loadDeadlineScope\(\)\), me: app\.user\.id/);
-  assert.match(home, /const counts = deadlineCounts\(app\.data, options\);/);
+  // (Accueil à la carte : les nombres viennent d'agenda-tile.js, qui
+  // compte les mêmes entrées que deadlineCounts ; test/accueil-perso.test.js)
+  assert.match(home, /const view = agendaTileView\(app\.data, choice, \{ \.\.\.options, appointmentsUsed: appointmentsOn\(app\.data, app\.user\?\.role\) \}\);/);
 });
 
 test('tuile Échéances : une ligne ouvre Échéances à sa section (la première qui a des tâches)', () => {
@@ -191,7 +193,7 @@ test('Accueil : ni bandeau du bas ni loupe ; nombres lus avec leur libellé ; co
   // Texte simple, aucun curseur, aucune mise en page en dur
   assert.doesNotMatch(home, /innerHTML|\.focus\(|\.style\b|style:/);
   // Chaque ligne est un bouton ; le nombre est dans le nom lu (pluriel par Intl.PluralRules)
-  assert.match(home, /h\('button', \{ class: 'tile__row', type: 'button', 'aria-label': spoken, onClick \}/);
+  assert.match(home, /h\('button', \{ class: 'tile__row', type: 'button', 'aria-label': spoken, onClick \},\s*lead \? icon\(lead, 'icon--sm tile__lead'\) : null,/);
   assert.match(home, /h\('span', \{ class: `count\$\{tone \? ` count--\$\{tone\}` : ''\}`, 'aria-hidden': 'true' \}, String\(count\)\)/);
   assert.equal(translate('fr', 'accueil.echeances.retard.lu', { count: 1 }), 'En retard, 1 tâche');
   assert.equal(translate('fr', 'accueil.echeances.retard.lu', { count: 2 }), 'En retard, 2 tâches');
@@ -203,8 +205,10 @@ test('Accueil : ni bandeau du bas ni loupe ; nombres lus avec leur libellé ; co
   // Tuiles dans l'ordre choisi (au départ : Échéances, Listes, « À offrir »
   // si j'ai des réservations, Notes, Compte, puis Projets quand la
   // fonction est allumée ; test/home-tiles.test.js)
-  assert.match(home, /const build = \{ deadlines: \(\) => deadlinesTile\(tileAppointmentsNow\(\)\), lists: \(\) => listsTile\(pc\), gifts: giftsTile, notes: \(\) => notesTile\(pc\), account: accountTile, projects: projectsTile \};/);
-  assert.match(home, /const present = shownTiles\(app\.data\.home, shownFeatures\(\)\)\.map\(\(\[?name\]?\) => \[name, build\[name\]\(\)\]\)\.filter\(\(\[, el\]\) => el\);/);
+  // (Accueil à la carte : chaque tuile reçoit sa largeur, home-tiles.js)
+  assert.match(home, /const build = \{ deadlines: deadlinesTile, lists: \(\) => listsTile\(pc\), gifts: giftsTile, notes: \(\) => notesTile\(pc\), account: accountTile, projects: projectsTile \};/);
+  assert.match(home, /const names = shownTiles\(home, shownFeatures\(\)\)\.filter\(\(name\) => name !== 'gifts' \|\| hasGifts\(app\.data, app\.user\.id\)\);/);
+  assert.match(home, /const present = layout\.map\(\(\{ name, wide \}\) => \[name, build\[name\]\(pc \? tileWidth\(home, name\) === 'full' : wide\), wide\]\)\.filter\(\(\[, el\]\) => el\);/);
   // « Demandes de compte » : Admin seulement, et seulement s'il y en a
   assert.match(home, /const requests = app\.user\.role === 'admin' \? app\.user\.accountRequests \?\? 0 : 0;/);
   assert.match(home, /requests > 0 \? row\(\{/);

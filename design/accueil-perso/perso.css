@@ -1,0 +1,49 @@
+/* Maquettes « Accueil à la carte » (1er décembre 2026) : seuls les petits
+   ajouts nécessaires, variables du kit uniquement (aucune couleur en dur :
+   clair et sombre sans rien de plus). Tout le reste vient de
+   public/css/listo.css et app.css tels quels. */
+
+/* --- Réglages › Accueil : « Aperçu », schéma de l'Accueil --- */
+.apercu { padding: 12px; }
+.apercu__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.apercu__tile { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-neutral-soft); color: var(--color-text); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+.apercu__tile .icon { width: 16px; height: 16px; color: var(--color-accent-ink); }
+.apercu__tile span { overflow: hidden; text-overflow: ellipsis; }
+.apercu__tile--wide { grid-column: 1 / -1; }
+/* Tuile « Moitié » seule sur sa ligne : elle prend toute la largeur ; le
+   côté vide qu'elle remplit est marqué d'un pointillé */
+.apercu__tile--alone { grid-column: 1 / -1; }
+.apercu__tile--alone::after { content: ""; position: absolute; top: 4px; bottom: 4px; right: 4px; left: calc(50% + 3px); border: 1.5px dashed var(--color-control); border-radius: 7px; }
+.apercu__hint { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: var(--text-sm); color: var(--color-text-2); line-height: 1.3; }
+.apercu__swatch { flex: none; width: 22px; height: 14px; border: 1.5px dashed var(--color-control); border-radius: 4px; }
+
+/* Ligne d'une tuile : le résumé des choix peut passer à la ligne */
+.row__open .row__sub { line-height: 1.3; }
+
+/* --- Feuilles « Tuile Agenda », « Tuile Listes » --- */
+.perso-sec > .sheet__section { margin: 0 4px 8px; }
+.perso-hint { margin: 6px 4px 0; font-size: var(--text-sm); color: var(--color-text-2); line-height: 1.3; }
+.perso-sec .segmented__opt { font-size: var(--text-base); }
+.tick-row .grow { font-weight: 600; }
+.tick-row > .icon { flex: none; color: var(--color-text-2); }
+.perso-sec .toggle-row .row__title { font-size: var(--text-base); }
+/* « Les prochains » : le choix du nombre sur la même ligne (2 | 3 | 5) */
+.radio-row--with { padding-right: 8px; }
+.radio-row__pick { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; align-self: stretch; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+.segmented--mini { flex: none; gap: 2px; padding: 3px; }
+.segmented--mini .segmented__opt { flex: none; min-width: 44px; padding: 0; font-variant-numeric: tabular-nums; }
+.segmented--mini .segmented__opt[aria-checked="true"] { font-weight: 800; }
+
+/* --- Accueil --- */
+/* Ce que compte la tuile Agenda, à droite du titre */
+.tile__aside { flex: none; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-2); }
+/* « Les prochains » : une tâche (carré gris, comme dans le Calendrier) à la
+   place de l'heure */
+.perso-task { display: grid; place-items: center start; flex: none; width: 46px; padding-left: 4px; }
+.perso-task i { display: block; width: 10px; height: 10px; border-radius: 2.5px; background: var(--color-text-2); }
+
+/* Captures : pas d'animation (la feuille arrive sinon à moitié opaque) */
+*, *::before, *::after { animation: none !important; transition: none !important; }
+/* Résumés et titres en plusieurs morceaux : passage à la ligne seulement
+   entre deux morceaux (jamais « Rendez-/vous ») */
+.nobr { white-space: nowrap; }

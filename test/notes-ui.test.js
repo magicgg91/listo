@@ -109,7 +109,9 @@ test('Accueil : tuile Notes entre Listes et Compte (nombre, dernières notes, «
   // (25 novembre 2026) vient après, quand la fonction est allumée
   assert.deepEqual(HOME_TILES, ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects']);
   assert.match(home, /notes: \(\) => notesTile\(pc\)/);
-  assert.match(home, /\.slice\(0, pc \? 4 : 2\)/);
+  // (deux sur le téléphone, quatre sur ordinateur au départ ; au choix de
+  // chacun depuis le 1er décembre 2026, home-tiles.js, notesShown)
+  assert.match(home, /\.slice\(0, notesShown\(app\.data\.home, pc\)\)/);
   assert.match(home, /const add = addRow\(t\('accueil\.notes\.nouvelle'\), \(\) => openQuickNote\(\)\);/);
   assert.match(home, /emptyText\(t\('accueil\.notes\.aucune'\)\)/);
   // Nombre : pastille grise au bout du titre (plus de ligne « 12 notes » dessous), aucune sans note

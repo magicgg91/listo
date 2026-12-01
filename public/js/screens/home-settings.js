@@ -20,6 +20,22 @@
 //   et, pour « Un projet », la liste des projets ; appliqué tout de suite
 //   (pas de « OK »), comme le reste de cet écran. L'interrupteur reste à
 //   part (tuile affichée ou masquée).
+// - Accueil à la carte (1er décembre 2026, docs/cadrage-accueil-perso.md ;
+//   maquettes design/accueil-perso) : « Aperçu », un schéma de l'Accueil
+//   (deux « Moitié » qui se suivent partagent une ligne ; une « Moitié »
+//   seule sur sa ligne prend toute la largeur, pointillé et phrase « Seule
+//   sur sa ligne : prend toute la largeur ») ; il est lu en une phrase
+//   courte (« Aperçu de l'Accueil : Agenda sur toute la largeur ; Listes et
+//   Notes côte à côte ; … »). Chaque ligne de « Tuiles affichées » a deux
+//   zones, comme la ligne « Projets » : la partie gauche (icône, nom, et
+//   dessous le résumé de ses choix en couleur d'accent, « Pleine largeur ·
+//   Rendez-vous et tâches · 3 prochains ») ouvre la feuille de la tuile ;
+//   l'interrupteur reste à part (« Compte » : allumé et grisé). Chaque
+//   feuille commence par « Largeur » (« Moitié | Pleine largeur ») ; puis
+//   Agenda : « Afficher », « Les trois nombres », « En dessous » ; Listes :
+//   « Par type » ou « Des listes choisies » (quatre au plus) ; Notes et
+//   « À offrir » : combien (2, 3 ou 5) ; Projets : ses trois choix ;
+//   Compte : la largeur seulement. Appliqué tout de suite (pas de « OK »).
 // - Accueil désactivé : « Premier écran », trois choix (Échéances, Listes,
 //   Notes ; une coche sur le choisi), à la place des tuiles.
 // - Notes coupées (Réglages › Fonctions, features.js) : ni la tuile Notes
@@ -36,9 +52,18 @@ import { announce } from '../announce.js';
 import { drawWhenIdle, openSheet } from '../ui.js';
 import { projectsTileShown } from '../projects-tile.js';
 import { projectsInOrder } from './projects.js';
-import { normalizeHome, ALWAYS_SHOWN, tilesFor, startScreens, firstScreen, mergeTileOrder } from '../home-tiles.js';
+import {
+  normalizeHome, ALWAYS_SHOWN, tilesFor, startScreens, firstScreen, mergeTileOrder, shownTiles, tileLayout, layoutRows, fullTiles, tileWidth,
+  TILE_WIDTHS, AGENDA_NEXT, TILE_COUNTS, LISTS_TILE_MAX,
+} from '../home-tiles.js';
+import { agendaTileShown } from '../agenda-tile.js';
+import { listsTileShown, chosenListIds, toggleChosenList } from '../lists-tile.js';
+import { appointmentsOn } from '../features.js';
+import { hasGifts } from '../gifts.js';
+import { computeSummaries, loadListSort } from '../store.js';
+import { listIcon } from '../list-icons.js';
 import { topbar } from './settings.js';
-import { t } from '../i18n.js';
+import { t, formatList } from '../i18n.js';
 
 // Tuiles : icône, nom (le même que sur l'Accueil), phrase dessous
 // (lue au moment d'afficher : la langue est alors choisie)
@@ -103,7 +128,11 @@ export function renderHomeSettings(onLeave = () => {}) {
     draw(true);
   };
 
-  // Une tuile : icône, nom (et phrase), interrupteur « affichée »
+  // Une tuile : deux zones (Accueil à la carte, 1er décembre 2026). La
+  // partie gauche (icône, nom, résumé de ses choix dessous, chevron) ouvre
+  // la feuille de la tuile ; l'interrupteur « affichée » reste à part
+  // (« Compte » : allumé et grisé ; « À offrir » et « Compte » gardent leur
+  // phrase, lue avec l'interrupteur)
   const tileRow = (home, name) => {
     const info = TILE_INFO[name];
     const always = name === ALWAYS_SHOWN;
@@ -114,30 +143,70 @@ export function renderHomeSettings(onLeave = () => {}) {
       help: Boolean(info.sub),
       onToggle: () => actions.setHome({ hidden: shown ? [...home.hidden, name] : home.hidden.filter((other) => other !== name) }),
     });
-    // « Projets » : la partie gauche ouvre la feuille « Tuile Projets »,
-    // avec le choix actuel dessous ; l'interrupteur reste à part
-    if (name === 'projects') {
-      const choice = choiceText(home);
-      return h('div', { class: 'row row--split' },
-        h('button', {
-          class: 'row__open', type: 'button', 'aria-haspopup': 'dialog', 'data-key': 'projects-tile',
-          'aria-label': t('reglages.accueil.projets.ouvrir', { choice }),
-          onClick: (event) => openProjectsTile(event.currentTarget),
-        },
-        h('span', { class: 'row__icon', 'aria-hidden': 'true' }, icon(info.iconName)),
-        h('span', { class: 'row__body' },
-          h('span', { class: 'row__title', id: `accueil-${key}-titre` }, info.name()),
-          h('span', { class: 'row__sub' }, choice)),
-        icon('chev-r', 'icon--sm')),
-        h('span', { class: 'row__sep', 'aria-hidden': 'true' }),
-        toggle);
-    }
-    return h('div', { class: 'row' },
+    const parts = summaryOf(home, name);
+    return h('div', { class: 'row row--split' },
+      h('button', {
+        class: 'row__open', type: 'button', 'aria-haspopup': 'dialog', 'data-key': `open-${name}`,
+        'aria-label': t('reglages.accueil.tuile.ouvrir', { name: info.name(), summary: parts.join(' · ') }),
+        onClick: (event) => openTileSheet(name, event.currentTarget),
+      },
       h('span', { class: 'row__icon', 'aria-hidden': 'true' }, icon(info.iconName)),
       h('span', { class: 'row__body' },
         h('span', { class: 'row__title', id: `accueil-${key}-titre` }, info.name()),
-        info.sub ? h('span', { class: 'row__sub', id: `accueil-${key}-aide` }, info.sub()) : null),
+        // Passage à la ligne seulement entre deux morceaux du résumé
+        h('span', { class: 'row__sub' }, parts.map((part, i) => [i ? ' ' : null, h('span', { class: 'home-sum__part' }, i < parts.length - 1 ? `${part} ·` : part)]))),
+      icon('chev-r', 'icon--sm')),
+      h('span', { class: 'row__sep', 'aria-hidden': 'true' }),
+      info.sub ? h('span', { class: 'visually-hidden', id: `accueil-${key}-aide` }, info.sub()) : null,
       toggle);
+  };
+
+  // Résumé des choix d'une tuile, en morceaux (« Pleine largeur »,
+  // « Rendez-vous et tâches », « 3 prochains »), tel qu'il s'affiche
+  const summaryOf = (home, name) => {
+    const width = t(tileWidth(home, name) === 'full' ? 'reglages.accueil.largeur.pleine' : 'reglages.accueil.largeur.moitie');
+    switch (name) {
+      case 'deadlines': {
+        const shown = agendaTileShown(home.agendaTile, { appointmentsUsed: appointmentsUsed() });
+        const kinds = t({ both: 'reglages.accueil.agenda.tout', appointments: 'reglages.accueil.agenda.rendezVous', tasks: 'reglages.accueil.agenda.taches' }[shown.kinds]);
+        const below = shown.below === 'next' ? t('reglages.accueil.agenda.resume.prochains', { count: shown.next })
+          : shown.below === 'none' ? t('reglages.accueil.agenda.resume.rien')
+            : t(shown.todayOf === 'appointments' ? 'reglages.accueil.agenda.resume.rdvJour' : 'reglages.accueil.agenda.resume.tachesJour');
+        return [width, kinds, below, shown.counts ? null : t('reglages.accueil.agenda.resume.sansNombres')].filter(Boolean);
+      }
+      case 'lists': {
+        const chosen = listsTileShown(home, app.data);
+        return [width, chosen.mode === 'chosen' ? t('reglages.accueil.listes.choisies', { count: chosen.lists.length }) : t('reglages.accueil.listes.parType')];
+      }
+      case 'notes': return [width, t('reglages.accueil.notes.nombre', { count: home.notesTile.count })];
+      case 'gifts': return [width, t('reglages.accueil.offrir.nombre', { count: home.giftsTile.count })];
+      case 'projects': return [width, choiceText(home)];
+      default: return [width];
+    }
+  };
+  const appointmentsUsed = () => appointmentsOn(app.data, app.user?.role);
+
+  // « Aperçu » : l'Accueil en petit (les tuiles qui y sont vraiment, dans
+  // leur ordre et leur largeur ; « À offrir » seulement avec un cadeau
+  // réservé, comme sur l'Accueil). Une « Moitié » seule sur sa ligne :
+  // pointillé sur son côté vide, et la phrase dessous. Lu en une phrase
+  // (role="img") ; le dessin lui-même est caché aux lecteurs d'écran.
+  const previewPart = (home, features) => {
+    const names = shownTiles(home, features).filter((name) => name !== 'gifts' || hasGifts(app.data, app.user.id));
+    const rows = layoutRows(tileLayout(names, fullTiles(home)));
+    const nameOf = (tile) => TILE_INFO[tile.name].name();
+    const spoken = rows.map((row) => (row.length === 2
+      ? t('reglages.accueil.apercu.cote', { names: formatList(row.map(nameOf)) })
+      : t(row[0].alone ? 'reglages.accueil.apercu.etiree' : 'reglages.accueil.apercu.pleine', { name: nameOf(row[0]) })));
+    const stretched = rows.some((row) => row[0].alone);
+    return [
+      h('h2', { class: 'section-title' }, t('reglages.accueil.apercu')),
+      h('div', { class: 'group home-preview', role: 'img', 'aria-label': t('reglages.accueil.apercu.lu', { rows: spoken.join(t('reglages.accueil.apercu.separateur')) }) },
+        h('div', { class: 'home-preview__grid', 'aria-hidden': 'true' }, rows.flat().map((tile) => h('div', {
+          class: `home-preview__tile${tile.alone ? ' home-preview__tile--alone' : tile.wide ? ' home-preview__tile--wide' : ''}`,
+        }, icon(TILE_INFO[tile.name].iconName), h('span', {}, nameOf(tile))))),
+        stretched ? h('p', { class: 'home-preview__hint', 'aria-hidden': 'true' }, h('span', { class: 'home-preview__swatch' }), t('reglages.accueil.apercu.seule')) : null),
+    ];
   };
 
   // Choix actuel de la tuile « Projets », tel qu'il s'affiche (un projet
@@ -148,19 +217,257 @@ export function renderHomeSettings(onLeave = () => {}) {
     return t(shown.mode === 'projects' ? 'reglages.accueil.projets.projets' : 'reglages.accueil.projets.cartes');
   };
 
-  // Feuille « Tuile Projets » (petite fenêtre sur ordinateur) : trois
-  // choix exclusifs (rond plein ET texte en gras sur le choix actif, jamais
-  // la couleur seule), puis, pour « Un projet », un choix parmi mes projets
-  // (la plus récente activité d'abord). Chaque appui part tout de suite par
-  // la file d'attente (hors ligne compris). « Un projet » sans projet
-  // encore choisi (ou plus visible) : le premier de la liste ; aucun
-  // projet : « Un projet » grisé.
-  function openProjectsTile(opener) {
+  // --- Feuilles des tuiles (petite fenêtre sur ordinateur) ---
+  // Chaque appui part tout de suite par la file d'attente (hors ligne
+  // compris) ; la feuille garde sa propre copie du choix et se repeint sur
+  // place (le focus reste sur le bouton touché). L'écran est redessiné
+  // derrière : à la fermeture, le focus revient sur la nouvelle ligne.
+
+  const radio = () => h('span', { class: 'radio', 'aria-hidden': 'true' });
+  const sheetSection = (title, ...content) => {
+    const id = `tuile-${Math.random().toString(36).slice(2, 8)}`;
+    return { id, el: h('div', { class: 'home-sheet__sec' }, h('h3', { class: 'sheet__section', id }, title), content) };
+  };
+  const sheetHint = (text) => h('p', { class: 'home-sheet__hint' }, text);
+  // Choix exclusif en boutons (« segmented ») : la coche sur le choix actif
+  // (et aria-checked), jamais la couleur seule ; paint() le repeint
+  const segmented = ({ label, options, get, set, mini = false }) => {
+    const buttons = options.map(([value, text]) => h('button', {
+      class: 'segmented__opt', type: 'button', role: 'radio', 'data-value': String(value),
+      onClick: () => { if (get() !== value) set(value); },
+    }));
+    const paint = () => buttons.forEach((button, i) => {
+      const [value, text] = options[i];
+      const on = get() === value;
+      button.setAttribute('aria-checked', String(on));
+      replace(button, on && !mini ? icon('check', 'icon--sm icon--check') : null, text);
+    });
+    paint();
+    return { el: h('div', { class: `segmented${mini ? ' segmented--mini' : ''}`, role: 'radiogroup', 'aria-label': label }, buttons), paint };
+  };
+  // Case à cocher (role="checkbox") : la case, une icône, le nom
+  const tickRow = ({ label, iconName, get, toggle, locked = () => false }) => {
+    const box = h('span', { class: 'tick', 'aria-hidden': 'true' });
+    const button = h('button', { class: 'tick-row', type: 'button', role: 'checkbox', onClick: () => { if (!locked()) toggle(); } },
+      box, iconName ? icon(iconName, 'icon--sm') : null, h('span', { class: 'grow' }, label));
+    const paint = () => {
+      const on = get();
+      button.setAttribute('aria-checked', String(on));
+      button.disabled = locked();
+      box.classList.toggle('is-on', on);
+      replace(box, on ? icon('check') : null);
+    };
+    paint();
+    return { el: button, paint };
+  };
+  // Choix exclusif sur une ligne (role="radio") : rond plein ET texte en
+  // gras sur le choix actif
+  const radioRow = ({ title, sub = null, get, set, disabled = () => false }) => {
+    const titleEl = h('span', { class: 'radio-row__title' });
+    const subEl = sub ? h('span', { class: 'radio-row__sub' }) : null;
+    const button = h('button', {
+      class: `radio-row${sub ? ' radio-row--two' : ''}`, type: 'button', role: 'radio',
+      onClick: () => { if (!disabled() && !get()) set(); },
+    }, radio(), h('span', { class: 'radio-row__body' }, titleEl, subEl));
+    const paint = () => {
+      const on = get();
+      titleEl.textContent = typeof title === 'function' ? title() : title;
+      if (subEl) subEl.textContent = typeof sub === 'function' ? sub() : sub;
+      button.setAttribute('aria-checked', String(on));
+      button.disabled = disabled();
+      button.classList.toggle('is-on', on);
+      button.querySelector('.radio').classList.toggle('is-on', on);
+    };
+    paint();
+    return { el: button, paint };
+  };
+
+  // « Largeur » : « Moitié | Pleine largeur », pour chaque tuile
+  const widthSection = (name) => {
+    let width = tileWidth(app.data.home, name);
+    const control = segmented({
+      label: t('reglages.accueil.largeur'),
+      options: TILE_WIDTHS.map((value) => [value, t(value === 'full' ? 'reglages.accueil.largeur.pleine' : 'reglages.accueil.largeur.moitie')]),
+      get: () => width,
+      set: (value) => {
+        width = value;
+        actions.setHome({ widths: { [name]: value } });
+        control.paint();
+      },
+    });
+    return sheetSection(t('reglages.accueil.largeur'), control.el).el;
+  };
+
+  // Ouvre la feuille d'une tuile
+  function openTileSheet(name, opener) {
+    const content = {
+      deadlines: agendaSheet, lists: listsSheet, notes: () => countSheet('notesTile', 'reglages.accueil.notes.combien', t('reglages.accueil.notes.detail')),
+      gifts: () => countSheet('giftsTile', 'reglages.accueil.offrir.combien', t('reglages.accueil.offrir.detail')),
+      projects: projectsSheet, account: () => [sheetHint(t('reglages.accueil.compte.detail'))],
+    }[name]();
+    openSheet({
+      title: name === 'projects' ? t('reglages.accueil.projets.titre') : t('reglages.accueil.tuile.titre', { name: TILE_INFO[name].name() }),
+      content: [widthSection(name), content],
+      scroll: true,
+      pc: 'modal',
+      size: 'sm',
+      returnTo: opener,
+      // L'écran a été redessiné derrière (choix changé) : le focus revient
+      // sur la nouvelle ligne de la tuile
+      onClose: () => {
+        const tileRowEl = opener.isConnected ? null : body.querySelector(`[data-key="open-${name}"]`);
+        tileRowEl?.focus({ preventScroll: true });
+      },
+    });
+  }
+
+  // Feuille « Tuile Agenda » : « Afficher » (« Rendez-vous », « Tâches et
+  // cartes », au moins un ; seulement quand les rendez-vous sont utilisés),
+  // « Les trois nombres » (interrupteur ; leurs noms suivent ce qui est
+  // affiché), « En dessous » (« Rien », « Les rendez-vous du jour » ou
+  // « Les tâches du jour », « Les prochains » et 2 | 3 | 5). Jamais ni les
+  // nombres ni rien dessous : « Rien » est grisé sans les nombres, et
+  // l'interrupteur des nombres grisé avec « Rien ».
+  function agendaSheet() {
+    const value = { ...normalizeHome(app.data.home).agendaTile };
+    const used = appointmentsUsed();
+    const parts = [];
+    const save = () => {
+      actions.setHome({ agendaTile: { ...value } });
+      paint();
+    };
+    const shown = () => agendaTileShown(value, { appointmentsUsed: used });
+    const ticks = [
+      tickRow({ label: t('reglages.accueil.agenda.rendezVous'), iconName: 'calendar-clock', get: () => value.appointments, toggle: () => { value.appointments = !value.appointments; save(); }, locked: () => value.appointments && !value.tasks }),
+      tickRow({ label: t('reglages.accueil.agenda.taches'), iconName: 'tasks', get: () => value.tasks, toggle: () => { value.tasks = !value.tasks; save(); }, locked: () => value.tasks && !value.appointments }),
+    ];
+    // (rendez-vous non utilisés : ce choix ne ferait rien, il n'est pas proposé)
+    const show = sheetSection(t('reglages.accueil.agenda.afficher'));
+    if (used) {
+      show.el.append(h('div', { class: 'group', role: 'group', 'aria-labelledby': show.id }, ticks.map((tick) => tick.el)), sheetHint(t('reglages.accueil.agenda.unDesDeux')));
+      parts.push(show.el);
+    }
+    // Les trois nombres
+    const countsTitle = h('span', { class: 'row__title', id: `accueil-nombres-${show.id}` });
+    const countsSub = h('span', { class: 'row__sub', id: `accueil-nombres-aide-${show.id}` });
+    const countsSwitch = h('button', {
+      class: 'switch', type: 'button', role: 'switch', 'aria-labelledby': countsTitle.id, 'aria-describedby': countsSub.id,
+      onClick: () => {
+        if (value.below === 'none') return;
+        value.counts = !value.counts;
+        save();
+      },
+    });
+    parts.push(sheetSection(t('reglages.accueil.agenda.nombres'),
+      h('div', { class: 'group list-options' }, h('div', { class: 'toggle-row' }, h('div', { class: 'grow' }, countsTitle, countsSub), countsSwitch))).el);
+    // En dessous
+    const choose = (below) => () => { value.below = below; save(); };
+    const belowRows = [
+      radioRow({ title: t('reglages.accueil.agenda.dessous.rien'), get: () => value.below === 'none', set: choose('none'), disabled: () => !value.counts }),
+      radioRow({ title: () => t(value.appointments ? 'reglages.accueil.agenda.dessous.rdvJour' : 'reglages.accueil.agenda.dessous.tachesJour'), get: () => value.below === 'today', set: choose('today') }),
+    ];
+    const nextPick = h('button', { class: 'radio-row__pick', type: 'button', role: 'radio', onClick: () => { if (value.below !== 'next') choose('next')(); } },
+      radio(), h('span', { class: 'radio-row__body' }, h('span', { class: 'radio-row__title' }, t('reglages.accueil.agenda.dessous.prochains'))));
+    const nextCount = segmented({
+      label: t('reglages.accueil.agenda.combien'), mini: true,
+      options: AGENDA_NEXT.map((n) => [n, String(n)]),
+      get: () => value.next,
+      set: (n) => { value.next = n; value.below = 'next'; save(); },
+    });
+    const nextRow = h('div', { class: 'radio-row radio-row--with' }, nextPick, nextCount.el);
+    const below = sheetSection(t('reglages.accueil.agenda.dessous'));
+    const rienHint = sheetHint(t('reglages.accueil.agenda.dessous.rienSansNombres'));
+    below.el.append(h('div', { class: 'group', role: 'radiogroup', 'aria-labelledby': below.id }, belowRows.map((row) => row.el), nextRow), rienHint);
+    parts.push(below.el);
+    function paint() {
+      ticks.forEach((tick) => tick.paint());
+      countsTitle.textContent = t(shown().kinds === 'appointments' ? 'reglages.accueil.agenda.nombres.rdv' : 'reglages.accueil.agenda.nombres.mixte');
+      countsSub.textContent = value.below === 'none' ? t('reglages.accueil.agenda.nombres.toujours') : '';
+      countsSub.hidden = value.below !== 'none';
+      countsSwitch.setAttribute('aria-checked', String(value.counts));
+      countsSwitch.disabled = value.below === 'none';
+      belowRows.forEach((row) => row.paint());
+      const next = value.below === 'next';
+      nextPick.setAttribute('aria-checked', String(next));
+      nextRow.classList.toggle('is-on', next);
+      nextPick.querySelector('.radio').classList.toggle('is-on', next);
+      nextCount.paint();
+      rienHint.hidden = value.counts;
+    }
+    paint();
+    return parts;
+  }
+
+  // Feuille « Tuile Listes » : « Par type » ou « Des listes choisies », puis
+  // mes listes (dans l'ordre de l'écran Listes) à cocher, quatre au plus
+  // (les autres grisées une fois quatre cochées)
+  function listsSheet() {
+    const lists = computeSummaries(app.data, { sort: loadListSort() });
+    const ordered = lists.map((list) => list.id);
+    const value = { mode: normalizeHome(app.data.home).listsTile.mode, listIds: chosenListIds(app.data.home, app.data) };
+    const save = () => {
+      actions.setHome({ listsTile: { mode: value.mode, listIds: [...value.listIds] } });
+      paint();
+    };
+    const modes = [
+      radioRow({ title: t('reglages.accueil.listes.parType'), sub: t('reglages.accueil.listes.parType.detail'), get: () => value.mode === 'types', set: () => { value.mode = 'types'; save(); } }),
+      radioRow({
+        title: t('reglages.accueil.listes.choisies.titre'),
+        sub: lists.length ? t('reglages.accueil.listes.choisies.detail') : t('reglages.accueil.listes.aucune'),
+        get: () => value.mode === 'chosen', set: () => { value.mode = 'chosen'; save(); }, disabled: () => !lists.length,
+      }),
+    ];
+    const ticks = lists.map((list) => tickRow({
+      label: list.name, iconName: listIcon(list),
+      get: () => value.listIds.includes(list.id),
+      toggle: () => {
+        const next = toggleChosenList(value.listIds, list.id, ordered);
+        if (!next) return;
+        value.listIds = next;
+        save();
+      },
+      locked: () => !value.listIds.includes(list.id) && value.listIds.length >= LISTS_TILE_MAX,
+    }));
+    const content = sheetSection(t('reglages.accueil.listes.contenu'));
+    content.el.append(h('div', { class: 'group', role: 'radiogroup', 'aria-labelledby': content.id }, modes.map((row) => row.el)));
+    const chosen = sheetSection(t('reglages.accueil.listes.section'));
+    chosen.el.append(h('div', { class: 'group', role: 'group', 'aria-labelledby': chosen.id }, ticks.map((tick) => tick.el)), sheetHint(t('reglages.accueil.listes.max', { count: LISTS_TILE_MAX })));
+    function paint() {
+      modes.forEach((row) => row.paint());
+      ticks.forEach((tick) => tick.paint());
+      chosen.el.hidden = value.mode !== 'chosen';
+    }
+    paint();
+    return [content.el, chosen.el];
+  }
+
+  // Feuilles « Tuile Notes » et « Tuile À offrir » : combien de lignes
+  function countSheet(key, title, hint) {
+    let count = normalizeHome(app.data.home)[key].count;
+    const control = segmented({
+      label: t(title), options: TILE_COUNTS.map((n) => [n, String(n)]),
+      get: () => count,
+      set: (n) => {
+        count = n;
+        actions.setHome({ [key]: { count: n } });
+        control.paint();
+      },
+    });
+    return [sheetSection(t(title), control.el, sheetHint(hint)).el];
+  }
+
+  // Feuille « Tuile Projets » (petite fenêtre sur ordinateur) : la largeur
+  // (openTileSheet), puis trois choix exclusifs (rond plein ET texte en
+  // gras sur le choix actif, jamais la couleur seule), puis, pour « Un
+  // projet », un choix parmi mes projets (la plus récente activité
+  // d'abord). Chaque appui part tout de suite par la file d'attente (hors
+  // ligne compris). « Un projet » sans projet encore choisi (ou plus
+  // visible) : le premier de la liste ; aucun projet : « Un projet » grisé.
+  function projectsSheet() {
     const projects = projectsInOrder();
     const shown = projectsTileShown(app.data.home, app.data);
     let mode = shown.mode;
     let projectId = shown.project?.id ?? null;
-    const radio = () => h('span', { class: 'radio', 'aria-hidden': 'true' });
     const choose = (next, nextProject = null) => {
       mode = next;
       projectId = next === 'project' ? nextProject ?? projectId ?? projects[0]?.id ?? null : null;
@@ -200,23 +507,9 @@ export function renderHomeSettings(onLeave = () => {}) {
       projectPart.hidden = mode !== 'project';
     }
     paint();
-    openSheet({
-      title: t('reglages.accueil.projets.titre'),
-      content: [
-        h('div', { class: 'group', role: 'radiogroup', 'aria-label': t('reglages.accueil.projets.choix') }, modes),
-        projectPart,
-      ],
-      scroll: true,
-      pc: 'modal',
-      size: 'sm',
-      returnTo: opener,
-      // L'écran a été redessiné derrière (choix changé) : le focus revient
-      // sur la nouvelle ligne « Projets »
-      onClose: () => {
-        const projectsRow = opener.isConnected ? null : body.querySelector('[data-key="projects-tile"]');
-        projectsRow?.focus({ preventScroll: true });
-      },
-    });
+    return [h('div', { class: 'home-sheet__sec' },
+      h('div', { class: 'group', role: 'radiogroup', 'aria-label': t('reglages.accueil.projets.choix') }, modes),
+      projectPart)];
   }
 
   // Mode « Réordonner » : poignée, icône, nom, Monter, Descendre
@@ -313,6 +606,7 @@ export function renderHomeSettings(onLeave = () => {}) {
   const tilesPart = (home, features) => {
     const tiles = tilesFor(home, features);
     return [
+      previewPart(home, features),
       tilesHead(),
       reordering
         ? h('ul', { class: 'group home-order', 'aria-labelledby': 'accueil-tuiles' }, tiles.map((name, index) => orderRow(home, tiles, name, index)))
@@ -346,8 +640,9 @@ export function renderHomeSettings(onLeave = () => {}) {
   function draw(force = false) {
     const home = normalizeHome(app.data.home);
     const features = shownFeatures();
-    // (le choix de la tuile « Projets » se lit avec le nom du projet)
-    const key = JSON.stringify([home, features, reordering, home.order.includes('projects') ? choiceText(home) : '']);
+    // (les résumés et l'« Aperçu » dépendent aussi des données : nom du
+    // projet choisi, listes choisies encore visibles, cadeau réservé)
+    const key = JSON.stringify([home, features, reordering, tilesFor(home, features).map((name) => summaryOf(home, name)), hasGifts(app.data, app.user.id)]);
     if (!force && key === drawn) return;
     drawn = key;
     const held = body.contains(document.activeElement) ? document.activeElement.dataset?.key : null;

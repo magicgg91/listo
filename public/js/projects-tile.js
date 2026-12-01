@@ -21,6 +21,10 @@ import { liveProjects, sortedProjects, cardCount, myCards, myCardCounts, urgentC
 
 // Lignes au plus dans les tuiles « Mes cartes » et « Mes projets »
 export const TILE_ROWS = 3;
+// En « Moitié » (Accueil à la carte, 1er décembre 2026) : deux lignes
+// courtes (« Mes cartes » : le titre et l'échéance ; « Mes projets » : le
+// nom et le nombre de cartes ; « Un projet » : deux cartes, comme avant)
+export const HALF_TILE_ROWS = 2;
 // Cartes de la tuile « Un projet » (sous ses colonnes)
 export const PROJECT_TILE_CARDS = 2;
 // Lignes de pastilles des colonnes, au plus, dans la tuile « Un projet »
@@ -44,10 +48,11 @@ export function projectsTileShown(home, state) {
 // en retard, seulement avec l'option « Échéances » du projet), readOnly
 // (« Lecture seule »), unread (point des nouveautés) } ; more : il y a plus
 // de trois projets (la troisième ligne est alors « Tous les projets »).
-export function projectRows(state, meId, today, now, compare) {
+// max : lignes au plus (TILE_ROWS ; HALF_TILE_ROWS en « Moitié »).
+export function projectRows(state, meId, today, now, compare, max = TILE_ROWS) {
   const projects = sortedProjects(state, compare);
-  const more = projects.length > TILE_ROWS;
-  const rows = projects.slice(0, more ? TILE_ROWS - 1 : TILE_ROWS).map((project) => {
+  const more = projects.length > max;
+  const rows = projects.slice(0, more ? max - 1 : max).map((project) => {
     const mine = myCardCounts(state, meId, project.id, today, now);
     return {
       project,

@@ -86,4 +86,22 @@ export default {
   'accueil.agenda.lu.heures': 'de {start} à {end}',
   'accueil.agenda.lu.journee': 'toute la journée',
   'accueil.agenda.lu.rien': 'rendez-vous',
+
+  // Accueil à la carte (1er décembre 2026, docs/cadrage-accueil-perso.md) :
+  // tuile « Agenda » selon le choix de la personne (agenda-tile.js)
+  'accueil.agenda.compte.tout': 'Rendez-vous et tâches',
+  'accueil.agenda.compte.rendezVous': 'Rendez-vous',
+  'accueil.agenda.compte.taches': 'Tâches et cartes',
+  'accueil.agenda.demain': 'Demain',
+  'accueil.agenda.rdv.aujourdhui.lu': { one: 'Aujourd\'hui, {count} rendez-vous', other: 'Aujourd\'hui, {count} rendez-vous' },
+  'accueil.agenda.rdv.demain.lu': { one: 'Demain, {count} rendez-vous', other: 'Demain, {count} rendez-vous' },
+  'accueil.agenda.rdv.plusTard.lu': { one: 'Plus tard, {count} rendez-vous', other: 'Plus tard, {count} rendez-vous' },
+  'accueil.agenda.aucunRendezVous': 'Aucun rendez-vous',
+  'accueil.agenda.tachesDuJour': 'Tâches du jour',
+  'accueil.agenda.prochains': { one: 'Le prochain', other: 'Les {count} prochains' },
+  'accueil.agenda.lu.jour': '{day}, {when}',
+  'accueil.agenda.tache.lu': '{title}, {when}, {place}',
+  // Tuile « Listes », « Des listes choisies » : nom et nombre qui restent
+  'accueil.listes.liste.lu': '{name}, {progress}',
+  'accueil.listes.liste.lu.nouveautes': '{name}, {progress}, nouveautés',
 };

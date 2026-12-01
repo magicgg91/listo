@@ -63,8 +63,8 @@ async function household(t, options = {}) {
 
 test('migration 39 : table gift_bought (clé personne + souhait), effacée avec le compte, le souhait, et la participation (déclencheur)', () => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 55);
-  assert.equal(schemaVersion(db), 55);
+  assert.equal(MIGRATIONS.length, 56);
+  assert.equal(schemaVersion(db), 56);
   const columns = db.prepare('PRAGMA table_info(gift_bought)').all().map((c) => c.name);
   assert.deepEqual(columns, ['user_id', 'item_id', 'created_at']);
   db.prepare("INSERT INTO users (id, username, display_name, password_hash) VALUES (1, 'g', 'G', 'x'), (2, 'm', 'M', 'x')").run();
@@ -345,14 +345,16 @@ test('Accueil : tuile « À offrir » (toute la largeur, après l\'Agenda, Liste
   const home = code('public/js/screens/home.js');
   const tile = home.slice(home.indexOf('function giftsTile'), home.indexOf('function accountTile'));
   assert.match(tile, /if \(!total\) return null;/);
-  assert.match(tile, /const recent = recentGifts\(app\.data, app\.user\.id, 3\);/);
+  // (Accueil à la carte : 2, 3 ou 5 cadeaux, 3 au départ, home-tiles.js)
+  assert.match(tile, /const recent = recentGifts\(app\.data, app\.user\.id, giftsShown\(app\.data\.home\)\);/);
   assert.match(tile, /tile\(t\('offrir\.titre'\), 'gift', \(\) => navigate\('gifts'\)/, 'le titre ouvre la page');
   assert.match(tile, /emptyText\(t\('offrir\.tuile\.toutAchete'\)\)/);
   // Toujours toute la largeur du téléphone (WIDE_TILES, posé par tileLayout :
   // test/home-tiles.test.js ; « Projets » aussi, depuis le 25 novembre 2026 ;
   // « Agenda », depuis le 1er décembre 2026)
   assert.match(read('public/js/home-tiles.js'), /export const WIDE_TILES = \['deadlines', 'gifts', 'projects'\];/);
-  assert.match(home, /present\.forEach\(\(\[, el\], i\) => el\.classList\.toggle\('tile--wide', layout\[i\]\.wide\)\);/);
+  // (« Pleine largeur » au départ, au choix de chacun depuis le 1er décembre 2026)
+  assert.match(home, /present\.forEach\(\(\[, el, wide\]\) => el\.classList\.toggle\('tile--wide', wide\)\);/);
   assert.doesNotMatch(tile, /voirTout|Voir tout/);
   assert.equal(Object.keys(fr).some((k) => /voirTout/i.test(k)), false);
   assert.match(read('public/css/listo.css'), /\.tile--wide \{ grid-column: 1 \/ -1; \}\n\.app--pc \.tile--wide \{ grid-column: auto; \}/);

@@ -160,7 +160,7 @@ test('tuiles : ni la tuile Échéances ni sa ligne dans Réglages › Accueil ; 
   assert.deepEqual(shownTiles(home, shown({ deadlines: true })), ['lists', 'deadlines', 'notes', 'account']);
   assert.deepEqual(shownTiles(null, off), HOME_TILES.filter((name) => !['deadlines', 'projects'].includes(name)));
   // L'Accueil et Réglages › Accueil lisent ce qui est montré
-  assert.match(code('public/js/screens/home.js'), /const present = shownTiles\(app\.data\.home, shownFeatures\(\)\)/);
+  assert.match(code('public/js/screens/home.js'), /const names = shownTiles\(home, shownFeatures\(\)\)/);
   assert.match(code('public/js/screens/home-settings.js'), /const features = shownFeatures\(\);/);
   assert.match(code('public/js/screens/home-settings.js'), /const tiles = tilesFor\(home, features\);/);
 });
@@ -235,8 +235,8 @@ test('copie locale : l\'opération s\'applique hors ligne (mêmes règles), gard
 
 test('migration 52 : colonne deadlines_enabled, 1 pour tous (Admin, Utilisateur, Invité), 0 ou 1 seulement ; rien d\'autre ne change', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 55);
-  assert.equal(schemaVersion(db), 55);
+  assert.equal(MIGRATIONS.length, 56);
+  assert.equal(schemaVersion(db), 56);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.equal(db.prepare('SELECT deadlines_enabled FROM users WHERE id = ?').pluck().get(id), 1);
   for (const bad of [2, -1, null]) assert.throws(() => db.prepare('UPDATE users SET deadlines_enabled = ? WHERE id = ?').run(bad, id), /CHECK|NOT NULL/);
@@ -251,9 +251,9 @@ test('migration 52 : colonne deadlines_enabled, 1 pour tous (Admin, Utilisateur,
   old.close();
   const migrated = openDatabase(file);
   t.after(() => migrated.close());
-  assert.equal(schemaVersion(migrated), 55);
+  assert.equal(schemaVersion(migrated), 56);
   const after = migrated.prepare('SELECT * FROM users ORDER BY id').all();
-  assert.deepEqual(after.map(({ deadlines_enabled, dictation_enabled, agenda_allowed, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ deadlines_enabled, dictation_enabled, agenda_allowed, home_options, ...rest }) => rest), before);
   assert.deepEqual(after.map((row) => row.deadlines_enabled), [1, 1, 1]);
   // Seul server/features.js lit ou écrit la colonne de la table users
   // (projects.deadlines_enabled, l'option « Échéances » d'un projet,

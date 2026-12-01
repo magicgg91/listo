@@ -172,8 +172,8 @@ test('pastilles des colonnes : deux lignes au plus, « +N » pour les autres (un
 
 test('migration 50 : deux colonnes, « Mes cartes » au départ, contrôles ; une base d\'avant migre sans rien changer', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 55);
-  assert.equal(schemaVersion(db), 55);
+  assert.equal(MIGRATIONS.length, 56);
+  assert.equal(schemaVersion(db), 56);
   const userId = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.deepEqual(db.prepare('SELECT home_projects, home_project_id FROM users WHERE id = ?').get(userId), { home_projects: 'cards', home_project_id: null });
   assert.throws(() => db.prepare("UPDATE users SET home_projects = 'meteo' WHERE id = ?").run(userId), /CHECK/);
@@ -190,9 +190,9 @@ test('migration 50 : deux colonnes, « Mes cartes » au départ, contrôles ; un
   old.close();
   const migrated = openDatabase(file);
   t.after(() => migrated.close());
-  assert.equal(schemaVersion(migrated), 55);
+  assert.equal(schemaVersion(migrated), 56);
   const after = migrated.prepare('SELECT * FROM users').all();
-  assert.deepEqual(after.map(({ home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, ...rest }) => rest), before);
   const home = homeFromRow(after[0]);
   assert.deepEqual(home.projectsTile, CARDS);
   assert.deepEqual(home.hidden, ['gifts']);
@@ -317,12 +317,13 @@ test('copie locale : choix appliqué tout de suite, hors ligne compris (mêmes r
 test('Accueil : les trois contenus de la tuile, textes posés sans HTML, rien demandé au serveur', () => {
   const home = code('public/js/screens/home.js');
   assert.doesNotMatch(home, /innerHTML|insertAdjacentHTML|outerHTML|\.focus\(/);
-  assert.match(home, /const shown = projectsTileShown\(app\.data\.home, app\.data\);\s*if \(shown\.mode === 'projects'\) return myProjectsTile\(open\);\s*if \(shown\.mode === 'project'\) return oneProjectTile\(shown\.project\);\s*return myCardsTile\(projects, open\);/);
-  // « Mes cartes » : trois cartes ; « Un projet » : sans le nom du projet
-  assert.match(home, /urgentCards\(app\.data, app\.user\.id, todayKey\(\), nowTime\(\), TILE_ROWS\)/);
-  assert.match(home, /cardRow\(card, project, \{ withProject: false \}\)/);
+  assert.match(home, /const shown = projectsTileShown\(app\.data\.home, app\.data\);\s*if \(shown\.mode === 'projects'\) return myProjectsTile\(open, wide\);\s*if \(shown\.mode === 'project'\) return oneProjectTile\(shown\.project, wide\);\s*return myCardsTile\(projects, open, wide\);/);
+  // « Mes cartes » : trois cartes (deux courtes en « Moitié », Accueil à la
+  // carte) ; « Un projet » : sans le nom du projet
+  assert.match(home, /urgentCards\(app\.data, app\.user\.id, todayKey\(\), nowTime\(\), wide \? TILE_ROWS : HALF_TILE_ROWS\)/);
+  assert.match(home, /cardRow\(card, project, \{ withProject: false, short: !wide \}\)/);
   // « Mes projets » : « pour vous » seulement s'il y en a, « en retard » écrit et en rouge, lecture seule ; pas de nombre sur le titre
-  assert.match(home, /!readOnly && mine \? \[' · ', t\('accueil\.projets\.ligne\.pourVous', \{ count: mine \}\)\] : null,/);
+  assert.match(home, /wide && !readOnly && mine \? \[' · ', t\('accueil\.projets\.ligne\.pourVous', \{ count: mine \}\)\] : null,/);
   assert.match(home, /late \? \[' · ', h\('span', \{ class: 'tile__late' \}, t\('projets\.pourVous\.retard', \{ count: late \}\)\)\] : null\)/);
   assert.match(home, /more \? row\(\{ label: t\('accueil\.projets\.tous'\), onClick: open \}\) : null,/);
   assert.match(home, /\{ spoken: news \? t\('accueil\.projets\.lu\.nouveautes'\) : null, dot: news \}\);\s*\}\s*function oneProjectTile/);
@@ -344,7 +345,12 @@ test('Réglages › Accueil : ligne « Projets » à deux zones, feuille « Tuil
   const screen = code('public/js/screens/home-settings.js');
   assert.doesNotMatch(screen, /innerHTML|insertAdjacentHTML|outerHTML|\bput\(|\bpost\(|fetch\(/);
   assert.match(screen, /h\('div', \{ class: 'row row--split' \},/);
-  assert.match(screen, /class: 'row__open', type: 'button', 'aria-haspopup': 'dialog', 'data-key': 'projects-tile',\s*'aria-label': t\('reglages\.accueil\.projets\.ouvrir', \{ choice \}\),/);
+  // (Accueil à la carte, 1er décembre 2026 : chaque ligne de tuile a ces
+  // deux zones, et sa feuille ; celle des Projets commence par « Largeur »)
+  assert.match(screen, /class: 'row__open', type: 'button', 'aria-haspopup': 'dialog', 'data-key': `open-\$\{name\}`,\s*'aria-label': t\('reglages\.accueil\.tuile\.ouvrir', \{ name: info\.name\(\), summary: parts\.join\(' · '\) \}\),/);
+  assert.match(screen, /case 'projects': return \[width, choiceText\(home\)\];/);
+  assert.match(screen, /projects: projectsSheet,/);
+  assert.match(screen, /content: \[widthSection\(name\), content\],/);
   assert.match(screen, /actions\.setHome\(\{ projectsTile: mode === 'project' \? \{ mode, projectId \} : \{ mode \} \}\);/);
   // Choix exclusifs (role="radio", aria-checked), deux groupes nommés
   assert.match(screen, /h\('div', \{ class: 'group', role: 'radiogroup', 'aria-label': t\('reglages\.accueil\.projets\.choix'\) \}, modes\)/);
@@ -362,7 +368,7 @@ test('Réglages › Accueil : ligne « Projets » à deux zones, feuille « Tuil
     assert.ok(fr[key] && en[key], key);
   }
   assert.equal(translate('fr', 'reglages.accueil.projets.projetNomme', { name: 'DomoPi' }), 'Un projet : DomoPi');
-  assert.equal(translate('en', 'reglages.accueil.projets.ouvrir', { choice: 'My cards' }), 'Projects, tile content: My cards');
+  assert.equal(translate('en', 'reglages.accueil.tuile.ouvrir', { name: 'Projects', summary: 'Full width · My cards' }), 'Projects, tile settings: Full width · My cards');
 });
 
 test('kit : section 16.52 et titres des tuiles condensés, identiques dans les deux feuilles de style ; service worker à jour', () => {

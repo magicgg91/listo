@@ -301,11 +301,12 @@ test('copie locale : synchronisation, opération hors ligne (mêmes règles), co
 
 test('Accueil : tuiles dans l\'ordre choisi, sans les masquées, une tuile seule en pleine largeur ; coupé, il mène au premier écran', () => {
   const home = code('public/js/screens/home.js');
-  assert.match(home, /import \{ shownTiles, tileLayout, firstScreen, fullTiles, tileWidth, normalizeHome, notesShown, giftsShown \} from '\.\.\/home-tiles\.js';/);
+  assert.match(home, /import \{ shownTiles, tileLayout, firstScreen, fullTiles, normalizeHome, notesShown, giftsShown, pcTileSpans, PC_COLUMNS \} from '\.\.\/home-tiles\.js';/);
   // (Accueil à la carte : la largeur choisie de chaque tuile ; « À offrir »
   // retirée avant la disposition quand je n'ai rien réservé)
   assert.match(home, /const names = shownTiles\(home, shownFeatures\(\)\)\.filter\(\(name\) => name !== 'gifts' \|\| hasGifts\(app\.data, app\.user\.id\)\);/);
-  assert.match(home, /const layout = tileLayout\(names, fullTiles\(home\)\);/);
+  // (téléphone : tileLayout, comme avant ; ordinateur : pcTileSpans, 1er décembre 2026)
+  assert.match(home, /const layout = pc \? pcLayout\(names, home\) : tileLayout\(names, fullTiles\(home\)\);/);
   assert.match(home, /el\.classList\.toggle\('tile--wide', wide\)/);
   // « À offrir » n'est plus large d'office dans le code de la tuile
   assert.doesNotMatch(home, /wide: true/);

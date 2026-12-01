@@ -241,6 +241,7 @@ export default {
           'A blue dot marks an appointment changed by someone else since your last visit; opening its sheet clears it. When someone changes or cancels an appointment you see, a “Changes” notification tells you, at most one per appointment every quarter of an hour; when one is shared with you, a “Sharing” notification.',
           'Everything works offline, except sharing.',
           'A guest account only sees its own appointments, when the Admin ticked “Agenda” for it ([[roles-comptes]]); nobody shares any with it.',
+          'An AI assistant can read your appointments and, if you allow it, create, edit or delete them, with your rights ([[claude-agenda]]).',
         ] },
       ],
     },

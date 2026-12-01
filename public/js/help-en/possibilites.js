@@ -85,6 +85,17 @@ export default {
       ] }],
     },
     {
+      id: 'p-agenda',
+      title: "Agenda",
+      blocks: [{ ul: [
+        "A single screen for everything that has a date: your appointments, tasks with a due date and, if you choose, a project's dated cards; in the “List” view or as a month “Calendar” ([[echeances]]).",
+        "Appointments tied to no list: times or all day, place, note, repeat (every day, week, 2 weeks, month or year), reminder ([[rendez-vous]]).",
+        "An appointment is shared with people on Listo (“Edit” or “Read”); what's new, notifications and a 30-day trash, like lists ([[rendez-vous]]).",
+        "An “Agenda” tile at the top of Home, with today's appointments; the “Agenda” can be disabled for you alone, without deleting anything ([[echeances]]).",
+        "An AI assistant can read your appointments and, if you allow it, create, edit or delete them ([[claude-agenda]]).",
+      ] }],
+    },
+    {
       id: 'p-securite',
       title: "Offline, trash, public link",
       blocks: [{ ul: [
@@ -101,9 +112,9 @@ export default {
         "Automatic backup every night ([[sauvegardes]]).",
         "Light, dark or automatic theme ([[theme]]).",
         "A Home screen your way: tiles hidden or in another order, or no Home screen at all ([[echeances]]).",
-        "Only the features you use: notes and projects are enabled or disabled for you alone, without deleting anything ([[echeances]]).",
+        "Only the features you use: the “Agenda”, notes and projects are enabled or disabled for you alone, without deleting anything ([[echeances]]).",
         "Install it on your phone's home screen, like an app ([[telephone]]).",
-        "An AI assistant, for example Claude, can read your lists, notes and projects and, if you allow it, write to them ([[claude]]).",
+        "An AI assistant, for example Claude, can read your lists, notes, projects and agenda and, if you allow it, write to them ([[claude]]).",
       ] }],
     },
   ],

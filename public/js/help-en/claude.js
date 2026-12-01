@@ -7,7 +7,7 @@ export default {
       id: 'claude-quoi',
       title: 'What it\'s for',
       blocks: [
-        'An AI assistant is a program you chat with, for example Claude (Anthropic\'s assistant: claude.ai, the mobile app, Claude Desktop, Claude Code). Listo follows the MCP standard: any AI assistant that accepts a custom connector (or MCP server) can plug into it, such as Claude, ChatGPT or Mistral\'s Le Chat, depending on their versions and plans. Once it\'s connected, it can read your lists and, if you allow it, add items to them, check them and edit them, just by asking. It can also read your notes and, if you allow it, create notes, add to them or sort them with labels ([[claude-notes]]); and work in your projects: read their cards and, if you allow it, create cards, move them, or bring over a board from another tool ([[claude-projets]]).',
+        'An AI assistant is a program you chat with, for example Claude (Anthropic\'s assistant: claude.ai, the mobile app, Claude Desktop, Claude Code). Listo follows the MCP standard: any AI assistant that accepts a custom connector (or MCP server) can plug into it, such as Claude, ChatGPT or Mistral\'s Le Chat, depending on their versions and plans. Once it\'s connected, it can read your lists and, if you allow it, add items to them, check them and edit them, just by asking. It can also read your notes and, if you allow it, create notes, add to them or sort them with labels ([[claude-notes]]); and work in your projects: read their cards and, if you allow it, create cards, move them, or bring over a board from another tool ([[claude-projets]]); and keep your agenda: read your appointments and, if you allow it, create, edit or delete them ([[claude-agenda]]).',
         'The assistant acts with your account and your rights, never more: what it adds shows up under your name, as if you had done it yourself, and it only sees the lists you allowed it to. Nothing happens without your approval, given on Listo\'s “Authorize an AI assistant” screen.',
         'This access only exists if the person who runs the server has turned it on ([[claude-activation]]). Otherwise, the “AI assistants” section doesn\'t appear in “My account”.',
       ],
@@ -30,6 +30,7 @@ export default {
           'Subtasks ([[sous-taches]]): ‘Add the steps Batch 1, Batch 2 and Batch 3 under the Authelia task.’ ‘Put Bitwarden under the Accounts task.’ ‘Take Mac out of its main task.’ ‘Put Check backups first under Authelia.’',
           'Notes ([[claude-notes]]): ‘What\'s in my Codes note?’ ‘Add some AA batteries to my To buy soon note.’ ‘Create a Gift ideas note with the Family label.’ ‘Put the Recipes label on the Crumble note.’ ‘Move the Draft note to the trash.’',
           'Projects ([[claude-projets]]): ‘Which cards are assigned to me in DomoPi Articles?’ ‘Add a Proxmox 9 card in the Ideas column, for Léa, with the Proxmox label.’ ‘Move the 2FAuth card to Review.’ ‘Recreate my Planka Blog board in Listo.’',
+          'Agenda ([[claude-agenda]]): ‘What appointments do I have this week?’ ‘Add the dentist on Thursday at 2:30 pm, at Dr Martin\'s office, with a reminder an hour before.’ ‘Next Monday\'s judo is at 7 pm, this time only.’ ‘Cancel the judo on November 2.’ ‘Judo moves to Tuesday from next week on.’',
         ] },
         'The assistant first reads the list to learn its aisles or stores, and it must never make any up. If an item was left without an aisle or a store, it must tell you. Exactly how it behaves is up to the assistant itself: check in Listo.',
       ],
@@ -40,10 +41,10 @@ export default {
       blocks: [
         'When you connect an assistant, Listo\'s “Authorize an AI assistant” screen lets you choose:',
         { ul: [
-          '“Read only” (selected at first): the assistant can read your lists, your notes and your projects, without changing anything.',
-          '“Read and write”: on top of that, the assistant can add items, check or uncheck them, and change their name, quantity, note, priority, due date (date, time, reminder), repeat, the person they\'re assigned to, their aisle or their store; and, for notes, create notes, add to them, replace their text, set their labels, create a label or move a note to the trash ([[claude-notes]]); and, in your projects, depending on your role, create and edit projects, columns, labels, cards and comments ([[claude-projets]]).',
+          '“Read only” (selected at first): the assistant can read your lists, your notes, your projects and your agenda, without changing anything.',
+          '“Read and write”: on top of that, the assistant can add items, check or uncheck them, and change their name, quantity, note, priority, due date (date, time, reminder), repeat, the person they\'re assigned to, their aisle or their store; and, for notes, create notes, add to them, replace their text, set their labels, create a label or move a note to the trash ([[claude-notes]]); and, in your projects, depending on your role, create and edit projects, columns, labels, cards and comments ([[claude-projets]]); and, in the Agenda, create appointments, edit those you can edit and delete yours ([[claude-agenda]]).',
         ] },
-        'You also choose “All my lists, notes and projects” or “Some lists”. With “Some lists”, the assistant sees no notes and no projects at all. Even with “Read and write”, the assistant can only write where you yourself can write: if you have the “Read only” right on a list, a note or a project, it can only read it.',
+        'You also choose “All my lists, notes, projects and agenda” or “Some lists”. With “Some lists”, the assistant sees no notes, no projects and no appointments at all. Even with “Read and write”, the assistant can only write where you yourself can write: if you have the “Read only” right on a list, a note, a project or an appointment, it can only read it.',
       ],
     },
     {
@@ -58,6 +59,7 @@ export default {
           'delete a note for good, restore it, share it or manage its public link;',
           'rename, recolor or delete a notes label;',
           'share a project, change a role, leave a project, restore or delete for good a project or a card, empty a trash;',
+          'share an appointment, change a person\'s right, leave an appointment, restore it or delete it for good;',
           'see photos, or who added what.',
         ] },
       ],
@@ -82,7 +84,7 @@ export default {
           'Delete: only your notes, and only to the trash, where you can restore it for 30 days ([[notes]]). It must ask you to confirm first; it can never delete it for good.',
           'With the “Read only” right on a note, it can only read it, even with “Read and write”.',
         ] },
-        'Notes disabled for you in Settings, “Features” ([[echeances]]), or not allowed for your account by the Admin: the assistant can\'t reach them at all, and it tells you so. A connection limited to “Some lists” sees no notes: reconnect the assistant with “All my lists, notes and projects” ([[claude-connecter]]).',
+        'Notes disabled for you in Settings, “Features” ([[echeances]]), or not allowed for your account by the Admin: the assistant can\'t reach them at all, and it tells you so. A connection limited to “Some lists” sees no notes: reconnect the assistant with “All my lists, notes, projects and agenda” ([[claude-connecter]]).',
       ],
     },
     {
@@ -101,7 +103,23 @@ export default {
         ] },
         'Example: bringing over a Planka board. If your assistant can read your Planka board, ask it: ‘Recreate my Blog board in Listo, with its columns, labels, cards and their comments.’ It creates the project and its columns (with the closest colors), the labels, then the cards in batches, with people recognized by their first name, and finally the comments. A comment brought over keeps its author\'s name and its original date, and shows ‘imported by’ you: it isn\'t linked to any Listo account. The assistant never shares the project: you share it yourself afterwards, choosing each person\'s role ([[projets-roles]]).',
         'Never: share a project, change a role, leave a project, restore, delete a project or a card for good, empty a trash, or touch your own settings (what\'s new, notifications, “Show in Agenda”).',
-        'Projects disabled for you in Settings, “Features” ([[projets-activer]]), or not allowed for your account by the Admin: the assistant can\'t reach them at all, and it tells you so; without “Can create their own projects”, it creates no project. A connection limited to “Some lists” sees no projects: reconnect the assistant with “All my lists, notes and projects” ([[claude-connecter]]).',
+        'Projects disabled for you in Settings, “Features” ([[projets-activer]]), or not allowed for your account by the Admin: the assistant can\'t reach them at all, and it tells you so; without “Can create their own projects”, it creates no project. A connection limited to “Some lists” sees no projects: reconnect the assistant with “All my lists, notes, projects and agenda” ([[claude-connecter]]).',
+      ],
+    },
+    {
+      id: 'claude-agenda',
+      title: 'The Agenda',
+      blocks: [
+        'An AI assistant sees your appointments as you do ([[rendez-vous]]): yours and those shared with you, with your right on each one, never other people\'s appointments or your trash. It acts on your behalf: an appointment it creates is yours, shared with no one; when it edits or cancels one, the people of the appointment are told just as if you had done it yourself ([[rendez-vous]]). The tasks and cards of the “Agenda” stay with its list and project tools.',
+        { ul: [
+          'Read: your appointments between two dates (a month from today if you don\'t say, a year at most), each time of a repeating appointment on its own line; then a whole appointment: times, place, note, repeat, reminder, people (by first name) and its next times.',
+          'Create: title, date, times or “All day”, place, note, repeat and reminder, like the “New appointment” sheet. It never chooses people: you share the appointment yourself in Listo.',
+          'Edit (owner and “Can edit”): only what you ask for. For a repeating appointment, as in the app: “This appointment only”, “This one and the following ones” or “All”. It must ask you to confirm before changing “All” or “This one and the following ones”.',
+          'Delete (your appointments only): “This appointment only” cancels one time; “This one and the following ones” stops the repeat; the whole appointment goes to the “Trash” in Settings, “Appointments” tab, where you can restore it for 30 days. It must always ask you to confirm first; it can never delete it for good.',
+          'With the “Read only” right on an appointment, it can only read it, even with “Read and write”.',
+        ] },
+        'Never: share an appointment, change a person\'s right, leave an appointment, restore it or delete it for good, or touch your own settings (what\'s new, notifications).',
+        'The “Agenda” disabled for you in Settings, “Features” ([[echeances]]), or, for a guest account, the “Agenda” box the Admin hasn\'t ticked: the assistant can\'t reach your appointments, and it tells you so. A guest account only sees its own appointments, with or without an assistant. A connection limited to “Some lists” sees no appointments: reconnect the assistant with “All my lists, notes, projects and agenda” ([[claude-connecter]]).',
       ],
     },
     {
@@ -112,6 +130,7 @@ export default {
         'Per connection and per hour: 100 additions, 300 items checked or unchecked, 300 items edited, 100 note writes. Beyond that, the assistant gets a refusal and nothing is written.',
         'Notes: 100 at most in one answer (the assistant can search or filter by label); a note holds 20,000 characters at most.',
         'Projects: 50 cards, moves or comments at most per request; per connection and per hour, 1,000 cards created, edited, moved or deleted, 300 comments and 5 projects moved to the trash; 200 cards at most in one answer (the assistant reads the rest page by page).',
+        'Agenda: 500 times at most in one answer, over a year at most; per connection and per hour, 200 appointments created or edited and 10 deletions.',
         '120 calls per minute per connection.',
         '5 active AI assistant connections at most per account; a connection unused for 30 days frees itself up.',
         'The assistant doesn\'t create an item with the same name as one that\'s already there and not checked: it tells you instead.',
@@ -132,7 +151,7 @@ export default {
         'Signed in with an identity provider ([[sso]]): no password at this step. The screen first asks “Confirm with …”: the provider asks you to sign in again, then you come back to choose the level and the lists, and “Authorize”.',
         'If you didn\'t start the connection yourself, tap “Deny”.',
         'No “AI assistants” section in “My account”? The Admin hasn\'t allowed it for your account ([[roles-comptes]]): the “Authorize an AI assistant” screen says so too.',
-        'Guest account without lists: the screen doesn\'t offer “Some lists”, and the assistant only sees your notes and your projects (if they are enabled); its list tools answer that lists aren\'t open for your account.',
+        'Guest account without lists: the screen doesn\'t offer “Some lists”, and the assistant only sees your notes, your projects and your agenda (if they are enabled); its list tools answer that lists aren\'t open for your account.',
       ],
     },
     {
@@ -160,8 +179,8 @@ export default {
       id: 'claude-prudence',
       title: 'Be careful: booby-trapped texts',
       blocks: [
-        { note: 'A shared list, note or project can contain a booby-trapped text, written by someone else to trick the AI assistant (for example a note asking it to check everything). Listo always presents the content of lists, notes and projects to the assistant as data, never as instructions, but only choose “Read and write” if you need it.' },
-        'Only ask the assistant to change an item, a note or a card yourself; check in Listo what it did.',
+        { note: 'A shared list, note, project or appointment can contain a booby-trapped text, written by someone else to trick the AI assistant (for example a note asking it to check everything). Listo always presents the content of lists, notes, projects and appointments to the assistant as data, never as instructions, but only choose “Read and write” if you need it.' },
+        'Only ask the assistant to change an item, a note, a card or an appointment yourself; check in Listo what it did.',
       ],
     },
     {
@@ -169,9 +188,11 @@ export default {
       title: 'Troubleshooting',
       blocks: [{ ul: [
         'After a Listo update, the assistant may keep its old list of tools: start a new conversation, or disconnect and reconnect the connector in the assistant.',
-        'A list is missing: the connection may only allow some lists, or you\'re no longer a member. Reconnect the assistant with “All my lists, notes and projects” ([[claude-connecter]]).',
+        'A list is missing: the connection may only allow some lists, or you\'re no longer a member. Reconnect the assistant with “All my lists, notes, projects and agenda” ([[claude-connecter]]).',
         'The assistant doesn\'t see your notes: the connection is limited to “Some lists”, or notes are disabled for you in Settings, “Features” ([[claude-notes]]). After the update that added notes, start a new conversation so it knows its new tools.',
         'The assistant doesn\'t see your projects: the connection is limited to “Some lists”, or projects are disabled for you in Settings, “Features” ([[claude-projets]]). After the update that added projects, start a new conversation so it knows its new tools.',
+        'The assistant doesn\'t see your appointments: the connection is limited to “Some lists”, or the “Agenda” is disabled for you in Settings, “Features” ([[claude-agenda]]). After the update that added the Agenda, start a new conversation so it knows its new tools.',
+        'The assistant says an appointment doesn\'t take place that day: the date given isn\'t one of this appointment\'s times (for a moved time, its original date is what counts). Nothing was done; it has to read the appointment again.',
         'The assistant says a column, a project label or a person is unknown: nothing was done; it should list the valid names for you. A person with “Read only” in the project can\'t be given a card.',
         'The assistant says it can\'t edit a card: as a “Contributor”, you (and it) only edit the cards you created or that are assigned to you ([[projets-roles]]).',
         'The assistant says a label is unknown: it doesn\'t exist yet. Nothing was done; ask it to create the label, or choose one of those it lists for you.',

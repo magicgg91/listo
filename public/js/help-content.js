@@ -250,6 +250,17 @@ export const GUIDE = [
         ] }],
       },
       {
+        id: 'p-agenda',
+        title: 'Agenda',
+        blocks: [{ ul: [
+          'Un seul écran pour ce qui a une date : vos rendez-vous, les tâches avec une échéance et, si vous le choisissez, les cartes datées d\'un projet ; en vue « Liste » ou en « Calendrier » du mois ([[echeances]]).',
+          'Des rendez-vous liés à aucune liste : heures ou toute la journée, lieu, note, répétition (chaque jour, semaine, 2 semaines, mois ou année), rappel ([[rendez-vous]]).',
+          'Un rendez-vous se partage avec des personnes de Listo (« Modifier » ou « Lire ») ; nouveautés, notifications et corbeille de 30 jours, comme les listes ([[rendez-vous]]).',
+          'Une tuile « Agenda » en tête de l\'Accueil, avec les rendez-vous du jour ; l\'« Agenda » se désactive pour vous seul, sans rien effacer ([[echeances]]).',
+          'Un assistant IA peut lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer ([[claude-agenda]]).',
+        ] }],
+      },
+      {
         id: 'p-securite',
         title: 'Hors ligne, corbeille, lien public',
         blocks: [{ ul: [
@@ -266,9 +277,9 @@ export const GUIDE = [
           'Sauvegarde automatique chaque nuit ([[sauvegardes]]).',
           'Thème clair, sombre ou automatique ([[theme]]).',
           'Un Accueil à votre goût : tuiles masquées ou dans un autre ordre, ou pas d\'Accueil du tout ([[echeances]]).',
-          'Seulement les fonctions dont vous vous servez : les notes et les projets s\'activent ou se désactivent pour vous seul, sans rien effacer ([[echeances]]).',
+          'Seulement les fonctions dont vous vous servez : l\'« Agenda », les notes et les projets s\'activent ou se désactivent pour vous seul, sans rien effacer ([[echeances]]).',
           'Installation sur l\'écran d\'accueil du téléphone, comme une application ([[telephone]]).',
-          'Un assistant IA, par exemple Claude, peut lire vos listes, vos notes et vos projets et, si vous le permettez, y écrire ([[claude]]).',
+          'Un assistant IA, par exemple Claude, peut lire vos listes, vos notes, vos projets et votre agenda et, si vous le permettez, y écrire ([[claude]]).',
         ] }],
       },
     ],
@@ -853,6 +864,7 @@ export const GUIDE = [
             'Un point bleu signale un rendez-vous changé par quelqu\'un d\'autre depuis votre dernière visite ; ouvrir sa fiche l\'efface. Quand quelqu\'un change ou annule un rendez-vous que vous voyez, une notification « Modifications » vous le dit, une par rendez-vous et par quart d\'heure au plus ; quand on vous en partage un, une notification « Partage ».',
             'Tout marche hors ligne, sauf le partage.',
             'Un compte invité ne voit que ses propres rendez-vous, quand l\'Admin lui a coché « Agenda » ([[roles-comptes]]) ; personne ne lui en partage.',
+            'Un assistant IA peut lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer, avec vos droits ([[claude-agenda]]).',
           ] },
         ],
       },
@@ -1530,7 +1542,7 @@ export const GUIDE = [
         id: 'claude-quoi',
         title: 'À quoi ça sert',
         blocks: [
-          'Un assistant IA est un programme avec qui l\'on discute, par exemple Claude (l\'assistant d\'Anthropic : claude.ai, l\'application mobile, Claude Desktop, Claude Code). Listo suit le standard MCP : tout assistant IA qui accepte un connecteur personnalisé (ou serveur MCP) peut s\'y brancher, comme Claude, ChatGPT ou Le Chat de Mistral, selon leurs versions et leurs abonnements. Une fois connecté, il peut lire vos listes et, si vous le permettez, y ajouter des éléments, en cocher et les modifier, simplement en le lui demandant. Il peut aussi lire vos notes et, si vous le permettez, en créer, les compléter ou les ranger avec des étiquettes ([[claude-notes]]) ; et travailler dans vos projets : lire leurs cartes et, si vous le permettez, en créer, les déplacer, ou y reprendre un tableau d\'un autre outil ([[claude-projets]]).',
+          'Un assistant IA est un programme avec qui l\'on discute, par exemple Claude (l\'assistant d\'Anthropic : claude.ai, l\'application mobile, Claude Desktop, Claude Code). Listo suit le standard MCP : tout assistant IA qui accepte un connecteur personnalisé (ou serveur MCP) peut s\'y brancher, comme Claude, ChatGPT ou Le Chat de Mistral, selon leurs versions et leurs abonnements. Une fois connecté, il peut lire vos listes et, si vous le permettez, y ajouter des éléments, en cocher et les modifier, simplement en le lui demandant. Il peut aussi lire vos notes et, si vous le permettez, en créer, les compléter ou les ranger avec des étiquettes ([[claude-notes]]) ; et travailler dans vos projets : lire leurs cartes et, si vous le permettez, en créer, les déplacer, ou y reprendre un tableau d\'un autre outil ([[claude-projets]]) ; et tenir votre agenda : lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer ([[claude-agenda]]).',
           'L\'assistant agit avec votre compte et vos droits, jamais plus : ce qu\'il ajoute apparaît à votre nom, comme si vous l\'aviez fait vous-même, et il ne voit que les listes que vous lui avez autorisées. Rien ne se fait sans votre accord, donné sur l\'écran « Autoriser un assistant IA » de Listo.',
           'Cet accès n\'existe que si la personne qui gère le serveur l\'a activé ([[claude-activation]]). Sinon, la section « Assistants IA » n\'apparaît pas dans « Mon compte ».',
         ],
@@ -1553,6 +1565,7 @@ export const GUIDE = [
             'Sous-tâches ([[sous-taches]]) : “Ajoute les étapes Lot 1, Lot 2 et Lot 3 sous la tâche Authelia.” “Range Bitwarden sous la tâche Comptes.” “Sors Mac de sa tâche principale.” “Mets Vérifier les sauvegardes en premier sous Authelia.”',
             'Notes ([[claude-notes]]) : “Qu\'y a-t-il dans ma note Codes ?” “Ajoute des piles AA à ma note Courses à prévoir.” “Crée une note Idées cadeaux avec l\'étiquette Famille.” “Mets l\'étiquette Recettes sur la note Crumble.” “Mets la note Brouillon à la corbeille.”',
             'Projets ([[claude-projets]]) : “Quelles cartes me sont attribuées dans DomoPi Articles ?” “Ajoute une carte Proxmox 9 dans la colonne Idées, pour Léa, avec l\'étiquette Proxmox.” “Déplace la carte 2FAuth vers Relecture.” “Recrée mon tableau Planka Blog dans Listo.”',
+            'Agenda ([[claude-agenda]]) : “Qu\'ai-je comme rendez-vous cette semaine ?” “Ajoute le dentiste jeudi à 14 h 30, au cabinet du Dr Martin, avec un rappel une heure avant.” “Le judo de lundi prochain est à 19 h, cette fois seulement.” “Annule le judo du 2 novembre.” “Le judo passe au mardi à partir de la semaine prochaine.”',
           ] },
           'L\'assistant lit d\'abord la liste pour connaître ses rayons ou ses magasins, et il ne doit jamais en inventer. Si un article est resté sans rayon ou sans magasin, il doit vous le dire. Son comportement exact dépend de l\'assistant lui-même : vérifiez dans Listo.',
         ],
@@ -1563,10 +1576,10 @@ export const GUIDE = [
         blocks: [
           'Au moment de connecter un assistant, l\'écran « Autoriser un assistant IA » de Listo vous laisse choisir :',
           { ul: [
-            '« Lecture seule » (choisi au départ) : l\'assistant peut lire vos listes, vos notes et vos projets, sans rien y changer.',
-            '« Lecture et écriture » : en plus, l\'assistant peut ajouter des éléments, en cocher ou décocher, et modifier leur nom, leur quantité, leur note, leur priorité, leur échéance (date, heure, rappel), leur répétition, la personne à qui elles sont attribuées, leur rayon ou leur magasin ; et, pour les notes, en créer, les compléter, remplacer leur texte, poser leurs étiquettes, créer une étiquette ou mettre une note à la corbeille ([[claude-notes]]) ; et, dans vos projets, selon votre rôle, créer et modifier des projets, des colonnes, des étiquettes, des cartes et des commentaires ([[claude-projets]]).',
+            '« Lecture seule » (choisi au départ) : l\'assistant peut lire vos listes, vos notes, vos projets et votre agenda, sans rien y changer.',
+            '« Lecture et écriture » : en plus, l\'assistant peut ajouter des éléments, en cocher ou décocher, et modifier leur nom, leur quantité, leur note, leur priorité, leur échéance (date, heure, rappel), leur répétition, la personne à qui elles sont attribuées, leur rayon ou leur magasin ; et, pour les notes, en créer, les compléter, remplacer leur texte, poser leurs étiquettes, créer une étiquette ou mettre une note à la corbeille ([[claude-notes]]) ; et, dans vos projets, selon votre rôle, créer et modifier des projets, des colonnes, des étiquettes, des cartes et des commentaires ([[claude-projets]]) ; et, dans l\'Agenda, créer des rendez-vous, modifier ceux que vous pouvez modifier et supprimer les vôtres ([[claude-agenda]]).',
           ] },
-          'Vous choisissez aussi « Toutes mes listes, mes notes et mes projets » ou « Certaines listes ». Avec « Certaines listes », l\'assistant ne voit aucune note ni aucun projet. Même en « Lecture et écriture », l\'assistant ne peut écrire que là où vous-même pouvez écrire : avec le droit « Lecture seule » sur une liste, une note ou un projet, il ne peut que le lire.',
+          'Vous choisissez aussi « Toutes mes listes, mes notes, mes projets et mon agenda » ou « Certaines listes ». Avec « Certaines listes », l\'assistant ne voit aucune note, aucun projet ni aucun rendez-vous. Même en « Lecture et écriture », l\'assistant ne peut écrire que là où vous-même pouvez écrire : avec le droit « Lecture seule » sur une liste, une note, un projet ou un rendez-vous, il ne peut que le lire.',
         ],
       },
       {
@@ -1581,6 +1594,7 @@ export const GUIDE = [
             'effacer une note pour de bon, la restaurer, la partager ou gérer son lien public ;',
             'renommer, recolorer ou supprimer une étiquette des notes ;',
             'partager un projet, changer un rôle, quitter un projet, restaurer ou effacer pour de bon un projet ou une carte, vider une corbeille ;',
+            'partager un rendez-vous, changer le droit d\'une personne, quitter un rendez-vous, le restaurer ou l\'effacer pour de bon ;',
             'voir les photos, ni qui a ajouté quoi.',
           ] },
         ],
@@ -1605,7 +1619,7 @@ export const GUIDE = [
             'Supprimer : seulement vos notes, et seulement vers la corbeille, d\'où vous pouvez la restaurer pendant 30 jours ([[notes]]). Il doit vous demander confirmation avant ; il ne peut jamais l\'effacer pour de bon.',
             'Avec le droit « Lecture seule » sur une note, il ne peut que la lire, même en « Lecture et écriture ».',
           ] },
-          'Les notes désactivées pour vous dans Réglages, « Fonctions » ([[echeances]]), ou que l\'Admin n\'a pas autorisées pour votre compte : l\'assistant n\'y a plus accès du tout, et il vous le dit. Une connexion limitée à « Certaines listes » ne voit aucune note : reconnectez l\'assistant avec « Toutes mes listes, mes notes et mes projets » ([[claude-connecter]]).',
+          'Les notes désactivées pour vous dans Réglages, « Fonctions » ([[echeances]]), ou que l\'Admin n\'a pas autorisées pour votre compte : l\'assistant n\'y a plus accès du tout, et il vous le dit. Une connexion limitée à « Certaines listes » ne voit aucune note : reconnectez l\'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([[claude-connecter]]).',
         ],
       },
       {
@@ -1624,7 +1638,23 @@ export const GUIDE = [
           ] },
           'Exemple : reprendre un tableau Planka. Si votre assistant peut lire votre tableau Planka, demandez-lui : “Recrée mon tableau Blog dans Listo, avec ses colonnes, ses étiquettes, ses cartes et leurs commentaires.” Il crée le projet et ses colonnes (avec les couleurs les plus proches), les étiquettes, puis les cartes par lots, avec les personnes reconnues par leur prénom, et enfin les commentaires. Un commentaire repris garde le nom de son auteur et sa date d\'origine, et s\'affiche « importé par » vous : il n\'est relié à aucun compte de Listo. L\'assistant ne partage jamais le projet : vous le partagez ensuite vous-même, en choisissant le rôle de chacun ([[projets-roles]]).',
           'Jamais : partager un projet, changer un rôle, quitter un projet, restaurer, effacer pour de bon un projet ou une carte, vider une corbeille, ni toucher à vos réglages à vous (nouveautés, notifications, « Afficher dans l\'Agenda »).',
-          'Les projets désactivés pour vous dans Réglages, « Fonctions » ([[projets-activer]]), ou que l\'Admin n\'a pas autorisés pour votre compte : l\'assistant n\'y a pas accès du tout, et il vous le dit ; sans « Peut créer ses propres projets », il ne crée pas de projet. Une connexion limitée à « Certaines listes » ne voit aucun projet : reconnectez l\'assistant avec « Toutes mes listes, mes notes et mes projets » ([[claude-connecter]]).',
+          'Les projets désactivés pour vous dans Réglages, « Fonctions » ([[projets-activer]]), ou que l\'Admin n\'a pas autorisés pour votre compte : l\'assistant n\'y a pas accès du tout, et il vous le dit ; sans « Peut créer ses propres projets », il ne crée pas de projet. Une connexion limitée à « Certaines listes » ne voit aucun projet : reconnectez l\'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([[claude-connecter]]).',
+        ],
+      },
+      {
+        id: 'claude-agenda',
+        title: 'L\'Agenda',
+        blocks: [
+          'Un assistant IA voit vos rendez-vous comme vous ([[rendez-vous]]) : les vôtres et ceux qu\'on vous a partagés, avec votre droit sur chacun, jamais ceux des autres ni votre corbeille. Il agit à votre nom : un rendez-vous qu\'il crée est à vous, partagé avec personne ; quand il en modifie ou en annule un, les personnes du rendez-vous sont prévenues comme si vous l\'aviez fait vous-même ([[rendez-vous]]). Les tâches et les cartes de l\'« Agenda », elles, restent dans ses outils des listes et des projets.',
+          { ul: [
+            'Lire : vos rendez-vous entre deux dates (un mois à partir d\'aujourd\'hui si vous ne dites rien, un an au plus), chaque fois d\'un rendez-vous qui se répète sur sa ligne ; puis un rendez-vous entier : heures, lieu, note, répétition, rappel, personnes (par leur prénom) et ses prochaines fois.',
+            'Créer : titre, date, heures ou « Toute la journée », lieu, note, répétition et rappel, comme la feuille « Nouveau rendez-vous ». Il ne choisit jamais de personnes : vous partagez le rendez-vous vous-même dans Listo.',
+            'Modifier (propriétaire et « Peut modifier ») : seulement ce que vous lui demandez. Pour un rendez-vous qui se répète, comme dans l\'application : « Ce rendez-vous seulement », « Celui-ci et les suivants » ou « Tous ». Il doit vous demander confirmation avant de changer « Tous » ou « Celui-ci et les suivants ».',
+            'Supprimer (vos rendez-vous seulement) : « Ce rendez-vous seulement » annule une fois ; « Celui-ci et les suivants » arrête la répétition ; tout le rendez-vous va dans la « Corbeille » des Réglages, onglet « Rendez-vous », d\'où vous pouvez le restaurer pendant 30 jours. Il doit toujours vous demander confirmation avant ; il ne peut jamais l\'effacer pour de bon.',
+            'Avec le droit « Lecture seule » sur un rendez-vous, il ne peut que le lire, même en « Lecture et écriture ».',
+          ] },
+          'Jamais : partager un rendez-vous, changer le droit d\'une personne, quitter un rendez-vous, le restaurer ou l\'effacer pour de bon, ni toucher à vos réglages à vous (nouveautés, notifications).',
+          'L\'« Agenda » désactivé pour vous dans Réglages, « Fonctions » ([[echeances]]), ou, pour un compte invité, la case « Agenda » que l\'Admin n\'a pas cochée : l\'assistant n\'a pas accès à vos rendez-vous, et il vous le dit. Un compte invité ne voit que ses propres rendez-vous, avec un assistant comme sans lui. Une connexion limitée à « Certaines listes » ne voit aucun rendez-vous : reconnectez l\'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([[claude-connecter]]).',
         ],
       },
       {
@@ -1635,6 +1665,7 @@ export const GUIDE = [
           'Par connexion et par heure : 100 ajouts, 300 éléments cochés ou décochés, 300 éléments modifiés, 100 écritures de notes. Au-delà, l\'assistant reçoit un refus et rien n\'est écrit.',
           'Notes : 100 au plus dans une réponse (l\'assistant peut chercher ou filtrer par étiquette) ; une note garde 20 000 caractères au plus.',
           'Projets : 50 cartes, déplacements ou commentaires au plus par demande ; par connexion et par heure, 1 000 cartes créées, modifiées, déplacées ou supprimées, 300 commentaires et 5 projets mis à la corbeille ; 200 cartes au plus dans une réponse (l\'assistant lit la suite page par page).',
+          'Agenda : 500 fois au plus dans une réponse, sur un an au plus ; par connexion et par heure, 200 rendez-vous créés ou modifiés et 10 suppressions.',
           '120 appels par minute et par connexion.',
           '5 connexions d\'assistants IA actives au plus par compte ; une connexion inutilisée pendant 30 jours se libère toute seule.',
           'L\'assistant ne crée pas un élément de même nom déjà présent et non coché : il vous le signale.',
@@ -1655,7 +1686,7 @@ export const GUIDE = [
           'Connecté par un fournisseur d\'identité ([[sso]]) : pas de mot de passe à cette étape. L\'écran demande d\'abord « Confirmer avec … » : le fournisseur vous redemande de vous connecter, puis vous revenez choisir le niveau et les listes, et « Autoriser ».',
           'Si vous n\'avez pas lancé vous-même la connexion, touchez « Refuser ».',
           'Pas de section « Assistants IA » dans « Mon compte » ? L\'Admin ne l\'a pas autorisée pour votre compte ([[roles-comptes]]) : l\'écran « Autoriser un assistant IA » le dit aussi.',
-          'Compte invité sans listes : l\'écran ne propose pas « Certaines listes », et l\'assistant ne voit que vos notes et vos projets (s\'ils sont activés) ; ses outils des listes répondent que les listes ne sont pas ouvertes pour votre compte.',
+          'Compte invité sans listes : l\'écran ne propose pas « Certaines listes », et l\'assistant ne voit que vos notes, vos projets et votre agenda (s\'ils sont activés) ; ses outils des listes répondent que les listes ne sont pas ouvertes pour votre compte.',
         ],
       },
       {
@@ -1683,8 +1714,8 @@ export const GUIDE = [
         id: 'claude-prudence',
         title: 'Prudence : les textes piégés',
         blocks: [
-          { note: 'Une liste, une note ou un projet partagé peut contenir un texte piégé, écrit par quelqu\'un d\'autre pour tromper l\'assistant IA (par exemple une note qui lui demande de tout cocher). Listo présente toujours le contenu des listes, des notes et des projets à l\'assistant comme des données, jamais comme des consignes, mais choisissez « Lecture et écriture » seulement si vous en avez besoin.' },
-          'Ne demandez à l\'assistant de modifier un élément, une note ou une carte que vous-même ; vérifiez dans Listo ce qu\'il a fait.',
+          { note: 'Une liste, une note, un projet ou un rendez-vous partagé peut contenir un texte piégé, écrit par quelqu\'un d\'autre pour tromper l\'assistant IA (par exemple une note qui lui demande de tout cocher). Listo présente toujours le contenu des listes, des notes, des projets et des rendez-vous à l\'assistant comme des données, jamais comme des consignes, mais choisissez « Lecture et écriture » seulement si vous en avez besoin.' },
+          'Ne demandez à l\'assistant de modifier un élément, une note, une carte ou un rendez-vous que vous-même ; vérifiez dans Listo ce qu\'il a fait.',
         ],
       },
       {
@@ -1692,9 +1723,11 @@ export const GUIDE = [
         title: 'Dépannage',
         blocks: [{ ul: [
           'Après une mise à jour de Listo, l\'assistant peut garder l\'ancienne liste de ses outils : ouvrez une nouvelle conversation, ou déconnectez puis reconnectez le connecteur dans l\'assistant.',
-          'Une liste manque : la connexion n\'autorise peut-être que certaines listes, ou vous n\'en êtes plus membre. Reconnectez l\'assistant avec « Toutes mes listes, mes notes et mes projets » ([[claude-connecter]]).',
+          'Une liste manque : la connexion n\'autorise peut-être que certaines listes, ou vous n\'en êtes plus membre. Reconnectez l\'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([[claude-connecter]]).',
           'L\'assistant ne voit pas vos notes : la connexion est limitée à « Certaines listes », ou les notes sont désactivées pour vous dans Réglages, « Fonctions » ([[claude-notes]]). Après la mise à jour qui a ajouté les notes, ouvrez une nouvelle conversation pour qu\'il connaisse ses nouveaux outils.',
           'L\'assistant ne voit pas vos projets : la connexion est limitée à « Certaines listes », ou les projets sont désactivés pour vous dans Réglages, « Fonctions » ([[claude-projets]]). Après la mise à jour qui a ajouté les projets, ouvrez une nouvelle conversation pour qu\'il connaisse ses nouveaux outils.',
+          'L\'assistant ne voit pas vos rendez-vous : la connexion est limitée à « Certaines listes », ou l\'« Agenda » est désactivé pour vous dans Réglages, « Fonctions » ([[claude-agenda]]). Après la mise à jour qui a ajouté l\'Agenda, ouvrez une nouvelle conversation pour qu\'il connaisse ses nouveaux outils.',
+          'L\'assistant dit qu\'un rendez-vous n\'a pas lieu ce jour-là : la date donnée n\'est pas une des fois de ce rendez-vous (pour une fois déplacée, c\'est sa date d\'origine qui compte). Rien n\'a été fait ; il doit relire le rendez-vous.',
           'L\'assistant dit qu\'une colonne, une étiquette du projet ou une personne est inconnue : rien n\'a été fait ; il doit vous citer les noms valables. Une personne en « Lecture seule » dans le projet ne peut pas recevoir de carte.',
           'L\'assistant dit qu\'il ne peut pas modifier une carte : en « Contributeur », vous (et lui) ne modifiez que les cartes que vous avez créées ou qui vous sont attribuées ([[projets-roles]]).',
           'L\'assistant dit qu\'une étiquette est inconnue : elle n\'existe pas encore. Rien n\'a été fait ; demandez-lui de la créer, ou choisissez-en une parmi celles qu\'il vous cite.',

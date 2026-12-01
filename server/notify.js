@@ -876,13 +876,13 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
     return formatDate(new Date(Date.UTC(y, m - 1, d)), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }, { locale });
   };
   // Annulation du rendez-vous entier : la personne ne le voit plus (il est
-  // dans la corbeille de son propriétaire). Relu : compte actif, Agenda
-  // utilisé, toujours parmi ses personnes, notifications du rendez-vous
-  // non coupées.
-  const cancelledFor = db.prepare(`SELECT appointments.title, appointments.owner_id, appointments.deleted_at,
-      (SELECT 1 FROM appointment_members m WHERE m.appointment_id = appointments.id AND m.user_id = :userId) AS member,
-      COALESCE((SELECT muted_push FROM appointment_user_state s WHERE s.appointment_id = appointments.id AND s.user_id = :userId), 0) AS muted_push,
-      (SELECT active FROM users WHERE users.id = :userId) AS user_active
+  // dans la corbeille de son propriétaire). Destinataires : ceux qui le
+  // voyaient juste avant (choisis par server/appointments.js au moment de
+  // la suppression), relus à l'envoi par la même règle (seenBeforeTrash :
+  // compte actif, Agenda utilisé, droit d'appointmentAccess, jamais un
+  // invité sauf le propriétaire), notifications du rendez-vous non coupées.
+  const cancelledFor = db.prepare(`SELECT appointments.title, appointments.deleted_at,
+      COALESCE((SELECT muted_push FROM appointment_user_state s WHERE s.appointment_id = appointments.id AND s.user_id = :userId), 0) AS muted_push
     FROM appointments WHERE appointments.id = :id`);
 
   async function flushAppointments() {
@@ -900,7 +900,7 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
       if (group.all) {
         // Tout le rendez-vous annulé (corbeille)
         const row = cancelledFor.get({ id: group.appointmentId, userId: group.userId });
-        if (!row || !row.deleted_at || row.user_active !== 1 || row.muted_push === 1 || (row.owner_id !== group.userId && row.member !== 1)) continue;
+        if (!row || !row.deleted_at || row.muted_push === 1 || !ctx.appointments?.seenBeforeTrash(group.userId, group.appointmentId)) continue;
         appointmentSentAt.set(key, now);
         const entry = { category: 'changes', textKey: 'appointment.cancelled', params: { actors, date: group.all }, targetType: 'appointment', targetId: group.appointmentId };
         work.push(deliver(group.userId, entry, () => buildMessage({

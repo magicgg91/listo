@@ -19,6 +19,11 @@
 // le restaurer ou l'effacer. Un INVITÉ ne voit que SES rendez-vous : il ne
 // partage jamais, et personne ne partage avec lui (il n'est pas dans
 // l'annuaire de la famille ; l'Admin, qui le voit, reçoit un refus nommé).
+// Le rendez-vous d'un invité n'est vu que de lui, même s'il l'avait partagé
+// quand il était Utilisateur (décision du 1er décembre 2026) : ses membres
+// n'y ont plus accès, par aucun chemin (synchronisation, opérations,
+// notifications, rappels, temps réel, assistants IA). Rien n'est effacé :
+// redevenu Utilisateur, ses partages reviennent.
 //
 // Agenda non utilisé (interrupteur « Agenda » de la personne, ou case
 // « Agenda » de l'Admin pour un invité : server/features.js,
@@ -64,17 +69,25 @@ export const APPOINTMENT_WRITES = ['appointment.create', 'appointment.update', '
 // Droit écrit dans le journal de sécurité, toujours en anglais
 const JOURNAL_ACCESS = { modification: 'edit', lecture: 'read' };
 
+// Le propriétaire de ce rendez-vous peut-il le partager ? owner : sa ligne
+// de la table users (role, guest). Non pour un invité (même devenu invité
+// après avoir partagé) : son rendez-vous n'est alors vu que de lui.
+export const ownerShares = (owner) => mayShareOwn(accountRole(owner));
+
 // Droit d'un compte sur un rendez-vous : 'owner', 'edit', 'read' ou null
 // (aucun : traité comme inconnu). LE seul contrôle, utilisé par toutes les
-// opérations, les routes, la synchronisation, les notifications et les
-// rappels. user : sa ligne de la table users (id, role, guest) ; row : la
-// ligne du rendez-vous, avec member_access, le droit de CE compte dans
-// appointment_members (lu par la même requête). Dans la corbeille : visible
-// de son propriétaire seulement. Un invité ne voit que les siens.
-export function appointmentAccess(user, row) {
+// opérations, les routes, la synchronisation, les notifications, les
+// rappels et le temps réel. user : sa ligne de la table users (id, role,
+// guest) ; row : la ligne du rendez-vous, avec member_access, le droit de
+// CE compte dans appointment_members (lu par la même requête) ; owner : la
+// ligne de la table users du propriétaire (role, guest ; absente : traitée
+// comme un invité, donc aucun accès pour les membres). Dans la corbeille :
+// visible de son propriétaire seulement. Un invité ne voit que les siens,
+// et ceux d'un invité ne sont vus que de lui.
+export function appointmentAccess(user, row, owner) {
   if (!user || !row) return null;
   if (row.owner_id === user.id) return 'owner';
-  if (row.deleted_at || !mayReceiveAppointments(accountRole(user))) return null;
+  if (row.deleted_at || !mayReceiveAppointments(accountRole(user)) || !ownerShares(owner)) return null;
   if (row.member_access === 'modification') return 'edit';
   if (row.member_access === 'lecture') return 'read';
   return null;
@@ -153,7 +166,6 @@ export function createAppointmentService(ctx, { OpError }) {
     user: db.prepare('SELECT id, username, display_name, active, role, guest FROM users WHERE id = ?'),
     members: db.prepare(`SELECT users.id, users.username, users.display_name, users.active, m.access
       FROM appointment_members m JOIN users ON users.id = m.user_id WHERE m.appointment_id = ?`),
-    memberIds: db.prepare('SELECT user_id FROM appointment_members WHERE appointment_id = ?').pluck(),
     addMember: db.prepare('INSERT INTO appointment_members (appointment_id, user_id, access, added_at) VALUES (?, ?, ?, ?)'),
     removeMember: db.prepare('DELETE FROM appointment_members WHERE appointment_id = ? AND user_id = ?'),
     setAccess: db.prepare('UPDATE appointment_members SET access = ? WHERE appointment_id = ? AND user_id = ?'),
@@ -187,9 +199,11 @@ export function createAppointmentService(ctx, { OpError }) {
   // Rien de tout cela n'est fait si l'opération est refusée (clearNotify)
   const touched = new Set();
   const changedFor = (userId) => touched.add(userId);
+  // Temps réel (« event: appointment », sans données) : seulement ceux qui
+  // le voient (peopleOf), jamais un membre devenu invité ni ceux d'un
+  // rendez-vous dont le propriétaire est devenu invité
   const changedForAppointment = (row) => {
-    changedFor(row.owner_id);
-    for (const id of q.memberIds.all(row.id)) changedFor(id);
+    for (const id of peopleOf(row)) changedFor(id);
   };
   const pending = [];  // notifications (server/notify.js)
   const journal = [];  // lignes du journal de sécurité
@@ -204,9 +218,24 @@ export function createAppointmentService(ctx, { OpError }) {
     pending.length = 0;
     journal.length = 0;
   };
-  // Personnes qui voient le rendez-vous (propriétaire et membres) : celles
-  // qu'une modification ou une annulation peut prévenir (relues à l'envoi)
-  const peopleOf = (row) => [row.owner_id, ...q.memberIds.all(row.id)];
+  // Le propriétaire d'un rendez-vous (sa ligne de users : id, role, guest)
+  // et LE contrôle appliqué à un compte : appointmentAccess, avec lui
+  const ownerOf = (row) => q.user.get(row.owner_id);
+  const accessOf = (user, row) => (row ? appointmentAccess(user, row, ownerOf(row)) : null);
+  // Personnes qui voient le rendez-vous, corbeille mise à part : le
+  // propriétaire et les membres à qui appointmentAccess donne un droit
+  // (jamais un membre devenu invité, ni aucun membre quand le propriétaire
+  // est devenu invité). Celles qu'une modification ou une annulation peut
+  // prévenir (relues à l'envoi) et que le temps réel avertit.
+  function peopleOf(row) {
+    const owner = ownerOf(row);
+    const present = { ...row, deleted_at: null };
+    const people = [row.owner_id];
+    for (const member of q.members.all(row.id)) {
+      if (appointmentAccess(q.user.get(member.id), { ...present, member_access: member.access }, owner)) people.push(member.id);
+    }
+    return people;
+  }
 
   // --- Petits outils ---
 
@@ -228,7 +257,7 @@ export function createAppointmentService(ctx, { OpError }) {
   function appointmentFor(user, id, { trashed = false } = {}) {
     requireAgenda(user);
     const row = q.forUser.get({ userId: user.id, id: requireUuid(id) });
-    const access = appointmentAccess(user, row);
+    const access = accessOf(user, row);
     if (!access || (row.deleted_at && !trashed)) throw new OpError(404, APPOINTMENT_NOT_FOUND);
     return { row, access };
   }
@@ -300,18 +329,24 @@ export function createAppointmentService(ctx, { OpError }) {
   // --- Ce que reçoit le téléphone, champ par champ ---
 
   // Personnes du rendez-vous, le propriétaire d'abord (identifiant, prénom,
-  // compte actif, droit) : les membres d'une chose partagée se voient
-  function membersOf(row, names) {
-    const owner = q.user.get(row.owner_id);
+  // compte actif, droit) : les membres d'une chose partagée se voient.
+  // Propriétaire devenu invité : lui seul (ses anciens membres n'y ont plus
+  // accès, et un invité ne voit personne)
+  function membersOf(row, names, owner) {
     const people = owner ? [{ id: owner.id, displayName: owner.display_name, active: owner.active === 1, isOwner: true, access: 'modification' }] : [];
+    if (!ownerShares(owner)) return people;
     for (const m of q.members.all(row.id)) people.push({ id: m.id, displayName: names?.get(m.id) ?? m.display_name, active: m.active === 1, isOwner: false, access: m.access });
     return people;
   }
 
   // Jamais les réglages à soi d'une autre personne
   function describe(row, user, names = null) {
-    const access = appointmentAccess(user, row);
+    const owner = ownerOf(row);
+    const access = appointmentAccess(user, row, owner);
     const series = seriesOfRow(row);
+    // Prénom de l'auteur de la dernière modification : pour le rendez-vous
+    // d'un invité, seulement le sien (il ne voit personne)
+    const by = row.updated_by && (ownerShares(owner) || row.updated_by === row.owner_id) ? row.updated_by : null;
     return {
       id: row.id,
       title: series.title,
@@ -329,11 +364,11 @@ export function createAppointmentService(ctx, { OpError }) {
       version: row.version,
       ownerId: row.owner_id,
       access,
-      members: membersOf(row, names),
+      members: membersOf(row, names, owner),
       createdAt: row.created_at,
       updatedAt: row.updated_at,
-      updatedBy: row.updated_by ?? null,
-      updatedByName: row.updated_by ? (names?.get(row.updated_by) ?? q.userName.get(row.updated_by) ?? null) : null,
+      updatedBy: by,
+      updatedByName: by ? (names?.get(by) ?? q.userName.get(by) ?? null) : null,
       deletedAt: row.deleted_at ?? null,
     };
   }
@@ -409,9 +444,14 @@ export function createAppointmentService(ctx, { OpError }) {
             place: exception.place ?? null, note: exception.note ?? null, now,
           });
         }
-        // Mêmes personnes, mêmes droits ; mêmes sourdines pour chacun
-        for (const member of q.members.all(row.id)) q.addMember.run(newId, member.id, member.access, now);
-        for (const state of q.states.all(row.id)) q.copyState.run(newId, state.user_id, state.muted_news, state.muted_push);
+        // Mêmes personnes, mêmes droits ; mêmes sourdines pour chacun.
+        // Propriétaire devenu invité : ni personnes ni leurs réglages (il ne
+        // partage jamais ; ses anciens partages restent sur l'ancienne série)
+        const shares = ownerShares(ownerOf(row));
+        if (shares) for (const member of q.members.all(row.id)) q.addMember.run(newId, member.id, member.access, now);
+        for (const state of q.states.all(row.id)) {
+          if (shares || state.user_id === row.owner_id) q.copyState.run(newId, state.user_id, state.muted_news, state.muted_push);
+        }
         markSeen(newId, user.id, 1);
         markSeen(row.id, user.id, row.version + 1);
         changedForAppointment(row);
@@ -436,7 +476,9 @@ export function createAppointmentService(ctx, { OpError }) {
     // (il disparaît pour ses membres) ; 'this' supprime une fois (une
     // exception, que « Modifier › Tous » ne rétablit pas : elle reste
     // supprimée) ; 'following' arrête la série la veille. Déjà dans la
-    // corbeille : rien ne change (rejouable).
+    // corbeille : il est inconnu ici (appointmentFor sans « trashed »), donc
+    // refusé 404 « Rendez-vous introuvable. », sans rien changer ; la file
+    // d'attente du téléphone oublie alors l'opération renvoyée.
     'appointment.delete'(user, op, meta) {
       const { row, access } = appointmentFor(user, op.appointmentId);
       if (access !== 'owner') throw deny(access);
@@ -452,9 +494,13 @@ export function createAppointmentService(ctx, { OpError }) {
         endSeriesBefore(row, occurrence, user, now);
         pending.push({ kind: 'cancelled', appointmentId: row.id, actorId: user.id, version: row.version + 1, people, date: occurrence, following: true });
       } else {
+        // Prévenus de l'annulation : ceux qui le VOYAIENT juste avant (compte
+        // actif, Agenda utilisé, droit relu) : après, il est dans la
+        // corbeille et personne d'autre que le propriétaire ne le voit
+        const seers = people.filter((id) => visibleTo(id, row.id));
         q.trash.run({ id: row.id, now, by: user.id });
         journal.push(['appointment_deleted', { user: user.username, appointment: row.id, ...via(meta) }]);
-        pending.push({ kind: 'cancelled', appointmentId: row.id, actorId: user.id, version: row.version + 1, people, date: series.date, all: true });
+        pending.push({ kind: 'cancelled', appointmentId: row.id, actorId: user.id, version: row.version + 1, people: seers, date: series.date, all: true });
       }
       markSeen(row.id, user.id, row.version + 1);
       for (const id of people) changedFor(id);
@@ -486,7 +532,7 @@ export function createAppointmentService(ctx, { OpError }) {
       let purged = 0;
       for (const value of op.appointmentIds) {
         const row = q.forUser.get({ userId: user.id, id: requireUuid(value) });
-        if (appointmentAccess(user, row) !== 'owner' || !row.deleted_at) continue;
+        if (accessOf(user, row) !== 'owner' || !row.deleted_at) continue;
         q.erase.run(row.id); // personnes, exceptions, réglages, rappels : effacés avec lui
         journal.push(['appointment_purged', { user: user.username, appointment: row.id, ...via(meta) }]);
         purged += 1;
@@ -600,8 +646,8 @@ export function createAppointmentService(ctx, { OpError }) {
         for (const [n, value] of changedRights) q.setAccess.run(value, row.id, n);
         q.touch.run(now, row.id);
       })();
-      // Temps réel : le propriétaire, les membres, et les personnes retirées
-      ctx.events?.notifyAppointments?.([row.owner_id, ...q.memberIds.all(row.id), ...removed]);
+      // Temps réel : ceux qui le voient, et les personnes retirées
+      ctx.events?.notifyAppointments?.([...peopleOf(row), ...removed]);
     }
     const usernameOf = (n) => q.user.get(n)?.username ?? null;
     for (const n of added) ctx.audit('appointment_shared', { user: user.username, appointment: row.id, member: usernameOf(n), change: 'added', access: JOURNAL_ACCESS[rights.get(n) ?? 'lecture'] });
@@ -624,7 +670,7 @@ export function createAppointmentService(ctx, { OpError }) {
   function syncFor(user, since) {
     if (!features.agendaOn(user.id)) return { appointments: [], appointmentIds: [], appointmentMine: {} };
     const from = since ?? '';
-    const visible = q.visible.all({ me: user.id }).filter((row) => appointmentAccess(user, row));
+    const visible = q.visible.all({ me: user.id }).filter((row) => accessOf(user, row));
     const ids = new Set(visible.map((row) => row.id));
     const names = new Map(q.allNames.all().map((r) => [r.id, r.display_name]));
     const states = new Map(q.myStates.all(user.id).filter((s) => ids.has(s.appointment_id)).map((s) => [s.appointment_id, s]));
@@ -652,7 +698,7 @@ export function createAppointmentService(ctx, { OpError }) {
   // aucun quand il n'utilise pas l'Agenda
   function seriesFor(user) {
     if (!features.agendaOn(user.id)) return [];
-    return q.visible.all({ me: user.id }).filter((row) => !row.deleted_at && appointmentAccess(user, row)).map(seriesOfRow);
+    return q.visible.all({ me: user.id }).filter((row) => !row.deleted_at && accessOf(user, row)).map(seriesOfRow);
   }
   // Nombre de fois aujourd'hui (pastille verte, tuile, résumé du matin :
   // la même règle partout, countOn)
@@ -667,8 +713,19 @@ export function createAppointmentService(ctx, { OpError }) {
     const user = q.user.get(userId);
     if (!user || user.active !== 1 || !features.agendaOn(userId)) return null;
     const row = q.forUser.get({ userId, id });
-    if (!row || row.deleted_at || !appointmentAccess(user, row)) return null;
+    if (!row || row.deleted_at || !accessOf(user, row)) return null;
     return { row, user, state: q.state.get(id, userId) ?? { last_seen_version: 0, muted_news: 0, muted_push: 0 } };
+  }
+
+  // Annulation du rendez-vous entier (server/notify.js) : il est dans la
+  // corbeille ; cette personne le verrait-elle s'il n'y était pas ? Compte
+  // actif, Agenda utilisé, droit relu par appointmentAccess (jamais un
+  // membre devenu invité, ni les membres d'un propriétaire devenu invité)
+  function seenBeforeTrash(userId, id) {
+    const user = q.user.get(userId);
+    if (!user || user.active !== 1 || !features.agendaOn(userId)) return false;
+    const row = q.forUser.get({ userId, id });
+    return Boolean(row && accessOf(user, { ...row, deleted_at: null }));
   }
 
   // --- Rappels (remis par server/notify.js, runReminders, avec deliver) ---
@@ -712,7 +769,7 @@ export function createAppointmentService(ctx, { OpError }) {
   }
 
   return {
-    handlers, setMembers, syncFor, flushNotify, clearNotify, appointmentFor, describe, seriesFor, countToday, visibleTo,
+    handlers, setMembers, syncFor, flushNotify, clearNotify, appointmentFor, describe, seriesFor, countToday, visibleTo, seenBeforeTrash,
     takeReminders, purgeDeleted, occurrenceCount,
   };
 }

@@ -85,7 +85,7 @@ export default {
   'administration.compte.securite': 'Sécurité',
   'administration.compte.role.invite': 'Rôle Invité donné',
   'administration.compte.versInvite.question': 'Faire de {name} un invité ?',
-  'administration.compte.versInvite.texte': '{name} disparaîtra de la liste des personnes de la famille (Partager, « Pour qui ? ») et ne verra plus les autres comptes. Ce qui est déjà partagé avec {name} reste partagé, et ses membres continueront de l\'y voir. Ses fonctions ne changent pas ; ses liens publics sont arrêtés.',
+  'administration.compte.versInvite.texte': '{name} disparaîtra de la liste des personnes de la famille (Partager, « Pour qui ? ») et ne verra plus les autres comptes. Ce qui est déjà partagé avec {name} reste partagé, et ses membres continueront de l\'y voir, sauf les rendez-vous de l\'Agenda : {name} ne verra plus que les siens, et ils ne seront plus vus que par lui (rien n\'est effacé). Ses fonctions ne changent pas ; ses liens publics sont arrêtés.',
   'administration.compte.versInvite': 'Faire un invité',
   // Ce qu'il garde en devenant invité (étape 2 : fonctions autorisées)
   'administration.compte.versInvite.garde': '{name} garde :',

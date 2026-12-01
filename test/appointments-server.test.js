@@ -115,17 +115,25 @@ test('migration 55 : tables des rendez-vous, contraintes, case « Agenda » à 0
 
 // --- Droits ---
 
-test('appointmentAccess : propriétaire (corbeille comprise), membres, personne ; un invité ne voit que les siens', () => {
+test('appointmentAccess : propriétaire (corbeille comprise), membres, personne ; un invité ne voit que les siens, et les siens ne sont vus que de lui', () => {
   const row = { owner_id: 1, deleted_at: null, member_access: null };
+  const owner = { id: 1, role: 'user', guest: 0 };
   const user = { id: 2, role: 'user', guest: 0 };
-  assert.equal(appointmentAccess({ id: 1, role: 'user', guest: 0 }, { ...row, deleted_at: 'x' }), 'owner');
-  assert.equal(appointmentAccess(user, { ...row, member_access: 'modification' }), 'edit');
-  assert.equal(appointmentAccess(user, { ...row, member_access: 'lecture' }), 'read');
-  assert.equal(appointmentAccess(user, { ...row, member_access: 'lecture', deleted_at: 'x' }), null, 'corbeille : le propriétaire seulement');
-  assert.equal(appointmentAccess(user, row), null);
-  assert.equal(appointmentAccess({ id: 1, role: 'admin', guest: 0 }, { ...row, owner_id: 9 }), null, 'Admin non membre : rien');
-  assert.equal(appointmentAccess({ id: 2, role: 'user', guest: 1 }, { ...row, member_access: 'modification' }), null, 'un invité membre : rien');
-  assert.equal(appointmentAccess({ id: 1, role: 'user', guest: 1 }, row), 'owner', 'un invité : les siens');
+  assert.equal(appointmentAccess({ id: 1, role: 'user', guest: 0 }, { ...row, deleted_at: 'x' }, owner), 'owner');
+  assert.equal(appointmentAccess(user, { ...row, member_access: 'modification' }, owner), 'edit');
+  assert.equal(appointmentAccess(user, { ...row, member_access: 'lecture' }, owner), 'read');
+  assert.equal(appointmentAccess(user, { ...row, member_access: 'lecture', deleted_at: 'x' }, owner), null, 'corbeille : le propriétaire seulement');
+  assert.equal(appointmentAccess(user, row, owner), null);
+  assert.equal(appointmentAccess({ id: 1, role: 'admin', guest: 0 }, { ...row, owner_id: 9 }, owner), null, 'Admin non membre : rien');
+  assert.equal(appointmentAccess({ id: 2, role: 'user', guest: 1 }, { ...row, member_access: 'modification' }, owner), null, 'un invité membre : rien');
+  assert.equal(appointmentAccess({ id: 1, role: 'user', guest: 1 }, row, { id: 1, role: 'user', guest: 1 }), 'owner', 'un invité : les siens');
+  // Propriétaire devenu invité : ses anciens membres n'ont plus rien (la
+  // ligne de partage est gardée) ; propriétaire inconnu : rien non plus
+  const guestOwner = { id: 1, role: 'user', guest: 1 };
+  assert.equal(appointmentAccess(user, { ...row, member_access: 'modification' }, guestOwner), null, 'membre d\'un invité : rien');
+  assert.equal(appointmentAccess({ id: 3, role: 'admin', guest: 0 }, { ...row, member_access: 'lecture' }, guestOwner), null);
+  assert.equal(appointmentAccess(user, { ...row, member_access: 'lecture' }), null, 'sans la ligne du propriétaire : rien');
+  assert.equal(appointmentAccess(user, { ...row, member_access: 'lecture' }, { id: 1, role: 'admin', guest: 0 }), 'read');
 });
 
 test('opérations : modifier (propriétaire, « Peut modifier »), supprimer (propriétaire) ; « Lecture seule » 403 ; non-membre, Admin et invité 404 comme un rendez-vous inconnu', async (t) => {
@@ -355,4 +363,90 @@ test('temps réel : « event: appointment » aux seules personnes du rendez-vous
   seen.length = 0;
   await h.one('zoe', { type: 'appointment.update', appointmentId: h.id, fields: { title: 'z' } });
   assert.deepEqual(seen, []);
+});
+
+// --- Changement de rôle (décision du 1er décembre 2026) ---
+
+// Le rendez-vous d'un invité n'est vu que de lui, même partagé quand il
+// était Utilisateur ; rien n'est effacé : redevenu Utilisateur, ses
+// partages reviennent
+test('propriétaire devenu invité : ses anciens membres n\'y ont plus accès (synchronisation, opérations, temps réel) ; « Celui-ci et les suivants » ne recopie personne ; rien d\'effacé', async (t) => {
+  const h = await household(t);
+  const id = uuid();
+  assert.equal((await h.one('marc', { type: 'appointment.create', appointmentId: id, fields: { ...FIELDS, title: 'Dentiste de Marc' } })).status, 200);
+  assert.equal((await h.share(id, { lea: 'modification', zoe: 'lecture' }, 'marc')).status, 200);
+  assert.equal((await h.one('lea', { type: 'appointment.update', appointmentId: id, fields: { note: 'Par Léa' } })).status, 200);
+  assert.equal((await h.one('zoe', { type: 'appointment.state', appointmentId: id, mutedNews: true })).status, 200);
+  const admin = h.people.guillaume.client;
+  assert.equal((await admin.request('PATCH', `/api/admin/users/${h.people.marc.id}`, { role: 'guest' })).status, 200);
+
+  // Léa et Zoé : plus rien, tout refusé comme un rendez-vous inconnu
+  for (const who of ['lea', 'zoe']) {
+    const sync = await h.sync(who);
+    assert.ok(!sync.appointmentIds.includes(id), who);
+    assert.ok(!JSON.stringify(sync).includes('Dentiste'), who);
+    for (const op of [
+      { type: 'appointment.update', appointmentId: id, fields: { title: 'x' } },
+      { type: 'appointment.state', appointmentId: id, mutedPush: true },
+      { type: 'appointment.leave', appointmentId: id },
+    ]) {
+      const res = await h.one(who, op);
+      assert.deepEqual([res.status, res.code], [404, 'ops.rdvIntrouvable'], `${who} ${op.type}`);
+    }
+  }
+  // Marc : son rendez-vous, lui seul parmi les personnes ; pas le prénom de
+  // Léa (dernière modification) ; toujours pas de partage
+  const mine = (await h.sync('marc')).appointments.find((a) => a.id === id);
+  assert.deepEqual(mine.members.map((m) => m.displayName), ['Marc']);
+  assert.deepEqual([mine.access, mine.updatedBy, mine.updatedByName], ['owner', null, null]);
+  assert.equal((await h.share(id, { lea: 'lecture' }, 'marc')).status, 403);
+
+  // Temps réel : Marc seulement
+  const seen = [];
+  const original = h.app.ctx.events.notifyAppointments;
+  h.app.ctx.events.notifyAppointments = (ids) => {
+    seen.push(...ids);
+    return original(ids);
+  };
+  assert.equal((await h.one('marc', { type: 'appointment.update', appointmentId: id, fields: { place: 'Cabinet' } })).status, 200);
+  assert.deepEqual([...new Set(seen)], [h.people.marc.id]);
+
+  // « Celui-ci et les suivants » : la nouvelle série n'a ni personnes ni
+  // leurs réglages ; l'ancienne garde ses lignes de partage
+  const next = uuid();
+  const split = await h.one('marc', { type: 'appointment.update', appointmentId: id, scope: 'following', occurrence: '2026-11-02', newAppointmentId: next, fields: { place: 'Autre cabinet' } });
+  assert.equal(split.status, 200, JSON.stringify(split));
+  assert.deepEqual([...new Set(seen)], [h.people.marc.id]);
+  const membersOfSeries = (series) => h.app.db.prepare('SELECT user_id FROM appointment_members WHERE appointment_id = ? ORDER BY user_id').pluck().all(series);
+  const statesOf = (series) => h.app.db.prepare('SELECT user_id FROM appointment_user_state WHERE appointment_id = ? ORDER BY user_id').pluck().all(series);
+  assert.deepEqual(membersOfSeries(next), []);
+  assert.deepEqual(statesOf(next), [h.people.marc.id]);
+  assert.deepEqual(membersOfSeries(id), [h.people.lea.id, h.people.zoe.id], 'rien d\'effacé');
+  for (const who of ['lea', 'zoe']) assert.ok(!(await h.sync(who)).appointmentIds.includes(next), who);
+
+  // Redevenu Utilisateur : ses partages d'avant reviennent (l'ancienne série)
+  h.app.ctx.events.notifyAppointments = original;
+  assert.equal((await admin.request('PATCH', `/api/admin/users/${h.people.marc.id}`, { role: 'user' })).status, 200);
+  const back = (await h.sync('zoe')).appointments.find((a) => a.id === id);
+  assert.deepEqual([back.access, back.members.map((m) => m.displayName)], ['read', ['Marc', 'Léa', 'Zoé']]);
+  assert.equal((await h.sync('zoe')).appointmentMine[id].mutedNews, true, 'ses réglages à elle gardés');
+  assert.ok(!(await h.sync('lea')).appointmentIds.includes(next));
+});
+
+test('membre devenu invité : plus rien du rendez-vous (synchronisation, opérations), ni « event: appointment »', async (t) => {
+  const h = await shared(t);
+  assert.equal((await h.people.guillaume.client.request('PATCH', `/api/admin/users/${h.people.zoe.id}`, { role: 'guest', allowed: { agenda: true } })).status, 200);
+  assert.ok(!(await h.sync('zoe')).appointmentIds.includes(h.id));
+  assert.equal((await h.one('zoe', { type: 'appointment.state', appointmentId: h.id, mutedPush: true })).code, 'ops.rdvIntrouvable');
+  const seen = [];
+  const original = h.app.ctx.events.notifyAppointments;
+  h.app.ctx.events.notifyAppointments = (ids) => {
+    seen.push(...ids);
+    return original(ids);
+  };
+  assert.equal((await h.one('lea', { type: 'appointment.update', appointmentId: h.id, fields: { title: 'x' } })).status, 200);
+  assert.equal((await h.one('lea', { type: 'appointment.delete', appointmentId: h.id, scope: 'this', occurrence: '2026-10-26' })).status, 200);
+  assert.deepEqual([...new Set(seen)].sort(), [h.people.lea.id, h.people.marc.id].sort());
+  // Rien d'effacé : sa ligne de partage reste
+  assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM appointment_members WHERE appointment_id = ? AND user_id = ?').pluck().get(h.id, h.people.zoe.id), 1);
 });

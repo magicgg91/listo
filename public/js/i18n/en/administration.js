@@ -85,7 +85,7 @@ export default {
   'administration.compte.securite': 'Security',
   'administration.compte.role.invite': 'Guest role given',
   'administration.compte.versInvite.question': 'Make {name} a guest?',
-  'administration.compte.versInvite.texte': '{name} will disappear from the family\'s list of people (Share, “For whom?”) and will no longer see the other accounts. What\'s already shared with {name} stays shared, and its members will still see {name} there. Their features don\'t change; their public links are stopped.',
+  'administration.compte.versInvite.texte': '{name} will disappear from the family\'s list of people (Share, “For whom?”) and will no longer see the other accounts. What\'s already shared with {name} stays shared, and its members will still see {name} there, except Agenda appointments: {name} will only see their own, and only {name} will see them (nothing is deleted). Their features don\'t change; their public links are stopped.',
   'administration.compte.versInvite': 'Make a guest',
   // What they keep when becoming a guest (step 2: allowed features)
   'administration.compte.versInvite.garde': '{name} keeps:',

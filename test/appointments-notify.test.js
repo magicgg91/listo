@@ -161,3 +161,66 @@ test('résumé du matin : les rendez-vous du jour comptent (« 1 rendez-vous auj
   assert.equal(h.app.ctx.appointments.countToday(h.people.lea.id, '2026-10-19'), 1);
   assert.equal(h.app.ctx.appointments.countToday(h.people.lea.id, '2026-10-20'), 0);
 });
+
+// --- Changement de rôle (décision du 1er décembre 2026) ---
+
+test('annulation de tout le rendez-vous : jamais à un membre devenu invité (choisi au moment de la suppression, relu à l\'envoi)', async (t) => {
+  const h = await household(t);
+  const admin = h.people.guillaume.client;
+  // Marc devient invité (Agenda autorisé) : Léa met son rendez-vous à la corbeille
+  assert.equal((await admin.request('PATCH', `/api/admin/users/${h.people.marc.id}`, { role: 'guest', allowed: { agenda: true } })).status, 200);
+  assert.equal((await h.one('lea', { type: 'appointment.delete', appointmentId: h.id, scope: 'all' })).status, 200);
+  await h.flush();
+  assert.equal((await h.inbox('zoe')).filter((r) => r.category === 'changes').length, 1, 'Zoé le voyait : prévenue');
+  assert.deepEqual((await h.inbox('marc')).filter((r) => r.category === 'changes'), []);
+  assert.equal(h.app.db.prepare("SELECT COUNT(*) FROM inbox WHERE user_id = ? AND category <> 'sharing'").pluck().get(h.people.marc.id), 0, 'rien en base pour Marc (sauf le « Partage » d\'avant)');
+  // Zoé devient invitée APRÈS la suppression, avant l'envoi : rien non plus
+  const other = uuid();
+  assert.equal((await h.one('lea', { type: 'appointment.create', appointmentId: other, fields: { title: 'Piscine', date: '2026-10-21', allDay: true } })).status, 200);
+  assert.equal((await h.people.lea.client.request('PUT', `/api/appointments/${other}/members`, { userIds: [h.people.zoe.id] })).status, 200);
+  await h.flush(20);
+  const before = (await h.inbox('zoe')).length;
+  assert.equal((await h.one('lea', { type: 'appointment.delete', appointmentId: other, scope: 'all' })).status, 200);
+  assert.equal((await admin.request('PATCH', `/api/admin/users/${h.people.zoe.id}`, { role: 'guest', allowed: { agenda: true } })).status, 200);
+  await h.flush(20);
+  assert.equal(h.app.db.prepare("SELECT COUNT(*) FROM inbox WHERE user_id = ? AND category = 'changes'").pluck().get(h.people.zoe.id), 1, 'seulement celle d\'avant');
+  assert.ok((await h.inbox('zoe')).length <= before);
+});
+
+test('propriétaire devenu invité : ses anciens membres ne reçoivent plus rien (modifications, annulations, rappels, résumé du matin) ; les lignes d\'avant n\'ouvrent plus rien', async (t) => {
+  const h = await household(t);
+  const admin = h.people.guillaume.client;
+  const id = uuid();
+  assert.equal((await h.one('marc', { type: 'appointment.create', appointmentId: id, fields: { title: 'Dentiste', date: '2026-10-19', allDay: false, start: '20:00', end: '20:30', repeat: 'week', remindBefore: 60 } })).status, 200);
+  assert.equal((await h.people.marc.client.request('PUT', `/api/appointments/${id}/members`, { userIds: [h.people.lea.id], access: { [h.people.lea.id]: 'modification' } })).status, 200);
+  assert.equal(h.app.ctx.appointments.countToday(h.people.lea.id, '2026-10-19'), 2, 'le sien et celui de Marc');
+  await h.one('marc', { type: 'appointment.update', appointmentId: id, fields: { place: 'Cabinet' } });
+  await h.flush();
+  const earlier = (await h.inbox('lea')).find((r) => r.category === 'changes');
+  assert.deepEqual(earlier.target, { type: 'appointment', appointmentId: id });
+
+  assert.equal((await admin.request('PATCH', `/api/admin/users/${h.people.marc.id}`, { role: 'guest' })).status, 200);
+  const changes = async () => h.app.db.prepare("SELECT COUNT(*) FROM inbox WHERE user_id = ? AND category = 'changes'").pluck().get(h.people.lea.id);
+  // La ligne d'avant ne l'ouvre plus (ni titre relu)
+  const again = (await h.inbox('lea')).find((r) => r.category === 'changes');
+  assert.equal(again.target, null);
+  assert.doesNotMatch(JSON.stringify(again), /Dentiste|Cabinet/);
+  // Modifications, annulation d'une fois : rien pour Léa
+  await h.flush(20);
+  await h.one('marc', { type: 'appointment.update', appointmentId: id, fields: { note: 'Radio' } });
+  await h.one('marc', { type: 'appointment.delete', appointmentId: id, scope: 'this', occurrence: '2026-10-26' });
+  await h.flush(20);
+  assert.equal(await changes(), 1);
+  // Résumé du matin et pastille : seulement le sien
+  assert.equal(h.app.ctx.appointments.countToday(h.people.lea.id, '2026-10-19'), 1);
+  assert.equal(h.app.ctx.appointments.countToday(h.people.marc.id, '2026-10-19'), 1);
+  // Rappel de 19:00 : Marc seulement
+  h.app.clock.now = new Date(2026, 9, 19, 19, 1).getTime();
+  await h.app.ctx.notify.runReminders();
+  const reminded = (who) => h.app.db.prepare('SELECT COUNT(*) FROM appointment_reminders WHERE appointment_id = ? AND user_id = ?').pluck().get(id, h.people[who].id);
+  assert.deepEqual([reminded('marc'), reminded('lea')], [1, 0]);
+  // Tout le rendez-vous à la corbeille : rien pour Léa
+  await h.one('marc', { type: 'appointment.delete', appointmentId: id, scope: 'all' });
+  await h.flush(20);
+  assert.equal(await changes(), 1);
+});

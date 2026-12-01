@@ -384,6 +384,11 @@ test('dictée : minuteries du navigateur appelées comme il faut (sinon « Illeg
     globalThis.setTimeout = realSet;
     globalThis.clearTimeout = realClear;
   }
+  // Micro dans le cadre du champ d'une liste (un <label>) : l'appui ne doit
+  // jamais passer au champ (Safari sur iPhone : curseur, clavier, articles
+  // récents, écoute arrêtée)
+  const screen = fs.readFileSync(path.join(ROOT, 'public/js/screens/dictation.js'), 'utf8');
+  assert.match(screen, /onClick: \(event\) => \{[\s\S]{0,400}event\.preventDefault\(\);\s*event\.stopPropagation\(\);/);
   // La feuille « Note dictée » arrête l'écoute à sa fermeture
   assert.match(fs.readFileSync(path.join(ROOT, 'public/js/screens/dictation.js'), 'utf8'), /onClose: \(\) => dictation\.cancel\(\),/);
 });

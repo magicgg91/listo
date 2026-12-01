@@ -2317,3 +2317,61 @@ span.nf-task__box::after { display: none; }
 .rdv-bar--narrow .rdv-views__opt[aria-checked="true"] { display: none; }
 .rdv-bar--narrow .rdv-views__opt { width: 44px; height: 44px; border-color: var(--color-border); border-radius: 50%; background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-1); }
 .rdv-bar--narrow .rdv-views__opt::after { content: none; }
+
+/* 16.58 Accueil à la carte (décision du propriétaire du 1er décembre 2026,
+   docs/cadrage-accueil-perso.md ; maquettes design/accueil-perso). Variables
+   du kit seulement (clair et sombre sans rien de plus).
+   - Réglages › Accueil, « Aperçu » : .home-preview (un .group), sa grille
+     .home-preview__grid (deux colonnes, comme l'Accueil du téléphone), une
+     case .home-preview__tile par tuile (icône d'accent, nom) ;
+     .home-preview__tile--wide : « Pleine largeur » ; .home-preview__tile--alone :
+     une « Moitié » seule sur sa ligne, qui prend toute la largeur, son côté
+     vide marqué d'un pointillé ; dessous, .home-preview__hint avec son
+     petit pointillé .home-preview__swatch (« Seule sur sa ligne : prend toute
+     la largeur »). Le schéma est caché aux lecteurs d'écran (une phrase le
+     dit, role="img").
+   - « Tuiles affichées » : chaque ligne a deux zones (.row--split, 16.52) ;
+     le résumé des choix en couleur d'accent est fait de morceaux
+     .home-sum__part, qui ne se coupent jamais (passage à la ligne entre deux
+     morceaux seulement : jamais « Rendez-/vous »).
+   - Feuilles « Tuile … » : sections .home-sheet__sec (titre .sheet__section,
+     16.52), phrase d'aide .home-sheet__hint ; cases .tick-row (icône grise,
+     nom en gras) ; « Les prochains » : la ligne .radio-row--with porte le
+     choix (.radio-row__pick, un bouton) et, à part, un petit choix du nombre
+     .segmented--mini (2 | 3 | 5, cases de 44 px).
+   - Accueil, tuile « Agenda » : .tile__aside, ce qu'elle compte, à droite du
+     titre (« Rendez-vous et tâches ») ; une tâche ou une carte dans « Les
+     prochains » : petit carré gris .agenda-tile__task à la place de l'heure
+     (comme dans le Calendrier) ; en « Moitié », lignes d'une seule ligne
+     .agenda-tile__line, l'heure en couleur d'accent .agenda-tile__time. */
+.home-preview { padding: 12px; }
+.home-preview__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.home-preview__tile { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-neutral-soft); color: var(--color-text); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+.home-preview__tile .icon { flex: none; width: 16px; height: 16px; color: var(--color-accent-ink); }
+.home-preview__tile span { overflow: hidden; text-overflow: ellipsis; }
+.home-preview__tile--wide, .home-preview__tile--alone { grid-column: 1 / -1; }
+.home-preview__tile--alone::after { content: ""; position: absolute; top: 4px; bottom: 4px; right: 4px; left: calc(50% + 3px); border: 1.5px dashed var(--color-control); border-radius: 7px; }
+.home-preview__hint { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: var(--text-sm); color: var(--color-text-2); line-height: 1.3; }
+.home-preview__swatch { flex: none; width: 22px; height: 14px; border: 1.5px dashed var(--color-control); border-radius: 4px; }
+.row__open .row__sub { line-height: 1.3; }
+.home-sum__part { white-space: nowrap; }
+.home-sheet__sec > .sheet__section { margin: 0 4px 8px; }
+.home-sheet__sec .group { margin: 0; }
+.home-sheet__hint { margin: 6px 4px 0; font-size: var(--text-sm); color: var(--color-text-2); line-height: 1.3; }
+.home-sheet__hint[hidden], .home-sheet__sec[hidden] { display: none; }
+.home-sheet__sec .segmented__opt { font-size: var(--text-base); }
+.home-sheet__sec .tick-row .grow { font-weight: 600; }
+.home-sheet__sec .tick-row > .icon { flex: none; color: var(--color-text-2); }
+.home-sheet__sec .tick-row:disabled { opacity: 0.55; }
+.home-sheet__sec .toggle-row .row__title { font-size: var(--text-base); }
+.radio-row--with { padding-right: 8px; }
+.radio-row__pick { display: flex; flex: 1; align-items: center; gap: 12px; align-self: stretch; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+.segmented--mini { flex: none; gap: 2px; padding: 3px; }
+.segmented--mini .segmented__opt { flex: none; min-width: 44px; padding: 0; font-variant-numeric: tabular-nums; }
+.segmented--mini .segmented__opt[aria-checked="true"] { font-weight: 800; }
+.tile__aside { flex: none; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-2); }
+.agenda-tile__task { display: grid; place-items: center start; flex: none; width: 46px; padding-left: 4px; }
+.agenda-tile__task i { display: block; width: 10px; height: 10px; border-radius: 2.5px; background: var(--color-text-2); }
+.agenda-tile__line .agenda-tile__task { width: auto; padding-left: 0; }
+.agenda-tile__time { flex: none; color: var(--color-accent-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.agenda-tile__line .tile__strong { display: block; }

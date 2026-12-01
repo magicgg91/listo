@@ -132,9 +132,9 @@ test('tuile Échéances : une ligne ouvre Échéances à sa section (la premièr
   const screen = read('public/js/screens/deadlines.js');
   assert.match(screen, /h\('section', \{ 'data-group': group\.key \},/);
   assert.match(screen, /let section = app\.openDeadlines;\s*app\.openDeadlines = null;/);
-  // Aucun focus en arrivant : le seul .focus() de l'écran suit une flèche
-  // du clavier dans le calendrier (test/deadlines.test.js)
-  assert.deepEqual([...code('public/js/screens/deadlines.js').matchAll(/([\w$.]+?)\??\.focus\(/g)].map((m) => m[1]), ['day']);
+  // Aucun focus en arrivant : les .focus() de l'écran suivent un geste
+  // (appui, « Tout afficher », flèche du clavier ; test/deadlines.test.js)
+  assert.deepEqual([...code('public/js/screens/deadlines.js').matchAll(/([\w$.]+?)\??\.focus\(/g)].map((m) => m[1]), ['other', 'mineToggle', 'day']);
 });
 
 test('tuile Listes : une ligne par type que la personne a, mêmes nombres que l\'écran Listes, point des nouveautés', () => {

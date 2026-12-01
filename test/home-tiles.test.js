@@ -361,7 +361,8 @@ test('cloche partagée (bell.js) : sur l\'Accueil, et dans la barre du haut d\'�
   // après « À jour », avant la recherche (24 novembre 2026)
   assert.match(code('public/js/screens/lists.js'), /syncPill\(\(\) => refreshData\(\{ full: true \}\), \{ inBar: true \}\),\s*topBell\(onLeave\),\s*sorter\.button,/);
   assert.match(code('public/js/screens/lists.js'), /syncPill\(\(\) => refreshData\(\{ full: true \}\)\), topBell\(onLeave\),\s*search\.field\),/);
-  assert.match(code('public/js/screens/deadlines.js'), /syncPill\(\(\) => refreshData\(\{ full: true \}\), \{ inBar: true \}\),\s*topBell\(onLeave\),\s*plusButton\),/);
+  // Agenda (1er décembre 2026) : la cloche, puis « Les miennes » et « Liste | Calendrier », puis le « + »
+  assert.match(code('public/js/screens/deadlines.js'), /syncPill\(\(\) => refreshData\(\{ full: true \}\), \{ inBar: true \}\),\s*topBell\(onLeave\),\s*mineToggle,\s*viewSwitch,\s*plusButton\);/);
   assert.match(code('public/js/screens/deadlines.js'), /syncPill\(\(\) => refreshData\(\{ full: true \}\)\), topBell\(onLeave\),\s*plusButton,\s*search\.field\),/);
   assert.match(code('public/js/screens/notes.js'), /syncPill\(\(\) => refreshData\(\{ full: true \}\), \{ inBar: true \}\),\s*topBell\(onLeave\),\s*sortButton\(\(\) => draw\(\)\),/);
   assert.match(code('public/js/screens/notes.js'), /syncPill\(\(\) => refreshData\(\{ full: true \}\)\), topBell\(onLeave\),\s*search\.field\),/);

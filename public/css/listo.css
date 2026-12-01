@@ -2037,3 +2037,84 @@ span.nf-task__box::after { display: none; }
    que « Listes » et « Réglages ». Pastille sur deux places (data-current =
    0 ou 1, déjà prévus par la base) ; boutons comme la base. */
 .tabbar--2 .tabbar__pill { width: calc((100% - 10px) / 2); }
+
+/* 16.55 Dictée vocale (décision du propriétaire du 1er décembre 2026,
+   maquettes validées ; option de chaque compte, désactivée au départ,
+   Réglages › Fonctions, groupe « Saisie »). Variables du kit seulement :
+   clair et sombre sans rien de plus. Icônes i-mic et i-mic-off du sprite.
+   - .dictee-btn : le bouton micro (bouton-icône rond de 44 px) ; dans le
+     champ d'ajout d'une liste (.addbar__field), au bout du texte, avant
+     « Scanner » et « + ». Écoute (aria-pressed="true") : disque rouge
+     plein, icône blanche, halo qui bat doucement (figé, deux anneaux, si
+     la personne réduit les animations). Indisponible (aria-disabled :
+     hors ligne) : grisé, micro barré ; reste touchable pour dire pourquoi.
+   - .addbar__field.is-listening : liseré rouge du champ qui reçoit la voix
+     (pas de curseur : le clavier ne s'ouvre pas) ; .is-overflow : le texte
+     plus long que le champ s'efface en fondu à gauche (on voit la fin).
+   - .dictee-away : « Scanner » et la loupe ronde, cachés pendant l'écoute
+     (téléphone).
+   - .dictee-live : la pastille « Je vous écoute… · touchez pour arrêter »
+     (un bouton qui arrête), en verre au-dessus de la barre d'ajout du
+     téléphone ; sur ordinateur, sous le champ (.dictee-under), avec
+     l'indication .dictee-hint (« 3 articles seront ajoutés »), qui est
+     dans la barre sur le téléphone.
+   - Note rapide : .dictee-pcrow (« Nouvelle note » et son micro, bas du
+     menu de gauche de l'ordinateur) ; feuille « Note dictée » :
+     .dictee-sheet, grand micro .dictee-big, état .dictee-status, texte lu
+     seulement .dictee-text.
+   - Réglages › Fonctions : .dictee-group (le groupe « Saisie »),
+     .toggle-row--off (navigateur sans reconnaissance vocale : ligne grisée,
+     interrupteur inactif) ; feuille de confirmation : .dictee-points (une
+     icône par point). */
+.addbar__field .dictee-btn { flex: none; margin-right: -2px; border-radius: var(--radius-pill); color: var(--color-text-2); }
+.addbar--glass .addbar__field .dictee-btn { margin-right: -1px; }
+.pc-add .addbar__field .dictee-btn { width: 36px; height: 36px; min-width: 36px; min-height: 36px; margin-right: -8px; }
+.pc-add .addbar__field .dictee-btn .icon { width: 20px; height: 20px; }
+.dictee-btn[aria-pressed="true"] {
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-danger) 24%, transparent),
+              0 0 0 10px color-mix(in srgb, var(--color-danger) 10%, transparent);
+  animation: dictee-pulse 1.6s ease-in-out infinite;
+}
+@keyframes dictee-pulse {
+  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--color-danger) 18%, transparent),
+                    0 0 0 14px color-mix(in srgb, var(--color-danger) 6%, transparent); }
+}
+.dictee-btn[aria-disabled="true"] { color: var(--color-text-2); opacity: 0.45; }
+.addbar__field.is-listening, .addbar--glass .addbar__field.is-listening { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-danger) 40%, transparent); color: var(--color-text); }
+.addbar__field.is-listening .dictee-btn { margin-left: -6px; }
+.addbar__field.is-overflow .addbar__input { -webkit-mask-image: linear-gradient(to right, transparent, black 28px); mask-image: linear-gradient(to right, transparent, black 28px); }
+.pc-add .addbar__field.is-listening, .app--pc .pc-add .addbar__field.is-listening { border-color: var(--color-danger); box-shadow: 0 0 0 3px var(--color-danger-soft); }
+.list-dock.dictee-away, .addbar .btn.dictee-away { display: none; }
+.dictee-live { display: inline-flex; align-items: center; gap: 10px; min-height: var(--tap-min); padding: 0 16px 0 14px; border: 0; border-radius: var(--radius-pill); color: var(--color-text); font-family: var(--font); font-size: var(--text-sm); text-align: left; }
+.addbar > .dictee-live { position: absolute; left: 0; bottom: calc(100% + 10px); z-index: 7; }
+.dictee-live__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--color-danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-danger) 22%, transparent); }
+.dictee-live b { font-weight: 700; }
+.dictee-live__sub { color: var(--color-text-2); }
+.dictee-hint { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 2px 12px 3px; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-2); }
+.dictee-hint .icon { color: var(--color-accent-ink); }
+.pc-add .dictee-under { display: flex; align-items: center; gap: 16px; margin-top: 8px; font-size: var(--text-sm); }
+.pc-add .dictee-under .dictee-live { min-height: 32px; padding: 0 14px 0 12px; border: 1px solid var(--color-border); background: var(--color-surface); box-shadow: none; }
+.pc-add .dictee-under .dictee-hint { margin: 0; }
+.dictee-pcrow { display: flex; gap: 8px; }
+.dictee-pcrow > .btn:first-child { flex: 1; min-width: 0; }
+.dictee-pcrow .dictee-pcmic { flex: none; width: 44px; min-height: 44px; }
+.dictee-sheet { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 18px 0 20px; }
+.dictee-big { display: grid; place-items: center; width: 72px; height: 72px; margin: 8px 0 4px; padding: 0; border: 0; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.dictee-big .icon { width: 32px; height: 32px; }
+.dictee-big[aria-pressed="true"] { box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-danger) 22%, transparent), 0 0 0 16px color-mix(in srgb, var(--color-danger) 9%, transparent); animation-name: dictee-pulse-big; }
+@keyframes dictee-pulse-big {
+  50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--color-danger) 16%, transparent), 0 0 0 20px color-mix(in srgb, var(--color-danger) 5%, transparent); }
+}
+.dictee-status { display: flex; align-items: center; gap: 10px; min-height: 24px; margin: 0; font-size: var(--text-sm); color: var(--color-text); }
+.dictee-text { width: 100%; height: auto; min-height: 128px; padding: 12px 14px; resize: none; line-height: 1.45; background: var(--color-neutral-soft); }
+.dictee-text:focus { outline: none; }
+.dictee-group { margin-top: 0; }
+.toggle-row--off .row__title, .toggle-row--off .row__sub { color: var(--color-text-2); }
+.dictee-points { display: flex; flex-direction: column; gap: 14px; margin: 16px 0 20px; padding: 0; list-style: none; }
+.dictee-points li { display: flex; gap: 12px; align-items: flex-start; color: var(--color-text); }
+.dictee-points .icon { flex: none; margin-top: 1px; color: var(--color-accent-ink); }
+@media (prefers-reduced-motion: reduce) {
+  .dictee-btn[aria-pressed="true"] { animation: none; }
+}

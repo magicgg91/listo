@@ -518,7 +518,7 @@ test('boutons flottants : pile au-dessus de la zone de sécurité, place gardée
   assert.match(code('public/js/screens/help.js'), /matchMedia\?\.\('\(prefers-reduced-motion: reduce\)'\)\.matches;\s*body\.scrollTo\?\.\(\{ top: 0, behavior: still \? 'auto' : 'smooth' \}\);\s*topTitle\.focus\(\{ preventScroll: true \}\);/);
 });
 
-test('chapitre « Notifications » : son sommaire (la page Notifications en premier), ses sujets ; plus aucune affirmation « pas de notification » ; trois exceptions au principe', () => {
+test('chapitre « Notifications » : son sommaire (la page Notifications en premier), ses sujets ; plus aucune affirmation « pas de notification » ; quatre exceptions au principe', () => {
   const chapter = GUIDE.find((c) => c.id === 'notifications');
   assert.equal(chapter.title, 'Notifications');
   assert.equal(GUIDE.indexOf(chapter), GUIDE.findIndex((c) => c.id === 'quotidien') + 1, 'juste après « Au quotidien »');
@@ -534,10 +534,11 @@ test('chapitre « Notifications » : son sommaire (la page Notifications en prem
   for (const file of sources) {
     assert.doesNotMatch(read(file), /pas de notification|aucune notification|sans notification|ne vous dérange/i, file);
   }
-  // Le principe et ses trois exceptions (version, scan, notifications)
+  // Le principe et ses quatre exceptions (version, scan, notifications, et
+  // la dictée vocale depuis le 1er décembre 2026)
   const limits = JSON.stringify(GUIDE.find((c) => c.id === 'presentation').sections.find((s) => s.id === 'limites'));
-  assert.match(limits, /Aucune donnée envoyée ailleurs que sur votre serveur, sauf trois exceptions/);
-  for (const needle of ['GitHub', 'Open Food Facts', 'notifications']) assert.ok(limits.includes(needle), needle);
+  assert.match(limits, /Aucune donnée envoyée ailleurs que sur votre serveur, sauf quatre exceptions/);
+  for (const needle of ['GitHub', 'Open Food Facts', 'notifications', 'dictée vocale', '[[dictee]]']) assert.ok(limits.includes(needle), needle);
 });
 
 // --- Langue du guide ---

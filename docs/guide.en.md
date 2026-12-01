@@ -77,21 +77,22 @@ The complete Listo manual, the same as the app's “Help” page (Settings › �
 - [5.4 Assign a task](#attribuer)
 - [5.5 Type the quantity with the name](#quantite)
 - [5.6 Add several items at once](#plusieurs)
-- [5.7 Scan a barcode](#scan)
-- [5.8 Add a photo](#photo)
-- [5.9 Groups, sorting and counter](#tri)
-- [5.10 Search](#recherche)
-- [5.11 Getting around: Home, Due](#echeances)
-- [5.12 Notes](#notes)
-- [5.13 Sharing a note](#notes-partage)
-- [5.14 Reserve a wish, chip in](#reserver)
-- [5.15 To give: your gifts](#a-offrir)
-- [5.16 What's new](#nouveautes)
-- [5.17 Offline and sync](#hors-ligne)
-- [5.18 Light or dark theme](#theme)
-- [5.19 Language: French or English](#langue)
-- [5.20 On a computer](#ordinateur)
-- [5.21 Subtasks](#sous-taches)
+- [5.7 Dictate instead of typing](#dictee)
+- [5.8 Scan a barcode](#scan)
+- [5.9 Add a photo](#photo)
+- [5.10 Groups, sorting and counter](#tri)
+- [5.11 Search](#recherche)
+- [5.12 Getting around: Home, Due](#echeances)
+- [5.13 Notes](#notes)
+- [5.14 Sharing a note](#notes-partage)
+- [5.15 Reserve a wish, chip in](#reserver)
+- [5.16 To give: your gifts](#a-offrir)
+- [5.17 What's new](#nouveautes)
+- [5.18 Offline and sync](#hors-ligne)
+- [5.19 Light or dark theme](#theme)
+- [5.20 Language: French or English](#langue)
+- [5.21 On a computer](#ordinateur)
+- [5.22 Subtasks](#sous-taches)
 
 </details>
 
@@ -202,7 +203,7 @@ Listo is an app for shared lists: shopping, tasks and gift ideas. It's designed 
 
 When someone checks an item, the others see it checked within a few seconds. Listo is free, with no ads and no tracking.
 
-Listo also keeps notes ([5.12 Notes](#notes)) and, for those who enable them, projects: boards of cards sorted into columns ([7. Projects](#projets)).
+Listo also keeps notes ([5.13 Notes](#notes)) and, for those who enable them, projects: boards of cards sorted into columns ([7. Projects](#projets)).
 
 Accounts are created by the Admin, the person who manages Listo: there's no public sign-up.
 
@@ -211,10 +212,10 @@ Accounts are created by the Admin, the person who manages Listo: there's no publ
 ### 1.2 What Listo doesn't do
 
 - No online version: you install Listo on your own server (a computer that's always on, at home for example). See [3. Installation](#installation).
-- In French or English, as each person chooses in “My account” ([5.19 Language: French or English](#langue)); this help is available in both languages too.
+- In French or English, as each person chooses in “My account” ([5.20 Language: French or English](#langue)); this help is available in both languages too.
 - The Notifications page (the bell on Home) keeps what Listo tells you about. Notifications on your phone or computer are optional: disabled by default on the server, then enabled by each person on their own devices ([6. Notifications](#notifications)).
 - No payments: for a group gift, Listo shows who's chipping in, never how much.
-- No data is sent anywhere other than your server, with three exceptions you can disable: checking for a new version (GitHub, [10.9 Knowing a new version exists](#version)), the name of a scanned product (Open Food Facts, [operations guide in the repository, in French](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)) and notifications, turned off by default (the device's notification service sees the time, the size and the device, never the text: [6.7 What Apple, Google, Mozilla and Microsoft see](#notif-confidentialite)). If you connect an AI assistant (Claude, for example), the content of the lists and notes you allow is sent to it when you ask it something ([9. AI assistants (MCP)](#claude)).
+- No data is sent anywhere other than your server, with four exceptions you can disable: checking for a new version (GitHub, [10.9 Knowing a new version exists](#version)), the name of a scanned product (Open Food Facts, [operations guide in the repository, in French](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)), notifications, turned off by default (the device's notification service sees the time, the size and the device, never the text: [6.7 What Apple, Google, Mozilla and Microsoft see](#notif-confidentialite)), and voice dictation, disabled at first (your voice goes to Apple's, Google's or Microsoft's recognition service, never to Listo: [5.7 Dictate instead of typing](#dictee)). If you connect an AI assistant (Claude, for example), the content of the lists and notes you allow is sent to it when you ask it something ([9. AI assistants (MCP)](#claude)).
 
 <a id="types"></a>
 
@@ -236,7 +237,7 @@ You choose the type when you create the list. A shopping list can become a task 
 - Read only: a person who can only read the list.
 - Visitor: a person without an account who opens a list's public link.
 - Recipient: the person a wish list is for.
-- Note: free text, separate from the lists, yours alone at first; it can be shared like a list ([5.12 Notes](#notes)).
+- Note: free text, separate from the lists, yours alone at first; it can be shared like a list ([5.13 Notes](#notes)).
 - Project: a board of cards sorted into columns, shared with people on Listo; in a project, “Contributor” is a role of its own ([7.9 Sharing a project, the four roles](#projets-roles)).
 - Admin: the account that manages accounts, stores and aisles.
 - User: a family account, for using Listo normally. Guest: a discreet account, for someone who helps you (on a project, for example); only the Admin sees it ([4.3 Account roles: Admin, User, Guest](#roles-comptes)).
@@ -253,9 +254,9 @@ What Listo offers today, by topic. Each point links to the section that explains
 
 - A list can be shared with other accounts, each with their own permission: “Can edit” or “Read only” ([8.4 Owner: sharing and choosing permissions](#partager)).
 - Changes reach the other phones within a few seconds. Checked items move to the bottom, crossed out.
-- What's new: Listo shows what the others have added or changed since your last visit ([5.16 What's new](#nouveautes)).
+- What's new: Listo shows what the others have added or changed since your last visit ([5.17 What's new](#nouveautes)).
 - Notifications: changes (by others), reservations, sharing, the due-date summary and reminders, on the Notifications page (the bell on Home) and, if you want, on your phone or your computer ([6. Notifications](#notifications)).
-- An icon of your choice for each list, and a count of what's left on each card, each group and at the top of each list ([5.9 Groups, sorting and counter](#tri)).
+- An icon of your choice for each list, and a count of what's left on each card, each group and at the top of each list ([5.10 Groups, sorting and counter](#tri)).
 - Three account roles: Admin, User and Guest. A guest is discreet (only the Admin sees them); the Admin chooses, account by account, which features each person may use ([4.3 Account roles: Admin, User, Guest](#roles-comptes)).
 
 <a id="p-courses"></a>
@@ -275,15 +276,15 @@ What Listo offers today, by topic. Each point links to the section that explains
 - A time, and a reminder chosen task by task ([5.2 Time and reminder](#heure)).
 - Tasks that repeat: every day, on certain days of the week, every month, every year ([5.3 Repeating tasks](#repeter)).
 - Assign a task to a person on the list, and see “Mine” ([5.4 Assign a task](#attribuer)).
-- Put subtasks under a main task ([5.21 Subtasks](#sous-taches)).
-- Sort by priority or by due date ([5.9 Groups, sorting and counter](#tri)).
+- Put subtasks under a main task ([5.22 Subtasks](#sous-taches)).
+- Sort by priority or by due date ([5.10 Groups, sorting and counter](#tri)).
 
 <a id="p-envies"></a>
 
 ### 2.4 Wishes: reserving and chipping in
 
 - For yourself, for another account or for someone without an account; link, approximate price, priority and photo ([8.5 Owner: wish list](#envies)).
-- The people close to the recipient reserve a wish, possibly several of them together (chipping in) ([5.14 Reserve a wish, chip in](#reserver)).
+- The people close to the recipient reserve a wish, possibly several of them together (chipping in) ([5.15 Reserve a wish, chip in](#reserver)).
 - The person the list is for never sees the reservations ([8.11 Recipient of a wish list](#role-beneficiaire)).
 - Through the public link, a visitor without an account can also reserve or chip in ([8.10 Public link visitor](#role-visiteur)).
 
@@ -293,17 +294,18 @@ What Listo offers today, by topic. Each point links to the section that explains
 
 - Several items at once, separated by commas or line breaks ([5.6 Add several items at once](#plusieurs)).
 - Quantity read from the name: ‘6 eggs’ or ‘eggs x6’ ([5.5 Type the quantity with the name](#quantite)).
-- Scan mode: a photo of a product's barcode gives its name ([5.7 Scan a barcode](#scan)).
-- A photo of an item ([5.8 Add a photo](#photo)).
+- Scan mode: a photo of a product's barcode gives its name ([5.8 Scan a barcode](#scan)).
+- A photo of an item ([5.9 Add a photo](#photo)).
+- Voice dictation, if you enable it: dictate in a list's add bar, or a quick note ([5.7 Dictate instead of typing](#dictee)).
 
 <a id="p-notes"></a>
 
 ### 2.6 Notes
 
-- Notes in free text, that save themselves, with clickable links, a pin and their own trash ([5.12 Notes](#notes)).
-- Simple formatting in notes: headings, bold, italic, underline, highlight, lists, checkboxes and links, with a bar of buttons above the keyboard ([5.12 Notes](#notes)).
-- A note is shared like a list (“Can edit” or “Read only”), or through a read-only public link ([5.13 Sharing a note](#notes-partage)).
-- A quick note from Home, even offline ([5.12 Notes](#notes)).
+- Notes in free text, that save themselves, with clickable links, a pin and their own trash ([5.13 Notes](#notes)).
+- Simple formatting in notes: headings, bold, italic, underline, highlight, lists, checkboxes and links, with a bar of buttons above the keyboard ([5.13 Notes](#notes)).
+- A note is shared like a list (“Can edit” or “Read only”), or through a read-only public link ([5.14 Sharing a note](#notes-partage)).
+- A quick note from Home, even offline ([5.13 Notes](#notes)).
 - An AI assistant can read your notes and, if you allow it, create notes or add to them ([9.6 Notes](#claude-notes)).
 
 <a id="p-projets"></a>
@@ -323,9 +325,9 @@ What Listo offers today, by topic. Each point links to the section that explains
 
 ### 2.8 Offline, trash, public link
 
-- Offline: Listo opens and works without a network; changes are sent when the network comes back ([5.17 Offline and sync](#hors-ligne)).
-- Trash: a deleted list can be restored for 30 days ([8.7 Owner: duplicating, deleting, restoring](#corbeille)); so can a note ([5.12 Notes](#notes)). A single “Trash”, in Settings, with two tabs: “Lists” and “Notes” (and “Projects” when you use them: [7.10 Project trash](#projets-corbeilles)).
-- Public link: show a list to someone without an account, for a length of time you choose, with a password if needed ([8.6 Owner: the public link](#lien-public)); a note too ([5.13 Sharing a note](#notes-partage)).
+- Offline: Listo opens and works without a network; changes are sent when the network comes back ([5.18 Offline and sync](#hors-ligne)).
+- Trash: a deleted list can be restored for 30 days ([8.7 Owner: duplicating, deleting, restoring](#corbeille)); so can a note ([5.13 Notes](#notes)). A single “Trash”, in Settings, with two tabs: “Lists” and “Notes” (and “Projects” when you use them: [7.10 Project trash](#projets-corbeilles)).
+- Public link: show a list to someone without an account, for a length of time you choose, with a password if needed ([8.6 Owner: the public link](#lien-public)); a note too ([5.14 Sharing a note](#notes-partage)).
 
 <a id="p-confort"></a>
 
@@ -333,9 +335,9 @@ What Listo offers today, by topic. Each point links to the section that explains
 
 - Two-factor authentication, with recovery codes ([4.7 Two-factor authentication and recovery codes](#double-auth)).
 - Automatic backup every night ([3.8 Backups](#sauvegardes)).
-- Light, dark or automatic theme ([5.18 Light or dark theme](#theme)).
-- A Home screen your way: tiles hidden or in another order, or no Home screen at all ([5.11 Getting around: Home, Due](#echeances)).
-- Only the features you use: notes and projects are enabled or disabled for you alone, without deleting anything ([5.11 Getting around: Home, Due](#echeances)).
+- Light, dark or automatic theme ([5.19 Light or dark theme](#theme)).
+- A Home screen your way: tiles hidden or in another order, or no Home screen at all ([5.12 Getting around: Home, Due](#echeances)).
+- Only the features you use: notes and projects are enabled or disabled for you alone, without deleting anything ([5.12 Getting around: Home, Due](#echeances)).
 - Install it on your phone's home screen, like an app ([4.5 Installing Listo on your phone](#telephone)).
 - An AI assistant, for example Claude, can read your lists, notes and projects and, if you allow it, write to them ([9. AI assistants (MCP)](#claude)).
 
@@ -641,7 +643,7 @@ On their account, a guest sees the “Guest” badge (Settings, “My account”
 
 **Allowed features**
 
-On an account's page (Administration, “Accounts” tab, ⋮ button), under “Role”, the Admin ticks what the person can use. The tick allows; the person then enables the feature in Settings, “Features” ([5.11 Getting around: Home, Due](#echeances)). Unticked, the feature disappears from their screens and Listo refuses it; nothing is erased, everything comes back if you tick it again.
+On an account's page (Administration, “Accounts” tab, ⋮ button), under “Role”, the Admin ticks what the person can use. The tick allows; the person then enables the feature in Settings, “Features” ([5.12 Getting around: Home, Due](#echeances)). Unticked, the feature disappears from their screens and Listo refuses it; nothing is erased, everything comes back if you tick it again.
 
 - “Lists”: for a guest only, first (a user and an Admin always have lists, without a tick). Without it, the guest sees nothing of lists: no “Lists”, no “To give”, none of the lists shared with them (they stay for the other members), and “Due” only if a project they see has the “Due” option on ([7.7 A project's cards in “Due”](#projets-echeances)). No list can be shared with them: “Doesn't use lists” under their name.
 - “Notes” and “Projects”: for a user, ticked at first; they enable them themselves. For a guest, nothing is ticked at first; a ticked feature (“Lists”, “Notes” or “Projects”) is enabled for them right away, and they can disable it later.
@@ -744,7 +746,7 @@ The everyday actions, for anyone who can edit the list (the owner or “Can edit
 
 ### 5.1 Add, edit, check, delete
 
-- Add: type the name in the field at the bottom of the list, then tap “+”. Suggestions appear while you type. In a shopping list, for a new item, Listo asks for its aisle, then remembers it.
+- Add: type the name in the field at the bottom of the list, then tap “+”. Suggestions appear while you type. In a shopping list, for a new item, Listo asks for its aisle, then remembers it. With “Voice dictation”, a mic at the end of the field writes what you say ([5.7 Dictate instead of typing](#dictee)).
 - “Often added” (shopping lists): tap the field without typing anything, or tap “+” right away (without the keyboard), to see the items added most often at this store over the last two months, except those already on the list to buy. One tap adds the item (if it is in “In the cart”, it comes back to the list); the panel stays open so you can add more. The “Close” cross, or a tap on the list, closes it; as soon as you type, the usual suggestions come back. An item you no longer buy: swipe its row to the left, then “Remove” (on a computer, the crossed-out eye at the end of the row). It is no longer suggested at this store, for the whole family, until someone adds it again.
 - After adding, the keyboard closes. If the list is set to “Open item details”, the details of what you just added open (without the keyboard): set the quantity, note, priority or due date, then tap the floppy disk; the cross closes them without changing anything, and the row stays added.
 - Edit: tap the row. The item details open; the floppy disk saves.
@@ -800,7 +802,7 @@ In a task list, the owner turns on “Assignment” in “Options for items” (
 
 - On the row, a badge says whose task it is: “Me” (in blue) or the first name.
 - “Sort list”, “By person”: the tasks of “Me” first, then those of each person, then those of “Nobody”.
-- “Due” offers “All” or “Mine” ([5.11 Getting around: Home, Due](#echeances)).
+- “Due” offers “All” or “Mine” ([5.12 Getting around: Home, Due](#echeances)).
 - A repeating task keeps the same person when it comes back (except with “Take turns…”).
 - If the person leaves the list, is removed from it or is switched to “Read only”, their tasks go back to “Nobody” (with several people or taking turns: they are removed from the group or from the rotation; if only one person is left, the task is theirs alone).
 - The public link never shows whose task it is.
@@ -836,9 +838,27 @@ In a shopping or task list, separate the names with commas, semicolons or line b
 - With several rows, the list stays on screen, even when it is set to “Open item details”. This also works without a network.
 - In a wish list, the text is never split: one wish at a time.
 
+<a id="dictee"></a>
+
+### 5.7 Dictate instead of typing
+
+“Voice dictation” writes what you say. It is disabled at first: enable it for yourself in Settings, “Features”, “Input” group. A sheet first says where your voice goes; “Enable” confirms. The choice applies to all your devices, but the mic only appears on a browser that can recognize speech (Safari on iPhone, Chrome on Android and on a computer, Edge); elsewhere, the row is greyed out: “Not available on this browser”.
+
+- In a list (shopping, tasks or wishes): tap the mic at the end of the add field, before “Scan a product” in a shopping list. The mic turns red, the field gets a red outline and “Listening…” shows above it: speak, and the text is written in the field. Listening stops by itself after a silence, or with a tap on the mic or on “Listening…”.
+- Nothing is added before “+” (or Enter): read it over, fix it if needed by tapping the field, then “+”. In a shopping or task list, ‘3 items will be added’ warns you when the dictated text gives several (commas separate them, as when you type: [5.6 Add several items at once](#plusieurs)); a wish list keeps a single wish.
+- The keyboard does not open to dictate, and dictation never puts the cursor in the field.
+- Quick note: on the “Notes” screen, the mic just before “+”; on Home, “Dictate” below “New note” (read as “Dictate a note”); on a computer, the mic next to “New note”, at the bottom of the menu on the left. The “Dictated note” sheet listens right away and shows the text. A tap on the big mic stops, another one resumes (“Tap to resume”): the text is added at the end. “Save note” (greyed out while listening and as long as nothing has been said) creates a note without a title, whose first words serve as its title; “Note created” shows, with “Open”. “Cancel” keeps nothing.
+- In an open note or card description, there is no mic: the one on the phone's keyboard is enough.
+- Offline, the mic is greyed out and crossed out, because speech recognition goes through the Internet; a tap says “Dictation unavailable offline”. A dictated note that is already written still saves, even offline.
+- The first time, the phone (or the browser) asks for permission to use the microphone. If it is denied, a message says so (“Microphone access denied.”): allow the microphone for Listo in the phone's or the browser's settings. Listo never tries again by itself.
+
+**Where your voice goes**
+
+To turn your voice into text, the browser itself sends it to its maker's recognition service: Apple (iPhone, Safari), Google (Android, Chrome) or Microsoft (Edge). Listo never receives your voice and keeps no recording of it: only the text, when you add or save it, as if you had typed it. This is the fourth exception to the principle ‘no data sent anywhere but your server’, after the version check, scan mode and notifications ([1.2 What Listo doesn't do](#limites)); disabled at first, it only concerns the people who enable it.
+
 <a id="scan"></a>
 
-### 5.7 Scan a barcode
+### 5.8 Scan a barcode
 
 In a shopping list, the barcode button next to the add field (“Scan a product”) opens the phone's camera or photo library. Take a picture of a product's barcode: Listo reads it on the phone (the photo is never sent).
 
@@ -849,17 +869,17 @@ In a shopping list, the barcode button next to the add field (“Scan a product�
 
 <a id="photo"></a>
 
-### 5.8 Add a photo
+### 5.9 Add a photo
 
 In an item's details, “Add a photo” takes a photo or picks one. It is made smaller on the phone before it is sent, and its hidden information (location, device) is removed by the server. The photo is optional; only the members of the list see it (and the visitors of a valid public link).
 
 <a id="tri"></a>
 
-### 5.9 Groups, sorting and counter
+### 5.10 Groups, sorting and counter
 
-- Tap the header of an aisle (or of a store, or of a priority) to collapse or expand it. The chevron at the end of the row under the list title (“Collapse all”, then “Expand all”) acts on all the groups, and on subtasks ([5.21 Subtasks](#sous-taches)).
+- Tap the header of an aisle (or of a store, or of a priority) to collapse or expand it. The chevron at the end of the row under the list title (“Collapse all”, then “Expand all”) acts on all the groups, and on subtasks ([5.22 Subtasks](#sous-taches)).
 - “Lists” can be sorted by date or alphabetically (button at the top).
-- On the phone, under the “Lists” title, “All”, “Shopping”, “Tasks” or “Wishes” shows only the lists of that type. Your last choice is remembered on this phone. On a computer, the type is chosen in the menu on the left ([5.20 On a computer](#ordinateur)).
+- On the phone, under the “Lists” title, “All”, “Shopping”, “Tasks” or “Wishes” shows only the lists of that type. Your last choice is remembered on this phone. On a computer, the type is chosen in the menu on the left ([5.21 On a computer](#ordinateur)).
 - In a shopping list, “Sort list” offers “By aisle” (“By store” for a “Multi” store) or “Alphabetical”: the items are then shown in one flat list, under “To buy”. Each item keeps its aisle.
 - In a task list, “Sort list” offers “Alphabetical”, “By priority”, “By due date” and “By person”, depending on the list's options.
 - The sorting you choose applies only to you, on this phone: it changes nothing for the others, and it is allowed with read-only access.
@@ -868,7 +888,7 @@ In an item's details, “Add a photo” takes a photo or picks one. It is made s
 
 <a id="recherche"></a>
 
-### 5.10 Search
+### 5.11 Search
 
 - Tap the round magnifying glass, at the bottom right: the field opens under the title, ready to type in, and does not move when the keyboard opens. In a list, it floats above the add bar, and hides while you type in it.
 - In a list, “Search this list” searches item names, not notes. The add bar hides during the search.
@@ -881,14 +901,14 @@ In an item's details, “Add a photo” takes a photo or picks one. It is made s
 
 <a id="echeances"></a>
 
-### 5.11 Getting around: Home, Due
+### 5.12 Getting around: Home, Due
 
 Listo opens on “Home” (unless you have disabled it, see below): ‘Hello’ and your first name, today's date, the status badge and the notification bell (with the number of unread ones: [6.1 The Notifications page](#notif-page)), then tiles that show at a glance what is waiting. They work offline and update by themselves.
 
 - “Due” tile: “Overdue”, “Today” and “Later”, with the number of tasks, the same as on the “Due” screen (with its “All” or “Mine” choice). A row opens “Due” at that spot; with no task to do: “No due tasks”. It is not there if you have disabled “Due” (see below).
-- “Lists” tile: one row per type of list you have (“Shopping”, “Tasks”, “Wishes”), with the number of lists, and a blue dot if one of them has new updates. A row opens “Lists” on that type; with no list: “No lists” and “New list”.
-- “To give” tile, full width, only if you reserve a wish or chip in on a gift: the number of gifts still to buy (at the end of the title, which opens the “To give” page: [5.15 To give: your gifts](#a-offrir)) and the last three reserved and not yet bought (‘For Zoé · reserved’); a row opens the wish in its list. When everything is bought: “All bought”.
-- “Notes” tile: the number of your notes (at the end of the title), the last two changed, four on a computer (a row opens the note) and “New note”, which opens a new note ([5.12 Notes](#notes)); with no note: “No notes”.
+- “Lists” tile: one row per type of list you have (“Shopping”, “Tasks”, “Wishes”), with the number of lists, and a blue dot if one of them has new updates. The tile's title opens “Lists” on “All”; a row opens “Lists” on that type; with no list: “No lists” and “New list”.
+- “To give” tile, full width, only if you reserve a wish or chip in on a gift: the number of gifts still to buy (at the end of the title, which opens the “To give” page: [5.16 To give: your gifts](#a-offrir)) and the last three reserved and not yet bought (‘For Zoé · reserved’); a row opens the wish in its list. When everything is bought: “All bought”.
+- “Notes” tile: the number of your notes (at the end of the title), the last two changed, four on a computer (a row opens the note) and “New note”, which opens a new note ([5.13 Notes](#notes)); with no note: “No notes”. With voice dictation, “Dictate”, just below, opens the “Dictated note” sheet ([5.7 Dictate instead of typing](#dictee)).
 - “Account” tile: “My account”, “Notifications” (the Notifications page, like the bell) and “Settings”. For the Admin, when signing in with an identity provider is turned on, “Account requests” appears with their number when some are pending.
 - A tile's title opens the whole screen. An unknown address also leads to Home (Home disabled: to the first screen you chose); a link to a list always opens that list.
 
@@ -911,7 +931,7 @@ Settings, “Home” (the first row of “General”) sets up the Home screen fo
 
 **Choosing your features**
 
-Settings, “Features” (just below “Home”) chooses the features you use: “Due” (enabled at first), notes (enabled at first) and projects (disabled at first: [7. Projects](#projets)). A disabled feature disappears from your screens, for you only; nothing is deleted. The choice applies to all your devices, and also works offline. Only the features the Admin allowed for your account are offered ([4.3 Account roles: Admin, User, Guest](#roles-comptes)); “Due” has no Admin tick: it is your choice only. A guest account also finds “Lists” there, when the Admin opened them to it.
+Settings, “Features” (just below “Home”) chooses the features you use: “Due” (enabled at first), notes (enabled at first) and projects (disabled at first: [7. Projects](#projets)). A disabled feature disappears from your screens, for you only; nothing is deleted. The choice applies to all your devices, and also works offline. Only the features the Admin allowed for your account are offered ([4.3 Account roles: Admin, User, Guest](#roles-comptes)); “Due” has no Admin tick: it is your choice only. A guest account also finds “Lists” there, when the Admin opened them to it. Below, the “Input” group offers “Voice dictation”, disabled at first, your choice only as well ([5.7 Dictate instead of typing](#dictee)).
 
 - Disabling “Due”: no more “Due” button in the bottom bar (one button fewer), nor its two numbers, no more “Due” tile on Home or in Settings, “Home”, no more “Show in Due” in the projects' ⋮ menu; on a computer, no more “Due” entry in the menu on the left. “Due” is no longer offered as the first screen: if it was, Listo opens on “Lists”. A link to “Due” leads to the first screen.
 - Nothing is deleted: due dates stay on tasks and cards, with “Overdue” inside lists and projects. Enabled again, everything comes back, your “Show in Due” choices included.
@@ -924,12 +944,12 @@ Settings, “Features” (just below “Home”) chooses the features you use: �
 
 <a id="notes"></a>
 
-### 5.12 Notes
+### 5.13 Notes
 
-A note keeps free text: a code, a recipe, ideas. At first it is yours alone: nobody else sees it, not even the Admin; you can share it ([5.13 Sharing a note](#notes-partage)). The text keeps its line breaks and can be formatted: headings, bold, lists, checkboxes, links (see “Formatting” below); web addresses in http or https become links. Don't use notes? Disable them for yourself in Settings, “Features” ([5.11 Getting around: Home, Due](#echeances)): they disappear from your screens, and nothing is deleted.
+A note keeps free text: a code, a recipe, ideas. At first it is yours alone: nobody else sees it, not even the Admin; you can share it ([5.14 Sharing a note](#notes-partage)). The text keeps its line breaks and can be formatted: headings, bold, lists, checkboxes, links (see “Formatting” below); web addresses in http or https become links. Don't use notes? Disable them for yourself in Settings, “Features” ([5.12 Getting around: Home, Due](#echeances)): they disappear from your screens, and nothing is deleted.
 
 - “Notes” screen (bottom bar, or the “Notes” tile on Home): “Pinned” notes first, then “Other notes”, most recently changed at the top. The sort button at the top (as in “Lists”) switches between most recent first and alphabetical order. The magnifying glass searches titles, texts and label names.
-- “+”, at the top right, opens a new note: the cursor goes straight into the text. On Home, “New note” does the same.
+- “+”, at the top right, opens a new note: the cursor goes straight into the text. On Home, “New note” does the same. With voice dictation, the mic just before “+” creates a note by dictating it ([5.7 Dictate instead of typing](#dictee)).
 - A note saves itself: one second after your last keystroke, when you leave the note and when Listo goes to the background. The line under the bar says “Saved”, “Saving…” or “Offline · saved on this phone”; offline, the note is sent when the network comes back.
 - To write in a note, tap its text: the cursor goes to that spot. A link opens in a new tab, and a checkbox gets ticked.
 - A note's ⋮ menu (on its card, or in the note): “Pin” or “Unpin”, “Share” (your notes: with people or by a link) or “People” (a note shared with you), “Labels” (if you can edit it), “Duplicate” (a copy of your own, not shared, whose title ends with ‘(copy)’), “Delete” (your notes) or “Leave”.
@@ -966,11 +986,11 @@ Your deleted notes go to the “Trash” in Settings, “Notes” tab (next to t
 
 **On a computer**
 
-“Notes” is in the menu on the left, with the number of notes (and a dot when there's something new); on the notes screens, “New note” (N key) replaces “New list” at the bottom of the menu. A card opens its note in place of the cards, alone in the middle, like an open list: at the top, “Back to notes” (the arrow on the left), the “Saved” status, “Share” or “People”, the pin and the ⋮ menu; below, the title and the text, in lines short enough to read easily. It saves itself (offline: “Offline · saved on this device”). The arrow, Esc (when you're not typing) or the browser's back button take you back to the cards. On the “Notes” screen, the “/” key searches the notes.
+“Notes” is in the menu on the left, with the number of notes (and a dot when there's something new); on the notes screens, “New note” (N key) replaces “New list” at the bottom of the menu (with voice dictation, the mic next to it opens “Dictated note”). A card opens its note in place of the cards, alone in the middle, like an open list: at the top, “Back to notes” (the arrow on the left), the “Saved” status, “Share” or “People”, the pin and the ⋮ menu; below, the title and the text, in lines short enough to read easily. It saves itself (offline: “Offline · saved on this device”). The arrow, Esc (when you're not typing) or the browser's back button take you back to the cards. On the “Notes” screen, the “/” key searches the notes.
 
 <a id="notes-partage"></a>
 
-### 5.13 Sharing a note
+### 5.14 Sharing a note
 
 In one of your notes, “Share” (at the top of the note, or ⋮ menu) opens the same choice as for a list ([8.4 Owner: sharing and choosing permissions](#partager)). “With people on Listo”: check a person from the existing accounts, choose “Edit” or “View” at the end of their row, or uncheck them to remove them, then “OK”. “With a temporary link”: the public link (below). You need a network connection.
 
@@ -982,7 +1002,7 @@ In one of your notes, “Share” (at the top of the note, or ⋮ menu) opens th
 
 **What's new and notifications**
 
-When someone else changes a shared note, its card shows a dot and ‘Edited by Léa’ until you open it (it then counts as read on all your devices); the “Notes” tile on Home and, on a computer, the “Notes” entry in the menu on the left show the dot too. It's the same “What's new” setting as for lists ([5.16 What's new](#nouveautes)); the note's ⋮ menu: “Hide what's new”.
+When someone else changes a shared note, its card shows a dot and ‘Edited by Léa’ until you open it (it then counts as read on all your devices); the “Notes” tile on Home and, on a computer, the “Notes” entry in the menu on the left show the dot too. It's the same “What's new” setting as for lists ([5.17 What's new](#nouveautes)); the note's ⋮ menu: “Hide what's new”.
 
 Notifications ([6.3 What you get, and when](#notif-recevoir)), on the Notifications page and on your devices: ‘Léa edited the note “Travel”’ (at most one per note every quarter of an hour) and ‘Léa shared the note “Travel” with you’. Without details, only the note's title is named, never its text; with details, the start of the text follows ([6.4 Details in the notification](#notif-detail)). The Notifications page only names the title, never the text. The note's ⋮ menu: “Turn off notifications”.
 
@@ -992,7 +1012,7 @@ Notifications ([6.3 What you get, and when](#notif-recevoir)), on the Notificati
 
 <a id="reserver"></a>
 
-### 5.14 Reserve a wish, chip in
+### 5.15 Reserve a wish, chip in
 
 In a wish list, any member can reserve a wish, even with “Read only”, except the person the list is for. You need a network connection.
 
@@ -1005,19 +1025,19 @@ In a wish list, any member can reserve a wish, even with “Read only”, except
 
 <a id="a-offrir"></a>
 
-### 5.15 To give: your gifts
+### 5.16 To give: your gifts
 
 “To give” is an automatic list: all the wishes you reserve or chip in on, in all the wish lists you are a member of. It is yours alone, and works offline.
 
 - On “Lists”, its card (light blue, “Automatic”) comes first among the wish lists, under “All” and “Wishes”, only if you have at least one reservation. ‘3/5’: 3 gifts still to buy out of 5. It is not a list: nobody can add to it, rename it, share it or delete it, and it is not counted among your lists. On Home, the “To give” tile leads there too.
 - Gifts are grouped by person (‘For Zoé’), with their list, ‘Reserved’ or ‘You're chipping in (2 people)’, and their price.
 - Check “Bought” once you have bought the gift: it is crossed out and moves to the bottom of its group. Only you see this box: not the person the gift is for, not the others, not the notifications, not an AI assistant ([9.5 Wish lists: no reservations](#claude-envies)).
-- Tap the row (not the box) to open the wish in its list: that is where you cancel a reservation ([5.14 Reserve a wish, chip in](#reserver)).
+- Tap the row (not the box) to open the wish in its list: that is where you cancel a reservation ([5.15 Reserve a wish, chip in](#reserver)).
 - A gift leaves the list by itself when the person has marked it “Received”, when your reservation or participation ends, or when the wish or its list is deleted.
 
 <a id="nouveautes"></a>
 
-### 5.16 What's new
+### 5.17 What's new
 
 - In a shared list, Listo points out what the others added or changed since your last visit. Your own actions and deletions are never pointed out.
 - On “Lists”, a badge on the card's icon gives the number of new updates (“30+” after more than a month away).
@@ -1028,9 +1048,9 @@ In a wish list, any member can reserve a wish, even with “Read only”, except
 
 <a id="hors-ligne"></a>
 
-### 5.17 Offline and sync
+### 5.18 Offline and sync
 
-Without a network, you can keep adding, editing and checking, and writing in your notes ([5.12 Notes](#notes)). The changes are sent when the network comes back.
+Without a network, you can keep adding, editing and checking, and writing in your notes ([5.13 Notes](#notes)). The changes are sent when the network comes back.
 
 The badge at the top shows the state: “Up to date”, “Syncing…” or “Offline”, with the number of pending changes. Tap it to sync.
 
@@ -1038,13 +1058,13 @@ Sharing (a list or a note), the public link, duplicating, leaving a list or a no
 
 <a id="theme"></a>
 
-### 5.18 Light or dark theme
+### 5.19 Light or dark theme
 
 Settings, “My account”, “Appearance” section: “Light”, “Dark” or “Auto” (like the phone). The choice applies to this device. On a computer, it is in the same place: Settings, “My account”, “Appearance”.
 
 <a id="langue"></a>
 
-### 5.19 Language: French or English
+### 5.20 Language: French or English
 
 Settings, “My account”, “Language” section: “Automatic” (the language of the phone or the browser, otherwise the one chosen for the server), “Français” or “English”. The choice applies to your account, on all your devices; the app reloads in the chosen language. Your notifications also arrive in this language.
 
@@ -1052,14 +1072,14 @@ The names of lists, items, aisles and stores are not translated: they are your d
 
 <a id="ordinateur"></a>
 
-### 5.20 On a computer
+### 5.21 On a computer
 
 In a window at least 1,024 pixels wide (a computer, a tablet turned sideways), Listo switches to a two-area layout. Below that, you get the phone layout; switching from one to the other keeps the list open and closes any open windows.
 
 - On the left, the menu: “Search lists”, then “Home”, “Due”, “Lists” (with the number of lists) and “Notes” (with the number of notes), and at the bottom “New list” (“New note” on the notes screens), your account and Settings. The logo takes you back to “Home” (Home disabled: to the first screen you chose). The Home tiles are shown in three columns there.
 - The menu follows the screen: on “Lists”, in a list and on “To give” (Wishes highlighted), it also shows “Types” (Shopping, Tasks, Wishes, with their number of lists and the new-updates dot). A type shows only its lists in the middle; “Lists” shows them all. An open list highlights its type. Elsewhere (Home, Due, Notes, Settings…), the menu only has its fixed entries. While you search in the menu, the lists found are shown below.
 - In the middle, every screen (Home, Due, Lists, a list, “To give”, Notes, Settings, Help…) has the same width. At the top, on the title line: the status pill, the screen's buttons and the search; the line below holds the rest (counter, “All” / “Mine”, sort).
-- On the right, the open list: at the top, on the title line, the status pill, “Share” and the search, always shown; below, the counter ([5.9 Groups, sorting and counter](#tri)), then the add field, above the items. When you hover over a row (or when it has the keyboard focus), a pencil and a trash can appear one above the other; on a touch screen, they stay visible.
+- On the right, the open list: at the top, on the title line, the status pill, “Share” and the search, always shown; below, the counter ([5.10 Groups, sorting and counter](#tri)), then the add field, above the items. When you hover over a row (or when it has the keyboard focus), a pencil and a trash can appear one above the other; on a touch screen, they stay visible.
 - An item's details open in a panel on the right; “Share”, “New list”, “Edit list” and confirmations in a window in the middle. The rest of the screen is grayed out and inactive; Esc closes. Item details that were changed and not saved ask “Discard changes?” before closing.
 - “Share” (at the top of the list, or P key) opens the same choice as on the phone ([8.4 Owner: sharing and choosing permissions](#partager)): “With people on Listo” or “With a temporary link”. The other members have “People” instead: the list of people and their access, without being able to change anything.
 - Right-click on a row (or the Menu key, or Shift+F10): Edit, Check, Delete, depending on your access.
@@ -1097,7 +1117,7 @@ Ctrl+Z does not undo: adding an item (delete the item), a photo, a reservation o
 
 <a id="sous-taches"></a>
 
-### 5.21 Subtasks
+### 5.22 Subtasks
 
 In a task list, the owner turns on “Subtasks” in “Options for items” ([8.3 Owner: editing the list](#modifier)). A main task can then group subtasks: the list stays short, and each project has its steps.
 
@@ -1111,7 +1131,7 @@ In a task list, the owner turns on “Subtasks” in “Options for items” ([8
 - Subtasks keep the order chosen by hand, whatever the list's sorting: to start with, the order in which they were added (a new one goes at the end). To change it: expand the main task and tap the two arrows to the right of “Add a subtask” (“Reorder”). Drag a subtask by its handle (the three lines on the left), or tap “Move … up” and “Move … down”; “Done” closes the mode. Each move is saved right away, offline included; if two people move things at the same time, the last move wins.
 - Checked subtasks stay in their place, crossed out: you can see how far along you are. A checked main task goes to “Done” with its subtasks. “Remove done items” does not remove the checked subtasks of a main task that is still to do.
 - Deleting a main task also deletes its subtasks; “Undo” brings them all back.
-- The search also finds subtasks: they are shown under their main task. In “Due” ([5.11 Getting around: Home, Due](#echeances)), a subtask shows the name of its main task. The public link shows subtasks under their main task, read only.
+- The search also finds subtasks: they are shown under their main task. In “Due” ([5.12 Getting around: Home, Due](#echeances)), a subtask shows the name of its main task. The public link shows subtasks under their main task, read only.
 - Turning off “Subtasks” erases nothing: the tasks are shown in one flat list, and are grouped again if the option comes back. A duplicated list keeps its subtasks.
 
 <a id="notifications"></a>
@@ -1120,7 +1140,7 @@ In a task list, the owner turns on “Subtasks” in “Options for items” ([8
 
 Listo tells you about what concerns you: a change in a shared list, a reservation, a share, every morning the tasks for the day, and a task's reminder. Everything shows up on the Notifications page (the bell on Home), even with no phone signed up. On top of that, Listo can let you know on your phone or computer, without opening it: it's optional, the feature is off by default on the server, and then everyone chooses, device by device.
 
-The Settings screen, “Notifications”, has two parts: “In the app” (what's new, badges and glow: [5.16 What's new](#nouveautes)) and “On this device” (notifications, described here). The kinds (“Notifications you get”) apply both to the Notifications page and to your devices.
+The Settings screen, “Notifications”, has two parts: “In the app” (what's new, badges and glow: [5.17 What's new](#nouveautes)) and “On this device” (notifications, described here). The kinds (“Notifications you get”) apply both to the Notifications page and to your devices.
 
 <a id="notif-page"></a>
 
@@ -1165,7 +1185,7 @@ Four kinds of notifications, each enabled or disabled in Settings, “Notificati
 | “Sharing” | You're added to a list, a note or a project, or your access changes. | ‘Léa added you to “Home”’, ‘Léa shared the note “Travel” with you’ |
 | “Due” | Every morning around 8 AM, a single summary of the tasks due today and overdue, if there are any (with the cards of the projects shown in “Due”: [7.7 A project's cards in “Due”](#projets-echeances)). And a task's reminder, at the time chosen in its details ([5.2 Time and reminder](#heure)). | ‘3 tasks due today · 1 overdue’, ‘Reminder: a task today at 2:00 PM’ |
 
-You're never notified about what you do yourself (or about what an AI assistant does for you: [9. AI assistants (MCP)](#claude)). Unchecking and deleting are not notified. The due-date summary only counts task lists where due dates are turned on, and never tasks assigned to someone else. A task's reminder goes to the person it's assigned to, otherwise to all the members of the list. With the “Due” screen disabled (Settings, “Features”: [5.11 Getting around: Home, Due](#echeances)), the morning summary and reminders arrive as before.
+You're never notified about what you do yourself (or about what an AI assistant does for you: [9. AI assistants (MCP)](#claude)). Unchecking and deleting are not notified. The due-date summary only counts task lists where due dates are turned on, and never tasks assigned to someone else. A task's reminder goes to the person it's assigned to, otherwise to all the members of the list. With the “Due” screen disabled (Settings, “Features”: [5.12 Getting around: Home, Due](#echeances)), the morning summary and reminders arrive as before.
 
 <a id="notif-detail"></a>
 
@@ -1179,7 +1199,7 @@ You're never notified about what you do yourself (or about what an AI assistant 
 
 The list's ⋮ menu: “Turn off notifications”. It no longer sends you anything, neither on the Notifications page nor on your devices, whatever its kind (due-date summary included). “Turn notifications back on” brings them back. Everyone chooses for themselves; it's forgotten if you leave the list. A shared note has the same choice in its ⋮ menu.
 
-This is separate from “Hide what's new”, in the same menu (badges and glow, [5.16 What's new](#nouveautes)): you can keep what's new for a list without getting its notifications, and the other way around.
+This is separate from “Hide what's new”, in the same menu (badges and glow, [5.17 What's new](#nouveautes)): you can keep what's new for a list without getting its notifications, and the other way around.
 
 <a id="notif-limites"></a>
 
@@ -1195,7 +1215,7 @@ This is separate from “Hide what's new”, in the same menu (badges and glow, 
 
 A notification goes through your device's service: Apple (iPhone, iPad, Safari on Mac), Google (Chrome, Android, Edge on Android), Mozilla (Firefox) or Microsoft (Edge on Windows). The text is encrypted for your device only: these services can't read it. They see the time, the size of the message, and the device that receives it.
 
-This is the third exception to the principle ‘no data sent anywhere but your server’, along with the version check and scan mode ([1.2 What Listo doesn't do](#limites)). It only exists if the person who runs the server turns the feature on.
+This is the third exception to the principle ‘no data sent anywhere but your server’, along with the version check and scan mode; voice dictation is the fourth ([1.2 What Listo doesn't do](#limites)). It only exists if the person who runs the server turns the feature on.
 
 <a id="notif-serveur"></a>
 
@@ -1243,7 +1263,7 @@ The feature is disabled at first, for each account: nothing changes until you en
 Settings, “Features”, “Projects”: enable the switch. The choice is yours alone, on all your devices, and also works offline. Disabled again, projects disappear from your screens without deleting anything: your projects and the ones shared with you come back when you enable them again.
 
 - On the phone, the bottom bar then has six buttons: “Home”, “Due”, “Lists”, “Notes”, “Projects” and “Settings” (five if Home or notes are disabled). With text enlarged by the phone, a label can be cut short (‘Du…’): the name read by the screen reader stays complete.
-- Home gets a “Projects” tile, at the bottom, across the full width: by default, the number of your cards (assigned to you, not done), and the three most urgent (overdue first, then by due date); below, the project, the column and the due date (‘Overdue’ in red). A row opens the card; with no card for you, “No cards for you”. The title opens the “Projects” screen. In Settings, “Home”, the “Projects” row chooses what it shows: “My cards”, “My projects” or “One project” ([5.11 Getting around: Home, Due](#echeances)). Like the other tiles, it can be hidden and moved there; “Projects” can also become your first screen when Home is disabled.
+- Home gets a “Projects” tile, at the bottom, across the full width: by default, the number of your cards (assigned to you, not done), and the three most urgent (overdue first, then by due date); below, the project, the column and the due date (‘Overdue’ in red). A row opens the card; with no card for you, “No cards for you”. The title opens the “Projects” screen. In Settings, “Home”, the “Projects” row chooses what it shows: “My cards”, “My projects” or “One project” ([5.12 Getting around: Home, Due](#echeances)). Like the other tiles, it can be hidden and moved there; “Projects” can also become your first screen when Home is disabled.
 - The “Trash” in Settings gets a “Projects” tab ([7.10 Project trash](#projets-corbeilles)).
 
 <a id="projets-creer"></a>
@@ -1280,7 +1300,7 @@ Each field of a card is always there, with its “+” or, when empty, a line to
 - The “Done” box is the only mark of a done card: the due date stays, in green, with a check mark. A done card is no longer overdue and has no reminder; it doesn't change column: put it away yourself (in ‘Published’, for example), or delete it. An overdue card has its date in red, with a triangle.
 - Labels: “Label” (or its “+”) adds or removes the project's labels (10 at most per card).
 - Priority (when the project's “Priority” option is enabled): “Low”, “Normal” or “High”. Disabled, the priority is kept without being shown.
-- Description: tap the text to write it (“Add a description” when it is empty); the same formatting as notes, with the formatting bar while typing ([5.12 Notes](#notes)). Checkboxes make a task list: ‘2/3’ above (boxes checked out of boxes), and a box is checked with one tap, without typing, even if someone checks another one at the same moment.
+- Description: tap the text to write it (“Add a description” when it is empty); the same formatting as notes, with the formatting bar while typing ([5.13 Notes](#notes)). Checkboxes make a task list: ‘2/3’ above (boxes checked out of boxes), and a box is checked with one tap, without typing, even if someone checks another one at the same moment.
 - If someone changed the description while you were writing, nothing is overwritten: the card is “To check” and you choose “Keep mine”, “Take theirs”, “Keep both” (your text is added below theirs, after a ‘Version by Guillaume, Nov 25 9:04 PM’ line) or “Decide later”.
 - Links: a title (optional) and an address starting with http:// or https:// (20 links at most). Tap the title to open it in a new tab; ⋮: “Edit link”, “Copy address”, “Remove”. Listo never opens these addresses itself.
 - A Contributor on someone else's card assigned to them: they can edit everything on it and move it, and “Remove me” from the people; they can neither assign anyone nor delete it. Once removed, they can only read it.
@@ -1315,11 +1335,11 @@ Below an open card's links, two tabs: “Comments” (with their number) and “
 
 A project's ⋮ menu: “Show in Due”, a switch, disabled at first (a check mark says when it is enabled); it is only there when the project's “Due dates” option is enabled ([7.8 The project's columns and labels](#projets-colonnes)). It is your choice for this project only: Léa may want ‘Home repairs’ in her Due screen, and Guillaume not. Nobody else sees it; it also works offline, whatever your role.
 
-- When it is enabled, this project's dated cards that are not done appear on the “Due” screen ([5.11 Getting around: Home, Due](#echeances)), mixed with the tasks, in the same groups (“Overdue”, “Today”, “Tomorrow”, “This week”, “Later”), with the projects icon and ‘DomoPi Articles · Review’ (the project and the column) instead of the list's name, then the priority (if the project's option is enabled), the date and time, and the people.
+- When it is enabled, this project's dated cards that are not done appear on the “Due” screen ([5.12 Getting around: Home, Due](#echeances)), mixed with the tasks, in the same groups (“Overdue”, “Today”, “Tomorrow”, “This week”, “Later”), with the projects icon and ‘DomoPi Articles · Review’ (the project and the column) instead of the list's name, then the priority (if the project's option is enabled), the date and time, and the people.
 - Tapping the row opens the card. The box checks “Done” if you can edit the card ([7.9 Sharing a project, the four roles](#projets-roles)): the card leaves the screen, and “Undo” brings it back. Otherwise, the row has no box.
 - “Mine” keeps the cards assigned to you and the ones assigned to no one; “All”, all the dated cards of these projects.
 - The numbers on “Due” (bottom bar, menu on the left), Home's “Due” tile and the morning summary count them too (the summary then says ‘2 items due today · 1 overdue’ and opens “Due”). A project whose notifications you turned off stays on the screen, but is not in the summary.
-- A card's reminder doesn't depend on this choice ([7.6 Projects' new activity and notifications](#projets-notifications)). Projects disabled (Settings, “Features”): no cards in “Due”; the choice is kept for when you enable them again. “Due” disabled for you (Settings, “Features”: [5.11 Getting around: Home, Due](#echeances)): “Show in Due” is no longer in the ⋮ menu, and your choice is kept the same way.
+- A card's reminder doesn't depend on this choice ([7.6 Projects' new activity and notifications](#projets-notifications)). Projects disabled (Settings, “Features”): no cards in “Due”; the choice is kept for when you enable them again. “Due” disabled for you (Settings, “Features”: [5.12 Getting around: Home, Due](#echeances)): “Show in Due” is no longer in the ⋮ menu, and your choice is kept the same way.
 
 <a id="projets-colonnes"></a>
 
@@ -1384,7 +1404,7 @@ In one of your projects, “Share” (the people button at the top, or the ⋮ m
 
 ## 8. Role by role
 
-On each list, everyone has a role: owner, contributor (“Can edit”), read only, or visitor through the public link. The Admin, for their part, manages the accounts. The table below sums up who can do what; the sections that follow go into detail. A shared note has the same permissions, in a simpler form: [5.13 Sharing a note](#notes-partage).
+On each list, everyone has a role: owner, contributor (“Can edit”), read only, or visitor through the public link. The Admin, for their part, manages the accounts. The table below sums up who can do what; the sections that follow go into detail. A shared note has the same permissions, in a simpler form: [5.14 Sharing a note](#notes-partage).
 
 | Action | Owner | Contributor | Read only | Visitor | Admin |
 | --- | --- | --- | --- | --- | --- |
@@ -1424,7 +1444,7 @@ Settings, “Administration” (visible only to an Admin).
 
 **“Labels” tab**
 
-- Note labels, shared by the whole household ([5.12 Notes](#notes)), with the number of notes that carry each one (never which ones). It stays there even if you disabled notes for yourself.
+- Note labels, shared by the whole household ([5.13 Notes](#notes)), with the number of notes that carry each one (never which ones). It stays there even if you disabled notes for yourself.
 - The pencil renames the label and changes its color; a name already taken by another label (ignoring capitals and accents) is refused.
 - The trash can deletes the label, after confirmation: it is removed from its notes, without touching the notes.
 - Labels are created from a note, by any account.
@@ -1432,7 +1452,7 @@ Settings, “Administration” (visible only to an Admin).
 **Can / can't**
 
 - Can: manage accounts, stores, aisles, items and note labels; see whether a new version exists (Settings › “About”).
-- Can't: see the content, the name or the members of other people's lists. An Admin sees a list only if it's shared with them, with the permission chosen by its owner. The same goes for notes ([5.12 Notes](#notes)) and projects ([7.9 Sharing a project, the four roles](#projets-roles)).
+- Can't: see the content, the name or the members of other people's lists. An Admin sees a list only if it's shared with them, with the permission chosen by its owner. The same goes for notes ([5.13 Notes](#notes)) and projects ([7.9 Sharing a project, the four roles](#projets-roles)).
 - Other accounts' AI assistant connections: see [9.10 See and disconnect an AI assistant](#claude-connexions).
 - Finding out that a new version exists: [10.9 Knowing a new version exists](#version).
 
@@ -1451,7 +1471,7 @@ On “Lists”, tap “+” at the top right (on a computer: “New list”). Gi
 
 ### 8.3 Owner: editing the list
 
-The list's ⋮ menu, “Edit”: the title, the type, the store, the icon. For a task list, “Options for items” turns priority, due date, assignment and subtasks on or off ([5.21 Subtasks](#sous-taches)); for a wish list, “Priority”. “After adding” chooses between “Stay on the list” and “Open item details”. Only the owner edits the list.
+The list's ⋮ menu, “Edit”: the title, the type, the store, the icon. For a task list, “Options for items” turns priority, due date, assignment and subtasks on or off ([5.22 Subtasks](#sous-taches)); for a wish list, “Priority”. “After adding” chooses between “Stay on the list” and “Open item details”. Only the owner edits the list.
 
 - Changing the type doesn't erase anything. A shopping list that becomes a task list hides its aisles, its store and its barcodes; a task list that becomes a shopping list hides priority and due date. Everything comes back if the list goes back to its original type. The form reminds you of this before saving.
 - Changing the store: each item keeps its aisle if it's also used in the new store, otherwise it goes to the aisle with the same name; failing that, it goes to “No aisle”. The “Put items in aisles” window then opens so you can choose an aisle right away (or later, from the item's details).
@@ -1475,7 +1495,7 @@ The list's ⋮ menu (or its card's ⋯ menu), “Share”: a small choice opens,
 
 ### 8.5 Owner: wish list
 
-A wish list gathers gift ideas for one person, the recipient. The people close to them can reserve a wish ([5.14 Reserve a wish, chip in](#reserver)). The surprise is kept: the recipient never sees that a wish is reserved, nor by whom, nor how many people are chipping in, even if they created the list themselves ([8.11 Recipient of a wish list](#role-beneficiaire)).
+A wish list gathers gift ideas for one person, the recipient. The people close to them can reserve a wish ([5.15 Reserve a wish, chip in](#reserver)). The surprise is kept: the recipient never sees that a wish is reserved, nor by whom, nor how many people are chipping in, even if they created the list themselves ([8.11 Recipient of a wish list](#role-beneficiaire)).
 
 - “Who is it for?” is chosen when the list is created: “Me”, another account, or “Someone without an account” (a child, for example). It can't be changed afterwards, and the list can't change type anymore.
 - A shopping or task list can become a wish list: in “Edit list”, choose “Wishes”, then “Who is it for?”. This is permanent, it needs a network connection, and nothing is erased: quantities and due dates are kept without being shown, checked items become “Received”, and an active public link is stopped.
@@ -1489,7 +1509,7 @@ A wish list gathers gift ideas for one person, the recipient. The people close t
 
 ### 8.6 Owner: the public link
 
-“Share” (⋮ menu), then “With a temporary link”, opens “Share with a temporary link”: “Create link” creates an address that you send to a person without an account. They see the list as read only ([8.10 Public link visitor](#role-visiteur)). A note has its own public link too, with the same rules: “Share” in its ⋮ menu ([5.13 Sharing a note](#notes-partage)).
+“Share” (⋮ menu), then “With a temporary link”, opens “Share with a temporary link”: “Create link” creates an address that you send to a person without an account. They see the list as read only ([8.10 Public link visitor](#role-visiteur)). A note has its own public link too, with the same rules: “Share” in its ⋮ menu ([5.14 Sharing a note](#notes-partage)).
 
 - Duration: 1 hour, 24 hours, 7 days, 30 days, “Custom” or “Unlimited”. “Change duration” changes it.
 - “Protect with a password”: the password is shown only once. Write it down.
@@ -1505,7 +1525,7 @@ A wish list gathers gift ideas for one person, the recipient. The people close t
 - “Duplicate” (the list's ⋮ menu) creates a copy in your name, with or without its items (all unchecked). The copy is private: the people the list is shared with, the public link and the photos are not copied.
 - The list's ⋮ menu, “Delete”: a confirmation first reminds you what the list contains and who it's shared with. The list then disappears for everyone, and its public link stops.
 - A deleted list stays in your “Trash” (Settings, “Lists” tab) for 30 days, then it's erased for good. Only its owner sees it there; each row shows its type, its number of items, the day it was deleted and the number of days left.
-- The “Trash” has two tabs, “Lists” and “Notes” (your deleted notes: [5.12 Notes](#notes)), and a third one, “Projects”, when you use projects ([7.10 Project trash](#projets-corbeilles)); each with its number when there are any. It opens on “Lists”, unless only notes (or projects) are waiting there; the chosen tab stays when you go back. If you disabled notes (Settings, “Features”) and projects are disabled too, it has no tabs: only your lists.
+- The “Trash” has two tabs, “Lists” and “Notes” (your deleted notes: [5.13 Notes](#notes)), and a third one, “Projects”, when you use projects ([7.10 Project trash](#projets-corbeilles)); each with its number when there are any. It opens on “Lists”, unless only notes (or projects) are waiting there; the chosen tab stays when you go back. If you disabled notes (Settings, “Features”) and projects are disabled too, it has no tabs: only your lists.
 - “Restore” puts it back the way it was, for everyone it was shared with: items, each person's permission, settings, photos, reservations. It needs a network connection. Its public link doesn't come back: create it again if needed.
 - “Delete for good” (a row's red trash can) erases the list right away, with its items and photos; “Empty the trash”, at the top, erases all the lists shown. Both ask for confirmation and need a network connection, and nothing comes back afterwards: the list can no longer be restored.
 - The owner doesn't leave their list: they delete it, or keep it.
@@ -1577,7 +1597,7 @@ This access only exists if the person who runs the server has turned it on ([9.1
 - Task that repeats ([5.3 Repeating tasks](#repeter)): ‘Trash, every Monday and Thursday.’ ‘Rent, on the 5th of every month.’ ‘The meeting, on the first Monday of the month.’ ‘Stop repeating the watering.’ The assistant tells you the next date. If it checks a task that repeats, the task comes back on its next date, and the assistant tells you that date.
 - Rename or add details: ‘Rename milk to 2% milk’, ‘Add the note organic to the apples.’
 - Move to an aisle: ‘Put the milk in the dairy aisle.’
-- Subtasks ([5.21 Subtasks](#sous-taches)): ‘Add the steps Batch 1, Batch 2 and Batch 3 under the Authelia task.’ ‘Put Bitwarden under the Accounts task.’ ‘Take Mac out of its main task.’ ‘Put Check backups first under Authelia.’
+- Subtasks ([5.22 Subtasks](#sous-taches)): ‘Add the steps Batch 1, Batch 2 and Batch 3 under the Authelia task.’ ‘Put Bitwarden under the Accounts task.’ ‘Take Mac out of its main task.’ ‘Put Check backups first under Authelia.’
 - Notes ([9.6 Notes](#claude-notes)): ‘What's in my Codes note?’ ‘Add some AA batteries to my To buy soon note.’ ‘Create a Gift ideas note with the Family label.’ ‘Put the Recipes label on the Crumble note.’ ‘Move the Draft note to the trash.’
 - Projects ([9.7 Projects](#claude-projets)): ‘Which cards are assigned to me in DomoPi Articles?’ ‘Add a Proxmox 9 card in the Ideas column, for Léa, with the Proxmox label.’ ‘Move the 2FAuth card to Review.’ ‘Recreate my Planka Blog board in Listo.’
 
@@ -1618,18 +1638,18 @@ An AI assistant never receives any reservation data, for anyone: not who reserve
 
 ### 9.6 Notes
 
-An AI assistant sees your notes as you do ([5.12 Notes](#notes)): yours and those shared with you, with your right on each one, never other people's notes or your trash. It acts on your behalf: a note it adds to shows “Edited by” you, and the people of the note are told just as if you had done it yourself ([5.13 Sharing a note](#notes-partage)).
+An AI assistant sees your notes as you do ([5.13 Notes](#notes)): yours and those shared with you, with your right on each one, never other people's notes or your trash. It acts on your behalf: a note it adds to shows “Edited by” you, and the people of the note are told just as if you had done it yourself ([5.14 Sharing a note](#notes-partage)).
 
 - Read: it sees the list of your notes (title, start of the text, labels, pin), then the text of a note.
 - Add to a note: it adds text at the end of a note, on a new line, without touching the rest. It's the safest way: nothing is lost, even if someone is writing in the note at the same time.
-- Formatting: it reads the text with its marks and can use them when writing (for example a checkbox, `- [ ] AA batteries`) ([5.12 Notes](#notes)).
+- Formatting: it reads the text with its marks and can use them when writing (for example a checkbox, `- [ ] AA batteries`) ([5.13 Notes](#notes)).
 - Replace the whole text: only if the note hasn't changed since it read it; otherwise nothing is written and it has to read it again. It must ask you to confirm first.
 - Create a note: it's yours, shared with no one.
 - Labels: it only sets labels that already exist (capitals and accents ignored); with an unknown name, nothing is done. It can create a label if you ask it to.
-- Delete: only your notes, and only to the trash, where you can restore it for 30 days ([5.12 Notes](#notes)). It must ask you to confirm first; it can never delete it for good.
+- Delete: only your notes, and only to the trash, where you can restore it for 30 days ([5.13 Notes](#notes)). It must ask you to confirm first; it can never delete it for good.
 - With the “Read only” right on a note, it can only read it, even with “Read and write”.
 
-Notes disabled for you in Settings, “Features” ([5.11 Getting around: Home, Due](#echeances)), or not allowed for your account by the Admin: the assistant can't reach them at all, and it tells you so. A connection limited to “Some lists” sees no notes: reconnect the assistant with “All my lists, notes and projects” ([9.9 Connect an AI assistant](#claude-connecter)).
+Notes disabled for you in Settings, “Features” ([5.12 Getting around: Home, Due](#echeances)), or not allowed for your account by the Admin: the assistant can't reach them at all, and it tells you so. A connection limited to “Some lists” sees no notes: reconnect the assistant with “All my lists, notes and projects” ([9.9 Connect an AI assistant](#claude-connecter)).
 
 <a id="claude-projets"></a>
 
@@ -1794,7 +1814,7 @@ After turning it on, once, before any regular use (here with Claude):
 
 ### 10.1 I have no network
 
-Keep going: adding, editing and checking work offline, and the badge at the top counts the pending changes ([5.17 Offline and sync](#hors-ligne)). They go out on their own when the network comes back. Sharing, the public link, the trash and reservations wait for the network.
+Keep going: adding, editing and checking work offline, and the badge at the top counts the pending changes ([5.18 Offline and sync](#hors-ligne)). They go out on their own when the network comes back. Sharing, the public link, the trash and reservations wait for the network.
 
 <a id="faq-photo"></a>
 

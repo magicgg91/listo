@@ -17,6 +17,13 @@
 //   invite-fonctions-1), avec la phrase « Seules les fonctions que l'Admin
 //   a autorisées… » quand il en manque une (ou pour un invité) ; aucune
 //   autorisée : une phrase seule, l'Admin s'en charge.
+// - Groupe « Saisie » (décision du 1er décembre 2026, maquettes validées) :
+//   « Dictée vocale », désactivée au départ, sans case de l'Admin (proposée
+//   avec les Listes ou les Notes). L'activer ouvre d'abord une feuille de
+//   confirmation (où va la voix, ce que Listo garde ; screens/
+//   dictation.js) ; la désactiver se fait tout de suite. Navigateur qui ne
+//   sait pas reconnaître la voix : la ligne est grisée, « Non disponible sur
+//   ce navigateur », interrupteur inactif.
 // Textes posés avec textContent (h()) ; aucun curseur mis tout seul.
 
 import { h, replace } from '../dom.js';
@@ -24,7 +31,9 @@ import { goBack } from '../router.js';
 import { app, onDataChange, allowedNow } from '../app.js';
 import * as actions from '../actions.js';
 import { drawWhenIdle } from '../ui.js';
-import { FEATURES, normalizeFeatures, offeredFeatures } from '../features.js';
+import { SCREEN_FEATURES, normalizeFeatures, offeredFeatures, offeredInputFeatures } from '../features.js';
+import { dictationSupported } from '../dictation.js';
+import { askDictationConsent } from './dictation.js';
 import { topbar } from './settings.js';
 import { t } from '../i18n.js';
 
@@ -35,7 +44,15 @@ const FEATURE_INFO = {
   lists: { name: () => t('reglages.fonctions.listes'), sub: () => t('reglages.fonctions.listes.detail') },
   notes: { name: () => t('reglages.fonctions.notes'), sub: () => t('reglages.fonctions.notes.detail') },
   projects: { name: () => t('reglages.fonctions.projets'), sub: () => t('reglages.fonctions.projets.detail') },
+  // Groupe « Saisie »
+  dictation: { name: () => t('reglages.fonctions.dictee'), sub: () => t('reglages.fonctions.dictee.detail') },
 };
+
+// Fonctions dont l'activation demande d'abord une confirmation (feuille)
+const ASK_BEFORE_ON = { dictation: askDictationConsent };
+// Fonctions qui dépendent du navigateur : null si elles y marchent, sinon
+// le texte qui remplace la phrase (ligne grisée, interrupteur inactif)
+const UNAVAILABLE = { dictation: () => (dictationSupported(window) ? null : t('reglages.fonctions.dictee.indisponible')) };
 
 export function renderFeatures(onLeave = () => {}) {
   const body = h('div', { class: 'body' });
@@ -46,10 +63,11 @@ export function renderFeatures(onLeave = () => {}) {
   const featureRow = (features, name) => {
     const info = FEATURE_INFO[name];
     const on = features[name];
-    return h('div', { class: 'toggle-row' },
+    const unavailable = UNAVAILABLE[name]?.() ?? null;
+    return h('div', { class: `toggle-row${unavailable ? ' toggle-row--off' : ''}` },
       h('div', { class: 'grow' },
         h('span', { class: 'row__title', id: `fonction-${name}-titre` }, info.name()),
-        h('span', { class: 'row__sub', id: `fonction-${name}-aide` }, info.sub())),
+        h('span', { class: 'row__sub', id: `fonction-${name}-aide` }, unavailable ?? info.sub())),
       h('button', {
         class: 'switch',
         type: 'button',
@@ -58,7 +76,12 @@ export function renderFeatures(onLeave = () => {}) {
         'aria-labelledby': `fonction-${name}-titre`,
         'aria-describedby': `fonction-${name}-aide`,
         'data-key': name,
-        onClick: () => actions.setFeatures({ [name]: !on }),
+        disabled: Boolean(unavailable),
+        onClick: async () => {
+          // Activation : la feuille de confirmation d'abord (annulée : rien ne change)
+          if (!on && ASK_BEFORE_ON[name] && !(await ASK_BEFORE_ON[name]())) return;
+          actions.setFeatures({ [name]: !on });
+        },
       }));
   };
 
@@ -71,8 +94,10 @@ export function renderFeatures(onLeave = () => {}) {
     // ont toujours, sans ligne)
     const role = app.user?.role;
     const offered = offeredFeatures(allowed, role);
-    const limited = role === 'guest' || offered.length < FEATURES.filter((name) => name !== 'lists').length;
-    const key = JSON.stringify([features, offered, limited]);
+    const limited = role === 'guest' || offered.length < SCREEN_FEATURES.filter((name) => name !== 'lists').length;
+    // Groupe « Saisie » (« Dictée vocale », avec les Listes ou les Notes)
+    const inputs = offeredInputFeatures(allowed);
+    const key = JSON.stringify([features, offered, limited, inputs]);
     if (key === drawn) return;
     drawn = key;
     const held = body.contains(document.activeElement) ? document.activeElement.dataset?.key : null;
@@ -81,6 +106,8 @@ export function renderFeatures(onLeave = () => {}) {
       offered.length
         ? h('div', { class: 'group list-options' }, offered.map((name) => featureRow(features, name)))
         : h('div', { class: 'group group--pad' }, h('p', { class: 'muted' }, t('reglages.fonctions.aucune'))),
+      inputs.length ? h('h2', { class: 'section-title' }, t('reglages.fonctions.saisie')) : null,
+      inputs.length ? h('div', { class: 'group list-options' }, inputs.map((name) => featureRow(features, name))) : null,
       h('div', { class: 'group-after' }, h('p', { class: 'muted' }, t(limited ? 'reglages.fonctions.note.autorisees' : 'reglages.fonctions.note'))));
     if (held) body.querySelector(`[data-key="${held}"]`)?.focus();
   }

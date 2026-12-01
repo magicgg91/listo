@@ -84,7 +84,7 @@ export default {
       title: 'What Apple, Google, Mozilla and Microsoft see',
       blocks: [
         "A notification goes through your device's service: Apple (iPhone, iPad, Safari on Mac), Google (Chrome, Android, Edge on Android), Mozilla (Firefox) or Microsoft (Edge on Windows). The text is encrypted for your device only: these services can't read it. They see the time, the size of the message, and the device that receives it.",
-        "This is the third exception to the principle ‘no data sent anywhere but your server’, along with the version check and scan mode ([[limites]]). It only exists if the person who runs the server turns the feature on.",
+        "This is the third exception to the principle ‘no data sent anywhere but your server’, along with the version check and scan mode; voice dictation is the fourth ([[limites]]). It only exists if the person who runs the server turns the feature on.",
       ],
     },
     {

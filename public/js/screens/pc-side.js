@@ -38,6 +38,7 @@
 // défilement conservés) ; seul ce qui dépend de l'écran change.
 // Rien ici ne donne un droit : chaque action est revérifiée par le serveur.
 
+import { noteDictationButton } from './dictation.js';
 import { h, icon, iconButton, avatar, replace } from '../dom.js';
 import { navigate, pathFor } from '../router.js';
 import { newsBadgeLabel } from '../format.js';
@@ -175,6 +176,11 @@ export function createPcSide() {
   // des notes (même touche N)
   const newList = h('button', { class: 'btn btn--primary btn--block', type: 'button', 'aria-keyshortcuts': 'N', onClick: () => navigate('newList') }, icon('plus', 'icon--sm'), t('navigation.nouvelleListe'), keycap('N'));
   const newNote = h('button', { class: 'btn btn--primary btn--block', type: 'button', 'aria-keyshortcuts': 'N', hidden: true, onClick: () => navigate('newNote', {}, { replace: ['note', 'newNote'].includes(selected.name) }) }, icon('plus', 'icon--sm'), t('navigation.nouvelleNote'), keycap('N'));
+  // « Dictée vocale » activée : un micro à côté de « Nouvelle note », qui
+  // ouvre la fenêtre « Note dictée » (screens/dictation.js) ; la ligne suit
+  // « Nouvelle note » (cachée avec lui)
+  const noteMic = noteDictationButton({ className: 'btn btn--secondary btn--icon dictee-pcmic', iconClass: 'icon--sm' });
+  const newNoteRow = h('div', { class: 'dictee-pcrow', hidden: true }, newNote, noteMic.el);
   // Écrans des projets : « Nouveau projet », ou « Nouvelle carte » dans un
   // projet (le champ « Ajouter une carte » de la colonne qui a le focus,
   // sinon de la première : geste fait pour écrire)
@@ -262,6 +268,7 @@ export function createPcSide() {
     newProject.hidden = !onProjects || canAdd || !canCreateProjects();
     newList.hidden = !listsUsed || onProjects || (notesUsed && NOTE_SCREENS.includes(selected.name));
     newNote.hidden = onProjects || !(notesUsed && NOTE_SCREENS.includes(selected.name));
+    newNoteRow.hidden = newNote.hidden;
   };
   const stopDay = watchNewDay(drawFixed);
   // Une tâche du jour à heure précise passe « En retard » à son heure
@@ -424,7 +431,7 @@ export function createPcSide() {
     filler,
     h('div', { class: 'pc-side__foot' },
       newList,
-      newNote,
+      newNoteRow,
       newProject,
       newCard,
       h('div', { class: 'pc-user' },
@@ -465,6 +472,7 @@ export function createPcSide() {
     },
     dispose() {
       unsubscribe();
+      noteMic.dispose();
       idle.stop();
       stopDay();
       stopMinute();

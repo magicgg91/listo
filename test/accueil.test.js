@@ -208,6 +208,8 @@ test('Accueil : ni bandeau du bas ni loupe ; nombres lus avec leur libellé ; co
   assert.match(home, /requests > 0 \? row\(\{/);
   // Une ligne de type ouvre « Listes » sur ce type : filtre retenu (téléphone), type du menu (ordinateur)
   assert.match(home, /if \(pc\) setPcListType\(type\);\s*else if \(type !== null\) saveTypeFilter\(type\);/);
+  // Le titre de la tuile ouvre « Listes » sur « Toutes », téléphone compris
+  assert.match(home, /const open = \(\) => \{\s*pick\('all'\);\s*navigate\('lists'\);/);
   // Compte : Mon compte, Notifications (Réglages › Notifications pour l'instant), Réglages
   assert.match(home, /navigate\('account'\)[\s\S]*navigate\('inbox'\)[\s\S]*navigate\('settings'\)/);
   assert.equal(pathFor('notifications'), '#/reglages/notifications');

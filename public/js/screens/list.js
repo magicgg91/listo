@@ -76,6 +76,7 @@ import { loupeButton } from '../tabbar.js';
 import { isSearching, filterListView, highlightParts, resultsLabel } from '../search.js';
 import { REPEAT_CHOICES, WEEKDAYS, MONTH_WEEKS, parseRepeat, makeRepeat, isOccurrence, firstOccurrence, weekdayOf, monthWeekOf, repeatSentence, repeatChip } from '../repeat.js';
 import { REMINDERS, reminderLabel, timeLabel, isDueTime } from '../due-time.js';
+import { listDictation } from './dictation.js';
 
 export function renderList(listId, onLeave) {
   const pc = isDesktop(); // interface ordinateur (voir en tête du fichier)
@@ -384,6 +385,7 @@ export function renderList(listId, onLeave) {
   // (téléphone : recherche ouverte ; ordinateur : curseur dans le champ)
   function showAddbar() {
     addbar.hidden = !editable() || (pc ? search.focused : search.open);
+    dictation.refresh(); // barre cachée ou lecture seule : ni micro ni écoute
     // La loupe garde sa place pendant la recherche (barre seulement cachée)
     loupeDock?.classList.toggle('list-dock--high', editable());
   }
@@ -1171,9 +1173,15 @@ export function renderList(listId, onLeave) {
   // d'écran, touche Entrée) : un seul ajout par appui.
   // Champ vide (liste de courses) : « + » ouvre « Souvent ajoutés », sans
   // clavier (jamais de curseur automatique)
-  const plus = taps.button(() => (input.value.trim() ? addTyped(input.value) : openHabitual()), { persistent: true });
+  // Pendant une dictée : l'écoute s'arrête d'abord, le texte affiché reste
+  // dans le champ et c'est lui qui est ajouté (screens/dictation.js)
+  const plus = taps.button(() => {
+    dictation.commit();
+    return input.value.trim() ? addTyped(input.value) : openHabitual();
+  }, { persistent: true });
+  const addField = h('label', { class: 'addbar__field' }, input);
   const addForm = h('form', { class: 'addbar__row', novalidate: true },
-    h('label', { class: 'addbar__field' }, input),
+    addField,
     scanner.button,
     h('button', {
       class: 'btn btn--primary btn--icon',
@@ -1197,11 +1205,29 @@ export function renderList(listId, onLeave) {
   // la barre d'ajout (décision du 11 novembre 2026), ou seule en bas en
   // lecture seule (pas de barre)
   const loupeDock = pc ? null : h('div', { class: 'list-dock' }, loupe.el);
+  // « Dictée vocale » (Réglages › Fonctions ; décision du 1er décembre
+  // 2026) : le micro au bout du champ, avant « Scanner » et « + ». Il écrit
+  // dans le champ pendant qu'on parle ; rien n'est ajouté avant « + » ou
+  // Entrée. Caché si la dictée n'est pas activée, si le navigateur ne sait
+  // pas reconnaître la voix, ou en lecture seule.
+  const dictation = listDictation({
+    input,
+    field: addField,
+    addbar,
+    getList: () => view?.list ?? null,
+    canUse: () => editable() && !addbar.hidden,
+    scanButton: scanner.button,
+    loupe: loupeDock,
+    pc,
+  });
+  addField.append(dictation.el);
+  onLeave(() => dictation.dispose());
 
   // Touche Entrée : le navigateur « clique » le bouton « + » (ajout ci-dessus,
   // envoi du formulaire annulé) ; ceci n'est qu'un secours, sans doublon
   addForm.addEventListener('submit', (event) => {
     event.preventDefault();
+    dictation.commit();
     addTyped(input.value);
   });
   // Téléphone : pendant qu'on écrit dans le champ d'ajout, la loupe (qui
@@ -1489,6 +1515,7 @@ export function renderList(listId, onLeave) {
     // rayon ou du magasin est fermée sans choisir)
     const item = await addNamed(name, quantity ? { quantity } : {}, () => {
       input.value = '';
+      dictation.sync(); // « … seront ajoutés » s'en va avec le texte
     });
     // Toutes les listes : l'ajout se termine (plus de curseur dans le champ,
     // clavier replié) et l'article ou l'élément ajouté est montré dans la
@@ -1536,6 +1563,7 @@ export function renderList(listId, onLeave) {
     if (!editable() || !view) return; // passée en lecture seule entre-temps
     const list = view.list;
     input.value = '';
+    dictation.sync();
     let last = null;
     for (const [index, { name, quantity }] of entries.entries()) {
       last = (await createItem(name, { ...places[index], ...(quantity ? { quantity } : {}) })) || last;

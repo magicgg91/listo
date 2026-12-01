@@ -82,6 +82,10 @@ export default {
   'reglages.fonctions.notes.detail': 'Des textes libres, à garder pour soi ou à partager.',
   'reglages.fonctions.projets': 'Projets',
   'reglages.fonctions.projets.detail': 'Des tableaux de cartes rangées en colonnes (idées, en cours, fait…), à partager.',
+  'reglages.fonctions.saisie': 'Saisie',
+  'reglages.fonctions.dictee': 'Dictée vocale',
+  'reglages.fonctions.dictee.detail': 'Un bouton micro pour dicter dans les listes et créer une note rapide. Votre voix est transcrite par Apple ou Google ; Listo ne garde que le texte.',
+  'reglages.fonctions.dictee.indisponible': 'Non disponible sur ce navigateur',
   'reglages.fonctions.note': 'Vaut pour tous vos appareils.',
   // Fonctions autorisées par l'Admin (docs/cadrage-comptes.md, étape 2)
   'reglages.fonctions.note.autorisees': 'Seules les fonctions que l\'Admin a autorisées pour votre compte sont proposées. Vaut pour tous vos appareils.',

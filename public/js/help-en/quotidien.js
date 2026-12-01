@@ -8,7 +8,7 @@ export default {
       id: 'ajouter',
       title: 'Add, edit, check, delete',
       blocks: [{ ul: [
-        'Add: type the name in the field at the bottom of the list, then tap “+”. Suggestions appear while you type. In a shopping list, for a new item, Listo asks for its aisle, then remembers it.',
+        'Add: type the name in the field at the bottom of the list, then tap “+”. Suggestions appear while you type. In a shopping list, for a new item, Listo asks for its aisle, then remembers it. With “Voice dictation”, a mic at the end of the field writes what you say ([[dictee]]).',
         '“Often added” (shopping lists): tap the field without typing anything, or tap “+” right away (without the keyboard), to see the items added most often at this store over the last two months, except those already on the list to buy. One tap adds the item (if it is in “In the cart”, it comes back to the list); the panel stays open so you can add more. The “Close” cross, or a tap on the list, closes it; as soon as you type, the usual suggestions come back. An item you no longer buy: swipe its row to the left, then “Remove” (on a computer, the crossed-out eye at the end of the row). It is no longer suggested at this store, for the whole family, until someone adds it again.',
         'After adding, the keyboard closes. If the list is set to “Open item details”, the details of what you just added open (without the keyboard): set the quantity, note, priority or due date, then tap the floppy disk; the cross closes them without changing anything, and the row stays added.',
         'Edit: tap the row. The item details open; the floppy disk saves.',
@@ -106,6 +106,24 @@ export default {
       ],
     },
     {
+      id: 'dictee',
+      title: 'Dictate instead of typing',
+      blocks: [
+        '“Voice dictation” writes what you say. It is disabled at first: enable it for yourself in Settings, “Features”, “Input” group. A sheet first says where your voice goes; “Enable” confirms. The choice applies to all your devices, but the mic only appears on a browser that can recognize speech (Safari on iPhone, Chrome on Android and on a computer, Edge); elsewhere, the row is greyed out: “Not available on this browser”.',
+        { ul: [
+          'In a list (shopping, tasks or wishes): tap the mic at the end of the add field, before “Scan a product” in a shopping list. The mic turns red, the field gets a red outline and “Listening…” shows above it: speak, and the text is written in the field. Listening stops by itself after a silence, or with a tap on the mic or on “Listening…”.',
+          'Nothing is added before “+” (or Enter): read it over, fix it if needed by tapping the field, then “+”. In a shopping or task list, ‘3 items will be added’ warns you when the dictated text gives several (commas separate them, as when you type: [[plusieurs]]); a wish list keeps a single wish.',
+          'The keyboard does not open to dictate, and dictation never puts the cursor in the field.',
+          'Quick note: on the “Notes” screen, the mic just before “+”; on Home, “Dictate” below “New note” (read as “Dictate a note”); on a computer, the mic next to “New note”, at the bottom of the menu on the left. The “Dictated note” sheet listens right away and shows the text. A tap on the big mic stops, another one resumes (“Tap to resume”): the text is added at the end. “Save note” (greyed out while listening and as long as nothing has been said) creates a note without a title, whose first words serve as its title; “Note created” shows, with “Open”. “Cancel” keeps nothing.',
+          'In an open note or card description, there is no mic: the one on the phone\'s keyboard is enough.',
+          'Offline, the mic is greyed out and crossed out, because speech recognition goes through the Internet; a tap says “Dictation unavailable offline”. A dictated note that is already written still saves, even offline.',
+          'The first time, the phone (or the browser) asks for permission to use the microphone. If it is denied, a message says so (“Microphone access denied.”): allow the microphone for Listo in the phone\'s or the browser\'s settings. Listo never tries again by itself.',
+        ] },
+        { sub: 'Where your voice goes' },
+        'To turn your voice into text, the browser itself sends it to its maker\'s recognition service: Apple (iPhone, Safari), Google (Android, Chrome) or Microsoft (Edge). Listo never receives your voice and keeps no recording of it: only the text, when you add or save it, as if you had typed it. This is the fourth exception to the principle ‘no data sent anywhere but your server’, after the version check, scan mode and notifications ([[limites]]); disabled at first, it only concerns the people who enable it.',
+      ],
+    },
+    {
       id: 'scan',
       title: 'Scan a barcode',
       blocks: [
@@ -158,9 +176,9 @@ export default {
         'Listo opens on “Home” (unless you have disabled it, see below): ‘Hello’ and your first name, today\'s date, the status badge and the notification bell (with the number of unread ones: [[notif-page]]), then tiles that show at a glance what is waiting. They work offline and update by themselves.',
         { ul: [
           '“Due” tile: “Overdue”, “Today” and “Later”, with the number of tasks, the same as on the “Due” screen (with its “All” or “Mine” choice). A row opens “Due” at that spot; with no task to do: “No due tasks”. It is not there if you have disabled “Due” (see below).',
-          '“Lists” tile: one row per type of list you have (“Shopping”, “Tasks”, “Wishes”), with the number of lists, and a blue dot if one of them has new updates. A row opens “Lists” on that type; with no list: “No lists” and “New list”.',
+          '“Lists” tile: one row per type of list you have (“Shopping”, “Tasks”, “Wishes”), with the number of lists, and a blue dot if one of them has new updates. The tile\'s title opens “Lists” on “All”; a row opens “Lists” on that type; with no list: “No lists” and “New list”.',
           '“To give” tile, full width, only if you reserve a wish or chip in on a gift: the number of gifts still to buy (at the end of the title, which opens the “To give” page: [[a-offrir]]) and the last three reserved and not yet bought (‘For Zoé · reserved’); a row opens the wish in its list. When everything is bought: “All bought”.',
-          '“Notes” tile: the number of your notes (at the end of the title), the last two changed, four on a computer (a row opens the note) and “New note”, which opens a new note ([[notes]]); with no note: “No notes”.',
+          '“Notes” tile: the number of your notes (at the end of the title), the last two changed, four on a computer (a row opens the note) and “New note”, which opens a new note ([[notes]]); with no note: “No notes”. With voice dictation, “Dictate”, just below, opens the “Dictated note” sheet ([[dictee]]).',
           '“Account” tile: “My account”, “Notifications” (the Notifications page, like the bell) and “Settings”. For the Admin, when signing in with an identity provider is turned on, “Account requests” appears with their number when some are pending.',
           'A tile\'s title opens the whole screen. An unknown address also leads to Home (Home disabled: to the first screen you chose); a link to a list always opens that list.',
         ] },
@@ -181,7 +199,7 @@ export default {
           '“Show the Home screen” disabled: Listo opens on the “First screen” you chose (“Due” when it is enabled, “Lists”, “Notes”, or “Projects” when they are enabled; “Lists” at first), and the “Home” button leaves the bottom bar. The notification bell then moves to the top of “Due”, “Lists” and “Notes” ([[notif-page]]). On a computer, the “Home” entry of the menu on the left goes away, and the logo leads to the first screen you chose.',
         ] },
         { sub: 'Choosing your features' },
-        'Settings, “Features” (just below “Home”) chooses the features you use: “Due” (enabled at first), notes (enabled at first) and projects (disabled at first: [[projets]]). A disabled feature disappears from your screens, for you only; nothing is deleted. The choice applies to all your devices, and also works offline. Only the features the Admin allowed for your account are offered ([[roles-comptes]]); “Due” has no Admin tick: it is your choice only. A guest account also finds “Lists” there, when the Admin opened them to it.',
+        'Settings, “Features” (just below “Home”) chooses the features you use: “Due” (enabled at first), notes (enabled at first) and projects (disabled at first: [[projets]]). A disabled feature disappears from your screens, for you only; nothing is deleted. The choice applies to all your devices, and also works offline. Only the features the Admin allowed for your account are offered ([[roles-comptes]]); “Due” has no Admin tick: it is your choice only. A guest account also finds “Lists” there, when the Admin opened them to it. Below, the “Input” group offers “Voice dictation”, disabled at first, your choice only as well ([[dictee]]).',
         { ul: [
           'Disabling “Due”: no more “Due” button in the bottom bar (one button fewer), nor its two numbers, no more “Due” tile on Home or in Settings, “Home”, no more “Show in Due” in the projects\' ⋮ menu; on a computer, no more “Due” entry in the menu on the left. “Due” is no longer offered as the first screen: if it was, Listo opens on “Lists”. A link to “Due” leads to the first screen.',
           'Nothing is deleted: due dates stay on tasks and cards, with “Overdue” inside lists and projects. Enabled again, everything comes back, your “Show in Due” choices included.',
@@ -201,7 +219,7 @@ export default {
         'A note keeps free text: a code, a recipe, ideas. At first it is yours alone: nobody else sees it, not even the Admin; you can share it ([[notes-partage]]). The text keeps its line breaks and can be formatted: headings, bold, lists, checkboxes, links (see “Formatting” below); web addresses in http or https become links. Don\'t use notes? Disable them for yourself in Settings, “Features” ([[echeances]]): they disappear from your screens, and nothing is deleted.',
         { ul: [
           '“Notes” screen (bottom bar, or the “Notes” tile on Home): “Pinned” notes first, then “Other notes”, most recently changed at the top. The sort button at the top (as in “Lists”) switches between most recent first and alphabetical order. The magnifying glass searches titles, texts and label names.',
-          '“+”, at the top right, opens a new note: the cursor goes straight into the text. On Home, “New note” does the same.',
+          '“+”, at the top right, opens a new note: the cursor goes straight into the text. On Home, “New note” does the same. With voice dictation, the mic just before “+” creates a note by dictating it ([[dictee]]).',
           'A note saves itself: one second after your last keystroke, when you leave the note and when Listo goes to the background. The line under the bar says “Saved”, “Saving…” or “Offline · saved on this phone”; offline, the note is sent when the network comes back.',
           'To write in a note, tap its text: the cursor goes to that spot. A link opens in a new tab, and a checkbox gets ticked.',
           'A note\'s ⋮ menu (on its card, or in the note): “Pin” or “Unpin”, “Share” (your notes: with people or by a link) or “People” (a note shared with you), “Labels” (if you can edit it), “Duplicate” (a copy of your own, not shared, whose title ends with ‘(copy)’), “Delete” (your notes) or “Leave”.',
@@ -231,7 +249,7 @@ export default {
         { sub: 'Trash' },
         'Your deleted notes go to the “Trash” in Settings, “Notes” tab (next to the “Lists” tab): they stay there for 30 days, then they are deleted for good (you never see other people\'s notes there). “Restore” puts it back in its place (pinned if it was); “Delete for good” and “Empty the trash” ask for confirmation. A shared note disappears for everyone; restored, it comes back for each of them, with their pin. Offline, all this waits for the network to come back.',
         { sub: 'On a computer' },
-        '“Notes” is in the menu on the left, with the number of notes (and a dot when there\'s something new); on the notes screens, “New note” (N key) replaces “New list” at the bottom of the menu. A card opens its note in place of the cards, alone in the middle, like an open list: at the top, “Back to notes” (the arrow on the left), the “Saved” status, “Share” or “People”, the pin and the ⋮ menu; below, the title and the text, in lines short enough to read easily. It saves itself (offline: “Offline · saved on this device”). The arrow, Esc (when you\'re not typing) or the browser\'s back button take you back to the cards. On the “Notes” screen, the “/” key searches the notes.',
+        '“Notes” is in the menu on the left, with the number of notes (and a dot when there\'s something new); on the notes screens, “New note” (N key) replaces “New list” at the bottom of the menu (with voice dictation, the mic next to it opens “Dictated note”). A card opens its note in place of the cards, alone in the middle, like an open list: at the top, “Back to notes” (the arrow on the left), the “Saved” status, “Share” or “People”, the pin and the ⋮ menu; below, the title and the text, in lines short enough to read easily. It saves itself (offline: “Offline · saved on this device”). The arrow, Esc (when you\'re not typing) or the browser\'s back button take you back to the cards. On the “Notes” screen, the “/” key searches the notes.',
       ],
     },
     {

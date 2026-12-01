@@ -81,6 +81,10 @@ export default {
   'reglages.fonctions.notes.detail': 'Free-form texts, to keep for yourself or to share.',
   'reglages.fonctions.projets': 'Projects',
   'reglages.fonctions.projets.detail': 'Boards of cards sorted into columns (ideas, in progress, done…), to share.',
+  'reglages.fonctions.saisie': 'Input',
+  'reglages.fonctions.dictee': 'Voice dictation',
+  'reglages.fonctions.dictee.detail': 'A mic button to dictate in lists and create a quick note. Your voice is transcribed by Apple or Google; Listo only keeps the text.',
+  'reglages.fonctions.dictee.indisponible': 'Not available on this browser',
   'reglages.fonctions.note': 'Applies to all your devices.',
   // Features allowed by the Admin (docs/cadrage-comptes.md, step 2)
   'reglages.fonctions.note.autorisees': 'Only the features the Admin allowed for your account are offered. Applies to all your devices.',

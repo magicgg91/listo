@@ -1121,7 +1121,7 @@ curl -i $U/api/public/$J
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `no-referrer` |
 | `X-Frame-Options` | `DENY` |
-| `Permissions-Policy` | Interdit à la page les fonctions que Listo n'utilise jamais : position, micro, paiement, USB, capteurs de mouvement… (l'appareil photo reste libre pour la photo d'un article) |
+| `Permissions-Policy` | Interdit à la page les fonctions que Listo n'utilise jamais : position, paiement, USB, capteurs de mouvement… (l'appareil photo reste libre pour la photo d'un article). Le micro est permis à Listo lui-même seulement (`microphone=(self)`, dictée vocale, 1er décembre 2026) ; il reste interdit sur le lien public (`microphone=()`) |
 | `X-Robots-Tag` | `noindex, nofollow` (plus `<meta name="robots">` dans la page) : rien n'est indexé par les moteurs de recherche ; volontairement pas de `robots.txt` |
 | `Cross-Origin-Opener-Policy` | `same-origin` : une fenêtre ouverte depuis un autre site ne peut pas piloter Listo |
 | `Cross-Origin-Resource-Policy` | `same-origin` : aucun autre site ne peut charger les fichiers ou les photos de Listo |

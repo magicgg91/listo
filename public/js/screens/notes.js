@@ -30,6 +30,7 @@
 // étiquettes. Sans aucune étiquette, l'écran ne change pas (pas de rangée vide).
 
 import { h, icon, iconButton, avatar, replace } from '../dom.js';
+import { noteDictationButton } from './dictation.js';
 import { navigate, pathFor } from '../router.js';
 import { relativeTime, namesList, listSortButton } from '../format.js';
 import { app, onDataChange, refreshData, isDesktop } from '../app.js';
@@ -361,6 +362,8 @@ export function renderNotes(onLeave) {
   onLeave(idle.stop);
   draw();
   refreshData({ quiet: true });
+  const quickMic = noteDictationButton();
+  onLeave(quickMic.dispose);
 
   return h('div', { class: 'screen' },
     h('header', { class: 'topbar topbar--plain topbar--status' },
@@ -369,6 +372,9 @@ export function renderNotes(onLeave) {
       // Cloche des notifications : Accueil coupé seulement (bell.js)
       topBell(onLeave),
       sortButton(() => draw()),
+      // « Dictée vocale » activée (Réglages › Fonctions) : le micro juste
+      // avant « + » ouvre la feuille « Note dictée » (screens/dictation.js)
+      quickMic.el,
       iconButton('plus', t('notes.nouvelle'), () => navigate('newNote'), 'icon-btn--accent')),
     search.bar,
     filter,

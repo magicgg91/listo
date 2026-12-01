@@ -50,6 +50,7 @@ import { syncPill, drawWhenIdle, offlineBanner, watchNewDay, watchMinute } from 
 import { deadlineCounts, deadlineSectionFor, effectiveMine, loadDeadlineScope, deadlineProjects } from '../deadlines.js';
 import { setPcListType } from './pc-side.js';
 import { sortedNotes, titleOf, openQuickNote } from './notes.js';
+import { dictationAvailable, openDictatedNote } from './dictation.js';
 import { projectsInOrder, openNewProject, compareNames } from './projects.js';
 import { myCards, urgentCards, projectUnread, columnCounts } from '../project-view.js';
 import { projectsTileShown, projectRows, projectTileCards, chipsShown, TILE_ROWS } from '../projects-tile.js';
@@ -100,6 +101,23 @@ const addRow = (label, onClick) => h('button', { class: 'tile__row tile__row--ad
 
 const emptyText = (text) => h('p', { class: 'tile__empty' }, text);
 
+// Ligne « Dicter » (tuile Notes, sous « Nouvelle note » ; « Dictée vocale »
+// activée dans Réglages › Fonctions, navigateur qui reconnaît la voix) :
+// même style, un micro ; nom lu « Dicter une note » (« Dicter une note »
+// ne tient pas en demi-largeur). Ouvre la feuille « Note dictée » (screens/
+// dictation.js) ; hors ligne : grisée, micro barré, un appui le dit.
+function dictateRow() {
+  const offline = navigator.onLine === false;
+  const button = h('button', {
+    class: 'tile__row tile__row--add dictee-btn',
+    type: 'button',
+    'aria-label': t('dictee.note.dicter'),
+    'aria-disabled': offline ? 'true' : null,
+    onClick: () => openDictatedNote({ returnTo: button }),
+  }, icon(offline ? 'mic-off' : 'mic', 'icon--sm'), h('span', { class: 'tile__label' }, t('dictee.note.tuile')));
+  return button;
+}
+
 // --- Les tuiles ---
 
 // Échéances : « En retard » (rouge), « Aujourd'hui » (vert), « Plus tard »
@@ -144,10 +162,12 @@ function listsTile(pc) {
     if (pc) setPcListType(type);
     else if (type !== null) saveTypeFilter(type);
   };
-  // Le titre ouvre « Listes » : toutes sur ordinateur (comme l'entrée fixe
-  // du menu), le filtre retenu sur le téléphone (comme le bandeau du bas)
+  // Le titre ouvre « Listes » sur « Toutes », sur ordinateur comme sur le
+  // téléphone (décision du propriétaire du 1er décembre 2026 : avant, le
+  // téléphone gardait le dernier type choisi, par exemple « Tâches »). Le
+  // bouton « Listes » du bandeau du bas, lui, garde le filtre retenu.
   const open = () => {
-    pick(pc ? 'all' : null);
+    pick('all');
     navigate('lists');
   };
   const types = listCountsByType(app.data);
@@ -173,8 +193,10 @@ function notesTile(pc) {
   const notes = sortedNotes('recent');
   const latest = [...notes].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, pc ? 4 : 2);
   const add = addRow(t('accueil.notes.nouvelle'), () => openQuickNote());
+  // « Dicter », juste sous « Nouvelle note » (dictée vocale activée)
+  const dictate = dictationAvailable() ? dictateRow() : null;
   const open = () => navigate('notes');
-  if (!notes.length) return tile(t('accueil.notes'), 'note', open, [emptyText(t('accueil.notes.aucune')), rowsOf([add])]);
+  if (!notes.length) return tile(t('accueil.notes'), 'note', open, [emptyText(t('accueil.notes.aucune')), rowsOf([add, dictate].filter(Boolean))]);
   return tile(t('accueil.notes'), 'note', open, [
     rowsOf([
       // Note modifiée par quelqu'un d'autre depuis ma dernière lecture : le
@@ -186,6 +208,7 @@ function notesTile(pc) {
           news ? h('span', { class: 'tile__dot', 'aria-hidden': 'true' }) : null);
       }),
       add,
+      ...(dictate ? [dictate] : []),
     ]),
   ], { spoken: t('accueil.notes.lu', { count: notes.length }), count: notes.length });
 }

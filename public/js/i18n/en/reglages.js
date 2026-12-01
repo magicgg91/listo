@@ -74,7 +74,7 @@ export default {
   'reglages.fonctions.detail': 'Agenda, Notes, Projects',
   'reglages.fonctions.intro': 'Choose the features you use. A disabled feature disappears from your screens; nothing is deleted.',
   'reglages.fonctions.echeances': 'Agenda',
-  'reglages.fonctions.echeances.detail': 'Dated tasks and cards, as a list or a calendar. Reminders stay set in Notifications.',
+  'reglages.fonctions.echeances.detail': 'Your appointments, dated tasks and cards, as a list or a calendar. Disabled, your appointments are kept but hidden. Task reminders stay set in Notifications.',
   'reglages.fonctions.listes': 'Lists',
   'reglages.fonctions.listes.detail': 'Shopping, tasks and wishes, with “To give”.',
   'reglages.fonctions.notes': 'Notes',

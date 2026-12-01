@@ -2194,6 +2194,74 @@ span.nf-task__box::after { display: none; }
 .rdv-tile__strong .icon { flex: none; width: 14px; height: 14px; color: var(--color-text-2); }
 .rdv-tile__caption { margin: 4px 4px 0; font-size: var(--text-sm); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-text-2); }
 
+/* 16.56 (suite) Rendez-vous de l'Agenda (étape 2 du cadrage
+   docs/cadrage-agenda.md ; maquettes 1, 1b, 4, 4b, 5, 6, 6b, 6c, 6d,
+   pc-nouveau). Variables du kit seulement.
+   - « + » Nouveau rendez-vous : bouton rond plein du kit (.icon-btn--accent
+     .rdv-plus) dans la barre du haut ; ordinateur : bouton principal de
+     l'en-tête (.rdv-new-pc, touche R).
+   - Ligne d'un rendez-vous (.item.item--rdv) : barre d'accent à gauche,
+     icône calendrier-horloge (.rdv-mark, .rdv-mark__tile) à la place de la
+     case (un rendez-vous ne se coche pas ; point bleu des nouveautés
+     .news-badge--dot sur l'icône), heure en pastille d'accent, icône de
+     répétition .rdv-rep, lieu, personnes (.avatars). Une fois passée
+     aujourd'hui : .is-past (grisée) ET la pastille « Terminé » (.rdv-done) :
+     jamais la couleur seule.
+   - Feuille « Nouveau rendez-vous » : .rdv-form ; heures sur une ligne
+     (.time-row), heure de fin effaçable (.rdv-end-time, .rdv-clear) ; fin
+     de la répétition (.rdv-sub, .rdv-end, .rdv-count) ; boutons du bas
+     collés en bas quand la feuille défile (.rdv-actions).
+   - Fiche : .rdv-detail (lignes .row, icône d'accent .row__icon--accent) ;
+     « Lecture seule » : phrase .rdv-hint .rdv-ro ; « Quitter le
+     rendez-vous » : .rdv-leave.
+   - Choix « Ce rendez-vous seulement / Celui-ci et les suivants / Tous » :
+     .rdv-choice. */
+.topbar .rdv-plus { margin-left: 4px; }
+.rdv-new-pc { flex: none; }
+.item--rdv { box-shadow: inset 4px 0 0 var(--color-accent); }
+.rdv-mark { display: grid; place-items: center; flex: none; align-self: stretch; width: 52px; color: var(--color-accent-ink); }
+.rdv-mark__tile { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--color-accent-soft); }
+.rdv-mark .icon { width: 20px; height: 20px; }
+.rdv-mark .news-badge--dot { top: -5px; right: -5px; left: auto; }
+.item--rdv .item__body { gap: 8px; }
+.item--rdv .avatars { flex: none; align-self: center; }
+.item--rdv .avatar { width: 26px; height: 26px; font-size: 11px; }
+.chip .rdv-rep { width: 14px; height: 14px; margin-left: 2px; }
+.item--rdv.is-past { box-shadow: inset 4px 0 0 var(--color-control); }
+.item--rdv.is-past .rdv-mark { color: var(--color-text-2); }
+.item--rdv.is-past .rdv-mark__tile { background: var(--color-neutral-soft); }
+.item--rdv.is-past .item__name { color: var(--color-text-2); }
+.rdv-form { display: flex; flex-direction: column; gap: var(--space-2); }
+.rdv-form .group { margin: 0; }
+.rdv-form .group .toggle-row { min-height: 56px; padding-top: 6px; padding-bottom: 6px; }
+.rdv-form .input__value .icon { color: var(--color-text-2); }
+.rdv-form .time-row { align-items: flex-start; }
+.rdv-form .time-row .field { flex: 1; min-width: 0; }
+.rdv-end-time { display: flex; align-items: center; gap: 4px; }
+.rdv-end-time .due-picker { flex: 1; min-width: 0; }
+.rdv-end .segmented__opt { padding: 0 4px; white-space: nowrap; }
+.rdv-sub { display: flex; flex-direction: column; gap: var(--space-1); padding-left: 12px; border-left: 2px solid var(--color-border); }
+.rdv-count .input { max-width: 120px; }
+.rdv-actions { position: sticky; bottom: calc(-1 * (var(--space-3) + env(safe-area-inset-bottom, 0px))); z-index: 2; margin: 0 calc(-1 * var(--space-2)) calc(-1 * (var(--space-3) + env(safe-area-inset-bottom, 0px))); padding: 12px var(--space-2) calc(12px + var(--space-2) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--color-border); background: var(--color-surface); }
+.pc-panel .rdv-form { padding-bottom: 4px; }
+.rdv-detail { display: flex; flex-direction: column; gap: var(--space-2); }
+.rdv-detail .group { margin: 0; }
+.rdv-detail .row { min-height: 56px; }
+.rdv-detail .row__icon { color: var(--color-text-2); }
+.rdv-detail .row__icon--accent { background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.rdv-detail .row__sub { line-height: 1.35; white-space: pre-line; }
+.rdv-detail .avatars { flex: none; }
+.rdv-detail .avatar { width: 28px; height: 28px; font-size: 12px; }
+.rdv-detail .dialog__actions { margin-top: 0; }
+.rdv-detail .dialog__actions .btn .icon { width: 18px; height: 18px; }
+.rdv-ro { display: flex; align-items: center; gap: 8px; margin: 0; }
+.rdv-hint { color: var(--color-text-2); font-size: var(--text-sm); line-height: 1.4; }
+.rdv-choice { margin-bottom: var(--space-2); }
+.rdv-choice .row { min-height: 64px; }
+.app--pc .rdv-mark { width: 44px; }
+.app--pc .rdv-mark__tile { width: 28px; height: 28px; border-radius: 8px; }
+.app--pc .rdv-mark .icon { width: 18px; height: 18px; }
+
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }
 .stage__row[data-theme="dark"] { --stage: #060A12; }

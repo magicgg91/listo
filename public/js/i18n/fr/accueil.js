@@ -72,4 +72,18 @@ export default {
   'accueil.projets.projet.lu.nouveautes': { one: '{name}, {count} carte pour vous, nouveautés', other: '{name}, {count} cartes pour vous, nouveautés' },
   'accueil.projets.projet.nouveautes': '{name}, nouveautés',
   'accueil.projets.colonnes.autres': { one: '{count} autre colonne', other: '{count} autres colonnes' },
+
+  // Tuile « Agenda » avec des rendez-vous (étape 2 du cadrage
+  // docs/cadrage-agenda.md) : nombres lus, lignes « Rendez-vous du jour »
+  'accueil.agenda.retard.lu': 'En retard : {count}',
+  'accueil.agenda.aujourdhui.lu': 'Aujourd\'hui : {count}',
+  'accueil.agenda.plusTard.lu': 'Plus tard : {count}',
+  'accueil.agenda.journee': 'Journée',
+  'accueil.agenda.avec': 'avec {names}',
+  'accueil.agenda.lieuAvec': '{place} · {people}',
+  'accueil.agenda.lu': '{when}, {title}, {details}',
+  'accueil.agenda.lu.heure': 'à {start}',
+  'accueil.agenda.lu.heures': 'de {start} à {end}',
+  'accueil.agenda.lu.journee': 'toute la journée',
+  'accueil.agenda.lu.rien': 'rendez-vous',
 };

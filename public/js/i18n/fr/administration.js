@@ -300,4 +300,10 @@ export default {
     other: 'Elle sera retirée de {count} notes, sans toucher aux notes.',
   },
   'administration.etiquettes.supprimee': 'Étiquette « {name} » supprimée',
+
+  // Case « Agenda » d'un invité (docs/cadrage-agenda.md, étape 2)
+  'administration.fonctions.agenda': 'Agenda',
+  'administration.fonctions.agenda.detail.invite': 'Ses propres rendez-vous (personne ne les lui partage). Cochée, l\'Agenda s\'active pour lui.',
+  'administration.fonctions.retirer.agenda.question': 'Retirer les rendez-vous de l\'Agenda à {name} ?',
+  'administration.fonctions.retirer.agenda.texte': 'Ses rendez-vous disparaîtront de ses écrans et il n\'en recevra plus de rappels. Rien n\'est effacé : ils reviennent si vous les autorisez de nouveau.',
 };

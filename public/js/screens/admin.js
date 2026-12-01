@@ -495,7 +495,8 @@ function loginSection(user, { localLogin, self, run }) {
 // Les interrupteurs « Fonctions autorisées » (page d'un compte, « Nouveau
 // compte », demande acceptée ; kit 16.49, .toggle-row et .toggle-row--sub) :
 // Listes (invité seulement, en premier, maquette admin-compte-1 : un
-// Utilisateur les a toujours), Notes, Projets, « Peut créer ses propres
+// Utilisateur les a toujours), Agenda (ses rendez-vous ; invité seulement,
+// docs/cadrage-agenda.md, étape 2), Notes, Projets, « Peut créer ses propres
 // projets » (décalé dessous, désactivé quand Projets est décoché),
 // Assistants IA (access.js, permissionsFor). role : rôle du compte (les phrases
 // d'un invité disent « les projets qu'on lui partage ») ; allowed : les
@@ -503,6 +504,7 @@ function loginSection(user, { localLogin, self, run }) {
 // revient. Textes posés avec textContent (h()).
 const PERMISSION_TEXT = {
   lists: { title: 'administration.fonctions.listes', user: 'administration.fonctions.listes.detail.invite', guest: 'administration.fonctions.listes.detail.invite' },
+  agenda: { title: 'administration.fonctions.agenda', user: 'administration.fonctions.agenda.detail.invite', guest: 'administration.fonctions.agenda.detail.invite' },
   notes: { title: 'administration.fonctions.notes', user: 'administration.fonctions.notes.detail', guest: 'administration.fonctions.notes.detail.invite' },
   projects: { title: 'administration.fonctions.projets', user: 'administration.fonctions.projets.detail', guest: 'administration.fonctions.projets.detail.invite' },
   projectsCreate: { title: 'administration.fonctions.creer', user: 'administration.fonctions.creer.detail', guest: 'administration.fonctions.creer.detail' },
@@ -552,6 +554,7 @@ function allowedSwitches(role, allowed, onToggle, { idPrefix, self = false } = {
 // se retire sans question (ses projets restent à lui).
 const REMOVAL = {
   lists: ['administration.fonctions.retirer.listes.question', 'administration.fonctions.retirer.listes.texte'],
+  agenda: ['administration.fonctions.retirer.agenda.question', 'administration.fonctions.retirer.agenda.texte'],
   notes: ['administration.fonctions.retirer.notes.question', 'administration.fonctions.retirer.notes.texte'],
   projects: ['administration.fonctions.retirer.projets.question', 'administration.fonctions.retirer.projets.texte'],
   mcp: ['administration.fonctions.retirer.ia.question', 'administration.fonctions.retirer.ia.texte'],

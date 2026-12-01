@@ -49,7 +49,8 @@ import { listCountsByType, saveTypeFilter } from '../store.js';
 import { app, onDataChange, refreshData, isDesktop, shownFeatures, canCreateProjects, allowedNow } from '../app.js';
 import { welcomeHint } from '../access.js';
 import { syncPill, drawWhenIdle, offlineBanner, watchNewDay, watchMinute } from '../ui.js';
-import { deadlineCounts, deadlineSectionFor, effectiveMine, loadDeadlineScope, deadlineProjects } from '../deadlines.js';
+import { deadlineCounts, deadlineSectionFor, effectiveMine, loadDeadlineScope, deadlineProjects, todayAppointments, agendaAppointments } from '../deadlines.js';
+import { repeats } from '../appointments.js';
 import { tileAppointments } from '../agenda-calendar.js';
 import { setPcListType } from './pc-side.js';
 import { sortedNotes, titleOf, openQuickNote } from './notes.js';
@@ -58,7 +59,7 @@ import { projectsInOrder, openNewProject, compareNames } from './projects.js';
 import { myCards, urgentCards, projectUnread, columnCounts } from '../project-view.js';
 import { projectsTileShown, projectRows, projectTileCards, chipsShown, TILE_ROWS } from '../projects-tile.js';
 import { cardDue, cardIsNew } from './project.js';
-import { nowTime } from '../due-time.js';
+import { nowTime, timeLabel } from '../due-time.js';
 import { isNoteUnread } from '../store.js';
 import { computeGifts, recentGifts } from '../gifts.js';
 import { openGift, forLabel } from './gifts.js';
@@ -130,9 +131,8 @@ function dictateRow() {
 // avec son choix « Toutes / Les miennes » (deadlines.js), cartes des
 // projets montrées dans l'Agenda comprises. Un nombre nul reste gris.
 // Dessous, « Rendez-vous du jour » : deux lignes au plus (heure, titre,
-// lieu ou personnes ; icône de répétition), seulement s'il y en a ; les
-// rendez-vous arrivent à l'étape 2 du cadrage (docs/cadrage-agenda.md) :
-// d'ici là, la liste est vide et la section n'est pas montrée.
+// lieu ou personnes ; icône de répétition), seulement s'il y en a
+// (tileAppointmentsNow ; docs/cadrage-agenda.md, étape 2).
 function deadlinesTile(appointments = []) {
   const open = () => navigate('deadlines');
   const options = { today: todayKey(), mine: effectiveMine(app.data, loadDeadlineScope()), me: app.user.id };
@@ -145,20 +145,65 @@ function deadlinesTile(appointments = []) {
   // Des cartes de projets comptent aussi (étape 4 des projets) : le nom lu
   // le dit (« 2 tâches ou cartes »)
   const cards = deadlineProjects(app.data).size > 0;
+  // Avec des rendez-vous (étape 2 du cadrage) : « Aujourd'hui : 3 » (tâches,
+  // cartes et rendez-vous mêlés)
+  if (agendaAppointments(app.data).length) {
+    const mixed = [
+      ['late', t('accueil.echeances.retard'), (count) => t('accueil.agenda.retard.lu', { count }), 'danger'],
+      ['today', t('accueil.echeances.aujourdhui'), (count) => t('accueil.agenda.aujourdhui.lu', { count }), 'success'],
+      ['later', t('accueil.echeances.plusTard'), (count) => t('accueil.agenda.plusTard.lu', { count }), ''],
+    ];
+    return countsTile(counts, mixed, openAt, open, appointments);
+  }
   const lines = [
     ['late', t('accueil.echeances.retard'), (count) => t(cards ? 'accueil.echeances.retard.lu.cartes' : 'accueil.echeances.retard.lu', { count }), 'danger'],
     ['today', t('accueil.echeances.aujourdhui'), (count) => t(cards ? 'accueil.echeances.aujourdhui.lu.cartes' : 'accueil.echeances.aujourdhui.lu', { count }), 'success'],
     ['later', t('accueil.echeances.plusTard'), (count) => t(cards ? 'accueil.echeances.plusTard.lu.cartes' : 'accueil.echeances.plusTard.lu', { count }), ''],
   ];
+  return countsTile(counts, lines, openAt, open, appointments);
+}
+
+// Les trois nombres côte à côte (le nombre, puis le mot), puis les
+// rendez-vous du jour ; rien du tout : « Aucune échéance »
+function countsTile(counts, lines, openAt, open, appointments) {
   const total = counts.late + counts.today + counts.later;
   const today = appointmentRows(appointments);
   if (total === 0 && !today) return tile(t('accueil.echeances'), 'calendar', open, emptyText(t('accueil.echeances.aucune')));
-  // Les trois nombres côte à côte : le nombre, puis le mot
   const stats = h('ul', { class: 'rdv-tile__stats' }, lines.map(([name, label, spoken, tone]) => h('li', {},
     h('button', { class: 'tile__row rdv-tile__stat', type: 'button', 'aria-label': spoken(counts[name]), onClick: openAt(name) },
       h('span', { class: `count${counts[name] && tone ? ` count--${tone}` : ''}`, 'aria-hidden': 'true' }, String(counts[name])),
       h('span', { class: 'tile__label' }, label)))));
   return tile(t('accueil.echeances'), 'calendar', open, [stats, today]);
+}
+
+// Rendez-vous d'aujourd'hui pour la tuile (pas encore terminés, « Toute la
+// journée » d'abord ; deadlines.js) : heure de début (« Journée » pour
+// toute la journée) et de fin, titre, lieu ou personnes, répétition, nom
+// lu ; toucher une ligne ouvre l'Agenda puis la fiche de cette fois
+function tileAppointmentsNow() {
+  return todayAppointments(app.data).map(({ appointment, occurrence }) => {
+    const others = (appointment.members ?? []).filter((m) => m.id !== app.user?.id && m.active !== false).map((m) => m.displayName);
+    const withPeople = others.length ? t('accueil.agenda.avec', { names: others.join(', ') }) : '';
+    // Le lieu ou les personnes (maquette 7b) ; les deux quand il n'y a
+    // qu'une autre personne (« Cabinet Dr Martin · avec Léa »)
+    const sub = occurrence.place && others.length === 1 ? t('accueil.agenda.lieuAvec', { place: occurrence.place, people: withPeople }) : occurrence.place || withPeople;
+    const start = occurrence.allDay ? t('accueil.agenda.journee') : timeLabel(occurrence.start);
+    const end = occurrence.allDay || !occurrence.end ? null : timeLabel(occurrence.end);
+    const when = occurrence.allDay ? t('accueil.agenda.lu.journee') : end ? t('accueil.agenda.lu.heures', { start, end }) : t('accueil.agenda.lu.heure', { start });
+    return {
+      allDay: occurrence.allDay,
+      start,
+      end,
+      title: occurrence.title,
+      sub,
+      repeats: repeats(appointment),
+      spoken: t('accueil.agenda.lu', { when, title: occurrence.title, details: sub || t('accueil.agenda.lu.rien') }),
+      onOpen: () => {
+        app.openAppointment = { id: appointment.id, original: occurrence.original };
+        navigate('deadlines');
+      },
+    };
+  });
 }
 
 // « Rendez-vous du jour » de la tuile Agenda (étape 2 du cadrage) : la
@@ -480,7 +525,7 @@ export function renderHome(onLeave) {
     // seulement si j'ai des réservations ; pas de tuile d'une fonction
     // coupée (Notes) ; une tuile seule sur sa ligne du téléphone prend
     // toute la largeur
-    const build = { deadlines: () => deadlinesTile(), lists: () => listsTile(pc), gifts: giftsTile, notes: () => notesTile(pc), account: accountTile, projects: projectsTile };
+    const build = { deadlines: () => deadlinesTile(tileAppointmentsNow()), lists: () => listsTile(pc), gifts: giftsTile, notes: () => notesTile(pc), account: accountTile, projects: projectsTile };
     const present = shownTiles(app.data.home, shownFeatures()).map((name) => [name, build[name]()]).filter(([, el]) => el);
     const layout = tileLayout(present.map(([name]) => name));
     present.forEach(([, el], i) => el.classList.toggle('tile--wide', layout[i].wide));

@@ -57,4 +57,8 @@ export default {
   'raccourcis.projet.ouvrir': 'Open the card',
   'raccourcis.projet.deplacer': 'Move the card to…',
   'raccourcis.projet.fermer': 'Close the card',
+
+  // Agenda (step 2)
+  'raccourcis.agenda': 'Agenda',
+  'raccourcis.agenda.nouveau': 'New appointment',
 };

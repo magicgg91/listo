@@ -57,4 +57,8 @@ export default {
   'raccourcis.projet.ouvrir': 'Ouvrir la carte',
   'raccourcis.projet.deplacer': 'Déplacer la carte vers…',
   'raccourcis.projet.fermer': 'Fermer la carte',
+
+  // Agenda (étape 2)
+  'raccourcis.agenda': 'Agenda',
+  'raccourcis.agenda.nouveau': 'Nouveau rendez-vous',
 };

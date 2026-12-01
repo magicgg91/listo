@@ -9,8 +9,8 @@
 // changement d'heure (fin mars, fin octobre) ne décale jamais un jour.
 //
 // Repères (« marks ») d'un jour : { date, kind, late }
-// - kind 'appointment' : un rendez-vous (point rond, couleur d'accent ;
-//   étape 2 du cadrage, aucun dans cette étape) ;
+// - kind 'appointment' : une fois d'un rendez-vous (point rond, couleur
+//   d'accent ; étape 2 du cadrage : chaque fois d'une répétition a le sien) ;
 // - kind 'task' : une tâche ou une carte datée (petit carré gris) ;
 // - late : une tâche ou une carte en retard (petit carré rouge) ; même
 //   règle que l'écran (deadlineGroup : jour passé, ou aujourd'hui avec une
@@ -113,9 +113,11 @@ export function dayAfterKey(key, pressed) {
 
 // --- Repères des jours ---
 
-// Repère d'une entrée de l'écran (deadlines.js : { item, list } ou
-// { card, project, column }) : { date, kind: 'task', late }
+// Repère d'une entrée de l'écran (deadlines.js : { item, list },
+// { card, project, column } ou { appointment, occurrence }) : { date,
+// kind: 'task', late }, ou { date, kind: 'appointment' } (jamais en retard)
 export function markOfEntry(entry, today, now = nowTime()) {
+  if (entry.appointment) return { date: entry.occurrence.date, kind: 'appointment', late: false };
   const thing = entry.item ?? entry.card;
   return { date: thing.dueDate, kind: 'task', late: deadlineGroup(thing.dueDate, today, thing.dueTime ?? null, now) === 'late' };
 }

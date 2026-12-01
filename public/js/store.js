@@ -21,8 +21,9 @@ import { aislesForStore, offeredAisles, rematchAisle } from './aisles.js';
 import { NOTE_TITLE_MAX, NOTE_BODY_MAX } from './notes.js';
 import { cleanLabelIds } from './labels.js';
 import { normalizeHome, homeChangeProblem, applyHomeChange } from './home-tiles.js';
-import { normalizeFeatures, featuresChangeProblem, applyFeaturesChange, notesOn, projectsOn, listsOn } from './features.js';
+import { normalizeFeatures, featuresChangeProblem, applyFeaturesChange, notesOn, projectsOn, listsOn, deadlinesFeatureOn } from './features.js';
 import { emptyProjects, projectsSnapshot, projectsFromSnapshot, loadProjects, applyProjectOp, PROJECT_OP_TYPES } from './project-store.js';
+import { emptyAppointments, appointmentsSnapshot, appointmentsFromSnapshot, loadAppointments, applyAppointmentOp, APPOINTMENT_OP_TYPES } from './appointment-store.js';
 
 // --- État vide ---
 export function emptyState() {
@@ -89,6 +90,9 @@ export function emptyState() {
     // Projets (project-store.js, server/projects.js) : ceux que je vois,
     // leurs cartes et mes réglages ; rien quand j'ai coupé les projets
     ...emptyProjects(),
+    // Rendez-vous de l'Agenda (appointment-store.js, server/appointments.js) :
+    // ceux que je vois et mes réglages ; rien quand je n'utilise pas l'Agenda
+    ...emptyAppointments(),
   };
 }
 
@@ -150,6 +154,7 @@ export function toSnapshot(state, savedAt = new Date().toISOString()) {
     noteNews: { unread: [...state.noteNews.unread], muted: [...state.noteNews.muted] },
     inbox: state.inbox,
     ...projectsSnapshot(state),
+    ...appointmentsSnapshot(state),
   };
 }
 
@@ -192,6 +197,9 @@ export function fromSnapshot(snapshot) {
     // (copie d'avant les projets : aucun ; ils arrivent tous quand la
     // personne allume la fonction, voir projectsReload)
     projectsFromSnapshot(state, snapshot);
+    // (copie d'avant les rendez-vous : aucun ; ils arrivent tous à la
+    // synchronisation suivante : aucun n'existait avant)
+    appointmentsFromSnapshot(state, snapshot);
     state.loaded = true;
     refreshListReferences(state);
     return state;
@@ -245,6 +253,7 @@ export function loadSync(state, data) {
   if (data.allowed) state.allowed = { ...data.allowed };
   loadNotes(state, data, { full: true });
   loadProjects(state, data, { full: true });
+  loadAppointments(state, data, { full: true });
   state.loaded = true;
   refreshListReferences(state);
   return state;
@@ -300,8 +309,12 @@ export function mergeSync(state, data) {
     // Listes rallumées (un invité ; docs/cadrage-comptes.md, étape 3) : de
     // même, le serveur n'en envoyait rien
     if (listsOn(data.features) && !listsOn(state.features)) state.projectsReload = true;
+    // Agenda réactivé : de même pour les rendez-vous
+    if (deadlinesFeatureOn(data.features) && !deadlinesFeatureOn(state.features)) state.projectsReload = true;
     state.features = normalizeFeatures(data.features);
   }
+  // Case « Agenda » cochée par l'Admin (un invité) : tout recharger aussi
+  if (data.allowed?.agenda === true && state.allowed?.agenda === false) state.projectsReload = true;
   if (data.allowed) state.allowed = { ...data.allowed };
   // Réservations : en entier à chaque synchronisation (une libération
   // disparaît d'elle-même) ; rien pour une liste où je suis bénéficiaire
@@ -311,6 +324,7 @@ export function mergeSync(state, data) {
   state.gifts = giftsFrom(data.gifts);
   loadNotes(state, data, { full: false });
   loadProjects(state, data, { full: false });
+  loadAppointments(state, data, { full: false });
   refreshListReferences(state);
   // Historique : la ligne du serveur remplace la ligne locale du même article
   // et du même magasin
@@ -339,6 +353,12 @@ export function applyOp(state, op, { user, now, hint = {} } = {}) {
   // quand je les ai coupés (le serveur les refuse alors)
   if (PROJECT_OP_TYPES.includes(op.type)) {
     if (projectsOn(state.features)) applyProjectOp(state, op, { user, now });
+    return;
+  }
+  // Rendez-vous de l'Agenda (appointment-store.js, même effet que
+  // server/appointments.js)
+  if (APPOINTMENT_OP_TYPES.includes(op.type)) {
+    applyAppointmentOp(state, op, { user, now });
     return;
   }
   const item = op.itemId ? state.items.get(op.itemId) : null;
@@ -683,13 +703,14 @@ export const inboxUnread = (state) => inboxShownRows(state).filter((row) => !row
 // Lignes non lues dont la cible est cette liste (ou un de ses éléments),
 // cette note, ou l'écran Échéances : ouvrir la cible les rend lues (une
 // notification du téléphone touchée ouvre sa cible)
-export function inboxRowsFor(state, { listId = null, noteId = null, deadlines = false, projectId = null, cardId = null }) {
+export function inboxRowsFor(state, { listId = null, noteId = null, deadlines = false, projectId = null, cardId = null, appointmentId = null }) {
   return (state.inbox?.rows ?? []).filter((row) => !row.read && row.target && (
     (listId && row.target.listId === listId)
     || (noteId && row.target.noteId === noteId)
     || (deadlines && row.target.type === 'deadlines')
     || (projectId && row.target.type === 'project' && row.target.projectId === projectId)
-    || (cardId && row.target.type === 'card' && row.target.cardId === cardId))).map((row) => row.id);
+    || (cardId && row.target.type === 'card' && row.target.cardId === cardId)
+    || (appointmentId && row.target.type === 'appointment' && row.target.appointmentId === appointmentId))).map((row) => row.id);
 }
 
 // Cible d'une ligne encore ouverte sur CE téléphone ? (copie locale : une
@@ -714,6 +735,11 @@ export function inboxTargetAvailable(state, target) {
       const card = state.cards?.get(target.cardId);
       const project = card ? state.projects?.get(card.projectId) : null;
       return Boolean(card) && !card.deletedAt && Boolean(project) && !project.deletedAt;
+    }
+    // Rendez-vous de l'Agenda (étape 2)
+    case 'appointment': {
+      const appointment = state.appointments?.get(target.appointmentId);
+      return Boolean(appointment) && !appointment.deletedAt;
     }
     case 'features': return true;
     default: return false;

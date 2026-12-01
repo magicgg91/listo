@@ -69,4 +69,18 @@ export default {
   'accueil.projets.projet.lu.nouveautes': { one: '{name}, {count} card for you, new activity', other: '{name}, {count} cards for you, new activity' },
   'accueil.projets.projet.nouveautes': '{name}, new activity',
   'accueil.projets.colonnes.autres': { one: '{count} more column', other: '{count} more columns' },
+
+  // "Agenda" tile with appointments (step 2 of docs/cadrage-agenda.md):
+  // spoken counts, "Today's appointments" rows
+  'accueil.agenda.retard.lu': 'Late: {count}',
+  'accueil.agenda.aujourdhui.lu': 'Today: {count}',
+  'accueil.agenda.plusTard.lu': 'Later: {count}',
+  'accueil.agenda.journee': 'All day',
+  'accueil.agenda.avec': 'with {names}',
+  'accueil.agenda.lieuAvec': '{place} · {people}',
+  'accueil.agenda.lu': '{when}, {title}, {details}',
+  'accueil.agenda.lu.heure': 'at {start}',
+  'accueil.agenda.lu.heures': 'from {start} to {end}',
+  'accueil.agenda.lu.journee': 'all day',
+  'accueil.agenda.lu.rien': 'appointment',
 };

@@ -300,4 +300,10 @@ export default {
     other: 'It will be removed from {count} notes, without touching the notes.',
   },
   'administration.etiquettes.supprimee': 'Label “{name}” deleted',
+
+  // A guest's "Agenda" box (docs/cadrage-agenda.md, step 2)
+  'administration.fonctions.agenda': 'Agenda',
+  'administration.fonctions.agenda.detail.invite': 'Their own appointments (nobody shares any with them). Ticked, the Agenda is enabled for them.',
+  'administration.fonctions.retirer.agenda.question': 'Remove Agenda appointments from {name}?',
+  'administration.fonctions.retirer.agenda.texte': 'Their appointments will disappear from their screens and they will get no more reminders. Nothing is erased: they come back if you allow them again.',
 };

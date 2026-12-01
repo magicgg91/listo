@@ -139,4 +139,11 @@ export default {
   'partage.personnes.sansNotes': 'Doesn\'t use notes',
   'partage.personnes.sansProjets': 'Doesn\'t use projects',
   'partage.vue.invite': 'A guest account doesn\'t share: the Admin takes care of it.',
+
+  // Sharing an Agenda appointment (two rights, no public link)
+  'partage.rdv.titre': 'Share “{name}”',
+  'partage.rdv.intro': 'With Listo people only: an appointment has no public link.',
+  'partage.droit.choix.rdv': '{name}\'s right on the appointment',
+  'partage.personnes.sansAgenda': 'Only sees their own appointments',
+  'partage.vue.proprietaireSeul.rdv': 'Only the appointment\'s owner chooses who it is shared with.',
 };

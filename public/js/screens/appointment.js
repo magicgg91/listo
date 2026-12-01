@@ -1,0 +1,608 @@
+// Rendez-vous de l'Agenda à l'écran (docs/cadrage-agenda.md, étape 2 ;
+// maquettes design/agenda/ 1, 1b, 4, 4b, 5, 6, 6b, 6c, 6d, 7b, pc-nouveau) :
+// - la ligne d'un rendez-vous (vue « Liste », agenda du jour du
+//   calendrier) : barre d'accent à gauche, icône calendrier-horloge à la
+//   place de la case (un rendez-vous ne se coche pas), heure en pastille
+//   (« 14:30 – 15:00 », « Toute la journée »), icône de répétition, lieu,
+//   personnes ; une fois d'aujourd'hui passée reste grisée ET marquée
+//   « Terminé » jusqu'à minuit ; point bleu des nouveautés ;
+// - la feuille « Nouveau rendez-vous » / « Modifier le rendez-vous »
+//   (téléphone : feuille du bas, boutons collés en bas ; ordinateur :
+//   fenêtre au centre) : Titre, Date, « Toute la journée », Début, Fin,
+//   Lieu, Répétition, Fin de la répétition, Rappel, Note, Personnes (le
+//   choix du partage des listes, propriétaire seulement, jamais un invité) ;
+//   aucun curseur mis tout seul : le clavier s'ouvre quand on touche un
+//   champ ;
+// - la fiche d'un rendez-vous : quand, répétition, lieu, rappel, note,
+//   personnes ; « Modifier » (propriétaire et « Peut modifier »),
+//   « Supprimer » (propriétaire), une phrase en « Lecture seule »,
+//   « Quitter le rendez-vous » (tous sauf le propriétaire), menu ⋮
+//   (Partager ou Personnes, sourdines des nouveautés et des notifications) ;
+// - le choix « Ce rendez-vous seulement » / « Celui-ci et les suivants » /
+//   « Tous » pour un rendez-vous qui se répète.
+// Les règles (droits, champs, fois) sont dans appointments.js ; les écritures
+// passent par appointment-actions.js (file d'attente, hors ligne compris).
+// Tout est posé avec textContent (h()) : jamais de HTML.
+
+import { h, icon, avatar, replace, errorNote } from '../dom.js';
+import { app, onDataChange, isDesktop } from '../app.js';
+import { openSheet, openMenu, confirmDialog, toast } from '../ui.js';
+import { errorMessage } from '../api.js';
+import { dueDateLabel, todayKey, addDays } from '../format.js';
+import { timeLabel, nowTime } from '../due-time.js';
+import { t, formatDate, intlTag, getLocale, lowerFirst, formatList } from '../i18n.js';
+import {
+  APPOINTMENT_TITLE_MAX, APPOINTMENT_PLACE_MAX, APPOINTMENT_NOTE_MAX, APPOINTMENT_REPEATS, REPEAT_COUNT_MIN, REPEAT_COUNT_MAX,
+  ALL_DAY_REMINDERS, ALL_DAY_EVE_TIME, appointmentProblem, occurrenceProblem, withChanges, cleanFields, occurrenceAt, occurrenceCount,
+  lastDate, repeats, isFinished, reminderMoment, isDate, isTime, nextOccurrence, SERIES_FIELDS, OCCURRENCE_FIELDS,
+} from '../appointments.js';
+import { myAppointmentRights, appointmentUnread } from '../appointment-store.js';
+import { inboxRowsFor } from '../store.js';
+import { markInboxRead } from '../actions.js';
+import * as appointmentActions from '../appointment-actions.js';
+import { peoplePicker } from './share-picker.js';
+import { openAppointmentShare } from './share-panel.js';
+import { membersChanged } from '../sharing.js';
+import { mayShareOwn } from '../access.js';
+
+// --- Petits textes ---
+
+const utc = (key) => {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+};
+const capitalize = (text) => (text ? text.charAt(0).toLocaleUpperCase(intlTag(getLocale())) + text.slice(1) : text);
+// « lundi 23 novembre » (l'année si ce n'est pas celle d'aujourd'hui)
+export function longDay(key, today = todayKey(), { year = false } = {}) {
+  const sameYear = key.slice(0, 4) === today.slice(0, 4);
+  return formatDate(utc(key), { weekday: 'long', day: 'numeric', month: 'long', ...(sameYear && !year ? {} : { year: 'numeric' }), timeZone: 'UTC' });
+}
+// « 14:30 – 15:00 », « 14:30 », « Toute la journée »
+export function timeText(occurrence) {
+  if (occurrence.allDay) return t('agenda.rdv.journee');
+  const start = timeLabel(occurrence.start);
+  return occurrence.end ? t('agenda.rdv.heures', { start, end: timeLabel(occurrence.end) }) : start;
+}
+// Nom lu du moment : « rendez-vous aujourd'hui de 14:30 à 15:00 »
+function whenSpoken(occurrence, today) {
+  const day = occurrence.date === today ? t('agenda.jour.lu.aujourdhui') : longDay(occurrence.date, today);
+  if (occurrence.allDay) return t('agenda.rdv.lu.journee', { day });
+  if (occurrence.end) return t('agenda.rdv.lu.heures', { day, start: timeLabel(occurrence.start), end: timeLabel(occurrence.end) });
+  return t('agenda.rdv.lu.heure', { day, start: timeLabel(occurrence.start) });
+}
+
+// Choix « Répétition » pour une date donnée : [valeur, libellé]
+// (« Chaque semaine (le jeudi) », « Chaque mois (le 12) »…)
+export function repeatChoices(date) {
+  const d = isDate(date) ? date : todayKey();
+  const weekday = formatDate(utc(d), { weekday: 'long', timeZone: 'UTC' });
+  const day = Number(d.slice(8));
+  const dayMonth = formatDate(utc(d), { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  return [
+    ['', t('agenda.rdv.repetition.aucune')],
+    ['day', t('agenda.rdv.repetition.jour')],
+    ['week', t('agenda.rdv.repetition.semaine', { day: weekday })],
+    ['2week', t('agenda.rdv.repetition.deuxSemaines', { day: weekday })],
+    ['month', t('agenda.rdv.repetition.mois', { count: day })],
+    ['year', t('agenda.rdv.repetition.annee', { date: dayMonth })],
+  ];
+}
+const repeatLabel = (repeat, date) => repeatChoices(date).find(([value]) => value === (repeat ?? ''))?.[1] ?? '';
+
+// Rappels proposés (« Toute la journée » : la veille seulement)
+const REMINDER_CHOICES = [[null, 'agenda.rdv.rappel.aucun'], [15, 'agenda.rdv.rappel.15'], [60, 'agenda.rdv.rappel.60'], [1440, 'agenda.rdv.rappel.veille']];
+const reminderChoices = (allDay) => REMINDER_CHOICES.filter(([value]) => value === null || !allDay || ALL_DAY_REMINDERS.includes(value));
+
+// Prénoms des autres personnes (moi exclu)
+const othersOf = (appointment) => (appointment.members ?? []).filter((m) => m.id !== app.user?.id && m.active !== false).map((m) => m.displayName);
+
+// --- La ligne d'un rendez-vous ---
+
+// entry : { appointment, occurrence } (deadlines.js) ; withDate : la date
+// dans la pastille (« Cette semaine », « Plus tard ») ; nameOf : le titre
+// avec le texte cherché en évidence ; onOpen : toucher la ligne
+export function appointmentRow({ appointment, occurrence }, today, { withDate = false, now = nowTime(), nameOf = (text) => text, onOpen } = {}) {
+  const past = isFinished(occurrence, today, now);
+  const unread = appointmentUnread(app.data, appointment.id);
+  const repeating = repeats(appointment);
+  // Toute la journée avec la date : deux pastilles (une seule serait trop longue)
+  const split = withDate && occurrence.allDay;
+  const when = split ? dueDateLabel(occurrence.date, today) : withDate ? t('agenda.rdv.dateHeure', { date: dueDateLabel(occurrence.date, today), time: timeText(occurrence) }) : timeText(occurrence);
+  const chips = [h('span', { class: `chip${past ? '' : ' chip--accent'}` }, icon(occurrence.allDay ? 'calendar' : 'clock', 'icon--xs'), when, repeating ? icon('repeat', 'icon--xs rdv-rep') : null)];
+  if (split) chips.push(h('span', { class: `chip${past ? '' : ' chip--accent'}` }, t('agenda.rdv.journee')));
+  if (past) chips.push(h('span', { class: 'chip rdv-done' }, icon('check', 'icon--xs'), t('agenda.rdv.termine')));
+  if (occurrence.place) chips.push(h('span', { class: 'chip' }, icon('map-pin', 'icon--xs'), occurrence.place));
+  const spoken = [whenSpoken(occurrence, today)];
+  if (repeating) spoken.push(lowerFirst(repeatLabel(appointment.repeat, appointment.date)));
+  if (occurrence.place) spoken.push(occurrence.place);
+  const others = othersOf(appointment);
+  if (others.length) spoken.push(t('agenda.rdv.lu.avec', { names: formatList(others) }));
+  if (past) spoken.push(t('agenda.rdv.lu.termine'));
+  if (unread) spoken.push(t('agenda.rdv.lu.nouveaute'));
+  // Personnes : moi d'abord, trois pastilles au plus (seulement s'il est partagé)
+  const people = (appointment.members ?? []).filter((m) => m.active !== false)
+    .sort((a, b) => Number(b.id === app.user?.id) - Number(a.id === app.user?.id));
+  const faces = people.length > 1
+    ? h('span', { class: 'avatars', 'aria-hidden': 'true' }, people.slice(0, 3).map((m) => avatar(m.displayName, { second: m.id !== app.user?.id })))
+    : null;
+  return h('li', { class: `item item--rdv${past ? ' is-past' : ''}`, 'data-appointment-id': appointment.id, 'data-occurrence': occurrence.original },
+    h('span', { class: 'rdv-mark', 'aria-hidden': 'true' },
+      h('span', { class: 'rdv-mark__tile' }, icon('calendar-clock'), unread ? h('span', { class: 'news-badge news-badge--dot' }) : null)),
+    h('button', {
+      class: 'item__body',
+      type: 'button',
+      'aria-haspopup': 'dialog',
+      'aria-label': t('agenda.rdv.lu.ouvrir', { title: occurrence.title, details: spoken.join(', ') }),
+      onClick: () => onOpen?.(),
+    },
+    h('span', { class: 'item__text' },
+      h('span', { class: 'item__name' }, nameOf(occurrence.title)),
+      h('span', { class: 'item__meta' }, chips)),
+    faces));
+}
+
+// --- Le choix de la portée (rendez-vous qui se répète) ---
+
+// action : 'edit' ou 'delete'. Renvoie une promesse : 'this',
+// 'following', 'all', ou null (annulé)
+export function chooseScope(appointment, occurrence, action) {
+  return new Promise((resolve) => {
+    let answer = null;
+    const today = todayKey();
+    const pick = (value) => {
+      answer = value;
+      sheet.close();
+    };
+    const choice = (value, title, sub) => h('button', { class: 'row', type: 'button', 'data-scope': value, onClick: () => pick(value) },
+      h('span', { class: 'row__body' }, h('span', { class: 'row__title' }, title), h('span', { class: 'row__sub' }, sub)),
+      icon('chev-r', 'icon--sm'));
+    const day = capitalize(longDay(occurrence.date, today));
+    const sheet = openSheet({
+      title: t(action === 'delete' ? 'agenda.rdv.portee.supprimer' : 'agenda.rdv.portee.modifier', { title: occurrence.title }),
+      sub: t('agenda.rdv.portee.sous', { repeat: lowerFirst(repeatLabel(appointment.repeat, appointment.date)) }),
+      content: [
+        h('div', { class: 'group rdv-choice' },
+          choice('this', t('agenda.rdv.portee.cette'), day),
+          choice('following', t('agenda.rdv.portee.suivants'), t('agenda.rdv.portee.aPartirDu', { day: longDay(occurrence.date, today) })),
+          choice('all', t('agenda.rdv.portee.tous'), t('agenda.rdv.portee.depuis', { day: longDay(appointment.date, today) }))),
+        h('button', { class: 'btn btn--secondary btn--block', type: 'button', onClick: () => sheet.close() }, t('agenda.rdv.annuler')),
+      ],
+      size: 'sm',
+      onClose: () => resolve(answer),
+    });
+  });
+}
+
+// --- La fiche d'un rendez-vous ---
+
+const detailRow = (iconName, title, sub, { extra = null, accent = false } = {}) => h('div', { class: 'row' },
+  h('span', { class: `row__icon${accent ? ' row__icon--accent' : ''}`, 'aria-hidden': 'true' }, icon(iconName)),
+  h('span', { class: 'row__body' }, h('span', { class: 'row__title' }, title), sub ? h('span', { class: 'row__sub' }, sub) : null),
+  extra);
+
+// « Depuis le lundi 7 septembre · jusqu'au lundi 28 juin 2027 »,
+// « Depuis le … · 10 fois », « Depuis le … »
+function seriesSpan(appointment, today) {
+  const from = longDay(appointment.date, today);
+  if (appointment.repeatCount) return t('agenda.rdv.fiche.depuisFois', { from, count: appointment.repeatCount });
+  const last = lastDate(appointment);
+  return last ? t('agenda.rdv.fiche.depuisJusqua', { from, to: longDay(last, today, { year: true }) }) : t('agenda.rdv.fiche.depuis', { from });
+}
+
+// Rappel : « Rappel 15 min avant », « à 14:15 » ; la veille : « la veille à 18:00 »
+function reminderRow(appointment, occurrence) {
+  if (appointment.remindBefore === null || appointment.remindBefore === undefined) return null;
+  const moment = reminderMoment(occurrence, appointment.remindBefore);
+  if (moment === null) return null;
+  const date = new Date(moment);
+  const time = timeLabel(`${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`);
+  const title = t({ 15: 'agenda.rdv.fiche.rappel.15', 60: 'agenda.rdv.fiche.rappel.60', 1440: 'agenda.rdv.fiche.rappel.veille' }[appointment.remindBefore]);
+  const sub = appointment.remindBefore === 1440 ? t('agenda.rdv.fiche.rappelVeille', { time: occurrence.allDay ? timeLabel(ALL_DAY_EVE_TIME) : time }) : t('agenda.rdv.fiche.rappelA', { time });
+  return detailRow('bell', title, sub);
+}
+
+// Personnes : « Guillaume (vous), Léa » ; dessous, les droits
+function peopleRow(appointment) {
+  const people = (appointment.members ?? []).filter((m) => m.active !== false || m.isOwner)
+    .sort((a, b) => Number(b.id === app.user?.id) - Number(a.id === app.user?.id) || Number(b.isOwner) - Number(a.isOwner));
+  const names = people.map((m) => (m.id === app.user?.id ? t('partage.personnes.vous', { name: m.displayName }) : m.displayName));
+  let sub;
+  if (appointment.access === 'owner') {
+    const others = people.filter((m) => !m.isOwner);
+    sub = others.length
+      ? others.map((m) => t(m.access === 'modification' ? 'agenda.rdv.fiche.peutModifier' : 'agenda.rdv.fiche.enLecture', { name: m.displayName })).join(' · ')
+      : t('agenda.rdv.fiche.seul');
+  } else {
+    const owner = people.find((m) => m.isOwner);
+    sub = t(appointment.access === 'read' ? 'agenda.rdv.fiche.proprietaireLecture' : 'agenda.rdv.fiche.proprietaire', { name: owner?.displayName ?? '' });
+  }
+  const faces = people.length > 1 ? h('span', { class: 'avatars', 'aria-hidden': 'true' }, people.map((m) => avatar(m.displayName, { second: m.id !== app.user?.id }))) : null;
+  return detailRow('users', names.join(', '), sub, { extra: faces });
+}
+
+// Ouvre la fiche d'une fois (original : sa date d'origine ; absente : la
+// prochaine fois, ou la première). Marque le rendez-vous « vu » (Nouveautés).
+export function openAppointment(appointmentId, original = null, { returnTo = null } = {}) {
+  const today = todayKey();
+  const current = () => {
+    const appointment = app.data.appointments?.get(appointmentId);
+    return appointment && !appointment.deletedAt ? appointment : null;
+  };
+  const start = current();
+  if (!start) {
+    toast(t('agenda.rdv.introuvable'));
+    return null;
+  }
+  // La fois montrée : celle touchée ; sinon (lien d'une notification) la
+  // prochaine, ou la première
+  const occurrenceOf = (appointment) => (original ? occurrenceAt(appointment, original) : null) ?? nextOccurrence(appointment, today)
+    ?? occurrenceAt(appointment, appointment.date) ?? { ...appointment, original: appointment.date, date: appointment.date };
+  appointmentActions.markAppointmentSeen(appointmentId);
+  // Ses lignes de la page Notifications sont lues (comme une note ouverte)
+  const rows = inboxRowsFor(app.data, { appointmentId });
+  if (rows.length) markInboxRead(rows);
+  const body = h('div', { class: 'rdv-detail' });
+  let sheet = null;
+
+  const edit = async () => {
+    const appointment = current();
+    if (!appointment) return;
+    const occurrence = occurrenceOf(appointment);
+    const scope = repeats(appointment) ? await chooseScope(appointment, occurrence, 'edit') : 'all';
+    if (!scope) return;
+    sheet?.close();
+    openAppointmentForm({ appointmentId, scope, occurrence: occurrence.original });
+  };
+  const remove = async () => {
+    const appointment = current();
+    if (!appointment) return;
+    const occurrence = occurrenceOf(appointment);
+    let scope = 'all';
+    if (repeats(appointment)) {
+      scope = await chooseScope(appointment, occurrence, 'delete');
+      if (!scope) return;
+    } else if (!await confirmDialog({ title: t('agenda.rdv.supprimer.question', { title: appointment.title }), text: t('agenda.rdv.supprimer.texte'), confirmLabel: t('agenda.rdv.supprimer'), focusCancel: true })) return;
+    sheet?.close();
+    await appointmentActions.deleteAppointment(appointmentId, { scope, occurrence: scope === 'all' ? null : occurrence.original });
+    toast(t(scope === 'all' ? 'agenda.rdv.supprime' : scope === 'this' ? 'agenda.rdv.foisSupprimee' : 'agenda.rdv.suivantsSupprimes', { title: appointment.title }), scope === 'all' ? {
+      action: t('agenda.rdv.annulerAction'),
+      onAction: () => appointmentActions.restoreAppointment(appointmentId),
+    } : {});
+  };
+  const leave = async () => {
+    const appointment = current();
+    if (!appointment) return;
+    const owner = (appointment.members ?? []).find((m) => m.isOwner);
+    if (!await confirmDialog({ title: t('agenda.rdv.quitter.question', { title: appointment.title }), text: t('agenda.rdv.quitter.texte', { name: owner?.displayName ?? '' }), confirmLabel: t('agenda.rdv.quitter.confirmer'), focusCancel: true })) return;
+    sheet?.close();
+    await appointmentActions.leaveAppointment(appointmentId);
+    toast(t('agenda.rdv.quitte', { title: appointment.title }));
+  };
+
+  // Menu ⋮ : Partager (propriétaire) ou Personnes, puis mes deux sourdines
+  const menuButton = h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('agenda.rdv.menu'), 'aria-haspopup': 'menu', onClick: (event) => {
+    const appointment = current();
+    if (!appointment) return;
+    const mine = app.data.appointmentMine?.[appointmentId] ?? {};
+    const owner = appointment.access === 'owner';
+    openMenu([
+      owner && mayShareOwn(app.user?.role)
+        ? { icon: 'users', label: t('agenda.rdv.menu.partager'), onSelect: () => openAppointmentShare(appointmentId) }
+        : { icon: 'users', label: t('agenda.rdv.menu.personnes'), onSelect: () => openAppointmentShare(appointmentId) },
+      { icon: mine.mutedNews ? 'eye' : 'eye-off', label: t(mine.mutedNews ? 'agenda.rdv.menu.nouveautes.afficher' : 'agenda.rdv.menu.nouveautes.masquer'), separated: true, onSelect: () => appointmentActions.setAppointmentState(appointmentId, { mutedNews: !mine.mutedNews }) },
+      { icon: 'bell', label: t(mine.mutedPush ? 'agenda.rdv.menu.notifications.reactiver' : 'agenda.rdv.menu.notifications.couper'), onSelect: () => appointmentActions.setAppointmentState(appointmentId, { mutedPush: !mine.mutedPush }) },
+      owner ? null : { icon: 'logout', label: t('agenda.rdv.quitter'), danger: true, separated: true, onSelect: () => leave() },
+    ].filter(Boolean), { anchor: event.currentTarget });
+  } }, icon('more'));
+
+  const draw = () => {
+    const appointment = current();
+    if (!appointment) {
+      sheet?.close();
+      return;
+    }
+    const occurrence = occurrenceOf(appointment);
+    const rights = myAppointmentRights(appointment);
+    const day = capitalize(longDay(occurrence.date, today));
+    const when = occurrence.date === today ? t('agenda.rdv.fiche.aujourdhui', { day: longDay(occurrence.date, today) }) : day;
+    const past = isFinished(occurrence, today, nowTime());
+    const owner = (appointment.members ?? []).find((m) => m.isOwner);
+    replace(body,
+      h('div', { class: 'group' },
+        detailRow('calendar-clock', when, past ? t('agenda.rdv.fiche.termine', { time: timeText(occurrence) }) : timeText(occurrence), { accent: true }),
+        repeats(appointment) ? detailRow('repeat', repeatLabel(appointment.repeat, appointment.date), seriesSpan(appointment, today)) : null,
+        occurrence.place ? detailRow('map-pin', occurrence.place) : null,
+        reminderRow(appointment, occurrence),
+        occurrence.note ? detailRow('note', t('agenda.rdv.champ.note'), occurrence.note) : null,
+        peopleRow(appointment)),
+      rights.edit
+        ? h('div', { class: 'dialog__actions' },
+          h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => edit() }, icon('pencil', 'icon--sm'), t('agenda.rdv.modifier')),
+          rights.delete ? h('button', { class: 'btn btn--danger-outline', type: 'button', onClick: () => remove() }, icon('trash', 'icon--sm'), t('agenda.rdv.supprimer')) : null)
+        : h('p', { class: 'rdv-hint rdv-ro' }, icon('eye', 'icon--sm'), t('agenda.rdv.fiche.lectureSeule', { name: owner?.displayName ?? '' })),
+      rights.leave ? h('button', { class: 'btn btn--secondary btn--block rdv-leave', type: 'button', onClick: () => leave() }, icon('logout', 'icon--sm'), t('agenda.rdv.quitter')) : null);
+  };
+
+  const sub = start.access === 'read' ? t('agenda.rdv.fiche.sous.lecture') : repeats(start) ? t('agenda.rdv.fiche.sous.repete') : t('agenda.rdv.fiche.sous');
+  draw();
+  const stop = onDataChange(() => draw());
+  sheet = openSheet({ title: start.title, sub, content: body, tools: menuButton, scroll: true, returnTo, onClose: stop, size: 'sm' });
+  return sheet;
+}
+
+// --- Feuille « Nouveau rendez-vous » / « Modifier le rendez-vous » ---
+
+// Champ qui ouvre le sélecteur du téléphone (date, heure, liste de choix),
+// posé, invisible, sur un bouton qui affiche la valeur (comme l'échéance
+// d'une tâche) : aucune saisie au clavier, aucun curseur
+function nativePicker(control, iconName) {
+  const text = h('span', { class: 'input__value' });
+  control.addEventListener('click', () => {
+    try {
+      control.showPicker?.();
+    } catch {
+      // sélecteur indisponible : le champ reste utilisable
+    }
+  });
+  const element = h('div', { class: 'due-picker' }, h('span', { class: 'input input--select', 'aria-hidden': 'true' }, text, icon('chev-d', 'icon--sm')), control);
+  return {
+    element,
+    set(value, label) {
+      replace(text, icon(iconName, 'icon--sm'), value);
+      control.setAttribute('aria-label', label);
+    },
+  };
+}
+const pickerInput = (type) => h('input', { class: 'due-picker__input', type, ...(type === 'date' ? { min: '1900-01-01', max: '2200-12-31' } : { step: '60' }) });
+const pickerSelect = (choices) => h('select', { class: 'due-picker__input' }, choices.map(([value, label]) => h('option', { value: String(value ?? '') }, label)));
+
+// Un champ du formulaire : libellé (et « (facultatif) »), le contrôle, une aide
+function formField(label, control, { aside = null, hint = null } = {}) {
+  return h('div', { class: 'field' },
+    h('span', { class: 'field__label' }, label, aside ? h('span', { class: 'field__aside' }, ` (${aside})`) : null),
+    control,
+    hint);
+}
+
+// date : le jour proposé pour un nouveau rendez-vous ; appointmentId,
+// scope, occurrence : la modification d'un rendez-vous (scope 'this' :
+// seulement cette fois, sans répétition, rappel ni personnes)
+export function openAppointmentForm({ date = todayKey(), appointmentId = null, scope = 'all', occurrence = null, returnTo = null } = {}) {
+  const editing = appointmentId ? app.data.appointments?.get(appointmentId) : null;
+  if (appointmentId && (!editing || editing.deletedAt || !myAppointmentRights(editing).edit)) {
+    toast(t('agenda.rdv.introuvable'));
+    return null;
+  }
+  const onlyThis = Boolean(editing) && scope === 'this';
+  const base = editing
+    ? (onlyThis ? occurrenceAt(editing, occurrence) : scope === 'following' ? { ...editing, date: occurrence } : editing)
+    : { title: '', date, allDay: false, start: '09:00', end: null, place: '', note: '', repeat: null, repeatUntil: null, repeatCount: null, remindBefore: null };
+  if (!base) {
+    toast(t('agenda.rdv.introuvable'));
+    return null;
+  }
+  // Valeurs en cours de la feuille
+  const v = {
+    title: base.title, date: base.date, allDay: base.allDay, start: base.start ?? '09:00', end: base.end ?? null, place: base.place ?? '', note: base.note ?? '',
+    repeat: onlyThis ? null : base.repeat ?? null, endMode: base.repeatCount ? 'count' : base.repeatUntil ? 'until' : 'never',
+    until: base.repeatUntil ?? addDays(base.date, 91), count: base.repeatCount ?? 10, remind: onlyThis ? null : base.remindBefore ?? null,
+  };
+  const owner = !editing || editing.access === 'owner';
+  const withPeople = !onlyThis && scope !== 'following' && owner && mayShareOwn(app.user?.role);
+  const error = errorNote();
+
+  // Titre, lieu, note : champs de saisie (aucun curseur mis tout seul)
+  const titleInput = h('input', { class: 'input', type: 'text', maxlength: String(APPOINTMENT_TITLE_MAX), autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'next', 'aria-label': t('agenda.rdv.champ.titre') });
+  titleInput.value = v.title;
+  const placeInput = h('input', { class: 'input', type: 'text', maxlength: String(APPOINTMENT_PLACE_MAX), autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'done', placeholder: t('agenda.rdv.lieu.placeholder'), 'aria-label': t('agenda.rdv.champ.lieu.lu') });
+  placeInput.value = v.place;
+  const noteInput = h('textarea', { class: 'input input--area', rows: '2', maxlength: String(APPOINTMENT_NOTE_MAX), placeholder: t('agenda.rdv.note.placeholder'), 'aria-label': t('agenda.rdv.champ.note.lu') });
+  noteInput.value = v.note;
+
+  // Date, heures, répétition, fin de répétition, rappel : sélecteurs du téléphone
+  const dateInput = pickerInput('date');
+  const datePicker = nativePicker(dateInput, 'calendar');
+  dateInput.addEventListener('change', () => {
+    if (isDate(dateInput.value)) v.date = dateInput.value;
+    paint();
+  });
+  const startInput = pickerInput('time');
+  const startPicker = nativePicker(startInput, 'clock');
+  startInput.addEventListener('change', () => {
+    if (isTime(startInput.value)) {
+      // La fin suit le début (même durée), sinon elle passerait avant
+      if (v.end && v.end <= startInput.value) v.end = null;
+      v.start = startInput.value;
+    }
+    paint();
+  });
+  const endInput = pickerInput('time');
+  const endPicker = nativePicker(endInput, 'clock');
+  endInput.addEventListener('change', () => {
+    v.end = isTime(endInput.value) ? endInput.value : null;
+    paint();
+  });
+  const clearEnd = h('button', { class: 'icon-btn rdv-clear', type: 'button', 'aria-label': t('agenda.rdv.fin.effacer'), onClick: () => {
+    v.end = null;
+    paint();
+  } }, icon('close', 'icon--sm'));
+  const allDaySwitch = h('button', { class: 'switch', type: 'button', role: 'switch', 'aria-label': t('agenda.rdv.champ.journee'), onClick: () => {
+    v.allDay = !v.allDay;
+    if (v.allDay && v.remind !== null && !ALL_DAY_REMINDERS.includes(v.remind)) v.remind = null;
+    paint();
+  } });
+  const repeatSelect = pickerSelect(repeatChoices(v.date));
+  const repeatPicker = nativePicker(repeatSelect, 'repeat');
+  repeatSelect.addEventListener('change', () => {
+    v.repeat = APPOINTMENT_REPEATS.includes(repeatSelect.value) ? repeatSelect.value : null;
+    paint();
+  });
+  const endModes = [['never', t('agenda.rdv.fin.jamais')], ['until', t('agenda.rdv.fin.le')], ['count', t('agenda.rdv.fin.apres')]].map(([value, label]) => {
+    const option = h('button', { class: 'segmented__opt', type: 'button', role: 'radio', onClick: () => {
+      v.endMode = value;
+      paint();
+    } }, label);
+    option.dataset.value = value;
+    return option;
+  });
+  const endSwitch = h('div', { class: 'segmented rdv-end', role: 'radiogroup', 'aria-label': t('agenda.rdv.champ.finRepetition') }, endModes);
+  const untilInput = pickerInput('date');
+  const untilPicker = nativePicker(untilInput, 'calendar');
+  untilInput.addEventListener('change', () => {
+    if (isDate(untilInput.value)) v.until = untilInput.value;
+    paint();
+  });
+  const countInput = h('input', { class: 'input', type: 'number', inputmode: 'numeric', min: String(REPEAT_COUNT_MIN), max: String(REPEAT_COUNT_MAX), step: '1', 'aria-label': t('agenda.rdv.fin.nombre') });
+  countInput.value = String(v.count);
+  countInput.addEventListener('input', () => {
+    const n = Number(countInput.value);
+    if (Number.isInteger(n)) v.count = n;
+    paintTotal();
+  });
+  const total = h('p', { class: 'field__hint', role: 'status' });
+  const remindSelect = pickerSelect([]);
+  const remindPicker = nativePicker(remindSelect, 'bell');
+  remindSelect.addEventListener('change', () => {
+    v.remind = remindSelect.value === '' ? null : Number(remindSelect.value);
+    paint();
+  });
+
+  const timeRow = h('div', { class: 'time-row' },
+    formField(t('agenda.rdv.champ.debut'), startPicker.element),
+    formField(t('agenda.rdv.champ.fin'), h('div', { class: 'rdv-end-time' }, endPicker.element, clearEnd), { aside: t('agenda.rdv.facultative') }));
+  const repeatSub = h('div', { class: 'rdv-sub' },
+    formField(t('agenda.rdv.champ.finRepetition'), endSwitch),
+    untilPicker.element,
+    h('div', { class: 'rdv-count' }, countInput),
+    total);
+
+  // Personnes : le choix du partage des listes (propriétaire, pas un invité)
+  const picker = withPeople ? peoplePicker({ me: app.user, users: app.data.users ?? [], members: editing?.members ?? [], appointment: true, initialFocus: false }) : null;
+
+  // Nombre de fois (« 32 rendez-vous ») sous la fin de la répétition
+  const paintTotal = () => {
+    const n = v.repeat && v.endMode !== 'never' ? occurrenceCount(fieldsNow()) : null;
+    total.textContent = n && n > 0 ? t('agenda.rdv.fin.total', { count: n }) : '';
+    total.hidden = !total.textContent;
+  };
+
+  // Champs tels qu'ils seraient enregistrés
+  const fieldsNow = () => ({
+    title: titleInput.value, date: v.date, allDay: v.allDay, start: v.allDay ? null : v.start, end: v.allDay ? null : v.end,
+    place: placeInput.value, note: noteInput.value, repeat: v.repeat,
+    repeatUntil: v.repeat && v.endMode === 'until' ? v.until : null, repeatCount: v.repeat && v.endMode === 'count' ? v.count : null,
+    remindBefore: v.remind,
+  });
+
+  const paint = () => {
+    datePicker.set(capitalize(formatDate(utc(v.date), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })), t('agenda.rdv.choisir.date', { value: longDay(v.date, todayKey(), { year: true }) }));
+    dateInput.value = v.date;
+    allDaySwitch.setAttribute('aria-checked', String(v.allDay));
+    timeRow.hidden = v.allDay;
+    startPicker.set(timeLabel(v.start), t('agenda.rdv.choisir.debut', { value: timeLabel(v.start) }));
+    startInput.value = v.start;
+    endPicker.set(v.end ? timeLabel(v.end) : t('agenda.rdv.fin.aucune'), t('agenda.rdv.choisir.fin', { value: v.end ? timeLabel(v.end) : t('agenda.rdv.fin.aucune') }));
+    endInput.value = v.end ?? '';
+    clearEnd.hidden = !v.end;
+    // Les libellés de la répétition suivent la date (« le jeudi »)
+    replace(repeatSelect, repeatChoices(v.date).map(([value, label]) => h('option', { value }, label)));
+    repeatSelect.value = v.repeat ?? '';
+    repeatPicker.set(repeatLabel(v.repeat, v.date), t('agenda.rdv.choisir.repetition', { value: repeatLabel(v.repeat, v.date) }));
+    repeatSub.hidden = !v.repeat;
+    for (const option of endModes) option.setAttribute('aria-checked', String(option.dataset.value === v.endMode));
+    untilPicker.element.hidden = v.endMode !== 'until';
+    if (v.until < v.date) v.until = v.date;
+    untilPicker.set(t('agenda.rdv.fin.date', { date: longDay(v.until, todayKey(), { year: true }) }), t('agenda.rdv.choisir.finRepetition', { value: longDay(v.until, todayKey(), { year: true }) }));
+    untilInput.value = v.until;
+    untilInput.min = v.date;
+    countInput.parentElement.hidden = v.endMode !== 'count';
+    const reminders = reminderChoices(v.allDay);
+    replace(remindSelect, reminders.map(([value, key]) => h('option', { value: String(value ?? '') }, t(key))));
+    remindSelect.value = String(v.remind ?? '');
+    const remindText = t(REMINDER_CHOICES.find(([value]) => value === v.remind)?.[1] ?? 'agenda.rdv.rappel.aucun');
+    remindPicker.set(remindText, t('agenda.rdv.choisir.rappel', { value: remindText }));
+    paintTotal();
+  };
+
+  const form = h('div', { class: 'rdv-form' },
+    error.note,
+    formField(t('agenda.rdv.champ.titre'), titleInput),
+    formField(t('agenda.rdv.champ.date'), datePicker.element),
+    h('div', { class: 'group' }, h('div', { class: 'toggle-row' },
+      h('div', { class: 'grow' }, h('span', { class: 'row__title' }, t('agenda.rdv.champ.journee'))),
+      allDaySwitch)),
+    timeRow,
+    formField(t('agenda.rdv.champ.lieu'), placeInput, { aside: t('agenda.rdv.facultatif') }),
+    onlyThis ? null : formField(t('agenda.rdv.champ.repetition'), repeatPicker.element),
+    onlyThis ? null : repeatSub,
+    onlyThis ? null : formField(t('agenda.rdv.champ.rappel'), remindPicker.element),
+    formField(t('agenda.rdv.champ.note'), noteInput, { aside: t('agenda.rdv.facultative') }),
+    picker ? h('div', { class: 'field' },
+      h('span', { class: 'field__label' }, t('agenda.rdv.champ.personnes')),
+      h('p', { class: 'field__hint' }, t('agenda.rdv.personnes.aide')),
+      picker.element) : null);
+
+  // Champs changés (modification) : seulement ceux-là partent (la dernière
+  // modification reçue gagne, champ par champ)
+  const changedFields = (next) => {
+    const allowed = onlyThis ? OCCURRENCE_FIELDS : SERIES_FIELDS;
+    const out = {};
+    for (const name of allowed) {
+      const before = base[name] ?? (['place', 'note'].includes(name) ? '' : name === 'allDay' ? false : null);
+      if (next[name] !== before) out[name] = next[name];
+    }
+    // « Celui-ci et les suivants » : la date est celle de cette fois
+    if (scope === 'following') delete out.date;
+    return out;
+  };
+
+  let busy = false;
+  async function save() {
+    if (busy) return;
+    const fields = cleanFields(fieldsNow(), onlyThis ? OCCURRENCE_FIELDS : SERIES_FIELDS);
+    const check = onlyThis ? withChanges({ ...base, repeat: null, remindBefore: null }, fields) : withChanges(base, fields);
+    const problem = onlyThis ? occurrenceProblem(check) : appointmentProblem(check);
+    if (problem) {
+      error.show(t(problem, { max: APPOINTMENT_TITLE_MAX }), problem.includes('titre') ? titleInput : null);
+      form.scrollIntoView?.({ block: 'start' });
+      return;
+    }
+    error.show('');
+    busy = true;
+    try {
+      let id = appointmentId;
+      if (!editing) {
+        id = await appointmentActions.createAppointment(fields);
+      } else {
+        const changes = changedFields(check);
+        if (Object.keys(changes).length) id = await appointmentActions.updateAppointment(appointmentId, changes, { scope, occurrence });
+      }
+      sheet.close();
+      // Personnes (en ligne : le partage demande le serveur)
+      const payload = picker?.payload();
+      if (payload && membersChanged(editing?.members ?? [{ id: app.user.id, isOwner: true }], payload)) {
+        try {
+          await appointmentActions.shareAppointment(id, payload);
+          toast(t(editing ? 'agenda.rdv.enregistre' : 'agenda.rdv.cree'), { low: true });
+        } catch (err) {
+          toast(t('agenda.rdv.partageEchec', { message: errorMessage(err) }));
+        }
+        return;
+      }
+      toast(t(editing ? 'agenda.rdv.enregistre' : 'agenda.rdv.cree'), { low: true });
+    } finally {
+      busy = false;
+    }
+  }
+
+  paint();
+  const buttons = [
+    h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => sheet.close() }, t('agenda.rdv.annuler')),
+    h('button', { class: 'btn btn--primary', type: 'button', onClick: () => save() }, t('agenda.rdv.enregistrer')),
+  ];
+  const title = editing ? t(onlyThis ? 'agenda.rdv.modifier.cette' : 'agenda.rdv.modifier.titre') : t('agenda.rdv.nouveau');
+  const sheet = isDesktop()
+    ? openSheet({ title, content: form, footer: [h('span', { class: 'grow' }), ...buttons], returnTo })
+    : openSheet({ title, scroll: true, content: [form, h('div', { class: 'dialog__actions rdv-actions' }, buttons)], returnTo });
+  return sheet;
+}

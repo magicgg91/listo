@@ -58,4 +58,9 @@ export default {
   'corbeille.onglet.projets': 'Projects',
   'corbeille.onglet.projets.nombre': { one: 'Projects ({count})', other: 'Projects ({count})' },
   'corbeille.onglet.projets.label': { one: 'Projects, {count} deleted project', other: 'Projects, {count} deleted projects' },
+
+  // "Appointments" tab (Agenda, step 2)
+  'corbeille.onglet.rdv': 'Appointments',
+  'corbeille.onglet.rdv.nombre': 'Appointments ({count})',
+  'corbeille.onglet.rdv.label': { one: 'Appointments, {count} deleted appointment', other: 'Appointments, {count} deleted appointments' },
 };

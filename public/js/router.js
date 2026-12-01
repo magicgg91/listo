@@ -19,6 +19,9 @@ export const ROUTES = [
   // Ancienne adresse (#/echeances : favoris, anciennes notifications) :
   // app.js la remplace par #/agenda
   { name: 'oldDeadlines', path: '/echeances' },
+  // Un rendez-vous de l'Agenda (étape 2 ; liens des notifications) : app.js
+  // ouvre l'Agenda, puis la fiche du rendez-vous
+  { name: 'appointment', path: '/agenda/rendez-vous/:id' },
   { name: 'newList', path: '/listes/nouvelle' },
   // « À offrir » : liste automatique de mes réservations (gifts.js) ;
   // déclarée avant /listes/:id (jamais prise pour l'identifiant d'une liste)

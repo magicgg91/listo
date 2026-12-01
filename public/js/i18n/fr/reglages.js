@@ -75,7 +75,7 @@ export default {
   'reglages.fonctions.intro': 'Choisissez les fonctions que vous utilisez. Une fonction désactivée disparaît de vos écrans ; rien n\'est effacé.',
   // « Échéances » (26 novembre 2026, migration 52 : sans case de l'Admin)
   'reglages.fonctions.echeances': 'Agenda',
-  'reglages.fonctions.echeances.detail': 'Les tâches et les cartes datées, en liste ou en calendrier. Les rappels restent réglés dans Notifications.',
+  'reglages.fonctions.echeances.detail': 'Vos rendez-vous, les tâches et les cartes datées, en liste ou en calendrier. Désactivé, vos rendez-vous sont gardés mais cachés. Les rappels des tâches restent réglés dans Notifications.',
   'reglages.fonctions.listes': 'Listes',
   'reglages.fonctions.listes.detail': 'Courses, tâches et envies, avec « À offrir ».',
   'reglages.fonctions.notes': 'Notes',

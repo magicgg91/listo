@@ -95,6 +95,8 @@ function open() {
   // Mes notes ont changé (une note, une épingle ; server/notes.js)
   source.addEventListener('note', () => scheduleSync());
   source.addEventListener('project', () => scheduleSync());
+  // Mes rendez-vous de l'Agenda ont changé (server/appointments.js)
+  source.addEventListener('appointment', () => scheduleSync());
   // Catégories, magasins ou rayons changés par l'Admin (renommage…)
   source.addEventListener('refs', () => scheduleSync());
   // Page Notifications : une ligne ajoutée, lue ou effacée (ici ou sur un autre appareil)

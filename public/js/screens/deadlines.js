@@ -15,6 +15,14 @@
 //   px), l'agenda du jour à droite ; « Liste | Calendrier » à côté de
 //   « Toutes | Les miennes ». Téléphone : au-dessus, et pas de loupe dans
 //   le calendrier (la recherche est celle de la vue « Liste »).
+// - Rendez-vous (étape 2 du cadrage, 1er décembre 2026 ;
+//   screens/appointment.js) : « + » rond dans la barre du haut (ordinateur :
+//   « Nouveau rendez-vous » dans l'en-tête et la touche R), qui prend le
+//   jour choisi dans le calendrier ; lignes mêlées aux tâches et aux cartes
+//   (vue « Liste » : les fois d'aujourd'hui, sinon la prochaine ; agenda
+//   du jour : chaque fois) ; un point rond par fois dans le calendrier ;
+//   toucher une ligne ouvre sa fiche. Agenda non utilisé (un invité sans la
+//   case « Agenda ») : ni « + » ni rendez-vous.
 //
 // Vue « Liste » (décision du 11 novembre 2026) : les tâches à faire
 // qui ont une échéance, dans toutes mes listes de tâches où l'option
@@ -59,7 +67,9 @@ import { syncPill, toast, drawWhenIdle, offlineBanner, watchNewDay, watchMinute 
 import { topBell } from '../bell.js';
 import { createSearchRow } from '../search-row.js';
 import { isSearching, highlightParts, resultsLabel } from '../search.js';
-import { computeDeadlines, deadlineEntries, entryDate, assigneesFor, scopeOffered, loadDeadlineScope, saveDeadlineScope, deadlineProjects } from '../deadlines.js';
+import { computeDeadlines, deadlineEntries, appointmentEntries, compareEntries, entryDate, assigneesFor, scopeOffered, loadDeadlineScope, saveDeadlineScope, deadlineProjects } from '../deadlines.js';
+import { appointmentsOn } from '../features.js';
+import { appointmentRow, openAppointment, openAppointmentForm } from './appointment.js';
 import {
   monthGrid, monthOf, shiftMonth, dayForMonth, dayAfterKey, markOfEntry, marksByDay, dayDots, dayLabel, dayTitle,
   monthTitle, weekdayInitials, legendItems, loadAgendaView, saveAgendaView, EMPTY_DAY,
@@ -83,6 +93,25 @@ function calendarState(today) {
 
 export function renderDeadlines(onLeave) {
   const pc = isDesktop();
+  // Rendez-vous de l'Agenda utilisés (étape 2 du cadrage ; un invité : la
+  // case « Agenda » de l'Admin) : le « + », les rendez-vous, la légende
+  const withAppointments = () => appointmentsOn(app.data, app.user?.role);
+  // « Nouveau rendez-vous » : le jour choisi dans le calendrier, sinon
+  // aujourd'hui ; ouvert depuis le « + » (téléphone), le bouton de l'en-tête
+  // ou la touche R (ordinateur). Aucun curseur mis tout seul.
+  const newAppointment = (event) => openAppointmentForm({
+    date: view === 'calendar' ? calendarState(todayKey()).selected : todayKey(),
+    returnTo: event?.currentTarget ?? null,
+  });
+  const plusButton = pc
+    ? h('button', { class: 'btn btn--primary rdv-new-pc', type: 'button', 'data-shortcut': 'r', 'aria-keyshortcuts': 'R', 'aria-haspopup': 'dialog', onClick: newAppointment },
+      icon('plus', 'icon--sm'), t('agenda.rdv.nouveau'))
+    : h('button', { class: 'icon-btn icon-btn--accent rdv-plus', type: 'button', 'aria-label': t('agenda.rdv.nouveau'), 'aria-haspopup': 'dialog', onClick: newAppointment }, icon('plus'));
+  const paintPlus = () => {
+    plusButton.hidden = !withAppointments();
+  };
+  // Ouvrir un rendez-vous : sa fiche, à la fois touchée
+  const openRdv = (entry, event) => openAppointment(entry.appointment.id, entry.occurrence.original, { returnTo: event?.currentTarget ?? null });
   // Des cartes de projets peuvent être montrées : quelques textes le disent
   // (sinon, ceux d'avant, inchangés)
   const withCards = () => deadlineProjects(app.data).size > 0;
@@ -290,7 +319,19 @@ export function renderDeadlines(onLeave) {
           h('span', { class: 'item__meta' }, chips))));
   };
 
+  // Ligne d'une entrée : tâche, carte ou rendez-vous
+  const entryRow = (entry, today, { withDate = false } = {}) => {
+    if (entry.appointment) return appointmentRow(entry, today, { withDate, nameOf, onOpen: () => openRdv(entry) });
+    return entry.card ? cardRow(entry, today) : row(entry, today);
+  };
+  // Nombre lu d'un groupe : avec des rendez-vous, « 4 tâches, cartes ou
+  // rendez-vous » ; sinon les textes d'avant
+  const countKey = (cards, entries) => (entries.some((entry) => entry.appointment)
+    ? (cards ? 'agenda.groupe.nombre.cartesRdv' : 'agenda.groupe.nombre.rdv')
+    : cards ? 'echeances.groupe.nombre.cartes' : 'echeances.groupe.nombre');
+
   const draw = () => {
+    paintPlus();
     if (!app.data.loaded) {
       searchMeta.textContent = '';
       search.show(h('p', { class: 'empty muted', role: 'status' }, t('echeances.chargement')));
@@ -320,8 +361,8 @@ export function renderDeadlines(onLeave) {
     search.show(groups.map((group) => h('section', { 'data-group': group.key },
       h('h2', { class: 'aisle' },
         h('span', { class: 'aisle__name' }, group.title),
-        h('span', { class: 'aisle__count', 'aria-label': t(cards ? 'echeances.groupe.nombre.cartes' : 'echeances.groupe.nombre', { count: group.entries.length }) }, String(group.entries.length))),
-      h('ul', {}, group.entries.map((entry) => (entry.card ? cardRow(entry, today) : row(entry, today)))))));
+        h('span', { class: 'aisle__count', 'aria-label': t(countKey(cards, group.entries), { count: group.entries.length }) }, String(group.entries.length))),
+      h('ul', {}, group.entries.map((entry) => entryRow(entry, today, { withDate: !['today', 'tomorrow'].includes(group.key) }))))));
     showSection();
   };
   // --- Vue « Calendrier » ---
@@ -360,7 +401,11 @@ export function renderDeadlines(onLeave) {
     const state = calendarState(today);
     const query = isSearching(search.value) ? search.value : '';
     const cards = withCards();
-    const entries = deadlineEntries(app.data, { query, mine, me: app.user.id });
+    const tasks = deadlineEntries(app.data, { query, mine, me: app.user.id, withAppointments: false });
+    // Chaque fois des rendez-vous dans les semaines montrées
+    const weeks = monthGrid(state.month);
+    const appointments = appointmentEntries(app.data, { from: weeks[0][0].key, to: weeks.at(-1)[6].key, query });
+    const entries = [...tasks, ...appointments];
     const days = marksByDay(entries.map((entry) => markOfEntry(entry, today, now)));
     searchMeta.textContent = query ? resultsLabel(entries.length) : '';
     searchMeta.classList.toggle('visually-hidden', Boolean(query) && entries.length === 0);
@@ -387,17 +432,17 @@ export function renderDeadlines(onLeave) {
         h('span', { class: 'grow' }),
         h('button', { class: 'btn btn--secondary btn--sm', type: 'button', onClick: () => selectDay(today) }, t('agenda.aujourdhui'))),
       h('div', { class: 'cal__head', 'aria-hidden': 'true' }, weekdayInitials().map((name) => h('span', {}, name))),
-      h('div', { class: 'cal__grid', role: 'grid', 'aria-label': title, onKeydown: onGridKey }, monthGrid(month).map(week)),
-      h('p', { class: 'cal__legend' }, legendItems({ cards }).map(([kind, key]) => h('span', {}, h('i', { class: DOT_CLASSES[kind], 'aria-hidden': 'true' }), t(key)))));
+      h('div', { class: 'cal__grid', role: 'grid', 'aria-label': title, onKeydown: onGridKey }, weeks.map(week)),
+      h('p', { class: 'cal__legend' }, legendItems({ cards, appointments: withAppointments() }).map(([kind, key]) => h('span', {}, h('i', { class: DOT_CLASSES[kind], 'aria-hidden': 'true' }), t(key)))));
     // Agenda du jour choisi : les lignes de la vue « Liste »
-    const chosen = entries.filter((entry) => entryDate(entry) === state.selected);
+    const chosen = entries.filter((entry) => entryDate(entry) === state.selected).sort(compareEntries);
     const n = chosen.length;
     const agenda = h('section', { 'data-group': 'day' },
       h('h2', { class: 'aisle' },
         h('span', { class: 'aisle__name' }, dayTitle(state.selected, today)),
-        n ? h('span', { class: 'aisle__count', 'aria-label': t(cards ? 'echeances.groupe.nombre.cartes' : 'echeances.groupe.nombre', { count: n }) }, String(n)) : null),
+        n ? h('span', { class: 'aisle__count', 'aria-label': t(countKey(cards, chosen), { count: n }) }, String(n)) : null),
       h('ul', {}, n
-        ? chosen.map((entry) => (entry.card ? cardRow(entry, today) : row(entry, today)))
+        ? chosen.map((entry) => entryRow(entry, today))
         : h('li', { class: 'rdv-none' }, t('agenda.jour.rien'))));
     search.show(pc ? h('div', { class: 'rdv-pc' }, card, h('div', {}, agenda)) : [card, agenda]);
   };
@@ -441,6 +486,15 @@ export function renderDeadlines(onLeave) {
   paintView();
   draw();
   refreshData({ quiet: true });
+  // Ouvert depuis une notification (#/agenda/rendez-vous/<id>, page
+  // Notifications) : la fiche du rendez-vous, une seule fois
+  // (tuile de l'Accueil : { id, original }, la fois touchée)
+  if (app.openAppointment) {
+    const asked = app.openAppointment;
+    app.openAppointment = null;
+    const { id, original = null } = typeof asked === 'string' ? { id: asked } : asked;
+    requestAnimationFrame(() => openAppointment(id, original));
+  }
 
   if (pc) {
     const input = search.field.querySelector('input');
@@ -452,8 +506,11 @@ export function renderDeadlines(onLeave) {
       // puis « Toutes / Les miennes »
       h('header', { class: 'pc-head' },
         h('div', { class: 'pc-head__main' }, h('h1', { class: 'pc-head__title' }, t('echeances.titre')),
-          h('p', { class: 'pc-head__sub' }, t(cardsAtStart ? 'echeances.pc.sousTitre.cartes' : 'echeances.pc.sousTitre'))),
+          h('p', { class: 'pc-head__sub' }, t(withAppointments()
+            ? (cardsAtStart ? 'agenda.pc.sousTitre.cartes' : 'agenda.pc.sousTitre')
+            : cardsAtStart ? 'echeances.pc.sousTitre.cartes' : 'echeances.pc.sousTitre'))),
         syncPill(() => refreshData({ full: true })), topBell(onLeave),
+        plusButton,
         search.field),
       h('div', { class: 'pc-tools' }, viewSwitch, scope, searchMeta),
       offlineBanner(),
@@ -464,7 +521,9 @@ export function renderDeadlines(onLeave) {
       h('div', { class: 'topbar__main' }, h('h1', { class: 'topbar__title' }, t('echeances.titre'))),
       syncPill(() => refreshData({ full: true }), { inBar: true }),
       // Cloche des notifications : Accueil coupé seulement (bell.js)
-      topBell(onLeave)),
+      topBell(onLeave),
+      // « + » Nouveau rendez-vous (étape 2 du cadrage)
+      plusButton),
     search.bar,
     viewSwitch,
     scope,

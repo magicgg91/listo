@@ -63,4 +63,9 @@ export default {
   'corbeille.onglet.projets': 'Projets',
   'corbeille.onglet.projets.nombre': { one: 'Projets ({count})', other: 'Projets ({count})' },
   'corbeille.onglet.projets.label': { one: 'Projets, {count} projet supprimé', other: 'Projets, {count} projets supprimés' },
+
+  // Onglet « Rendez-vous » (Agenda, étape 2)
+  'corbeille.onglet.rdv': 'Rendez-vous',
+  'corbeille.onglet.rdv.nombre': 'Rendez-vous ({count})',
+  'corbeille.onglet.rdv.label': { one: 'Rendez-vous, {count} rendez-vous supprimé', other: 'Rendez-vous, {count} rendez-vous supprimés' },
 };

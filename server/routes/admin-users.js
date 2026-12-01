@@ -86,6 +86,7 @@ import { disableTwoFactor } from '../twofactor.js';
 import { isValidUsername, USERNAME_RULE, cleanName, parseId } from '../validate.js';
 import { accountRole, roleColumns, roleChangeProblem, ROLES, PERMISSIONS, defaultAllowed, allowedChangeProblem } from '../../public/js/access.js';
 import { allowedFromRow, featuresFromRow } from '../features.js';
+import { PERSONAL_FEATURES } from '../../public/js/features.js';
 
 // Cases d'un compte écrites dans le journal (en anglais, en chiffres) :
 // notes=1 projects=0 create=0 mcp=0
@@ -142,11 +143,10 @@ export function adminUserRoutes(ctx) {
   const wishListsFor = db.prepare('SELECT COUNT(*) FROM lists WHERE for_user_id = ?').pluck();
 
   // Fonctions utilisées d'un compte, telles que l'Admin les voit : Listes,
-  // Notes, Projets (pas l'interrupteur « Échéances », personnel)
-  const usedByAdminView = (user) => {
-    const { deadlines: _personal, ...used } = featuresFromRow(user);
-    return used;
-  };
+  // Notes, Projets (pas les interrupteurs personnels « Échéances » et
+  // « Dictée vocale », PERSONAL_FEATURES)
+  const usedByAdminView = (user) => Object.fromEntries(Object.entries(featuresFromRow(user))
+    .filter(([name]) => !PERSONAL_FEATURES.includes(name)));
   // Ce qu'un Admin voit d'un compte : jamais d'empreinte, de secret ni de liste
   const describe = (user) => ({
     id: user.id,
@@ -158,8 +158,9 @@ export function adminUserRoutes(ctx) {
     allowed: allowedFromRow(user),
     // … et celles qu'il utilise (autorisées et allumées) : la confirmation
     // « Faire un invité » dit ce qu'il garde (décision du 25 novembre 2026).
-    // Sans « Échéances » : un choix de la personne seule, sans case de
-    // l'Admin (migration 52), qu'il n'a pas à connaître
+    // Sans « Échéances » ni « Dictée vocale » : des choix de la personne
+    // seule, sans case de l'Admin (migrations 52 et 53), qu'il n'a pas à
+    // connaître
     used: usedByAdminView(user),
     active: user.active === 1,
     totpEnabled: user.totp_enabled === 1,

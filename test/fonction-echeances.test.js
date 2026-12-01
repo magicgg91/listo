@@ -49,9 +49,9 @@ const shown = (features, role = 'user', projects = []) => screenFeatures(data(fe
 // --- Règles partagées ---
 
 test('règle : « Échéances » activée au départ, en tête de Réglages › Fonctions, sans case de l\'Admin ; ses écrans', () => {
-  assert.deepEqual(FEATURES, ['deadlines', 'lists', 'notes', 'projects']);
+  assert.deepEqual(FEATURES, ['deadlines', 'lists', 'notes', 'projects', 'dictation']);
   assert.equal(defaultFeatures().deadlines, true);
-  assert.deepEqual(PERSONAL_FEATURES, ['deadlines']);
+  assert.deepEqual(PERSONAL_FEATURES, ['deadlines', 'dictation']);
   assert.ok(!PERMISSIONS.includes('deadlines'), 'pas de case « Échéances » dans « Fonctions autorisées »');
   assert.deepEqual(FEATURE_ROUTES.deadlines, ['deadlines']);
   assert.equal(featureOf(matchRoute('#/echeances').name), 'deadlines');
@@ -145,7 +145,7 @@ test('bandeau du bas : toutes les combinaisons (Accueil, Échéances, Notes, Pro
   assert.match(tabbar, /name === 'deadlines' \? \[lateBadge, todayBadge\] : null/);
   // Invité « projets seulement », Accueil désactivé : deux boutons (la
   // pastille de 16.54 sert déjà là)
-  const guest = shown({ deadlines: true, lists: false, notes: false, projects: true }, 'guest', [{ id: 'p', deadlinesEnabled: false }]);
+  const guest = shown({ deadlines: true, lists: false, notes: false, projects: true, dictation: false }, 'guest', [{ id: 'p', deadlinesEnabled: false }]);
   assert.deepEqual(tabScreens({ enabled: false, start: 'projects' }, guest), ['projects', 'settings']);
 });
 
@@ -171,7 +171,7 @@ test('premier écran : « Échéances » ni proposé ni ouvert quand il est dés
   assert.equal(firstScreen({ enabled: true, start: 'deadlines' }, off), 'home');
   // Invité sans Listes, « Échéances » choisi puis désactivé : le premier
   // écran possible (« Projets »)
-  const guest = shown({ deadlines: false, lists: false, notes: false, projects: true }, 'guest', [{ id: 'p', deadlinesEnabled: true }]);
+  const guest = shown({ deadlines: false, lists: false, notes: false, projects: true, dictation: false }, 'guest', [{ id: 'p', deadlinesEnabled: true }]);
   assert.equal(firstScreen({ enabled: false, start: 'deadlines' }, guest), 'projects');
   // Le routeur mène toute adresse d'un écran non montré au premier écran
   const app = code('public/js/app.js');
@@ -232,8 +232,8 @@ test('copie locale : l\'opération s\'applique hors ligne (mêmes règles), gard
 
 test('migration 52 : colonne deadlines_enabled, 1 pour tous (Admin, Utilisateur, Invité), 0 ou 1 seulement ; rien d\'autre ne change', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 52);
-  assert.equal(schemaVersion(db), 52);
+  assert.equal(MIGRATIONS.length, 53);
+  assert.equal(schemaVersion(db), 53);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.equal(db.prepare('SELECT deadlines_enabled FROM users WHERE id = ?').pluck().get(id), 1);
   for (const bad of [2, -1, null]) assert.throws(() => db.prepare('UPDATE users SET deadlines_enabled = ? WHERE id = ?').run(bad, id), /CHECK|NOT NULL/);
@@ -248,9 +248,9 @@ test('migration 52 : colonne deadlines_enabled, 1 pour tous (Admin, Utilisateur,
   old.close();
   const migrated = openDatabase(file);
   t.after(() => migrated.close());
-  assert.equal(schemaVersion(migrated), 52);
+  assert.equal(schemaVersion(migrated), 53);
   const after = migrated.prepare('SELECT * FROM users ORDER BY id').all();
-  assert.deepEqual(after.map(({ deadlines_enabled, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ deadlines_enabled, dictation_enabled, ...rest }) => rest), before);
   assert.deepEqual(after.map((row) => row.deadlines_enabled), [1, 1, 1]);
   // Seul server/features.js lit ou écrit la colonne de la table users
   // (projects.deadlines_enabled, l'option « Échéances » d'un projet,

@@ -38,6 +38,14 @@
 // lisent PAS (réponse A du propriétaire, 26 novembre 2026) : rappels et
 // résumé du matin restent réglés dans Réglages › Notifications.
 //
+// « Dictée vocale » (migration 53, dictation_enabled ; 1er décembre 2026) :
+// désactivée au départ, sans case de l'Admin, proposée avec les Listes ou
+// les Notes (public/js/features.js, featureAllowed). Le serveur garde et
+// synchronise l'interrupteur, rien d'autre : la voix ne lui arrive jamais
+// (le navigateur l'envoie lui-même au service de reconnaissance d'Apple,
+// de Google ou de Microsoft), seul le texte ajouté ou enregistré arrive,
+// par les opérations habituelles (item.create, note.create).
+//
 // Listes (docs/cadrage-comptes.md, étape 3, migration 49 : lists_allowed,
 // lists_enabled) : toujours utilisées par un Admin et un Utilisateur ;
 // pour un invité, autorisées ET allumées. Un invité sans Listes ne reçoit
@@ -51,7 +59,7 @@ import { accountRole, normalizeAllowed, PERMISSIONS, SWITCHED_PERMISSIONS, allow
 
 // Colonne de la table users de chaque fonction (liste fixe : jamais un nom
 // venu d'une requête) : l'interrupteur de la personne…
-const COLUMNS = { deadlines: 'deadlines_enabled', lists: 'lists_enabled', notes: 'notes_enabled', projects: 'projects_enabled' };
+const COLUMNS = { deadlines: 'deadlines_enabled', lists: 'lists_enabled', notes: 'notes_enabled', projects: 'projects_enabled', dictation: 'dictation_enabled' };
 // … et la case de l'Admin (migrations 48 et 49)
 export const ALLOWED_COLUMNS = { lists: 'lists_allowed', notes: 'notes_allowed', projects: 'projects_allowed', projectsCreate: 'projects_create', mcp: 'mcp_allowed' };
 
@@ -165,7 +173,7 @@ export function createFeatures(db) {
   }
 
   // Modifie le réglage de la personne. change : { deadlines?, lists?,
-  // notes?, projects? }, rien d'autre (« Listes » : un invité seulement).
+  // notes?, projects?, dictation? }, rien d'autre (« Listes » : un invité seulement).
   // Renvoie { problem, status } (nom du texte de refus) si la modification
   // n'est pas valable (rien n'est écrit), sinon { changed }. Une fonction
   // que l'Admin n'a pas autorisée : refus 403 (elle n'est pas proposée).
@@ -211,8 +219,9 @@ export function createFeatures(db) {
   // Cases de départ d'un compte qui vient d'être créé (access.js,
   // defaultAllowed, ou celles choisies dans « Nouveau compte ») ; pour un
   // invité, les fonctions cochées sont allumées, les autres éteintes (rien
-  // n'est allumé tant que l'Admin n'a rien coché). « Échéances », sans
-  // case, garde sa valeur de départ (activée), pour un invité aussi.
+  // n'est allumé tant que l'Admin n'a rien coché). « Échéances » et
+  // « Dictée vocale », sans case, gardent leur valeur de départ (activée,
+  // désactivée), pour un invité aussi.
   function initAllowed(userId, allowed, role) {
     const value = normalizeAllowed(allowed, role);
     db.transaction(() => {

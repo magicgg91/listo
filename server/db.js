@@ -1210,6 +1210,20 @@ export const MIGRATIONS = [
   `
   ALTER TABLE users ADD COLUMN deadlines_enabled INTEGER NOT NULL DEFAULT 1 CHECK (deadlines_enabled IN (0, 1));
   `,
+
+  // --- Migration 53 : « Dictée vocale » (1er décembre 2026, maquettes
+  // validées par le propriétaire) ---
+  // users.dictation_enabled : interrupteur « Dictée vocale » de la personne
+  // (Réglages › Fonctions, groupe « Saisie ») : 1 = un bouton micro dans la
+  // barre d'ajout des listes et pour une note rapide ; 0 = aucun micro.
+  // Un choix de la personne seulement : pas de case de l'Admin. La voix
+  // n'arrive jamais à Listo (le navigateur l'envoie à Apple, Google ou
+  // Microsoft) : la base garde seulement cet interrupteur. Lu par
+  // server/features.js seulement. 0 pour tous les comptes, existants et
+  // nouveaux : désactivée au départ, rien ne change.
+  `
+  ALTER TABLE users ADD COLUMN dictation_enabled INTEGER NOT NULL DEFAULT 0 CHECK (dictation_enabled IN (0, 1));
+  `,
 ];
 
 // Migration 45 (étape 3 des projets) : commentaires, cartes suivies, et la

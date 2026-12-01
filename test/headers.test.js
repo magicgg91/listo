@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { startTestApp, setupAdmin, ORIGIN, SETUP_CODE } from './helpers.js';
-import { CONTENT_SECURITY_POLICY, APP_CONTENT_SECURITY_POLICY, PERMISSIONS_POLICY } from '../server/app.js';
+import { CONTENT_SECURITY_POLICY, APP_CONTENT_SECURITY_POLICY, PERMISSIONS_POLICY, APP_PERMISSIONS_POLICY } from '../server/app.js';
 import { totpCode, totpStep } from '../server/totp.js';
 import { openTotpSecret } from '../server/twofactor.js';
 
@@ -31,7 +31,9 @@ function checkHeaders(res, label, url = '/') {
   assert.equal(res.headers.get('x-content-type-options'), 'nosniff', `${label} : X-Content-Type-Options`);
   assert.equal(res.headers.get('referrer-policy'), 'no-referrer', `${label} : Referrer-Policy`);
   assert.equal(res.headers.get('x-frame-options'), 'DENY', `${label} : X-Frame-Options`);
-  assert.equal(res.headers.get('permissions-policy'), PERMISSIONS_POLICY, `${label} : Permissions-Policy`);
+  // Permissions-Policy : micro permis à Listo seul (dictée vocale) dans
+  // l'application, interdit sur le lien public
+  assert.equal(res.headers.get('permissions-policy'), publicLink ? PERMISSIONS_POLICY : APP_PERMISSIONS_POLICY, `${label} : Permissions-Policy`);
   assert.equal(res.headers.get('x-robots-tag'), 'noindex, nofollow', `${label} : X-Robots-Tag`);
   assert.equal(res.headers.get('cross-origin-opener-policy'), 'same-origin', `${label} : Cross-Origin-Opener-Policy`);
   assert.equal(res.headers.get('cross-origin-resource-policy'), 'same-origin', `${label} : Cross-Origin-Resource-Policy`);
@@ -71,6 +73,35 @@ test("la politique de l'application ajoute seulement 'wasm-unsafe-eval' (jamais 
 test('Permissions-Policy : fonctions inutiles interdites, appareil photo laissé libre', () => {
   for (const feature of ['geolocation', 'microphone', 'payment', 'usb']) assert.match(PERMISSIONS_POLICY, new RegExp(`(^|, )${feature}=\\(\\)`));
   assert.doesNotMatch(PERMISSIONS_POLICY, /camera/, 'la prise de photo doit rester possible');
+});
+
+test('Permissions-Policy de l\'application : seulement le micro en plus, pour Listo lui-même (dictée vocale) ; lien public inchangé', () => {
+  const rules = (policy) => Object.fromEntries(policy.split(', ').map((rule) => rule.split('=')));
+  const app = rules(APP_PERMISSIONS_POLICY);
+  const strict = rules(PERMISSIONS_POLICY);
+  // Micro : « (self) », jamais « * » ni un autre site ; interdit sur le lien public
+  assert.equal(app.microphone, '(self)');
+  assert.equal(strict.microphone, '()');
+  assert.doesNotMatch(APP_PERMISSIONS_POLICY, /\*|https?:|microphone=\(\)/);
+  // Tout le reste est identique (mêmes fonctions, toutes interdites)
+  const { microphone: _a, ...appRest } = app;
+  const { microphone: _b, ...strictRest } = strict;
+  assert.deepEqual(appRest, strictRest);
+  for (const value of Object.values(appRest)) assert.equal(value, '()');
+  assert.doesNotMatch(APP_PERMISSIONS_POLICY, /camera/, 'la prise de photo doit rester possible');
+  // La CSP ne change pas : la reconnaissance vocale passe par le navigateur
+  // lui-même, jamais par une requête de la page (connect-src 'self')
+  assert.match(APP_CONTENT_SECURITY_POLICY, /connect-src 'self';/);
+  assert.doesNotMatch(APP_CONTENT_SECURITY_POLICY, /google|apple|microsoft|speech/i);
+});
+
+test('Permissions-Policy envoyée : micro pour Listo dans l\'application, interdit sur le lien public', async (t) => {
+  const app = await startTestApp(t);
+  for (const [url, expected] of [['/', APP_PERMISSIONS_POLICY], ['/index.html', APP_PERMISSIONS_POLICY], ['/js/app.js', APP_PERMISSIONS_POLICY], ['/api/me', APP_PERMISSIONS_POLICY], [`/p/${'A'.repeat(43)}`, PERMISSIONS_POLICY], [`/api/public/${'A'.repeat(43)}`, PERMISSIONS_POLICY]]) {
+    const res = await fetch(`${app.base}${url}`);
+    await res.text();
+    assert.equal(res.headers.get('permissions-policy'), expected, url);
+  }
 });
 
 test('en-têtes de sécurité sur toutes les routes principales, y compris les erreurs', async (t) => {

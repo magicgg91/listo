@@ -608,3 +608,10 @@ Cadrage `docs/cadrage-projets.md`, maquettes `design/projets/` (référence de c
 ## Ajout : bandeau du bas à deux boutons (26 novembre 2026)
 
 - **16.54** `.tabbar--2` : pastille sur deux places, quand il ne reste que « Listes » et « Réglages » (Accueil, Échéances, Notes et Projets désactivés : « Échéances » se désactive dans Réglages › Fonctions depuis le 26 novembre 2026).
+
+## Ajout : Dictée vocale (1er décembre 2026)
+
+Maquettes validées par le propriétaire le 1er décembre 2026 (téléphone clair et sombre, ordinateur). Option de chaque compte, désactivée au départ (Réglages › Fonctions, groupe « Saisie »).
+
+- **16.55** micro `.dictee-btn` (bouton-icône rond de 44 px ; écoute `aria-pressed="true"` : disque rouge, halo qui bat doucement, figé si les animations sont réduites ; hors ligne `aria-disabled="true"` : grisé, micro barré), dans le champ d'ajout `.addbar__field` (avant « Scanner » et « + ») ; champ qui reçoit la voix `.is-listening` (liseré rouge), `.is-overflow` (début du texte en fondu) ; `.dictee-away` (« Scanner » et loupe cachés pendant l'écoute) ; pastille `.dictee-live` (« Je vous écoute… · touchez pour arrêter », un bouton), `.dictee-hint` (« 3 articles seront ajoutés »), `.dictee-under` (ordinateur, sous le champ) ; note rapide : `.dictee-pcrow`, `.dictee-pcmic` (micro à côté de « Nouvelle note »), feuille « Note dictée » `.dictee-sheet`, `.dictee-big`, `.dictee-status`, `.dictee-text` ; Réglages › Fonctions : `.dictee-group`, `.toggle-row--off` (navigateur sans reconnaissance vocale), `.dictee-points` (feuille de confirmation).
+- **Nouvelles icônes** du sprite (`icons-sprite.html`, `components.html` et `public/index.html`), même trait que les autres, couleur héritée : `i-mic` (micro) et `i-mic-off` (micro barré, comme `i-eye-off` et `i-link-off`).

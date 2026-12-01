@@ -96,11 +96,24 @@ const isPublicLinkPath = (pathname) => /^\/(p|api\/public)(\/|$)/.test(pathname)
 // Fonctions du navigateur que Listo n'utilise jamais : interdites à la page
 // (Permissions-Policy). L'appareil photo n'est pas listé : la prise de photo
 // passe par le sélecteur de fichier du téléphone, qui doit rester libre.
+// Politique du lien public (/p/…, /api/public/…) : tout est interdit, micro
+// compris (un visiteur sans compte ne dicte rien).
 export const PERMISSIONS_POLICY = [
   'accelerometer=()', 'autoplay=()', 'display-capture=()', 'geolocation=()',
   'gyroscope=()', 'hid=()', 'magnetometer=()', 'microphone=()', 'midi=()', 'payment=()',
   'serial=()', 'usb=()', 'xr-spatial-tracking=()',
 ].join(', ');
+
+// Même politique pour les pages de l'application, avec une seule différence :
+// le micro est permis à Listo lui-même, et à lui seul (« (self) » : jamais à
+// un cadre ni à un autre site), pour la « Dictée vocale » (décision du 1er
+// décembre 2026, migration 53 ; désactivée au départ, choix de chacun dans
+// Réglages › Fonctions). Le téléphone demande quand même l'autorisation à
+// la personne la première fois. Listo ne reçoit jamais la voix : la
+// reconnaissance vocale du navigateur (Web Speech API) l'envoie elle-même
+// au service d'Apple, de Google ou de Microsoft, sans passer par une
+// requête de la page ; la CSP (connect-src 'self') n'a donc pas à changer.
+export const APP_PERMISSIONS_POLICY = PERMISSIONS_POLICY.replace('microphone=()', 'microphone=(self)');
 
 // Options :
 // - db : base ouverte (obligatoire)
@@ -239,7 +252,9 @@ export function createApp({
       'X-Content-Type-Options': 'nosniff',     // pas de « devinette » du type de fichier
       'Referrer-Policy': 'no-referrer',        // l'adresse de Listo n'est pas transmise ailleurs
       'X-Frame-Options': 'DENY',               // Listo ne peut pas être affiché dans un cadre
-      'Permissions-Policy': PERMISSIONS_POLICY, // ni position, ni micro, ni paiement…
+      // ni position, ni paiement… ; le micro pour Listo seul (dictée), jamais
+      // sur le lien public
+      'Permissions-Policy': isPublicLinkPath(req.path) ? PERMISSIONS_POLICY : APP_PERMISSIONS_POLICY,
       // Listo n'a rien à faire dans un moteur de recherche : aucune page, aucun
       // fichier ni réponse de l'API n'est indexé ni suivi
       'X-Robots-Tag': 'noindex, nofollow',

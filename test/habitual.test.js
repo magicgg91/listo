@@ -72,7 +72,7 @@ test('copie locale : sans les articles à acheter, avec ceux du panier ; rayon o
 test('écran : « + » champ vide ouvre l\'encart sans curseur ; croix, toucher ailleurs ; appui sans fiche ni fermeture', () => {
   const list = read('public/js/screens/list.js');
   const body = (name) => list.slice(list.indexOf(`function ${name}(`), list.indexOf('\n  }\n', list.indexOf(`function ${name}(`)));
-  assert.match(list, /const plus = taps\.button\(\(\) => \(input\.value\.trim\(\) \? addTyped\(input\.value\) : openHabitual\(\)\), \{ persistent: true \}\);/);
+  assert.match(list, /const plus = taps\.button\(\(\) => \{\s*dictation\.commit\(\);\s*return input\.value\.trim\(\) \? addTyped\(input\.value\) : openHabitual\(\);\s*\}, \{ persistent: true \}\);/);
   // Ouvrir par « + » : jamais de curseur dans le champ (règle « aucun curseur automatique »)
   assert.doesNotMatch(body('openHabitual'), /focus\(/);
   assert.match(body('openHabitual'), /if \(!editable\(\) \|\| !remembersNames\(view\?\.list\)\) return;/);

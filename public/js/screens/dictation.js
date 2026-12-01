@@ -73,7 +73,13 @@ export function micButton({ className = 'icon-btn', label = t('dictee.dicter'), 
     // Un appui ne lui donne pas le focus (le champ d'ajout, qui le contient,
     // ne paraît donc pas « sélectionné ») ; au clavier, Tab l'atteint
     onMousedown: (event) => event.preventDefault(),
-    onClick: () => {
+    onClick: (event) => {
+      // Dans une liste, le micro est dans le cadre du champ (un <label>) :
+      // sans cela, Safari sur iPhone passe l'appui au champ (curseur,
+      // clavier, articles récents) et l'écoute s'arrête aussitôt (vu sur
+      // iPhone le 1er décembre 2026)
+      event.preventDefault();
+      event.stopPropagation();
       if (state === 'offline') toast(t('dictee.horsLigne'));
       else onPress();
     },

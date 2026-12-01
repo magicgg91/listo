@@ -91,7 +91,7 @@ test('« C » : bouton « personne » à aria-pressed, nom lu ; bandeau « Seule
 
 test('place dans la barre : la pastille se réduit, puis .rdv-bar--tight, puis .rdv-bar--narrow ; mesures relâchées en quittant l\'écran', () => {
   assert.match(phone, /header\.classList\.remove\('rdv-bar--tight', 'rdv-bar--narrow'\);\s*for \(const step of \['rdv-bar--tight', 'rdv-bar--narrow'\]\) \{\s*if \(title\.scrollWidth <= title\.clientWidth \+ 0\.5\) return;\s*header\.classList\.add\(step\);\s*\}/);
-  assert.match(phone, /const observer = new ResizeObserver\(\(\) => fitBar\(\)\);\s*observer\.observe\(header\);\s*onLeave\(\(\) => observer\.disconnect\(\)\);/);
+  assert.match(phone, /const observer = new ResizeObserver\(\(\) => \{ fitBar\(\); fitCalendarNav\(\); \}\);\s*observer\.observe\(header\);\s*onLeave\(\(\) => observer\.disconnect\(\)\);/);
   assert.match(phone, /onLeave\(onDataChange\(\(\) => requestAnimationFrame\(fitBar\)\)\);/);
   // Barre étroite : le bouton touché disparaît, le focus passe à l'autre (un bouton)
   assert.match(screen, /if \(touched && document\.activeElement === touched && !touched\.offsetParent\) \{\s*const other = viewButtons\.find\(\(button\) => button !== touched\);\s*other\?\.focus\(\);/);

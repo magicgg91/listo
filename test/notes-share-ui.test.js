@@ -127,7 +127,7 @@ test('textes du partage des notes : en français et en anglais, mêmes noms et m
 });
 
 test('service worker : nouvelle version (fichiers changés)', () => {
-  assert.match(read('public/sw.js'), /const VERSION = `v1(4[2-9]|[5-9]\d)-/);
+  assert.match(read('public/sw.js'), /const VERSION = `v(1(4[2-9]|[5-9]\d)|[2-9]\d\d)-/);
 });
 
 test('choix « Partager » sur le téléphone : le groupe des deux lignes n\'est jamais tassé dans la feuille du bas', () => {

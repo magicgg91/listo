@@ -165,6 +165,12 @@ export function monthTitle({ year, month }, { locale = getLocale() } = {}) {
   return capitalize(formatDate(new Date(Date.UTC(year, month - 1, 1)), { month: 'long', year: 'numeric', timeZone: 'UTC' }, { locale }), locale);
 }
 
+// « Sept. 2026 » (“Sep 2026”) : le mois abrégé, quand « Septembre 2026 »
+// ne tient pas dans l'en-tête du calendrier d'un petit téléphone
+export function monthShortTitle({ year, month }, { locale = getLocale() } = {}) {
+  return capitalize(formatDate(new Date(Date.UTC(year, month - 1, 1)), { month: 'short', year: 'numeric', timeZone: 'UTC' }, { locale }), locale);
+}
+
 // Initiales des jours, du lundi au dimanche : « L M M J V S D »
 // (“M T W T F S S”) ; montrées seulement (le nom lu de chaque jour dit tout)
 export function weekdayInitials({ locale = getLocale() } = {}) {

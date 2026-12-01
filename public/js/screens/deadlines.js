@@ -75,7 +75,7 @@ import { appointmentsOn } from '../features.js';
 import { appointmentRow, openAppointment, openAppointmentForm } from './appointment.js';
 import {
   monthGrid, monthOf, shiftMonth, dayForMonth, dayAfterKey, markOfEntry, marksByDay, dayDots, dayLabel, dayTitle,
-  monthTitle, weekdayInitials, legendItems, loadAgendaView, saveAgendaView, EMPTY_DAY,
+  monthTitle, monthShortTitle, weekdayInitials, legendItems, loadAgendaView, saveAgendaView, EMPTY_DAY,
 } from '../agenda-calendar.js';
 import { nowTime } from '../due-time.js';
 import { myCardRights } from '../project-store.js';
@@ -137,6 +137,9 @@ export function renderDeadlines(onLeave) {
   let view = app.openDeadlines ? 'list' : loadAgendaView();
   // Barre du haut du téléphone : mise à la place disponible (plus bas)
   let fitBar = () => {};
+  // En-tête du calendrier resserré selon la place (fitMonthNav, plus bas) ;
+  // refait à chaque dessin du mois et quand la largeur change
+  let fitCalendarNav = () => {};
   const chooseView = (value, event) => {
     if (view === value) return;
     view = value;
@@ -468,10 +471,13 @@ export function renderDeadlines(onLeave) {
     }, h('span', { class: 'cal__num' }, String(cell.day)), dotsOf(days.get(cell.key) ?? EMPTY_DAY))));
     const before = shiftMonth(month, -1);
     const after = shiftMonth(month, 1);
+    // Titre du mois (entier ; abrégé seulement s'il ne tient pas, fitMonthNav)
+    const monthEl = h('h2', { class: 'cal__month', 'aria-live': 'polite' }, title);
+    let nav;
     const card = h('div', { class: 'cal' },
-      h('div', { class: 'cal__nav' },
+      nav = h('div', { class: 'cal__nav' },
         h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('agenda.mois.precedent', { month: monthTitle(before) }), onClick: () => showMonth(before) }, icon('chev-l')),
-        h('h2', { class: 'cal__month', 'aria-live': 'polite' }, title),
+        monthEl,
         h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('agenda.mois.suivant', { month: monthTitle(after) }), onClick: () => showMonth(after) }, icon('chev-r')),
         h('span', { class: 'grow' }),
         h('button', { class: 'btn btn--secondary btn--sm', type: 'button', onClick: () => selectDay(today) }, t('agenda.aujourdhui'))),
@@ -489,6 +495,8 @@ export function renderDeadlines(onLeave) {
         ? chosen.map((entry) => entryRow(entry, today))
         : h('li', { class: 'rdv-none' }, t('agenda.jour.rien'))));
     search.show(pc ? h('div', { class: 'rdv-pc' }, card, h('div', {}, agenda)) : [card, agenda]);
+    fitCalendarNav = () => fitMonthNav(nav, monthEl, title, monthShortTitle(month));
+    requestAnimationFrame(fitCalendarNav);
   };
 
   // Ouvert depuis une ligne de la tuile « Agenda » de l'Accueil
@@ -587,7 +595,7 @@ export function renderDeadlines(onLeave) {
     }
   };
   if (typeof ResizeObserver === 'function') {
-    const observer = new ResizeObserver(() => fitBar());
+    const observer = new ResizeObserver(() => { fitBar(); fitCalendarNav(); });
     observer.observe(header);
     onLeave(() => observer.disconnect());
   }
@@ -598,4 +606,22 @@ export function renderDeadlines(onLeave) {
     search.bar,
     mineBanner,
     content);
+}
+
+// En-tête du calendrier (« < Mois Année > Aujourd'hui ») sur une seule ligne,
+// sans que le mois passe sous la flèche (petit téléphone, 1er décembre 2026) :
+// le mois entier quand il tient ; sinon le titre et le bouton « Aujourd'hui »
+// se resserrent (.cal__nav--tight) ; sinon le mois s'abrège (« Sept. 2026 »),
+// son nom lu restant entier (« Septembre 2026 »)
+function fitMonthNav(nav, monthEl, full, short) {
+  if (!nav?.isConnected) return;
+  nav.classList.remove('cal__nav--tight');
+  monthEl.textContent = full;
+  monthEl.removeAttribute('aria-label');
+  const fits = () => monthEl.scrollWidth <= monthEl.clientWidth + 0.5;
+  if (fits()) return;
+  nav.classList.add('cal__nav--tight');
+  if (fits()) return;
+  monthEl.textContent = short;
+  monthEl.setAttribute('aria-label', full);
 }

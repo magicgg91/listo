@@ -144,10 +144,12 @@ function listsTile(pc) {
     if (pc) setPcListType(type);
     else if (type !== null) saveTypeFilter(type);
   };
-  // Le titre ouvre « Listes » : toutes sur ordinateur (comme l'entrée fixe
-  // du menu), le filtre retenu sur le téléphone (comme le bandeau du bas)
+  // Le titre ouvre « Listes » sur « Toutes », sur ordinateur comme sur le
+  // téléphone (décision du propriétaire du 1er décembre 2026 : avant, le
+  // téléphone gardait le dernier type choisi, par exemple « Tâches »). Le
+  // bouton « Listes » du bandeau du bas, lui, garde le filtre retenu.
   const open = () => {
-    pick(pc ? 'all' : null);
+    pick('all');
     navigate('lists');
   };
   const types = listCountsByType(app.data);

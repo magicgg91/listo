@@ -151,7 +151,7 @@ export function createPcSide() {
   }, h('span', { class: 'pc-nav__icon' }, icon(iconName, 'icon--sm')), h('span', { class: 'pc-nav__name' }, label), ...end);
 
   const homeLink = fixedLink('home', 'home', t('navigation.accueil'));
-  // « Échéances » (deadlines.js) avec ses deux pastilles : rouge (en
+  // « Agenda » (« Échéances » jusqu'au 1er décembre 2026 ; deadlines.js) avec ses deux pastilles : rouge (en
   // retard) puis verte (aujourd'hui), les nombres .count du kit ; cachées
   // aux lecteurs d'écran (les nombres sont dans le nom de l'entrée)
   const deadlinesLate = h('span', { class: 'count count--danger', 'aria-hidden': 'true', hidden: true });

@@ -30,12 +30,22 @@ import { screenAllowed } from './features.js';
 // Les tuiles, dans leur ordre de départ. « Projets » (docs/cadrage-projets.md,
 // 3.3) est ajoutée en dernier : l'ordre déjà choisi par chacun ne change
 // pas (une tuile connue absente de l'ordre gardé va à la fin).
-export const HOME_TILES = ['deadlines', 'lists', 'gifts', 'notes', 'account', 'projects'];
+// 1er décembre 2026 (docs/cadrage-agenda.md, variante B) : la tuile
+// « Agenda » prend toute la largeur, en tête ; « Listes » et « Notes » la
+// suivent côte à côte, puis « À offrir » et « Compte ». Seul l'ordre de
+// départ change : un ordre choisi par la personne est gardé tel quel ; un
+// ordre gardé égal à l'ancien ordre de départ (la personne avait seulement
+// masqué une tuile) prend le nouveau (migration 54, server/db.js,
+// FORMER_HOME_ORDER).
+export const HOME_TILES = ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects'];
+// L'ordre de départ d'avant le 1er décembre 2026
+export const FORMER_HOME_ORDER = ['deadlines', 'lists', 'gifts', 'notes', 'account', 'projects'];
 // La tuile toujours affichée
 export const ALWAYS_SHOWN = 'account';
-// Tuiles qui prennent toujours toute la largeur du téléphone (« À offrir »,
-// « Projets » : ses lignes ont deux étages)
-export const WIDE_TILES = ['gifts', 'projects'];
+// Tuiles qui prennent toujours toute la largeur du téléphone (« Agenda » :
+// ses trois nombres côte à côte et les rendez-vous du jour ; « À offrir »,
+// « Projets » : leurs lignes ont deux étages)
+export const WIDE_TILES = ['deadlines', 'gifts', 'projects'];
 // Écrans possibles quand l'Accueil est coupé (« Projets » seulement quand
 // la fonction est allumée, startScreens)
 export const START_SCREENS = ['deadlines', 'lists', 'notes', 'projects'];

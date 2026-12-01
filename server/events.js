@@ -112,6 +112,8 @@ export function createEventHub(ctx, { keepaliveMs = KEEPALIVE_MS, maxPerUser = M
   // rien)
   const usesNotes = (userId) => ctx.features?.allowedFor(userId).notes ?? true;
   const usesProjects = (userId) => ctx.features?.featuresFor(userId).projects ?? true;
+  // Rendez-vous de l'Agenda UTILISÉS (server/features.js, agendaRefusal)
+  const usesAgenda = (userId) => ctx.features?.agendaOn(userId) ?? true;
 
   // Prévient les comptes donnés qu'une liste a changé (jamais un compte
   // qui n'utilise pas les listes : il n'en apprend rien, pas même le
@@ -143,6 +145,18 @@ export function createEventHub(ctx, { keepaliveMs = KEEPALIVE_MS, maxPerUser = M
     const message = 'event: project\ndata: {}\n\n';
     for (const userId of new Set(userIds)) {
       if (!byUser.has(userId) || !usesProjects(userId)) continue;
+      for (const connection of byUser.get(userId) ?? []) write(connection, message);
+    }
+  }
+
+  // Prévient les comptes donnés que leurs rendez-vous de l'Agenda ont
+  // changé (server/appointments.js) : « event: appointment », sans aucune
+  // donnée ; le téléphone fait une synchronisation (droits vérifiés par
+  // /api/sync). Jamais un compte qui n'utilise pas l'Agenda.
+  function notifyAppointments(userIds) {
+    const message = 'event: appointment\ndata: {}\n\n';
+    for (const userId of new Set(userIds)) {
+      if (!byUser.has(userId) || !usesAgenda(userId)) continue;
       for (const connection of byUser.get(userId) ?? []) write(connection, message);
     }
   }
@@ -213,7 +227,7 @@ export function createEventHub(ctx, { keepaliveMs = KEEPALIVE_MS, maxPerUser = M
     for (const list of [...byUser.values()]) for (const connection of [...list]) close(connection);
   }
 
-  return { connect, notifyList, notifyUsers, notifyNotes, notifyProjects, notifyInbox, notifyReferences, notifyAccount, disconnectUser, disconnectSession, count, closeAll };
+  return { connect, notifyList, notifyUsers, notifyNotes, notifyProjects, notifyAppointments, notifyInbox, notifyReferences, notifyAccount, disconnectUser, disconnectSession, count, closeAll };
 }
 
 // Refuse un flux demandé depuis un autre site. Un navigateur n'envoie pas

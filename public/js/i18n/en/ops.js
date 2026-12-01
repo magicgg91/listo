@@ -81,7 +81,7 @@ export default {
 
   // Réglage « Accueil » (Réglages › Accueil, public/js/home-tiles.js)
   'ops.accueilReglageInvalide': 'Invalid “Show the Home screen” setting.',
-  'ops.accueilPremierEcranInvalide': 'Unknown first screen: Due, Lists or Notes.',
+  'ops.accueilPremierEcranInvalide': 'Unknown first screen: Agenda, Lists or Notes.',
   'ops.accueilTuilesInvalides': 'Invalid Home tiles: each known tile, only once.',
   'ops.accueilCompteToujours': 'The Account tile is always shown.',
   'ops.accueilTuileProjetsInvalide': 'Invalid Projects tile content: My cards, My projects or One project.',
@@ -252,4 +252,36 @@ export default {
 
   // Synchronisation
   'ops.parametreSinceInvalide': 'Invalid “since” parameter.',
+
+  // Agenda appointments (server/appointments.js, public/js/appointments.js)
+  'ops.agendaNonAutorise': 'Agenda appointments aren\'t open for your account: the Admin allows them.',
+  'ops.agendaCoupe': 'The Agenda is disabled for your account (Settings › Features).',
+  'ops.rdvIntrouvable': 'Appointment not found.',
+  'ops.rdvFoisIntrouvable': 'This appointment doesn\'t take place on that day.',
+  'ops.rdvLectureSeule': 'You have read-only access to this appointment.',
+  'ops.rdvProprietaireSeulement': 'Only the appointment\'s owner can do this.',
+  'ops.rdvExisteDeja': 'This appointment already exists.',
+  'ops.rdvLimite': 'You already have {max} appointments (trash included).',
+  'ops.rdvPorteeInvalide': 'Invalid choice: this appointment only, this one and the following ones, or all.',
+  'ops.rdvTropDeFois': 'This appointment already has {max} changed or deleted times: edit the series.',
+  'ops.rdvInvalides': 'Invalid appointments.',
+  'ops.rdvProprietaireNePeutPasQuitter': 'You own this appointment: delete it instead.',
+  'ops.rdvReglageInvalide': 'Invalid appointment setting.',
+  'ops.rdvTropVite': 'Too many appointment changes for now. Try again in a moment.',
+  'ops.proprietaireTousDroitsRdv': 'The owner has every right on their appointment.',
+  'ops.droitSansPartageRdv': 'A right is given to someone who doesn\'t see the appointment.',
+  'ops.inviteSansRendezVousPartages': '{name} is a guest: guests only see their own appointments.',
+  'ops.rdv.titreManquant': 'Give the appointment a title.',
+  'ops.rdv.titreTropLong': 'The title has {max} characters at most.',
+  'ops.rdv.dateInvalide': 'Invalid date.',
+  'ops.rdv.journeeInvalide': 'Invalid “All day” value.',
+  'ops.rdv.heuresJournee': 'An all-day appointment has no times.',
+  'ops.rdv.debutInvalide': 'Choose the start time.',
+  'ops.rdv.finInvalide': 'The end time must come after the start.',
+  'ops.rdv.lieuInvalide': 'The place has 200 characters at most.',
+  'ops.rdv.noteInvalide': 'The note has 2,000 characters at most.',
+  'ops.rdv.repetitionInvalide': 'Invalid repeat.',
+  'ops.rdv.finRepetitionInvalide': 'Invalid end of repeat: a date after the first time, or a number of times.',
+  'ops.rdv.nombreFoisInvalide': 'The number of times goes from 2 to 500.',
+  'ops.rdv.rappelInvalide': 'Invalid reminder (“All day”: the day before only).',
 };

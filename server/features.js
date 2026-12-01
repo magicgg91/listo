@@ -34,9 +34,11 @@
 //
 // « Échéances » (migration 52, deadlines_enabled) : l'écran seulement,
 // calculé sur le téléphone (aucune route de données ici) : le serveur garde
-// et synchronise l'interrupteur, rien d'autre. Les notifications ne le
-// lisent PAS (réponse A du propriétaire, 26 novembre 2026) : rappels et
-// résumé du matin restent réglés dans Réglages › Notifications.
+// et synchronise l'interrupteur. Les notifications des tâches et des
+// cartes ne le lisent PAS (réponse A du propriétaire, 26 novembre 2026) :
+// rappels et résumé du matin restent réglés dans Réglages ›
+// Notifications. Depuis l'étape 2 de l'Agenda (« Agenda », 1er décembre
+// 2026), il décide aussi des RENDEZ-VOUS (agendaRefusal, ci-dessous).
 //
 // « Dictée vocale » (migration 53, dictation_enabled ; 1er décembre 2026) :
 // désactivée au départ, sans case de l'Admin, proposée avec les Listes ou
@@ -45,6 +47,14 @@
 // (le navigateur l'envoie lui-même au service de reconnaissance d'Apple,
 // de Google ou de Microsoft), seul le texte ajouté ou enregistré arrive,
 // par les opérations habituelles (item.create, note.create).
+//
+// Rendez-vous de l'Agenda (docs/cadrage-agenda.md, étape 2, migration 55 :
+// agenda_allowed, case de l'Admin pour un invité seulement) : utilisés si
+// l'interrupteur « Agenda » (deadlines_enabled) est allumé ET, pour un
+// invité, la case cochée (cochée = l'interrupteur s'allume aussitôt). UN
+// seul contrôle, agendaRefusal (ci-dessous), repris partout
+// (server/appointments.js : opérations, routes, synchronisation ;
+// notifications, page Notifications, temps réel).
 //
 // Listes (docs/cadrage-comptes.md, étape 3, migration 49 : lists_allowed,
 // lists_enabled) : toujours utilisées par un Admin et un Utilisateur ;
@@ -55,13 +65,13 @@
 // notifications, page Notifications, temps réel, assistants IA).
 
 import { FEATURES, normalizeFeatures, featuresChangeProblem, applyFeaturesChange, usedFeatures } from '../public/js/features.js';
-import { accountRole, normalizeAllowed, PERMISSIONS, SWITCHED_PERMISSIONS, allowedChangeProblem, applyAllowedChange, mayShareOwn } from '../public/js/access.js';
+import { accountRole, normalizeAllowed, PERMISSIONS, SWITCHED_PERMISSIONS, allowedChangeProblem, applyAllowedChange, mayShareOwn, agendaUsed } from '../public/js/access.js';
 
 // Colonne de la table users de chaque fonction (liste fixe : jamais un nom
 // venu d'une requête) : l'interrupteur de la personne…
 const COLUMNS = { deadlines: 'deadlines_enabled', lists: 'lists_enabled', notes: 'notes_enabled', projects: 'projects_enabled', dictation: 'dictation_enabled' };
 // … et la case de l'Admin (migrations 48 et 49)
-export const ALLOWED_COLUMNS = { lists: 'lists_allowed', notes: 'notes_allowed', projects: 'projects_allowed', projectsCreate: 'projects_create', mcp: 'mcp_allowed' };
+export const ALLOWED_COLUMNS = { lists: 'lists_allowed', notes: 'notes_allowed', projects: 'projects_allowed', projectsCreate: 'projects_create', mcp: 'mcp_allowed', agenda: 'agenda_allowed' };
 
 // Refus des listes (noms des textes, public/js/i18n/fr/ops.js) : pas
 // autorisées par l'Admin (il s'en charge), ou éteintes par la personne
@@ -70,6 +80,11 @@ export const LISTS_NOT_ALLOWED = 'ops.listesNonAutorisees';
 export const LISTS_OFF = 'ops.listesCoupees';
 // Refus des notes non autorisées par l'Admin (repris par server/notes.js)
 export const NOTES_NOT_ALLOWED = 'ops.notesNonAutorisees';
+// Refus des rendez-vous de l'Agenda (repris par server/appointments.js) :
+// pas autorisés par l'Admin (un invité), ou Agenda désactivé par la
+// personne (Réglages › Fonctions)
+export const AGENDA_NOT_ALLOWED = 'ops.agendaNonAutorise';
+export const AGENDA_OFF = 'ops.agendaCoupe';
 
 // Adresses de l'API qui appartiennent aux listes (sous /api) : listes et
 // leur partage, lien public, mode scan, articles, photos, réservations,
@@ -149,6 +164,21 @@ export function createFeatures(db) {
     return featuresFromRow(row).lists ? null : LISTS_OFF;
   }
   const listsUsed = (userId) => listsRefusal(userId) === null;
+
+  // LE contrôle des rendez-vous de l'Agenda (docs/cadrage-agenda.md, étape
+  // 2) : null quand le compte les utilise (interrupteur « Agenda », et pour
+  // un invité la case « Agenda » de l'Admin : access.js, agendaUsed), sinon
+  // le nom du texte de refus (AGENDA_NOT_ALLOWED ou AGENDA_OFF). Relu dans
+  // la base à chaque demande. Un compte inconnu ou désactivé n'en a pas.
+  function agendaRefusal(userId) {
+    const row = read.get(userId);
+    if (!row || row.active !== 1) return AGENDA_NOT_ALLOWED;
+    const role = accountRole(row);
+    const allowed = allowedFromRow(row);
+    if (role === 'guest' && !allowed.agenda) return AGENDA_NOT_ALLOWED;
+    return agendaUsed(role, switchesFromRow(row).deadlines, allowed) ? null : AGENDA_OFF;
+  }
+  const agendaOn = (userId) => agendaRefusal(userId) === null;
 
   // Le propriétaire d'un lien public peut-il (encore) en avoir un ? kind :
   // 'lists' (lien d'une liste) ou 'notes' (lien d'une note). Renvoie null
@@ -242,5 +272,5 @@ export function createFeatures(db) {
     })();
   }
 
-  return { featuresFor, allowedFor, switchesFor, listsRefusal, listsUsed, publicLinkRefusal, setFeatures, setAllowed, initAllowed, keepListsForNewGuest };
+  return { featuresFor, allowedFor, switchesFor, listsRefusal, listsUsed, agendaRefusal, agendaOn, publicLinkRefusal, setFeatures, setAllowed, initAllowed, keepListsForNewGuest };
 }

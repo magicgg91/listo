@@ -31,7 +31,7 @@ import { renderProjectSettings } from './screens/project-settings.js';
 import { renderProjectTrash } from './screens/project-trash.js';
 import { tabBar, hasTabs, tabOf } from './tabbar.js';
 import { firstScreen, normalizeHome } from './home-tiles.js';
-import { normalizeFeatures, screenAllowed, notesOn, projectsOn, screenFeatures } from './features.js';
+import { normalizeFeatures, screenAllowed, notesOn, projectsOn, screenFeatures, appointmentsOn } from './features.js';
 import { normalizeAllowed, mayCreateProjects } from './access.js';
 import { askedTrashTab } from './trash-tabs.js';
 import { askedSettingsTab } from './project-settings-tabs.js';
@@ -75,8 +75,8 @@ export const app = {
   data: emptyState(),    // copie des listes, articles, rayons… (store.js)
   route: null,
   afterLogin: null,      // écran demandé avant la connexion
-  openItem: null,        // { listId, itemId } : fiche à ouvrir en arrivant dans la liste (Échéances)
-  openDeadlines: null,   // section d'Échéances à montrer en arrivant (ligne de la tuile de l'Accueil)
+  openItem: null,        // { listId, itemId } : fiche à ouvrir en arrivant dans la liste (Agenda)
+  openDeadlines: null,   // section de l'Agenda à montrer en arrivant (ligne de la tuile de l'Accueil)
 };
 
 // Premier écran de Listo : l'Accueil, ou l'écran choisi par la personne
@@ -388,7 +388,7 @@ export function refreshData({ quiet = false, full = false } = {}) {
   return refreshing;
 }
 
-// Ouvrir une liste, une note ou Échéances rend lues les notifications de
+// Ouvrir une liste, une note ou l'Agenda rend lues les notifications de
 // la page qui les visent (une notification du téléphone touchée ouvre sa
 // cible). Ouvrir la page Notifications ne marque rien (décision du 23
 // novembre 2026).
@@ -717,6 +717,8 @@ startShortcuts({
   // Listes non utilisées (un invité sans « Listes ») : ni groupe « Liste »,
   // ni [ et ], et N ne crée pas de liste
   listsOn: () => shownFeatures().lists,
+  // Rendez-vous de l'Agenda non utilisés : ni groupe « Agenda », ni R
+  agendaOn: () => appointmentsOn(app.data, app.user?.role),
 });
 desktop.addEventListener('change', () => {
   // Fenêtres ouvertes refermées d'abord (tiroir, fenêtre centrée, feuille),
@@ -898,7 +900,15 @@ function show(route) {
     case 'lists': mount((onLeave) => renderLists(onLeave)); break;
     // « À offrir » : liste automatique de mes réservations (gifts.js)
     case 'gifts': mount((onLeave) => renderGifts(onLeave)); break;
+    // Agenda (« Échéances » jusqu'au 1er décembre 2026) ; l'ancienne
+    // adresse #/echeances est remplacée par #/agenda
     case 'deadlines': mount((onLeave) => renderDeadlines(onLeave)); break;
+    case 'oldDeadlines': navigate('deadlines', {}, { replace: true }); break;
+    // Un rendez-vous (lien d'une notification) : l'Agenda, puis sa fiche
+    case 'appointment':
+      app.openAppointment = route.params.id;
+      navigate('deadlines', {}, { replace: true });
+      break;
     // Notes (étape 2) : une note s'ouvre à la place des cartes, seule à
     // l'écran (téléphone) ou dans la colonne (ordinateur, comme une liste
     // ouverte ; décision du 24 novembre 2026)
@@ -982,7 +992,7 @@ function show(route) {
     // fonction coupée : la Corbeille sans onglet dans l'adresse
     case 'trash': mount((onLeave) => renderTrash(null, onLeave)); break;
     case 'trashTab': {
-      const tab = askedTrashTab(params.tab, notesOn(app.data.features), projectsOn(app.data.features), shownFeatures().lists);
+      const tab = askedTrashTab(params.tab, notesOn(app.data.features), projectsOn(app.data.features), shownFeatures().lists, appointmentsOn(app.data, app.user?.role));
       if (tab) mount((onLeave) => renderTrash(tab, onLeave));
       else navigate('trash', {}, { replace: true });
       break;

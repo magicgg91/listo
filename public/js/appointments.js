@@ -1,0 +1,423 @@
+// Rendez-vous de l'Agenda (décisions du propriétaire du 1er décembre 2026,
+// docs/cadrage-agenda.md, étape 2) : règles communes au téléphone et au
+// serveur. Ce module ne touche ni à l'écran ni au réseau : le serveur
+// (server/appointments.js, server/notify.js) et le téléphone
+// (appointment-store.js, deadlines.js, écrans de l'Agenda) appliquent ainsi
+// exactement les mêmes règles, testées automatiquement
+// (test/appointments.test.js).
+//
+// Un rendez-vous n'est lié à aucune liste et ne se coche jamais. Il a :
+// - un titre (1 à 200 caractères), une date « AAAA-MM-JJ » (la première
+//   fois pour une répétition) ;
+// - « Toute la journée », ou une heure de début « HH:MM » et une heure de
+//   fin facultative (après le début, le même jour) ;
+// - un lieu et une note facultatifs (texte simple, jamais un lien appelé) ;
+// - une répétition facultative : 'day' (chaque jour), 'week' (chaque
+//   semaine, le même jour), '2week' (toutes les 2 semaines), 'month'
+//   (chaque mois, le même jour ; le 31 : le dernier jour des mois plus
+//   courts), 'year' (chaque année ; le 29 février : le 28 les autres
+//   années), avec une fin : jamais, le … (une date comprise) ou après N
+//   fois (2 à 500) ;
+// - un rappel facultatif : 15 min avant, 1 h avant, la veille (24 h avant
+//   l'heure ; pour « Toute la journée », la veille à 18:00).
+//
+// Fois d'une répétition (« occurrences ») : calculées ici seulement, par
+// leur rang depuis la première fois (jamais de pas à pas d'un jour sur
+// l'autre), en dates sans heure ni fuseau (Date.UTC) : un changement
+// d'heure ne décale jamais un jour. Une fois peut avoir une EXCEPTION
+// (« Ce rendez-vous seulement ») : supprimée, ou modifiée (titre, heures,
+// lieu, note, et même sa date : déplacée). Une exception est rangée sous la
+// date d'origine de la fois.
+//
+// Droits (comme les listes) : 'owner' (propriétaire : tout, partager et
+// supprimer compris), 'edit' (« Peut modifier » : les champs et la
+// répétition, jamais partager ni supprimer), 'read' (« Lecture seule » :
+// lire). Toute autre personne, l'Admin compris : rien (404 côté serveur).
+
+export const APPOINTMENT_TITLE_MAX = 200;
+export const APPOINTMENT_PLACE_MAX = 200;
+export const APPOINTMENT_NOTE_MAX = 2000;
+export const APPOINTMENTS_MAX = 1000;        // par propriétaire, corbeille comprise
+export const APPOINTMENT_MEMBERS_MAX = 50;   // personnes avec qui il est partagé, au plus
+export const APPOINTMENT_TRASH_DAYS = 30;    // ensuite, effacé par le ménage
+export const EXCEPTIONS_MAX = 500;           // fois modifiées ou supprimées d'une série, au plus
+export const REPEAT_COUNT_MIN = 2;
+export const REPEAT_COUNT_MAX = 500;
+// Opérations des rendez-vous écrites, au plus, par heure et par compte
+// (route POST /api/ops ; un téléphone n'en envoie que quelques-unes)
+export const APPOINTMENT_WRITES_PER_HOUR = 600;
+
+// Répétitions (mêmes noms que celles des tâches, repeat.js)
+export const APPOINTMENT_REPEATS = ['day', 'week', '2week', 'month', 'year'];
+// Rappels : minutes avant le début (1440 : la veille)
+export const APPOINTMENT_REMINDERS = [15, 60, 1440];
+// « Toute la journée » : seulement « La veille » (à 18:00)
+export const ALL_DAY_REMINDERS = [1440];
+export const ALL_DAY_EVE_TIME = '18:00';
+// Droits donnés au partage, comme les listes (appointment_members.access)
+export const APPOINTMENT_ACCESS = ['modification', 'lecture'];
+// Portées d'une modification ou d'une suppression d'un rendez-vous qui se
+// répète : « Ce rendez-vous seulement », « Celui-ci et les suivants », « Tous »
+export const APPOINTMENT_SCOPES = ['this', 'following', 'all'];
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isUuid = (value) => typeof value === 'string' && UUID.test(value);
+
+// --- Dates « AAAA-MM-JJ » (temps universel : aucun fuseau) ---
+
+const pad = (n) => String(n).padStart(2, '0');
+const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export const isTime = (value) => typeof value === 'string' && TIME_RE.test(value);
+// Une vraie date (« 2026-02-30 » : non), entre 1900 et 2200
+export function isDate(value) {
+  const match = typeof value === 'string' ? DAY_RE.exec(value) : null;
+  if (!match) return false;
+  const [y, m, d] = match.slice(1).map(Number);
+  if (y < 1900 || y > 2200) return false;
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+}
+const utc = (key) => {
+  const [y, m, d] = key.split('-').map(Number);
+  return Date.UTC(y, m - 1, d);
+};
+const keyOfUtc = (ms) => {
+  const date = new Date(ms);
+  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
+};
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const plusDays = (key, n) => keyOfUtc(utc(key) + n * DAY_MS);
+const daysBetween = (a, b) => Math.round((utc(b) - utc(a)) / DAY_MS);
+const daysIn = (year, month) => new Date(Date.UTC(year, month, 0)).getUTCDate(); // month : 1 à 12
+// Jour de la semaine, 1 = lundi … 7 = dimanche
+export const weekdayOf = (key) => ((new Date(utc(key)).getUTCDay() + 6) % 7) + 1;
+
+// Date de la fois de rang index (0 : la première), sans tenir compte de la
+// fin ni des exceptions. Chaque mois : le même jour que la première fois,
+// ou le dernier jour d'un mois plus court ; chaque année : de même (29
+// février → 28 février).
+export function dateAtIndex(start, repeat, index) {
+  if (!repeat || index === 0) return start;
+  const [y, m, d] = start.split('-').map(Number);
+  switch (repeat) {
+    case 'day': return plusDays(start, index);
+    case 'week': return plusDays(start, 7 * index);
+    case '2week': return plusDays(start, 14 * index);
+    case 'month': {
+      const months = (m - 1) + index;
+      const year = y + Math.floor(months / 12);
+      const month = (months % 12) + 1;
+      return `${year}-${pad(month)}-${pad(Math.min(d, daysIn(year, month)))}`;
+    }
+    case 'year': return `${y + index}-${pad(m)}-${pad(Math.min(d, daysIn(y + index, m)))}`;
+    default: return start;
+  }
+}
+
+// Rang de la date dans la série (sans la fin), ou -1 si elle n'en est pas
+export function indexOfDate(start, repeat, key) {
+  if (!isDate(key) || key < start) return -1;
+  if (!repeat) return key === start ? 0 : -1;
+  const days = daysBetween(start, key);
+  let index;
+  switch (repeat) {
+    case 'day': index = days; break;
+    case 'week': index = days % 7 === 0 ? days / 7 : -1; break;
+    case '2week': index = days % 14 === 0 ? days / 14 : -1; break;
+    case 'month': {
+      const [y, m] = key.split('-').map(Number);
+      const [sy, sm] = start.split('-').map(Number);
+      index = (y - sy) * 12 + (m - sm);
+      break;
+    }
+    case 'year': index = Number(key.slice(0, 4)) - Number(start.slice(0, 4)); break;
+    default: return -1;
+  }
+  return index >= 0 && dateAtIndex(start, repeat, index) === key ? index : -1;
+}
+
+// Rang au-delà duquel la série s'arrête (exclu), ou Infinity : « après N
+// fois » (count), « le … » (until, compris), ou jamais
+function endIndexOf(appointment) {
+  const { date, repeat, repeatCount, repeatUntil } = appointment;
+  if (!repeat) return 1;
+  if (Number.isInteger(repeatCount) && repeatCount > 0) return repeatCount;
+  if (isDate(repeatUntil)) {
+    if (repeatUntil < date) return 1;
+    // Premier rang dont la date passe la fin (recherche simple, bornée)
+    const approx = { day: 1, week: 7, '2week': 14, month: 28, year: 365 }[repeat] ?? 1;
+    let index = Math.floor(daysBetween(date, repeatUntil) / approx) + 1;
+    while (index > 0 && dateAtIndex(date, repeat, index - 1) > repeatUntil) index -= 1;
+    while (dateAtIndex(date, repeat, index) <= repeatUntil) index += 1;
+    return index;
+  }
+  return Infinity;
+}
+
+// La date est-elle une fois (d'origine) de la série, fin comprise ?
+export function isSeriesDate(appointment, key) {
+  const index = indexOfDate(appointment.date, appointment.repeat ?? null, key);
+  return index >= 0 && index < endIndexOf(appointment);
+}
+
+// Nombre de fois d'une série qui se termine (« après N fois » ou « le … »),
+// ou null pour une série sans fin (et 1 sans répétition)
+export function occurrenceCount(appointment) {
+  const end = endIndexOf(appointment);
+  return Number.isFinite(end) ? end : null;
+}
+
+// Dernière date d'une série qui se termine, ou null
+export function lastDate(appointment) {
+  const end = endIndexOf(appointment);
+  return Number.isFinite(end) ? dateAtIndex(appointment.date, appointment.repeat ?? null, end - 1) : null;
+}
+
+// Les champs d'une fois : ceux de la série, remplacés par ceux de son
+// exception. exception : { date, deleted, title?, newDate?, allDay?,
+// start?, end?, place?, note? } (absents ou null : ceux de la série ; une
+// chaîne vide pour end, place ou note : retiré pour cette fois).
+function occurrenceOf(appointment, original, exception) {
+  const pick = (field, value) => (exception && exception[field] !== undefined && exception[field] !== null ? exception[field] : value);
+  const allDay = Boolean(pick('allDay', appointment.allDay));
+  const start = allDay ? null : pick('start', appointment.start) || null;
+  const end = allDay ? null : pick('end', appointment.end) || null;
+  return {
+    appointmentId: appointment.id,
+    original,
+    date: pick('newDate', original),
+    title: pick('title', appointment.title),
+    allDay,
+    start,
+    end: start && end && end > start ? end : null,
+    place: pick('place', appointment.place ?? '') || '',
+    note: pick('note', appointment.note ?? '') || '',
+    changed: Boolean(exception && !exception.deleted),
+  };
+}
+
+const exceptionsOf = (appointment) => new Map((appointment.exceptions ?? []).map((e) => [e.date, e]));
+
+// Fois du rendez-vous dont la date (après exception) est entre from et to
+// (compris), dans l'ordre des dates. Une fois supprimée n'y est pas ; une
+// fois déplacée y est à sa nouvelle date (même si sa date d'origine est
+// hors de la période). Au plus max fois.
+export function occurrencesBetween(appointment, from, to, { max = 1000 } = {}) {
+  if (!appointment || !isDate(appointment.date) || !isDate(from) || !isDate(to) || to < from) return [];
+  const repeat = appointment.repeat ?? null;
+  const exceptions = exceptionsOf(appointment);
+  const end = endIndexOf(appointment);
+  const out = [];
+  const seen = new Set();
+  // Rangs dont la date d'origine est dans la période
+  let index = 0;
+  if (repeat && from > appointment.date) {
+    const approx = { day: 1, week: 7, '2week': 14, month: 31, year: 366 }[repeat] ?? 1;
+    index = Math.max(0, Math.floor(daysBetween(appointment.date, from) / approx) - 1);
+  }
+  for (; index < end && out.length < max; index += 1) {
+    const original = dateAtIndex(appointment.date, repeat, index);
+    if (original > to) break;
+    if (original < from) continue;
+    seen.add(original);
+    const exception = exceptions.get(original);
+    if (exception?.deleted) continue;
+    const occurrence = occurrenceOf(appointment, original, exception);
+    if (occurrence.date >= from && occurrence.date <= to) out.push(occurrence);
+    if (!repeat) break;
+  }
+  // Fois déplacées dans la période depuis une date d'origine hors de la période
+  for (const exception of exceptions.values()) {
+    if (exception.deleted || !exception.newDate || seen.has(exception.date)) continue;
+    if (exception.newDate < from || exception.newDate > to || !isSeriesDate(appointment, exception.date)) continue;
+    out.push(occurrenceOf(appointment, exception.date, exception));
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || timeKey(a).localeCompare(timeKey(b)));
+}
+
+// Une fois précise (par sa date d'origine), ou null (pas une fois de la
+// série, ou supprimée)
+export function occurrenceAt(appointment, original) {
+  if (!appointment || !isSeriesDate(appointment, original)) return null;
+  const exception = exceptionsOf(appointment).get(original);
+  if (exception?.deleted) return null;
+  return occurrenceOf(appointment, original, exception);
+}
+
+// Prochaine fois à partir de today (compris : une fois d'aujourd'hui reste
+// jusqu'à minuit, même passée), ou null. Cherche jusqu'à 3 ans plus loin.
+export function nextOccurrence(appointment, today) {
+  if (!appointment || !isDate(today)) return null;
+  const to = plusDays(today, 3 * 366);
+  return occurrencesBetween(appointment, today, to, { max: 1 + (appointment.exceptions?.length ?? 0) })[0] ?? null;
+}
+
+// Clé de tri d'une fois dans sa journée : « Toute la journée » d'abord
+// (''), puis l'heure de début
+export const timeKey = (occurrence) => (occurrence.allDay ? '' : occurrence.start ?? '');
+
+// Une fois d'aujourd'hui est-elle terminée ? (heure de fin, sinon de
+// début, dépassée ; « Toute la journée » : jamais avant minuit). Une fois
+// d'un jour passé l'est toujours.
+export function isFinished(occurrence, today, now) {
+  if (!occurrence) return false;
+  if (occurrence.date < today) return true;
+  if (occurrence.date > today || occurrence.allDay) return false;
+  const until = occurrence.end ?? occurrence.start;
+  return isTime(until) && isTime(now) && until <= now;
+}
+
+// Nombre de fois d'aujourd'hui parmi des rendez-vous (pastille verte
+// « Aujourd'hui », tuile de l'Accueil, résumé du matin : la même règle
+// partout ; terminées comprises)
+export function countOn(appointments, day) {
+  let count = 0;
+  for (const appointment of appointments) count += occurrencesBetween(appointment, day, day).length;
+  return count;
+}
+
+// --- Rappels ---
+
+// Moment du rappel d'une fois (millisecondes, heure locale de la machine
+// qui calcule), ou null sans rappel. La veille d'un rendez-vous « Toute la
+// journée » : 18:00 la veille.
+export function reminderMoment(occurrence, remindBefore) {
+  if (!occurrence || !APPOINTMENT_REMINDERS.includes(remindBefore)) return null;
+  const [y, m, d] = occurrence.date.split('-').map(Number);
+  if (occurrence.allDay) {
+    if (remindBefore !== 1440) return null;
+    const [hh, mm] = ALL_DAY_EVE_TIME.split(':').map(Number);
+    return new Date(y, m - 1, d - 1, hh, mm, 0, 0).getTime();
+  }
+  if (!isTime(occurrence.start)) return null;
+  const [hh, mm] = occurrence.start.split(':').map(Number);
+  return new Date(y, m - 1, d, hh, mm, 0, 0).getTime() - remindBefore * 60 * 1000;
+}
+
+// Signature d'un rappel : changer la date, l'heure ou le délai en donne une
+// nouvelle (le rappel peut alors partir de nouveau, une fois)
+export const reminderSignature = (occurrence, remindBefore) => `${occurrence.date} ${occurrence.allDay ? 'jour' : occurrence.start} ${remindBefore}`;
+
+// --- Droits ---
+
+// Ce que permet un droit ('owner', 'edit', 'read', ou null)
+export function appointmentRights(access) {
+  const owner = access === 'owner';
+  const edit = owner || access === 'edit';
+  return {
+    see: Boolean(access),
+    edit,                     // champs, répétition, une fois, les suivantes, toutes
+    delete: owner,            // corbeille, une fois, les suivantes
+    share: owner,             // personnes et droits (en ligne)
+    restore: owner,           // corbeille : restaurer, supprimer définitivement
+    leave: Boolean(access) && !owner,
+  };
+}
+
+// --- Champs (vérifiés par le serveur, préparés par le téléphone) ---
+
+// Texte d'une ligne : retours à la ligne remplacés par des espaces, sans
+// caractères de contrôle, espaces du bord retirés
+export function cleanLine(value) {
+  if (typeof value !== 'string') return null;
+  // eslint-disable-next-line no-control-regex
+  return value.normalize('NFC').replace(/[\r\n\t]+/g, ' ').replace(/[\u0000-\u001f\u007f]/g, '').trim();
+}
+// Note : retours à la ligne gardés, autres caractères de contrôle retirés
+export function cleanNote(value) {
+  if (typeof value !== 'string') return null;
+  // eslint-disable-next-line no-control-regex
+  return value.normalize('NFC').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '').trim();
+}
+
+// Problème d'un rendez-vous complet (après une création ou une
+// modification) : le nom du texte de refus (public/js/i18n/fr/ops.js), ou
+// null. a : { title, date, allDay, start, end, place, note, repeat,
+// repeatUntil, repeatCount, remindBefore }.
+export function appointmentProblem(a) {
+  if (typeof a.title !== 'string' || !a.title.length) return 'ops.rdv.titreManquant';
+  if ([...a.title].length > APPOINTMENT_TITLE_MAX) return 'ops.rdv.titreTropLong';
+  if (!isDate(a.date)) return 'ops.rdv.dateInvalide';
+  if (typeof a.allDay !== 'boolean') return 'ops.rdv.journeeInvalide';
+  if (a.allDay) {
+    if (a.start !== null || a.end !== null) return 'ops.rdv.heuresJournee';
+  } else {
+    if (!isTime(a.start)) return 'ops.rdv.debutInvalide';
+    if (a.end !== null && (!isTime(a.end) || a.end <= a.start)) return 'ops.rdv.finInvalide';
+  }
+  if (typeof a.place !== 'string' || [...a.place].length > APPOINTMENT_PLACE_MAX) return 'ops.rdv.lieuInvalide';
+  if (typeof a.note !== 'string' || [...a.note].length > APPOINTMENT_NOTE_MAX) return 'ops.rdv.noteInvalide';
+  if (a.repeat !== null && !APPOINTMENT_REPEATS.includes(a.repeat)) return 'ops.rdv.repetitionInvalide';
+  if (a.repeat === null && (a.repeatUntil !== null || a.repeatCount !== null)) return 'ops.rdv.finRepetitionInvalide';
+  if (a.repeatUntil !== null && a.repeatCount !== null) return 'ops.rdv.finRepetitionInvalide';
+  if (a.repeatUntil !== null && (!isDate(a.repeatUntil) || a.repeatUntil < a.date)) return 'ops.rdv.finRepetitionInvalide';
+  if (a.repeatCount !== null && (!Number.isInteger(a.repeatCount) || a.repeatCount < REPEAT_COUNT_MIN || a.repeatCount > REPEAT_COUNT_MAX)) return 'ops.rdv.nombreFoisInvalide';
+  if (a.remindBefore !== null) {
+    if (!APPOINTMENT_REMINDERS.includes(a.remindBefore)) return 'ops.rdv.rappelInvalide';
+    if (a.allDay && !ALL_DAY_REMINDERS.includes(a.remindBefore)) return 'ops.rdv.rappelInvalide';
+  }
+  return null;
+}
+
+// Champs d'une modification reçue (création, « Tous », « Celui-ci et les
+// suivants ») : seulement les champs connus, nettoyés ; une valeur d'un
+// mauvais type est gardée telle quelle (appointmentProblem la refusera)
+export const SERIES_FIELDS = ['title', 'date', 'allDay', 'start', 'end', 'place', 'note', 'repeat', 'repeatUntil', 'repeatCount', 'remindBefore'];
+// « Ce rendez-vous seulement » : pas la répétition ni le rappel
+export const OCCURRENCE_FIELDS = ['title', 'date', 'allDay', 'start', 'end', 'place', 'note'];
+
+export function cleanFields(fields, allowed = SERIES_FIELDS) {
+  const out = {};
+  if (!fields || typeof fields !== 'object' || Array.isArray(fields)) return out;
+  for (const name of allowed) {
+    if (!Object.hasOwn(fields, name)) continue;
+    const value = fields[name];
+    if (name === 'title' || name === 'place') out[name] = typeof value === 'string' ? cleanLine(value) : value === null && name === 'place' ? '' : value;
+    else if (name === 'note') out[name] = typeof value === 'string' ? cleanNote(value) : value === null ? '' : value;
+    else if (['start', 'end', 'repeat', 'repeatUntil', 'repeatCount', 'remindBefore'].includes(name)) out[name] = value === '' ? null : value;
+    else out[name] = value;
+  }
+  return out;
+}
+
+// Rendez-vous après une modification : changes (cleanFields) appliqués,
+// puis ce qui en découle (« Toute la journée » : pas d'heures ; plus de
+// répétition : plus de fin de répétition ; une fin choisie remplace
+// l'autre ; un rappel qui ne vaut pas pour « Toute la journée » part)
+export function withChanges(appointment, changes) {
+  const next = { ...appointment, ...changes };
+  if (next.allDay === true) {
+    next.start = null;
+    next.end = null;
+    if (next.remindBefore !== null && !ALL_DAY_REMINDERS.includes(next.remindBefore)) next.remindBefore = null;
+  }
+  if (next.end === undefined) next.end = null;
+  if (!next.repeat) {
+    next.repeat = null;
+    next.repeatUntil = null;
+    next.repeatCount = null;
+  } else if (Object.hasOwn(changes, 'repeatUntil') && changes.repeatUntil !== null) next.repeatCount = null;
+  else if (Object.hasOwn(changes, 'repeatCount') && changes.repeatCount !== null) next.repeatUntil = null;
+  return next;
+}
+
+// Problème d'une exception « Ce rendez-vous seulement » (la fois telle
+// qu'elle sera) : mêmes règles que le rendez-vous, sans la répétition
+export function occurrenceProblem(occurrence) {
+  return appointmentProblem({
+    ...occurrence, repeat: null, repeatUntil: null, repeatCount: null, remindBefore: null,
+  });
+}
+
+// --- Petites lectures ---
+
+// Le rendez-vous se répète-t-il (plus d'une fois) ?
+export const repeats = (appointment) => Boolean(appointment?.repeat) && occurrenceCount(appointment) !== 1;
+
+// Ordre des fois et des rendez-vous d'une journée : « Toute la journée »
+// d'abord, puis l'heure, puis le titre
+export function compareOccurrences(a, b) {
+  return a.date.localeCompare(b.date) || timeKey(a).localeCompare(timeKey(b)) || a.title.localeCompare(b.title);
+}

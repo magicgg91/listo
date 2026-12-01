@@ -1224,7 +1224,196 @@ export const MIGRATIONS = [
   `
   ALTER TABLE users ADD COLUMN dictation_enabled INTEGER NOT NULL DEFAULT 0 CHECK (dictation_enabled IN (0, 1));
   `,
+
+  // --- Migration 54 : « Agenda » (« Échéances » renommé, 1er décembre
+  // 2026, docs/cadrage-agenda.md, étape 1) ---
+  // La tuile « Agenda » de l'Accueil prend toute la largeur, en tête, et
+  // l'ordre de départ des tuiles change (Agenda, Listes, Notes, À offrir,
+  // Compte, Projets ; public/js/home-tiles.js). users.home_tiles ne garde
+  // un ordre que si la personne a changé quelque chose dans Réglages ›
+  // Accueil : un ordre gardé égal à l'ANCIEN ordre de départ (elle avait
+  // seulement masqué une tuile) est remplacé par le nouveau, ses tuiles
+  // masquées gardées ; un ordre qu'elle a choisi elle-même ne change pas.
+  // Aucune table, aucune colonne : seulement ce texte (voir
+  // homeOrderMigration).
+  (db) => homeOrderMigration(db),
+
+  // --- Migration 55 : les rendez-vous de l'Agenda (1er décembre 2026,
+  // docs/cadrage-agenda.md, étape 2 ; règles dans public/js/appointments.js
+  // et server/appointments.js) ---
+  // appointments : un rendez-vous, lié à aucune liste. Titre (1 à 200
+  // caractères), date « AAAA-MM-JJ » (la première fois d'une répétition),
+  // « Toute la journée » (all_day : sans heures) ou une heure de début et
+  // une heure de fin facultative, lieu (200) et note (2 000) facultatifs,
+  // répétition ('day', 'week', '2week', 'month', 'year') avec sa fin (une
+  // date comprise, ou un nombre de fois de 2 à 500, jamais les deux),
+  // rappel (minutes avant : 15, 60, 1440 la veille). version : monte à
+  // chaque modification (Nouveautés). changed_at : dernier changement POUR
+  // LA SYNCHRONISATION (partage compris, comme notes.changed_at).
+  // appointment_members : les personnes avec qui il est partagé, et leur
+  // droit ('modification', 'lecture'), comme note_members ; le propriétaire
+  // n'y figure pas.
+  // appointment_exceptions : « Ce rendez-vous seulement » : une fois d'une
+  // répétition (date : sa date d'origine) supprimée (deleted), ou modifiée
+  // (champs remplacés ; NULL : ceux de la série ; '' pour end_time, place
+  // ou note : retiré pour cette fois ; new_date : la fois déplacée).
+  // appointment_user_state : ce qui est propre à chaque personne, jamais
+  // transmis à une autre, effacé quand elle perd l'accès : dernière version
+  // vue (Nouveautés), « Masquer les nouveautés » (muted_news), « Couper les
+  // notifications » (muted_push) ; deux sourdines séparées, comme les listes.
+  // appointment_reminders : rappel remis à une personne pour une fois
+  // (occurrence : sa date d'origine) et une signature (date, heure, délai),
+  // noté AVANT la remise : jamais deux fois.
+  // users.agenda_allowed : case « Agenda » de l'Admin pour un INVITÉ
+  // (Fonctions autorisées ; lue pour un invité seulement : un Admin et un
+  // Utilisateur ont toujours l'Agenda, avec leur interrupteur
+  // deadlines_enabled). 0 pour les invités existants (l'Admin la coche
+  // s'il le veut), 1 pour les autres (sans effet).
+  // inbox : target_type accepte aussi 'appointment' (table recréée, toutes
+  // ses lignes gardées : voir inboxAppointmentTargetMigration). Jamais le
+  // titre, le lieu ni la note d'un rendez-vous dans la page Notifications :
+  // relus à l'affichage.
+  // Les nouvelles tables partent vides : rien ne change pour les données
+  // existantes.
+  (db) => {
+    db.exec(`
+      CREATE TABLE appointments (
+        id            TEXT    PRIMARY KEY,
+        owner_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        title         TEXT    NOT NULL CHECK (length(title) BETWEEN 1 AND 200),
+        date          TEXT    NOT NULL CHECK (length(date) = 10),
+        all_day       INTEGER NOT NULL DEFAULT 0 CHECK (all_day IN (0, 1)),
+        start_time    TEXT    CHECK (start_time IS NULL OR length(start_time) = 5),
+        end_time      TEXT    CHECK (end_time IS NULL OR length(end_time) = 5),
+        place         TEXT    NOT NULL DEFAULT '' CHECK (length(place) <= 200),
+        note          TEXT    NOT NULL DEFAULT '' CHECK (length(note) <= 2000),
+        repeat        TEXT    CHECK (repeat IS NULL OR repeat IN ('day', 'week', '2week', 'month', 'year')),
+        repeat_until  TEXT    CHECK (repeat_until IS NULL OR length(repeat_until) = 10),
+        repeat_count  INTEGER CHECK (repeat_count IS NULL OR repeat_count BETWEEN 2 AND 500),
+        remind_before INTEGER CHECK (remind_before IS NULL OR remind_before IN (15, 60, 1440)),
+        version       INTEGER NOT NULL DEFAULT 1 CHECK (version >= 1),
+        created_at    TEXT    NOT NULL,
+        updated_at    TEXT    NOT NULL,
+        updated_by    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        changed_at    TEXT    NOT NULL,
+        deleted_at    TEXT,
+        deleted_by    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        CHECK ((all_day = 1 AND start_time IS NULL AND end_time IS NULL) OR (all_day = 0 AND start_time IS NOT NULL)),
+        CHECK (repeat IS NOT NULL OR (repeat_until IS NULL AND repeat_count IS NULL)),
+        CHECK (repeat_until IS NULL OR repeat_count IS NULL)
+      );
+      CREATE INDEX appointments_owner ON appointments(owner_id);
+      CREATE INDEX appointments_changed ON appointments(changed_at);
+      CREATE INDEX appointments_deleted ON appointments(deleted_at) WHERE deleted_at IS NOT NULL;
+
+      CREATE TABLE appointment_members (
+        appointment_id TEXT    NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
+        user_id        INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        access         TEXT    NOT NULL DEFAULT 'lecture' CHECK (access IN ('modification', 'lecture')),
+        added_at       TEXT    NOT NULL,
+        PRIMARY KEY (appointment_id, user_id)
+      );
+      CREATE INDEX appointment_members_user ON appointment_members(user_id);
+
+      CREATE TABLE appointment_exceptions (
+        appointment_id TEXT    NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
+        date           TEXT    NOT NULL CHECK (length(date) = 10),
+        deleted        INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1)),
+        title          TEXT    CHECK (title IS NULL OR length(title) BETWEEN 1 AND 200),
+        new_date       TEXT    CHECK (new_date IS NULL OR length(new_date) = 10),
+        all_day        INTEGER CHECK (all_day IS NULL OR all_day IN (0, 1)),
+        start_time     TEXT    CHECK (start_time IS NULL OR length(start_time) = 5),
+        end_time       TEXT    CHECK (end_time IS NULL OR length(end_time) IN (0, 5)),
+        place          TEXT    CHECK (place IS NULL OR length(place) <= 200),
+        note           TEXT    CHECK (note IS NULL OR length(note) <= 2000),
+        updated_at     TEXT    NOT NULL,
+        PRIMARY KEY (appointment_id, date)
+      );
+
+      CREATE TABLE appointment_user_state (
+        appointment_id    TEXT    NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
+        user_id           INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        last_seen_version INTEGER NOT NULL DEFAULT 0 CHECK (last_seen_version >= 0),
+        muted_news        INTEGER NOT NULL DEFAULT 0 CHECK (muted_news IN (0, 1)),
+        muted_push        INTEGER NOT NULL DEFAULT 0 CHECK (muted_push IN (0, 1)),
+        PRIMARY KEY (appointment_id, user_id)
+      );
+      CREATE INDEX appointment_user_state_user ON appointment_user_state(user_id);
+
+      CREATE TABLE appointment_reminders (
+        appointment_id TEXT    NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
+        user_id        INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        occurrence     TEXT    NOT NULL CHECK (length(occurrence) = 10),
+        signature      TEXT    NOT NULL CHECK (length(signature) <= 40),
+        sent_at        TEXT    NOT NULL,
+        PRIMARY KEY (appointment_id, user_id, occurrence)
+      );
+      CREATE INDEX appointment_reminders_sent ON appointment_reminders(sent_at);
+
+      ALTER TABLE users ADD COLUMN agenda_allowed INTEGER NOT NULL DEFAULT 1 CHECK (agenda_allowed IN (0, 1));
+      UPDATE users SET agenda_allowed = 0 WHERE guest = 1;
+    `);
+    inboxAppointmentTargetMigration(db);
+  },
 ];
+
+// Migration 55 : la table inbox recréée pour accepter la cible
+// 'appointment' (SQLite ne sait pas changer une contrainte CHECK), comme la
+// migration 45 : copie des lignes, ancienne table effacée, nouvelle
+// renommée, index refaits ; numéros (id, num) gardés.
+export function inboxAppointmentTargetMigration(db) {
+  db.exec(`
+    CREATE TABLE inbox_new (
+      id          INTEGER PRIMARY KEY,
+      user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      num         INTEGER NOT NULL CHECK (num >= 1),
+      category    TEXT    NOT NULL CHECK (category IN ('changes', 'due', 'wishes', 'sharing')),
+      text_key    TEXT    NOT NULL CHECK (length(text_key) BETWEEN 1 AND 60),
+      params      TEXT    NOT NULL DEFAULT '{}' CHECK (length(params) <= 4000),
+      target_type TEXT    CHECK (target_type IN ('list', 'item', 'note', 'deadlines', 'project', 'card', 'appointment')),
+      target_id   TEXT,
+      group_key   TEXT,
+      count       INTEGER NOT NULL DEFAULT 1 CHECK (count >= 1),
+      created_at  TEXT    NOT NULL,
+      updated_at  TEXT    NOT NULL,
+      read_at     TEXT
+    );
+    INSERT INTO inbox_new (id, user_id, num, category, text_key, params, target_type, target_id, group_key, count, created_at, updated_at, read_at)
+      SELECT id, user_id, num, category, text_key, params, target_type, target_id, group_key, count, created_at, updated_at, read_at FROM inbox;
+    DROP TABLE inbox;
+    ALTER TABLE inbox_new RENAME TO inbox;
+    CREATE UNIQUE INDEX inbox_user_num ON inbox(user_id, num);
+    CREATE INDEX inbox_user ON inbox(user_id, updated_at);
+    CREATE INDEX inbox_group ON inbox(user_id, group_key) WHERE group_key IS NOT NULL;
+    CREATE INDEX inbox_updated ON inbox(updated_at);
+  `);
+}
+
+// Migration 54 : ordre de départ des tuiles de l'Accueil. Les deux ordres
+// sont écrits ici (et non lus dans home-tiles.js) : une migration ne change
+// jamais une fois livrée. Un texte abîmé est laissé tel quel (le serveur le
+// lit déjà comme l'ordre de départ, server/home.js).
+const FORMER_HOME_ORDER = ['deadlines', 'lists', 'gifts', 'notes', 'account', 'projects'];
+const AGENDA_HOME_ORDER = ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects'];
+export function homeOrderMigration(db) {
+  const rows = db.prepare('SELECT id, home_tiles FROM users WHERE home_tiles IS NOT NULL').all();
+  const write = db.prepare('UPDATE users SET home_tiles = ? WHERE id = ?');
+  for (const row of rows) {
+    let tiles;
+    try {
+      tiles = JSON.parse(row.home_tiles);
+    } catch {
+      continue;
+    }
+    // Ordre complet tel que l'application le lit : tuiles connues, sans
+    // doublon, celles qui manquent ajoutées à la fin (normalizeHome)
+    const kept = Array.isArray(tiles?.order) ? tiles.order.filter((name, i, all) => FORMER_HOME_ORDER.includes(name) && all.indexOf(name) === i) : [];
+    const order = [...kept, ...FORMER_HOME_ORDER.filter((name) => !kept.includes(name))];
+    if (order.join() !== FORMER_HOME_ORDER.join()) continue; // ordre choisi : gardé
+    const hidden = Array.isArray(tiles?.hidden) ? tiles.hidden : [];
+    write.run(hidden.length ? JSON.stringify({ order: AGENDA_HOME_ORDER, hidden }) : null, row.id);
+  }
+}
 
 // Migration 45 (étape 3 des projets) : commentaires, cartes suivies, et la
 // table inbox recréée pour accepter les cibles 'project' et 'card' (SQLite

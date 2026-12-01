@@ -24,7 +24,9 @@
 // avec « N'utilise pas les notes » (« … les projets ») sous son prénom, et
 // ne peut pas être cochée (docs/cadrage-comptes.md 7.3 ; le serveur refuse
 // aussi de l'ajouter). Déjà membre, elle reste affichée et peut être
-// retirée. (Annuaire : « uses », server/directory.js.)
+// retirée. (Annuaire : « uses », server/directory.js.) Un rendez-vous de
+// l'Agenda ne se partage jamais avec un invité : chez l'Admin, il est grisé
+// (« Ne voit que ses rendez-vous »).
 //
 // Rien n'est envoyé ici : payload() donne ce que « OK » enverra
 // (share-panel.js).
@@ -85,7 +87,7 @@ export function roleLegend() {
 // d'envies, ou null ; note : vrai pour une note (« Droit de Léa sur la
 // note ») ; project : vrai pour un projet (trois droits, « Droit de Léa sur
 // le projet »). Renvoie { element, payload() }.
-export function peoplePicker({ me, users, members, beneficiaryId = null, note = false, project = false }) {
+export function peoplePicker({ me, users, members, beneficiaryId = null, note = false, project = false, appointment = false, initialFocus = true }) {
   const current = (members ?? []).filter((m) => !m.isOwner);
   const guests = new Set(current.map((m) => m.id));
   const rights = new Map(current.map((m) => [m.id, m.access ?? 'modification']));
@@ -96,7 +98,8 @@ export function peoplePicker({ me, users, members, beneficiaryId = null, note = 
   people.sort((a, b) => compareNames(a.displayName, b.displayName));
   // Destinataire membre : verrouillé (coché, sans choix)
   const lockedBeneficiary = beneficiaryId !== null && guests.has(beneficiaryId);
-  const rightLabel = (name) => (project ? t('partage.droit.choix.projet', { name }) : note ? t('partage.droit.choix.note', { name }) : t('partage.droit.choix', { name }));
+  const rightLabel = (name) => (project ? t('partage.droit.choix.projet', { name }) : note ? t('partage.droit.choix.note', { name })
+    : appointment ? t('partage.droit.choix.rdv', { name }) : t('partage.droit.choix', { name }));
 
   // Ligne verrouillée (moi, le destinataire) : cochée, sans choix
   const lockedRow = (person, title, sub) => h('div', { class: 'share__person' },
@@ -112,10 +115,10 @@ export function peoplePicker({ me, users, members, beneficiaryId = null, note = 
     const box = h('span', { class: 'tick' });
     // N'utilise pas la fonction (case de l'Admin) : grisée, sauf déjà membre
     // (une liste : un invité à qui l'Admin n'a pas ouvert les listes)
-    const feature = project ? 'projects' : note ? 'notes' : 'lists';
+    const feature = project ? 'projects' : note ? 'notes' : appointment ? 'agenda' : 'lists';
     const unused = !guests.has(person.id) && person.uses?.[feature] === false;
     const sub = !person.active ? t('partage.personnes.desactive')
-      : unused ? t({ lists: 'partage.personnes.sansListes', notes: 'partage.personnes.sansNotes', projects: 'partage.personnes.sansProjets' }[feature])
+      : unused ? t({ lists: 'partage.personnes.sansListes', notes: 'partage.personnes.sansNotes', projects: 'partage.personnes.sansProjets', agenda: 'partage.personnes.sansAgenda' }[feature])
         : beneficiary ? t('partage.personnes.destinataire') : null;
     // Un invité, dans l'annuaire de l'Admin seulement (rôle envoyé à lui seul)
     const discreet = person.role === 'guest' && person.active
@@ -151,7 +154,8 @@ export function peoplePicker({ me, users, members, beneficiaryId = null, note = 
   const element = h('div', { class: 'share share--sheet' },
     lockedRow(me, t('partage.personnes.vous', { name: me.displayName }), t('partage.personnes.proprietaire')),
     people.map((person) => personRow(person)));
-  // Focus sur la première case à l'ouverture (jamais un champ de saisie)
-  element.querySelector('button.tick-row:not([disabled])')?.setAttribute('data-initial-focus', 'true');
+  // Focus sur la première case à l'ouverture (jamais un champ de saisie ;
+  // pas dans un formulaire, où le titre de la feuille le reçoit)
+  if (initialFocus) element.querySelector('button.tick-row:not([disabled])')?.setAttribute('data-initial-focus', 'true');
   return { element, payload: () => membersPayload({ guests, rights, beneficiaryId }) };
 }

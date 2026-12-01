@@ -57,6 +57,7 @@ const MIGRATED = [
   'public/js/trash-tabs.js',
   'public/js/screens/deadlines.js',
   'public/js/deadlines.js',
+  'public/js/agenda-calendar.js',
   'public/js/screens/claude-connections.js',
   'public/js/screens/claude-consent.js',
   'public/js/screens/help.js',

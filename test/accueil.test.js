@@ -132,7 +132,9 @@ test('tuile Échéances : une ligne ouvre Échéances à sa section (la premièr
   const screen = read('public/js/screens/deadlines.js');
   assert.match(screen, /h\('section', \{ 'data-group': group\.key \},/);
   assert.match(screen, /let section = app\.openDeadlines;\s*app\.openDeadlines = null;/);
-  assert.doesNotMatch(code('public/js/screens/deadlines.js'), /\.focus\(/);
+  // Aucun focus en arrivant : le seul .focus() de l'écran suit une flèche
+  // du clavier dans le calendrier (test/deadlines.test.js)
+  assert.deepEqual([...code('public/js/screens/deadlines.js').matchAll(/([\w$.]+?)\??\.focus\(/g)].map((m) => m[1]), ['day']);
 });
 
 test('tuile Listes : une ligne par type que la personne a, mêmes nombres que l\'écran Listes, point des nouveautés', () => {
@@ -201,7 +203,7 @@ test('Accueil : ni bandeau du bas ni loupe ; nombres lus avec leur libellé ; co
   // Tuiles dans l'ordre choisi (au départ : Échéances, Listes, « À offrir »
   // si j'ai des réservations, Notes, Compte, puis Projets quand la
   // fonction est allumée ; test/home-tiles.test.js)
-  assert.match(home, /const build = \{ deadlines: deadlinesTile, lists: \(\) => listsTile\(pc\), gifts: giftsTile, notes: \(\) => notesTile\(pc\), account: accountTile, projects: projectsTile \};/);
+  assert.match(home, /const build = \{ deadlines: \(\) => deadlinesTile\(tileAppointmentsNow\(\)\), lists: \(\) => listsTile\(pc\), gifts: giftsTile, notes: \(\) => notesTile\(pc\), account: accountTile, projects: projectsTile \};/);
   assert.match(home, /const present = shownTiles\(app\.data\.home, shownFeatures\(\)\)\.map\(\(\[?name\]?\) => \[name, build\[name\]\(\)\]\)\.filter\(\(\[, el\]\) => el\);/);
   // « Demandes de compte » : Admin seulement, et seulement s'il y en a
   assert.match(home, /const requests = app\.user\.role === 'admin' \? app\.user\.accountRequests \?\? 0 : 0;/);

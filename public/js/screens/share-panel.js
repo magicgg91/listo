@@ -33,6 +33,12 @@
 // Le serveur revérifie tout (server/projects.js setMembers, propriétaire
 // seulement).
 //
+// Rendez-vous de l'Agenda (docs/cadrage-agenda.md, étape 2) : comme un
+// projet, sans lien public, mais avec les deux droits des listes
+// (« Modifier | Lire ») ; « OK » envoie PUT /api/appointments/:id/members ;
+// un invité n'est jamais proposé (grisé chez l'Admin, « Ne voit que ses
+// rendez-vous »).
+//
 // Droits (inchangés, revérifiés par le serveur à chaque requête) :
 // server/lists.js setMembers (propriétaire seulement, destinataire d'une
 // liste d'envies jamais retiré, toujours « Peut modifier ») et
@@ -114,6 +120,26 @@ function projectSubject(projectId) {
   };
 }
 
+// … ou un rendez-vous de l'Agenda (docs/cadrage-agenda.md, étape 2 : pas
+// de lien public ; deux droits, comme les listes ; jamais un invité, qui ne
+// voit que ses propres rendez-vous)
+function appointmentSubject(appointmentId) {
+  return {
+    current: () => {
+      const appointment = app.data.appointments?.get(appointmentId);
+      return appointment && !appointment.deletedAt ? appointment : null;
+    },
+    owner: (appointment) => appointment.access === 'owner',
+    name: (appointment) => appointment.title,
+    beneficiaryId: () => null,
+    note: false,
+    appointment: true,
+    url: `/api/appointments/${encodeURIComponent(appointmentId)}/members`,
+    sheetTitle: (appointment) => t('partage.rdv.titre', { name: appointment.title }),
+    intro: () => t('partage.rdv.intro'),
+  };
+}
+
 // Le compte connecté peut-il partager ce qu'il possède ? Jamais un invité
 // (docs/cadrage-comptes.md) : propriétaire invité, « Personnes » en lecture
 const sharesOwn = () => mayShareOwn(app.user?.role);
@@ -124,6 +150,14 @@ export const openNoteShare = (noteId) => openShare(noteSubject(noteId));
 // Projet : la feuille des personnes directement (propriétaire), sinon « Personnes »
 export function openProjectShare(projectId) {
   const subject = projectSubject(projectId);
+  const item = subject.current();
+  if (!item) return null;
+  return subject.owner(item) && sharesOwn() ? openPeopleSheet(subject) : openPeopleView(subject);
+}
+
+// Rendez-vous : la feuille des personnes directement (propriétaire), sinon « Personnes »
+export function openAppointmentShare(appointmentId) {
+  const subject = appointmentSubject(appointmentId);
   const item = subject.current();
   if (!item) return null;
   return subject.owner(item) && sharesOwn() ? openPeopleSheet(subject) : openPeopleView(subject);
@@ -193,6 +227,7 @@ function openPeopleSheet(subject, onClosed) {
     beneficiaryId: subject.beneficiaryId(item),
     note: subject.note,
     project: Boolean(subject.project),
+    appointment: Boolean(subject.appointment),
   });
   const offlineNote = h('p', { class: 'note', role: 'status', hidden: true }, icon('cloud-off', 'icon--sm'), h('span', {}, t('partage.personnes.horsLigne')));
   const error = errorNote();
@@ -316,7 +351,7 @@ function openPeopleView(subject) {
     title: t('partage.vue.titre'),
     sub: subject.name(start),
     content: [people, h('p', { class: 'share-choice__hint' }, subject.owner(start) ? t('partage.vue.invite')
-      : subject.project ? t('partage.vue.proprietaireSeul.projet') : t('partage.vue.proprietaireSeul'))],
+      : subject.project ? t('partage.vue.proprietaireSeul.projet') : subject.appointment ? t('partage.vue.proprietaireSeul.rdv') : t('partage.vue.proprietaireSeul'))],
     scroll: true,
     pc: 'modal',
     size: 'sm',

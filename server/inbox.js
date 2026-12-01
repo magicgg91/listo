@@ -40,6 +40,11 @@
 // garde la ligne « Partage » d'un projet, qui ouvre alors Réglages ›
 // Fonctions (cible 'features').
 //
+// Rendez-vous de l'Agenda (docs/cadrage-agenda.md, étape 2, migration 55) :
+// cible 'appointment'. Ni le titre, ni le lieu, ni la note ne sont gardés :
+// le titre est relu à l'affichage, avec les droits du moment (rendez-vous
+// quitté ou supprimé : la ligne reste, sans titre, et n'ouvre plus rien).
+//
 // Lu sur un appareil = lu sur tous : chaque changement prévient les
 // appareils de la personne par le temps réel (« event: inbox », sans
 // données), qui relisent la page.
@@ -57,7 +62,7 @@ export const INBOX_DAYS = 30;
 export const INBOX_MAX = 300;
 export const INBOX_GROUP_MS = 30 * 60 * 1000;
 export const INBOX_CATEGORIES = ['changes', 'due', 'wishes', 'sharing'];
-export const INBOX_TARGETS = ['list', 'item', 'note', 'deadlines', 'project', 'card'];
+export const INBOX_TARGETS = ['list', 'item', 'note', 'deadlines', 'project', 'card', 'appointment'];
 const DAY = 24 * 60 * 60 * 1000;
 const NAMES_MAX = 8;          // noms cités au plus dans une ligne
 const PARAMS_MAX = 4000;      // taille du JSON des valeurs (contrainte de la base)
@@ -111,7 +116,7 @@ export function mergeParams(old, next) {
 // card, column : le projet, la carte et la colonne tels que la personne
 // les voit encore (ou null), relus de même ; projectsOff : elle a coupé
 // les projets.
-export function renderRow(textKey, params, category, locale, { note = null, project = null, card = null, column = null, projectsOff = false, listsOff = false } = {}) {
+export function renderRow(textKey, params, category, locale, { note = null, project = null, card = null, column = null, projectsOff = false, listsOff = false, appointment = null, agendaOff = false } = {}) {
   const p = params && typeof params === 'object' ? params : {};
   const label = translate(locale, CATEGORY_LABELS[category] ?? CATEGORY_LABELS.changes);
   const withContext = (context) => (context ? translate(locale, 'inbox.sous', { label, context }) : label);
@@ -192,6 +197,8 @@ export function renderRow(textKey, params, category, locale, { note = null, proj
       const late = count(p.late);
       const mixed = count(p.cards) > 0;
       const parts = [];
+      // Rendez-vous du jour (Agenda, étape 2) : « 2 rendez-vous aujourd'hui »
+      if (count(p.appointments)) parts.push(translate(locale, 'alertes.rdv.aujourdhui', { count: count(p.appointments) }));
       if (today) parts.push(translate(locale, mixed ? 'alertes.echeances.aujourdhui.cartes' : 'alertes.echeances.aujourdhui', { count: today }));
       if (late) parts.push(translate(locale, today ? 'alertes.echeances.retard' : mixed ? 'alertes.echeances.retard.seules.cartes' : 'alertes.echeances.retard.seules', { count: late }));
       return { kind: 'digest', text: parts.join(' · '), sub: translate(locale, 'inbox.resume') };
@@ -273,9 +280,56 @@ export function renderRow(textKey, params, category, locale, { note = null, proj
         sub: projectsOff && project ? translate(locale, 'alertes.projet.activer') : label,
       };
     }
+    // --- Rendez-vous de l'Agenda (docs/cadrage-agenda.md, étape 2) ---
+    // Le titre n'est jamais gardé : relu à l'affichage (appointment : le
+    // rendez-vous tel que la personne le voit encore, ou null)
+    case 'appointment.changes': {
+      const actors = names(p.actors);
+      const values = { people: peopleList(locale, actors), count: actors.length };
+      const cancelled = Array.isArray(p.cancelled) ? p.cancelled.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) : [];
+      if (cancelled.length === 1) {
+        const date = longDate(cancelled[0], locale);
+        return { kind: 'changes', text: appointment ? translate(locale, 'inbox.rdv.annuleFois', { ...values, title: appointment.title, date }) : translate(locale, 'inbox.rdv.annuleFois.sansTitre', { ...values, date }), sub: label };
+      }
+      return { kind: 'changes', text: appointment ? translate(locale, 'inbox.rdv.modifie', { ...values, title: appointment.title }) : translate(locale, 'inbox.rdv.modifie.sansTitre', values), sub: label };
+    }
+    // Tout le rendez-vous annulé : désigné par sa date (il n'est plus visible)
+    case 'appointment.cancelled': {
+      const actors = names(p.actors);
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(text(p.date, 10)) ? longDate(p.date, locale) : '';
+      return { kind: 'changes', text: translate(locale, 'inbox.rdv.annule', { people: peopleList(locale, actors), count: actors.length, date: day }), sub: label };
+    }
+    case 'appointment.shared': {
+      const actor = text(p.actor, 100) || translate(locale, 'alertes.quelquun');
+      return {
+        kind: 'sharing',
+        text: appointment ? translate(locale, 'inbox.rdv.partage', { actor, title: appointment.title }) : translate(locale, 'inbox.rdv.partage.sansTitre', { actor }),
+        sub: agendaOff && appointment ? translate(locale, 'alertes.rdv.activer') : label,
+      };
+    }
+    // Rappel d'un rendez-vous : « Dentiste à 14:30 », « … demain à 14:30 »,
+    // « … le 12/11/2026 » ; toute la journée : « Anniversaire demain »
+    case 'appointment.reminder': {
+      const name = appointment?.title ?? translate(locale, 'inbox.rdv.unRendezVous');
+      const time = p.allDay === true ? '' : timeLabel(text(p.time, 5), { locale });
+      const keys = {
+        today: ['inbox.rdv.rappel.aujourdhui', 'inbox.rdv.rappel.journee.aujourdhui'],
+        tomorrow: ['inbox.rdv.rappel.demain', 'inbox.rdv.rappel.journee.demain'],
+        date: ['inbox.rdv.rappel.date', 'inbox.rdv.rappel.journee.date'],
+      }[p.when] ?? ['inbox.rdv.rappel.aujourdhui', 'inbox.rdv.rappel.journee.aujourdhui'];
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(text(p.date, 10)) ? longDate(p.date, locale) : '';
+      const key = keys[time ? 0 : 1];
+      return { kind: 'reminder', text: translate(locale, key, { name, time, date }), sub: translate(locale, 'inbox.rappel') };
+    }
     default:
       return { kind: 'changes', text: label, sub: '' };
   }
+}
+
+// « lundi 30 novembre », dans la langue de la ligne
+function longDate(key, locale) {
+  const [y, m, d] = key.split('-').map(Number);
+  return formatDate(new Date(Date.UTC(y, m - 1, d)), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }, { locale });
 }
 
 export function createInbox(ctx) {
@@ -381,7 +435,7 @@ export function createInbox(ctx) {
         // les projets (un invité sans « Listes » ni projets) ; la même règle
         // que le résumé lui-même (server/notify.js : tâches si les listes
         // sont utilisées, cartes si les projets le sont)
-        if (!features.listsUsed(user.id) && !features.featuresFor(user.id).projects) return { hidden: true };
+        if (!features.listsUsed(user.id) && !features.featuresFor(user.id).projects && !features.agendaOn(user.id)) return { hidden: true };
         return { target: { type: 'deadlines' } };
       }
       case 'list': {
@@ -439,6 +493,19 @@ export function createInbox(ctx) {
         const column = typeof params.column === 'string' ? q.column.get(params.column, project.id) ?? null : null;
         return { target: { type: 'card', projectId: project.id, cardId: card.id }, project, card, column };
       }
+      case 'appointment': {
+        // Rendez-vous de l'Agenda : jamais pour un compte à qui l'Admin ne
+        // l'a pas autorisé (un invité) ; Agenda désactivé : seulement la
+        // ligne « Partage », qui ouvre Réglages › Fonctions
+        const refusal = features.agendaRefusal(user.id);
+        if (refusal === 'ops.agendaNonAutorise') return { hidden: true };
+        if (refusal && row.category !== 'sharing') return { hidden: true };
+        const seen = id && ctx.appointments ? ctx.appointments.visibleTo(user.id, id) : null;
+        if (!seen && refusal) return { target: null };
+        const appointment = seen ? { id: seen.row.id, title: seen.row.title } : null;
+        if (refusal) return { target: { type: 'features' }, appointment, agendaOff: true };
+        return { target: appointment ? { type: 'appointment', appointmentId: appointment.id } : null, appointment };
+      }
       default: return { target: null };
     }
   }
@@ -468,9 +535,9 @@ export function createInbox(ctx) {
       const row = stored.text_key === 'project.assigned' && Array.isArray(params.cards) && params.cards.length > 1 && typeof params.project === 'string'
         ? { ...stored, target_type: 'project', target_id: params.project }
         : stored;
-      const { target, note = null, hidden = false, project = null, card = null, column = null, projectsOff = false, listsOff = false } = resolve(user, row);
+      const { target, note = null, hidden = false, project = null, card = null, column = null, projectsOff = false, listsOff = false, appointment = null, agendaOff = false } = resolve(user, row);
       if (hidden) continue;
-      const rendered = renderRow(row.text_key, params, row.category, locale, { note, project, card, column, projectsOff, listsOff });
+      const rendered = renderRow(row.text_key, params, row.category, locale, { note, project, card, column, projectsOff, listsOff, appointment, agendaOff });
       out.push({
         id: row.num,
         category: row.category,

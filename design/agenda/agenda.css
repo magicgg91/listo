@@ -1,0 +1,121 @@
+/* Maquettes « Agenda » (1er décembre 2026) : seuls les petits ajouts
+   nécessaires, variables du kit uniquement (aucune couleur en dur : clair
+   et sombre sans rien de plus). Tout le reste vient de public/css/listo.css
+   et app.css tels quels, sur l'application réelle. */
+
+/* --- Choix de la vue « Liste | Calendrier » (.segmented du kit), au-dessus
+   de « Toutes | Les miennes » ; icône à la place de la coche --- */
+.rdv-view { margin: 0 var(--space-2) var(--space-1); }
+.rdv-view .segmented__opt { flex-wrap: nowrap; white-space: nowrap; }
+.rdv-view .segmented__opt[aria-checked="true"] .icon { color: var(--color-accent-ink); }
+.app--pc .rdv-view { flex: none; margin: 0; width: auto; }
+.app--pc .rdv-view .segmented__opt { padding: 0 16px; }
+.app--pc .pc-tools .rdv-view + .deadlines-scope { margin-left: 8px; }
+
+/* « + » Nouveau rendez-vous : bouton rond plein du kit (.icon-btn--accent),
+   dans la barre du haut ; sur ordinateur, bouton principal de l'en-tête */
+.topbar .rdv-plus { margin-left: 4px; }
+.rdv-new-pc { margin-left: auto; }
+.pc-head .rdv-new-pc + .searchfield { margin-left: 0; }
+
+/* --- Ligne d'un rendez-vous : barre d'accent à gauche, icône
+   « calendrier-horloge » à la place de la case (un rendez-vous ne se coche
+   pas), heure en pastille d'accent, lieu, personnes --- */
+.item--rdv { box-shadow: inset 4px 0 0 var(--color-accent); }
+.rdv-mark { display: grid; place-items: center; flex: none; align-self: stretch; width: 52px; color: var(--color-accent-ink); }
+.rdv-mark__tile { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--color-accent-soft); }
+.rdv-mark .icon { width: 20px; height: 20px; }
+.item--rdv .item__body { gap: 8px; }
+.item--rdv .avatars { flex: none; align-self: center; }
+.item--rdv .avatar { width: 26px; height: 26px; font-size: 11px; }
+.chip .rdv-rep { width: 14px; height: 14px; margin-left: 2px; }
+/* Ajouter un rendez-vous (sous l'agenda du jour) */
+.rdv-add { display: flex; align-items: center; width: 100%; min-height: 56px; padding: 0 var(--space-2) 0 0; border: 0; background: transparent; color: var(--color-accent-ink); font: inherit; font-size: var(--text-item); font-weight: 600; text-align: left; }
+.rdv-add .rdv-mark { color: var(--color-accent-ink); }
+.rdv-none { display: flex; align-items: center; min-height: 56px; padding: 0 var(--space-2) 0 52px; border-bottom: 1px solid var(--color-border); color: var(--color-text-2); }
+
+/* --- Calendrier du mois --- */
+.cal { margin: 0 var(--space-2) var(--space-1); padding: 2px 8px 6px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-1); }
+.cal__nav { display: flex; align-items: center; gap: 0; min-height: var(--tap-min); }
+.cal__month { min-width: 0; padding: 0 2px; font-size: var(--text-item); font-weight: 700; white-space: nowrap; }
+.cal__nav .grow { flex: 1; }
+.cal__nav .btn { margin-right: 2px; }
+.cal__head, .cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cal__head span { padding: 2px 0 4px; font-size: var(--text-sm); font-weight: 700; color: var(--color-text-2); text-align: center; }
+.cal__day { display: flex; flex-direction: column; align-items: center; gap: 3px; height: 44px; padding: 2px 0 0; border: 0; border-radius: 10px; background: transparent; color: var(--color-text); font: inherit; }
+.cal__num { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: var(--text-base); font-weight: 600; font-variant-numeric: tabular-nums; }
+.cal__day.is-out { color: var(--color-text-2); }
+.cal__day.is-out .cal__num { font-weight: 400; }
+.cal__day.is-out .cal__dots { opacity: 0.55; }
+/* Aujourd'hui : cerclé ; jour choisi : plein (les deux : plein et cerclé) */
+.cal__day[aria-current="date"] .cal__num { box-shadow: inset 0 0 0 2px var(--color-accent); color: var(--color-accent-ink); font-weight: 700; }
+.cal__day[aria-selected="true"] .cal__num { background: var(--color-accent); color: var(--color-on-accent); font-weight: 700; }
+.cal__day[aria-selected="true"][aria-current="date"] .cal__num { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-accent); }
+/* Points : rond = rendez-vous (accent), carré = tâche ou carte, carré rouge =
+   en retard ; trois au plus ; le jour dit tout en toutes lettres (aria-label) */
+.cal__dots { display: flex; gap: 3px; height: 6px; }
+.cal__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
+.cal__dot--task { border-radius: 1.5px; background: var(--color-text-2); }
+.cal__dot--late { border-radius: 1.5px; background: var(--color-danger); }
+.cal__legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; padding: 6px 4px 2px; border-top: 1px solid var(--color-border); margin-top: 4px; font-size: var(--text-sm); color: var(--color-text-2); }
+.cal__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.cal__legend .cal__dot { flex: none; }
+
+/* Ordinateur : le mois à gauche (carte fixe), l'agenda du jour à droite */
+.rdv-pc { display: grid; grid-template-columns: 420px minmax(0, 1fr); align-items: start; gap: 24px; padding: 0 var(--pc-gutter) 24px; }
+.rdv-pc .cal { position: sticky; top: 0; margin: 0; padding: 6px 12px 10px; }
+.rdv-pc .cal__day { height: 54px; gap: 4px; padding-top: 4px; }
+.rdv-pc .cal__num { width: 34px; height: 34px; }
+.rdv-pc .aisle { position: static; padding: 0 2px; min-height: 40px; }
+.rdv-pc section > ul { margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-1); list-style: none; }
+.rdv-pc section > ul > :last-child, .scroll > section > ul > .rdv-li-add:last-child { border-bottom: 0; }
+.rdv-pc .rdv-add { min-height: 48px; font-size: var(--text-base); }
+
+/* --- Feuille « Nouveau rendez-vous » --- */
+.rdv-form { display: flex; flex-direction: column; gap: var(--space-2); }
+.rdv-form .input--select .icon:last-child { color: var(--color-text-2); }
+.rdv-form .input__value .icon { color: var(--color-text-2); }
+.rdv-form .time-row { align-items: flex-start; }
+.rdv-form .time-row .field { flex: 1; min-width: 0; }
+.rdv-form .group .toggle-row { min-height: 56px; padding-top: 6px; padding-bottom: 6px; }
+.rdv-end .segmented__opt { padding: 0 4px; white-space: nowrap; }
+.rdv-sub { display: flex; flex-direction: column; gap: var(--space-1); padding-left: 12px; border-left: 2px solid var(--color-border); }
+/* Boutons du bas : restent visibles quand la feuille défile */
+.rdv-actions { position: sticky; bottom: calc(-1 * (var(--space-3) + env(safe-area-inset-bottom, 0px))); z-index: 2; margin: 0 calc(-1 * var(--space-2)) calc(-1 * (var(--space-3) + env(safe-area-inset-bottom, 0px))); padding: 12px var(--space-2) calc(12px + var(--space-2) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--color-border); background: var(--color-surface); }
+.pc-panel .rdv-form { padding-bottom: 4px; }
+
+/* --- Fiche d'un rendez-vous --- */
+.rdv-detail .row { min-height: 56px; }
+.rdv-detail .row__icon { color: var(--color-text-2); }
+.rdv-detail .row__icon--accent { background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.rdv-detail .row__sub { line-height: 1.35; }
+.rdv-detail .avatars { flex: none; }
+.rdv-detail .avatar { width: 28px; height: 28px; font-size: 12px; }
+.rdv-ro { display: flex; align-items: center; gap: 8px; }
+.rdv-hint { color: var(--color-text-2); font-size: var(--text-sm); line-height: 1.4; }
+.rdv-detail .dialog__actions .btn .icon { width: 18px; height: 18px; }
+
+/* Feuille « Ce rendez-vous se répète » : trois choix, un par ligne */
+.rdv-choice .row { min-height: 64px; }
+
+/* --- Tuile « Agenda » de l'Accueil --- */
+/* Variante A (demi-largeur) : une ligne « 14:30 Dentiste Zoé » sous les nombres */
+.rdv-tile__row { gap: 8px; background: var(--color-accent-soft); }
+.rdv-tile__time { flex: none; color: var(--color-accent-ink); font-size: var(--text-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Variante B (toute la largeur) : les trois nombres côte à côte, puis les
+   rendez-vous du jour sur deux lignes */
+.rdv-tile__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rdv-tile__stat { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-height: 60px; padding: 6px 10px; }
+.rdv-tile__stat .tile__label { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-2); }
+.rdv-tile__when { display: flex; flex-direction: column; align-items: flex-start; flex: none; width: 46px; }
+.rdv-tile__when b { color: var(--color-accent-ink); font-size: var(--text-base); font-weight: 700; font-variant-numeric: tabular-nums; }
+.rdv-tile__when span { color: var(--color-text-2); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.rdv-tile__strong { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.rdv-tile__strong .icon { flex: none; width: 14px; height: 14px; color: var(--color-text-2); }
+.rdv-tile__caption { margin: 4px 4px 0; font-size: var(--text-sm); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-text-2); }
+
+/* Ordinateur : la colonne de l'icône a la largeur de celle des cases */
+.app--pc .rdv-mark { width: 44px; }
+.app--pc .rdv-mark__tile { width: 28px; height: 28px; border-radius: 8px; }
+.app--pc .rdv-mark .icon { width: 18px; height: 18px; }
+.rdv-form .group { margin: 0; }

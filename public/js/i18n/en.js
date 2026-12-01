@@ -5,6 +5,7 @@
 // d'ici s'affiche en français.
 
 import accueil from './en/accueil.js';
+import agenda from './en/agenda.js';
 import administration from './en/administration.js';
 import aide from './en/aide.js';
 import ajout from './en/ajout.js';
@@ -53,6 +54,6 @@ import reseau from './en/reseau.js';
 import scan from './en/scan.js';
 import version from './en/version.js';
 
-export const PARTS = { accueil, administration, aide, ajout, alertes, annulation, application, autorisation, claude, compte, comptes, connexion, corbeille, demarrage, dictee, donnees, echeances, fenetres, format, formulaire, icones, inbox, lienpublic, liens, liste, listes, menu, mots, navigation, notes, notifications, offrir, ops, partage, photo, photos, projets, push, raccourcis, recherche, reference, references, reglages, regles, repetition, reseau, scan, version };
+export const PARTS = { accueil, agenda, administration, aide, ajout, alertes, annulation, application, autorisation, claude, compte, comptes, connexion, corbeille, demarrage, dictee, donnees, echeances, fenetres, format, formulaire, icones, inbox, lienpublic, liens, liste, listes, menu, mots, navigation, notes, notifications, offrir, ops, partage, photo, photos, projets, push, raccourcis, recherche, reference, references, reglages, regles, repetition, reseau, scan, version };
 
 export default Object.assign({}, ...Object.values(PARTS));

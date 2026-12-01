@@ -6,9 +6,9 @@ export default {
   'accueil.bonjour': 'Bonjour {name}',
   'accueil.chargement': 'Chargement…',
 
-  // Tuile « Échéances » : mêmes tâches et même choix « Toutes / Les
-  // miennes » que l'écran Échéances
-  'accueil.echeances': 'Échéances',
+  // Tuile « Agenda » (« Échéances » jusqu'au 1er décembre 2026) : mêmes
+  // tâches et même choix « Toutes / Les miennes » que l'écran Agenda
+  'accueil.echeances': 'Agenda',
   'accueil.echeances.retard': 'En retard',
   'accueil.echeances.aujourdhui': 'Aujourd\'hui',
   'accueil.echeances.plusTard': 'Plus tard',
@@ -16,6 +16,8 @@ export default {
   'accueil.echeances.aujourdhui.lu': { one: 'Aujourd\'hui, {count} tâche', other: 'Aujourd\'hui, {count} tâches' },
   'accueil.echeances.plusTard.lu': { one: 'Plus tard, {count} tâche', other: 'Plus tard, {count} tâches' },
   'accueil.echeances.aucune': 'Aucune échéance',
+  // « Rendez-vous du jour » sous les trois nombres (étape 2 de l'Agenda)
+  'accueil.agenda.rendezVous': 'Rendez-vous du jour',
   // Avec des cartes des projets montrés dans Échéances (étape 4 des projets)
   'accueil.echeances.retard.lu.cartes': { one: 'En retard, {count} tâche ou carte', other: 'En retard, {count} tâches ou cartes' },
   'accueil.echeances.aujourdhui.lu.cartes': { one: 'Aujourd\'hui, {count} tâche ou carte', other: 'Aujourd\'hui, {count} tâches ou cartes' },
@@ -70,4 +72,18 @@ export default {
   'accueil.projets.projet.lu.nouveautes': { one: '{name}, {count} carte pour vous, nouveautés', other: '{name}, {count} cartes pour vous, nouveautés' },
   'accueil.projets.projet.nouveautes': '{name}, nouveautés',
   'accueil.projets.colonnes.autres': { one: '{count} autre colonne', other: '{count} autres colonnes' },
+
+  // Tuile « Agenda » avec des rendez-vous (étape 2 du cadrage
+  // docs/cadrage-agenda.md) : nombres lus, lignes « Rendez-vous du jour »
+  'accueil.agenda.retard.lu': 'En retard : {count}',
+  'accueil.agenda.aujourdhui.lu': 'Aujourd\'hui : {count}',
+  'accueil.agenda.plusTard.lu': 'Plus tard : {count}',
+  'accueil.agenda.journee': 'Journée',
+  'accueil.agenda.avec': 'avec {names}',
+  'accueil.agenda.lieuAvec': '{place} · {people}',
+  'accueil.agenda.lu': '{when}, {title}, {details}',
+  'accueil.agenda.lu.heure': 'à {start}',
+  'accueil.agenda.lu.heures': 'de {start} à {end}',
+  'accueil.agenda.lu.journee': 'toute la journée',
+  'accueil.agenda.lu.rien': 'rendez-vous',
 };

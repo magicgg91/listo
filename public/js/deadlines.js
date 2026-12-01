@@ -1,5 +1,8 @@
-// Écran « Échéances » : les tâches à faire qui ont une échéance, toutes
-// listes confondues, rangées par moment (décision du 11 novembre 2026).
+// Écran « Agenda » (« Échéances » jusqu'au 1er décembre 2026, renommé par
+// le propriétaire ; docs/cadrage-agenda.md) : les tâches à faire qui ont une
+// échéance, toutes listes confondues, rangées par moment (décision du 11
+// novembre 2026). Les noms internes (deadlines, echeances.* des textes,
+// users.deadlines_enabled) gardent l'ancien nom : seul ce qu'on lit change.
 //
 // Ce module ne fait que des calculs sur la copie locale (aucune page, aucun
 // réseau) : il est testé automatiquement (test/deadlines.test.js).
@@ -35,11 +38,25 @@
 // « Échéances » est coupée (décision du 25 novembre 2026, après l'essai ;
 // projects.js, deadlinesOn). Une entrée est { item, list } (tâche) ou
 // { card, project, column } (carte).
+//
+// Rendez-vous (étape 2 du cadrage docs/cadrage-agenda.md, 1er décembre
+// 2026) : mêlés aux tâches et aux cartes, une entrée { appointment,
+// occurrence } par fois (appointments.js). Vue « Liste » : les fois
+// d'aujourd'hui (même passées : « Terminé » jusqu'à minuit), sinon la
+// prochaine fois seulement (une répétition ne remplit jamais « Plus
+// tard ») ; jamais « En retard ». Dans une journée : « Toute la journée »
+// d'abord, puis l'heure (rendez-vous, tâches et cartes à heure mêlés), puis
+// ce qui n'a pas d'heure. « Les miennes » : tous les rendez-vous que je
+// vois (les miens et ceux qu'on m'a partagés). Les rendez-vous du jour
+// comptent dans la pastille verte « Aujourd'hui », la tuile et le résumé du
+// matin (countOn : la même règle partout).
 
 import { assigneesOf } from './assign.js';
 import { typeOf } from './list-types.js';
 import { listOptions } from './store.js';
-import { projectsOn } from './features.js';
+import { projectsOn, deadlinesFeatureOn } from './features.js';
+import { occurrencesBetween, nextOccurrence, timeKey, countOn, isFinished, compareOccurrences } from './appointments.js';
+import { liveAppointments } from './appointment-store.js';
 import { cardDone, deadlinesOn } from './projects.js';
 import { addDays, todayKey } from './format.js';
 import { compareNames } from './sorting.js';
@@ -101,19 +118,46 @@ export function deadlineProjects(state) {
 // miennes », décision du 25 novembre 2026)
 export const cardForMe = (card, me) => { const who = card.assigneeIds ?? []; return who.length === 0 || who.includes(me); };
 
-// Ce qui sert au tri et aux groupes, pour une tâche comme pour une carte
+// Ce qui sert au tri et aux groupes, pour une tâche, une carte ou un
+// rendez-vous
 const dueOf = (entry) => entry.item ?? entry.card;
-const nameOf = (entry) => (entry.item ? entry.item.name : entry.card.title);
+const nameOf = (entry) => (entry.appointment ? entry.occurrence.title : entry.item ? entry.item.name : entry.card.title);
+// Date de l'entrée, et clé de son heure dans la journée : « Toute la
+// journée » d'abord (''), puis l'heure, puis ce qui n'a pas d'heure ('99:99')
+const dateOf = (entry) => (entry.appointment ? entry.occurrence.date : dueOf(entry).dueDate);
+const timeOf = (entry) => (entry.appointment ? timeKey(entry.occurrence) : dueOf(entry).dueTime || '99:99');
 const PRIORITY_RANK = { high: 0, normal: 1, low: 2 };
 const priorityOf = (entry) => {
+  if (entry.appointment) return 1;
   if (entry.item) return listOptions(entry.list).priority ? PRIORITY_RANK[entry.item.priority] ?? 1 : 1;
   return entry.project.priorityEnabled ? PRIORITY_RANK[entry.card.priority] ?? 1 : 1;
 };
+export const compareEntries = (a, b) => dateOf(a).localeCompare(dateOf(b))
+  || timeOf(a).localeCompare(timeOf(b))
+  || Number(Boolean(b.appointment)) - Number(Boolean(a.appointment))
+  || priorityOf(a) - priorityOf(b)
+  || compareNames(nameOf(a), nameOf(b));
 
-// Tâches et cartes retenues : [{ item, list }] et [{ card, project,
-// column }], triées ensemble. keepTask(item, list), keepCard(card,
-// project) : filtres de plus, facultatifs.
-function collect(state, { keepTask = () => true, keepCard = () => true } = {}) {
+// Rendez-vous que je vois (aucun quand l'Agenda est désactivé : le serveur
+// n'en envoie pas, et la copie locale peut en garder pendant une coupure)
+export const agendaAppointments = (state) => (deadlinesFeatureOn(state.features) ? liveAppointments(state) : []);
+
+// Fois de la vue « Liste » : celles d'aujourd'hui, sinon la prochaine
+function listOccurrences(appointment, today) {
+  const todays = occurrencesBetween(appointment, today, today);
+  if (todays.length) return todays;
+  const next = nextOccurrence(appointment, today);
+  return next ? [next] : [];
+}
+
+// Le rendez-vous correspond-il au texte cherché ? (titre ou lieu)
+const appointmentMatches = (occurrence, query) => !query || matches(occurrence.title, query) || (occurrence.place ? matches(occurrence.place, query) : false);
+
+// Tâches, cartes et rendez-vous retenus : [{ item, list }], [{ card,
+// project, column }] et [{ appointment, occurrence }], triés ensemble.
+// keepTask(item, list), keepCard(card, project) : filtres de plus,
+// facultatifs. today : le jour des fois des rendez-vous (vue « Liste »).
+function collect(state, { keepTask = () => true, keepCard = () => true, today = todayKey(), appointments = true } = {}) {
   const found = [];
   for (const item of state.items.values()) {
     if (item.checked || !item.dueDate) continue;
@@ -130,9 +174,54 @@ function collect(state, { keepTask = () => true, keepCard = () => true } = {}) {
       found.push({ card, project, column });
     }
   }
-  return found.sort((a, b) => compareDue(dueOf(a).dueDate, dueOf(a).dueTime, dueOf(b).dueDate, dueOf(b).dueTime)
-    || priorityOf(a) - priorityOf(b)
-    || compareNames(nameOf(a), nameOf(b)));
+  if (appointments) {
+    for (const appointment of agendaAppointments(state)) {
+      for (const occurrence of listOccurrences(appointment, today)) found.push({ appointment, occurrence });
+    }
+  }
+  return found.sort(compareEntries);
+}
+
+// Tâches et cartes retenues, triées, sans groupes (vue « Calendrier » de
+// l'Agenda, agenda-calendar.js : les mêmes que la vue « Liste »). query et
+// mine : comme computeDeadlines, ci-dessous. Rendez-vous : seulement avec
+// withAppointments (vue « Liste ») ; le calendrier prend chaque fois avec
+// appointmentEntries.
+export function deadlineEntries(state, { query = '', mine = false, me = null, today = todayKey(), withAppointments = true } = {}) {
+  const keep = mine ? { keepTask: (item, list) => assigneesFor(item, list).includes(me), keepCard: (card) => cardForMe(card, me) } : {};
+  return collect(state, { ...keep, today, appointments: withAppointments })
+    .filter((entry) => (entry.appointment ? appointmentMatches(entry.occurrence, query) : !query || matches(nameOf(entry), query)));
+}
+
+// Chaque fois des rendez-vous entre from et to (compris) : vue
+// « Calendrier » (un point par fois) et agenda du jour choisi. « Les
+// miennes » : tous (ce sont tous ceux que je vois).
+export function appointmentEntries(state, { from, to, query = '' } = {}) {
+  const found = [];
+  for (const appointment of agendaAppointments(state)) {
+    for (const occurrence of occurrencesBetween(appointment, from, to)) {
+      if (appointmentMatches(occurrence, query)) found.push({ appointment, occurrence });
+    }
+  }
+  return found.sort(compareEntries);
+}
+
+// Rendez-vous du jour de la tuile « Agenda » de l'Accueil : les fois
+// d'aujourd'hui qui ne sont pas terminées, « Toute la journée » d'abord
+export function todayAppointments(state, { today = todayKey(), now = nowTime() } = {}) {
+  return appointmentEntries(state, { from: today, to: today })
+    .filter((entry) => !isFinished(entry.occurrence, today, now))
+    .sort((a, b) => compareOccurrences(a.occurrence, b.occurrence));
+}
+
+// Date d'une entrée (tâche, carte, ou fois d'un rendez-vous)
+export const entryDate = dateOf;
+
+// Groupe d'une entrée : un rendez-vous n'est jamais « En retard » (une fois
+// d'aujourd'hui passée reste dans « Aujourd'hui », « Terminé »)
+export function entryGroup(entry, today, now = nowTime()) {
+  if (entry.appointment) return deadlineGroup(entry.occurrence.date, today, null, now);
+  return deadlineGroup(dueOf(entry).dueDate, today, dueOf(entry).dueTime, now);
 }
 
 // Groupes à afficher (vides retirés) : [{ key, title, entries }].
@@ -140,10 +229,9 @@ function collect(state, { keepTask = () => true, keepCard = () => true } = {}) {
 // mine : seulement les tâches attribuées à moi et les cartes attribuées à
 // moi ou à personne (« Les miennes »).
 export function computeDeadlines(state, { today = todayKey(), query = '', mine = false, me = null, now = nowTime() } = {}) {
-  const keep = mine ? { keepTask: (item, list) => assigneesFor(item, list).includes(me), keepCard: (card) => cardForMe(card, me) } : undefined;
-  const entries = collect(state, keep).filter((entry) => !query || matches(nameOf(entry), query));
+  const entries = deadlineEntries(state, { query, mine, me, today });
   return deadlineGroups()
-    .map(([key, title]) => ({ key, title, entries: entries.filter((entry) => deadlineGroup(dueOf(entry).dueDate, today, dueOf(entry).dueTime, now) === key) }))
+    .map(([key, title]) => ({ key, title, entries: entries.filter((entry) => entryGroup(entry, today, now) === key) }))
     .filter((group) => group.entries.length > 0);
 }
 
@@ -215,11 +303,14 @@ export function deadlineSectionFor(state, row, { today = todayKey(), mine = fals
 export function deadlineBadges(state, today = todayKey(), me = null, now = nowTime()) {
   const keepTask = (item, list) => { const who = assigneesFor(item, list); return who.length === 0 || who.includes(me); };
   const counts = { late: 0, today: 0 };
-  for (const entry of collect(state, { keepTask, keepCard: (card) => cardForMe(card, me) })) {
+  for (const entry of collect(state, { keepTask, keepCard: (card) => cardForMe(card, me), appointments: false })) {
     const { dueDate, dueTime } = dueOf(entry);
     const group = deadlineGroup(dueDate, today, dueTime, now);
     if (group === 'late' || group === 'today') counts[group] += 1;
   }
+  // Rendez-vous du jour (terminés compris) : la même règle que le résumé du
+  // matin (server/notify.js, countOn)
+  counts.today += countOn(agendaAppointments(state), today);
   return counts;
 }
 

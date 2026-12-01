@@ -86,17 +86,27 @@ export function roleChangeProblem(from, to) {
 // - notes, projects : Notes, Projets (avec un interrupteur de la personne) ;
 // - projectsCreate : « Peut créer ses propres projets » (permission, sans
 //   interrupteur : « Nouveau projet », « Dupliquer le projet ») ;
-// - mcp : « Assistants IA » (permission, sans interrupteur).
-export const PERMISSIONS = ['lists', 'notes', 'projects', 'projectsCreate', 'mcp'];
-// Celles qui ont aussi l'interrupteur de la personne (Réglages › Fonctions)
+// - mcp : « Assistants IA » (permission, sans interrupteur) ;
+// - agenda : les rendez-vous de l'Agenda (docs/cadrage-agenda.md, étape 2,
+//   migration 55) : invité seulement, comme « Listes ». Cochée, elle
+//   allume aussitôt l'interrupteur « Agenda » de l'invité (deadlines,
+//   features.js). Un Admin et un Utilisateur ont toujours les rendez-vous,
+//   avec leur interrupteur « Agenda ».
+export const PERMISSIONS = ['lists', 'agenda', 'notes', 'projects', 'projectsCreate', 'mcp'];
+// Celles qui ont aussi l'interrupteur de la personne (Réglages › Fonctions),
+// du même nom (« Agenda » : son interrupteur est « deadlines », AGENDA_SWITCH)
 export const SWITCHED_PERMISSIONS = ['lists', 'notes', 'projects'];
+// Interrupteur allumé quand l'Admin coche « Agenda » pour un invité
+export const AGENDA_SWITCH = 'deadlines';
+// Cases d'un invité seulement (un Admin et un Utilisateur les ont toujours)
+export const GUEST_ONLY_PERMISSIONS = ['lists', 'agenda'];
 
 // Cases proposées pour un compte de ce rôle (page d'un compte, « Nouveau
-// compte », Réglages › Fonctions) : la ligne « Listes » pour un invité
-// seulement ; aucune pour un Admin (il a tout)
+// compte », Réglages › Fonctions) : les lignes « Listes » et « Agenda »
+// pour un invité seulement ; aucune pour un Admin (il a tout)
 export function permissionsFor(role) {
   if (role === 'admin') return [];
-  return role === 'guest' ? [...PERMISSIONS] : PERMISSIONS.filter((name) => name !== 'lists');
+  return role === 'guest' ? [...PERMISSIONS] : PERMISSIONS.filter((name) => !GUEST_ONLY_PERMISSIONS.includes(name));
 }
 
 // Autorisations de départ d'un nouveau compte : tout pour un Utilisateur
@@ -119,7 +129,10 @@ export function normalizeAllowed(value, role) {
   for (const name of PERMISSIONS) {
     if (typeof value[name] === 'boolean') allowed[name] = value[name];
   }
-  if (role !== 'guest') allowed.lists = true;
+  if (role !== 'guest') {
+    allowed.lists = true;
+    allowed.agenda = true;
+  }
   return allowed;
 }
 
@@ -134,7 +147,9 @@ export function allowedChangeProblem(change, role = null) {
   if (!names.length) return 'comptes.rienAModifier';
   if (!names.every((name) => PERMISSIONS.includes(name))) return 'comptes.fonctions.invalides';
   if (!names.every((name) => typeof change[name] === 'boolean')) return 'comptes.fonctions.invalides';
-  if (role && role !== 'admin' && !names.every((name) => permissionsFor(role).includes(name))) return 'comptes.fonctions.listesInviteSeulement';
+  if (role && role !== 'admin' && !names.every((name) => permissionsFor(role).includes(name))) {
+    return names.includes('lists') ? 'comptes.fonctions.listesInviteSeulement' : 'comptes.fonctions.agendaInviteSeulement';
+  }
   return null;
 }
 
@@ -150,6 +165,8 @@ export function applyAllowedChange(role, allowed, change) {
   for (const name of PERMISSIONS) if (typeof change?.[name] === 'boolean') next[name] = change[name];
   const after = normalizeAllowed(next, role);
   const turnOn = role === 'guest' ? SWITCHED_PERMISSIONS.filter((name) => after[name] && !before[name]) : [];
+  // « Agenda » cochée pour un invité : son interrupteur « Agenda » s'allume
+  if (role === 'guest' && after.agenda && !before.agenda) turnOn.push(AGENDA_SWITCH);
   return { allowed: after, turnOn };
 }
 
@@ -167,10 +184,26 @@ export const mayCreateProjects = (allowed, used) => Boolean(allowed?.projectsCre
 // dans Échéances »). lists : Listes utilisées (features.js) ;
 // projectDeadlines : projets utilisés ET un projet visible à l'option
 // « Échéances » allumée.
-export function deadlinesShown(role, { lists = true, projectDeadlines = false } = {}) {
+// agenda : les rendez-vous autorisés par l'Admin à cet invité (étape 2 du
+// cadrage docs/cadrage-agenda.md) : l'écran sert aussi à eux.
+export function deadlinesShown(role, { lists = true, projectDeadlines = false, agenda = false } = {}) {
   if (role !== 'guest') return true;
-  return lists || projectDeadlines;
+  return lists || projectDeadlines || agenda;
 }
+
+// Les rendez-vous de l'Agenda sont-ils utilisés par ce compte ? Son
+// interrupteur « Agenda » (switchOn : deadlines, features.js) ET, pour un
+// invité, la case « Agenda » de l'Admin (allowed.agenda). Un Admin et un
+// Utilisateur : l'interrupteur seul. LA règle, reprise par le serveur
+// (server/features.js, agendaRefusal) et par les écrans.
+export function agendaUsed(role, switchOn, allowed) {
+  if (!switchOn) return false;
+  return role !== 'guest' || allowed?.agenda === true;
+}
+
+// Un compte de ce rôle peut-il recevoir le partage d'un rendez-vous ?
+// Jamais un invité : il ne voit que ses propres rendez-vous.
+export const mayReceiveAppointments = (role) => role !== 'guest';
 
 // Invitation de l'Accueil (cadrage 4.4, maquette invite-accueil-vide-1) :
 // quand AUCUNE fonction n'est utilisée (ni Listes, ni Notes, ni Projets ;
@@ -181,7 +214,8 @@ export function deadlinesShown(role, { lists = true, projectDeadlines = false } 
 // feature), 'several' (plusieurs à choisir), 'none' (rien d'autorisé pour
 // l'instant : l'Admin s'en charge).
 export function welcomeHint(used, allowed) {
-  if (used?.lists !== false || used?.notes || used?.projects) return null;
+  // (les rendez-vous de l'Agenda autorisés et l'Agenda activé comptent aussi)
+  if (used?.lists !== false || used?.notes || used?.projects || (used?.deadlines && allowed?.agenda)) return null;
   const offered = SWITCHED_PERMISSIONS.filter((name) => allowed?.[name]);
   if (offered.length === 1) return { kind: 'one', feature: offered[0] };
   return { kind: offered.length ? 'several' : 'none', feature: null };

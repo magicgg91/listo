@@ -103,3 +103,7 @@ export const PROJECT_TOOL_NAMES = [
   'list_projects', 'read_project', 'read_card', 'create_project', 'update_project', 'trash_project', 'create_columns', 'update_columns',
   'delete_column', 'create_labels', 'update_labels', 'delete_label', 'create_cards', 'update_cards', 'move_cards', 'add_comments', 'delete_cards',
 ];
+
+// Les cinq outils de l'Agenda, dans l'ordre de tools/list (section 11 du
+// cadrage docs/cadrage-agenda.md)
+export const AGENDA_TOOL_NAMES = ['list_events', 'read_event', 'create_event', 'update_event', 'delete_event'];

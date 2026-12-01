@@ -7,7 +7,8 @@
 //
 // Le réglage : { deadlines, lists, notes, projects, dictation } (vrai : la
 // fonction est utilisée).
-// - deadlines : l'écran « Échéances » (décision du propriétaire du 26
+// - deadlines : l'écran « Agenda » (« Échéances » jusqu'au 1er décembre
+//   2026, docs/cadrage-agenda.md ; décision du propriétaire du 26
 //   novembre 2026, réponse A ; migration 52), ACTIVÉ au départ pour tous
 //   les comptes (Admin, Utilisateur, Invité). Un choix de la personne
 //   seulement : aucune case de l'Admin (featureAllowed, ci-dessous : proposé
@@ -19,7 +20,11 @@
 //   « En retard » dans les listes et les projets). Les notifications ne
 //   changent PAS : rappels et résumé du matin restent réglés dans Réglages ›
 //   Notifications, quel que soit ce choix (le serveur ne lit jamais cet
-//   interrupteur pour les envoyer).
+//   interrupteur pour envoyer ceux des tâches et des cartes). Les
+//   RENDEZ-VOUS (étape 2 du cadrage, 1er décembre 2026) suivent, eux, cet
+//   interrupteur (et pour un invité la case « Agenda » de l'Admin) :
+//   désactivé, rien des rendez-vous n'est envoyé ni accepté (comme les
+//   projets coupés), sauf la notification « Partage ».
 // - lists : les listes (docs/cadrage-comptes.md, étape 3) : TOUJOURS
 //   utilisées par un Admin et un Utilisateur (ni case, ni interrupteur) ;
 //   pour un invité, autorisées par l'Admin et allumées par lui (allumées
@@ -58,7 +63,7 @@
 // <nom>_enabled dans la table users, une entrée ici) ; chacune a sa valeur
 // de départ.
 
-import { deadlinesShown } from './access.js';
+import { deadlinesShown, agendaUsed, normalizeAllowed } from './access.js';
 import { deadlinesOn } from './projects.js';
 
 // Les fonctions, dans l'ordre de l'écran, avec leur valeur de départ
@@ -82,7 +87,7 @@ export const SCREEN_FEATURES = FEATURES.filter((name) => !INPUT_FEATURES.include
 // dont l'adresse mène, notes coupées, à la corbeille des listes
 // (trash-tabs.js)
 export const FEATURE_ROUTES = {
-  deadlines: ['deadlines'],
+  deadlines: ['deadlines', 'appointment'],
   lists: ['lists', 'list', 'newList', 'editList', 'gifts'],
   notes: ['notes', 'newNote', 'note'],
   projects: ['projects', 'project', 'projectCard', 'projectSettings', 'projectSettingsTab', 'projectTrash'],
@@ -116,7 +121,7 @@ export function normalizeFeatures(value) {
 // Notes autorisées (on dicte dans la barre d'ajout d'une liste, ou une note
 // rapide) ; un invité « projets seulement » n'a rien à dicter.
 export function featureAllowed(name, allowed) {
-  if (name === 'deadlines') return allowed?.lists === true || allowed?.projects === true;
+  if (name === 'deadlines') return allowed?.lists === true || allowed?.projects === true || allowed?.agenda === true;
   if (name === 'dictation') return allowed?.lists === true || allowed?.notes === true;
   return allowed?.[name] === true;
 }
@@ -223,5 +228,17 @@ export function screenFeatures(data, role) {
   if (role !== 'guest') features.lists = true;
   const projectDeadlines = features.projects
     && [...(data?.projects?.values?.() ?? [])].some((project) => !project.deletedAt && deadlinesOn(project));
-  return { ...features, deadlines: features.deadlines && deadlinesShown(role, { lists: features.lists, projectDeadlines }) };
+  const agenda = appointmentsOn(data, role);
+  return { ...features, deadlines: features.deadlines && deadlinesShown(role, { lists: features.lists, projectDeadlines, agenda }) };
+}
+
+// Les rendez-vous de l'Agenda sont-ils utilisés ? (docs/cadrage-agenda.md,
+// étape 2) : l'interrupteur « Agenda » (deadlines) ET, pour un invité, la
+// case « Agenda » de l'Admin (access.js, agendaUsed : la règle du
+// serveur). data : la copie locale (features, allowed) ; role : le rôle
+// du compte connecté. Non utilisés : ni « + », ni rendez-vous, ni
+// « Nouveau rendez-vous » (le serveur n'en envoie rien).
+export function appointmentsOn(data, role) {
+  const features = normalizeFeatures(data?.features);
+  return agendaUsed(role, features.deadlines, normalizeAllowed(data?.allowed, role));
 }

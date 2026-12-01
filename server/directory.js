@@ -21,7 +21,7 @@
 // Réponses construites champ par champ : id et nom affiché, plus le rôle
 // pour un Admin seulement ; jamais l'identifiant de connexion (username),
 // qui ne sert qu'à se connecter. Depuis l'étape 2 (fonctions autorisées),
-// aussi « uses » : { lists, notes, projects } (lists depuis l'étape 3 :
+// aussi « uses » : { lists, notes, projects, agenda } (lists depuis l'étape 3 :
 // toujours vrai, sauf pour un invité vu par un Admin), ce que l'Admin a autorisé à ce
 // compte (pas ce qu'il a allumé, qui reste à lui) : la feuille « Partager »
 // d'une note ou d'un projet grise une personne qui n'y a pas droit
@@ -30,7 +30,7 @@
 // n'est gardé en mémoire d'un compte à l'autre : l'annuaire est relu en
 // base à chaque demande.
 
-import { accountRole, directorySees } from '../public/js/access.js';
+import { accountRole, directorySees, mayReceiveAppointments } from '../public/js/access.js';
 import { compareText } from '../public/js/i18n.js';
 import { allowedFromRow } from './features.js';
 
@@ -47,7 +47,9 @@ export function createDirectory(db) {
     const admin = viewerRole === 'admin';
     const uses = (row) => {
       const allowed = allowedFromRow(row);
-      return { lists: allowed.lists, notes: allowed.notes, projects: allowed.projects };
+      // agenda : peut recevoir le partage d'un rendez-vous (jamais un
+      // invité : il ne voit que les siens ; docs/cadrage-agenda.md)
+      return { lists: allowed.lists, notes: allowed.notes, projects: allowed.projects, agenda: mayReceiveAppointments(accountRole(row)) };
     };
     return actives.all()
       .filter((row) => directorySees(viewerRole, accountRole(row)))

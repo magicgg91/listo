@@ -5,16 +5,16 @@ export default {
   // Bandeau du bas (téléphone) et menu de gauche (ordinateur)
   'navigation.accueil': 'Accueil',
   'navigation.listes': 'Listes',
-  'navigation.echeances': 'Échéances',
+  'navigation.echeances': 'Agenda',
   'navigation.reglages': 'Réglages',
   'navigation.notes': 'Notes',
-  // Nom lu de « Échéances » avec ses pastilles (deadlines.js,
+  // Nom lu de « Agenda » (« Échéances » jusqu'au 1er décembre 2026) avec ses pastilles (deadlines.js,
   // deadlinesLabel) : seulement les nombres non nuls. « en retard » et
   // « aujourd'hui » ne s'accordent pas, mais les formes du pluriel restent
   // là pour une autre langue.
-  'navigation.echeances.pastille.retard': { one: 'Échéances, {count} en retard', other: 'Échéances, {count} en retard' },
-  'navigation.echeances.pastille.aujourdhui': { one: 'Échéances, {count} aujourd\'hui', other: 'Échéances, {count} aujourd\'hui' },
-  'navigation.echeances.pastilles': 'Échéances, {late} en retard, {today} aujourd\'hui',
+  'navigation.echeances.pastille.retard': { one: 'Agenda, {count} en retard', other: 'Agenda, {count} en retard' },
+  'navigation.echeances.pastille.aujourdhui': { one: 'Agenda, {count} aujourd\'hui', other: 'Agenda, {count} aujourd\'hui' },
+  'navigation.echeances.pastilles': 'Agenda, {late} en retard, {today} aujourd\'hui',
   'navigation.libelle': 'Navigation',
 
   // Menu de gauche : recherche

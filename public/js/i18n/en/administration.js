@@ -85,7 +85,7 @@ export default {
   'administration.compte.securite': 'Security',
   'administration.compte.role.invite': 'Guest role given',
   'administration.compte.versInvite.question': 'Make {name} a guest?',
-  'administration.compte.versInvite.texte': '{name} will disappear from the family\'s list of people (Share, “For whom?”) and will no longer see the other accounts. What\'s already shared with {name} stays shared, and its members will still see {name} there. Their features don\'t change; their public links are stopped.',
+  'administration.compte.versInvite.texte': '{name} will disappear from the family\'s list of people (Share, “For whom?”) and will no longer see the other accounts. What\'s already shared with {name} stays shared, and its members will still see {name} there, except Agenda appointments: {name} will only see their own, and only {name} will see them (nothing is deleted). Their features don\'t change; their public links are stopped.',
   'administration.compte.versInvite': 'Make a guest',
   // What they keep when becoming a guest (step 2: allowed features)
   'administration.compte.versInvite.garde': '{name} keeps:',
@@ -104,7 +104,7 @@ export default {
   'administration.fonctions.aide.utilisateur': 'Lists are always there. Ticked: they can use it; they then enable Notes and Projects themselves in Settings › Features. Unticked: it disappears from their screens, nothing is erased.',
   'administration.fonctions.aide.invite': 'Ticked: they can use it, and Lists, Notes or Projects are enabled for them right away (they can disable them in Settings › Features). Unticked: it disappears from their screens, nothing is erased.',
   'administration.fonctions.listes': 'Lists',
-  'administration.fonctions.listes.detail.invite': 'Shopping, tasks, wishes, Due and “To give”.',
+  'administration.fonctions.listes.detail.invite': 'Shopping, tasks, wishes, Agenda and “To give”.',
   'administration.fonctions.notes': 'Notes',
   'administration.fonctions.notes.detail': 'Free texts and their labels.',
   'administration.fonctions.notes.detail.invite': 'Free texts. Note labels are shared by the household.',
@@ -122,7 +122,7 @@ export default {
   'administration.fonctions.retirer.notes.question': 'Remove notes from {name}?',
   'administration.fonctions.retirer.notes.texte': 'Their notes and the ones shared with them will disappear from their screens, and the public links of their notes will be stopped. Nothing is erased: they come back if you allow them again.',
   'administration.fonctions.retirer.listes.question': 'Remove lists from {name}?',
-  'administration.fonctions.retirer.listes.texte': 'The lists shared with them will disappear from their screens (along with Due and “To give”); they stay for the other members. The public links of their lists will be stopped. Nothing is erased: they come back if you allow them again.',
+  'administration.fonctions.retirer.listes.texte': 'The lists shared with them will disappear from their screens (along with the Agenda and “To give”); they stay for the other members. The public links of their lists will be stopped. Nothing is erased: they come back if you allow them again.',
   'administration.fonctions.retirer.projets.question': 'Remove projects from {name}?',
   'administration.fonctions.retirer.projets.texte': 'Their projects and the ones shared with them will disappear from their screens; they stay for the other members. Nothing is erased: they come back if you allow them again.',
   'administration.fonctions.retirer.ia.question': 'Remove AI assistants from {name}?',
@@ -300,4 +300,10 @@ export default {
     other: 'It will be removed from {count} notes, without touching the notes.',
   },
   'administration.etiquettes.supprimee': 'Label “{name}” deleted',
+
+  // A guest's "Agenda" box (docs/cadrage-agenda.md, step 2)
+  'administration.fonctions.agenda': 'Agenda',
+  'administration.fonctions.agenda.detail.invite': 'Their own appointments (nobody shares any with them). Ticked, the Agenda is enabled for them.',
+  'administration.fonctions.retirer.agenda.question': 'Remove Agenda appointments from {name}?',
+  'administration.fonctions.retirer.agenda.texte': 'Their appointments will disappear from their screens and they will get no more reminders. Nothing is erased: they come back if you allow them again.',
 };

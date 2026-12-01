@@ -13,7 +13,7 @@ export default {
       blocks: [
         'Settings, “Features”, “Projects”: enable the switch. The choice is yours alone, on all your devices, and also works offline. Disabled again, projects disappear from your screens without deleting anything: your projects and the ones shared with you come back when you enable them again.',
         { ul: [
-          'On the phone, the bottom bar then has six buttons: “Home”, “Due”, “Lists”, “Notes”, “Projects” and “Settings” (five if Home or notes are disabled). With text enlarged by the phone, a label can be cut short (‘Du…’): the name read by the screen reader stays complete.',
+          'On the phone, the bottom bar then has six buttons: “Home”, “Agenda”, “Lists”, “Notes”, “Projects” and “Settings” (five if Home or notes are disabled). With text enlarged by the phone, a label can be cut short (‘Settin…’): the name read by the screen reader stays complete.',
           'Home gets a “Projects” tile, at the bottom, across the full width: by default, the number of your cards (assigned to you, not done), and the three most urgent (overdue first, then by due date); below, the project, the column and the due date (‘Overdue’ in red). A row opens the card; with no card for you, “No cards for you”. The title opens the “Projects” screen. In Settings, “Home”, the “Projects” row chooses what it shows: “My cards”, “My projects” or “One project” ([[echeances]]). Like the other tiles, it can be hidden and moved there; “Projects” can also become your first screen when Home is disabled.',
           'The “Trash” in Settings gets a “Projects” tab ([[projets-corbeilles]]).',
         ] },
@@ -26,7 +26,7 @@ export default {
         { ul: [
           '“Projects” screen: one card per project, the most recently changed at the top, with its columns (colored dot, name, number of cards), the people\'s badges, the “Read only” eye or “Contributor” depending on your role, ‘2 cards for you · 1 overdue’ (your cards not done), and a dot when someone else did something there since your last visit. The magnifier searches for a project by its name.',
           '“+”, at the top right (“New project” when you have none): give a name (80 characters at most), then “Create”. The project starts with three columns, “To do”, “In progress” and “Done”, which you can rename as you like; it opens right away.',
-          'A project\'s ⋮ menu: “Open”, “Share” (your projects) or “People”, “Project settings” (owner and “Can edit”, [[projets-colonnes]]), “Duplicate project”, “Deleted cards” ([[projets-corbeilles]]), “Turn off notifications” ([[projets-notifications]]), “Hide new activity” (shared project), “Show in Due” (when the project\'s “Due dates” option is enabled, [[projets-echeances]]), then “Delete” (your projects) or “Leave project”. In an open project, the ⋮ menu at the top is the same, without “Open”.',
+          'A project\'s ⋮ menu: “Open”, “Share” (your projects) or “People”, “Project settings” (owner and “Can edit”, [[projets-colonnes]]), “Duplicate project”, “Deleted cards” ([[projets-corbeilles]]), “Turn off notifications” ([[projets-notifications]]), “Hide new activity” (shared project), “Show in Agenda” (when the project\'s “Due dates” option is enabled, [[projets-echeances]]), then “Delete” (your projects) or “Leave project”. In an open project, the ⋮ menu at the top is the same, without “Open”.',
           '“Duplicate project” (any member, even “Read only”): a new project of yours, not shared, whose name ends with ‘(copy)’, with the same columns, the same labels and the same “Priority” and “Due dates” options, but without any cards. Handy to make a template. It also works offline.',
           '“Delete” (owner): the project goes to the “Trash” in Settings for 30 days, with its cards; it also disappears for the people it is shared with. “Cancel”, in the message that follows, puts it back right away.',
         ] },
@@ -95,15 +95,15 @@ export default {
     },
     {
       id: 'projets-echeances',
-      title: 'A project\'s cards in “Due”',
+      title: 'A project\'s cards in the “Agenda”',
       blocks: [
-        'A project\'s ⋮ menu: “Show in Due”, a switch, disabled at first (a check mark says when it is enabled); it is only there when the project\'s “Due dates” option is enabled ([[projets-colonnes]]). It is your choice for this project only: Léa may want ‘Home repairs’ in her Due screen, and Guillaume not. Nobody else sees it; it also works offline, whatever your role.',
+        'A project\'s ⋮ menu: “Show in Agenda”, a switch, disabled at first (a check mark says when it is enabled); it is only there when the project\'s “Due dates” option is enabled ([[projets-colonnes]]). It is your choice for this project only: Léa may want ‘Home repairs’ in her Agenda, and Guillaume not. Nobody else sees it; it also works offline, whatever your role.',
         { ul: [
-          'When it is enabled, this project\'s dated cards that are not done appear on the “Due” screen ([[echeances]]), mixed with the tasks, in the same groups (“Overdue”, “Today”, “Tomorrow”, “This week”, “Later”), with the projects icon and ‘DomoPi Articles · Review’ (the project and the column) instead of the list\'s name, then the priority (if the project\'s option is enabled), the date and time, and the people.',
+          'When it is enabled, this project\'s dated cards that are not done appear in the “Agenda” ([[echeances]]), mixed with the tasks (“List” view and “Calendar” view), in the same groups (“Overdue”, “Today”, “Tomorrow”, “This week”, “Later”), with the projects icon and ‘DomoPi Articles · Review’ (the project and the column) instead of the list\'s name, then the priority (if the project\'s option is enabled), the date and time, and the people.',
           'Tapping the row opens the card. The box checks “Done” if you can edit the card ([[projets-roles]]): the card leaves the screen, and “Undo” brings it back. Otherwise, the row has no box.',
           '“Mine” keeps the cards assigned to you and the ones assigned to no one; “All”, all the dated cards of these projects.',
-          'The numbers on “Due” (bottom bar, menu on the left), Home\'s “Due” tile and the morning summary count them too (the summary then says ‘2 items due today · 1 overdue’ and opens “Due”). A project whose notifications you turned off stays on the screen, but is not in the summary.',
-          'A card\'s reminder doesn\'t depend on this choice ([[projets-notifications]]). Projects disabled (Settings, “Features”): no cards in “Due”; the choice is kept for when you enable them again. “Due” disabled for you (Settings, “Features”: [[echeances]]): “Show in Due” is no longer in the ⋮ menu, and your choice is kept the same way.',
+          'The numbers on “Agenda” (bottom bar, menu on the left), Home\'s “Agenda” tile and the morning summary count them too (the summary then says ‘2 items due today · 1 overdue’ and opens the “Agenda”). A project whose notifications you turned off stays on the screen, but is not in the summary.',
+          'A card\'s reminder doesn\'t depend on this choice ([[projets-notifications]]). Projects disabled (Settings, “Features”): no cards in the “Agenda”; the choice is kept for when you enable them again. “Agenda” disabled for you (Settings, “Features”: [[echeances]]): “Show in Agenda” is no longer in the ⋮ menu, and your choice is kept the same way.',
         ] },
       ],
     },
@@ -116,7 +116,7 @@ export default {
         { ul: [
           'Project name (the owner only).',
           '“Priority” (the owner): a project option, disabled at first. Enabled, each card has a priority, “Low”, “Normal” or “High” ([[projets-carte]]); disabled again, priorities are kept without being shown.',
-          '“Due dates” (the owner and “Can edit”): a project option, enabled at first: a date, a time and a reminder on cards, and the “Done” box ([[projets-carte]]). Disabled, nothing is erased, but cards no longer have a due date, a reminder or a “Done” box: they are never overdue, no longer go to “Due” or the morning summary, and “Show in Due” leaves the ⋮ menu. Enabled again, everything comes back as it was.',
+          '“Due dates” (the owner and “Can edit”): a project option, enabled at first: a date, a time and a reminder on cards, and the “Done” box ([[projets-carte]]). Disabled, nothing is erased, but cards no longer have a due date, a reminder or a “Done” box: they are never overdue, no longer go to the “Agenda” or the morning summary, and “Show in Agenda” leaves the ⋮ menu. Enabled again, everything comes back as it was.',
           'Columns: one row per column, with its number of cards. Drag the handle on the left to change the order, or tap the pencil: name (40 characters at most, only once in the project), color among eight, position (before or after its neighbors) and “Delete column”. “Add a column” adds one at the end (20 at most).',
           'Deleting an empty column: it goes right away. A column with cards: choose to move its cards to another column, or to delete them with it (they go to the project\'s “Deleted cards”). A deleted column can\'t be restored; a project always keeps at least one column.',
           '“Delete project” (the owner), at the very bottom.',

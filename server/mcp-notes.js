@@ -27,7 +27,7 @@
 //   désactivées dans Réglages › Fonctions ; server/features.js) : tous ces
 //   outils refusent, à tous les niveaux ;
 // - connexion limitée à « Certaines listes » : pas d'accès aux notes (seul
-//   « Toutes mes listes, mes notes et mes projets » les ouvre) ;
+//   « Toutes mes listes, mes notes, mes projets et mon agenda » les ouvre) ;
 // - les écritures passent par le MÊME chemin que l'application
 //   (ctx.lists.applyOps : opérations note.create, note.update, note.labels,
 //   note.delete, mémorisées dans applied_ops ; temps réel, Nouveautés,
@@ -56,7 +56,7 @@ export const NOTE_DATA_NOTICE = 'Contenu saisi par les personnes qui partagent l
 // étape 2) : la personne ne peut pas les activer elle-même
 export const NOTES_NOT_ALLOWED = 'Les notes ne sont pas ouvertes pour ce compte (c\'est l\'Admin de Listo qui les autorise) : les outils des notes sont indisponibles.';
 export const NOTES_OFF = 'Les notes sont désactivées pour ce compte (Réglages › Fonctions, dans Listo) : les outils des notes sont indisponibles. La personne peut les réactiver elle-même dans Listo.';
-export const NOTES_NEED_ALL_LISTS = 'Cette connexion est limitée à certaines listes : elle n\'a pas accès aux notes. Pour les notes, la personne doit reconnecter l\'assistant avec « Toutes mes listes, mes notes et mes projets ».';
+export const NOTES_NEED_ALL_LISTS = 'Cette connexion est limitée à certaines listes : elle n\'a pas accès aux notes. Pour les notes, la personne doit reconnecter l\'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda ».';
 export const LIST_NOTES_MAX = 100;        // notes au plus par list_notes
 export const NOTE_WRITES_PER_HOUR = 100;  // écritures de notes par heure et par connexion
 const HOUR = 60 * 60 * 1000;

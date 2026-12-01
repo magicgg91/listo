@@ -210,7 +210,7 @@ test('résumé du matin avec des cartes : texte « échéances », détail avec 
   const [message] = h.pushes('zoe');
   assert.equal(message.title, '1 échéance aujourd\'hui · 2 en retard');
   assert.equal(message.body, 'Carte en retard (Zoé), Tâche Payer la cantine, Carte du jour (personne)', 'avec le détail : les plus en retard d\'abord, tâches et cartes mêlées');
-  assert.match(message.navigate, /#\/echeances$/, 'avec des cartes : l\'écran Échéances');
+  assert.match(message.navigate, /#\/agenda$/, 'avec des cartes : l\'écran Agenda (« Échéances » jusqu\'au 1er décembre 2026)');
   // Sans le détail : « Dans 2 listes et projets »
   assert.equal((await zoe.request('PUT', '/api/push/settings', { detail: false })).status, 200);
   h.app.clock.now += DAY;

@@ -85,7 +85,7 @@ export default {
   'administration.compte.securite': 'Sécurité',
   'administration.compte.role.invite': 'Rôle Invité donné',
   'administration.compte.versInvite.question': 'Faire de {name} un invité ?',
-  'administration.compte.versInvite.texte': '{name} disparaîtra de la liste des personnes de la famille (Partager, « Pour qui ? ») et ne verra plus les autres comptes. Ce qui est déjà partagé avec {name} reste partagé, et ses membres continueront de l\'y voir. Ses fonctions ne changent pas ; ses liens publics sont arrêtés.',
+  'administration.compte.versInvite.texte': '{name} disparaîtra de la liste des personnes de la famille (Partager, « Pour qui ? ») et ne verra plus les autres comptes. Ce qui est déjà partagé avec {name} reste partagé, et ses membres continueront de l\'y voir, sauf les rendez-vous de l\'Agenda : {name} ne verra plus que les siens, et ils ne seront plus vus que par lui (rien n\'est effacé). Ses fonctions ne changent pas ; ses liens publics sont arrêtés.',
   'administration.compte.versInvite': 'Faire un invité',
   // Ce qu'il garde en devenant invité (étape 2 : fonctions autorisées)
   'administration.compte.versInvite.garde': '{name} garde :',
@@ -104,7 +104,7 @@ export default {
   'administration.fonctions.aide.utilisateur': 'Les listes sont toujours là. Cochée : il peut s\'en servir ; il active ensuite lui-même Notes et Projets dans Réglages › Fonctions. Décochée : elle disparaît de ses écrans, rien n\'est effacé.',
   'administration.fonctions.aide.invite': 'Cochée : il peut s\'en servir, et Listes, Notes ou Projets s\'activent aussitôt pour lui (il peut les désactiver dans Réglages › Fonctions). Décochée : elle disparaît de ses écrans, rien n\'est effacé.',
   'administration.fonctions.listes': 'Listes',
-  'administration.fonctions.listes.detail.invite': 'Courses, tâches, envies, Échéances et « À offrir ».',
+  'administration.fonctions.listes.detail.invite': 'Courses, tâches, envies, Agenda et « À offrir ».',
   'administration.fonctions.notes': 'Notes',
   'administration.fonctions.notes.detail': 'Textes libres et leurs étiquettes.',
   'administration.fonctions.notes.detail.invite': 'Textes libres. Les étiquettes des notes sont communes au foyer.',
@@ -122,7 +122,7 @@ export default {
   'administration.fonctions.retirer.notes.question': 'Retirer les notes à {name} ?',
   'administration.fonctions.retirer.notes.texte': 'Ses notes et celles qu\'on lui partage disparaîtront de ses écrans, et les liens publics de ses notes seront arrêtés. Rien n\'est effacé : elles reviennent si vous les autorisez de nouveau.',
   'administration.fonctions.retirer.listes.question': 'Retirer les listes à {name} ?',
-  'administration.fonctions.retirer.listes.texte': 'Les listes qu\'on lui partage disparaîtront de ses écrans (avec Échéances et « À offrir ») ; elles restent pour les autres membres. Les liens publics de ses listes seront arrêtés. Rien n\'est effacé : elles reviennent si vous les autorisez de nouveau.',
+  'administration.fonctions.retirer.listes.texte': 'Les listes qu\'on lui partage disparaîtront de ses écrans (avec l\'Agenda et « À offrir ») ; elles restent pour les autres membres. Les liens publics de ses listes seront arrêtés. Rien n\'est effacé : elles reviennent si vous les autorisez de nouveau.',
   'administration.fonctions.retirer.projets.question': 'Retirer les projets à {name} ?',
   'administration.fonctions.retirer.projets.texte': 'Ses projets et ceux qu\'on lui partage disparaîtront de ses écrans ; ils restent pour les autres membres. Rien n\'est effacé : ils reviennent si vous les autorisez de nouveau.',
   'administration.fonctions.retirer.ia.question': 'Retirer les assistants IA à {name} ?',
@@ -300,4 +300,10 @@ export default {
     other: 'Elle sera retirée de {count} notes, sans toucher aux notes.',
   },
   'administration.etiquettes.supprimee': 'Étiquette « {name} » supprimée',
+
+  // Case « Agenda » d'un invité (docs/cadrage-agenda.md, étape 2)
+  'administration.fonctions.agenda': 'Agenda',
+  'administration.fonctions.agenda.detail.invite': 'Ses propres rendez-vous (personne ne les lui partage). Cochée, l\'Agenda s\'active pour lui.',
+  'administration.fonctions.retirer.agenda.question': 'Retirer les rendez-vous de l\'Agenda à {name} ?',
+  'administration.fonctions.retirer.agenda.texte': 'Ses rendez-vous disparaîtront de ses écrans et il n\'en recevra plus de rappels. Rien n\'est effacé : ils reviennent si vous les autorisez de nouveau.',
 };

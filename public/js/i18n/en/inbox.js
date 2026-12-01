@@ -69,4 +69,21 @@ export default {
   'inbox.indisponible.carte': 'This card is no longer available',
   'inbox.cloche': 'Notifications',
   'inbox.cloche.nonLues': { one: 'Notifications, {count} unread', other: 'Notifications, {count} unread' },
+
+  // Agenda appointments: title read again when shown, never kept
+  'inbox.rdv.modifie': { one: '{people} changed “{title}”', other: '{people} changed “{title}”' },
+  'inbox.rdv.modifie.sansTitre': { one: '{people} changed an appointment', other: '{people} changed an appointment' },
+  'inbox.rdv.annuleFois': { one: '{people} cancelled “{title}” on {date}', other: '{people} cancelled “{title}” on {date}' },
+  'inbox.rdv.annuleFois.sansTitre': { one: '{people} cancelled an appointment on {date}', other: '{people} cancelled an appointment on {date}' },
+  'inbox.rdv.annule': { one: '{people} cancelled the appointment on {date}', other: '{people} cancelled the appointment on {date}' },
+  'inbox.rdv.partage': '{actor} shared the appointment “{title}” with you',
+  'inbox.rdv.partage.sansTitre': '{actor} shared an appointment with you',
+  'inbox.rdv.unRendezVous': 'An appointment',
+  'inbox.rdv.rappel.aujourdhui': '{name} at {time}',
+  'inbox.rdv.rappel.demain': '{name} tomorrow at {time}',
+  'inbox.rdv.rappel.date': '{name} on {date} at {time}',
+  'inbox.rdv.rappel.journee.aujourdhui': '{name} today',
+  'inbox.rdv.rappel.journee.demain': '{name} tomorrow',
+  'inbox.rdv.rappel.journee.date': '{name} on {date}',
+  'inbox.indisponible.rdv': 'This appointment is no longer available',
 };

@@ -103,10 +103,11 @@ test('conflit : rien n\'est écrasé, mon texte reste sur l\'appareil ; les troi
 
 test('Accueil : tuile Notes entre Listes et Compte (nombre, dernières notes, « Nouvelle note ») ; nombres hors corbeille', () => {
   const home = code('public/js/screens/home.js');
-  // Ordre de départ : Notes entre « À offrir » (seulement si j'ai des
-  // réservations) et Compte ; chacun peut le changer (Réglages › Accueil) ;
-  // « Projets » (25 novembre 2026) vient après, quand la fonction est allumée
-  assert.deepEqual(HOME_TILES, ['deadlines', 'lists', 'gifts', 'notes', 'account', 'projects']);
+  // Ordre de départ (1er décembre 2026, Agenda) : Notes à côté de Listes,
+  // sous l'Agenda, avant « À offrir » (seulement si j'ai des réservations)
+  // et Compte ; chacun peut le changer (Réglages › Accueil) ; « Projets »
+  // (25 novembre 2026) vient après, quand la fonction est allumée
+  assert.deepEqual(HOME_TILES, ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects']);
   assert.match(home, /notes: \(\) => notesTile\(pc\)/);
   assert.match(home, /\.slice\(0, pc \? 4 : 2\)/);
   assert.match(home, /const add = addRow\(t\('accueil\.notes\.nouvelle'\), \(\) => openQuickNote\(\)\);/);

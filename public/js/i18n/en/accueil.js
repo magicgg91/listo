@@ -7,7 +7,7 @@ export default {
   'accueil.chargement': 'Loading…',
 
   // Tuile « Échéances »
-  'accueil.echeances': 'Due',
+  'accueil.echeances': 'Agenda',
   'accueil.echeances.retard': 'Overdue',
   'accueil.echeances.aujourdhui': 'Today',
   'accueil.echeances.plusTard': 'Later',
@@ -15,6 +15,7 @@ export default {
   'accueil.echeances.aujourdhui.lu': { one: 'Today, {count} task', other: 'Today, {count} tasks' },
   'accueil.echeances.plusTard.lu': { one: 'Later, {count} task', other: 'Later, {count} tasks' },
   'accueil.echeances.aucune': 'No due tasks',
+  'accueil.agenda.rendezVous': 'Today\'s appointments',
   // Avec des cartes des projets montrés dans Échéances (étape 4 des projets)
   'accueil.echeances.retard.lu.cartes': { one: 'Overdue, {count} task or card', other: 'Overdue, {count} tasks or cards' },
   'accueil.echeances.aujourdhui.lu.cartes': { one: 'Today, {count} task or card', other: 'Today, {count} tasks or cards' },
@@ -68,4 +69,18 @@ export default {
   'accueil.projets.projet.lu.nouveautes': { one: '{name}, {count} card for you, new activity', other: '{name}, {count} cards for you, new activity' },
   'accueil.projets.projet.nouveautes': '{name}, new activity',
   'accueil.projets.colonnes.autres': { one: '{count} more column', other: '{count} more columns' },
+
+  // "Agenda" tile with appointments (step 2 of docs/cadrage-agenda.md):
+  // spoken counts, "Today's appointments" rows
+  'accueil.agenda.retard.lu': 'Late: {count}',
+  'accueil.agenda.aujourdhui.lu': 'Today: {count}',
+  'accueil.agenda.plusTard.lu': 'Later: {count}',
+  'accueil.agenda.journee': 'All day',
+  'accueil.agenda.avec': 'with {names}',
+  'accueil.agenda.lieuAvec': '{place} · {people}',
+  'accueil.agenda.lu': '{when}, {title}, {details}',
+  'accueil.agenda.lu.heure': 'at {start}',
+  'accueil.agenda.lu.heures': 'from {start} to {end}',
+  'accueil.agenda.lu.journee': 'all day',
+  'accueil.agenda.lu.rien': 'appointment',
 };

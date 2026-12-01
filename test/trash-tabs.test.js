@@ -22,7 +22,7 @@ const code = (file) => read(file).split('\n').map((line) => line.replace(/\/\/.*
 
 test('onglet de départ : « Listes », sauf corbeille des listes vide et notes à la corbeille ; un nombre inconnu ne compte pas pour vide', () => {
   // « Projets » (25 novembre 2026) : troisième onglet, quand la fonction est allumée
-  assert.deepEqual(TRASH_TABS, ['listes', 'notes', 'projets']);
+  assert.deepEqual(TRASH_TABS, ['listes', 'notes', 'projets', 'rendez-vous']);
   assert.equal(defaultTrashTab({ lists: 0, notes: 0, projects: 1 }), 'projets');
   assert.equal(defaultTrashTab({ lists: 0, notes: 2, projects: 1 }), 'notes', '« Notes » avant « Projets »');
   assert.equal(defaultTrashTab({ lists: 1, notes: 0, projects: 1 }), 'listes');
@@ -80,7 +80,7 @@ test('adresses : #/reglages/corbeille, un onglet, les anciennes adresses de la c
   const app = code('public/js/app.js');
   assert.match(app, /case 'noteTrash':\s*case 'oldNoteTrash': navigate\('trashTab', \{ tab: 'notes' \}, \{ replace: true \}\); break;/);
   assert.match(app, /case 'trash': mount\(\(onLeave\) => renderTrash\(null, onLeave\)\); break;/);
-  assert.match(app, /case 'trashTab': \{\s*const tab = askedTrashTab\(params\.tab, notesOn\(app\.data\.features\), projectsOn\(app\.data\.features\), shownFeatures\(\)\.lists\);\s*if \(tab\) mount\(\(onLeave\) => renderTrash\(tab, onLeave\)\);\s*else navigate\('trash', \{\}, \{ replace: true \}\);/);
+  assert.match(app, /case 'trashTab': \{\s*const tab = askedTrashTab\(params\.tab, notesOn\(app\.data\.features\), projectsOn\(app\.data\.features\), shownFeatures\(\)\.lists, appointmentsOn\(app\.data, app\.user\?\.role\)\);\s*if \(tab\) mount\(\(onLeave\) => renderTrash\(tab, onLeave\)\);\s*else navigate\('trash', \{\}, \{ replace: true \}\);/);
   assert.match(app, /import \{ renderTrash \} from '\.\/screens\/trash-page\.js';/);
   assert.doesNotMatch(app, /renderNoteTrash/);
   // L'onglet choisi est posé dans l'adresse sans redessiner ni ajouter d'entrée
@@ -120,12 +120,12 @@ test('page : onglets de l\'Administration (nav, aria-current), nombres, contenu 
   assert.match(page, /if \(count\) buttons\[key\]\.setAttribute\('aria-label', t\(texts\.name, \{ count \}\)\);/);
   // Onglet de départ : la règle pure
   assert.match(page, /const lists = panels\.listes \? panels\.listes\.count\(\) : 0;/);
-  assert.match(page, /const wanted = defaultTrashTab\(\{ lists, notes, projects \}\);\s*show\(tabs\.includes\(wanted\) \? wanted : tabs\[0\]\);/);
+  assert.match(page, /const wanted = defaultTrashTab\(\{ lists, notes, projects, appointments \}\);\s*show\(tabs\.includes\(wanted\) \? wanted : tabs\[0\]\);/);
   assert.match(page, /import \{ projectTrash \} from '\.\/project-trash\.js';/);
   assert.match(page, /if \(tabs\.includes\('projets'\)\) panels\.projets = projectTrash\(onLeave, changed\);/);
   // Une seule corbeille (notes et projets coupés : celle des listes ; un
   // invité sans Listes, projets seuls : celle des projets) : sans onglets
-  assert.match(page, /if \(!tabs\.length\) \{\s*const only = \{ listes: \(\) => listTrash\(onLeave\), notes: \(\) => noteTrash\(onLeave, \(\) => \{\}\), projets: \(\) => projectTrash\(onLeave, \(\) => \{\}\) \}\[singleTrash\(withNotes, withProjects, withLists\)\];/);
+  assert.match(page, /if \(!tabs\.length\) \{\s*const only = \{\s*listes: \(\) => listTrash\(onLeave\), notes: \(\) => noteTrash\(onLeave, \(\) => \{\}\), projets: \(\) => projectTrash\(onLeave, \(\) => \{\}\), 'rendez-vous': \(\) => appointmentTrash\(onLeave, \(\) => \{\}\),\s*\}\[singleTrash\(withNotes, withProjects, withLists, withRdv\)\];/);
   // Fonction changée sur un autre appareil : page refaite
   assert.match(page, /if \(featuresKey\(\) === shownFeatures\) return;/);
   // Deux onglets de même largeur, phrase détachée de leur trait

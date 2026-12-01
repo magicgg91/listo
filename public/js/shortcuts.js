@@ -4,6 +4,7 @@
 //   ?  fenêtre des raccourcis      N  nouvelle liste      /  rechercher
 //   ,  Réglages                    [ ]  liste précédente, suivante
 //   P  partager la liste           A  ajouter un article  S  sommaire de l'aide
+//   Agenda (docs/cadrage-agenda.md, étape 2) : R « Nouveau rendez-vous »
 //   Projet ouvert (docs/cadrage-projets.md, 14) : N nouvelle carte, P
 //   partager, flèches d'une carte à l'autre, Entrée ouvrir, M « Déplacer
 //   vers… » (screens/project.js et project-card.js)
@@ -76,6 +77,9 @@ let projectsShown = () => false;
 // peut ne pas les avoir, docs/cadrage-comptes.md, étape 3) : sinon, ni
 // groupe « Liste », ni [ et ], et N ne crée pas de liste
 let listsShown = () => true;
+// Rendez-vous de l'Agenda utilisés ? (interrupteur « Agenda », et pour un
+// invité la case de l'Admin) : sinon, pas de groupe « Agenda » ni de R
+let agendaShown = () => true;
 
 // Ce que fait N, dans la fenêtre des raccourcis : « Nouvelle liste »
 // (« … nouvelle note sur les écrans des notes » quand les notes sont là
@@ -116,6 +120,9 @@ export function shortcuts() {
       [[t('raccourcis.touche.entree')], t('raccourcis.projet.ouvrir')],
       [['M'], t('raccourcis.projet.deplacer')],
       [[t('raccourcis.touche.echap')], t('raccourcis.projet.fermer')],
+    ] } : null,
+    agendaShown() ? { group: t('raccourcis.agenda'), keys: [
+      [['R'], t('raccourcis.agenda.nouveau')],
     ] } : null,
     { group: t('raccourcis.aide'), keys: [
       [['S'], t('raccourcis.aide.sommaire')],
@@ -243,10 +250,11 @@ let spaceHandled = false;
 // onGoList(delta) : [ et ], liste précédente ou suivante, dans l'ordre du
 // menu de gauche (pc-side.js : le menu ne nomme plus les listes une à une
 // depuis le 23 novembre 2026, il donne donc lui-même cet ordre)
-export function startShortcuts({ onUndo, onGoList, notesOn = () => true, projectsOn = () => false, listsOn = () => true }) {
+export function startShortcuts({ onUndo, onGoList, notesOn = () => true, projectsOn = () => false, listsOn = () => true, agendaOn = () => true }) {
   notesShown = notesOn;
   projectsShown = projectsOn;
   listsShown = listsOn;
+  agendaShown = agendaOn;
   paintKeys();
   // Espace sur un bouton « clique » au relâchement : sur une ligne, il coche
   // (voir keydown) et ne doit rien faire de plus au relâchement, quel que
@@ -349,6 +357,14 @@ export function startShortcuts({ onUndo, onGoList, notesOn = () => true, project
         return true;
       },
       a: () => focusAdd(),
+      // R : « Nouveau rendez-vous » de l'en-tête de l'Agenda (seulement
+      // s'il est là : Agenda utilisé, écran Agenda)
+      r: () => {
+        const button = $('.pc-head [data-shortcut="r"]');
+        if (!visible(button)) return false;
+        button.click();
+        return true;
+      },
       s: () => {
         const link = $('.pc-toc [aria-current="true"]') ?? $('.pc-toc a, .pc-toc button');
         if (!visible(link)) return false;

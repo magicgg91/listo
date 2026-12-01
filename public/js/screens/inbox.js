@@ -85,7 +85,7 @@ export function groupByDay(rows) {
 }
 
 // Message d'une cible disparue
-const UNAVAILABLE = { note: 'inbox.indisponible.note', item: 'inbox.indisponible.element', project: 'inbox.indisponible.projet', card: 'inbox.indisponible.carte' };
+const UNAVAILABLE = { note: 'inbox.indisponible.note', item: 'inbox.indisponible.element', project: 'inbox.indisponible.projet', card: 'inbox.indisponible.carte', appointment: 'inbox.indisponible.rdv' };
 const unavailableText = (row) => t(UNAVAILABLE[row.targetType] ?? 'inbox.indisponible.liste');
 
 // Ouvre la cible d'une ligne (et la marque lue)
@@ -107,6 +107,11 @@ export function openRow(row) {
     case 'deadlines': navigate('deadlines'); break;
     case 'project': navigate('project', { id: target.projectId }); break;
     case 'card': navigate('projectCard', { id: target.projectId, cardId: target.cardId }); break;
+    // Un rendez-vous de l'Agenda : l'Agenda, puis sa fiche
+    case 'appointment':
+      app.openAppointment = target.appointmentId;
+      navigate('deadlines');
+      break;
     case 'features': navigate('features'); break;
     default:
   }

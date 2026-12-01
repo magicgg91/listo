@@ -140,4 +140,11 @@ export default {
   'partage.personnes.sansNotes': 'N\'utilise pas les notes',
   'partage.personnes.sansProjets': 'N\'utilise pas les projets',
   'partage.vue.invite': 'Un compte invité ne partage pas : l\'Admin s\'en charge.',
+
+  // Partage d'un rendez-vous de l'Agenda (deux droits, pas de lien public)
+  'partage.rdv.titre': 'Partager « {name} »',
+  'partage.rdv.intro': 'Avec des personnes de Listo seulement : un rendez-vous n\'a pas de lien public.',
+  'partage.droit.choix.rdv': 'Droit de {name} sur le rendez-vous',
+  'partage.personnes.sansAgenda': 'Ne voit que ses rendez-vous',
+  'partage.vue.proprietaireSeul.rdv': 'Seul le propriétaire du rendez-vous choisit avec qui il est partagé.',
 };

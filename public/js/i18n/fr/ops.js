@@ -81,7 +81,7 @@ export default {
 
   // Réglage « Accueil » (Réglages › Accueil, public/js/home-tiles.js)
   'ops.accueilReglageInvalide': 'Réglage « Afficher l\'Accueil » invalide.',
-  'ops.accueilPremierEcranInvalide': 'Premier écran inconnu : Échéances, Listes ou Notes.',
+  'ops.accueilPremierEcranInvalide': 'Premier écran inconnu : Agenda, Listes ou Notes.',
   'ops.accueilTuilesInvalides': 'Tuiles de l\'Accueil invalides : chaque tuile connue, une seule fois.',
   'ops.accueilCompteToujours': 'La tuile Compte est toujours affichée.',
   'ops.accueilTuileProjetsInvalide': 'Contenu de la tuile Projets invalide : Mes cartes, Mes projets ou Un projet.',
@@ -252,4 +252,36 @@ export default {
 
   // Synchronisation
   'ops.parametreSinceInvalide': 'Paramètre « since » invalide.',
+
+  // Rendez-vous de l'Agenda (server/appointments.js, public/js/appointments.js)
+  'ops.agendaNonAutorise': 'Les rendez-vous de l\'Agenda ne sont pas ouverts pour votre compte : c\'est l\'Admin qui les autorise.',
+  'ops.agendaCoupe': 'L\'Agenda est désactivé pour votre compte (Réglages › Fonctions).',
+  'ops.rdvIntrouvable': 'Rendez-vous introuvable.',
+  'ops.rdvFoisIntrouvable': 'Ce rendez-vous n\'a pas lieu ce jour-là.',
+  'ops.rdvLectureSeule': 'Vous avez un accès en lecture seule à ce rendez-vous.',
+  'ops.rdvProprietaireSeulement': 'Seul le propriétaire du rendez-vous peut faire cela.',
+  'ops.rdvExisteDeja': 'Ce rendez-vous existe déjà.',
+  'ops.rdvLimite': 'Vous avez déjà {max} rendez-vous (corbeille comprise).',
+  'ops.rdvPorteeInvalide': 'Choix invalide : ce rendez-vous seulement, celui-ci et les suivants, ou tous.',
+  'ops.rdvTropDeFois': 'Ce rendez-vous a déjà {max} fois modifiées ou supprimées : modifiez la série.',
+  'ops.rdvInvalides': 'Rendez-vous invalides.',
+  'ops.rdvProprietaireNePeutPasQuitter': 'Vous êtes le propriétaire de ce rendez-vous : supprimez-le plutôt.',
+  'ops.rdvReglageInvalide': 'Réglage du rendez-vous invalide.',
+  'ops.rdvTropVite': 'Trop de modifications de rendez-vous pour le moment. Réessayez dans un moment.',
+  'ops.proprietaireTousDroitsRdv': 'Le propriétaire a tous les droits sur son rendez-vous.',
+  'ops.droitSansPartageRdv': 'Un droit est donné à une personne qui ne voit pas le rendez-vous.',
+  'ops.inviteSansRendezVousPartages': '{name} est un invité : il ne voit que ses propres rendez-vous.',
+  'ops.rdv.titreManquant': 'Donnez un titre au rendez-vous.',
+  'ops.rdv.titreTropLong': 'Le titre compte {max} caractères au plus.',
+  'ops.rdv.dateInvalide': 'Date invalide.',
+  'ops.rdv.journeeInvalide': 'Valeur « Toute la journée » invalide.',
+  'ops.rdv.heuresJournee': 'Un rendez-vous de toute la journée n\'a pas d\'heures.',
+  'ops.rdv.debutInvalide': 'Choisissez l\'heure de début.',
+  'ops.rdv.finInvalide': 'L\'heure de fin doit venir après le début.',
+  'ops.rdv.lieuInvalide': 'Le lieu compte 200 caractères au plus.',
+  'ops.rdv.noteInvalide': 'La note compte 2 000 caractères au plus.',
+  'ops.rdv.repetitionInvalide': 'Répétition invalide.',
+  'ops.rdv.finRepetitionInvalide': 'Fin de la répétition invalide : une date après la première fois, ou un nombre de fois.',
+  'ops.rdv.nombreFoisInvalide': 'Le nombre de fois va de 2 à 500.',
+  'ops.rdv.rappelInvalide': 'Rappel invalide (« Toute la journée » : la veille seulement).',
 };

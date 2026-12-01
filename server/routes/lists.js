@@ -32,6 +32,7 @@ import { createListService, MAX_OPS_PER_BATCH, OpError } from '../lists.js';
 import { requestLocale } from '../locale.js';
 import { NOTE_SAVES } from '../notes.js';
 import { PROJECT_CREATIONS, CARD_SAVES, COMMENT_WRITES } from '../projects.js';
+import { APPOINTMENT_WRITES } from '../appointments.js';
 
 // Résultat d'une opération pour le téléphone : un refus (code : nom de son
 // texte) est dit dans la langue de la requête ; ses valeurs (params) restent
@@ -168,7 +169,8 @@ export function listRoutes(ctx) {
     // Plafonds par personne : enregistrements de notes (server/notes.js),
     // créations et duplications de projets (20 par heure), enregistrements de
     // la description des cartes et des cases cochées, commentaires des cartes
-    // (120 par heure). Un seul plafond dépassé et tout le lot est refusé (429)
+    // (120 par heure), écritures des rendez-vous de l'Agenda (600 par
+    // heure). Un seul plafond dépassé et tout le lot est refusé (429)
     // sans rien appliquer ; le téléphone le garde en file et le renvoie plus
     // tard (une opération refusée une à une serait perdue). Tous les plafonds
     // sont d'abord vérifiés, puis seulement pris : un lot refusé n'use rien.
@@ -178,6 +180,7 @@ export function listRoutes(ctx) {
       [ctx.projectCreations, counted(PROJECT_CREATIONS), 'ops.projetsTropVite'],
       [ctx.cardSaves, counted(CARD_SAVES), 'ops.cartesTropVite'],
       [ctx.commentWrites, counted(COMMENT_WRITES), 'ops.commentairesTropVite'],
+      [ctx.appointmentWrites, counted(APPOINTMENT_WRITES), 'ops.rdvTropVite'],
     ].filter(([, n]) => n > 0);
     const over = limits.find(([counter, n]) => !counter.can(req.user.id, n));
     if (over) return res.status(429).json({ error: req.t(over[2]) });

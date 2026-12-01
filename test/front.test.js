@@ -40,7 +40,10 @@ test('routeur : adresse vide, inconnue ou mal encodée → Accueil (23 novembre 
   // Les anciennes adresses mènent toujours à leur écran
   assert.deepEqual(matchRoute('#/listes'), { name: 'lists', params: {} });
   assert.deepEqual(matchRoute('#/listes/abc'), { name: 'list', params: { id: 'abc' } });
-  assert.deepEqual(matchRoute('#/echeances'), { name: 'deadlines', params: {} });
+  // « Échéances » s'appelle « Agenda » (1er décembre 2026) : #/agenda ;
+  // l'ancienne adresse #/echeances est remplacée par la nouvelle (app.js)
+  assert.deepEqual(matchRoute('#/agenda'), { name: 'deadlines', params: {} });
+  assert.deepEqual(matchRoute('#/echeances'), { name: 'oldDeadlines', params: {} });
 });
 
 test("routeur : fabrication d'une adresse, aller-retour sans perte", () => {
@@ -324,7 +327,7 @@ test('copie locale : enregistrée puis relue à l\'identique ; illisible ou d\'u
   // (« À offrir » : mes dates de réservation et marques « Acheté », à moi
   // seul ; « home » : mon réglage Réglages › Accueil ; projets : ceux que
   // je vois, leurs cartes et mes réglages à moi)
-  assert.deepEqual(Object.keys(snapshot).sort(), ['aisles', 'allowed', 'cardComments', 'cardConflicts', 'cardFollows', 'cards', 'features', 'gifts', 'history', 'home', 'inbox', 'items', 'labels', 'listIds', 'lists', 'news', 'noteConflicts', 'noteIds', 'noteNews', 'notes', 'pinnedNotes', 'projectIds', 'projectMine', 'projects', 'projectsReload', 'reservations', 'savedAt', 'serverTime', 'stores', 'users', 'version']);
+  assert.deepEqual(Object.keys(snapshot).sort(), ['aisles', 'allowed', 'appointmentIds', 'appointmentMine', 'appointments', 'cardComments', 'cardConflicts', 'cardFollows', 'cards', 'features', 'gifts', 'history', 'home', 'inbox', 'items', 'labels', 'listIds', 'lists', 'news', 'noteConflicts', 'noteIds', 'noteNews', 'notes', 'pinnedNotes', 'projectIds', 'projectMine', 'projects', 'projectsReload', 'reservations', 'savedAt', 'serverTime', 'stores', 'users', 'version']);
 });
 
 test('copie locale : trop ancienne au-delà de 25 jours sans synchronisation', async () => {

@@ -5,13 +5,13 @@ export default {
   // Bandeau du bas (téléphone) et menu de gauche (ordinateur)
   'navigation.accueil': 'Home',
   'navigation.listes': 'Lists',
-  'navigation.echeances': 'Due',
+  'navigation.echeances': 'Agenda',
   'navigation.reglages': 'Settings',
   'navigation.notes': 'Notes',
   // Nom lu de « Échéances » avec ses pastilles (deadlines.js, deadlinesLabel)
-  'navigation.echeances.pastille.retard': { one: 'Due, {count} overdue', other: 'Due, {count} overdue' },
-  'navigation.echeances.pastille.aujourdhui': { one: 'Due, {count} today', other: 'Due, {count} today' },
-  'navigation.echeances.pastilles': 'Due, {late} overdue, {today} today',
+  'navigation.echeances.pastille.retard': { one: 'Agenda, {count} overdue', other: 'Agenda, {count} overdue' },
+  'navigation.echeances.pastille.aujourdhui': { one: 'Agenda, {count} today', other: 'Agenda, {count} today' },
+  'navigation.echeances.pastilles': 'Agenda, {late} overdue, {today} today',
   'navigation.libelle': 'Navigation',
 
   // Menu de gauche : recherche

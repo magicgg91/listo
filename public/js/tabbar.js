@@ -1,7 +1,8 @@
 // Bandeau du bas du téléphone (décision du 11 novembre 2026) : en style
 // verre, et la loupe ronde qui flotte juste au-dessus, à droite.
 // Cinq boutons depuis le 23 novembre 2026 (étape 2), dans cet ordre :
-// « Accueil », « Échéances », « Listes », « Notes », « Réglages » (la classe
+// « Accueil », « Agenda » (« Échéances » jusqu'au 1er décembre 2026),
+// « Listes », « Notes », « Réglages » (la classe
 // tabbar--N suit le nombre de boutons). Six quand la personne a allumé
 // « Projets » (Réglages › Fonctions ; docs/cadrage-projets.md, 3.2,
 // proposition A retenue le 25 novembre 2026) : « Projets » entre « Notes »

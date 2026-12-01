@@ -120,7 +120,7 @@ test('raccourcis : aucun pendant la saisie, désactivables (gardé sur l\'appare
   // Les 17 raccourcis de la maquette, ni plus ni moins (fenêtre « ? »),
   // et les 6 d'un projet ouvert
   const listed = [...keys.matchAll(/\[\[((?:(?:'[^']*'|t\('[^']+'\))(?:, )?)+)\], t\(/g)].map((m) => m[1]);
-  assert.deepEqual(listed, ["'?'", "'/'", "','", "t('raccourcis.touche.echap')", "'[', ']'", "t('raccourcis.touche.ctrl'), 'Z'", "t('raccourcis.touche.ctrl'), t('raccourcis.touche.entree')", "'P'", "'A'", "'↓', '↑'", "t('raccourcis.touche.espace')", "t('raccourcis.touche.entree')", "'E'", "t('raccourcis.touche.suppr')", "t('raccourcis.touche.menu')", "'N'", "'P'", "'↓', '↑', '←', '→'", "t('raccourcis.touche.entree')", "'M'", "t('raccourcis.touche.echap')", "'S'"]);
+  assert.deepEqual(listed, ["'?'", "'/'", "','", "t('raccourcis.touche.echap')", "'[', ']'", "t('raccourcis.touche.ctrl'), 'Z'", "t('raccourcis.touche.ctrl'), t('raccourcis.touche.entree')", "'P'", "'A'", "'↓', '↑'", "t('raccourcis.touche.espace')", "t('raccourcis.touche.entree')", "'E'", "t('raccourcis.touche.suppr')", "t('raccourcis.touche.menu')", "'N'", "'P'", "'↓', '↑', '←', '→'", "t('raccourcis.touche.entree')", "'M'", "t('raccourcis.touche.echap')", "'R'", "'S'"]);
   // N : « Nouvelle liste » (ou « Nouvelle note » sur les écrans des notes
   // seulement, pour un invité sans Listes ; docs/cadrage-comptes.md, étape 3)
   assert.match(keys, /newKeyLabel\(\) \? \[\['N'\], newKeyLabel\(\)\] : null,/);

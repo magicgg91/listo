@@ -27,13 +27,18 @@ export default {
   // textes listes.type.lu)
   'accueil.listes': 'Listes',
   'accueil.listes.aucune': 'Aucune liste',
-  'accueil.listes.nouvelle': 'Nouvelle liste',
 
-  // Tuile « Notes » : nombre de notes, les dernières modifiées, « Nouvelle note »
+  // Tuile « Notes » : nombre de notes, les dernières modifiées
   'accueil.notes': 'Notes',
   'accueil.notes.lu': { one: 'Notes, {count} note', other: 'Notes, {count} notes' },
   'accueil.notes.aucune': 'Aucune note',
-  'accueil.notes.nouvelle': 'Nouvelle note',
+
+  // « + » dans le titre des tuiles (2 décembre 2026) : noms lus (et
+  // info-bulle de l'ordinateur)
+  'accueil.plus.agenda': 'Nouveau rendez-vous',
+  'accueil.plus.listes': 'Nouvelle liste',
+  'accueil.plus.notes': 'Nouvelle note',
+  'accueil.plus.carte': 'Nouvelle carte dans {name}',
 
   // Tuile « Compte »
   'accueil.compte': 'Compte',

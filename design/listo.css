@@ -1037,8 +1037,9 @@
      seule) ; nom lu : « En retard, 2 tâches ».
    - .tile__dot : point des nouveautés devant le nombre (« Tâches, 4 listes,
      nouveautés » pour les lecteurs d'écran).
-   - .tile__row--add : « Nouvelle liste » (fond bleu clair, texte d'accent
-     en gras, « + »).
+   - .tile__row--add : « Nouveau projet » (fond bleu clair, texte d'accent
+     en gras, « + ») ; « Nouvelle liste », « Nouvelle note » : le « + » du
+     titre depuis le 2 décembre 2026 (16.59).
    - .tile__empty : tuile vide (« Aucune échéance », « Aucune liste »).
    - Pas de bandeau du bas ni de loupe sur l'Accueil : la zone qui défile
      garde seulement la zone de sécurité en bas. */
@@ -1139,7 +1140,8 @@
 .tabbar--5 .tabbar__tab { padding: 0 2px; }
 
 /* 16.24 Tuile Notes de l'Accueil (« Nouvelle note » ouvre directement
-   une nouvelle note, comme « + » ; décision du 23 novembre 2026).
+   une nouvelle note, comme « + » ; décision du 23 novembre 2026 ; depuis
+   le 2 décembre 2026, c'est le « + » du titre, 16.59).
    (Catégories des notes : abandonnées le 23 novembre 2026.)
    Tuile Notes de l'Accueil : le nombre de notes en pastille grise .count
    au bout de la ligne du titre (.tile__head, poussée à droite par
@@ -2399,6 +2401,49 @@ span.nf-task__box::after { display: none; }
 .agenda-tile__line .agenda-tile__task { width: auto; padding-left: 0; }
 .agenda-tile__time { flex: none; color: var(--color-accent-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 .agenda-tile__line .tile__strong { display: block; }
+
+/* 16.59 « + » dans le titre des tuiles de l'Accueil (décision du
+   propriétaire du 2 décembre 2026 ; maquettes design/accueil-perso/plus).
+   Variables du kit seulement (clair et sombre sans rien de plus).
+   - .tile__top : la ligne du titre devient une rangée : le bouton du titre
+     (.tile__head, inchangé : il ouvre l'écran), puis, à côté et jamais
+     dedans, le bouton .tile__quick. La rangée déborde de 8 px à droite sur
+     la marge intérieure de la tuile : la zone touchée du « + » va jusqu'au
+     bord, son disque reste aligné sur le bout des lignes de la tuile. En
+     « Moitié », le nom du titre est coupé par « … » (.tile__name) bien
+     avant que le « + » ne soit serré (flex: none).
+   - .tile__quick : zone touchée de 44 × 44 px (38 px de haut comme le
+     titre, plus 4 px au-dessus et 2 px dessous, comme .tile__head::after) ;
+     .tile__disc, disque de 32 px au fond bleu clair (accent-soft), icône
+     « + » d'accent. Le signe « + » et le nom lu (« Nouvelle note »,
+     « Nouvelle carte dans Travaux maison ») disent ce que fait le bouton,
+     jamais la couleur seule. La ligne du titre garde sa hauteur (38 px).
+   - Ordinateur : titre de 30 px (--tap-min 36 px) ; disque de 28 px dans
+     une case de 36 px ; info-bulle du kit (data-pc-tip, le même nom), sous
+     le bouton, calée à droite. */
+.tile__top { display: flex; align-items: center; margin-right: -8px; }
+.tile__top > .tile__head { flex: 1; min-width: 0; padding-right: 0; }
+/* Le nombre suit le nom d'un peu plus près (6 px au lieu de 8) */
+.tile__top > .tile__head > .count { margin-left: -2px; }
+.tile__quick { position: relative; display: flex; align-items: center; justify-content: center; flex: none; width: var(--tap-min); height: calc(var(--tap-min) - 6px); padding: 0; border: 0; background: transparent; color: var(--color-accent-ink); }
+/* Le dernier bouton : disque calé à droite, sur le bout des lignes */
+.tile__quick:last-child { justify-content: flex-end; padding-right: 8px; }
+.tile__quick::after { content: ""; position: absolute; inset: -4px 0 -2px; }
+.tile__disc { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.tile__disc .icon { width: 20px; height: 20px; }
+.tile__quick:active .tile__disc { filter: brightness(0.94); }
+.tile__quick:focus-visible { outline: 0; }
+.tile__quick:focus-visible .tile__disc { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.app--pc .tile__top { margin-right: -10px; }
+.app--pc .tile__quick:last-child { width: calc(var(--tap-min) + 6px); padding-right: 10px; }
+.app--pc .tile__disc { width: 28px; height: 28px; }
+.app--pc .tile__disc .icon { width: 18px; height: 18px; }
+.app--pc .tile__quick:hover .tile__disc { filter: brightness(0.94); }
+/* L'info-bulle du kit prend le ::after (la zone touchée n'en a pas besoin
+   avec un pointeur fin) : seulement sous le bouton, calée à droite */
+@media (hover: hover) and (pointer: fine) {
+  .app--pc .tile__quick[data-pc-tip]::after { inset: auto; top: calc(100% + 6px); right: 0; }
+}
 
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }

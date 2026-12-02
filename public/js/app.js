@@ -77,6 +77,7 @@ export const app = {
   afterLogin: null,      // écran demandé avant la connexion
   openItem: null,        // { listId, itemId } : fiche à ouvrir en arrivant dans la liste (Agenda)
   openDeadlines: null,   // section de l'Agenda à montrer en arrivant (ligne de la tuile de l'Accueil)
+  openProjectAdd: null,  // projet à ouvrir sur sa première colonne, champ d'ajout prêt (« + » de la tuile « Un projet »)
 };
 
 // Premier écran de Listo : l'Accueil, ou l'écran choisi par la personne

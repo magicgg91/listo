@@ -114,9 +114,16 @@ test('homeChangeProblem : chaque tuile envoyée entière et connue ; sinon refus
   assert.ok(fr['ops.accueilTuileInvalide'] && en['ops.accueilTuileInvalide']);
 });
 
-test('notes et cadeaux : 2, 3 ou 5 ; au départ, deux notes (quatre sur ordinateur) et trois cadeaux, comme avant', () => {
-  assert.equal(notesShown(null), 2);
-  assert.equal(notesShown(null, true), 4);
+// Depuis le 2 décembre 2026 (« + » dans le titre des tuiles) : trois notes au
+// départ (cinq sur ordinateur), la ligne « Nouvelle note » ayant disparu
+test('notes et cadeaux : 2, 3 ou 5 ; au départ, trois notes (cinq sur ordinateur) et trois cadeaux', () => {
+  assert.equal(notesShown(null), 3);
+  assert.equal(notesShown(null, true), 5);
+  // Un choix gardé garde son sens (le nombre de notes montrées)
+  assert.equal(notesShown({ notesTile: { count: 2 } }), 2);
+  assert.equal(notesShown({ notesTile: { count: 2 } }, true), 4);
+  assert.deepEqual(homeOptionsToKeep({ notesTile: { count: 2 } }), { notesTile: { count: 2 } });
+  assert.equal(homeOptionsToKeep({ notesTile: { count: 3 } }), null);
   assert.equal(giftsShown(null), 3);
   assert.equal(notesShown({ notesTile: { count: 5 } }), 5);
   assert.equal(notesShown({ notesTile: { count: 3 } }, true), 5);
@@ -320,7 +327,7 @@ test('serveur : « account.home » à la carte enregistré, donné par /api/me e
   assert.doesNotMatch(JSON.stringify((await lea.get('/api/users')).body), /home|agendaTile|listsTile/);
   // Retour aux valeurs de départ : colonne vide
   assert.deepEqual(await run(admin, {
-    type: 'account.home', widths: defaultHome().widths, agendaTile: defaultAgendaTile(), listsTile: { mode: 'types', listIds: [] }, notesTile: { count: 2 }, giftsTile: { count: 3 },
+    type: 'account.home', widths: defaultHome().widths, agendaTile: defaultAgendaTile(), listsTile: { mode: 'types', listIds: [] }, notesTile: { count: 3 }, giftsTile: { count: 3 },
   }), { status: 200 });
   assert.equal(app.db.prepare('SELECT home_options FROM users WHERE id = 1').pluck().get(), null);
 });
@@ -387,7 +394,7 @@ test('copie locale : appliqué tout de suite, hors ligne compris (mêmes règles
   // Refusée par les mêmes règles : rien ne change
   applyOp(state, { type: 'account.home', notesTile: { count: 9 } }, { user: { id: 1 } });
   applyOp(state, { type: 'account.home', agendaTile: { ...defaultAgendaTile(), appointments: false, tasks: false } }, { user: { id: 1 } });
-  assert.deepEqual(state.home.notesTile, { count: 2 });
+  assert.deepEqual(state.home.notesTile, { count: 3 });
   assert.deepEqual(state.home.agendaTile, defaultAgendaTile());
   const back = fromSnapshot(JSON.parse(JSON.stringify(toSnapshot(state, '2026-12-01T10:00:00.000Z'))));
   assert.deepEqual(back.home, state.home);

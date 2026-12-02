@@ -115,7 +115,7 @@ export default {
   'reglages.accueil.listes.aucune': 'Aucune liste pour l\'instant',
   'reglages.accueil.notes.nombre': { one: '{count} note', other: '{count} notes' },
   'reglages.accueil.notes.combien': 'Notes affichées',
-  'reglages.accueil.notes.detail': 'Les dernières modifiées, puis « Nouvelle note ». Sur ordinateur, deux de plus.',
+  'reglages.accueil.notes.detail': 'Les dernières modifiées ; le « + » du titre crée une note. Sur ordinateur, deux de plus.',
   'reglages.accueil.offrir.nombre': { one: '{count} cadeau', other: '{count} cadeaux' },
   'reglages.accueil.offrir.combien': 'Cadeaux affichés',
 

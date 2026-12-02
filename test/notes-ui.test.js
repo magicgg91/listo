@@ -101,22 +101,24 @@ test('conflit : rien n\'est écrasé, mon texte reste sur l\'appareil ; les troi
   assert.equal(fr['notes.conflit.plusTard'], 'Décider plus tard');
 });
 
-test('Accueil : tuile Notes entre Listes et Compte (nombre, dernières notes, « Nouvelle note ») ; nombres hors corbeille', () => {
+test('Accueil : tuile Notes entre Listes et Compte (nombre, dernières notes, « + » du titre) ; nombres hors corbeille', () => {
   const home = code('public/js/screens/home.js');
   // Ordre de départ (1er décembre 2026, Agenda) : Notes à côté de Listes,
   // sous l'Agenda, avant « À offrir » (seulement si j'ai des réservations)
   // et Compte ; chacun peut le changer (Réglages › Accueil) ; « Projets »
   // (25 novembre 2026) vient après, quand la fonction est allumée
   assert.deepEqual(HOME_TILES, ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects']);
-  assert.match(home, /notes: \(\) => notesTile\(pc\)/);
-  // (deux sur le téléphone, quatre sur ordinateur au départ ; au choix de
-  // chacun depuis le 1er décembre 2026, home-tiles.js, notesShown)
+  assert.match(home, /notes: \(\) => notesTile\(pc, quick\.notes\)/);
+  // (trois sur le téléphone, cinq sur ordinateur au départ depuis le
+  // 2 décembre 2026 ; au choix de chacun depuis le 1er décembre 2026,
+  // home-tiles.js, notesShown)
   assert.match(home, /\.slice\(0, notesShown\(app\.data\.home, pc\)\)/);
-  assert.match(home, /const add = addRow\(t\('accueil\.notes\.nouvelle'\), \(\) => openQuickNote\(\)\);/);
+  // « Nouvelle note » : le « + » du titre (2 décembre 2026 ; test/plus-tuiles.test.js)
+  assert.match(home, /const quick = withQuick \? quickButton\('notes', t\('accueil\.plus\.notes'\), \(\) => openQuickNote\(\)\) : null;/);
   assert.match(home, /emptyText\(t\('accueil\.notes\.aucune'\)\)/);
   // Nombre : pastille grise au bout du titre (plus de ligne « 12 notes » dessous), aucune sans note
   assert.match(home, /count \? h\('span', \{ class: 'count', 'aria-hidden': 'true' \}, String\(count\)\) : null/);
-  assert.match(home, /\{ spoken: t\('accueil\.notes\.lu', \{ count: notes\.length \}\), count: notes\.length \}/);
+  assert.match(home, /\{ spoken: t\('accueil\.notes\.lu', \{ count: notes\.length \}\), count: notes\.length, quick \}/);
   assert.doesNotMatch(home, /tile__meta/);
   assert.doesNotMatch(read('public/css/listo.css'), /tile__meta/);
   assert.equal(translate('fr', 'accueil.notes.lu', { count: 1 }), 'Notes, 1 note');

@@ -13,7 +13,8 @@
 //   téléphone ; courses et tâches : « 3 articles seront ajoutés » quand le
 //   texte en donne plusieurs (bulk-add.js ; jamais pour les envies) ;
 // - noteDictationButton et openDictatedNote : la note rapide (écran Notes,
-//   tuile de l'Accueil, menu de gauche de l'ordinateur) : une feuille
+//   menu de gauche de l'ordinateur ; plus sur l'Accueil depuis le
+//   2 décembre 2026, ni ligne « Dicter » dans la tuile Notes) : une feuille
 //   « Note dictée » (grand micro, texte lu seulement, « Annuler » et
 //   « Enregistrer la note », grisé pendant l'écoute et tant que rien n'est
 //   dit), qui crée la note par l'opération habituelle note.create (file

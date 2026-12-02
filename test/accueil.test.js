@@ -206,7 +206,9 @@ test('Accueil : ni bandeau du bas ni loupe ; nombres lus avec leur libellé ; co
   // si j'ai des réservations, Notes, Compte, puis Projets quand la
   // fonction est allumée ; test/home-tiles.test.js)
   // (Accueil à la carte : chaque tuile reçoit sa largeur, home-tiles.js)
-  assert.match(home, /const build = \{ deadlines: deadlinesTile, lists: \(\) => listsTile\(pc\), gifts: giftsTile, notes: \(\) => notesTile\(pc\), account: accountTile, projects: projectsTile \};/);
+  // (2 décembre 2026 : chaque tuile reçoit aussi son « + », tileQuickAdds ;
+  // test/plus-tuiles.test.js)
+  assert.match(home, /const build = \{\s*deadlines: \(wide\) => deadlinesTile\(wide, quick\.deadlines\),\s*lists: \(\) => listsTile\(pc, quick\.lists\),\s*gifts: giftsTile,\s*notes: \(\) => notesTile\(pc, quick\.notes\),\s*account: accountTile,\s*projects: \(wide\) => projectsTile\(wide, quick\.projects\),\s*\};/);
   assert.match(home, /const names = shownTiles\(home, shownFeatures\(\)\)\.filter\(\(name\) => name !== 'gifts' \|\| hasGifts\(app\.data, app\.user\.id\)\);/);
   // (ordinateur, 1er décembre 2026 : la largeur qu'elle a vraiment, pcTileSpans ; test/accueil-pc.test.js)
   assert.match(home, /const present = layout\.map\(\(\{ name, wide, span \}\) => \[name, build\[name\]\(wide\), wide, span\]\)\.filter\(\(\[, el\]\) => el\);/);

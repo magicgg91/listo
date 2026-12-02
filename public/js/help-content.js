@@ -217,7 +217,7 @@ export const GUIDE = [
         id: 'p-saisie',
         title: 'Saisie rapide',
         blocks: [{ ul: [
-          'Plusieurs articles d\'un coup, séparés par des virgules ou des retours à la ligne ([[plusieurs]]).',
+          'Plusieurs articles d\'un coup, séparés par des virgules, des points-virgules ou des retours à la ligne ([[plusieurs]]).',
           'Quantité lue dans le nom : “6 oeufs” ou “oeufs x6” ([[quantite]]).',
           'Mode scan : le code-barres d\'un produit, photographié, donne son nom ([[scan]]).',
           'Photo d\'un article ([[photo]]).',
@@ -718,7 +718,7 @@ export const GUIDE = [
         id: 'plusieurs',
         title: 'Ajouter plusieurs articles d\'un coup',
         blocks: [
-          'Dans une liste de courses ou de tâches, séparez les noms par des virgules, des points-virgules ou des retours à la ligne, puis touchez « + » : par exemple, lait, pain ; 6 oeufs ajoute trois lignes. Vous pouvez aussi coller une liste copiée depuis vos notes.',
+          'Dans une liste de courses, séparez les noms par des virgules, des points-virgules ou des retours à la ligne, puis touchez « + » : par exemple, lait, pain ; 6 oeufs ajoute trois lignes. Dans une liste de tâches, séparez-les par des points-virgules ou des retours à la ligne seulement : une virgule reste dans le nom de la tâche (Appeler Marc, pour le devis reste une seule tâche). Vous pouvez aussi coller une liste copiée depuis vos notes.',
           { ul: [
             'Une virgule entre deux chiffres ne sépare rien : 1,5 L de lait reste une seule ligne.',
             '20 lignes au plus à la fois. Au-delà, ou si un nom est trop long, rien n\'est ajouté et un message le dit.',
@@ -735,7 +735,7 @@ export const GUIDE = [
           'La « Dictée vocale » écrit ce que vous dites. Elle est désactivée au départ : activez-la pour vous dans Réglages, « Fonctions », groupe « Saisie ». Une feuille dit d\'abord où va votre voix ; « Activer » confirme. Le choix vaut pour tous vos appareils, mais le micro n\'apparaît que sur un navigateur qui sait reconnaître la voix (Safari sur iPhone, Chrome sur Android et sur ordinateur, Edge) ; ailleurs, la ligne est grisée : « Non disponible sur ce navigateur ».',
           { ul: [
             'Dans une liste (courses, tâches ou envies) : touchez le micro au bout du champ d\'ajout, avant « Scanner un produit » dans une liste de courses. Le micro devient rouge, le champ prend un liseré rouge et « Je vous écoute… » s\'affiche au-dessus : parlez, le texte s\'écrit dans le champ. L\'écoute s\'arrête toute seule après un silence, ou d\'un appui sur le micro ou sur « Je vous écoute… ».',
-            'Rien n\'est ajouté avant « + » (ou Entrée) : relisez, corrigez si besoin en touchant le champ, puis « + ». Dans une liste de courses ou de tâches, “3 articles seront ajoutés” prévient quand le texte dicté en donne plusieurs (les virgules séparent, comme à la main : [[plusieurs]]) ; une liste d\'envies garde un seul souhait.',
+            'Rien n\'est ajouté avant « + » (ou Entrée) : relisez, corrigez si besoin en touchant le champ, puis « + ». Dans une liste de courses ou de tâches, “3 articles seront ajoutés” prévient quand le texte dicté en donne plusieurs (comme à la main : virgules, points-virgules et retours à la ligne dans une liste de courses, sans les virgules dans une liste de tâches : [[plusieurs]]) ; une liste d\'envies garde un seul souhait.',
             'Le clavier ne s\'ouvre pas pour dicter, et la dictée ne met jamais le curseur dans le champ.',
             'Note rapide : sur l\'écran « Notes », le micro juste avant « + » ; sur l\'Accueil, « Dicter » sous « Nouvelle note » (lu « Dicter une note ») ; sur ordinateur, le micro à côté de « Nouvelle note », en bas du menu de gauche. La feuille « Note dictée » écoute tout de suite et montre le texte. Un appui sur le grand micro arrête, un autre reprend (« Touchez pour reprendre ») : le texte s\'ajoute à la suite. « Enregistrer la note » (grisé pendant l\'écoute et tant que rien n\'est dit) crée une note sans titre, dont les premiers mots servent de titre ; « Note créée » s\'affiche, avec « Ouvrir ». « Annuler » ne garde rien.',
             'Dans une note ou une description de carte ouverte, il n\'y a pas de micro : celui du clavier du téléphone suffit.',

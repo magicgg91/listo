@@ -105,7 +105,7 @@ test('écran : découpage seulement pour les courses et les tâches ; tout ou ri
   const list = code('public/js/screens/list.js');
   const add = list.slice(list.indexOf('async function addTyped('), list.indexOf('function whenKeyboardClosed('));
   // Liste d'envies (et suggestion choisie) : l'ajout habituel, jamais découpé
-  assert.match(add, /if \(!whole && !isWishList\(view\.list\)\) \{\s*const plan = planBulkAdd\(text\);/);
+  assert.match(add, /if \(!whole && !isWishList\(view\.list\)\) \{\s*(?:\/\/[^\n]*\s*)*const plan = planBulkAdd\(text, \{ commas: commasFor\(view\.list\) \}\);/);
   assert.match(list, /input\.maxLength = isWishList\(list\) \? ITEM_NAME_MAX : BULK_INPUT_MAX;/);
   assert.match(list, /if \(isWishList\(view\?\.list\) \|\| !\/\[\\r\\n\]\/\.test\(text\)\) return;/);
   // Refus : une phrase, le texte reste, rien n'est ajouté
@@ -128,7 +128,7 @@ test('écran : découpage seulement pour les courses et les tâches ; tout ou ri
   assert.match(list, /async function createItem\(name, fields = \{\}\) \{\s*if \(!editable\(\)\) return false;[^\n]*\n\s*return actions\.addItem\(\{ listId, name, \.\.\.fields \}\);/);
   assert.match(read('public/js/actions.js'), /const itemId = uuid\(\);[\s\S]*await perform\(\{ type: 'item\.create', \.\.\.fields \}, \{ hint \}\);/);
   // Pas de suggestions pour une saisie multiple
-  assert.match(list, /if \(!remembersNames\(view\?\.list\) \|\| splitItems\(input\.value\)\.length > 1\) \{/);
+  assert.match(list, /if \(!remembersNames\(view\?\.list\) \|\| splitItems\(input\.value, \{ commas: commasFor\(view\?\.list\) \}\)\.length > 1\) \{/);
   // Module simple : aucune syntaxe d'expression régulière récente (anciens iPhone), aucun HTML
   const bulk = read('public/js/bulk-add.js');
   // (seul import : les textes, i18n.js)
@@ -136,4 +136,28 @@ test('écran : découpage seulement pour les courses et les tâches ; tout ou ri
   assert.doesNotMatch(bulk.replace("import { t } from './i18n.js';", ''), /\(\?<[=!]|innerHTML|import /);
   // Gardé hors ligne
   assert.ok(read('public/sw.js').includes("'/js/bulk-add.js'"));
+});
+
+// 2 décembre 2026 : dans une liste de tâches, la virgule ne sépare plus
+// (« Appeler Marc, pour le devis » reste une seule tâche) ; points-virgules
+// et retours à la ligne séparent toujours ; listes de courses inchangées
+test('tâches : la virgule ne sépare pas ; courses inchangées ; même règle pour la dictée', async () => {
+  const { commasFor } = await import('../public/js/list-types.js');
+  assert.equal(commasFor({ type: 'shopping' }), true);
+  assert.equal(commasFor({ type: 'tasks' }), false);
+  assert.equal(commasFor({ type: 'wishes' }), false);
+  const tasks = { commas: false };
+  assert.deepEqual(splitItems('Appeler Marc, pour le devis', tasks), ['Appeler Marc, pour le devis']);
+  assert.deepEqual(splitItems('Sortir les poubelles ; Arroser les plantes', tasks), ['Sortir les poubelles', 'Arroser les plantes']);
+  assert.deepEqual(splitItems('Laver, plier\nRanger', tasks), ['Laver, plier', 'Ranger']);
+  assert.equal(hasSeparator('a, b', tasks), false);
+  assert.equal(hasSeparator('a; b', tasks), true);
+  assert.deepEqual(planBulkAdd('Appeler Marc, pour le devis', tasks), { names: ['Appeler Marc, pour le devis'] });
+  // Courses : comme avant
+  assert.deepEqual(splitItems('lait, pain ; 6 oeufs'), ['lait', 'pain', '6 oeufs']);
+  assert.deepEqual(splitItems('lait, pain', { commas: true }), ['lait', 'pain']);
+  // La barre d'ajout et la dictée passent par commasFor
+  assert.match(code('public/js/screens/list.js'), /planBulkAdd\(text, \{ commas: commasFor\(view\.list\) \}\)/);
+  assert.match(code('public/js/screens/list.js'), /splitItems\(input\.value, \{ commas: commasFor\(view\?\.list\) \}\)/);
+  assert.match(code('public/js/screens/dictation.js'), /splitItems\(input\.value, \{ commas: commasFor\(list\) \}\)/);
 });

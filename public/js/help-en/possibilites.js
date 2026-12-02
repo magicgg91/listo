@@ -112,6 +112,7 @@ export default {
         "Automatic backup every night ([[sauvegardes]]).",
         "Light, dark or automatic theme ([[theme]]).",
         "A Home screen your way: tiles hidden, in another order, half or full width, showing what you want (your next appointments, chosen lists…), or no Home screen at all ([[echeances]]).",
+        "A “+” at the end of the title of the Home tiles to add an appointment, a list, a note or a card right away ([[echeances]]).",
         "Only the features you use: the “Agenda”, notes and projects are enabled or disabled for you alone, without deleting anything ([[echeances]]).",
         "Install it on your phone's home screen, like an app ([[telephone]]).",
         "An AI assistant, for example Claude, can read your lists, notes, projects and agenda and, if you allow it, write to them ([[claude]]).",

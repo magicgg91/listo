@@ -9,6 +9,7 @@ Maquettes validées par le propriétaire le **1er décembre 2026** pour le cadra
 | `perso.css` | Les petits ajouts des maquettes, variables du kit uniquement (clair et sombre sans rien de plus) ; ils sont devenus la section 16.58 de `design/listo.css` (noms des classes changés : `.apercu` → `.home-preview`, `.perso-sec` → `.home-sheet__sec`, `.perso-task` → `.agenda-tile__task`, `.nobr` → `.home-sum__part`) |
 | `perso.mjs` | Fabrique les pages statiques (balisage réel des écrans, kit de `public/css/`, sprite de `public/index.html`) et leurs captures |
 | `planches.mjs` | Assemble les deux planches à partir des captures |
+| `plus/` | « + » dans le titre des tuiles (maquettes validées le 2 décembre 2026, kit 16.59) : planches et captures, voir [`plus/README.md`](plus/README.md) |
 
 `perso.mjs` puis `planches.mjs` se lancent avec Node et Playwright (installé à part, ce n'est pas une dépendance de Listo) : `node perso.mjs && node planches.mjs`. Rien n'est changé dans le dépôt en dehors de ce dossier.
 

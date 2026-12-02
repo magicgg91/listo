@@ -318,7 +318,7 @@ test('page « À offrir » : ni barre d\'ajout ni menu ; case « Acheté » (ari
   assert.match(read('public/js/actions.js'), /export const setGiftBought = \(itemId, bought\) => perform\(\{ type: 'gift\.bought', itemId, bought \}\);/);
   // Téléphone : bandeau du bas avec « Listes » marqué ; ordinateur : Envies mis en avant
   assert.match(read('public/js/tabbar.js'), /const TAB_OF = \{ gifts: 'lists' \};/);
-  assert.match(read('public/js/app.js'), /tabBar\(\)\.select\(tabOf\(app\.route\.name\)\);/);
+  assert.match(read('public/js/app.js'), /tabBar\(\)\.select\(tabOf\(tabs\)\);/);
   const side = code('public/js/screens/pc-side.js');
   assert.match(side, /const LIST_SCREENS = \['lists', 'list', 'editList', 'newList', 'gifts'\];/);
   assert.match(side, /\(selected\.name === 'gifts' && type === 'wishes'\)/);

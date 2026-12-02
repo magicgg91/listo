@@ -1,4 +1,4 @@
-// Écran « Nouvelle liste » / « Modifier la liste » (maquettes
+// Formulaire « Nouvelle liste » / « Modifier la liste » (maquettes
 // formulaire-liste-1 à 3, formulaire-liste-multi-1 et 2) : nom, type de
 // liste (Courses, Tâches ou Envies), icône (choisie dans une fenêtre), magasin simple ou « multi » (seulement
 // pour une liste de courses), priorité et échéance activées ou non (listes
@@ -18,7 +18,7 @@ import { itemWords } from '../words.js';
 import * as actions from '../actions.js';
 import { compareNames } from '../sorting.js';
 import { app, refreshData, pendingCount } from '../app.js';
-import { openSheet, toast } from '../ui.js';
+import { openSheet, toast, onPc } from '../ui.js';
 import { deleteListWithConfirm } from './list-actions.js';
 import { openCreateReference } from '../create-reference.js';
 import { LIST_ICONS } from '../list-icons.js';
@@ -31,7 +31,12 @@ import { hasPublicLink } from './lists.js';
 import { t } from '../i18n.js';
 
 // Ordinateur (design/maquettes/pc-A, capture 17) : le même formulaire dans
-// une fenêtre centrée, posée sur l'écran en cours ; l'adresse reste
+// une fenêtre centrée, posée sur l'écran en cours. Téléphone (décision du
+// propriétaire du 2 décembre 2026) : dans une feuille du bas (kit 16.61),
+// posée sur l'écran en cours (Accueil, Listes, la liste à modifier), à la
+// hauteur de son contenu (elle grandit avec « Pour qui ? » ou les options
+// des tâches, puis défile à l'intérieur), « Enregistrer » collé en bas ;
+// jamais un écran entier. Dans les deux cas, l'adresse reste
 // #/listes/nouvelle (ou …/modifier) : Retour ou la croix la ferment (retour
 // à l'écran précédent), « Enregistrer » ouvre la liste. Le focus va sur la
 // fenêtre elle-même (règle « aucun curseur automatique ») : Tab mène au nom.
@@ -41,15 +46,17 @@ export function openListFormPanel(listId) {
   const content = renderListForm(listId, (fn) => leaving.push(fn));
   return openSheet({
     title: listId ? t('formulaire.titre.modifier') : t('formulaire.titre.nouvelle'),
-    sub: listId ? null : t('formulaire.titre.nouvelle.detail'),
+    // (sous-titre sur ordinateur seulement : la feuille reste la plus basse possible)
+    sub: listId || !onPc() ? null : t('formulaire.titre.nouvelle.detail'),
     content,
+    scroll: true, // téléphone : la feuille défile quand elle est plus haute que l'écran
     pc: 'modal',
     size: 'lg',
     history: false, // l'adresse de la fenêtre est déjà dans l'historique
     onClose: () => {
       for (const fn of leaving) fn();
-      // Fermée par la croix ou Échap (pas par un changement d'écran) : on
-      // revient à l'écran précédent
+      // Fermée par la croix, Échap ou un appui à côté (pas par un changement
+      // d'écran) : on revient à l'écran précédent
       setTimeout(() => {
         if (location.hash === hash) goBack(listId ? 'list' : 'lists', listId ? { id: listId } : {});
       }, 0);

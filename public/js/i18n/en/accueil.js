@@ -72,7 +72,9 @@ export default {
   'accueil.projets.projet.lu': { one: '{name}, {count} card for you', other: '{name}, {count} cards for you' },
   'accueil.projets.projet.lu.nouveautes': { one: '{name}, {count} card for you, new activity', other: '{name}, {count} cards for you, new activity' },
   'accueil.projets.projet.nouveautes': '{name}, new activity',
-  'accueil.projets.colonnes.autres': { one: '{count} more column', other: '{count} more columns' },
+  // Column chips of “One project” (buttons, 2 December 2026)
+  'accueil.projets.colonnes.autres': { one: 'Open {name} ({count} more column)', other: 'Open {name} ({count} more columns)' },
+  'accueil.projets.colonne.ouvrir': { one: 'Open the {column} column of {name} ({count} card)', other: 'Open the {column} column of {name} ({count} cards)' },
 
   // "Agenda" tile with appointments (step 2 of docs/cadrage-agenda.md):
   // spoken counts, "Today's appointments" rows

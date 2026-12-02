@@ -137,6 +137,10 @@ html[data-keyboard] .footer { padding-bottom: var(--space-3); }
 html[data-keyboard] .body:last-child,
 html[data-keyboard] .body:has(+ .footer[hidden]) { padding-bottom: var(--space-3); }
 html[data-keyboard] .public-foot { padding-bottom: 0; }
+/* « Nouvelle liste » en feuille du bas (kit 16.61) : la feuille reste sans
+   marge en bas, son pied perd la zone de sécurité */
+html[data-keyboard] .sheet:has(> .screen) { padding-bottom: 0; }
+html[data-keyboard] .sheet > .screen > form > .footer { padding-bottom: calc(12px + var(--space-2)); }
 /* Barre de mise en forme d'une note (16.33), posée sur le clavier */
 html[data-keyboard] .note-tools--dock { padding-bottom: 8px; }
 

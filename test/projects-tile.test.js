@@ -162,10 +162,11 @@ test('pastilles des colonnes : deux lignes au plus, « +N » pour les autres (un
   // La mesure est faite à l'écran (home.js, fitChips), avec cette règle
   const home = code('public/js/screens/home.js');
   assert.match(home, /const shown = chipsShown\(chips\.length, linesFor\);/);
-  assert.match(home, /more\.setAttribute\('aria-label', t\('accueil\.projets\.colonnes\.autres', \{ count: chips\.length - shown \}\)\);/);
+  assert.match(home, /more\.setAttribute\('aria-label', t\('accueil\.projets\.colonnes\.autres', \{ name: more\.dataset\.project, count: chips\.length - shown \}\)\);/);
   assert.match(home, /tiles\.querySelectorAll\('\.tile__cols'\)\.forEach\(fitChips\);/);
-  assert.equal(translate('fr', 'accueil.projets.colonnes.autres', { count: 2 }), '2 autres colonnes');
-  assert.equal(translate('en', 'accueil.projets.colonnes.autres', { count: 1 }), '1 more column');
+  // (« +N » est un bouton depuis le 2 décembre 2026 : il ouvre le projet)
+  assert.equal(translate('fr', 'accueil.projets.colonnes.autres', { name: 'Travaux', count: 2 }), 'Ouvrir Travaux (2 autres colonnes)');
+  assert.equal(translate('en', 'accueil.projets.colonnes.autres', { name: 'Home repairs', count: 1 }), 'Open Home repairs (1 more column)');
 });
 
 // --- Base et serveur ---
@@ -327,9 +328,10 @@ test('Accueil : les trois contenus de la tuile, textes posés sans HTML, rien de
   assert.match(home, /late \? \[' · ', h\('span', \{ class: 'tile__late' \}, t\('projets\.pourVous\.retard', \{ count: late \}\)\)\] : null\)/);
   assert.match(home, /more \? row\(\{ label: t\('accueil\.projets\.tous'\), onClick: open \}\) : null,/);
   assert.match(home, /\{ spoken: news \? t\('accueil\.projets\.lu\.nouveautes'\) : null, dot: news \}\);\s*\}\s*function oneProjectTile/);
-  // « Un projet » : le titre ouvre le projet ; pastilles .colchip (pas des boutons)
+  // « Un projet » : le titre ouvre le projet ; pastilles .colchip (des
+  // boutons depuis le 2 décembre 2026 : test/plus-tuiles.test.js)
   assert.match(home, /return tile\(project\.name, 'kanban', open, \[/);
-  assert.match(home, /h\('li', \{ class: `colchip c-\$\{column\.color\}` \}/);
+  assert.match(home, /h\('button', \{\s*class: `colchip c-\$\{column\.color\}`, type: 'button',/);
   assert.match(home, /emptyText\(t\('accueil\.projets\.aucuneCarte'\)\)/);
   // Textes, deux langues, pluriels
   assert.equal(translate('fr', 'accueil.projets.ligne.cartes', { count: 1 }), '1 carte');
@@ -362,7 +364,7 @@ test('Réglages › Accueil : ligne « Projets » à deux zones, feuille « Tuil
   // « Un projet » sans carte pour moi : pas de pastille « +N », toutes les
   // colonnes restent visibles (fitChips ne cache rien sans elle)
   const homeScreen = code('public/js/screens/home.js');
-  assert.match(homeScreen, /urgent\.length \? h\('li', \{ class: 'colchip colchip--more', hidden: true \}\) : null/);
+  assert.match(homeScreen, /urgent\.length \? h\('button', \{ class: 'colchip colchip--more', type: 'button', hidden: true, 'data-project': project\.name, onClick: open \}\) : null/);
   assert.match(homeScreen, /const more = list\.querySelector\('\.colchip--more'\);\n  if \(!more\) return;/);
   for (const key of ['reglages.accueil.projets.cartes', 'reglages.accueil.projets.projets', 'reglages.accueil.projets.projet', 'reglages.accueil.projets.titre', 'reglages.accueil.projets.section', 'reglages.accueil.projets.aucun']) {
     assert.ok(fr[key] && en[key], key);

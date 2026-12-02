@@ -76,7 +76,9 @@ export default {
   'accueil.projets.projet.lu': { one: '{name}, {count} carte pour vous', other: '{name}, {count} cartes pour vous' },
   'accueil.projets.projet.lu.nouveautes': { one: '{name}, {count} carte pour vous, nouveautés', other: '{name}, {count} cartes pour vous, nouveautés' },
   'accueil.projets.projet.nouveautes': '{name}, nouveautés',
-  'accueil.projets.colonnes.autres': { one: '{count} autre colonne', other: '{count} autres colonnes' },
+  // Pastilles des colonnes de « Un projet » (boutons, 2 décembre 2026)
+  'accueil.projets.colonnes.autres': { one: 'Ouvrir {name} ({count} autre colonne)', other: 'Ouvrir {name} ({count} autres colonnes)' },
+  'accueil.projets.colonne.ouvrir': { one: 'Ouvrir la colonne {column} de {name} ({count} carte)', other: 'Ouvrir la colonne {column} de {name} ({count} cartes)' },
 
   // Tuile « Agenda » avec des rendez-vous (étape 2 du cadrage
   // docs/cadrage-agenda.md) : nombres lus, lignes « Rendez-vous du jour »

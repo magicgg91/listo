@@ -257,7 +257,8 @@ export function openPanel(build, { label, onClose, history = true } = {}) {
 // partage) ou 'modal' (fenêtre centrée, par défaut : confirmations,
 // choix, création) ; size : 'sm' ou 'lg' ; footer : boutons du pied
 // (téléphone : ils restent dans le contenu, voir l'appelant) ; beforeClose :
-// voir overlay.
+// voir overlay ; history = false : pas d'entrée d'historique (fenêtre qui a
+// déjà sa propre adresse : « Nouvelle liste », « Modifier la liste »).
 export function openSheet({ title, sub, content, onClose, scroll = false, tools = null, returnTo = null, pc = 'modal', size = '', footer = null, beforeClose = null, history = true }) {
   const titleId = `sheet-${Math.random().toString(36).slice(2, 8)}`;
   if (onPc()) {
@@ -279,7 +280,7 @@ export function openSheet({ title, sub, content, onClose, scroll = false, tools 
       h('div', { class: tools ? 'sheet__heading' : null }, h('h2', { class: 'sheet__title', id: titleId }, title), sub ? h('p', { class: 'sheet__sub' }, sub) : null),
       tools ? h('div', { class: 'sheet__tools' }, tools, iconButton('close', t('fenetres.fermer'), () => close())) : iconButton('close', t('fenetres.fermer'), () => close())),
     content,
-  ), { onClose, returnTo, beforeClose });
+  ), { onClose, returnTo, beforeClose, history });
 }
 
 // Photo en plein écran (photo-plein-ecran-1) : titre, image, légende, Fermer.

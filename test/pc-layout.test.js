@@ -224,13 +224,13 @@ test('partage (ordinateur et téléphone) : le propriétaire ouvre le choix (per
   assert.match(read('public/sw.js'), /'\/js\/sharing\.js',/);
 });
 
-test('« Nouvelle liste » et « Modifier la liste » (ordinateur) : fenêtre centrée, adresse gardée, focus sur la fenêtre (jamais sur le champ)', () => {
+test('« Nouvelle liste » et « Modifier la liste » : fenêtre centrée (ordinateur) ou feuille du bas (téléphone), adresse gardée, focus sur la fenêtre (jamais sur le champ)', () => {
   const form = read('public/js/screens/list-form.js');
   assert.match(form, /export function openListFormPanel\(listId\) \{/);
   assert.match(form, /pc: 'modal',\s*size: 'lg',\s*history: false,/);
   assert.match(form, /if \(location\.hash === hash\) goBack\(/);
   const app = read('public/js/app.js');
-  assert.match(app, /case 'newList':\s*if \(isDesktop\(\)\) \{\s*if \(!mountedOnPc\) mount\(\(onLeave\) => renderLists\(onLeave\)\);\s*openListFormPanel\(null\);/);
+  assert.match(app, /case 'newList':\s*if \(!\(isDesktop\(\) \? mountedOnPc : mountedOnPhone\)\) mount\(\(onLeave\) => renderLists\(onLeave\), \{ tabsOf: 'lists' \}\);\s*openListFormPanel\(null\);/);
   assert.match(read('public/js/router.js'), /export function openOverlay\(close, \{ push = true, back = null \} = \{\}\) \{/);
   // Aucun data-initial-focus dans la fenêtre : elle prend le focus sur elle-même
   assert.doesNotMatch(form.slice(form.indexOf('export function openListFormPanel'), form.indexOf('export function renderListForm')), /data-initial-focus|\.focus\(/);

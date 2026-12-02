@@ -254,7 +254,7 @@ test('bandeau du bas : cinq boutons (Accueil, Échéances, Listes, Notes, Régla
   assert.doesNotMatch(css, /addbar--with-loupe/);
   assert.match(tabbar, /button\.classList\.toggle\('loupe--off', !search\);/);
   // Pas sur ordinateur ni dans une liste
-  assert.match(app, /const bar = !pc && Boolean\(app\.user\) && withSide && hasTabs\(app\.route\?\.name\);/);
+  assert.match(app, /const tabs = tabsOf \?\? app\.route\?\.name;\s*const bar = !pc && Boolean\(app\.user\) && withSide && hasTabs\(tabs\);/);
   // Bouton de l'écran affiché : aria-current ET pastille (jamais la couleur seule)
   assert.match(tabbar, /if \(tab === name\) button\.setAttribute\('aria-current', 'page'\);/);
   // Réglages sur téléphone : plus de bouton Retour

@@ -37,7 +37,7 @@ import { askedTrashTab } from './trash-tabs.js';
 import { askedSettingsTab } from './project-settings-tabs.js';
 import { createPcSide } from './screens/pc-side.js';
 import { renderList } from './screens/list.js';
-import { renderListForm, openListFormPanel } from './screens/list-form.js';
+import { openListFormPanel } from './screens/list-form.js';
 import { renderSettings, renderAbout, renderPassword, renderTwoFactor } from './screens/settings.js';
 import { renderAccount } from './screens/account.js';
 import { renderAdmin, renderAdminAccount } from './screens/admin.js';
@@ -78,6 +78,7 @@ export const app = {
   openItem: null,        // { listId, itemId } : fiche à ouvrir en arrivant dans la liste (Agenda)
   openDeadlines: null,   // section de l'Agenda à montrer en arrivant (ligne de la tuile de l'Accueil)
   openProjectAdd: null,  // projet à ouvrir sur sa première colonne, champ d'ajout prêt (« + » de la tuile « Un projet »)
+  openProjectColumn: null, // { projectId, columnId } : projet à ouvrir sur cette colonne (pastille de la tuile « Un projet »)
 };
 
 // Premier écran de Listo : l'Accueil, ou l'écran choisi par la personne
@@ -758,19 +759,24 @@ function pcSideFor(route) {
 // 24 novembre 2026), sauf un projet ouvert (board : son identifiant), qui
 // prend toute la largeur (.pc-col--board ; exception validée par le
 // propriétaire le 25 novembre 2026 : les colonnes ont besoin de place).
-// Écran posé (ordinateur) : sert à « Nouvelle liste » et « Modifier la
-// liste », qui s'ouvrent par-dessus l'écran en cours, et à une carte
-// ouverte, par-dessus son projet
+// Écran posé (ordinateur et téléphone) : sert à « Nouvelle liste » et
+// « Modifier la liste », qui s'ouvrent par-dessus l'écran en cours, et (sur
+// ordinateur) à une carte ouverte, par-dessus son projet
 let mountedOnPc = false;
+let mountedOnPhone = false;
 let mountedListId = null;
 let mountedBoard = null;
-function mount(screen, { withSide = true, listId = null, board = null } = {}) {
+// tabsOf : écran dont le bandeau du bas est montré, quand il n'est pas
+// celui de l'adresse (« Listes » sous « Nouvelle liste » ouverte
+// directement)
+function mount(screen, { withSide = true, listId = null, board = null, tabsOf = null } = {}) {
   // Changement d'écran : aucun champ ne garde le curseur (clavier replié)
   releaseFocus();
   for (const fn of cleanup) fn();
   cleanup = [];
   const pc = Boolean(app.user) && withSide && isDesktop();
-  const bar = !pc && Boolean(app.user) && withSide && hasTabs(app.route?.name);
+  const tabs = tabsOf ?? app.route?.name;
+  const bar = !pc && Boolean(app.user) && withSide && hasTabs(tabs);
   const col = h('div', { class: pc ? (board ? 'pc-col pc-col--board' : 'pc-col') : 'shell__col' });
   setOverlayHost(col);
   // Bandeau du bas : sans loupe tant que l'écran n'y branche pas sa recherche
@@ -781,6 +787,7 @@ function mount(screen, { withSide = true, listId = null, board = null } = {}) {
   placeBanner();
 
   mountedOnPc = pc;
+  mountedOnPhone = !pc && Boolean(app.user) && withSide;
   mountedListId = listId;
   mountedBoard = pc ? board : null;
   if (pc) {
@@ -795,7 +802,7 @@ function mount(screen, { withSide = true, listId = null, board = null } = {}) {
   if (bar) {
     col.classList.add('shell__col--tabs');
     col.append(tabBar().el);
-    tabBar().select(tabOf(app.route.name));
+    tabBar().select(tabOf(tabs));
   }
   dropPcSide();
   replace(root, h('div', { class: 'shell' }, h('main', { class: 'shell__main' }, col)));
@@ -951,19 +958,17 @@ function show(route) {
       break;
     }
     case 'projectTrash': mount((onLeave) => renderProjectTrash(params.id, onLeave)); break;
-    // Ordinateur : le formulaire s'ouvre dans une fenêtre centrée, sur
-    // l'écran en cours (ou sur « Listes », sur la liste à modifier)
+    // Le formulaire s'ouvre par-dessus l'écran en cours : fenêtre centrée
+    // sur ordinateur, feuille du bas sur le téléphone (2 décembre 2026 ;
+    // jamais un écran entier). Adresse ouverte directement (lien,
+    // actualisation) : sur « Listes », ou sur la liste à modifier
     case 'newList':
-      if (isDesktop()) {
-        if (!mountedOnPc) mount((onLeave) => renderLists(onLeave));
-        openListFormPanel(null);
-      } else mount((onLeave) => renderListForm(null, onLeave));
+      if (!(isDesktop() ? mountedOnPc : mountedOnPhone)) mount((onLeave) => renderLists(onLeave), { tabsOf: 'lists' });
+      openListFormPanel(null);
       break;
     case 'editList':
-      if (isDesktop()) {
-        if (mountedListId !== params.id) mount((onLeave) => renderList(params.id, onLeave), { listId: params.id });
-        openListFormPanel(params.id);
-      } else mount((onLeave) => renderListForm(params.id, onLeave));
+      if (mountedListId !== params.id) mount((onLeave) => renderList(params.id, onLeave), { listId: params.id });
+      openListFormPanel(params.id);
       break;
     case 'settings': mount(() => renderSettings()); break;
     case 'account': mount((onLeave) => renderAccount(onLeave)); break;

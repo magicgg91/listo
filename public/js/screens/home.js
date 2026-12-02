@@ -550,10 +550,15 @@ function myProjectsTile(open, wide = true) {
 
 // « Un projet » : le titre est le nom du projet (il ouvre le projet), avec
 // le nombre de mes cartes de ce projet ; dessous, ses colonnes en pastilles
-// (point de couleur, nom, nombre de cartes ; simple repère, pas des
-// boutons) sur deux lignes au plus (fitChips : « +N » pour les autres),
-// puis mes deux cartes les plus urgentes de ce projet. Aucune carte pour
-// moi : toutes les colonnes, sur autant de lignes qu'il faut (la place des
+// (point de couleur, nom, nombre de cartes) sur deux lignes au plus
+// (fitChips : « +N » pour les autres), puis mes deux cartes les plus
+// urgentes de ce projet. Chaque pastille est un bouton (2 décembre 2026) :
+// elle ouvre le projet sur CETTE colonne (passage de relais à usage unique
+// app.openProjectColumn, lu par screens/project.js ; aucun curseur, aucun
+// champ ouvert), nom lu « Ouvrir la colonne À faire de Travaux maison
+// (2 cartes) » ; « +N » ouvre le projet comme son titre (sa colonne
+// habituelle), nom lu « Ouvrir Travaux maison (2 autres colonnes) ».
+// Aucune carte pour moi : toutes les colonnes, sur autant de lignes qu'il faut (la place des
 // cartes leur sert ; choix du propriétaire du 25 novembre 2026), puis
 // « Aucune carte pour vous ». « + » du titre (2 décembre 2026 ; withQuick :
 // propriétaire, « Peut modifier », Contributeur ; jamais « Lecture seule »),
@@ -573,13 +578,23 @@ function oneProjectTile(project, wide = true, withQuick = false) {
   const spoken = count
     ? t(news ? 'accueil.projets.projet.lu.nouveautes' : 'accueil.projets.projet.lu', { name: project.name, count })
     : news ? t('accueil.projets.projet.nouveautes', { name: project.name }) : null;
+  // Une pastille : le projet s'ouvre sur sa colonne
+  const openColumn = (column) => {
+    app.openProjectColumn = { projectId: project.id, columnId: column.id };
+    navigate('project', { id: project.id });
+  };
   return tile(project.name, 'kanban', open, [
-    cols.length ? h('ul', { class: 'tile__cols', 'aria-label': t('projets.carte.colonnes') },
-      cols.map(({ column, count: cards }) => h('li', { class: `colchip c-${column.color}` },
-        h('span', { class: 'coldot', 'aria-hidden': 'true' }), column.name, ' ', h('b', {}, String(cards)))),
+    cols.length ? h('div', { class: 'tile__cols', role: 'group', 'aria-label': t('projets.carte.colonnes') },
+      cols.map(({ column, count: cards }) => h('button', {
+        class: `colchip c-${column.color}`, type: 'button',
+        'aria-label': t('accueil.projets.colonne.ouvrir', { column: column.name, name: project.name, count: cards }),
+        onClick: () => openColumn(column),
+      },
+      h('span', { class: 'coldot', 'aria-hidden': 'true' }), column.name, ' ', h('b', {}, String(cards)))),
       // Pastille « +N » seulement quand mes cartes suivent (sinon fitChips
-      // ne cache rien : toutes les colonnes restent visibles)
-      urgent.length ? h('li', { class: 'colchip colchip--more', hidden: true }) : null) : null,
+      // ne cache rien : toutes les colonnes restent visibles) ; elle ouvre
+      // le projet, comme son titre
+      urgent.length ? h('button', { class: 'colchip colchip--more', type: 'button', hidden: true, 'data-project': project.name, onClick: open }) : null) : null,
     urgent.length
       ? rowsOf(urgent.map((card) => cardRow(card, project, { withProject: false, short: !wide })))
       : emptyText(t('accueil.projets.aucuneCarte')),
@@ -590,7 +605,8 @@ function oneProjectTile(project, wide = true, withQuick = false) {
 // (projects-tile.js, chipsShown) : mesurées une fois la tuile posée, et de
 // nouveau quand la largeur change (téléphone tourné, fenêtre élargie).
 // Les colonnes de trop sont cachées (aux lecteurs d'écran aussi), et la
-// dernière pastille dit combien (« +2 », lue « 2 autres colonnes »).
+// dernière pastille dit combien (« +2 », lue « Ouvrir Travaux maison
+// (2 autres colonnes) » : elle ouvre le projet).
 function fitChips(list) {
   const chips = [...list.children].filter((el) => !el.classList.contains('colchip--more'));
   const more = list.querySelector('.colchip--more');
@@ -604,7 +620,7 @@ function fitChips(list) {
   };
   const shown = chipsShown(chips.length, linesFor);
   linesFor(shown, shown < chips.length);
-  more.setAttribute('aria-label', t('accueil.projets.colonnes.autres', { count: chips.length - shown }));
+  more.setAttribute('aria-label', t('accueil.projets.colonnes.autres', { name: more.dataset.project, count: chips.length - shown }));
 }
 
 // Compte : « Mon compte », « Notifications » (la page Notifications, sans
@@ -660,9 +676,11 @@ function pcLayout(names, home) {
 
 export function renderHome(onLeave) {
   const pc = isDesktop();
-  // Relais du « + » de « Un projet » jamais laissé en attente (il ne sert
-  // qu'à l'arrivée dans le projet juste après l'appui)
+  // Relais du « + » et des pastilles de « Un projet » jamais laissés en
+  // attente (ils ne servent qu'à l'arrivée dans le projet juste après
+  // l'appui)
   app.openProjectAdd = null;
+  app.openProjectColumn = null;
   const tiles = h('div', { class: 'tiles' });
   const content = h('div', { class: 'scroll home-scroll' }, tiles);
   // Tout tient dans l'écran : rien ne défile (scroll-lock.js)

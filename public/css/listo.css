@@ -1966,9 +1966,10 @@ span.nf-task__box::after { display: none; }
      « 1 en retard » en rouge ET écrit (.tile__late, jamais la couleur
      seule).
    - « Un projet » : les colonnes en pastilles .colchip (16.38) dans
-     .tile__cols, simple repère (pas des boutons : le titre ouvre le
-     projet), deux lignes au plus ; les colonnes de trop sont cachées et la
-     dernière pastille .colchip--more dit combien (« +2 »).
+     .tile__cols (des boutons depuis le 2 décembre 2026, 16.60 : chacune
+     ouvre le projet sur sa colonne), deux lignes au plus ; les colonnes de
+     trop sont cachées et la dernière pastille .colchip--more dit combien
+     (« +2 »).
    - Réglages › Accueil : la ligne « Projets » a deux zones (.row--split) :
      la partie gauche .row__open (icône, nom, choix actuel en couleur
      d'accent, chevron) ouvre la feuille « Tuile Projets » ; l'interrupteur
@@ -2444,3 +2445,49 @@ span.nf-task__box::after { display: none; }
 @media (hover: hover) and (pointer: fine) {
   .app--pc .tile__quick[data-pc-tip]::after { inset: auto; top: calc(100% + 6px); right: 0; }
 }
+
+/* 16.60 Colonnes de la tuile « Un projet » cliquables (décision du
+   propriétaire du 2 décembre 2026). Chaque pastille .colchip de .tile__cols
+   est un bouton : elle ouvre le projet sur sa colonne ; la dernière,
+   « +N » (.colchip--more), ouvre le projet. Au repos, rien ne change (même
+   aspect, au pixel près).
+   - Zone touchée de 44 px de haut (::after : 6 px au-dessus et 12 px
+     au-dessous de la pastille de 26 px ; 3 px de côté, la moitié de
+     l'écart entre deux pastilles). Sans rien déplacer, la place manque
+     pour 44 px partout : la pastille prend 6 px du bas de la zone du titre
+     (38 px restent, sa hauteur visible) et 6 px du haut de la première
+     carte (50 px de haut : 44 px restent). Sur deux lignes, la seconde
+     passe devant la première là où leurs zones se croisent. Avec une
+     souris (ordinateur), pas de zone en plus : rien n'est pris au titre
+     ni aux cartes.
+   - Appuyée (et survolée sur ordinateur) : fond plus soutenu
+     (--color-border, comme .tile__row:active) ; le nom lu dit ce que fait
+     le bouton (« Ouvrir la colonne À faire de Travaux maison (2 cartes) »),
+     jamais la couleur seule. */
+.tile__cols > .colchip { position: relative; margin: 0; border: 0; }
+.tile__cols > .colchip::after { content: ""; position: absolute; inset: -6px -3px -12px; }
+.tile__cols > .colchip:active { background: var(--color-border); }
+.app--pc .tile__cols > .colchip:hover { background: var(--color-border); }
+@media (hover: hover) and (pointer: fine) {
+  .app--pc .tile__cols > .colchip::after { inset: 0 -3px; }
+}
+
+/* 16.61 « Nouvelle liste » et « Modifier la liste » sur le téléphone
+   (décision du propriétaire du 2 décembre 2026) : le formulaire
+   (.screen > form : .topbar, .body, .footer) dans une feuille du bas
+   (.sheet.sheet--scroll), par-dessus l'écran en cours, jamais un écran
+   entier.
+   - La feuille a la hauteur de son contenu (94 % de l'écran au plus, puis
+     elle défile à l'intérieur) : elle grandit avec « Pour qui ? » (envies)
+     ou les options des tâches.
+   - La barre du haut du formulaire est remplacée par l'en-tête de la
+     feuille (titre, croix), comme dans la fenêtre de l'ordinateur.
+   - Le pied (« Enregistrer ») reste collé en bas quand la feuille défile,
+     comme .rdv-actions (la feuille n'a plus de marge en bas : c'est le
+     pied qui garde la zone de sécurité) ; scroll-padding-bottom : un champ
+     qui reçoit le curseur n'est jamais caché sous lui. */
+.sheet:has(> .screen) { padding-bottom: 0; scroll-padding-bottom: 104px; }
+.sheet > .screen, .sheet > .screen > form, .sheet > .screen > form > .body { flex: none; min-height: auto; }
+.sheet > .screen > form > .topbar { display: none; }
+.sheet > .screen > form > .body { overflow: visible; padding: 0 0 var(--space-2); }
+.sheet > .screen > form > .footer { position: sticky; bottom: 0; z-index: 2; margin: 0 calc(-1 * var(--space-2)); padding: 12px var(--space-2) calc(12px + var(--space-2) + env(safe-area-inset-bottom, 0px)); }

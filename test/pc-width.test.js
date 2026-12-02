@@ -44,7 +44,7 @@ test('une seule largeur : --pc-col à 1 040 px, plus de variante large ni pleine
   // colonnes ont besoin de place). La liste des projets et les réglages
   // d'un projet gardent la colonne centrée.
   const app = read('public/js/app.js');
-  assert.match(app, /function mount\(screen, \{ withSide = true, listId = null, board = null \} = \{\}\) \{/);
+  assert.match(app, /function mount\(screen, \{ withSide = true, listId = null, board = null, tabsOf = null \} = \{\}\) \{/);
   assert.match(app, /const col = h\('div', \{ class: pc \? \(board \? 'pc-col pc-col--board' : 'pc-col'\) : 'shell__col' \}\);/);
   assert.doesNotMatch(app, /wide: true/);
   assert.deepEqual([...app.matchAll(/pc-col--\w+/g)].map((m) => m[0]), ['pc-col--board', 'pc-col--board'], 'le commentaire de mount et la colonne');

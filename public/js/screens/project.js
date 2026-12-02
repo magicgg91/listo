@@ -433,12 +433,25 @@ function takeAddHandOff(projectId) {
 // Première colonne d'un projet (celle du « + » de la tuile), ou null
 export const firstColumnId = (project) => byPosition(project?.columns ?? [])[0]?.id ?? null;
 
+// Pastille d'une colonne de la tuile « Un projet » de l'Accueil (2 décembre
+// 2026) : passage de relais à usage unique (app.openProjectColumn), lu une
+// seule fois, à l'arrivée dans CE projet : la colonne demandée, ou null.
+// L'écran montre alors cette colonne (téléphone) ou la fait venir en vue
+// (ordinateur) ; aucun curseur, aucun champ ouvert.
+function takeColumnHandOff(projectId) {
+  const asked = app.openProjectColumn;
+  app.openProjectColumn = null;
+  return asked?.projectId === projectId && typeof asked.columnId === 'string' ? asked.columnId : null;
+}
+
 // --- Téléphone ---
 function renderPhone(projectId, onLeave) {
   const project = () => liveProject(projectId);
   let columnId = null;
   // « + » de la tuile « Un projet » : la première colonne, la barre d'ajout prête
   let addAsked = takeAddHandOff(projectId);
+  // Pastille d'une colonne de la tuile : cette colonne (une fois)
+  let columnAsked = takeColumnHandOff(projectId);
   let filter = loadProjectFilter(projectId);
   let lastShownColumn = null;
 
@@ -533,6 +546,16 @@ function renderPhone(projectId, onLeave) {
       if (first) {
         columnId = first;
         saveProjectColumn(projectId, first);
+      }
+    }
+    // (startColumn : la colonne demandée si elle existe encore, sinon la
+    // première ; supprimée entre-temps : sans rien dire)
+    if (columnAsked) {
+      const asked = startColumn(p, columnAsked);
+      columnAsked = null;
+      if (asked) {
+        columnId = asked.id;
+        saveProjectColumn(projectId, asked.id);
       }
     }
     titleText.textContent = p.name;
@@ -649,6 +672,9 @@ function renderBoard(projectId, onLeave) {
   // « + » de la tuile « Un projet » : le champ de la première colonne, comme
   // « + Ajouter une carte » (qui met le curseur dedans), une seule fois
   let addAsked = takeAddHandOff(projectId);
+  // Pastille d'une colonne de la tuile : cette colonne amenée en vue, une
+  // seule fois (sans focus ni curseur)
+  let columnAsked = takeColumnHandOff(projectId);
 
   const title = h('h1', { class: 'pc-head__title' });
   const sub = h('p', { class: 'pc-head__sub' }, icon('kanban', 'icon--xs'), h('span', {}));
@@ -817,6 +843,17 @@ function renderBoard(projectId, onLeave) {
       rights.columns && !isSearching(query) ? h('button', { class: 'kcol kcol--new', type: 'button', onClick: () => openColumnSheet(p.id, null) }, icon('plus', 'icon--sm'), t('projets.colonne.ajouter')) : null);
     board.scrollLeft = scrollLeft;
     for (const el of board.querySelectorAll('.kcol__cards')) el.scrollTop = scrolls.get(el.dataset.column) ?? 0;
+    // Pastille de la tuile « Un projet » : la colonne demandée (sinon la
+    // première) vient en vue, une fois l'écran posé (cherchée à ce
+    // moment-là : le tableau a pu être redessiné entre-temps)
+    if (columnAsked) {
+      const asked = startColumn(p, columnAsked);
+      columnAsked = null;
+      if (asked) {
+        requestAnimationFrame(() => board.querySelector(`.kcol__cards[data-column="${CSS.escape(asked.id)}"]`)?.closest('.kcol')
+          ?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+      }
+    }
     // La carte qui avait le focus clavier le retrouve
     if (held) board.querySelector(`[data-card="${held}"] .kcard__link`)?.focus({ preventScroll: true });
   };

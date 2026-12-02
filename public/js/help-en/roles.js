@@ -46,7 +46,7 @@ export default {
       id: 'creer',
       title: "Owner: creating a list",
       blocks: [
-        "On “Lists”, tap “+” at the top right (on a computer: “New list”). Give it a title, choose the type of list (“Shopping”, “Tasks” or “Wishes”) and an icon.",
+        "On “Lists”, tap “+” at the top right (on a computer: “New list”). On a phone, “New list” opens in a sheet over the screen, as tall as what it contains (it grows with “Who is it for?” or the task options, then scrolls); “Save” stays at the bottom, the cross or Back closes it. Give it a title, choose the type of list (“Shopping”, “Tasks” or “Wishes”) and an icon.",
         { ul: [
           "Shopping list: also choose the store. Items are sorted by aisle, or by store for a “Multi” store.",
           "Task list: “Options for items” turns on priority, due date and assignment.",
@@ -59,7 +59,7 @@ export default {
       id: 'modifier',
       title: "Owner: editing the list",
       blocks: [
-        "The list's ⋮ menu, “Edit”: the title, the type, the store, the icon. For a task list, “Options for items” turns priority, due date, assignment and subtasks on or off ([[sous-taches]]); for a wish list, “Priority”. “After adding” chooses between “Stay on the list” and “Open item details”. Only the owner edits the list.",
+        "The list's ⋮ menu, “Edit” (on a phone, a sheet over the list; the cross or Back takes you back to it): the title, the type, the store, the icon. For a task list, “Options for items” turns priority, due date, assignment and subtasks on or off ([[sous-taches]]); for a wish list, “Priority”. “After adding” chooses between “Stay on the list” and “Open item details”. Only the owner edits the list.",
         { ul: [
           "Changing the type doesn't erase anything. A shopping list that becomes a task list hides its aisles, its store and its barcodes; a task list that becomes a shopping list hides priority and due date. Everything comes back if the list goes back to its original type. The form reminds you of this before saving.",
           "Changing the store: each item keeps its aisle if it's also used in the new store, otherwise it goes to the aisle with the same name; failing that, it goes to “No aisle”. The “Put items in aisles” window then opens so you can choose an aisle right away (or later, from the item's details).",

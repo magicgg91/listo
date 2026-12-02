@@ -216,7 +216,7 @@ test('écran : la quantité n\'est lue que par quantityFor (courses seulement) ;
   const list = code('public/js/screens/list.js');
   const add = list.slice(list.indexOf('async function addTyped('), list.indexOf('function whenKeyboardClosed('));
   // Envies : le bloc de découpage et de lecture n'est jamais atteint
-  assert.match(add, /if \(!whole && !isWishList\(view\.list\)\) \{\s*const plan = planBulkAdd\(text\);[\s\S]*const entries = plan\.names\.map\(\(piece\) => quantityFor\(view\.list, piece\)\);/);
+  assert.match(add, /if \(!whole && !isWishList\(view\.list\)\) \{\s*(?:\/\/[^\n]*\s*)*const plan = planBulkAdd\(text, \{ commas: commasFor\(view\.list\) \}\);[\s\S]*const entries = plan\.names\.map\(\(piece\) => quantityFor\(view\.list, piece\)\);/);
   // Un seul point de décision : l'écran n'appelle jamais readQuantity directement
   assert.doesNotMatch(list, /readQuantity/);
   assert.match(read('public/js/quantity.js'), /export function quantityFor\(list, text\) \{\s*if \(isShoppingList\(list\)\) return readQuantity\(text\);/);
@@ -227,7 +227,7 @@ test('écran : la quantité n\'est lue que par quantityFor (courses seulement) ;
   // Suggestions : sur le nom lu ; suggestion choisie avec la quantité tapée
   // Suggestions (listes de courses seulement : une liste de tâches n'en a pas,
   // et quantityFor ne lirait rien) ; suggestion choisie avec la quantité lue
-  assert.match(list, /if \(!remembersNames\(view\?\.list\) \|\| splitItems\(input\.value\)\.length > 1\) \{/);
+  assert.match(list, /if \(!remembersNames\(view\?\.list\) \|\| splitItems\(input\.value, \{ commas: commasFor\(view\?\.list\) \}\)\.length > 1\) \{/);
   assert.match(list, /const read = quantityFor\(view\?\.list, typed\);\s*const suggestions = read\.name\.length >= 2 \? computeSuggestions\(app\.data, read\.name, undefined, view\?\.list\) : \[\];/);
   assert.match(list, /addTyped\(s\.name, \{ whole: true, quantity: read\.quantity \}\)/);
   // La fiche d'un article reste la façon de corriger (champ « Quantité » inchangé)

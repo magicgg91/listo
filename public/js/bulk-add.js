@@ -2,10 +2,14 @@
 // d'une liste de courses ou de tâches (jamais d'une liste d'envies : un lien
 // contient des virgules et des points-virgules).
 //
-// Un texte est découpé aux virgules, aux points-virgules et aux retours à la
-// ligne. Une virgule entre deux chiffres n'est pas un séparateur : « 1,5 L
-// de lait » reste un seul élément. Les espaces en trop sont retirés et les
-// morceaux vides ignorés (« lait,, pain, » donne deux éléments).
+// Un texte est découpé aux points-virgules et aux retours à la ligne ; dans
+// une liste de courses seulement, aussi aux virgules (décision du 2 décembre
+// 2026 : une tâche s'écrit souvent comme une phrase, « Appeler Marc, pour le
+// devis », et reste une seule tâche). Une virgule entre deux chiffres n'est
+// pas un séparateur : « 1,5 L de lait » reste un seul élément. Les espaces en
+// trop sont retirés et les morceaux vides ignorés (« lait,, pain, » donne
+// deux éléments). L'option { commas } dit si la virgule sépare : commasFor
+// (list-types.js) la donne pour une liste.
 //
 // Module sans autre dépendance que les textes (i18n.js), testé à part
 // (test/bulk-add.test.js). Le découpage parcourt le texte caractère par
@@ -28,29 +32,29 @@ const isDigit = (char) => char >= '0' && char <= '9';
 const clean = (text) => text.normalize('NFC').replace(/\s+/g, ' ').trim();
 
 // Vrai si le texte contient au moins un séparateur (virgule décimale exclue)
-export function hasSeparator(text) {
+export function hasSeparator(text, { commas = true } = {}) {
   const value = String(text ?? '');
   for (let i = 0; i < value.length; i++) {
-    if (isSeparatorAt(value, i)) return true;
+    if (isSeparatorAt(value, i, commas)) return true;
   }
   return false;
 }
 
-function isSeparatorAt(text, i) {
+function isSeparatorAt(text, i, commas = true) {
   const char = text[i];
   if (char === ';' || char === '\n' || char === '\r') return true;
-  if (char !== ',') return false;
+  if (char !== ',' || !commas) return false;
   // Virgule décimale : un chiffre juste avant ET juste après
   return !(isDigit(text[i - 1] ?? '') && isDigit(text[i + 1] ?? ''));
 }
 
 // Découpe un texte en noms nettoyés, sans morceau vide
-export function splitItems(text) {
+export function splitItems(text, { commas = true } = {}) {
   const value = String(text ?? '');
   const pieces = [];
   let start = 0;
   for (let i = 0; i <= value.length; i++) {
-    if (i === value.length || isSeparatorAt(value, i)) {
+    if (i === value.length || isSeparatorAt(value, i, commas)) {
       const piece = clean(value.slice(start, i));
       if (piece) pieces.push(piece);
       start = i + 1;
@@ -63,8 +67,8 @@ export function splitItems(text) {
 // { names } si tout est bon, sinon { error } (phrase à afficher, qui dit
 // quel morceau pose problème). 20 éléments au plus, 100 caractères au plus
 // chacun.
-export function planBulkAdd(text, { max = BULK_MAX, nameMax = ITEM_NAME_MAX } = {}) {
-  const names = splitItems(text);
+export function planBulkAdd(text, { max = BULK_MAX, nameMax = ITEM_NAME_MAX, commas = true } = {}) {
+  const names = splitItems(text, { commas });
   if (names.length > max) return { error: tooMany() };
   const index = names.findIndex((name) => name.length > nameMax);
   if (index !== -1) {

@@ -35,7 +35,7 @@
 //   chaque ligne, « Réserver » au bout d'un souhait libre. Mêmes données,
 //   mêmes actions, mêmes droits (revérifiés par le serveur).
 
-import { isShoppingList, isWishList, typeLabel, typeIcon } from '../list-types.js';
+import { isShoppingList, isWishList, typeLabel, typeIcon, commasFor } from '../list-types.js';
 import { wishForLabel, formatPrice, parsePrice, priceInputText, cleanLink, LINK_MAX } from '../wishes.js';
 import { h, icon, iconButton, avatar, field, replace, errorNote, multiBadge, LABEL_INPUT } from '../dom.js';
 import { errorMessage } from '../api.js';
@@ -1427,7 +1427,7 @@ export function renderList(listId, onLeave) {
       return;
     }
     // Plusieurs éléments tapés d'un coup : pas de suggestions (+ ou Entrée les ajoutent tous)
-    if (!remembersNames(view?.list) || splitItems(input.value).length > 1) {
+    if (!remembersNames(view?.list) || splitItems(input.value, { commas: commasFor(view?.list) }).length > 1) {
       suggestBox.hidden = true;
       return;
     }
@@ -1497,7 +1497,9 @@ export function renderList(listId, onLeave) {
     if (!view) return;
     let name = text.replace(/\s+/g, ' ').trim();
     if (!whole && !isWishList(view.list)) {
-      const plan = planBulkAdd(text);
+      // Courses : virgules, points-virgules, retours à la ligne ; tâches :
+      // points-virgules et retours à la ligne seulement (commasFor)
+      const plan = planBulkAdd(text, { commas: commasFor(view.list) });
       if (plan.error) {
         toast(plan.error); // annoncé (role="status") ; le texte reste dans le champ
         return;

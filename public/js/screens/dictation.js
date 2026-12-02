@@ -35,7 +35,7 @@ import { dictationOn } from '../features.js';
 import { createDictation, dictationSupported, recognitionOf, recognitionLang, micState } from '../dictation.js';
 import { splitItems } from '../bulk-add.js';
 import { countItems } from '../words.js';
-import { isWishList } from '../list-types.js';
+import { isWishList, commasFor } from '../list-types.js';
 import { NOTE_BODY_MAX } from '../notes.js';
 
 // Le micro est-il proposé ? « Dictée vocale » activée dans Réglages ›
@@ -166,7 +166,7 @@ export function listDictation({ input, field, addbar, getList, canUse, scanButto
   // pendant l'écoute et après, tant que le champ garde le texte dicté
   function showHint() {
     const list = getList();
-    const count = dictated !== null && input.value === dictated && list && !isWishList(list) ? splitItems(input.value).length : 0;
+    const count = dictated !== null && input.value === dictated && list && !isWishList(list) ? splitItems(input.value, { commas: commasFor(list) }).length : 0;
     if (count > 1) replace(hint, icon('layers', 'icon--xs'), t('dictee.plusieurs', { items: countItems(count, list) }));
     hint.hidden = count < 2;
     if (under) under.hidden = hint.hidden && pill.hidden;

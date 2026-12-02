@@ -474,7 +474,7 @@ test('listes : rien n\'est ajouté sans « + » ou Entrée ; « + » pendant l\'
   assert.match(screen, /dictation\.refresh\(\); \/\/ barre cachée ou lecture seule : ni micro ni écoute/);
   assert.match(screen, /canUse: \(\) => editable\(\) && !addbar\.hidden,/);
   // « 3 articles seront ajoutés » : courses et tâches seulement (jamais les envies)
-  assert.match(list, /list && !isWishList\(list\) \? splitItems\(input\.value\)\.length : 0;/);
+  assert.match(list, /list && !isWishList\(list\) \? splitItems\(input\.value, \{ commas: commasFor\(list\) \}\)\.length : 0;/);
   assert.equal(fr['dictee.plusieurs'], '{items} seront ajoutés');
   assert.equal(en['dictee.plusieurs'], '{items} will be added');
 });

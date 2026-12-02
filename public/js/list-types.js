@@ -66,6 +66,10 @@ export function typeOf(list) {
 
 // Ce que le type utilise
 export const isShoppingList = (list) => typeOf(list) === 'shopping'; // magasin, rayons, scan, codes-barres, mémoire des noms
+// Ajout de plusieurs éléments d'un coup (bulk-add.js) : la virgule sépare
+// dans une liste de courses seulement ; dans une liste de tâches, points-
+// virgules et retours à la ligne (décision du 2 décembre 2026)
+export const commasFor = (list) => isShoppingList(list);
 // Priorité : listes de tâches et d'envies (désactivée au départ, le
 // propriétaire l'active) ; échéance : listes de tâches seulement
 export const usesPriority = (list) => ['tasks', 'wishes'].includes(typeOf(list));

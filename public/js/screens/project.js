@@ -418,10 +418,27 @@ export function renderProject(projectId, onLeave) {
   return isDesktop() ? renderBoard(projectId, onLeave) : renderPhone(projectId, onLeave);
 }
 
+// « + » de la tuile « Un projet » de l'Accueil (2 décembre 2026) : passage
+// de relais à usage unique (app.openProjectAdd, comme app.openDeadlines) ;
+// vrai une seule fois, à l'arrivée dans CE projet. L'écran l'ouvre alors
+// sur sa première colonne, le champ d'ajout prêt, curseur dedans (geste
+// fait pour écrire, test/focus.test.js), exactement comme « + Ajouter une
+// carte » ; jamais autrement (aucun autre curseur automatique).
+function takeAddHandOff(projectId) {
+  const asked = app.openProjectAdd === projectId;
+  app.openProjectAdd = null;
+  return asked;
+}
+
+// Première colonne d'un projet (celle du « + » de la tuile), ou null
+export const firstColumnId = (project) => byPosition(project?.columns ?? [])[0]?.id ?? null;
+
 // --- Téléphone ---
 function renderPhone(projectId, onLeave) {
   const project = () => liveProject(projectId);
   let columnId = null;
+  // « + » de la tuile « Un projet » : la première colonne, la barre d'ajout prête
+  let addAsked = takeAddHandOff(projectId);
   let filter = loadProjectFilter(projectId);
   let lastShownColumn = null;
 
@@ -511,6 +528,13 @@ function renderPhone(projectId, onLeave) {
       return;
     }
     const rights = projectRights(p.role);
+    if (addAsked) {
+      const first = firstColumnId(p);
+      if (first) {
+        columnId = first;
+        saveProjectColumn(projectId, first);
+      }
+    }
     titleText.textContent = p.name;
     document.title = `${p.name} · Listo`;
     sub.textContent = projectSub(p, false);
@@ -571,6 +595,12 @@ function renderPhone(projectId, onLeave) {
     replace(panel, cards.length
       ? cards.map((card) => cardFace(card, p))
       : h('p', { class: 'kempty' }, filtering ? t('projets.colonne.videFiltre') : t('projets.colonne.vide', { name: column?.name ?? '' })));
+    // Geste fait pour écrire (« + » de la tuile « Un projet » de l'Accueil) :
+    // le curseur dans la barre d'ajout de la première colonne, une seule fois
+    if (addAsked) {
+      addAsked = false;
+      if (!addbar.hidden) queueMicrotask(() => input.focus());
+    }
   };
 
   // Appui long et glisser ; glissement de côté pour changer de colonne
@@ -616,6 +646,9 @@ function renderBoard(projectId, onLeave) {
   let filter = loadProjectFilter(projectId);
   let showAllLabels = false;
   let adding = null; // colonne où l'on écrit une nouvelle carte (curseur dans son champ)
+  // « + » de la tuile « Un projet » : le champ de la première colonne, comme
+  // « + Ajouter une carte » (qui met le curseur dedans), une seule fois
+  let addAsked = takeAddHandOff(projectId);
 
   const title = h('h1', { class: 'pc-head__title' });
   const sub = h('p', { class: 'pc-head__sub' }, icon('kanban', 'icon--xs'), h('span', {}));
@@ -757,6 +790,10 @@ function renderBoard(projectId, onLeave) {
       return;
     }
     const rights = projectRights(p.role);
+    if (addAsked) {
+      addAsked = false;
+      if (rights.createCards) adding = firstColumnId(p);
+    }
     title.textContent = p.name;
     document.title = `${p.name} · Listo`;
     sub.lastChild.textContent = projectSub(p, true);

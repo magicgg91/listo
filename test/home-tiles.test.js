@@ -52,11 +52,12 @@ test('réglage de départ : Accueil affiché, toutes les tuiles dans l\'ordre d\
   assert.deepEqual(WIDE_TILES, ['deadlines', 'gifts', 'projects']);
   // (Accueil à la carte, 1er décembre 2026 : largeurs et contenu des
   // tuiles, valeurs de départ = l'Accueil d'avant ; test/accueil-perso.test.js)
+  // (2 décembre 2026 : trois notes au départ, « + » dans le titre des tuiles)
   assert.deepEqual(defaultHome(), {
     enabled: true, start: 'lists', order: HOME_TILES, hidden: [], projectsTile: { mode: 'cards', projectId: null },
     widths: { deadlines: 'full', lists: 'half', notes: 'half', gifts: 'full', account: 'half', projects: 'full' },
     agendaTile: { appointments: true, tasks: true, counts: true, below: 'today', next: 3 },
-    listsTile: { mode: 'types', listIds: [] }, notesTile: { count: 2 }, giftsTile: { count: 3 },
+    listsTile: { mode: 'types', listIds: [] }, notesTile: { count: 3 }, giftsTile: { count: 3 },
   });
   for (const value of [null, undefined, 'abîmé', 42, {}]) assert.deepEqual(normalizeHome(value), defaultHome());
   assert.equal(firstScreen(null), 'home');
@@ -301,7 +302,7 @@ test('copie locale : synchronisation, opération hors ligne (mêmes règles), co
 
 test('Accueil : tuiles dans l\'ordre choisi, sans les masquées, une tuile seule en pleine largeur ; coupé, il mène au premier écran', () => {
   const home = code('public/js/screens/home.js');
-  assert.match(home, /import \{ shownTiles, tileLayout, firstScreen, fullTiles, normalizeHome, notesShown, giftsShown, pcTileSpans, PC_COLUMNS \} from '\.\.\/home-tiles\.js';/);
+  assert.match(home, /import \{ shownTiles, tileLayout, firstScreen, fullTiles, normalizeHome, notesShown, giftsShown, pcTileSpans, PC_COLUMNS, tileQuickAdds \} from '\.\.\/home-tiles\.js';/);
   // (Accueil à la carte : la largeur choisie de chaque tuile ; « À offrir »
   // retirée avant la disposition quand je n'ai rien réservé)
   assert.match(home, /const names = shownTiles\(home, shownFeatures\(\)\)\.filter\(\(name\) => name !== 'gifts' \|\| hasGifts\(app\.data, app\.user\.id\)\);/);

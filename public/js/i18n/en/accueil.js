@@ -24,13 +24,17 @@ export default {
   // Tuile « Listes »
   'accueil.listes': 'Lists',
   'accueil.listes.aucune': 'No lists',
-  'accueil.listes.nouvelle': 'New list',
 
   // Tuile « Notes »
   'accueil.notes': 'Notes',
   'accueil.notes.lu': { one: 'Notes, {count} note', other: 'Notes, {count} notes' },
   'accueil.notes.aucune': 'No notes',
-  'accueil.notes.nouvelle': 'New note',
+
+  // « + » dans le titre des tuiles (2 décembre 2026)
+  'accueil.plus.agenda': 'New appointment',
+  'accueil.plus.listes': 'New list',
+  'accueil.plus.notes': 'New note',
+  'accueil.plus.carte': 'New card in {name}',
 
   // Tuile « Compte »
   'accueil.compte': 'Account',

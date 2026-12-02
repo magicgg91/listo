@@ -15,7 +15,6 @@ export default {
   'dictee.plusieurs': '{items} will be added',
 
   'dictee.note.dicter': 'Dictate a note',
-  'dictee.note.tuile': 'Dictate',
   'dictee.note.titre': 'Dictated note',
   'dictee.note.reprendre.toucher': 'Tap to resume',
   'dictee.note.reprendre.cliquer': 'Click to resume',

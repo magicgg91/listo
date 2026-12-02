@@ -38,6 +38,15 @@
 //   dans la grille de trois colonnes (à toutes les largeurs) ; la tuile
 //   d'avant s'étire pour ne laisser aucun trou (pcTileSpans) ; une
 //   tuile de deux colonnes ou plus montre le contenu d'une tuile large.
+// - « + » dans le titre des tuiles (décision du propriétaire du 2 décembre
+//   2026 ; maquettes design/accueil-perso/plus, kit 16.59) : Agenda
+//   « Nouveau rendez-vous » (la feuille du jour, sur l'Accueil), Listes
+//   « Nouvelle liste », Notes « Nouvelle note » (la note s'ouvre, curseur
+//   dans le texte), et Projets en « Un projet » seulement « Nouvelle carte
+//   dans … » (le projet sur sa première colonne, champ d'ajout prêt). Un
+//   bouton à côté du titre, jamais dedans ; seulement quand la personne
+//   peut le faire (home-tiles.js, tileQuickAdds). Plus de ligne « Nouvelle
+//   note » ni « Dicter » dans la tuile Notes : pas de dictée sur l'Accueil.
 // - Accueil coupé dans les Réglages : cet écran mène tout de suite au
 //   premier écran choisi (app.js le fait aussi pour #/accueil).
 // - Chaque ligne est un vrai bouton (au moins 44 px), lu avec son nombre
@@ -72,7 +81,6 @@ import { progressLabel } from '../words.js';
 import { dueDateLabel } from '../format.js';
 import { setPcListType } from './pc-side.js';
 import { sortedNotes, titleOf, openQuickNote } from './notes.js';
-import { dictationAvailable, openDictatedNote } from './dictation.js';
 import { projectsInOrder, openNewProject, compareNames } from './projects.js';
 import { myCards, urgentCards, projectUnread, columnCounts } from '../project-view.js';
 import { projectsTileShown, projectRows, projectTileCards, chipsShown, TILE_ROWS, HALF_TILE_ROWS } from '../projects-tile.js';
@@ -83,7 +91,8 @@ import { computeGifts, recentGifts, hasGifts } from '../gifts.js';
 import { openGift, forLabel } from './gifts.js';
 import { lockWhenFits } from '../scroll-lock.js';
 import { bell } from '../bell.js';
-import { shownTiles, tileLayout, firstScreen, fullTiles, normalizeHome, notesShown, giftsShown, pcTileSpans, PC_COLUMNS } from '../home-tiles.js';
+import { shownTiles, tileLayout, firstScreen, fullTiles, normalizeHome, notesShown, giftsShown, pcTileSpans, PC_COLUMNS, tileQuickAdds } from '../home-tiles.js';
+import { openAppointmentForm } from './appointment.js';
 import { t } from '../i18n.js';
 
 // --- Morceaux d'une tuile (balisage de design/accueil-notes) ---
@@ -94,14 +103,33 @@ import { t } from '../i18n.js';
 // muette pour les lecteurs d'écran (le nombre est dans spoken)
 // (« toute la largeur » sur le téléphone : tile--wide, posé par renderHome
 // d'après tileLayout ; sur ordinateur, tile--span2… d'après pcTileSpans) ; aside : petit texte à droite du titre (tuile Agenda :
-// ce qu'elle compte, « Rendez-vous et tâches » ; lu avec le titre)
-function tile(name, iconName, onOpen, rows, { spoken = null, count = null, dot = false, aside = null } = {}) {
+// ce qu'elle compte, « Rendez-vous et tâches » ; lu avec le titre) ;
+// quick : le « + » de la tuile (quickButton, 2 décembre 2026) : la ligne
+// du titre devient une rangée .tile__top, le titre puis le « + », à côté
+// et jamais dedans (le titre ouvre toujours l'écran)
+function tile(name, iconName, onOpen, rows, { spoken = null, count = null, dot = false, aside = null, quick = null } = {}) {
+  const head = h('button', { class: 'tile__head', type: 'button', 'aria-label': spoken, onClick: onOpen }, icon(iconName), h('span', { class: 'tile__name' }, name),
+    dot ? h('span', { class: 'tile__dot', 'aria-hidden': 'true' }) : null,
+    aside ? h('span', { class: 'tile__aside' }, aside) : null,
+    count ? h('span', { class: 'count', 'aria-hidden': 'true' }, String(count)) : null);
   return h('section', { class: 'card tile', 'aria-label': name },
-    h('button', { class: 'tile__head', type: 'button', 'aria-label': spoken, onClick: onOpen }, icon(iconName), h('span', { class: 'tile__name' }, name),
-      dot ? h('span', { class: 'tile__dot', 'aria-hidden': 'true' }) : null,
-      aside ? h('span', { class: 'tile__aside' }, aside) : null,
-      count ? h('span', { class: 'count', 'aria-hidden': 'true' }, String(count)) : null),
+    quick ? h('div', { class: 'tile__top' }, head, quick) : head,
     rows);
+}
+
+// « + » dans le titre d'une tuile (décision du propriétaire du 2 décembre
+// 2026 ; maquettes design/accueil-perso/plus, kit 16.59) : un disque bleu
+// clair de 32 px (28 px sur ordinateur) dans une zone touchée de 44 × 44 px,
+// le signe « + » (jamais la couleur seule), un nom lu (« Nouvelle note »),
+// repris par l'info-bulle de l'ordinateur (data-pc-tip). key : data-quick
+// (agenda, lists, notes, card) ; dialog : il ouvre une feuille.
+// Il n'existe que si la personne peut faire ce qu'il propose
+// (home-tiles.js, tileQuickAdds) ; le serveur revérifie tout.
+function quickButton(key, label, onClick, { dialog = false } = {}) {
+  return h('button', {
+    class: 'tile__quick', type: 'button', 'aria-label': label, 'data-pc-tip': label, 'data-quick': key,
+    'aria-haspopup': dialog ? 'dialog' : null, onClick,
+  }, h('span', { class: 'tile__disc' }, icon('plus')));
 }
 
 // Lignes d'une tuile (liste à puces sans puces)
@@ -120,28 +148,11 @@ function row({ label, spoken = null, count = null, tone = '', dot = false, lead 
       : h('span', { class: `count${tone ? ` count--${tone}` : ''}`, 'aria-hidden': 'true' }, String(count)));
 }
 
-// Ligne d'ajout (« Nouvelle liste ») : fond bleu clair, « + »
+// Ligne d'ajout (« Nouveau projet ») : fond bleu clair, « + »
 const addRow = (label, onClick) => h('button', { class: 'tile__row tile__row--add', type: 'button', onClick },
   icon('plus', 'icon--sm'), h('span', { class: 'tile__label' }, label));
 
 const emptyText = (text) => h('p', { class: 'tile__empty' }, text);
-
-// Ligne « Dicter » (tuile Notes, sous « Nouvelle note » ; « Dictée vocale »
-// activée dans Réglages › Fonctions, navigateur qui reconnaît la voix) :
-// même style, un micro ; nom lu « Dicter une note » (« Dicter une note »
-// ne tient pas en demi-largeur). Ouvre la feuille « Note dictée » (screens/
-// dictation.js) ; hors ligne : grisée, micro barré, un appui le dit.
-function dictateRow() {
-  const offline = navigator.onLine === false;
-  const button = h('button', {
-    class: 'tile__row tile__row--add dictee-btn',
-    type: 'button',
-    'aria-label': t('dictee.note.dicter'),
-    'aria-disabled': offline ? 'true' : null,
-    onClick: () => openDictatedNote({ returnTo: button }),
-  }, icon(offline ? 'mic-off' : 'mic', 'icon--sm'), h('span', { class: 'tile__label' }, t('dictee.note.tuile')));
-  return button;
-}
 
 // --- Les tuiles ---
 
@@ -159,8 +170,13 @@ function dictateRow() {
 // rien, les rendez-vous (ou les tâches) du jour, ou les 2, 3 ou 5
 // prochains ; en « Moitié » (wide faux), les trois nombres l'un sous
 // l'autre et des lignes d'une seule ligne. Au départ : la tuile d'avant.
-function deadlinesTile(wide) {
+// « + » du titre (2 décembre 2026 ; withQuick : rendez-vous utilisés,
+// appointmentsOn, case « Agenda » de l'Admin pour un invité comprise) : la
+// feuille « Nouveau rendez-vous » du jour, sur l'Accueil, comme le « + »
+// de l'Agenda (aucun curseur mis tout seul).
+function deadlinesTile(wide, withQuick = false) {
   const open = () => navigate('deadlines');
+  const quick = withQuick ? quickButton('agenda', t('accueil.plus.agenda'), (event) => openAppointmentForm({ date: todayKey(), returnTo: event.currentTarget }), { dialog: true }) : null;
   const options = { today: todayKey(), now: nowTime(), mine: effectiveMine(app.data, loadDeadlineScope()), me: app.user.id };
   const choice = normalizeHome(app.data.home).agendaTile;
   const view = agendaTileView(app.data, choice, { ...options, appointmentsUsed: appointmentsOn(app.data, app.user?.role) });
@@ -176,7 +192,7 @@ function deadlinesTile(wide) {
   // Rien du tout : « Aucune échéance » (« Aucun rendez-vous » avec les
   // rendez-vous seulement)
   if (counts.every((row) => row.count === 0) && !below) {
-    return tile(t('accueil.echeances'), 'calendar', open, emptyText(t(shown.kinds === 'appointments' ? 'accueil.agenda.aucunRendezVous' : 'accueil.echeances.aucune')));
+    return tile(t('accueil.echeances'), 'calendar', open, emptyText(t(shown.kinds === 'appointments' ? 'accueil.agenda.aucunRendezVous' : 'accueil.echeances.aucune')), { quick });
   }
   // Ce qui est compté, à droite du titre (pleine largeur seulement) :
   // quand ce n'est pas le choix de départ (une seule des deux cases, ou
@@ -192,7 +208,7 @@ function deadlinesTile(wide) {
         h('span', { class: 'tile__label' }, line.label)))))
     // En « Moitié » : l'un sous l'autre (le mot, puis le nombre)
     : rowsOf(counts.map((line) => row({ label: line.label, spoken: line.spoken(line.count), count: line.count, tone: line.count ? line.tone : '', onClick: line.onClick })));
-  return tile(t('accueil.echeances'), 'calendar', open, [stats, below], { aside });
+  return tile(t('accueil.echeances'), 'calendar', open, [stats, below], { aside, quick });
 }
 
 // Libellés des trois nombres : { clé: { label, spoken(count), tone } }.
@@ -328,8 +344,12 @@ function entryRow(info, wide) {
 // Listes : une ligne par type que la personne a, avec son nombre de listes
 // et le point des nouveautés. Une ligne ouvre « Listes » sur ce type :
 // téléphone, le filtre retenu sur l'appareil ; ordinateur, le type choisi
-// dans le menu de gauche.
-function listsTile(pc) {
+// dans le menu de gauche. « + » du titre (2 décembre 2026 ; withQuick :
+// Listes utilisées) : le formulaire « Nouvelle liste », comme le « + » de
+// l'écran Listes (sa croix ramène à l'Accueil) ; il remplace la ligne
+// « Nouvelle liste » d'une tuile sans liste (« Aucune liste » reste).
+function listsTile(pc, withQuick = false) {
+  const quick = withQuick ? quickButton('lists', t('accueil.plus.listes'), () => navigate('newList')) : null;
   const pick = (type) => {
     if (pc) setPcListType(type);
     else if (type !== null) saveTypeFilter(type);
@@ -359,11 +379,11 @@ function listsTile(pc) {
         dot: news,
         onClick: () => navigate('list', { id: list.id }),
       });
-    })));
+    })), { quick });
   }
   const types = listCountsByType(app.data);
   return tile(t('accueil.listes'), 'tasks', open, types.length === 0
-    ? [emptyText(t('accueil.listes.aucune')), rowsOf([addRow(t('accueil.listes.nouvelle'), () => navigate('newList'))])]
+    ? emptyText(t('accueil.listes.aucune'))
     : rowsOf(types.map(({ type, count, news }) => row({
       label: TYPE_LABELS[type],
       spoken: news ? t('listes.type.lu.nouveautes', { type: TYPE_LABELS[type], count }) : t('listes.type.lu', { type: TYPE_LABELS[type], count }),
@@ -373,37 +393,37 @@ function listsTile(pc) {
         pick(type);
         navigate('lists');
       },
-    }))));
+    }))), { quick });
 }
 
 // Notes : le nombre de notes (pastille au bout du titre, « Notes, 12 notes »
-// au lecteur d'écran ; décision du 23 novembre 2026), les dernières modifiées (deux ;
-// quatre sur ordinateur ; au choix de chacun depuis le 1er décembre 2026 :
-// 2, 3 ou 5, deux de plus sur ordinateur, home-tiles.js, notesShown), et
-// « Nouvelle note » (saisie rapide, le curseur va dans le texte). Une note
-// ouvre son écran ; le titre ouvre l'écran Notes.
-function notesTile(pc) {
+// au lecteur d'écran ; décision du 23 novembre 2026), les dernières
+// modifiées (trois ; cinq sur ordinateur ; au choix de chacun depuis le
+// 1er décembre 2026 : 2, 3 ou 5, deux de plus sur ordinateur,
+// home-tiles.js, notesShown). « + » du titre (2 décembre 2026 ; withQuick :
+// Notes utilisées) : une nouvelle note s'ouvre, le curseur dans le texte
+// (geste fait pour écrire, test/focus.test.js) ; il remplace la grande
+// ligne « + Nouvelle note » et la ligne « Dicter » (plus de dictée sur
+// l'Accueil : elle reste dans Notes et dans les listes), et la place
+// libérée montre une note de plus. Une note ouvre son écran ; le titre
+// ouvre l'écran Notes.
+function notesTile(pc, withQuick = false) {
   const notes = sortedNotes('recent');
   const latest = [...notes].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, notesShown(app.data.home, pc));
-  const add = addRow(t('accueil.notes.nouvelle'), () => openQuickNote());
-  // « Dicter », juste sous « Nouvelle note » (dictée vocale activée)
-  const dictate = dictationAvailable() ? dictateRow() : null;
+  const quick = withQuick ? quickButton('notes', t('accueil.plus.notes'), () => openQuickNote()) : null;
   const open = () => navigate('notes');
-  if (!notes.length) return tile(t('accueil.notes'), 'note', open, [emptyText(t('accueil.notes.aucune')), rowsOf([add, dictate].filter(Boolean))]);
+  if (!notes.length) return tile(t('accueil.notes'), 'note', open, emptyText(t('accueil.notes.aucune')), { quick });
   return tile(t('accueil.notes'), 'note', open, [
-    rowsOf([
+    rowsOf(
       // Note modifiée par quelqu'un d'autre depuis ma dernière lecture : le
       // point des nouveautés (et dans le nom lu, jamais la couleur seule)
-      ...latest.map((note) => {
+      latest.map((note) => {
         const news = isNoteUnread(app.data, note.id);
         return h('button', { class: 'tile__row', type: 'button', 'aria-label': news ? t('notes.tuile.nouveautes', { name: titleOf(note) }) : null, onClick: () => navigate('note', { id: note.id }) },
           h('span', { class: 'tile__label' }, titleOf(note)),
           news ? h('span', { class: 'tile__dot', 'aria-hidden': 'true' }) : null);
-      }),
-      add,
-      ...(dictate ? [dictate] : []),
-    ]),
-  ], { spoken: t('accueil.notes.lu', { count: notes.length }), count: notes.length });
+      })),
+  ], { spoken: t('accueil.notes.lu', { count: notes.length }), count: notes.length, quick });
 }
 
 // « À offrir » (gifts.js) : seulement si j'ai au moins une réservation ou
@@ -437,8 +457,10 @@ function giftsTile() {
 // « Nouveau projet » (quel que soit le choix). Le titre ouvre l'écran
 // « Projets » (« Un projet » : ce projet). En « Moitié » (wide faux ;
 // Accueil à la carte) : deux lignes courtes (projects-tile.js,
-// HALF_TILE_ROWS).
-function projectsTile(wide) {
+// HALF_TILE_ROWS). withQuick : le « + » de « Un projet » (seulement pour
+// qui peut y créer des cartes, home-tiles.js, tileQuickAdds) ; jamais en
+// « Mes cartes » ni en « Mes projets ».
+function projectsTile(wide, withQuick = false) {
   const projects = projectsInOrder();
   const open = () => navigate('projects');
   if (!projects.length) {
@@ -449,7 +471,7 @@ function projectsTile(wide) {
   }
   const shown = projectsTileShown(app.data.home, app.data);
   if (shown.mode === 'projects') return myProjectsTile(open, wide);
-  if (shown.mode === 'project') return oneProjectTile(shown.project, wide);
+  if (shown.mode === 'project') return oneProjectTile(shown.project, wide, withQuick);
   return myCardsTile(projects, open, wide);
 }
 
@@ -533,9 +555,18 @@ function myProjectsTile(open, wide = true) {
 // puis mes deux cartes les plus urgentes de ce projet. Aucune carte pour
 // moi : toutes les colonnes, sur autant de lignes qu'il faut (la place des
 // cartes leur sert ; choix du propriétaire du 25 novembre 2026), puis
-// « Aucune carte pour vous ».
-function oneProjectTile(project, wide = true) {
+// « Aucune carte pour vous ». « + » du titre (2 décembre 2026 ; withQuick :
+// propriétaire, « Peut modifier », Contributeur ; jamais « Lecture seule »),
+// nom lu « Nouvelle carte dans Travaux maison » : le projet s'ouvre sur sa
+// première colonne, le champ d'ajout ouvert, curseur dedans, comme « + Ajouter
+// une carte » (passage de relais à usage unique app.openProjectAdd, lu par
+// screens/project.js).
+function oneProjectTile(project, wide = true, withQuick = false) {
   const open = () => navigate('project', { id: project.id });
+  const quick = withQuick ? quickButton('card', t('accueil.plus.carte', { name: project.name }), () => {
+    app.openProjectAdd = project.id;
+    navigate('project', { id: project.id });
+  }) : null;
   const { count, urgent } = projectTileCards(app.data, app.user.id, project.id, todayKey(), nowTime());
   const news = projectUnread(app.data, project.id);
   const cols = columnCounts(app.data, project);
@@ -552,7 +583,7 @@ function oneProjectTile(project, wide = true) {
     urgent.length
       ? rowsOf(urgent.map((card) => cardRow(card, project, { withProject: false, short: !wide })))
       : emptyText(t('accueil.projets.aucuneCarte')),
-  ], { spoken, count: count || null, dot: news });
+  ], { spoken, count: count || null, dot: news, quick });
 }
 
 // Pastilles des colonnes de la tuile « Un projet » sur deux lignes au plus
@@ -629,6 +660,9 @@ function pcLayout(names, home) {
 
 export function renderHome(onLeave) {
   const pc = isDesktop();
+  // Relais du « + » de « Un projet » jamais laissé en attente (il ne sert
+  // qu'à l'arrivée dans le projet juste après l'appui)
+  app.openProjectAdd = null;
   const tiles = h('div', { class: 'tiles' });
   const content = h('div', { class: 'scroll home-scroll' }, tiles);
   // Tout tient dans l'écran : rien ne défile (scroll-lock.js)
@@ -668,7 +702,21 @@ export function renderHome(onLeave) {
     const home = app.data.home;
     const names = shownTiles(home, shownFeatures()).filter((name) => name !== 'gifts' || hasGifts(app.data, app.user.id));
     const layout = pc ? pcLayout(names, home) : tileLayout(names, fullTiles(home));
-    const build = { deadlines: deadlinesTile, lists: () => listsTile(pc), gifts: giftsTile, notes: () => notesTile(pc), account: accountTile, projects: projectsTile };
+    // « + » des tuiles (2 décembre 2026) : seulement ce que la personne
+    // peut faire (home-tiles.js, tileQuickAdds)
+    const quick = tileQuickAdds({
+      features: shownFeatures(),
+      appointments: appointmentsOn(app.data, app.user?.role),
+      project: projectsTileShown(home, app.data).project,
+    });
+    const build = {
+      deadlines: (wide) => deadlinesTile(wide, quick.deadlines),
+      lists: () => listsTile(pc, quick.lists),
+      gifts: giftsTile,
+      notes: () => notesTile(pc, quick.notes),
+      account: accountTile,
+      projects: (wide) => projectsTile(wide, quick.projects),
+    };
     const present = layout.map(({ name, wide, span }) => [name, build[name](wide), wide, span]).filter(([, el]) => el);
     if (pc) present.forEach(([, el, , span]) => { if (span > 1) el.classList.add(`tile--span${span}`); });
     else present.forEach(([, el, wide]) => el.classList.toggle('tile--wide', wide));

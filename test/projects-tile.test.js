@@ -317,7 +317,7 @@ test('copie locale : choix appliqué tout de suite, hors ligne compris (mêmes r
 test('Accueil : les trois contenus de la tuile, textes posés sans HTML, rien demandé au serveur', () => {
   const home = code('public/js/screens/home.js');
   assert.doesNotMatch(home, /innerHTML|insertAdjacentHTML|outerHTML|\.focus\(/);
-  assert.match(home, /const shown = projectsTileShown\(app\.data\.home, app\.data\);\s*if \(shown\.mode === 'projects'\) return myProjectsTile\(open, wide\);\s*if \(shown\.mode === 'project'\) return oneProjectTile\(shown\.project, wide\);\s*return myCardsTile\(projects, open, wide\);/);
+  assert.match(home, /const shown = projectsTileShown\(app\.data\.home, app\.data\);\s*if \(shown\.mode === 'projects'\) return myProjectsTile\(open, wide\);\s*if \(shown\.mode === 'project'\) return oneProjectTile\(shown\.project, wide, withQuick\);\s*return myCardsTile\(projects, open, wide\);/);
   // « Mes cartes » : trois cartes (deux courtes en « Moitié », Accueil à la
   // carte) ; « Un projet » : sans le nom du projet
   assert.match(home, /urgentCards\(app\.data, app\.user\.id, todayKey\(\), nowTime\(\), wide \? TILE_ROWS : HALF_TILE_ROWS\)/);

@@ -115,7 +115,7 @@ export default {
   'reglages.accueil.listes.aucune': 'No lists yet',
   'reglages.accueil.notes.nombre': { one: '{count} note', other: '{count} notes' },
   'reglages.accueil.notes.combien': 'Notes shown',
-  'reglages.accueil.notes.detail': 'The most recently changed, then “New note”. Two more on a computer.',
+  'reglages.accueil.notes.detail': 'The most recently changed; the “+” in the title creates a note. Two more on a computer.',
   'reglages.accueil.offrir.nombre': { one: '{count} gift', other: '{count} gifts' },
   'reglages.accueil.offrir.combien': 'Gifts shown',
 

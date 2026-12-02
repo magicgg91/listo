@@ -72,11 +72,12 @@ const ALLOWED_FOCUS = new Map([
   // Fiche d'une tâche : sous-pages (décision du 11 novembre 2026)
   // Changement d'écran : le titre h1 du nouvel écran (tabindex="-1")
   ['public/js/app.js: heading', 'titre h1 du nouvel écran (tabindex="-1") après un changement d\'écran, jamais un champ'],
-  // Notes (décision du 23 novembre 2026) : « Nouvelle note » (saisie rapide
-  // de l'Accueil, « + » de l'écran Notes, touche N) est un geste fait pour
-  // écrire, le curseur va dans le texte ; toucher le texte affiché d'une
-  // note (ou Entrée) le remplace par le champ, curseur à l'endroit touché
-  ['public/js/screens/note.js: input', 'EXCEPTION voulue : texte d\'une note, après « Nouvelle note » (+, N) ou un appui sur le texte affiché'],
+  // Notes (décision du 23 novembre 2026) : « Nouvelle note » (« + » de la
+  // tuile Notes de l'Accueil depuis le 2 décembre 2026, « + » de l'écran
+  // Notes, touche N) est un geste fait pour écrire, le curseur va dans le
+  // texte ; toucher le texte affiché d'une note (ou Entrée) le remplace par
+  // le champ, curseur à l'endroit touché
+  ['public/js/screens/note.js: input', 'EXCEPTION voulue : texte d\'une note, après « Nouvelle note » (+ de la tuile Notes, + de l\'écran Notes, N) ou un appui sur le texte affiché'],
   ['public/js/screens/list.js: heading', 'titre d\'une sous-page de la fiche (tabindex="-1"), après un appui sur sa ligne'],
   // Projets (docs/cadrage-projets.md, 14 ; 25 novembre 2026) : gestes faits
   // pour écrire. « Nouveau projet » (« + », bouton du menu de gauche, N) :
@@ -85,7 +86,12 @@ const ALLOWED_FOCUS = new Map([
   // ouverte : son champ, curseur à la fin. Jamais à l'ouverture d'un projet
   // ni d'une carte.
   ['public/js/screens/projects.js: input', 'EXCEPTION voulue : nom d\'un nouveau projet, après « + », « Nouveau projet » ou N'],
-  ['public/js/screens/project.js: field', 'EXCEPTION voulue : titre d\'une nouvelle carte, après « + Ajouter une carte », « Nouvelle carte » ou N'],
+  ['public/js/screens/project.js: field', 'EXCEPTION voulue : titre d\'une nouvelle carte, après « + Ajouter une carte », « Nouvelle carte », N, ou le « + » de la tuile « Un projet » de l\'Accueil (ordinateur)'],
+  // « + » de la tuile « Un projet » de l'Accueil (2 décembre 2026) : geste
+  // fait pour écrire ; sur le téléphone, le projet s'ouvre sur sa première
+  // colonne, curseur dans la barre d'ajout (passage de relais à usage
+  // unique app.openProjectAdd ; jamais à l'ouverture ordinaire d'un projet)
+  ['public/js/screens/project.js: input', 'EXCEPTION voulue : barre d\'ajout du téléphone, seulement après le « + » de la tuile « Un projet » de l\'Accueil'],
   ['public/js/screens/project-card.js: input', 'EXCEPTION voulue : titre d\'une carte ouverte, après un appui sur ce titre'],
   // Description d'une carte (étape 2, 25 novembre 2026) : comme le texte
   // d'une note, toucher le texte affiché (ou « + Ajouter une description »)

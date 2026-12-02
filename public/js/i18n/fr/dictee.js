@@ -17,9 +17,9 @@ export default {
   // Sous le champ d'ajout (courses, tâches) : ce que « + » ajoutera
   'dictee.plusieurs': '{items} seront ajoutés',
 
-  // Note rapide : écran Notes, tuile de l'Accueil, menu de gauche
+  // Note rapide : écran Notes, menu de gauche de l'ordinateur (plus sur
+  // l'Accueil depuis le 2 décembre 2026)
   'dictee.note.dicter': 'Dicter une note',
-  'dictee.note.tuile': 'Dicter',
   'dictee.note.titre': 'Note dictée',
   'dictee.note.reprendre.toucher': 'Touchez pour reprendre',
   'dictee.note.reprendre.cliquer': 'Cliquez pour reprendre',

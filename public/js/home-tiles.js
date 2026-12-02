@@ -34,6 +34,7 @@
 // « Accueil » gardé ne change pas (la tuile garde sa place et son état).
 
 import { screenAllowed } from './features.js';
+import { projectRights } from './projects.js';
 
 // Les tuiles, dans leur ordre de départ. « Projets » (docs/cadrage-projets.md,
 // 3.3) est ajoutée en dernier : l'ordre déjà choisi par chacun ne change
@@ -94,7 +95,7 @@ export const defaultProjectsTile = () => ({ mode: 'cards', projectId: null });
 export const defaultWidths = () => Object.fromEntries(HOME_TILES.map((name) => [name, WIDE_TILES.includes(name) ? 'full' : 'half']));
 export const defaultAgendaTile = () => ({ appointments: true, tasks: true, counts: true, below: 'today', next: 3 });
 export const defaultListsTile = () => ({ mode: 'types', listIds: [] });
-export const defaultNotesTile = () => ({ count: 2 });
+export const defaultNotesTile = () => ({ count: 3 });
 export const defaultGiftsTile = () => ({ count: 3 });
 
 // Réglage de départ (aucun choix fait)
@@ -295,11 +296,42 @@ export const tileWidth = (home, name) => normalizeHome(home).widths[name] ?? 'ha
 // Tuiles en « Pleine largeur » (pour tileLayout)
 export const fullTiles = (home) => HOME_TILES.filter((name) => tileWidth(home, name) === 'full');
 
-// Nombre de notes de la tuile « Notes » : le choix (2 au départ) ; sur
-// ordinateur, deux de plus (la tuile y est plus haute : quatre au départ,
-// comme avant)
+// Nombre de notes de la tuile « Notes » : le choix (3 au départ depuis le
+// 2 décembre 2026 : le « + » du titre a remplacé la ligne « Nouvelle
+// note », la place libérée montre une note de plus ; 2 avant) ; sur
+// ordinateur, deux de plus (la tuile y est plus haute : cinq au départ).
+// Un choix 2, 3 ou 5 garde son sens : le nombre de notes montrées (un
+// choix égal au départ n'est jamais gardé, homeOptionsToKeep : qui n'avait
+// rien choisi, ou avait choisi 2, passe à 3)
 export const NOTES_PC_EXTRA = 2;
 export const notesShown = (home, pc = false) => normalizeHome(home).notesTile.count + (pc ? NOTES_PC_EXTRA : 0);
+
+// « + » dans le titre des tuiles (décision du propriétaire du 2 décembre
+// 2026) : quelles tuiles en ont un. Jamais un « + » qui mène à ce que la
+// personne ne peut pas faire (le serveur revérifie tout, ses règles ne
+// changent pas) :
+// - deadlines « Nouveau rendez-vous » : l'Agenda montré ET les rendez-vous
+//   utilisés (appointments : features.js, appointmentsOn ; pour un invité,
+//   la case « Agenda » de l'Admin) ;
+// - lists « Nouvelle liste » : Listes utilisées (un invité sans Listes n'a
+//   ni tuile ni « + ») ;
+// - notes « Nouvelle note » : Notes utilisées ;
+// - projects « Nouvelle carte dans … » : seulement en « Un projet »
+//   (project : le projet montré par la tuile, projects-tile.js,
+//   projectsTileShown ; null en « Mes cartes » et « Mes projets »), pour
+//   qui peut y créer des cartes (projectRights : propriétaire, « Peut
+//   modifier », Contributeur ; jamais « Lecture seule »), et s'il a une
+//   colonne au moins.
+// features : les fonctions montrées (features.js, screenFeatures).
+export function tileQuickAdds({ features = {}, appointments = false, project = null } = {}) {
+  return {
+    deadlines: Boolean(features.deadlines && appointments),
+    lists: Boolean(features.lists),
+    notes: Boolean(features.notes),
+    projects: Boolean(features.projects && project && !project.deletedAt
+      && projectRights(project.role).createCards && (project.columns ?? []).length > 0),
+  };
+}
 
 // Nombre de cadeaux de la tuile « À offrir » (3 au départ, comme avant)
 export const giftsShown = (home) => normalizeHome(home).giftsTile.count;

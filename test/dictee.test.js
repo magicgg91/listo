@@ -429,10 +429,12 @@ test('dictée : prise en charge du navigateur, langue du compte, état du micro 
 test('micro montré seulement si la dictée est activée ET reconnue par le navigateur ; Réglages › Fonctions : groupe « Saisie », ligne grisée sinon, confirmation à l\'activation', () => {
   const ui = code('public/js/screens/dictation.js');
   assert.match(ui, /export const dictationAvailable = \(\) => dictationOn\(app\.data\.features\) && dictationSupported\(window\);/);
-  // Chaque micro suit cette règle (liste, écran Notes, menu de gauche, Accueil)
+  // Chaque micro suit cette règle (liste, écran Notes, menu de gauche) ;
+  // plus aucun micro sur l'Accueil depuis le 2 décembre 2026 (ni ligne
+  // « Dicter » dans la tuile Notes : son « + » la remplace)
   assert.match(ui, /const shown = dictationAvailable\(\) && canUse\(\);\s*mic\.el\.hidden = !shown;/);
   assert.match(ui, /mic\.el\.hidden = !dictationAvailable\(\);/);
-  assert.match(code('public/js/screens/home.js'), /const dictate = dictationAvailable\(\) \? dictateRow\(\) : null;/);
+  assert.doesNotMatch(code('public/js/screens/home.js'), /dictat|dictee|mic\b|'mic'/i);
   // Réglages › Fonctions
   const screen = code('public/js/screens/features.js');
   assert.match(screen, /const UNAVAILABLE = \{ dictation: \(\) => \(dictationSupported\(window\) \? null : t\('reglages\.fonctions\.dictee\.indisponible'\)\) \};/);
@@ -505,9 +507,9 @@ test('note rapide : « Enregistrer la note » grisé pendant l\'écoute et tant 
   const side = code('public/js/screens/pc-side.js');
   assert.match(side, /newNoteRow\.hidden = newNote\.hidden;/);
   assert.match(side, /newNote\.hidden = onProjects \|\| !\(notesUsed && NOTE_SCREENS\.includes\(selected\.name\)\);/);
-  assert.match(code('public/js/screens/home.js'), /'aria-label': t\('dictee\.note\.dicter'\),/);
+  assert.doesNotMatch(code('public/js/screens/home.js'), /dictee\.note/);
   assert.equal(fr['dictee.note.dicter'], 'Dicter une note');
-  assert.equal(fr['dictee.note.tuile'], 'Dicter');
+  assert.equal(fr['dictee.note.tuile'], undefined);
 });
 
 test('note rapide côté serveur : note.create sans titre, texte dicté gardé ; rejouée deux fois, une seule note', async (t) => {
@@ -557,8 +559,12 @@ test('textes : français et anglais, mêmes noms ; vocabulaire « Activer »', (
   assert.equal(fr['dictee.ecoute'], 'Je vous écoute…');
 });
 
-test('aide : dictée vocale (Fonctions, barre d\'ajout, Notes, Accueil, confidentialité), dans les deux langues', () => {
+// (2 décembre 2026 : plus de dictée sur l'Accueil ; l'aide le dit)
+test('aide : dictée vocale (Fonctions, barre d\'ajout, Notes, pas sur l\'Accueil, confidentialité), dans les deux langues', () => {
   const text = (guide) => JSON.stringify(guide);
   for (const pattern of [/Dictée vocale/, /Dicter une note/, /Note dictée/, /Apple|Google/, /rien n'est ajouté/i]) assert.match(text(GUIDE), pattern);
   for (const pattern of [/Voice dictation/, /Dictate a note/, /Dictated note/, /Apple|Google/, /nothing is added/i]) assert.match(text(GUIDE_EN), pattern);
+  assert.match(text(GUIDE), /Il n'y a pas de dictée sur l'Accueil/);
+  assert.match(text(GUIDE_EN), /There is no dictation on Home/);
+  assert.doesNotMatch(text(GUIDE), /« Dicter » sous « Nouvelle note »/);
 });

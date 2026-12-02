@@ -52,7 +52,7 @@ export default {
       id: 'p-saisie',
       title: "Quick entry",
       blocks: [{ ul: [
-        "Several items at once, separated by commas or line breaks ([[plusieurs]]).",
+        "Several items at once, separated by commas, semicolons or line breaks ([[plusieurs]]).",
         "Quantity read from the name: ‘6 eggs’ or ‘eggs x6’ ([[quantite]]).",
         "Scan mode: a photo of a product's barcode gives its name ([[scan]]).",
         "A photo of an item ([[photo]]).",

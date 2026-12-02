@@ -95,7 +95,7 @@ export default {
       id: 'plusieurs',
       title: 'Add several items at once',
       blocks: [
-        'In a shopping or task list, separate the names with commas, semicolons or line breaks, then tap “+”: for example, milk, bread; 6 eggs adds three rows. You can also paste a list copied from your notes.',
+        'In a shopping list, separate the names with commas, semicolons or line breaks, then tap “+”: for example, milk, bread; 6 eggs adds three rows. In a task list, separate them with semicolons or line breaks only: a comma stays in the task name (Call Mark, about the quote stays a single task). You can also paste a list copied from your notes.',
         { ul: [
           'A comma between two digits does not split anything: 1,5 L of milk stays a single row.',
           '20 rows at most at a time. Beyond that, or if a name is too long, nothing is added and a message says so.',
@@ -112,7 +112,7 @@ export default {
         '“Voice dictation” writes what you say. It is disabled at first: enable it for yourself in Settings, “Features”, “Input” group. A sheet first says where your voice goes; “Enable” confirms. The choice applies to all your devices, but the mic only appears on a browser that can recognize speech (Safari on iPhone, Chrome on Android and on a computer, Edge); elsewhere, the row is greyed out: “Not available on this browser”.',
         { ul: [
           'In a list (shopping, tasks or wishes): tap the mic at the end of the add field, before “Scan a product” in a shopping list. The mic turns red, the field gets a red outline and “Listening…” shows above it: speak, and the text is written in the field. Listening stops by itself after a silence, or with a tap on the mic or on “Listening…”.',
-          'Nothing is added before “+” (or Enter): read it over, fix it if needed by tapping the field, then “+”. In a shopping or task list, ‘3 items will be added’ warns you when the dictated text gives several (commas separate them, as when you type: [[plusieurs]]); a wish list keeps a single wish.',
+          'Nothing is added before “+” (or Enter): read it over, fix it if needed by tapping the field, then “+”. In a shopping or task list, ‘3 items will be added’ warns you when the dictated text gives several (as when you type: commas, semicolons and line breaks in a shopping list, without commas in a task list: [[plusieurs]]); a wish list keeps a single wish.',
           'The keyboard does not open to dictate, and dictation never puts the cursor in the field.',
           'Quick note: on the “Notes” screen, the mic just before “+”; on Home, “Dictate” below “New note” (read as “Dictate a note”); on a computer, the mic next to “New note”, at the bottom of the menu on the left. The “Dictated note” sheet listens right away and shows the text. A tap on the big mic stops, another one resumes (“Tap to resume”): the text is added at the end. “Save note” (greyed out while listening and as long as nothing has been said) creates a note without a title, whose first words serve as its title; “Note created” shows, with “Open”. “Cancel” keeps nothing.',
           'In an open note or card description, there is no mic: the one on the phone\'s keyboard is enough.',

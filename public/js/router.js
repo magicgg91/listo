@@ -222,9 +222,20 @@ export function goParent() {
     goBack();
     return;
   }
+  goBackTo(parent.name, parent.params);
+}
+
+// Revient à l'écran « name » : simple retour en arrière quand l'entrée
+// d'historique précédente est déjà cet écran, sinon il remplace l'écran
+// quitté (jamais d'écran ajouté, le Retour du système ne boucle pas).
+// Sert à goParent et au bouton « Accueil » de la barre de menu (tabbar.js) :
+// l'écran d'avant n'est pas toujours l'Accueil (page Notifications ouverte
+// depuis l'Accueil, puis une liste, puis « < » vers Listes : le retour en
+// arrière ramenait à la page Notifications ; 3 décembre 2026).
+export function goBackTo(name, params = {}) {
   whenHistoryReady(() => {
-    if (!overlays.length && parentStep(history.state, pathFor(parent.name, parent.params)) === 'back') history.back();
-    else navigate(parent.name, parent.params, { replace: true });
+    if (!overlays.length && parentStep(history.state, pathFor(name, params)) === 'back') history.back();
+    else navigate(name, params, { replace: true });
   });
 }
 

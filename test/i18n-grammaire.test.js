@@ -43,6 +43,8 @@ test('formatList : utilisé pour les jours, les prénoms et les notifications (p
   assert.equal(repeatSentence('week:1,2,4'), 'Chaque lundi, mardi et jeudi');
   assert.equal(repeatSentence('week:1,3'), 'Chaque lundi et mercredi');
   assert.equal(repeatSentence('2week:5'), 'Toutes les 2 semaines, le vendredi');
+  assert.equal(repeatSentence('3week:1,4'), 'Toutes les 3 semaines, le lundi et le jeudi');
+  assert.equal(repeatSentence('3week:1,4', { locale: 'en' }), 'Every 3 weeks, on Monday and Thursday');
   assert.equal(namesList(['Guillaume', 'Léa', 'Marie']), 'Guillaume, Léa et Marie');
   assert.equal(namesList(['Guillaume', 'Léa']), 'Guillaume et Léa');
   assert.equal(namesList(['Guillaume']), 'Guillaume');
@@ -62,7 +64,8 @@ test('formatList : utilisé pour les jours, les prénoms et les notifications (p
 test('pluriels : la règle de la langue, formes exactes seulement pour un vrai cas particulier', () => {
   const exact = Object.entries(fr).filter(([, v]) => typeof v === 'object' && Object.keys(v).some((form) => form.startsWith('='))).map(([key]) => key).sort();
   // « Le 1er » : un ordinal, pas une règle de grammaire du pluriel
-  assert.deepEqual(exact, ['liste.fiche.repete.chaqueMois', 'liste.fiche.repete.leJour', 'repetition.pastille.mois', 'repetition.phrase.mois']);
+  // (« Tous les 6 mois, le 1er » : le même ordinal, N dit tel quel)
+  assert.deepEqual(exact, ['liste.fiche.repete.chaqueMois', 'liste.fiche.repete.leJour', 'repetition.pastille.mois', 'repetition.phrase.mois', 'repetition.phrase.moisN']);
   for (const key of exact) assert.deepEqual(Object.keys(fr[key]), ['=1', 'other'], key);
   // Toutes les autres formes : one et other (cas du français)
   for (const [key, value] of Object.entries(fr)) {

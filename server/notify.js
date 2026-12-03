@@ -862,7 +862,7 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
   // (public/js/appointments.js)
   const seriesFromRow = (row) => ({
     id: row.id, title: row.title, date: row.date, allDay: row.all_day === 1, start: row.start_time, end: row.end_time, place: row.place, note: row.note,
-    repeat: row.repeat, repeatUntil: row.repeat_until, repeatCount: row.repeat_count, remindBefore: row.remind_before,
+    repeat: row.repeat, repeatInterval: row.repeat_interval ?? 1, repeatUntil: row.repeat_until, repeatCount: row.repeat_count, remindBefore: row.remind_before,
     exceptions: db.prepare('SELECT * FROM appointment_exceptions WHERE appointment_id = ?').all(row.id).map((e) => ({
       date: e.date, deleted: e.deleted === 1,
       ...(e.title !== null ? { title: e.title } : {}), ...(e.new_date !== null ? { newDate: e.new_date } : {}),

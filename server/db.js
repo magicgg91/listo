@@ -1369,6 +1369,25 @@ export const MIGRATIONS = [
   `
   ALTER TABLE users ADD COLUMN home_options TEXT CHECK (home_options IS NULL OR length(home_options) <= 1000);
   `,
+
+  // --- Migration 57 : « Tous les X jours, semaines, mois ou ans » pour les
+  // rendez-vous (3 décembre 2026, décision du propriétaire : un seul
+  // réglage « Se répète ») ---
+  // appointments.repeat_interval : N de « tous les N » (1 : chaque), de 1 à
+  // 365 ; la règle commune (public/js/appointments.js) le borne selon
+  // l'unité : jours 365, semaines 52, mois 24, ans 10. Les rendez-vous
+  // « toutes les 2 semaines » ('2week') deviennent des semaines tous les
+  // 2 : même rythme, mêmes dates, mêmes exceptions (rangées sous leur date
+  // d'origine) ; leur changed_at avance pour que les téléphones reçoivent
+  // la nouvelle forme (sans nouveauté : la version ne bouge pas). La
+  // contrainte de la colonne repeat garde '2week' (SQLite ne
+  // sait pas la changer), mais l'application n'écrit plus que 'day',
+  // 'week', 'month' et 'year'. Les tâches n'ont pas besoin de migration :
+  // leur règle (items.repeat) prend un nombre devant l'unité ('3week:1,4').
+  `
+  ALTER TABLE appointments ADD COLUMN repeat_interval INTEGER NOT NULL DEFAULT 1 CHECK (repeat_interval BETWEEN 1 AND 365);
+  UPDATE appointments SET repeat = 'week', repeat_interval = 2, changed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE repeat = '2week';
+  `,
 ];
 
 // Migration 55 : la table inbox recréée pour accepter la cible

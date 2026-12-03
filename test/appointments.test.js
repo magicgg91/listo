@@ -19,9 +19,12 @@ const base = (extra = {}) => ({
 const dates = (a, from, to) => occurrencesBetween(a, from, to).map((o) => o.date);
 
 test('répétitions : chaque jour, chaque semaine, toutes les 2 semaines, sans fin', () => {
-  assert.deepEqual(APPOINTMENT_REPEATS, ['day', 'week', '2week', 'month', 'year']);
+  // Plus de '2week' écrit par l'application (3 décembre 2026) : des semaines, tous les 2
+  assert.deepEqual(APPOINTMENT_REPEATS, ['day', 'week', 'month', 'year']);
   assert.deepEqual(dates(base({ repeat: 'day' }), '2026-11-01', '2026-11-05'), ['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05']);
   assert.deepEqual(dates(base({ repeat: 'week' }), '2026-11-01', '2026-11-30'), ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30']);
+  assert.deepEqual(dates(base({ repeat: 'week', repeatInterval: 2 }), '2026-11-01', '2026-12-31'), ['2026-11-02', '2026-11-16', '2026-11-30', '2026-12-14', '2026-12-28']);
+  // Une copie locale d'avant la migration 57 se lit de même
   assert.deepEqual(dates(base({ repeat: '2week' }), '2026-11-01', '2026-12-31'), ['2026-11-02', '2026-11-16', '2026-11-30', '2026-12-14', '2026-12-28']);
   // Une période loin après la première fois : calcul par le rang, pas pas à pas
   assert.deepEqual(dates(base({ repeat: 'week' }), '2036-11-01', '2036-11-10'), ['2036-11-03', '2036-11-10']);

@@ -283,6 +283,7 @@ export default {
   'ops.rdv.lieuInvalide': 'Le lieu compte 200 caractères au plus.',
   'ops.rdv.noteInvalide': 'La note compte 2 000 caractères au plus.',
   'ops.rdv.repetitionInvalide': 'Répétition invalide.',
+  'ops.rdv.intervalleInvalide': 'La répétition va de 1 à 365 jours, 52 semaines, 24 mois ou 10 ans.',
   'ops.rdv.finRepetitionInvalide': 'Fin de la répétition invalide : une date après la première fois, ou un nombre de fois.',
   'ops.rdv.nombreFoisInvalide': 'Le nombre de fois va de 2 à 500.',
   'ops.rdv.rappelInvalide': 'Rappel invalide (« Toute la journée » : la veille seulement).',

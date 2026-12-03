@@ -283,6 +283,7 @@ export default {
   'ops.rdv.lieuInvalide': 'The place has 200 characters at most.',
   'ops.rdv.noteInvalide': 'The note has 2,000 characters at most.',
   'ops.rdv.repetitionInvalide': 'Invalid repeat.',
+  'ops.rdv.intervalleInvalide': 'Repeats go from 1 to 365 days, 52 weeks, 24 months or 10 years.',
   'ops.rdv.finRepetitionInvalide': 'Invalid end of repeat: a date after the first time, or a number of times.',
   'ops.rdv.nombreFoisInvalide': 'The number of times goes from 2 to 500.',
   'ops.rdv.rappelInvalide': 'Invalid reminder (“All day”: the day before only).',

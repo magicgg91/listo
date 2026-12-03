@@ -15,8 +15,8 @@ import { household as mcpHousehold, connect, claude, data, PASSWORD } from './mc
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
 test('règle : rang 1 à 4 ou dernier, jour de la semaine ; dates, textes, choix par défaut', () => {
-  assert.deepEqual(parseRepeat('monthw:1:1'), { kind: 'month', nth: 1, weekday: 1 });
-  assert.deepEqual(parseRepeat('monthw:-1:5'), { kind: 'month', nth: -1, weekday: 5 });
+  assert.deepEqual(parseRepeat('monthw:1:1'), { kind: 'month', every: 1, nth: 1, weekday: 1 });
+  assert.deepEqual(parseRepeat('monthw:-1:5'), { kind: 'month', every: 1, nth: -1, weekday: 5 });
   for (const bad of ['monthw:0:1', 'monthw:5:1', 'monthw:-2:1', 'monthw:1:8', 'monthw:1', 'monthw:1:1:1', 'monthw:01:1']) assert.equal(isRepeatRule(bad), false, bad);
   assert.equal(makeRepeat('month', { nth: 1, weekday: 1 }), 'monthw:1:1');
   assert.equal(makeRepeat('month', { nth: -1, weekday: 5 }), 'monthw:-1:5');

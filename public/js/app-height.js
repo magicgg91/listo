@@ -101,6 +101,12 @@
     return null;
   }
 
+  // La zone visible a-t-elle glissé (iPhone, clavier qui s'ouvre) ?
+  function isPanned(win) {
+    var vv = win.visualViewport;
+    return Boolean(vv && vv.offsetTop > 0.5) || win.scrollY > 0.5;
+  }
+
   // Hauteur du clavier gardée sur l'appareil (localStorage, peut manquer :
   // navigation privée), pour la prochaine ouverture
   var KEYBOARD_KEY = 'listo.clavier';
@@ -139,6 +145,7 @@
     var lastWidth = null; // largeur au moment de cette mesure
     var lastTop = '0px';  // dernier décalage écrit (0 au départ, sans rien écrire)
     var keyboardOpen = false; // data-keyboard posé sur <html>
+    var panTries = 0;     // glissements de l'iPhone annulés pour ce champ (2 au plus)
 
     var held = false;     // un appui est en cours : rien ne bouge
     var heldAt = 0;       // depuis quand (un appui ne bloque pas plus de 2 s)
@@ -156,6 +163,23 @@
         return;
       }
       var typing = isTextField(doc.activeElement);
+      // iPhone, clavier qui s'ouvre (3 décembre 2026, vidéo du propriétaire :
+      // l'écran descendait d'un coup puis remontait, et à la fermeture
+      // montait un instant) : l'iPhone fait glisser la page pour montrer le
+      // champ, et l'application suivait ce glissement avec un temps de
+      // retard. L'application est déjà calée au-dessus du clavier (hauteur
+      // retenue) : le glissement ne sert à rien, on l'annule (retour tout en
+      // haut) au lieu de le suivre, et rien ne bouge pour cette mesure ; la
+      // suivante (image suivante) voit la zone visible remise en place. Si
+      // l'iPhone fait glisser de nouveau malgré deux annulations pour ce
+      // champ, on suit le glissement comme avant (keyboardShift).
+      if (ios && typing && panTries < 2 && isPanned(win)) {
+        panTries += 1;
+        win.scrollTo(0, 0);
+        if (win.requestAnimationFrame) win.requestAnimationFrame(measure);
+        else win.setTimeout(measure, 16);
+        return;
+      }
       var scrolled = win.scrollY > 0;
       var width = win.innerWidth;
       var top = 0;
@@ -267,6 +291,7 @@
     // Champ touché ou quitté : le clavier s'ouvre ou se ferme (en s'animant),
     // on relit tout de suite puis un peu plus tard
     doc.addEventListener('focusin', function () {
+      panTries = 0; // nouveau champ : on peut de nouveau annuler le glissement
       if (isTextField(doc.activeElement)) preparing = true;
       measureSoon();
     });

@@ -14,7 +14,7 @@ const script = read('js/app-height.js');
 
 // Faux navigateur : fenêtre, visualViewport, page, minuteurs et images
 // (requestAnimationFrame) déclenchés à la main
-function browser({ height = 800, width = 390, visualViewport = true, ios = false, stored = null } = {}) {
+function browser({ height = 800, width = 390, visualViewport = true, ios = false, stored = null, scrollResetsPan = false } = {}) {
   const listeners = new Map();
   const on = (target) => (type, fn) => listeners.set(`${target}:${type}`, [...(listeners.get(`${target}:${type}`) ?? []), fn]);
   const writes = [];
@@ -29,6 +29,8 @@ function browser({ height = 800, width = 390, visualViewport = true, ios = false
     scrollTo(x, y) {
       scrolls.push([x, y]);
       win.scrollY = y;
+      // iPhone : revenir tout en haut annule le glissement de la zone visible
+      if (scrollResetsPan && vv && y === 0) vv.offsetTop = 0;
     },
     visualViewport: vv,
     // iPhone : navigator.standalone (Safari d'Apple seulement) et la hauteur
@@ -560,12 +562,18 @@ test('champ data-fit-keyboard : sans décalage, l\'application rétrécit avec l
 test('iPhone : hauteur du clavier retenue, puis place faite dès l\'entrée dans un champ (haut fixe) ; jamais pendant un appui', () => {
   const b = browser({ height: 800, ios: true });
   b.runLater();
-  // Première ouverture : l'iPhone fait remonter la page (comportement d'avant)
+  // Première ouverture : l'iPhone fait remonter la page ; ici, il la refait
+  // glisser malgré les deux annulations (3 décembre 2026) : on suit alors le
+  // glissement, comme avant
   b.doc.activeElement = textInput();
   b.fire('document', 'focusin');
   b.vv.height = 420;
   b.vv.offsetTop = 310;
   b.fire('vv', 'resize');
+  assert.deepEqual(b.scrolls.slice(-1), [[0, 0]], 'glissement annulé (1re fois)');
+  b.runLater({ upTo: 0 });
+  b.runLater({ upTo: 0 });
+  assert.equal(b.scrolls.filter(([, y]) => y === 0).length >= 2, true, 'deux annulations au plus');
   assert.equal(b.win.localStorage.data.get('listo.clavier'), '380', 'clavier de 380 px retenu');
   // Clavier fermé
   b.doc.activeElement = null;
@@ -601,4 +609,47 @@ test('iPhone : hauteur retenue lue au démarrage ; ailleurs (Android) aucune pla
   a.doc.activeElement = textInput();
   a.fire('document', 'focusin');
   assert.deepEqual(a.writes, [['--app-h', '800px']]);
+});
+
+// iPhone, 3 décembre 2026 (vidéo du propriétaire : l'écran descendait d'un
+// coup à l'ouverture du clavier, puis montait un instant à la fermeture) :
+// le glissement de la zone visible est annulé (retour tout en haut) au lieu
+// d'être suivi ; l'application reste calée en haut, au-dessus du clavier,
+// et --app-top n'est jamais écrit
+test('iPhone : glissement de la page annulé à l\'ouverture du clavier, haut fixe, rien à rattraper à la fermeture', () => {
+  const b = browser({ height: 800, ios: true, stored: 380, scrollResetsPan: true });
+  b.runLater();
+  const before = b.writes.length;
+  b.doc.activeElement = textInput();
+  b.fire('document', 'focusin');
+  assert.deepEqual(b.writes.slice(before), [['--app-h', '420px']], 'place faite tout de suite');
+  // Le clavier arrive et l'iPhone fait glisser la page de 310 px
+  b.vv.height = 420;
+  b.vv.offsetTop = 310;
+  b.fire('vv', 'scroll');
+  // Rien ne bouge pour cette mesure ; le glissement est annulé
+  assert.deepEqual(b.writes.slice(before), [['--app-h', '420px']], 'rien de réécrit pendant le glissement');
+  assert.deepEqual(b.scrolls.at(-1), [0, 0]);
+  assert.equal(b.vv.offsetTop, 0);
+  // Image suivante : zone visible en place, application en haut au-dessus du clavier
+  b.runLater({ upTo: 0 });
+  assert.equal(b.writes.some(([name]) => name === '--app-top'), false, '--app-top jamais écrit');
+  assert.equal(b.writes.at(-1)[1], '420px');
+  assert.equal(b.doc.documentElement.attributes['data-keyboard'], 'open');
+  // Fermeture : pas de glissement à rattraper, la hauteur revient
+  b.doc.activeElement = null;
+  b.vv.height = 800;
+  b.fire('document', 'focusout');
+  b.runLater();
+  assert.equal(b.writes.some(([name]) => name === '--app-top'), false);
+  assert.equal(b.writes.at(-1)[1], '800px');
+  assert.equal(b.doc.documentElement.attributes['data-keyboard'], undefined);
+  // Android (pas d'iPhone) : jamais d'annulation
+  const a = browser({ height: 800 });
+  a.runLater();
+  a.doc.activeElement = textInput();
+  a.fire('document', 'focusin');
+  a.vv.offsetTop = 200;
+  a.fire('vv', 'scroll');
+  assert.equal(a.scrolls.length, 0);
 });

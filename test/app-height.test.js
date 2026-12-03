@@ -70,8 +70,8 @@ function browser({ height = 800, width = 390, visualViewport = true, ios = false
       win.innerHeight = h;
       if (vv) vv.height = h;
     },
-    fire(target, type) {
-      for (const fn of listeners.get(`${target}:${type}`) ?? []) fn();
+    fire(target, type, event) {
+      for (const fn of listeners.get(`${target}:${type}`) ?? []) fn(event);
     },
     listens: (target, type) => listeners.has(`${target}:${type}`),
     // Déclenche les relectures en attente (images, puis minuteurs dans l'ordre)
@@ -652,4 +652,104 @@ test('iPhone : glissement de la page annulé à l\'ouverture du clavier, haut fi
   a.vv.offsetTop = 200;
   a.fire('vv', 'scroll');
   assert.equal(a.scrolls.length, 0);
+});
+
+// --- Place faite avant le curseur (iPhone, 3 décembre 2026) ---
+// Faux champ : bas à la position donnée ; focus() le rend actif et envoie
+// focusin, en notant la hauteur déjà écrite à ce moment-là
+function fakeField(b, { bottom = 780, type = 'text', tag = 'input', label = null } = {}) {
+  const el = {
+    type,
+    disabled: false,
+    readOnly: false,
+    matches: (selector) => selector === tag,
+    getAttribute: (name) => (name === 'type' ? type : null),
+    closest: (selector) => (selector === 'label' ? label : null),
+    getBoundingClientRect: () => ({ bottom }),
+    focusCalls: [],
+    focus(options) {
+      el.focusCalls.push({ options, appH: b.writes.filter(([n]) => n === '--app-h').at(-1)?.[1], keyboard: b.doc.documentElement.attributes['data-keyboard'] });
+      b.doc.activeElement = el;
+      b.fire('document', 'focusin');
+    },
+  };
+  return el;
+}
+// Toucher (doigt posé puis levé, déplacé de move pixels)
+function touch(b, target, { move = 0 } = {}) {
+  b.fire('document', 'touchstart', { target, touches: [{ clientX: 100, clientY: 700 }] });
+  if (move) b.fire('document', 'touchmove', { target, touches: [{ clientX: 100, clientY: 700 + move }] });
+  const end = { target, cancelable: true, prevented: false, touches: [], preventDefault() { end.prevented = true; } };
+  b.fire('document', 'touchend', end);
+  return end;
+}
+
+test('iPhone, champ du bas touché : la place du clavier est faite AVANT de donner le curseur, sans glissement', () => {
+  const b = browser({ height: 800, ios: true, stored: 300 });
+  b.runLater();
+  const field = fakeField(b);
+  const end = touch(b, field);
+  assert.equal(end.prevented, true, 'le toucher ne donne pas le curseur lui-même');
+  assert.equal(field.focusCalls.length, 1);
+  assert.equal(field.focusCalls[0].options, undefined); // focus() simple : une feuille qui défile se place sur le champ
+  // Au moment du curseur, l'application est déjà raccourcie au-dessus du clavier
+  assert.equal(field.focusCalls[0].appH, '500px');
+  assert.equal(field.focusCalls[0].keyboard, 'open');
+  assert.equal(b.doc.activeElement, field);
+  // Le clavier arrive (zone visible rétrécie) : rien ne bouge
+  const writes = b.writes.length;
+  b.setHeight(500);
+  b.fire('vv', 'resize');
+  b.runLater();
+  assert.equal(b.writes.slice(writes).filter(([n]) => n === '--app-h').length, 0);
+  assert.deepEqual(b.scrolls, []);
+});
+
+test('iPhone, étiquette du champ touchée (barre d\'ajout) : même chose pour son champ', () => {
+  const b = browser({ height: 800, ios: true, stored: 300 });
+  const label = {};
+  const field = fakeField(b);
+  label.control = field;
+  const target = { closest: (selector) => (selector === 'label' ? label : null), matches: () => false };
+  assert.equal(touch(b, target).prevented, true);
+  assert.equal(field.focusCalls.length, 1);
+});
+
+test('toucher habituel gardé : champ haut, doigt glissé, grand champ, date, clavier déjà ouvert, hauteur inconnue, hors iPhone', () => {
+  const cases = [
+    ['champ que le clavier ne recouvre pas', { ios: true, stored: 300 }, { bottom: 300 }, {}],
+    ['doigt glissé (défilement)', { ios: true, stored: 300 }, {}, { move: 30 }],
+    ['grand champ (texte d\'une note)', { ios: true, stored: 300 }, { tag: 'textarea' }, {}],
+    ['date', { ios: true, stored: 300 }, { type: 'date' }, {}],
+    ['hauteur du clavier inconnue', { ios: true }, {}, {}],
+    ['Android', { stored: 300 }, {}, {}],
+  ];
+  for (const [name, options, fieldOptions, touchOptions] of cases) {
+    const b = browser({ height: 800, ...options });
+    const field = fakeField(b, fieldOptions);
+    const end = touch(b, field, touchOptions);
+    assert.equal(end.prevented, false, name);
+    assert.equal(field.focusCalls.length, 0, name);
+  }
+  // Clavier déjà ouvert pour un autre champ
+  const b = browser({ height: 800, ios: true, stored: 300 });
+  b.doc.activeElement = fakeField(b);
+  const other = fakeField(b);
+  assert.equal(touch(b, other).prevented, false);
+});
+
+test('iPhone, curseur refusé (cas imprévu) : la hauteur revient', () => {
+  const b = browser({ height: 800, ios: true, stored: 300 });
+  b.runLater();
+  const field = fakeField(b);
+  field.focus = () => {}; // le champ ne prend pas le curseur
+  touch(b, field);
+  assert.deepEqual(b.writes.filter(([n]) => n === '--app-h').at(-1), ['--app-h', '800px']);
+  assert.equal(b.doc.documentElement.attributes['data-keyboard'], undefined);
+});
+
+test('les écouteurs du toucher ne bloquent jamais le défilement (passive), sauf le relâchement', () => {
+  assert.match(script, /'touchstart'[\s\S]*?\{ capture: true, passive: true \}/);
+  assert.match(script, /'touchmove'[\s\S]*?\{ capture: true, passive: true \}/);
+  assert.match(script, /'touchend'[\s\S]*?\{ capture: true, passive: false \}/);
 });

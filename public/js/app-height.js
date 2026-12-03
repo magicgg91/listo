@@ -58,6 +58,11 @@
 // - pointercancel (le doigt fait défiler la page) : fin de l'appui aussitôt ;
 // - délai de sécurité : un appui ne bloque jamais plus de 2 s.
 //
+// iPhone, champ d'une ligne en bas de l'écran (barre d'ajout d'une liste) :
+// la place du clavier est faite au relâchement du doigt, AVANT que le champ
+// prenne le curseur, pour que l'iPhone ne fasse pas glisser la page (voir
+// « Place faite avant le curseur » plus bas).
+//
 // Script classique (pas un module), fichier à part, chargé tout en haut de
 // la page juste après viewport.js : la Content-Security-Policy reste stricte
 // (une variable CSS posée par JavaScript n'est pas un style écrit dans la
@@ -99,6 +104,26 @@
     if (offsetTop > 0 || win.scrollY > 0) return { top: offsetTop, height: vv.height };
     if (fit && vv.height < win.innerHeight) return { top: 0, height: vv.height };
     return null;
+  }
+
+  // Champ d'une ligne où l'on écrit du texte (pas une date, une heure ni un
+  // choix) : ceux pour lesquels on peut donner le curseur nous-mêmes au
+  // relâchement du doigt (voir « Place faite avant le curseur » plus bas)
+  var TYPED_INPUTS = ['', 'text', 'search', 'email', 'url', 'tel', 'number', 'password'];
+  function isTypedInput(element) {
+    if (!element || !element.matches || !element.matches('input')) return false;
+    if (element.disabled || element.readOnly) return false;
+    return TYPED_INPUTS.indexOf((element.getAttribute('type') || '').toLowerCase()) !== -1;
+  }
+
+  // Champ visé par un toucher : le champ lui-même, ou celui de l'étiquette
+  // (<label>) touchée autour de lui (barre d'ajout d'une liste)
+  function touchedField(target) {
+    if (!target || !target.closest) return null;
+    if (isTypedInput(target)) return target;
+    var label = target.closest('label');
+    var control = label && label.control;
+    return isTypedInput(control) ? control : null;
   }
 
   // La zone visible a-t-elle glissé (iPhone, clavier qui s'ouvre) ?
@@ -215,6 +240,13 @@
       if (!(height > 0)) return;
       lastWidth = width;
       if (top === 0 && !shift) baseHeight = height;
+      write(top, height, Boolean(shift));
+    }
+
+    // Écrit la position (--app-top), la hauteur (--app-h) et la marque
+    // « clavier ouvert » (data-keyboard) ; une valeur identique n'est pas
+    // réécrite
+    function write(top, height, open) {
       var topValue = px(top);
       if (topValue !== lastTop) { // valeur identique : rien à réécrire
         lastTop = topValue;
@@ -222,8 +254,8 @@
       }
       // Clavier ouvert, bas de l'application contre le clavier : marge de
       // sécurité du bas retirée (app.css)
-      if (Boolean(shift) !== keyboardOpen) {
-        keyboardOpen = Boolean(shift);
+      if (open !== keyboardOpen) {
+        keyboardOpen = open;
         if (keyboardOpen) root.setAttribute('data-keyboard', 'open');
         else root.removeAttribute('data-keyboard');
       }
@@ -274,6 +306,68 @@
     doc.addEventListener('pointercancel', function () {
       if (held) release();
     }, true);
+
+    // --- Place faite avant le curseur (iPhone, 3 décembre 2026) ---
+    // Vidéo du propriétaire : en touchant « Ajouter un article » (en bas
+    // d'une liste), la page descendait d'un coup puis remontait collée au
+    // clavier. Au moment où le champ prend le curseur, l'iPhone voit le champ
+    // sous l'endroit où arrive le clavier et lance l'animation qui fait
+    // glisser toute la page ; l'annuler ensuite (scrollTo plus haut) ne fait
+    // que montrer ce glissement à l'envers.
+    // Donc, pour un champ d'une ligne que le clavier va recouvrir, touché
+    // sans glisser, clavier encore fermé et sa hauteur connue : au
+    // relâchement du doigt, l'application est d'abord raccourcie à la place
+    // laissée par le clavier (le champ remonte juste au-dessus), PUIS on
+    // donne nous-mêmes le curseur au champ (le toucher ne le fait pas : son
+    // action par défaut est annulée). L'iPhone trouve le champ déjà
+    // au-dessus du clavier : rien à faire glisser. Le clavier s'ouvre bien :
+    // le curseur est donné pendant le geste du doigt. Les grands champs
+    // (texte d'une note, description : on y touche un endroit précis du
+    // texte), les dates, heures et choix gardent le toucher habituel.
+    var touchX = 0;
+    var touchY = 0;
+    var touchMoved = true; // vrai : ce toucher n'est pas un simple appui
+    function fieldToPrepare(target) {
+      if (!ios || keyboardOpen || !(keyboardHeight > 0) || !(baseHeight > keyboardHeight)) return null;
+      if (isTextField(doc.activeElement)) return null; // clavier déjà ouvert
+      var field = touchedField(target);
+      if (!field || !field.getBoundingClientRect) return null;
+      // Seulement si le clavier va le recouvrir (sinon rien ne glisse)
+      return field.getBoundingClientRect().bottom > baseHeight - keyboardHeight ? field : null;
+    }
+    doc.addEventListener('touchstart', function (event) {
+      var point = event.touches && event.touches[0];
+      touchMoved = !point || event.touches.length > 1;
+      if (point) {
+        touchX = point.clientX;
+        touchY = point.clientY;
+      }
+    }, { capture: true, passive: true });
+    doc.addEventListener('touchmove', function (event) {
+      var point = event.touches && event.touches[0];
+      if (!point || Math.abs(point.clientX - touchX) > 10 || Math.abs(point.clientY - touchY) > 10) touchMoved = true;
+    }, { capture: true, passive: true });
+    doc.addEventListener('touchend', function (event) {
+      if (touchMoved || !event.cancelable) return;
+      var field = fieldToPrepare(event.target);
+      if (!field) return;
+      event.preventDefault(); // ni click ni curseur donné par le toucher
+      held = false;           // l'appui est fini : rien n'attend plus
+      waiting = false;
+      tap += 1;
+      preparing = true;
+      write(0, baseHeight - keyboardHeight, true);
+      field.getBoundingClientRect(); // nouvelle place calculée avant le curseur
+      // Curseur donné normalement : une zone qui défile (feuille du bas) se
+      // place encore sur le champ ; la page entière n'a plus de raison de
+      // glisser, le champ étant déjà au-dessus du clavier
+      field.focus();
+      // Curseur refusé (cas imprévu) : hauteur remise comme avant
+      if (doc.activeElement !== field) {
+        preparing = false;
+        measureSoon();
+      }
+    }, { capture: true, passive: false });
 
     win.addEventListener('resize', measure);
     // Le décalage change pendant que le clavier s'anime

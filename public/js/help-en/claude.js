@@ -24,7 +24,7 @@ export default {
           'Priority and due date (task list): ‘Make the Light bulb task high priority, due Friday.’',
           'Time and reminder ([[heure]]): ‘Dentist Thursday at 2 pm, remind me an hour before.’ ‘No more reminder for the dentist.’',
           'Assign ([[attribuer]]): ‘Give the light bulb task to Léa.’ ‘What do I have to do this week?’ ‘The garage, for Léa and Marc.’ ‘Trash every Monday, taking turns: Léa, Marc, Zoé.’',
-          'Task that repeats ([[repeter]]): ‘Trash, every Monday and Thursday.’ ‘Rent, on the 5th of every month.’ ‘The meeting, on the first Monday of the month.’ ‘Stop repeating the watering.’ The assistant tells you the next date. If it checks a task that repeats, the task comes back on its next date, and the assistant tells you that date.',
+          'Task that repeats ([[repeter]]): ‘Trash, every Monday and Thursday.’ ‘Rent, on the 5th of every month.’ ‘The meeting, on the first Monday of the month.’ ‘Descaling, every 6 months.’ ‘Stop repeating the watering.’ The assistant tells you the next date. If it checks a task that repeats, the task comes back on its next date, and the assistant tells you that date.',
           'Rename or add details: ‘Rename milk to 2% milk’, ‘Add the note organic to the apples.’',
           'Move to an aisle: ‘Put the milk in the dairy aisle.’',
           'Subtasks ([[sous-taches]]): ‘Add the steps Batch 1, Batch 2 and Batch 3 under the Authelia task.’ ‘Put Bitwarden under the Accounts task.’ ‘Take Mac out of its main task.’ ‘Put Check backups first under Authelia.’',

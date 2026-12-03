@@ -278,7 +278,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 
 - Priorité (basse, normale, élevée) et échéance, activées liste par liste ([8.3 Propriétaire : modifier la liste](#modifier)).
 - Une heure, et un rappel choisi tâche par tâche ([5.2 Heure et rappel](#heure)).
-- Tâches qui se répètent : chaque jour, certains jours de la semaine, chaque mois, chaque année ([5.3 Tâches qui se répètent](#repeter)).
+- Tâches qui se répètent : tous les N jours, semaines (certains jours de la semaine), mois ou ans ([5.3 Tâches qui se répètent](#repeter)).
 - Attribuer une tâche à une personne de la liste, et voir « Les miennes » ([5.4 Attribuer une tâche](#attribuer)).
 - Ranger des sous-tâches sous une tâche principale ([5.23 Sous-tâches](#sous-taches)).
 - Tri par priorité ou par échéance ([5.10 Groupes, tri et compteur](#tri)).
@@ -330,7 +330,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 ### 2.8 Agenda
 
 - Un seul écran pour ce qui a une date : vos rendez-vous, les tâches avec une échéance et, si vous le choisissez, les cartes datées d'un projet ; en vue « Liste » ou en « Calendrier » du mois ([5.12 Se déplacer : Accueil, Agenda](#echeances)).
-- Des rendez-vous liés à aucune liste : heures ou toute la journée, lieu, note, répétition (chaque jour, semaine, 2 semaines, mois ou année), rappel ([5.13 Les rendez-vous](#rendez-vous)).
+- Des rendez-vous liés à aucune liste : heures ou toute la journée, lieu, note, répétition (tous les N jours, semaines, mois ou ans), rappel ([5.13 Les rendez-vous](#rendez-vous)).
 - Un rendez-vous se partage avec des personnes de Listo (« Modifier » ou « Lire ») ; nouveautés, notifications et corbeille de 30 jours, comme les listes ([5.13 Les rendez-vous](#rendez-vous)).
 - Une tuile « Agenda » en tête de l'Accueil, avec les rendez-vous du jour ; l'« Agenda » se désactive pour vous seul, sans rien effacer ([5.12 Se déplacer : Accueil, Agenda](#echeances)).
 - Un assistant IA peut lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer ([9.9 L'Agenda](#claude-agenda)).
@@ -794,14 +794,15 @@ Une fois l'heure choisie, « Rappel » propose : « Aucun » (au départ), « À
 
 ### 5.3 Tâches qui se répètent
 
-Dans une liste de tâches où l'échéance est activée ([8.3 Propriétaire : modifier la liste](#modifier)), la fiche d'une tâche propose « Se répète » : « Jamais », « Chaque jour », « Chaque semaine », « Toutes les 2 semaines », « Chaque mois » ou « Chaque année ».
+Dans une liste de tâches où l'échéance est activée ([8.3 Propriétaire : modifier la liste](#modifier)), la fiche d'une tâche propose « Se répète » : « Jamais », ou « Tous les » suivi d'un nombre de jours, de semaines, de mois ou d'ans. Choisissez l'unité dans la liste, puis le nombre avec − et + (ou touchez le nombre pour l'écrire) : de 1 à 365 jours, 1 à 52 semaines, 1 à 24 mois, 1 à 10 ans. Une unité choisie part de 1 (« Chaque jour », « Chaque semaine »…) ; changer d'unité garde le nombre s'il est permis, sinon le plus grand permis.
 
-- Chaque semaine, ou toutes les 2 semaines : touchez les jours voulus (Lu, Ma, Me, Je, Ve, Sa, Di), au moins un. Par exemple, lundi et jeudi pour sortir les poubelles.
-- Chaque mois : choisissez le jour (le 5 de chaque mois). Le 31 tombe le dernier jour des mois plus courts.
+- Semaines : touchez les jours voulus (Lu, Ma, Me, Je, Ve, Sa, Di), au moins un. Par exemple, chaque semaine, lundi et jeudi, pour sortir les poubelles ; ou toutes les 3 semaines, le lundi et le jeudi.
+- Mois : choisissez le jour (le 5 de chaque mois, ou tous les 6 mois, le 15). Le 31 tombe le dernier jour des mois plus courts.
 - Ou, avec « Un jour de la semaine » : le 1er, 2e, 3e, 4e ou dernier lundi, mardi… du mois (“Le 1er lundi de chaque mois”, “Le dernier vendredi de chaque mois”). Au départ, Listo propose celui de l'échéance.
-- Chaque année : le même jour et le même mois que l'échéance.
-- Une phrase sous le choix résume la règle, par exemple : Chaque lundi et jeudi. Si la tâche n'a pas encore d'échéance, Listo pose la première date tout seul.
-- Sur la ligne, une pastille montre la répétition (par exemple ↻ Lu, Je).
+- Ans : le même jour et le même mois que l'échéance (chaque année, tous les 2 ans…). Un 29 février tombe le 28 les autres années.
+- Les semaines, les mois et les années se comptent à partir de l'échéance : toutes les 3 semaines, c'est la semaine de l'échéance, puis trois semaines plus tard, et ainsi de suite.
+- Une phrase sous le choix résume la règle, par exemple : Chaque lundi et jeudi, Tous les 3 jours, Tous les 6 mois, le 15. Si la tâche n'a pas encore d'échéance, ou si elle ne tombe pas sur la règle, Listo pose la prochaine date tout seul.
+- Sur la ligne, une pastille montre la répétition (par exemple ↻ Lu, Je, ↻ 3 sem. · Lu, ↻ 6 mois · Le 15).
 
 Quand vous cochez une tâche qui se répète, elle ne va pas dans « Terminés » : elle revient aussitôt, décochée, à sa date suivante. Un message dit « Prochaine fois : » et la date ; « Annuler » remet l'ancienne date. Une tâche faite en retard revient à la prochaine date à venir, jamais déjà en retard. Cela marche pareil depuis l'« Agenda » et hors ligne.
 
@@ -971,7 +972,7 @@ Réglages, « Fonctions » (juste sous « Accueil ») choisit les fonctions que 
 Un rendez-vous (dentiste, judo, réunion de parents, anniversaire) n'est lié à aucune liste et ne se coche jamais. Il s'ajoute avec le « + » rond en haut à droite de l'« Agenda » (sur ordinateur, le bouton « Nouveau rendez-vous » de l'en-tête, ou la touche R : [5.22 Sur ordinateur](#ordinateur)) ; dans la vue « Calendrier », il prend le jour choisi. Le « + » de la tuile « Agenda » de l'Accueil ouvre aussi « Nouveau rendez-vous », pour aujourd'hui.
 
 - La feuille « Nouveau rendez-vous » : « Titre », « Date », « Toute la journée » (qui cache les heures), « Début » et « Fin » (facultative), « Lieu », « Répétition », « Rappel », « Note » (du texte simple) et « Personnes ». Aucun clavier ne s'ouvre tout seul : touchez un champ pour écrire. « Enregistrer » et « Annuler » restent en bas quand la feuille défile.
-- « Répétition » : « Ne se répète pas », « Chaque jour », chaque semaine ou toutes les 2 semaines (le même jour de la semaine), chaque mois (le même jour ; le 31 devient le dernier jour des mois plus courts) ou chaque année (le 29 février devient le 28 les autres années). « Fin de la répétition » : « Jamais », « Le … » (une date, comprise) ou « Après N fois » ; une phrase dit combien de rendez-vous cela fait.
+- « Répétition » : « Ne se répète pas », ou « Tous les » suivi d'un nombre de jours, de semaines, de mois ou d'ans, réglé comme pour une tâche ([5.3 Tâches qui se répètent](#repeter)) : l'unité dans la liste, le nombre avec − et +. Semaines : le même jour de la semaine ; mois : le même jour (le 31 devient le dernier jour des mois plus courts) ; ans : le même jour et le même mois (le 29 février devient le 28 les autres années). Une phrase le redit, par exemple Toutes les 3 semaines (le jeudi). « Fin de la répétition » : « Jamais », « Le … » (une date, comprise) ou « Après N fois » ; une phrase dit combien de rendez-vous cela fait.
 - « Rappel » : « Aucun », « 15 min avant », « 1 h avant » ou « La veille » (pour un rendez-vous de toute la journée, la veille à 18:00). Il part vers toutes les personnes qui voient le rendez-vous, une seule fois pour chaque fois du rendez-vous, dans la catégorie « Échéances » ([6.3 Ce que vous recevez, et quand](#notif-recevoir)).
 - « Personnes » : le même choix que pour partager une liste, « Modifier » ou « Lire » pour chacun ; au départ, vous seul. Le partage demande du réseau ; un invité n'y est jamais proposé.
 
@@ -1647,7 +1648,7 @@ Cet accès n'existe que si la personne qui gère le serveur l'a activé ([9.16 U
 - Priorité et échéance (liste de tâches) : “Mets la tâche Ampoule en priorité élevée, pour vendredi.”
 - Heure et rappel ([5.2 Heure et rappel](#heure)) : “Dentiste jeudi à 14 h, rappelle-le une heure avant.” “Plus de rappel pour le dentiste.”
 - Attribuer ([5.4 Attribuer une tâche](#attribuer)) : “Donne la tâche ampoule à Léa.” “Qu'est-ce que j'ai à faire cette semaine ?” “Le garage, pour Léa et Marc.” “Les poubelles chaque lundi, chacun son tour : Léa, Marc, Zoé.”
-- Tâche qui se répète ([5.3 Tâches qui se répètent](#repeter)) : “Les poubelles, chaque lundi et jeudi.” “Le loyer, le 5 de chaque mois.” “La réunion, le premier lundi du mois.” “Arrête de répéter l'arrosage.” L'assistant dit la prochaine date. S'il coche une tâche qui se répète, elle revient à sa date suivante, et il vous la donne.
+- Tâche qui se répète ([5.3 Tâches qui se répètent](#repeter)) : “Les poubelles, chaque lundi et jeudi.” “Le loyer, le 5 de chaque mois.” “La réunion, le premier lundi du mois.” “Le détartrage, tous les 6 mois.” “Arrête de répéter l'arrosage.” L'assistant dit la prochaine date. S'il coche une tâche qui se répète, elle revient à sa date suivante, et il vous la donne.
 - Renommer ou compléter : “Renomme lait en lait demi-écrémé”, “Ajoute la note bio aux pommes.”
 - Ranger : “Range le lait au rayon crèmerie.”
 - Sous-tâches ([5.23 Sous-tâches](#sous-taches)) : “Ajoute les étapes Lot 1, Lot 2 et Lot 3 sous la tâche Authelia.” “Range Bitwarden sous la tâche Comptes.” “Sors Mac de sa tâche principale.” “Mets Vérifier les sauvegardes en premier sous Authelia.”

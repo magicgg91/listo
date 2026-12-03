@@ -54,9 +54,16 @@
 // - Tout vient de la copie locale (aucune demande de plus au serveur) :
 //   l'écran marche hors ligne et se redessine en temps réel, à minuit et à
 //   chaque minute (une tâche du jour passe « En retard » à son heure).
-// - Pas de bandeau du bas ni de loupe sur l'Accueil (décision du
-//   propriétaire, de nouveau le 23 novembre 2026, après essai) : ses tuiles
-//   mènent déjà partout.
+// - Barre de menu (« bandeau du bas » jusqu'au 3 décembre 2026) : pas sur
+//   l'Accueil au départ (décision du propriétaire, de nouveau le 23
+//   novembre 2026 : ses tuiles mènent déjà partout) ; depuis le 3 décembre
+//   2026 (docs/cadrage-barre-retour.md), chacun peut l'y mettre (Réglages ›
+//   Accueil, « Barre de menu sur l'Accueil » ; posée par app.js, tabbar.js,
+//   « Accueil » sélectionné, jamais de loupe). L'activer masque la tuile
+//   « Compte » d'office (la barre mène aux Réglages ; la personne peut la
+//   remettre) ; la désactiver la ramène à sa place (home-tiles.js). Toutes
+//   les tuiles masquées : « Aucune tuile affichée » et « Choisir les
+//   tuiles » (Réglages › Accueil).
 // - Quand tout tient dans l'écran, rien ne défile ni ne rebondit (iPhone
 //   compris) : scroll-lock.js mesure la zone et la bloque ; sinon (petit
 //   téléphone, beaucoup de tuiles), elle défile normalement.
@@ -664,6 +671,16 @@ function welcomeCard(hint) {
       : h('button', { class: 'btn btn--primary btn--block', type: 'button', onClick: () => navigate('features') }, icon('layers', 'icon--sm'), t('accueil.bienvenue.bouton')));
 }
 
+// Accueil sans aucune tuile (toutes masquées ; seulement possible avec la
+// barre de menu sur l'Accueil, sinon « Compte » est toujours là) : une
+// phrase, et « Choisir les tuiles » (Réglages › Accueil ; aucun curseur)
+function noTiles() {
+  return h('div', { class: 'empty home-empty' },
+    h('div', { class: 'empty__icon', 'aria-hidden': 'true' }, icon('home', 'icon--lg')),
+    h('h2', { class: 'empty__title' }, t('accueil.aucuneTuile')),
+    h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => navigate('homeSettings') }, t('accueil.choisirTuiles')));
+}
+
 // --- Écran ---
 
 // Place des tuiles sur l'ordinateur (pcTileSpans, home-tiles.js) : la
@@ -740,7 +757,9 @@ export function renderHome(onLeave) {
     else present.forEach(([, el, wide]) => el.classList.toggle('tile--wide', wide));
     // Aucune fonction utilisée : l'invitation en tête (access.js, welcomeHint)
     const hint = welcomeHint(shownFeatures(), allowedNow());
-    replace(tiles, hint ? welcomeCard(hint) : null, present.map(([, el]) => el));
+    // Aucune tuile (toutes masquées, la barre de menu sur l'Accueil) : une
+    // phrase et le chemin vers Réglages › Accueil
+    replace(tiles, hint ? welcomeCard(hint) : null, present.length || hint ? present.map(([, el]) => el) : noTiles());
     // Pastilles des colonnes de la tuile « Un projet » : deux lignes au plus
     tiles.querySelectorAll('.tile__cols').forEach(fitChips);
     fit.update();

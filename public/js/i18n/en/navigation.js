@@ -2,7 +2,7 @@
 // Mêmes noms que public/js/i18n/fr/navigation.js.
 
 export default {
-  // Bandeau du bas (téléphone) et menu de gauche (ordinateur)
+  // Barre de menu (téléphone) et menu de gauche (ordinateur)
   'navigation.accueil': 'Home',
   'navigation.listes': 'Lists',
   'navigation.echeances': 'Agenda',
@@ -13,6 +13,17 @@ export default {
   'navigation.echeances.pastille.aujourdhui': { one: 'Agenda, {count} today', other: 'Agenda, {count} today' },
   'navigation.echeances.pastilles': 'Agenda, {late} overdue, {today} today',
   'navigation.libelle': 'Navigation',
+
+  // Back arrow of a screen: spoken name, after the parent screen it leads to
+  'navigation.retour.accueil': 'Back to Home',
+  'navigation.retour.agenda': 'Back to the Agenda',
+  'navigation.retour.listes': 'Back to lists',
+  'navigation.retour.notes': 'Back to notes',
+  'navigation.retour.projets': 'Back to projects',
+  'navigation.retour.projet': 'Back to the project',
+  'navigation.retour.reglages': 'Back to settings',
+  'navigation.retour.compte': 'Back to My account',
+  'navigation.retour.comptes': 'Back to accounts',
 
   // Menu de gauche : recherche
   'navigation.recherche.placeholder': 'Search',

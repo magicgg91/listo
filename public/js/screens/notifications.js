@@ -42,7 +42,7 @@
 
 import { h, icon, replace } from '../dom.js';
 import { errorMessage } from '../api.js';
-import { goBack } from '../router.js';
+import { goParent } from '../router.js';
 import { app, onDataChange, shownFeatures } from '../app.js';
 import * as actions from '../actions.js';
 import { toast } from '../ui.js';
@@ -215,7 +215,7 @@ export function renderNotifications(onLeave = () => {}) {
   load();
 
   return h('div', { class: 'screen' },
-    topbar(t('notifications.titre'), () => goBack('settings')),
+    topbar(t('notifications.titre'), goParent),
     h('div', { class: 'body' },
       h('h2', { class: 'section-title' }, t('notifications.application.titre')),
       newsSwitches(onLeave),

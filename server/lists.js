@@ -1482,10 +1482,13 @@ export function createListService(ctx) {
     // Listes choisies : la personne utilise les listes (LE contrôle,
     // listsRefusal : 403 sinon) et est membre de chacune (sinon 404 comme
     // une liste qui n'existe pas) ; rien n'est écrit sur un refus.
+    // Barre de menu sur l'Accueil (tabbar, 3 décembre 2026) : un booléen
+    // (400 sinon) ; l'activer masque « Compte » d'office (home-tiles.js).
     'account.home'(user, op) {
       const change = {
         enabled: op.enabled, start: op.start, order: op.order, hidden: op.hidden, projectsTile: op.projectsTile,
         widths: op.widths, agendaTile: op.agendaTile, listsTile: op.listsTile, notesTile: op.notesTile, giftsTile: op.giftsTile,
+        tabbar: op.tabbar,
       };
       const checkLists = (listIds) => {
         requireLists(user);

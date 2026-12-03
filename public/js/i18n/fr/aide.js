@@ -16,7 +16,6 @@ export default {
   // En-tête
   'aide.titre': 'Aide',
   'aide.guide': 'Guide d\'utilisation',
-  'aide.retour': 'Retour',
 
   // Feuille « Sommaire »
   'aide.sommaire.enCours': '(section en cours)',

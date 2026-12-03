@@ -41,7 +41,7 @@ import { h, icon, iconButton, avatar, field, replace, errorNote, multiBadge, LAB
 import { errorMessage } from '../api.js';
 import * as actions from '../actions.js';
 import { shrinkPhoto, PhotoError, createImagePicker } from '../photo.js';
-import { navigate, goBack, closeOverlays } from '../router.js';
+import { navigate, goParent, backLabelNow, closeOverlays } from '../router.js';
 import { splitPrefix, todayKey, addDays, dueDateLabel, dueChip, priorityChip, PRIORITY_LABELS, newsMark, namesList } from '../format.js';
 import { normalizeItemName, HABITUAL_LIMIT_KEYBOARD } from '../history.js';
 import { assignablePeople, memberNames, computeListView, canEditList, listOptions, addModeOf, listNews, seenTarget, availableSorts, effectiveSort, computeSuggestions, computeHabitual, checkedNamed, isKnownItem, storeChoices, usualStoreFor, remembersNames, loadItemSort, saveItemSort,
@@ -3034,7 +3034,7 @@ export function renderList(listId, onLeave) {
   content.classList.add('scroll--under-dock');
   return h('div', { class: 'screen' },
     h('header', { class: 'topbar' },
-      iconButton('chev-l', t('liste.retourMesListes'), () => goBack('lists'), 'mobile-only'),
+      iconButton('chev-l', t(backLabelNow()), goParent, 'mobile-only'),
       h('div', { class: 'topbar__main' }, h('div', { class: 'topbar__head' }, titleIcon, title), sub),
       sortButton,
       menuButton),

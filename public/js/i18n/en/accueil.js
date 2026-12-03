@@ -4,6 +4,9 @@
 export default {
   // En-tête : « Bonjour Guillaume », puis la date du jour (format.js)
   'accueil.bonjour': 'Hello {name}',
+  // Toutes les tuiles masquées (barre de menu sur l'Accueil)
+  'accueil.aucuneTuile': 'No tiles shown',
+  'accueil.choisirTuiles': 'Choose tiles',
   'accueil.chargement': 'Loading…',
 
   // Tuile « Échéances »

@@ -335,7 +335,7 @@ test('les deux onglets de la Corbeille : le même contenu compact (morceaux comm
   // (la barre des Réglages et les onglets : trash-page.js)
   assert.match(parts, /const panel = h\('div', \{\}, h\('p', \{ class: 'page-intro' \}, intro\), banner, tools, content\);/);
   assert.match(parts, /h\('div', \{ class: 'page-tools', hidden: true \}, count, emptyButton\)/);
-  assert.match(code('public/js/screens/trash-page.js'), /topbar\(t\('corbeille\.titre'\), \(\) => goBack\('settings'\)\)/);
+  assert.match(code('public/js/screens/trash-page.js'), /topbar\(t\('corbeille\.titre'\), goParent\)/);
   // Ligne : titre, poubelle rouge nommée, « Restaurer » nommé, lignes d'information
   assert.match(parts, /h\('button', \{ class: 'icon-btn trash-row__purge', type: 'button', 'data-trash-action': 'purge', 'aria-label': t\('corbeille\.definitif\.label', \{ name \}\), onClick: onPurge \}, icon\('trash'\)\)/);
   assert.match(parts, /h\('button', \{ class: 'btn btn--sm btn--secondary', type: 'button', 'data-trash-action': 'restore', 'aria-label': restoreLabel, onClick: onRestore \}, t\('corbeille\.restaurer'\)\)/);

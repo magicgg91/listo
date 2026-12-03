@@ -4,11 +4,16 @@
 // server/home.js, migration 40). Chaque changement part tout de suite par
 // la file d'attente (copie locale, puis serveur) : hors ligne compris.
 //
-// - « Écran d'accueil » : interrupteur « Afficher l'Accueil ».
+// - « Écran d'accueil » : interrupteur « Afficher l'Accueil », puis, Accueil
+//   affiché, « Barre de menu sur l'Accueil » (3 décembre 2026,
+//   docs/cadrage-barre-retour.md ; aussi sur ordinateur, sans effet sur son
+//   écran : rangement identique). L'activer masque la tuile « Compte »
+//   d'office ; la désactiver la ramène (home-tiles.js, applyHomeChange).
 // - Accueil affiché : « Tuiles affichées », une ligne par tuile (icône, nom,
-//   interrupteur), dans l'ordre de l'Accueil. « Compte » ne se masque pas
-//   (interrupteur allumé et grisé) : sur l'Accueil, il n'y a pas de bandeau
-//   du bas, c'est le seul chemin vers les Réglages. « Réordonner » (à droite
+//   interrupteur), dans l'ordre de l'Accueil. Sans la barre de menu sur
+//   l'Accueil, « Compte » ne se masque pas (interrupteur allumé et grisé) :
+//   c'est le seul chemin de l'Accueil vers les Réglages ; avec elle, son
+//   interrupteur est libre (accountLocked). « Réordonner » (à droite
 //   du titre) passe en mode « Réordonner », comme les sous-tâches d'une
 //   liste (screens/list.js) : poignée à glisser (doigt ou souris), boutons
 //   « Monter » / « Descendre » (clavier, lecture à voix haute ; grisés aux
@@ -47,7 +52,7 @@
 // Textes posés avec textContent (h()) ; aucun curseur mis tout seul.
 
 import { h, icon, replace } from '../dom.js';
-import { goBack } from '../router.js';
+import { goParent } from '../router.js';
 import { app, onDataChange, shownFeatures, isDesktop } from '../app.js';
 import * as actions from '../actions.js';
 import { announce } from '../announce.js';
@@ -55,7 +60,7 @@ import { drawWhenIdle, openSheet } from '../ui.js';
 import { projectsTileShown } from '../projects-tile.js';
 import { projectsInOrder } from './projects.js';
 import {
-  normalizeHome, ALWAYS_SHOWN, tilesFor, startScreens, firstScreen, mergeTileOrder, shownTiles, tileLayout, layoutRows, fullTiles, tileWidth,
+  normalizeHome, ALWAYS_SHOWN, accountLocked, tilesFor, startScreens, firstScreen, mergeTileOrder, shownTiles, tileLayout, layoutRows, fullTiles, tileWidth,
   pcTileSpans, pcRows, PC_COLUMNS,
   TILE_WIDTHS, AGENDA_NEXT, TILE_COUNTS, LISTS_TILE_MAX,
 } from '../home-tiles.js';
@@ -76,7 +81,9 @@ const TILE_INFO = {
   gifts: { iconName: 'gift', name: () => t('offrir.titre'), sub: () => t('reglages.accueil.offrir.detail') },
   notes: { iconName: 'note', name: () => t('accueil.notes') },
   projects: { iconName: 'kanban', name: () => t('accueil.projets') },
-  account: { iconName: 'user', name: () => t('accueil.compte'), sub: () => t('reglages.accueil.compte.detail') },
+  // (phrase lue : toujours affichée sans la barre de menu sur l'Accueil,
+  // facultative avec elle)
+  account: { iconName: 'user', name: () => t('accueil.compte'), sub: (home) => (accountLocked(home) ? t('reglages.accueil.compte.detail') : t('reglages.accueil.compte.facultative')) },
 };
 // Premiers écrans possibles : icône et nom (ceux du bandeau du bas)
 const START_INFO = {
@@ -116,7 +123,13 @@ export function renderHomeSettings(onLeave = () => {}) {
         h('div', { class: 'grow' },
           h('span', { class: 'row__title', id: 'accueil-enabled-titre' }, t('reglages.accueil.afficher')),
           h('span', { class: 'row__sub', id: 'accueil-enabled-aide' }, home.enabled ? t('reglages.accueil.afficher.oui') : t('reglages.accueil.afficher.non'))),
-        switchButton('enabled', home.enabled, { onToggle: () => actions.setHome({ enabled: !home.enabled }) }))),
+        switchButton('enabled', home.enabled, { onToggle: () => actions.setHome({ enabled: !home.enabled }) })),
+      // « Barre de menu sur l'Accueil » : seulement quand l'Accueil est affiché
+      home.enabled ? h('div', { class: 'toggle-row' },
+        h('div', { class: 'grow' },
+          h('span', { class: 'row__title', id: 'accueil-tabbar-titre' }, t('reglages.accueil.barre')),
+          h('span', { class: 'row__sub', id: 'accueil-tabbar-aide' }, t('reglages.accueil.barre.detail'))),
+        switchButton('tabbar', home.tabbar, { onToggle: () => actions.setHome({ tabbar: !home.tabbar }) })) : null),
   ];
 
   // Titre de section avec son bouton à droite (« Réordonner » / « Terminé »)
@@ -138,7 +151,8 @@ export function renderHomeSettings(onLeave = () => {}) {
   // phrase, lue avec l'interrupteur)
   const tileRow = (home, name) => {
     const info = TILE_INFO[name];
-    const always = name === ALWAYS_SHOWN;
+    // « Compte » : verrouillée sans la barre de menu sur l'Accueil
+    const always = name === ALWAYS_SHOWN && accountLocked(home);
     const shown = always || !home.hidden.includes(name);
     const key = `tile-${name}`;
     const toggle = switchButton(key, shown, {
@@ -160,7 +174,7 @@ export function renderHomeSettings(onLeave = () => {}) {
         h('span', { class: 'row__sub' }, parts.map((part, i) => [i ? ' ' : null, h('span', { class: 'home-sum__part' }, i < parts.length - 1 ? `${part} ·` : part)]))),
       icon('chev-r', 'icon--sm')),
       h('span', { class: 'row__sep', 'aria-hidden': 'true' }),
-      info.sub ? h('span', { class: 'visually-hidden', id: `accueil-${key}-aide` }, info.sub()) : null,
+      info.sub ? h('span', { class: 'visually-hidden', id: `accueil-${key}-aide` }, info.sub(home)) : null,
       toggle);
   };
 
@@ -337,7 +351,7 @@ export function renderHomeSettings(onLeave = () => {}) {
     const content = {
       deadlines: agendaSheet, lists: listsSheet, notes: () => countSheet('notesTile', 'reglages.accueil.notes.combien', t('reglages.accueil.notes.detail')),
       gifts: () => countSheet('giftsTile', 'reglages.accueil.offrir.combien', t('reglages.accueil.offrir.detail')),
-      projects: projectsSheet, account: () => [sheetHint(t('reglages.accueil.compte.detail'))],
+      projects: projectsSheet, account: () => [sheetHint(TILE_INFO.account.sub(app.data.home))],
     }[name]();
     openSheet({
       title: name === 'projects' ? t('reglages.accueil.projets.titre') : t('reglages.accueil.tuile.titre', { name: TILE_INFO[name].name() }),
@@ -692,6 +706,6 @@ export function renderHomeSettings(onLeave = () => {}) {
   draw();
 
   return h('div', { class: 'screen' },
-    topbar(t('reglages.accueil'), () => goBack('settings')),
+    topbar(t('reglages.accueil'), goParent),
     body);
 }

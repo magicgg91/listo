@@ -47,7 +47,7 @@
 // sur tous mes appareils. Textes posés par textContent (h()).
 
 import { h, icon, iconButton, avatar, replace } from '../dom.js';
-import { navigate, goBack, pathFor } from '../router.js';
+import { navigate, goParent, backLabelNow, pathFor } from '../router.js';
 import { namesList, dueDateLabel, todayKey } from '../format.js';
 import { nowTime, timeLabel } from '../due-time.js';
 import { app, onDataChange, refreshData, isDesktop } from '../app.js';
@@ -651,7 +651,7 @@ function renderPhone(projectId, onLeave) {
 
   return h('div', { class: 'screen' },
     h('header', { class: 'topbar' },
-      iconButton('chev-l', t('projets.retourProjets'), () => goBack('projects')),
+      iconButton('chev-l', t(backLabelNow()), goParent),
       h('div', { class: 'topbar__main' }, h('div', { class: 'topbar__head' }, h('span', { class: 'topbar__icon', 'aria-hidden': 'true' }, icon('kanban')), titleText), sub),
       peopleButton,
       menuButton),

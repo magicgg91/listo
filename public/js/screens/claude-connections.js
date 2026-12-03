@@ -17,7 +17,7 @@
 import { h, icon, replace } from '../dom.js';
 import { get, del, errorMessage } from '../api.js';
 import { app } from '../app.js';
-import { navigate, goBack } from '../router.js';
+import { navigate, goParent } from '../router.js';
 import { confirmDialog, toast } from '../ui.js';
 import { topbar } from './settings.js';
 import { relativeTime, dateTimeLabel, namesList } from '../format.js';
@@ -48,7 +48,7 @@ export function renderClaudeConnections() {
   const url = app.user?.claudeUrl ?? '';
   const list = h('div', {}, h('p', { class: 'muted' }, t('claude.chargement')));
   const screen = h('div', { class: 'screen claude-connections' },
-    topbar(t('claude.connexions.titre'), () => goBack('account')),
+    topbar(t('claude.connexions.titre'), goParent),
     h('div', { class: 'body' },
       h('p', { class: 'claude-connections__intro' }, t('claude.connexions.intro')),
       h('h2', { class: 'section-title' }, t('claude.connexions.adresse')),

@@ -11,7 +11,7 @@
 
 import { h, icon, iconButton, field, passwordInput, errorNote, avatar, replace } from '../dom.js';
 import { post, get, errorMessage } from '../api.js';
-import { navigate, goBack } from '../router.js';
+import { navigate, goParent, backLabelNow } from '../router.js';
 import { app, allowedNow } from '../app.js';
 import { aboutVersion } from '../format.js';
 import { toast, onPc } from '../ui.js';
@@ -38,7 +38,8 @@ const isCommit = (value) => typeof value === 'string' && /^[0-9a-f]{40}$/.test(v
 // onBack absent : pas de bouton Retour (écran du bandeau du bas)
 export function topbar(title, onBack = null) {
   return h('header', { class: onBack ? 'topbar' : 'topbar topbar--plain' },
-    onBack ? iconButton('chev-l', t('reglages.retour'), onBack) : null,
+    // (nom lu : l'écran parent où mène la flèche, router.js, backLabelNow)
+    onBack ? iconButton('chev-l', t(backLabelNow()), onBack) : null,
     h('div', { class: 'topbar__main' }, h('h1', { class: 'topbar__title' }, title)));
 }
 
@@ -179,7 +180,7 @@ function aboutRow(isAdmin) {
 export function renderAbout() {
   const isAdmin = app.user.role === 'admin';
   return h('div', { class: 'screen' },
-    topbar(t('reglages.aPropos.titre'), () => goBack('settings')),
+    topbar(t('reglages.aPropos.titre'), goParent),
     h('div', { class: 'body' }, aboutGroup(isAdmin)));
 }
 
@@ -382,7 +383,7 @@ export function renderPassword() {
   const save = h('button', { class: 'btn btn--primary btn--block', type: 'submit' }, t('reglages.enregistrer'));
 
   const form = h('form', { novalidate: true },
-    topbar(t('reglages.motDePasse.titre'), () => goBack('account')),
+    topbar(t('reglages.motDePasse.titre'), goParent),
     h('div', { class: 'body' }, h('div', { class: 'form-body' }, currentField.field, nextField.field, confirmField.field, error.note)),
     h('div', { class: 'footer' }, save));
 
@@ -397,7 +398,7 @@ export function renderPassword() {
     try {
       await post('/api/me/password', { currentPassword: current.input.value, newPassword: next.input.value });
       toast(t('reglages.motDePasse.modifie'), { low: true });
-      goBack('account');
+      goParent();
     } catch (err) {
       error.show(errorMessage(err));
       save.disabled = false;
@@ -416,12 +417,12 @@ export function renderTwoFactor() {
 // Activation, étape 1 (reglages-3) : QR code, clé à recopier, premier code
 function enableScreen() {
   const container = h('div', { class: 'screen' });
-  replace(container, topbar(t('reglages.deuxFacteurs.titre'), () => goBack('account')),
+  replace(container, topbar(t('reglages.deuxFacteurs.titre'), goParent),
     h('p', { class: 'empty muted', role: 'status' }, t('reglages.deuxFacteurs.preparation')));
 
   post('/api/me/2fa/enable')
     .then(({ secret }) => replace(container, enableForm(secret)))
-    .catch((err) => replace(container, topbar(t('reglages.deuxFacteurs.titre'), () => goBack('account')),
+    .catch((err) => replace(container, topbar(t('reglages.deuxFacteurs.titre'), goParent),
       h('div', { class: 'empty' }, h('p', { class: 'empty__text' }, errorMessage(err)))));
   return container;
 }
@@ -444,7 +445,7 @@ function enableForm(secret) {
   });
 
   const form = h('form', { novalidate: true },
-    topbar(t('reglages.deuxFacteurs.titre'), () => goBack('account')),
+    topbar(t('reglages.deuxFacteurs.titre'), goParent),
     h('div', { class: 'body' }, h('div', { class: 'form-body' },
       h('p', { class: 'step' }, t('reglages.deuxFacteurs.etape1')),
       h('p', {}, t('reglages.deuxFacteurs.scanner')),
@@ -498,7 +499,7 @@ function recoveryScreen(codes) {
 
   return [
     h('header', { class: 'topbar' },
-      iconButton('chev-l', t('reglages.secours.retour'), finish),
+      iconButton('chev-l', t('navigation.retour.compte'), finish),
       h('div', { class: 'topbar__main' }, h('h1', { class: 'topbar__title' }, t('reglages.secours.titre')))),
     h('div', { class: 'body' }, h('div', { class: 'form-body' },
       h('p', { class: 'step' }, t('reglages.secours.etape2')),
@@ -520,7 +521,7 @@ function disableScreen() {
   const submit = h('button', { class: 'btn btn--danger btn--block', type: 'submit' }, t('reglages.desactivation.bouton'));
 
   const form = h('form', { novalidate: true },
-    topbar(t('reglages.deuxFacteurs.titre'), () => goBack('account')),
+    topbar(t('reglages.deuxFacteurs.titre'), goParent),
     h('div', { class: 'body' }, h('div', { class: 'form-body' },
       h('div', { class: 'note' }, icon('shield'),
         h('p', {}, t('reglages.desactivation.active'))),

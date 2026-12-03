@@ -14,7 +14,6 @@ export default {
   // Écran (hors ligne, titre, chargement)
   'administration.horsLigne.titre': 'Unavailable offline',
   'administration.horsLigne.texte': 'Administration needs a network connection. It will show up as soon as you\'re back online.',
-  'administration.retour': 'Back to settings',
   'administration.titre': 'Administration',
   'administration.chargement': 'Loading…',
   'administration.reessayer': 'Try again',
@@ -79,7 +78,6 @@ export default {
 
   // Page d'un compte (#/administration/comptes/<id>) et changements de rôle
   'administration.compte.titre': '{name}\'s account',
-  'administration.compte.retour': 'Back to accounts',
   'administration.compte.introuvable': 'Account not found.',
   'administration.compte.choisir': 'Choose an account to open its page.',
   'administration.compte.securite': 'Security',

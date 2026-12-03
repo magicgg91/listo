@@ -4,14 +4,22 @@
 // Aucun texte ici, aucune page touchée : des fonctions « pures », testées
 // automatiquement (test/home-tiles.test.js).
 //
-// Le réglage : { enabled, start, order, hidden, projectsTile }
+// Le réglage : { enabled, start, order, hidden, projectsTile, tabbar }
 // - enabled : l'Accueil est affiché (vrai au départ) ; coupé, Listo s'ouvre
-//   sur l'écran « start » et le bouton Accueil disparaît du bandeau du bas ;
+//   sur l'écran « start » et le bouton Accueil disparaît de la barre de menu
+//   (le « bandeau du bas » jusqu'au 3 décembre 2026) ;
 // - start : le premier écran quand l'Accueil est coupé (« Listes » au départ) ;
 // - order : l'ordre des tuiles (celui d'avant le réglage au départ) ;
 // - hidden : les tuiles masquées (aucune au départ). « Compte » ne se masque
-//   jamais : sur l'Accueil, il n'y a pas de bandeau du bas, et c'est le seul
-//   chemin vers les Réglages ;
+//   que quand la barre de menu est sur l'Accueil (tabbar) : sans elle, c'est
+//   le seul chemin de l'Accueil vers les Réglages ;
+// - tabbar : la barre de menu aussi sur l'Accueil (décision du propriétaire
+//   du 3 décembre 2026, docs/cadrage-barre-retour.md ; faux au départ).
+//   L'activer masque la tuile « Compte » d'office (la personne peut la
+//   remettre) ; la désactiver la ramène, à sa place dans l'ordre (l'ordre
+//   n'est jamais touché). Une seule règle : « Compte masquée » n'existe
+//   qu'avec la barre (normalizeHome). Gardé dans users.home_options, sans
+//   migration ; sans effet quand l'Accueil est désactivé (tabsOnHome) ;
 // - projectsTile : ce que montre la tuile « Projets » (25 novembre 2026,
 //   choix de chacun) : { mode: 'cards' } « Mes cartes » (au départ),
 //   { mode: 'projects' } « Mes projets », ou { mode: 'project', projectId }
@@ -49,7 +57,8 @@ import { projectRights } from './projects.js';
 export const HOME_TILES = ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects'];
 // L'ordre de départ d'avant le 1er décembre 2026
 export const FORMER_HOME_ORDER = ['deadlines', 'lists', 'gifts', 'notes', 'account', 'projects'];
-// La tuile toujours affichée
+// La tuile toujours affichée quand la barre de menu n'est pas sur
+// l'Accueil (accountLocked)
 export const ALWAYS_SHOWN = 'account';
 // Tuiles en « Pleine largeur » au départ (« Agenda » : ses trois nombres
 // côte à côte et les rendez-vous du jour ; « À offrir », « Projets » : leurs
@@ -103,12 +112,14 @@ export function defaultHome() {
   return {
     enabled: true, start: DEFAULT_START, order: [...HOME_TILES], hidden: [], projectsTile: defaultProjectsTile(),
     widths: defaultWidths(), agendaTile: defaultAgendaTile(), listsTile: defaultListsTile(), notesTile: defaultNotesTile(), giftsTile: defaultGiftsTile(),
+    tabbar: false,
   };
 }
 
 // Les parties « à la carte » du réglage (gardées ensemble dans
-// users.home_options, server/home.js)
-export const HOME_OPTIONS = ['widths', 'agendaTile', 'listsTile', 'notesTile', 'giftsTile'];
+// users.home_options, server/home.js), et la barre de menu sur l'Accueil
+// (tabbar, 3 décembre 2026 : gardée au même endroit, sans migration)
+export const HOME_OPTIONS = ['widths', 'agendaTile', 'listsTile', 'notesTile', 'giftsTile', 'tabbar'];
 
 const isTile = (name) => typeof name === 'string' && HOME_TILES.includes(name);
 const unique = (names) => new Set(names).size === names.length;
@@ -192,6 +203,8 @@ function optionInvalid(key, value) {
     case 'notesTile':
     case 'giftsTile':
       return !sameKeys(value, ['count']) || !TILE_COUNTS.includes(value.count);
+    case 'tabbar':
+      return typeof value !== 'boolean';
     default:
       return true;
   }
@@ -210,7 +223,9 @@ function projectsTileInvalid(value) {
 // Problème d'une modification { enabled?, start?, order?, hidden?,
 // projectsTile? } (le contenu d'une opération « account.home ») : le nom
 // du texte de refus, ou null si tout va bien. Refusés : tuile inconnue,
-// tuile en double, « Compte » masqué, écran de départ inconnu, contenu de
+// tuile en double, « Compte » masqué sans la barre de menu sur l'Accueil
+// (current : le réglage actuel, la règle se lit sur le résultat ; sans
+// lui, sur la modification seule), écran de départ inconnu, contenu de
 // la tuile « Projets » inconnu, rien à modifier. Une tuile connue absente
 // de « order » est simplement remise à la fin (normalizeHome). (Le projet
 // choisi pour « Un projet » est en plus vérifié par le serveur : un projet
@@ -220,8 +235,9 @@ function projectsTileInvalid(value) {
 // notesTile, giftsTile, chacune vérifiée par optionInvalid ; refusée :
 // 'ops.accueilTuileInvalide'. (Les listes choisies sont en plus vérifiées
 // par le serveur : des listes dont la personne est membre, sinon la
-// réponse d'une liste inconnue.)
-export function homeChangeProblem(change) {
+// réponse d'une liste inconnue.) Barre de menu sur l'Accueil (tabbar) : un
+// booléen, sinon 'ops.accueilBarreInvalide'.
+export function homeChangeProblem(change, current = null) {
   const { enabled, start, order, hidden, projectsTile } = change ?? {};
   const options = HOME_OPTIONS.filter((key) => change?.[key] !== undefined);
   if (enabled === undefined && start === undefined && order === undefined && hidden === undefined && projectsTile === undefined && !options.length) return 'ops.rienAModifier';
@@ -231,9 +247,12 @@ export function homeChangeProblem(change) {
     if (names === undefined) continue;
     if (!Array.isArray(names) || names.length > HOME_TILES.length || !names.every(isTile) || !unique(names)) return 'ops.accueilTuilesInvalides';
   }
-  if (hidden?.includes(ALWAYS_SHOWN)) return 'ops.accueilCompteToujours';
   if (projectsTile !== undefined && projectsTileInvalid(projectsTile)) return 'ops.accueilTuileProjetsInvalide';
+  if (change.tabbar !== undefined && optionInvalid('tabbar', change.tabbar)) return 'ops.accueilBarreInvalide';
   if (options.some((key) => optionInvalid(key, change[key]))) return 'ops.accueilTuileInvalide';
+  // « Compte » masquée : seulement avec la barre de menu sur l'Accueil
+  // (celle du réglage obtenu)
+  if (hidden?.includes(ALWAYS_SHOWN) && !applyHomeChange(current, change).tabbar) return 'ops.accueilCompteToujours';
   return null;
 }
 
@@ -241,7 +260,8 @@ export function homeChangeProblem(change) {
 // téléphone) ou reçu, même incomplet ou ancien : valeurs de départ pour ce
 // qui manque ; tuiles inconnues et doublons écartés ; tuiles connues
 // absentes de l'ordre ajoutées à la fin, dans l'ordre de départ ; « Compte »
-// jamais masqué ; contenu de la tuile « Projets » inconnu : « Mes cartes ».
+// jamais masqué sans la barre de menu sur l'Accueil ; contenu de la tuile
+// « Projets » inconnu : « Mes cartes » ; barre abîmée : pas de barre.
 export function normalizeHome(value) {
   const home = defaultHome();
   if (!value || typeof value !== 'object') return home;
@@ -249,8 +269,9 @@ export function normalizeHome(value) {
   if (START_SCREENS.includes(value.start)) home.start = value.start;
   const order = Array.isArray(value.order) ? value.order.filter((name, i, all) => isTile(name) && all.indexOf(name) === i) : [];
   home.order = [...order, ...HOME_TILES.filter((name) => !order.includes(name))];
+  home.tabbar = value.tabbar === true;
   const hidden = Array.isArray(value.hidden) ? value.hidden : [];
-  home.hidden = HOME_TILES.filter((name) => name !== ALWAYS_SHOWN && hidden.includes(name));
+  home.hidden = HOME_TILES.filter((name) => (name !== ALWAYS_SHOWN || home.tabbar) && hidden.includes(name));
   home.projectsTile = normalizeProjectsTile(value.projectsTile);
   home.widths = normalizeWidths(value.widths);
   home.agendaTile = normalizeAgendaTile(value.agendaTile);
@@ -263,13 +284,21 @@ export function normalizeHome(value) {
 // Applique une modification valable à un réglage (renvoie un nouveau
 // réglage). Les largeurs s'ajoutent à celles déjà choisies (une tuile à la
 // fois) ; une tuile « à la carte » est remplacée entière.
+// Barre de menu sur l'Accueil (décision du 3 décembre 2026) : l'activer
+// masque « Compte » d'office ; la désactiver la ramène (normalizeHome), à
+// sa place. Les tuiles masquées demandées dans la même modification
+// passent d'abord, puis l'effet de la barre. Le serveur et la copie locale
+// appliquent cette même fonction : même résultat partout, hors ligne compris.
 export function applyHomeChange(home, change) {
   const current = normalizeHome(home);
+  const tabbar = change.tabbar ?? current.tabbar;
+  const hidden = change.hidden ?? current.hidden;
   return normalizeHome({
     enabled: change.enabled ?? current.enabled,
     start: change.start ?? current.start,
     order: change.order ?? current.order,
-    hidden: change.hidden ?? current.hidden,
+    hidden: tabbar && !current.tabbar && !hidden.includes(ALWAYS_SHOWN) ? [...hidden, ALWAYS_SHOWN] : hidden,
+    tabbar,
     projectsTile: change.projectsTile ?? current.projectsTile,
     widths: { ...current.widths, ...(change.widths ?? {}) },
     agendaTile: change.agendaTile ?? current.agendaTile,
@@ -289,6 +318,17 @@ export function homeOptionsToKeep(home) {
     .map((key) => [key, value[key]]));
   return Object.keys(kept).length ? kept : null;
 }
+
+// La tuile « Compte » est-elle verrouillée (toujours affichée) ? Oui sans
+// la barre de menu sur l'Accueil : c'est alors le seul chemin vers les
+// Réglages (interrupteur allumé et grisé dans Réglages › Accueil)
+export const accountLocked = (home) => !normalizeHome(home).tabbar;
+
+// La barre de menu est-elle sur l'Accueil ? Seulement quand l'Accueil est
+// le premier écran (affiché) ET que la personne l'a choisi ; Accueil
+// désactivé : jamais (le choix gardé est sans effet). features : les
+// fonctions montrées (features.js, screenFeatures).
+export const tabsOnHome = (home, features) => firstScreen(home, features) === 'home' && normalizeHome(home).tabbar;
 
 // Largeur d'une tuile : 'half' (« Moitié ») ou 'full' (« Pleine largeur »)
 export const tileWidth = (home, name) => normalizeHome(home).widths[name] ?? 'half';
@@ -357,7 +397,7 @@ export function firstScreen(home, features) {
   return startScreens(features)[0] ?? 'home';
 }
 
-// Boutons du bandeau du bas du téléphone (tabbar.js, même ordre que ses
+// Boutons de la barre de menu du téléphone (tabbar.js, même ordre que ses
 // TABS) : un par écran allumé, toujours dans cet ordre ; tout allumé, six
 // (« Projets » est coupé au départ : cinq) ; sans « Accueil » quand il est
 // coupé, sans « Notes » ni « Projets » quand la fonction est coupée (cinq,

@@ -3,7 +3,6 @@
 
 export default {
   // Barre de titre, pastilles (aussi utilisées par account.js)
-  'reglages.retour': 'Retour',
   'reglages.demandesCompte': {
     one: '{count} demande de compte en attente',
     other: '{count} demandes de compte en attente',
@@ -42,12 +41,16 @@ export default {
   'reglages.accueil.ecran': 'Écran d\'accueil',
   'reglages.accueil.afficher': 'Afficher l\'Accueil',
   'reglages.accueil.afficher.oui': 'Le premier écran à l\'ouverture, avec ses tuiles.',
-  'reglages.accueil.afficher.non': 'Désactivé : Listo s\'ouvre sur l\'écran choisi ci-dessous, et le bouton Accueil disparaît du bandeau du bas.',
+  'reglages.accueil.afficher.non': 'Désactivé : Listo s\'ouvre sur l\'écran choisi ci-dessous, et le bouton Accueil disparaît de la barre de menu.',
+  // « Barre de menu sur l'Accueil » (3 décembre 2026, docs/cadrage-barre-retour.md)
+  'reglages.accueil.barre': 'Barre de menu sur l\'Accueil',
+  'reglages.accueil.barre.detail': 'Les boutons Agenda, Listes, Notes… aussi sur l\'Accueil.',
   'reglages.accueil.tuiles': 'Tuiles affichées',
   'reglages.accueil.reordonner': 'Réordonner',
   'reglages.accueil.termine': 'Terminé',
   'reglages.accueil.offrir.detail': 'Seulement quand vous avez réservé un cadeau',
   'reglages.accueil.compte.detail': 'Toujours affichée : elle mène aux réglages',
+  'reglages.accueil.compte.facultative': 'Facultative : la barre de menu mène aux réglages',
   'reglages.accueil.note': 'Vaut pour tous vos appareils.',
   'reglages.accueil.note.ordre': 'Glissez une tuile par sa poignée, ou utilisez les flèches. L\'Accueil suit cet ordre.',
   'reglages.accueil.monter': 'Monter {name}',
@@ -197,7 +200,6 @@ export default {
   'reglages.secours.copies': 'Codes copiés',
   'reglages.secours.copieImpossible': 'Copie impossible : notez les codes à la main.',
   'reglages.secours.copier': 'Copier les codes',
-  'reglages.secours.retour': 'Retour aux réglages',
   'reglages.secours.titre': 'Codes de secours',
   'reglages.secours.etape2': 'Étape 2 sur 2',
   'reglages.secours.avertissement': 'Ces codes ne seront plus affichés. Conservez-les dans un endroit sûr : chacun ne fonctionne qu\'une fois.',

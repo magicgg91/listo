@@ -46,7 +46,7 @@
 // (docs/developpement.md, point 36).
 
 import { h, icon, iconButton, replace } from '../dom.js';
-import { goBack } from '../router.js';
+import { goParent, backLabelNow } from '../router.js';
 import { openSheet, onPc, releaseFocus } from '../ui.js';
 import { keepFieldFocus } from '../tap.js';
 import { highlightParts, resultsLabel } from '../search.js';
@@ -384,7 +384,7 @@ export function renderHelp(sectionId = null) {
   const screen = h('div', { class: 'screen help-screen' },
     // Barre du haut (même balisage que les Réglages) : retour vers les Réglages
     h('header', { class: 'topbar' },
-      iconButton('chev-l', t('aide.retour'), () => goBack('settings')),
+      iconButton('chev-l', t(backLabelNow()), goParent),
       h('div', { class: 'topbar__main' }, topTitle)),
     searchRow,
     body,

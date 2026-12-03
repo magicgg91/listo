@@ -46,7 +46,7 @@ export default {
         "On their account, a guest sees the “Guest” badge (Settings, “My account”) and the “Guest account” box.",
         { sub: "What a guest sees" },
         { ul: [
-          "Only the features the Admin allowed them. A guest who only has projects has a bottom bar with three buttons, “Home”, “Projects” and “Settings”, and four with “Agenda” when a project they see has the “Due dates” option enabled; on a computer, a menu on the left reduced the same way.",
+          "Only the features the Admin allowed them. A guest who only has projects has a menu bar with three buttons, “Home”, “Projects” and “Settings”, and four with “Agenda” when a project they see has the “Due dates” option enabled; on a computer, a menu on the left reduced the same way.",
           "As long as none of their features is enabled, Home greets them with a “Welcome” card: it names the feature to enable (for example ‘Enable projects in Settings › Features to see the ones shared with you’) and leads to Settings, “Features”; with no feature allowed at all, it says the Admin hasn't opened any for them yet.",
           "In “Share” and “For whom?”, they see nobody; they only see the members of what's shared with them.",
           "AI assistants only if the Admin allowed them ([[claude-connecter]]).",

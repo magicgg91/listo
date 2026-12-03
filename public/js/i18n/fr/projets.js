@@ -202,7 +202,6 @@ export default {
 
   // --- Réglages du projet ---
   'projets.reglages.titre': 'Réglages du projet',
-  'projets.reglages.retour': 'Retour au projet',
   'projets.reglages.nom': 'Nom du projet',
   'projets.reglages.nomProprietaire': 'Seul le propriétaire du projet peut le renommer.',
   'projets.reglages.onglet.projet': 'Projet',

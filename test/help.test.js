@@ -11,7 +11,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { matchRoute, ROUTES } from '../public/js/router.js';
+import { parentOf } from '../public/js/parents.js';
+import { matchRoute, ROUTES, setParentRule } from '../public/js/router.js';
 import { GUIDE, PERMISSIONS, PERMISSIONS_NOTE, ROLES, SERVER_NOTE, outline, numbered, parseInline, refLabel, blockTexts, searchGuide, plainText, helpFor } from '../public/js/help-content.js';
 import { resultsLabel } from '../public/js/search.js';
 import fr from '../public/js/i18n/fr.js';
@@ -71,6 +72,8 @@ function fakeDom(t) {
 const hasClass = (node, name) => (node.attrs.class ?? '').split(' ').includes(name);
 async function render(t, section) {
   fakeDom(t);
+  // (la règle de la flèche, posée par app.js dans l'application)
+  setParentRule(() => parentOf({ name: section ? 'helpSection' : 'help', params: {} }));
   const { renderHelp } = await import('../public/js/screens/help.js');
   return renderHelp(section);
 }
@@ -235,7 +238,9 @@ test('écran : chapitres numérotés repliables (premier déplié), titres h2 et
   assert.ok(topFab);
   // Barre du haut, aucun champ de saisie
   assert.equal(screen.findAll((n) => hasClass(n, 'topbar__title'))[0].textContent, 'Aide');
-  assert.equal(screen.findAll((n) => n.attrs['aria-label'] === 'Retour').length, 1);
+  // (flèche « < » : l'écran parent, Réglages, lu « Retour aux réglages » ;
+  // test/parents.test.js)
+  assert.equal(screen.findAll((n) => n.attrs['aria-label'] === 'Retour aux réglages').length, 1);
   // Un seul champ, la recherche
   const fields = screen.findAll((n) => n.tag === 'input' || n.tag === 'textarea');
   assert.equal(fields.length, 1);

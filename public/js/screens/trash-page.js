@@ -27,7 +27,7 @@
 
 import { h, replace } from '../dom.js';
 import { app, onDataChange } from '../app.js';
-import { navigate, goBack, replaceAddress } from '../router.js';
+import { navigate, goParent, replaceAddress } from '../router.js';
 import { notesOn, projectsOn, listsOn, appointmentsOn } from '../features.js';
 import { t } from '../i18n.js';
 import { trashTabs, defaultTrashTab, singleTrash } from '../trash-tabs.js';
@@ -78,7 +78,7 @@ export function renderTrash(tab, onLeave) {
   }));
 
   const body = h('div', { class: 'body body--flush' });
-  const header = topbar(t('corbeille.titre'), () => goBack('settings'));
+  const header = topbar(t('corbeille.titre'), goParent);
 
   // Une seule fonction utilisée (le plus souvent les listes, notes et
   // projets coupés ; ou les projets seuls d'un invité) : sa corbeille,

@@ -6,7 +6,6 @@ export default {
   // Page « À offrir » (#/listes/a-offrir) : liste automatique de mes
   // réservations et participations dans les listes d'envies
   'offrir.titre': 'À offrir',
-  'offrir.retour': 'Retour',
   'offrir.automatique': 'Automatique',
   'offrir.intro': 'Vos réservations dans les listes d\'envies. Cochez ce que vous avez déjà acheté : vous seul le voyez.',
   'offrir.chargement': 'Chargement…',

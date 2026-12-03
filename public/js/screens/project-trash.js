@@ -22,7 +22,7 @@
 // textContent (h()).
 
 import { h, icon, iconButton, replace } from '../dom.js';
-import { goBack } from '../router.js';
+import { goParent, backLabelNow } from '../router.js';
 import { app, onDataChange, refreshData, isDesktop } from '../app.js';
 import { toast, confirmDialog, drawWhenIdle, offlineBanner } from '../ui.js';
 import { errorMessage } from '../api.js';
@@ -184,11 +184,11 @@ export function renderProjectTrash(projectId, onLeave) {
   draw();
   refreshData({ quiet: true });
 
-  const back = () => goBack('project', { id: projectId });
+  const back = () => goParent();
   if (isDesktop()) {
     return h('div', { class: 'screen' },
       h('header', { class: 'pc-head' },
-        iconButton('chev-l', t('projets.retourProjet'), back),
+        iconButton('chev-l', t(backLabelNow()), back),
         h('div', { class: 'pc-head__main' }, h('h1', { class: 'pc-head__title' }, t('projets.cartes.titre')),
           h('p', { class: 'pc-head__sub' }, liveProject(projectId)?.name ?? ''))),
       offlineBanner(),

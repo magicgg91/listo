@@ -3,7 +3,6 @@
 
 export default {
   // Barre de titre, pastilles (aussi utilisées par account.js)
-  'reglages.retour': 'Back',
   'reglages.demandesCompte': {
     one: '{count} pending account request',
     other: '{count} pending account requests',
@@ -42,12 +41,16 @@ export default {
   'reglages.accueil.ecran': 'Home screen',
   'reglages.accueil.afficher': 'Show the Home screen',
   'reglages.accueil.afficher.oui': 'The first screen when Listo opens, with its tiles.',
-  'reglages.accueil.afficher.non': 'Disabled: Listo opens on the screen chosen below, and the Home button leaves the bottom bar.',
+  'reglages.accueil.afficher.non': 'Disabled: Listo opens on the screen chosen below, and the Home button leaves the menu bar.',
+  // “Menu bar on Home” (3 December 2026)
+  'reglages.accueil.barre': 'Menu bar on Home',
+  'reglages.accueil.barre.detail': 'The Agenda, Lists, Notes… buttons on Home too.',
   'reglages.accueil.tuiles': 'Tiles shown',
   'reglages.accueil.reordonner': 'Reorder',
   'reglages.accueil.termine': 'Done',
   'reglages.accueil.offrir.detail': 'Only when you\'ve reserved a gift',
   'reglages.accueil.compte.detail': 'Always shown: it leads to the settings',
+  'reglages.accueil.compte.facultative': 'Optional: the menu bar leads to the settings',
   'reglages.accueil.note': 'Applies to all your devices.',
   'reglages.accueil.note.ordre': 'Drag a tile by its handle, or use the arrows. The Home screen follows this order.',
   'reglages.accueil.monter': 'Move {name} up',
@@ -196,7 +199,6 @@ export default {
   'reglages.secours.copies': 'Codes copied',
   'reglages.secours.copieImpossible': 'Couldn\'t copy: write the codes down by hand.',
   'reglages.secours.copier': 'Copy codes',
-  'reglages.secours.retour': 'Back to settings',
   'reglages.secours.titre': 'Recovery codes',
   'reglages.secours.etape2': 'Step 2 of 2',
   'reglages.secours.avertissement': 'These codes won\'t be shown again. Keep them somewhere safe: each one works only once.',

@@ -27,7 +27,7 @@
 // Textes posés avec textContent (h()) ; aucun curseur mis tout seul.
 
 import { h, replace } from '../dom.js';
-import { goBack } from '../router.js';
+import { goParent } from '../router.js';
 import { app, onDataChange, allowedNow } from '../app.js';
 import * as actions from '../actions.js';
 import { drawWhenIdle } from '../ui.js';
@@ -117,6 +117,6 @@ export function renderFeatures(onLeave = () => {}) {
   draw();
 
   return h('div', { class: 'screen' },
-    topbar(t('reglages.fonctions'), () => goBack('settings')),
+    topbar(t('reglages.fonctions'), goParent),
     body);
 }

@@ -4,7 +4,6 @@
 
 export default {
   'offrir.titre': 'To give',
-  'offrir.retour': 'Back',
   'offrir.automatique': 'Automatic',
   'offrir.intro': 'Your reservations in wish lists. Check what you\'ve already bought: only you can see it.',
   'offrir.chargement': 'Loading…',

@@ -200,7 +200,6 @@ export default {
 
   // --- Project settings ---
   'projets.reglages.titre': 'Project settings',
-  'projets.reglages.retour': 'Back to the project',
   'projets.reglages.nom': 'Project name',
   'projets.reglages.nomProprietaire': 'Only the project\'s owner can rename it.',
   'projets.reglages.onglet.projet': 'Project',

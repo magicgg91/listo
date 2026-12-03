@@ -316,7 +316,7 @@ test('fiche d\'une tâche : lignes résumées, sous-pages, Retour et Échap revi
   const ui = read('public/js/ui.js');
   assert.match(ui, /if \(event\.key === 'Escape' && backHandler\?\.\(\)\) return;/);
   assert.match(ui, /openOverlay\(remove, \{ push: history, back: \(\) => Boolean\(backHandler\?\.\(\)\) \}\)/);
-  assert.match(read('public/js/router.js'), /if \(top\.pushed && top\.back\?\.\(\)\) \{\s*history\.pushState\(\{ depth: depth\(\), overlay: true \}, '', location\.hash\);\s*return;\s*\}/);
+  assert.match(read('public/js/router.js'), /if \(top\.pushed && top\.back\?\.\(\)\) \{\s*history\.pushState\(\{ depth: depth\(\), overlay: true, from: history\.state\?\.from \}, '', location\.hash\);\s*return;\s*\}/);
   const css = read('public/css/app.css');
   assert.match(css, /\.is-sub > :not\(\.subpage\) \{ display: none !important; \}/);
   assert.match(css, /@media \(max-width: 359px\) \{ \.due-shortcuts--row \.btn \{ font-size: var\(--text-sm\); \} \}/);

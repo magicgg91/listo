@@ -183,11 +183,13 @@ test('premier écran : l\'Accueil, après la connexion aussi ; liens directs int
   assert.match(read('public/js/router.js'), /history\.replaceState\(\{ depth: 0 \}, '', location\.hash \|\| pathFor\('home'\)\);/);
 });
 
-test('Accueil : ni bandeau du bas ni loupe ; nombres lus avec leur libellé ; copie locale seulement', () => {
+test('Accueil : ni barre de menu ni loupe au départ ; nombres lus avec leur libellé ; copie locale seulement', () => {
   const home = code('public/js/screens/home.js');
   assert.doesNotMatch(home, /tabBar|loupe|createSearchRow/);
-  // Plus de bandeau sur l'Accueil (décision du propriétaire, de nouveau le 23 novembre 2026)
-  assert.match(read('public/js/tabbar.js'), /export const hasTabs = \(routeName\) => routeName !== 'home' && tabOf\(routeName\) !== null;/);
+  // Pas de barre de menu sur l'Accueil (décision du propriétaire, de nouveau
+  // le 23 novembre 2026), sauf option de chaque compte (3 décembre 2026,
+  // tabsOnHome ; test/barre-accueil.test.js)
+  assert.match(read('public/js/tabbar.js'), /export const hasTabs = \(routeName\) => \(routeName === 'home' \? tabsOnHome\(app\.data\.home, shownFeatures\(\)\) : tabOf\(routeName\) !== null\);/);
   // Aucune demande au serveur en dehors de la synchronisation habituelle
   assert.doesNotMatch(home, /api\.js|fetch\(|\bget\(|\bpost\(/);
   // Texte simple, aucun curseur, aucune mise en page en dur

@@ -1,6 +1,7 @@
 // Petit routeur : chaque écran a une adresse du type « #/listes/abc ».
 // Le bouton Retour du téléphone revient à l'adresse précédente, donc à
-// l'écran précédent.
+// l'écran précédent. La flèche « < » dessinée dans un écran, elle, mène à
+// son écran parent (goParent, parents.js ; décision du 3 décembre 2026).
 //
 // Les fonctions de lecture d'adresse sont « pures » (elles ne touchent pas à
 // la page) : elles sont testées automatiquement.
@@ -127,10 +128,14 @@ export function pathFor(name, params = {}) {
   return `#${path}`;
 }
 
+import { parentStep, backLabelKey } from './parents.js';
+
 // --- Partie qui agit sur le navigateur ---
 //
 // Chaque écran ajoute une entrée dans l'historique du navigateur (avec sa
-// « profondeur » : 0 pour le premier écran ouvert, 1 pour le suivant…).
+// « profondeur » : 0 pour le premier écran ouvert, 1 pour le suivant…, et
+// « from », l'adresse de l'entrée précédente : goParent sait ainsi si
+// l'écran d'avant est déjà le parent).
 // Une fenêtre superposée (feuille du bas, menu, confirmation) ajoute elle
 // aussi une entrée : le bouton Retour du téléphone la ferme, au lieu de
 // quitter l'écran.
@@ -161,11 +166,13 @@ export function navigate(name, params = {}, { replace = false } = {}) {
   whenHistoryReady(() => {
     if (hadOverlay) {
       // L'écran suivant prend la place de l'entrée de la fenêtre fermée
-      history.replaceState({ depth: depth() + (replace ? 0 : 1) }, '', hash);
+      // (l'entrée précédente est alors l'écran sous la fenêtre)
+      history.replaceState({ depth: depth() + (replace ? 0 : 1), from: location.hash }, '', hash);
     } else if (replace) {
-      history.replaceState({ depth: depth() }, '', hash);
+      // (l'entrée précédente ne change pas)
+      history.replaceState({ depth: depth(), from: history.state?.from }, '', hash);
     } else {
-      history.pushState({ depth: depth() + 1 }, '', hash);
+      history.pushState({ depth: depth() + 1, from: location.hash }, '', hash);
     }
     renderRoute(matchRoute(location.hash));
   });
@@ -180,9 +187,45 @@ export function replaceAddress(name, params = {}) {
 }
 
 // Revient à l'écran précédent de Listo s'il y en a un, sinon va à « fallback »
+// (bouton « Accueil » de la barre de menu, fenêtres qui se ferment : la
+// flèche « < » des écrans passe par goParent)
 export function goBack(fallback = 'lists', params = {}) {
   if (depth() > 0) history.back();
   else navigate(fallback, params, { replace: true });
+}
+
+// --- Flèche « < » : l'écran parent (décision du propriétaire du 3 décembre
+// 2026, docs/cadrage-barre-retour.md) ---
+// La règle qui donne le parent de l'écran affiché, avec les réglages de la
+// personne (app.js, setParentRule : parents.js, parentTarget) ; { name,
+// params }, ou null.
+let parentRule = () => null;
+export function setParentRule(rule) {
+  parentRule = rule;
+}
+// Le parent de l'écran affiché (où mène la flèche), et son nom lu
+export const parentNow = () => parentRule();
+export const backLabelNow = () => backLabelKey(parentRule());
+
+// Va à l'écran parent (toutes les flèches « < » des écrans) :
+// - l'entrée d'historique précédente est déjà ce parent : simple retour en
+//   arrière (rien ne change par rapport à avant, pas de doublon) ;
+// - sinon, le parent remplace l'écran quitté (le Retour du système ne
+//   revient jamais sur lui) ;
+// - parent pas ouvert à la personne (fonction désactivée, invité sans
+//   Listes, Accueil désactivé…) : le premier écran (la règle le donne).
+// Feuilles et fenêtres superposées : rien ne change (elles ont leur propre
+// fermeture).
+export function goParent() {
+  const parent = parentRule();
+  if (!parent) {
+    goBack();
+    return;
+  }
+  whenHistoryReady(() => {
+    if (!overlays.length && parentStep(history.state, pathFor(parent.name, parent.params)) === 'back') history.back();
+    else navigate(parent.name, parent.params, { replace: true });
+  });
 }
 
 // Enregistre une fenêtre superposée. close() est appelé pour la fermer quand
@@ -197,7 +240,7 @@ export function openOverlay(close, { push = true, back = null } = {}) {
   overlays.push(entry);
   if (push) whenHistoryReady(() => {
     if (!overlays.includes(entry)) return; // déjà refermée entre-temps
-    history.pushState({ depth: depth(), overlay: true }, '', location.hash);
+    history.pushState({ depth: depth(), overlay: true, from: history.state?.from }, '', location.hash);
     entry.pushed = true;
   });
   return () => {
@@ -249,7 +292,7 @@ export function startRouter(onRoute) {
     if (top && top.hash === location.hash) {
       // La fenêtre gère ce retour (sous-page refermée) : son entrée revient
       if (top.pushed && top.back?.()) {
-        history.pushState({ depth: depth(), overlay: true }, '', location.hash);
+        history.pushState({ depth: depth(), overlay: true, from: history.state?.from }, '', location.hash);
         return;
       }
       overlays.pop();

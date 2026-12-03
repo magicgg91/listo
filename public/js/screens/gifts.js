@@ -22,7 +22,7 @@
 // aucun curseur mis tout seul.
 
 import { h, icon, iconButton, replace } from '../dom.js';
-import { navigate, goBack } from '../router.js';
+import { navigate, goParent, backLabelNow } from '../router.js';
 import { formatPrice, wishForLabel } from '../wishes.js';
 import { computeGifts } from '../gifts.js';
 import { app, onDataChange, refreshData, isDesktop } from '../app.js';
@@ -120,7 +120,7 @@ export function renderGifts(onLeave) {
   }
   return h('div', { class: 'screen' },
     h('header', { class: 'topbar' },
-      iconButton('chev-l', t('offrir.retour'), () => goBack('lists')),
+      iconButton('chev-l', t(backLabelNow()), goParent),
       h('div', { class: 'topbar__main' }, h('h1', { class: 'topbar__title' }, t('offrir.titre'))),
       h('span', { class: 'topbar__chip' }, autoChip())),
     content);

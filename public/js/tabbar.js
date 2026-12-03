@@ -1,5 +1,6 @@
-// Bandeau du bas du téléphone (décision du 11 novembre 2026) : en style
-// verre, et la loupe ronde qui flotte juste au-dessus, à droite.
+// Barre de menu du téléphone (« bandeau du bas » jusqu'au 3 décembre 2026 ;
+// décision du 11 novembre 2026) : en style verre, et la loupe ronde qui
+// flotte juste au-dessus, à droite.
 // Cinq boutons depuis le 23 novembre 2026 (étape 2), dans cet ordre :
 // « Accueil », « Agenda » (« Échéances » jusqu'au 1er décembre 2026),
 // « Listes », « Notes », « Réglages » (la classe
@@ -9,9 +10,12 @@
 // et « Réglages » (tabbar--6, libellés en 11 px ; le nom lu reste entier si
 // un texte agrandi coupe le libellé).
 //
-// - Il existe sur Échéances, Listes (et « À offrir », avec « Listes »
-//   marqué), Notes, Projets et Réglages ; pas sur l'Accueil (décision du
-//   propriétaire, de nouveau le 23 novembre 2026, après essai : ses tuiles
+// - Elle existe sur Échéances, Listes (et « À offrir », avec « Listes »
+//   marqué), Notes, Projets et Réglages ; sur l'Accueil seulement si la
+//   personne l'a choisi (Réglages › Accueil, « Barre de menu sur
+//   l'Accueil », décision du propriétaire du 3 décembre 2026,
+//   docs/cadrage-barre-retour.md ; « Accueil » y est alors le bouton
+//   sélectionné, sans loupe ; au départ, pas sur l'Accueil : ses tuiles
 //   mènent déjà partout), pas dans une liste (le bas est pris par le champ
 //   d'ajout ; ni dans un projet ouvert ni dans une carte), et pas sur
 //   ordinateur (menu de gauche).
@@ -48,7 +52,7 @@ import { navigate, goBack } from './router.js';
 import { app, onDataChange, shownFeatures } from './app.js';
 import { deadlineBadges, deadlinesLabel, badgeText } from './deadlines.js';
 import { watchNewDay, watchMinute } from './ui.js';
-import { tabScreens } from './home-tiles.js';
+import { tabScreens, tabsOnHome } from './home-tiles.js';
 import { t } from './i18n.js';
 
 // [écran, icône, libellé] (le libellé est une fonction : il est lu dans la
@@ -70,12 +74,13 @@ export const tabOf = (routeName) => {
   return TABS.some(([tab]) => tab === name) ? name : null;
 };
 
-// L'écran a-t-il le bandeau ? Pas l'Accueil (décision du propriétaire, de
-// nouveau le 23 novembre 2026 : ses tuiles mènent déjà partout ; les
-// boutons du bandeau des autres écrans y ramènent toujours)
-export const hasTabs = (routeName) => routeName !== 'home' && tabOf(routeName) !== null;
+// L'écran a-t-il la barre de menu ? L'Accueil seulement quand la personne
+// l'a choisi (« Barre de menu sur l'Accueil », home-tiles.js, tabsOnHome ;
+// au départ, non : ses tuiles mènent déjà partout, et les boutons de la
+// barre des autres écrans y ramènent toujours)
+export const hasTabs = (routeName) => (routeName === 'home' ? tabsOnHome(app.data.home, shownFeatures()) : tabOf(routeName) !== null);
 
-// Aller à un écran du bandeau. L'Accueil est l'écran de départ : on y
+// Aller à un écran de la barre. L'Accueil est l'écran de départ : on y
 // revient par un retour en arrière (le bouton Retour du téléphone ne fait
 // pas faire le tour des onglets) ; depuis l'Accueil, l'écran choisi
 // s'ajoute par-dessus ; entre Échéances, Listes, Notes et Réglages, un

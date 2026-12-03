@@ -478,7 +478,7 @@ test('écran Réglages › Fonctions : interrupteur relié à son titre et sa ph
   assert.match(screen, /const offered = offeredFeatures\(allowed, role\);/);
   assert.match(screen, /offered\.map\(\(name\) => featureRow\(features, name\)\)/);
   assert.match(screen, /h\('div', \{ class: 'group-after' \}, h\('p', \{ class: 'muted' \}, t\(limited \? 'reglages\.fonctions\.note\.autorisees' : 'reglages\.fonctions\.note'\)\)\)/);
-  assert.match(screen, /topbar\(t\('reglages\.fonctions'\), \(\) => goBack\('settings'\)\)/);
+  assert.match(screen, /topbar\(t\('reglages\.fonctions'\), goParent\)/);
 });
 
 test('textes : français et anglais, mêmes noms', () => {

@@ -465,8 +465,10 @@ export function applyOp(state, op, { user, now, hint = {} } = {}) {
       return;
     // Réglage « Accueil » (mêmes règles que le serveur, home-tiles.js) :
     // effet tout de suite, hors ligne compris
+    // (« Compte » masquée : seulement avec la barre de menu sur l'Accueil,
+    // lue sur le résultat, comme le serveur)
     case 'account.home':
-      if (homeChangeProblem(op)) return;
+      if (homeChangeProblem(op, state.home)) return;
       state.home = applyHomeChange(state.home, op);
       return;
     // Réglage « Fonctions » (mêmes règles que le serveur, features.js) :

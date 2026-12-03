@@ -55,7 +55,7 @@
 //   serveur revérifie tout. Textes posés par textContent (h()).
 
 import { h, icon, iconButton, replace, avatar, field, errorNote } from '../dom.js';
-import { navigate, goBack } from '../router.js';
+import { navigate, goBack, goParent, backLabelNow } from '../router.js';
 import { app, onDataChange, refreshData } from '../app.js';
 import { syncPill, openMenu, openSheet, openPanel, toast, drawWhenIdle, confirmDialog } from '../ui.js';
 import { t, formatDate } from '../i18n.js';
@@ -591,7 +591,7 @@ export function renderProjectCard(projectId, cardId, onLeave) {
   onLeave(activity.stop);
   let built = false;
   const menuLabel = t('projets.plusActions');
-  const back = () => goBack('project', { id: projectId });
+  const back = () => goParent();
   const menuButton = iconButton('more', menuLabel, () => {
     const f = found();
     if (!f) return;
@@ -642,7 +642,7 @@ export function renderProjectCard(projectId, cardId, onLeave) {
 
   return h('div', { class: 'screen' },
     h('header', { class: 'topbar' },
-      iconButton('chev-l', t('projets.retourProjet'), back),
+      iconButton('chev-l', t(backLabelNow()), back),
       h('span', { class: 'grow' }),
       syncPill(() => refreshData({ full: true })),
       menuButton),
@@ -751,7 +751,8 @@ export function openProjectCardPanel(projectId, cardId) {
     onClose: () => {
       stop();
       for (const fn of leaving) fn();
-      // Fermée par la croix ou Échap : retour au projet
+      // Fermée par la croix ou Échap : retour au projet (fenêtre
+      // superposée de l'ordinateur : pas la flèche d'un écran, goBack gardé)
       setTimeout(() => {
         if (location.hash === hash) goBack('project', { id: projectId });
       }, 0);

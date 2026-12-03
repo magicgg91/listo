@@ -12,7 +12,7 @@
 // comptes connectés ; chaque action reste vérifiée par le serveur.
 
 import { h, icon, avatar } from '../dom.js';
-import { navigate, goBack } from '../router.js';
+import { navigate, goParent } from '../router.js';
 import { applyTheme, savedTheme } from '../theme.js';
 import { app, resetLocalCopy, pendingCount, logOut, providerName, applyLanguage, allowedNow } from '../app.js';
 import { put, errorMessage } from '../api.js';
@@ -51,7 +51,7 @@ export function renderAccount(onLeave = () => {}) {
     : row({ iconName: 'shield', title: t('compte.deuxFacteurs.titre'), sub: t('compte.deuxFacteurs.desactivee'), onClick: () => navigate('twoFactor') });
 
   return h('div', { class: 'screen' },
-    topbar(t('compte.titre'), () => goBack('settings')),
+    topbar(t('compte.titre'), goParent),
     h('div', { class: 'body' },
       h('div', { class: 'card account' },
         avatar(user.displayName, { large: true }),

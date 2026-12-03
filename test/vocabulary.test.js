@@ -155,3 +155,34 @@ test('« Agenda » : l\'écran ne s\'appelle plus « Échéances », sauf la cat
     assert.doesNotMatch(text, /Afficher dans Échéances|écran « Échéances »|bouton « Échéances »|tuile « Échéances »/, text);
   }
 });
+
+// La barre du bas du téléphone s'appelle « barre de menu » (« menu bar » en
+// anglais ; décision du propriétaire du 3 décembre 2026,
+// docs/cadrage-barre-retour.md), et non plus « bandeau du bas » (« bottom
+// bar »), partout où une personne peut le lire : textes de l'interface et
+// aide, dans les deux langues. Les noms internes (tabbar, .tabbar,
+// TAB_SCREENS…) ne changent pas, ni les autres « bandeaux » (hors ligne,
+// « Seulement les miennes », note modifiée ailleurs, nouvelle version).
+test('« barre de menu » : plus de « bandeau du bas » dans les textes ni dans l\'aide', async () => {
+  const en = (await import('../public/js/i18n/en.js')).default;
+  const helpFr = await import('../public/js/help-content.js');
+  const helpEn = await import('../public/js/help-content-en.js');
+  const OLD = /bandeau du bas|bandeaux du bas|bottom bar/i;
+  for (const [key, value] of [...Object.entries(fr), ...Object.entries(en)]) {
+    for (const text of allStrings(value)) assert.doesNotMatch(text, OLD, `${key} : ${text}`);
+  }
+  for (const help of [helpFr, helpEn]) {
+    for (const text of allStrings([help.GUIDE, help.ROLES, help.PERMISSIONS, help.PERMISSIONS_NOTE, help.SERVER_NOTE, help.DOC])) {
+      assert.doesNotMatch(text, OLD, text);
+    }
+  }
+  // Le nouveau nom est bien employé, dans les deux langues
+  assert.equal(fr['reglages.accueil.barre'], 'Barre de menu sur l\'Accueil');
+  assert.equal(en['reglages.accueil.barre'], 'Menu bar on Home');
+  assert.ok(allStrings(helpFr.GUIDE).some((text) => text.includes('la barre de menu')));
+  assert.ok(allStrings(helpEn.GUIDE).some((text) => text.includes('the menu bar')));
+  // Les autres bandeaux gardent leur nom
+  assert.equal(fr['agenda.miennes.bandeau'], 'Seulement les miennes');
+  // Le garde-fou voit bien l'ancien nom
+  assert.match('le bouton disparaît du bandeau du bas', OLD);
+});

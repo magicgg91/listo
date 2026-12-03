@@ -2,7 +2,7 @@
 // Chaque nom commence par « navigation. ».
 
 export default {
-  // Bandeau du bas (téléphone) et menu de gauche (ordinateur)
+  // Barre de menu (téléphone) et menu de gauche (ordinateur)
   'navigation.accueil': 'Accueil',
   'navigation.listes': 'Listes',
   'navigation.echeances': 'Agenda',
@@ -16,6 +16,18 @@ export default {
   'navigation.echeances.pastille.aujourdhui': { one: 'Agenda, {count} aujourd\'hui', other: 'Agenda, {count} aujourd\'hui' },
   'navigation.echeances.pastilles': 'Agenda, {late} en retard, {today} aujourd\'hui',
   'navigation.libelle': 'Navigation',
+
+  // Flèche « < » d'un écran : nom lu, d'après l'écran parent où elle mène
+  // (public/js/parents.js, 3 décembre 2026)
+  'navigation.retour.accueil': 'Retour à l\'Accueil',
+  'navigation.retour.agenda': 'Retour à l\'Agenda',
+  'navigation.retour.listes': 'Retour aux listes',
+  'navigation.retour.notes': 'Retour aux notes',
+  'navigation.retour.projets': 'Retour aux projets',
+  'navigation.retour.projet': 'Retour au projet',
+  'navigation.retour.reglages': 'Retour aux réglages',
+  'navigation.retour.compte': 'Retour à Mon compte',
+  'navigation.retour.comptes': 'Retour aux comptes',
 
   // Menu de gauche : recherche
   'navigation.recherche.placeholder': 'Rechercher',

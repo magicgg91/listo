@@ -55,7 +55,7 @@
 //   « Étiquettes ».
 
 import { h, icon, iconButton, replace, avatar } from '../dom.js';
-import { navigate, goBack } from '../router.js';
+import { navigate, goParent, backLabelNow } from '../router.js';
 import { dateTimeLabel, relativeTime, namesList } from '../format.js';
 import { app, onDataChange, isDesktop } from '../app.js';
 import { mayShareOwn } from '../access.js';
@@ -435,9 +435,9 @@ function noteEditor(initialId, onLeave, { pc }) {
   }
 
   // --- Barre : retour, menu (Épingler, Dupliquer, Supprimer) ; ordinateur : épingle ---
-  // Retour : à l'écran précédent (les cartes des notes, d'où la note a été
-  // ouverte), sinon à l'écran Notes
-  const back = () => goBack('notes');
+  // Flèche « < » : l'écran Notes, son parent (router.js, goParent ; d'où
+  // qu'elle ait été ouverte) ; de même après la suppression
+  const back = () => goParent();
   const afterDelete = () => back();
   const menuButton = iconButton('more', t('notes.plusActions'), () => {
     const n = note();
@@ -627,13 +627,13 @@ function noteEditor(initialId, onLeave, { pc }) {
   // l'épingle et le menu ⋮ (plus de croix « Fermer »)
   if (pc) {
     const bar = h('div', { class: 'pc-note__bar' },
-      iconButton('chev-l', t('notes.retour'), () => back(), 'pc-note__back'),
+      iconButton('chev-l', t(backLabelNow()), () => back(), 'pc-note__back'),
       status, h('span', { class: 'grow' }), peopleButton, pinButton, menuButton);
     return h('div', { class: 'screen pc-note' }, heading, bar, offlineBanner(), banner, scroll, foot);
   }
   return h('div', { class: 'screen' },
     h('header', { class: 'topbar' },
-      iconButton('chev-l', t('notes.retour'), () => back()),
+      iconButton('chev-l', t(backLabelNow()), () => back()),
       status,
       h('span', { class: 'grow' }),
       peopleButton,

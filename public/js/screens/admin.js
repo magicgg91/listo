@@ -26,7 +26,7 @@
 
 import { h, icon, iconButton, field, passwordInput, errorNote, avatar, replace, multiBadge, LABEL_INPUT } from '../dom.js';
 import { get, post, put, patch, del, errorMessage } from '../api.js';
-import { navigate, goBack } from '../router.js';
+import { navigate, goParent, backLabelNow } from '../router.js';
 import { compareNames } from '../sorting.js';
 import { activeOnly } from '../store.js';
 import { app, refreshData, providerName } from '../app.js';
@@ -142,7 +142,7 @@ export function renderAdmin(tabKey, onLeave, { accountId = null } = {}) {
 
   return h('div', { class: 'screen' },
     h('header', { class: 'topbar' },
-      iconButton('chev-l', t('administration.retour'), () => goBack('settings')),
+      iconButton('chev-l', t(backLabelNow()), goParent),
       h('div', { class: 'topbar__main' }, h('h1', { class: 'topbar__title' }, t('administration.titre')), sub)),
     tabs, choices, panel, footer);
 }
@@ -340,7 +340,7 @@ export function renderAdminAccount(id, onLeave) {
   else replace(body, h('div', { class: 'empty' }, h('p', { class: 'empty__text' }, t('administration.horsLigne.texte'))));
   return h('div', { class: 'screen' },
     h('header', { class: 'topbar' },
-      iconButton('chev-l', t('administration.compte.retour'), () => goBack('admin', { tab: 'comptes' })),
+      iconButton('chev-l', t(backLabelNow()), goParent),
       h('div', { class: 'topbar__main' }, title)),
     body);
 }

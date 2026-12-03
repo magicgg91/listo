@@ -5,7 +5,8 @@ import { h, icon, replace } from './dom.js';
 import { prepareAnnouncer } from './announce.js';
 import { scriptUrl } from './trusted.js';
 import { get, post, putPhoto, deletePhoto, onSessionProblem, ApiError, NetworkError, errorMessage } from './api.js';
-import { startRouter, navigate, closeOverlays } from './router.js';
+import { startRouter, navigate, closeOverlays, setParentRule } from './router.js';
+import { parentTarget } from './parents.js';
 import { applyTheme, savedTheme } from './theme.js';
 import { setLocale, setCurrency, resolveLocale, t } from './i18n.js';
 import { setTranslator } from './search.js';
@@ -86,6 +87,18 @@ export const app = {
 // compte, gardé avec la copie locale : hors ligne compris). Écran d'une
 // fonction coupée (Réglages › Fonctions, features.js) : « Listes ».
 export const openingScreen = () => firstScreen(app.data.home, shownFeatures());
+
+// Flèche « < » des écrans : leur écran parent (parents.js, router.js,
+// goParent ; décision du 3 décembre 2026). Un parent qui n'est pas ouvert à
+// la personne (fonction désactivée, invité sans Listes, Administration
+// pour un autre que l'Admin) : le premier écran. Un projet qu'elle ne voit
+// plus (supprimé, quitté) : l'écran Projets.
+setParentRule(() => parentTarget(app.route, {
+  opening: openingScreen(),
+  allowed: (name) => screenAllowed(name, shownFeatures()) && (name !== 'admin' || app.user?.role === 'admin'),
+  visible: (route) => route.name !== 'project' || !app.data.loaded
+    || Boolean(app.data.projects?.get(route.params.id) && !app.data.projects.get(route.params.id).deletedAt),
+}));
 
 // Ce que les écrans montrent (features.js, screenFeatures) : les fonctions
 // utilisées (autorisées par l'Admin et allumées), et la règle de l'écran
@@ -766,7 +779,21 @@ let mountedOnPc = false;
 let mountedOnPhone = false;
 let mountedListId = null;
 let mountedBoard = null;
-// tabsOf : écran dont le bandeau du bas est montré, quand il n'est pas
+let mountedBar = false; // écran posé avec la barre de menu (téléphone)
+// Barre de menu sur l'Accueil choisie ou retirée pendant que l'Accueil est
+// affiché (sur un autre appareil, à la synchronisation) : l'Accueil est
+// reposé avec ou sans elle (un instant plus tard : jamais pendant que les
+// écrans se redessinent). Même adresse : le focus ne bouge pas.
+let remounting = false;
+onDataChange(() => {
+  if (remounting || !app.user || app.route?.name !== 'home' || !mountedOnPhone || mountedBar === hasTabs('home')) return;
+  remounting = true;
+  setTimeout(() => {
+    remounting = false;
+    if (app.user && app.route?.name === 'home' && mountedOnPhone && mountedBar !== hasTabs('home')) show(app.route);
+  });
+});
+// tabsOf : écran dont la barre de menu est montrée, quand il n'est pas
 // celui de l'adresse (« Listes » sous « Nouvelle liste » ouverte
 // directement)
 function mount(screen, { withSide = true, listId = null, board = null, tabsOf = null } = {}) {
@@ -779,7 +806,7 @@ function mount(screen, { withSide = true, listId = null, board = null, tabsOf = 
   const bar = !pc && Boolean(app.user) && withSide && hasTabs(tabs);
   const col = h('div', { class: pc ? (board ? 'pc-col pc-col--board' : 'pc-col') : 'shell__col' });
   setOverlayHost(col);
-  // Bandeau du bas : sans loupe tant que l'écran n'y branche pas sa recherche
+  // Barre de menu : sans loupe tant que l'écran n'y branche pas sa recherche
   if (bar) tabBar().loupe.set(null);
   const content = typeof screen === 'function' ? screen((fn) => cleanup.push(fn)) : screen;
   replace(col, content);
@@ -790,15 +817,18 @@ function mount(screen, { withSide = true, listId = null, board = null, tabsOf = 
   mountedOnPhone = !pc && Boolean(app.user) && withSide;
   mountedListId = listId;
   mountedBoard = pc ? board : null;
+  mountedBar = bar;
   if (pc) {
     replace(root, h('div', { class: 'pc pc--a' }, skipLink(col), pcSideFor(app.route), h('main', { class: 'pc-main' }, col)));
     screenShown(col);
     return;
   }
-  // Téléphone : bandeau du bas sur « Échéances », « Listes » (et « À
-  // offrir », avec « Listes » marqué), « Notes » et « Réglages », pas sur
-  // l'Accueil (tabbar.js) ; toujours le même élément, posé en bas de la
-  // colonne (au-dessus de l'écran, sous les fenêtres)
+  // Téléphone : barre de menu sur « Agenda », « Listes » (et « À
+  // offrir », avec « Listes » marqué), « Notes », « Projets » et
+  // « Réglages », et sur l'Accueil quand la personne l'a choisi (tabbar.js,
+  // hasTabs ; sans loupe : l'Accueil n'en branche pas) ; toujours le même
+  // élément, posé en bas de la colonne (au-dessus de l'écran, sous les
+  // fenêtres)
   if (bar) {
     col.classList.add('shell__col--tabs');
     col.append(tabBar().el);

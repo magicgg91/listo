@@ -13,7 +13,7 @@ export default {
       blocks: [
         'Settings, “Features”, “Projects”: enable the switch. The choice is yours alone, on all your devices, and also works offline. Disabled again, projects disappear from your screens without deleting anything: your projects and the ones shared with you come back when you enable them again.',
         { ul: [
-          'On the phone, the bottom bar then has six buttons: “Home”, “Agenda”, “Lists”, “Notes”, “Projects” and “Settings” (five if Home or notes are disabled). With text enlarged by the phone, a label can be cut short (‘Settin…’): the name read by the screen reader stays complete.',
+          'On the phone, the menu bar then has six buttons: “Home”, “Agenda”, “Lists”, “Notes”, “Projects” and “Settings” (five if Home or notes are disabled). With text enlarged by the phone, a label can be cut short (‘Settin…’): the name read by the screen reader stays complete.',
           'Home gets a “Projects” tile, at the bottom, across the full width: by default, the number of your cards (assigned to you, not done), and the three most urgent (overdue first, then by due date); below, the project, the column and the due date (‘Overdue’ in red). A row opens the card; with no card for you, “No cards for you”. The title opens the “Projects” screen. In Settings, “Home”, the “Projects” row chooses what it shows: “My cards”, “My projects” or “One project” ([[echeances]]). Like the other tiles, it can be hidden and moved there; “Projects” can also become your first screen when Home is disabled.',
           'The “Trash” in Settings gets a “Projects” tab ([[projets-corbeilles]]).',
         ] },
@@ -102,7 +102,7 @@ export default {
           'When it is enabled, this project\'s dated cards that are not done appear in the “Agenda” ([[echeances]]), mixed with the tasks (“List” view and “Calendar” view), in the same groups (“Overdue”, “Today”, “Tomorrow”, “This week”, “Later”), with the projects icon and ‘DomoPi Articles · Review’ (the project and the column) instead of the list\'s name, then the priority (if the project\'s option is enabled), the date and time, and the people.',
           'Tapping the row opens the card. The box checks “Done” if you can edit the card ([[projets-roles]]): the card leaves the screen, and “Undo” brings it back. Otherwise, the row has no box.',
           '“Mine” keeps the cards assigned to you and the ones assigned to no one; “All”, all the dated cards of these projects.',
-          'The numbers on “Agenda” (bottom bar, menu on the left), Home\'s “Agenda” tile and the morning summary count them too (the summary then says ‘2 items due today · 1 overdue’ and opens the “Agenda”). A project whose notifications you turned off stays on the screen, but is not in the summary.',
+          'The numbers on “Agenda” (menu bar, menu on the left), Home\'s “Agenda” tile and the morning summary count them too (the summary then says ‘2 items due today · 1 overdue’ and opens the “Agenda”). A project whose notifications you turned off stays on the screen, but is not in the summary.',
           'A card\'s reminder doesn\'t depend on this choice ([[projets-notifications]]). Projects disabled (Settings, “Features”): no cards in the “Agenda”; the choice is kept for when you enable them again. “Agenda” disabled for you (Settings, “Features”: [[echeances]]): “Show in Agenda” is no longer in the ⋮ menu, and your choice is kept the same way.',
         ] },
       ],

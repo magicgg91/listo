@@ -56,7 +56,7 @@
 // revérifie les droits et les noms. Textes posés par textContent (h()).
 
 import { h, icon, iconButton, replace, field, errorNote, LABEL_INPUT } from '../dom.js';
-import { navigate, goBack, replaceAddress } from '../router.js';
+import { navigate, goParent, backLabelNow, replaceAddress } from '../router.js';
 import { app, onDataChange, isDesktop } from '../app.js';
 import { openSheet, toast, confirmDialog, drawWhenIdle, offlineBanner } from '../ui.js';
 import { t, getLocale } from '../i18n.js';
@@ -581,11 +581,11 @@ export function renderProjectSettings(projectId, tab, onLeave) {
   onLeave(idle.stop);
   draw();
 
-  const back = () => goBack('project', { id: projectId });
+  const back = () => goParent();
   if (pc) {
     return h('div', { class: 'screen' },
       h('header', { class: 'pc-head' },
-        iconButton('chev-l', t('projets.reglages.retour'), back),
+        iconButton('chev-l', t(backLabelNow()), back),
         h('div', { class: 'pc-head__main' }, h('h1', { class: 'pc-head__title' }, t('projets.reglages.titre')))),
       tabBar,
       offlineBanner(),

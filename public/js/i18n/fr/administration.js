@@ -14,7 +14,6 @@ export default {
   // Écran (hors ligne, titre, chargement)
   'administration.horsLigne.titre': 'Indisponible hors ligne',
   'administration.horsLigne.texte': 'L\'administration a besoin du réseau. Elle s\'affichera dès son retour.',
-  'administration.retour': 'Retour aux réglages',
   'administration.titre': 'Administration',
   'administration.chargement': 'Chargement…',
   'administration.reessayer': 'Réessayer',
@@ -79,7 +78,6 @@ export default {
 
   // Page d'un compte (#/administration/comptes/<id>) et changements de rôle
   'administration.compte.titre': 'Compte de {name}',
-  'administration.compte.retour': 'Retour aux comptes',
   'administration.compte.introuvable': 'Compte introuvable.',
   'administration.compte.choisir': 'Choisissez un compte pour ouvrir sa page.',
   'administration.compte.securite': 'Sécurité',

@@ -2492,6 +2492,22 @@ span.nf-task__box::after { display: none; }
 .sheet > .screen > form > .body { overflow: visible; padding: 0 0 var(--space-2); }
 .sheet > .screen > form > .footer { position: sticky; bottom: 0; z-index: 2; margin: 0 calc(-1 * var(--space-2)); padding: 12px var(--space-2) calc(12px + var(--space-2) + env(safe-area-inset-bottom, 0px)); }
 
+/* 16.62 Barre de menu sur l'Accueil (« bandeau du bas » jusqu'au 3 décembre
+   2026 ; décision du propriétaire du 3 décembre 2026,
+   docs/cadrage-barre-retour.md ; maquettes design/barre-retour). Option de
+   chaque compte, désactivée au départ : la même .tabdock que sur les autres
+   écrans du téléphone, « Accueil » sélectionné, sans loupe.
+   - .home-scroll garde en bas la place de la barre seule (pas celle de la
+     loupe : 164 px sur les autres écrans) : la dernière tuile s'arrête
+     toujours au-dessus. Sous la barre, scroll-lock.js ne compte plus cette
+     marge comme du vide.
+   - .home-empty : toutes les tuiles masquées, barre affichée : .empty
+     (icône, « Aucune tuile affichée », bouton « Choisir les tuiles ») sur
+     toute la largeur de la grille .tiles.
+   Sans la barre, l'Accueil ne change pas (au pixel près). */
+.shell__col--tabs > .screen > .scroll.home-scroll { padding-bottom: calc(var(--dock-bottom) + 66px + var(--space-2)); }
+.tiles > .home-empty { grid-column: 1 / -1; padding: var(--space-5) var(--space-3); }
+
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }
 .stage__row[data-theme="dark"] { --stage: #060A12; }

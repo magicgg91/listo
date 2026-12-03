@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { matchRoute, pathFor } from '../public/js/router.js';
+import { parentOf } from '../public/js/parents.js';
 import fr from '../public/js/i18n/fr.js';
 
 const read = (file) => fs.readFileSync(new URL(`../public/js/${file}`, import.meta.url), 'utf8');
@@ -61,7 +62,8 @@ test('« Mon compte » : identité, puis Sécurité, Apparence, Ce téléphone, 
   const positions = order.map((text) => view.indexOf(text));
   for (const [i, text] of order.entries()) assert.ok(positions[i] >= 0, text);
   assert.deepEqual([...positions].sort((a, b) => a - b), positions, 'ordre');
-  assert.ok(screen.includes("goBack('settings')"), 'retour vers Réglages');
+  // (flèche « < » : l'écran parent, Réglages ; parents.js, test/parents.test.js)
+  assert.ok(screen.includes("topbar(t('compte.titre'), goParent)"), 'retour vers Réglages');
   // Thème : écrit data-theme et se mémorise (theme.js), effet immédiat
   assert.match(account, /onClick: \(\) => \{\s*applyTheme\(value\);/);
   // Réinitialisation : même garde hors ligne, même confirmation, file gardée
@@ -78,13 +80,18 @@ test('« Mon compte » : identité, puis Sécurité, Apparence, Ce téléphone, 
 });
 
 test('mot de passe et double authentification reviennent sur « Mon compte », jamais sur Réglages', () => {
-  assert.ok(body(settings, 'renderPassword').includes("topbar(t('reglages.motDePasse.titre'), () => goBack('account'))"));
+  // (flèche « < » : l'écran parent, Mon compte ; parents.js, test/parents.test.js)
+  assert.ok(body(settings, 'renderPassword').includes("topbar(t('reglages.motDePasse.titre'), goParent)"));
+  assert.deepEqual(parentOf({ name: 'password', params: {} }), { name: 'account', params: {} });
+  assert.deepEqual(parentOf({ name: 'twoFactor', params: {} }), { name: 'account', params: {} });
   assert.equal(fr['reglages.motDePasse.titre'], 'Mot de passe');
-  assert.ok(settings.includes("topbar(t('reglages.deuxFacteurs.titre'), () => goBack('account'))"));
+  assert.ok(settings.includes("topbar(t('reglages.deuxFacteurs.titre'), goParent)"));
+  assert.doesNotMatch(settings, /goBack\(/);
   assert.equal(fr['reglages.deuxFacteurs.titre'], 'Double authentification');
   // (sauf la page « À propos », ouverte depuis les Réglages : retour vers eux)
   assert.equal(/goBack\('settings'\)|navigate\('settings'/.test(settings.replace(body(settings, 'renderSettings'), '').replace(body(settings, 'renderAbout'), '')), false);
-  assert.match(body(settings, 'renderAbout'), /topbar\(t\('reglages\.aPropos\.titre'\), \(\) => goBack\('settings'\)\)/);
+  assert.match(body(settings, 'renderAbout'), /topbar\(t\('reglages\.aPropos\.titre'\), goParent\)/);
+  assert.deepEqual(parentOf({ name: 'about', params: {} }), { name: 'settings', params: {} });
   assert.equal(fr['reglages.aPropos.titre'], 'À propos');
   assert.match(settings, /const finish = \(\) => navigate\('account', \{\}, \{ replace: true \}\);/);
 });

@@ -58,6 +58,8 @@ test('réglage de départ : Accueil affiché, toutes les tuiles dans l\'ordre d\
     widths: { deadlines: 'full', lists: 'half', notes: 'half', gifts: 'full', account: 'half', projects: 'full' },
     agendaTile: { appointments: true, tasks: true, counts: true, below: 'today', next: 3 },
     listsTile: { mode: 'types', listIds: [] }, notesTile: { count: 3 }, giftsTile: { count: 3 },
+    // (3 décembre 2026 : pas de barre de menu sur l'Accueil au départ ; test/barre-accueil.test.js)
+    tabbar: false,
   });
   for (const value of [null, undefined, 'abîmé', 42, {}]) assert.deepEqual(normalizeHome(value), defaultHome());
   assert.equal(firstScreen(null), 'home');
@@ -65,9 +67,11 @@ test('réglage de départ : Accueil affiché, toutes les tuiles dans l\'ordre d\
   assert.deepEqual(shownTiles(null, { projects: true }), HOME_TILES);
 });
 
-test('normalizeHome : tuiles inconnues et doublons écartés, tuiles manquantes ajoutées à la fin, Compte jamais masqué', () => {
+test('normalizeHome : tuiles inconnues et doublons écartés, tuiles manquantes ajoutées à la fin, Compte jamais masqué sans la barre de menu', () => {
   assert.deepEqual(normalizeHome({ order: ['notes', 'inconnue', 'notes', 'lists'] }).order, ['notes', 'lists', 'deadlines', 'gifts', 'account', 'projects']);
   assert.deepEqual(normalizeHome({ hidden: ['account', 'notes', 'x', 'notes'] }).hidden, ['notes']);
+  // (avec la barre de menu sur l'Accueil, Compte peut être masquée)
+  assert.deepEqual(normalizeHome({ tabbar: true, hidden: ['account', 'notes', 'x', 'notes'] }).hidden, ['notes', 'account']);
   assert.equal(normalizeHome({ start: 'settings' }).start, 'lists');
   assert.equal(normalizeHome({ enabled: 'non' }).enabled, true);
   assert.deepEqual(normalizeHome({ enabled: false, start: 'notes' }), { ...defaultHome(), enabled: false, start: 'notes' });
@@ -84,6 +88,10 @@ test('homeChangeProblem : tuile inconnue, en double, Compte masqué, premier éc
   assert.equal(homeChangeProblem({ hidden: ['notes', 'notes'] }), 'ops.accueilTuilesInvalides');
   assert.equal(homeChangeProblem({ hidden: [{}] }), 'ops.accueilTuilesInvalides');
   assert.equal(homeChangeProblem({ hidden: ['account'] }), 'ops.accueilCompteToujours');
+  // (avec la barre de menu, demandée ou déjà là : permis ; test/barre-accueil.test.js)
+  assert.equal(homeChangeProblem({ hidden: ['account'], tabbar: true }), null);
+  assert.equal(homeChangeProblem({ hidden: ['account'] }, { tabbar: true }), null);
+  assert.equal(homeChangeProblem({ hidden: ['account'], tabbar: false }, { tabbar: true }), 'ops.accueilCompteToujours');
   // Valables : une tuile connue absente de l'ordre est remise à la fin
   assert.equal(homeChangeProblem({ enabled: false }), null);
   assert.equal(homeChangeProblem({ start: 'notes' }), null);
@@ -266,7 +274,7 @@ test('ni les assistants IA, ni le lien public, ni l\'administration ne voient ce
   assert.match(read('server/home.js'), /UPDATE users SET home_enabled = \?, home_start = \?, home_tiles = \?, home_projects = \?, home_project_id = \?, home_options = \? WHERE id = \?/);
   for (const file of ['server/mcp-tools.js', 'server/mcp.js', 'server/routes/public.js', 'server/routes/admin-users.js', 'server/lists.js', 'server/auth.js']) assert.doesNotMatch(read(file), /home_options/, file);
   // Le compte vient toujours de la session (user.id), jamais de l'opération
-  assert.match(read('server/lists.js'), /const change = \{\s*enabled: op\.enabled, start: op\.start, order: op\.order, hidden: op\.hidden, projectsTile: op\.projectsTile,\s*widths: op\.widths, agendaTile: op\.agendaTile, listsTile: op\.listsTile, notesTile: op\.notesTile, giftsTile: op\.giftsTile,\s*\};/);
+  assert.match(read('server/lists.js'), /const change = \{\s*enabled: op\.enabled, start: op\.start, order: op\.order, hidden: op\.hidden, projectsTile: op\.projectsTile,\s*widths: op\.widths, agendaTile: op\.agendaTile, listsTile: op\.listsTile, notesTile: op\.notesTile, giftsTile: op\.giftsTile,\s*tabbar: op\.tabbar,\s*\};/);
   assert.match(read('server/lists.js'), /const \{ problem, changed \} = home\.setHome\(user\.id, change, \{ checkProject: \(projectId\) => projects\.projectFor\(user, projectId\), checkLists \}\);/);
 });
 
@@ -334,15 +342,17 @@ test('premier écran : #/accueil et une adresse inconnue mènent à l\'écran ch
   // Connu dès l'ouverture (/api/me), avant la synchronisation ; la file
   // d'attente est rejouée ensuite
   assert.match(app, /if \(user\.home\) app\.data\.home = normalizeHome\(user\.home\);\s*if \(user\.features\) app\.data\.features = normalizeFeatures\(user\.features\);\s*if \(user\.allowed\) app\.data\.allowed = \{ \.\.\.user\.allowed \};\s*queue\?\.stop\(\);\s*queue = makeQueue\(\);/);
-  // Les retours qui menaient à l'Accueil mènent au premier écran
-  assert.match(read('public/js/screens/inbox.js'), /goBack\(openingScreen\(\)\)/);
+  // La flèche de la page Notifications mène au premier écran (parents.js,
+  // test/parents.test.js)
+  assert.match(read('public/js/screens/inbox.js'), /iconButton\('chev-l', t\(backLabelNow\(\)\), goParent\)/);
+  assert.match(app, /setParentRule\(\(\) => parentTarget\(app\.route, \{\s*opening: openingScreen\(\),/);
   const side = code('public/js/screens/pc-side.js');
   assert.match(side, /homeLink\.hidden = first !== 'home';/);
   assert.match(side, /navigate\(first, \{\}, \{ replace: selected\.name === first \}\);/);
   assert.equal(translate('fr', 'navigation.marque.ecran', { name: 'Listes' }), ': Listes');
 });
 
-test('bandeau du bas : cinq boutons, ou quatre sans « Accueil » quand il est coupé ; un seul bandeau, qui suit le réglage', () => {
+test('barre de menu : cinq boutons, ou quatre sans « Accueil » quand il est coupé ; un seul bandeau, qui suit le réglage', () => {
   assert.deepEqual(tabScreens(null), ['home', 'deadlines', 'lists', 'notes', 'settings']);
   assert.deepEqual(tabScreens({ enabled: true, start: 'notes' }), ['home', 'deadlines', 'lists', 'notes', 'settings']);
   assert.deepEqual(tabScreens({ enabled: false, start: 'notes' }), ['deadlines', 'lists', 'notes', 'settings']);
@@ -353,8 +363,8 @@ test('bandeau du bas : cinq boutons, ou quatre sans « Accueil » quand il est c
   assert.match(tabbar, /const names = tabScreens\(app\.data\.home, shownFeatures\(\)\);/);
   assert.match(tabbar, /nav\.classList\.add\(`tabbar--\$\{names\.length\}`\);/);
   assert.match(tabbar, /if \(arrange\(\) && nav\.dataset\.current\) nav\.dataset\.current = placeOf\(\);/);
-  // Toujours pas de bandeau sur l'Accueil
-  assert.match(tabbar, /export const hasTabs = \(routeName\) => routeName !== 'home' && tabOf\(routeName\) !== null;/);
+  // Sur l'Accueil, seulement quand la personne l'a choisi (3 décembre 2026)
+  assert.match(tabbar, /export const hasTabs = \(routeName\) => \(routeName === 'home' \? tabsOnHome\(app\.data\.home, shownFeatures\(\)\) : tabOf\(routeName\) !== null\);/);
   // Le kit a bien les deux largeurs de pastille
   const css = read('public/css/listo.css');
   assert.match(css, /\.tabbar--4 \.tabbar__pill \{ width: calc\(\(100% - 10px\) \/ 4\); \}/);
@@ -399,7 +409,8 @@ test('écran Réglages › Accueil : interrupteurs reliés, Compte grisé, Réor
   // Interrupteurs : role="switch", titre et description reliés
   assert.match(screen, /role: 'switch',\s*'aria-checked': String\(on\),\s*'aria-labelledby': `accueil-\$\{key\}-titre`,\s*'aria-describedby': help \? `accueil-\$\{key\}-aide` : null,/);
   // Compte : allumé et grisé
-  assert.match(screen, /const always = name === ALWAYS_SHOWN;\s*const shown = always \|\| !home\.hidden\.includes\(name\);/);
+  // (verrouillée sans la barre de menu sur l'Accueil seulement, 3 décembre 2026)
+  assert.match(screen, /const always = name === ALWAYS_SHOWN && accountLocked\(home\);\s*const shown = always \|\| !home\.hidden\.includes\(name\);/);
   assert.match(screen, /disabled: always,/);
   // Réordonner / Terminé
   assert.match(screen, /'btn btn--sm btn--primary', type: 'button', 'data-key': 'reorder', onClick: \(\) => setReordering\(false\) \}, t\('reglages\.accueil\.termine'\)/);
@@ -417,8 +428,8 @@ test('écran Réglages › Accueil : interrupteurs reliés, Compte grisé, Réor
   // Tout passe par la file d'attente (hors ligne compris)
   // (Accueil affiché, tuile masquée, ordre, premier écran, contenu de la
   // tuile « Projets » ; Accueil à la carte : largeur, Agenda, Listes, Notes
-  // et « À offrir »)
-  assert.equal((screen.match(/actions\.setHome\(/g) ?? []).length, 9);
+  // et « À offrir » ; barre de menu sur l'Accueil, 3 décembre 2026)
+  assert.equal((screen.match(/actions\.setHome\(/g) ?? []).length, 10);
   assert.doesNotMatch(screen, /\bput\(|\bpost\(|fetch\(/);
   // Textes
   assert.equal(translate('fr', 'reglages.accueil.monter', { name: 'Notes' }), 'Monter Notes');

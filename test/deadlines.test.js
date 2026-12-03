@@ -236,9 +236,10 @@ test('bandeau du bas : cinq boutons (Accueil, Échéances, Listes, Notes, Régla
   assert.equal(fr['navigation.notes'], 'Notes');
   // Retour vers l'Accueil : un retour en arrière ; entre les autres, un écran remplace l'autre
   assert.match(tabbar, /if \(name === 'home'\) \{\s*goBack\('home'\);\s*return;\s*\}\s*navigate\(name, \{\}, \{ replace: current !== 'home' \}\);/);
-  // Pas de bandeau sur l'Accueil (décision du propriétaire, de nouveau le 23
-  // novembre 2026) ; « À offrir » l'a, avec « Listes » marqué
-  assert.match(tabbar, /export const hasTabs = \(routeName\) => routeName !== 'home' && tabOf\(routeName\) !== null;/);
+  // Pas de barre de menu sur l'Accueil (décision du propriétaire, de nouveau
+  // le 23 novembre 2026), sauf option de chaque compte (3 décembre 2026,
+  // test/barre-accueil.test.js) ; « À offrir » l'a, avec « Listes » marqué
+  assert.match(tabbar, /export const hasTabs = \(routeName\) => \(routeName === 'home' \? tabsOnHome\(app\.data\.home, shownFeatures\(\)\) : tabOf\(routeName\) !== null\);/);
   assert.match(tabbar, /const TAB_OF = \{ gifts: 'lists' \};/);
   // Largeur de la pastille selon le nombre de boutons (cinq, ou quatre sans
   // « Accueil » quand il est coupé : test/home-tiles.test.js)

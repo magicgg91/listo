@@ -44,6 +44,8 @@ import { peoplePicker } from './share-picker.js';
 import { openAppointmentShare } from './share-panel.js';
 import { membersChanged } from '../sharing.js';
 import { mayShareOwn } from '../access.js';
+import { appointmentRepeatText } from '../repeat.js';
+import { repeatEveryControl } from './repeat-every.js';
 
 // --- Petits textes ---
 
@@ -71,23 +73,10 @@ function whenSpoken(occurrence, today) {
   return t('agenda.rdv.lu.heure', { day, start: timeLabel(occurrence.start) });
 }
 
-// Choix « Répétition » pour une date donnée : [valeur, libellé]
-// (« Chaque semaine (le jeudi) », « Chaque mois (le 12) »…)
-export function repeatChoices(date) {
-  const d = isDate(date) ? date : todayKey();
-  const weekday = formatDate(utc(d), { weekday: 'long', timeZone: 'UTC' });
-  const day = Number(d.slice(8));
-  const dayMonth = formatDate(utc(d), { day: 'numeric', month: 'long', timeZone: 'UTC' });
-  return [
-    ['', t('agenda.rdv.repetition.aucune')],
-    ['day', t('agenda.rdv.repetition.jour')],
-    ['week', t('agenda.rdv.repetition.semaine', { day: weekday })],
-    ['2week', t('agenda.rdv.repetition.deuxSemaines', { day: weekday })],
-    ['month', t('agenda.rdv.repetition.mois', { count: day })],
-    ['year', t('agenda.rdv.repetition.annee', { date: dayMonth })],
-  ];
-}
-const repeatLabel = (repeat, date) => repeatChoices(date).find(([value]) => value === (repeat ?? ''))?.[1] ?? '';
+// Phrase de la répétition (« Chaque semaine (le jeudi) », « Toutes les 3
+// semaines (le jeudi) », « Tous les 6 mois (le 12) »… ; repeat.js, la même
+// pour l'assistant IA)
+const repeatLabel = (appointment) => appointmentRepeatText({ ...appointment, date: isDate(appointment.date) ? appointment.date : todayKey() });
 
 // Rappels proposés (« Toute la journée » : la veille seulement)
 const REMINDER_CHOICES = [[null, 'agenda.rdv.rappel.aucun'], [15, 'agenda.rdv.rappel.15'], [60, 'agenda.rdv.rappel.60'], [1440, 'agenda.rdv.rappel.veille']];
@@ -113,7 +102,7 @@ export function appointmentRow({ appointment, occurrence }, today, { withDate = 
   if (past) chips.push(h('span', { class: 'chip rdv-done' }, icon('check', 'icon--xs'), t('agenda.rdv.termine')));
   if (occurrence.place) chips.push(h('span', { class: 'chip' }, icon('map-pin', 'icon--xs'), occurrence.place));
   const spoken = [whenSpoken(occurrence, today)];
-  if (repeating) spoken.push(lowerFirst(repeatLabel(appointment.repeat, appointment.date)));
+  if (repeating) spoken.push(lowerFirst(repeatLabel(appointment)));
   if (occurrence.place) spoken.push(occurrence.place);
   const others = othersOf(appointment);
   if (others.length) spoken.push(t('agenda.rdv.lu.avec', { names: formatList(others) }));
@@ -159,7 +148,7 @@ export function chooseScope(appointment, occurrence, action) {
     const day = capitalize(longDay(occurrence.date, today));
     const sheet = openSheet({
       title: t(action === 'delete' ? 'agenda.rdv.portee.supprimer' : 'agenda.rdv.portee.modifier', { title: occurrence.title }),
-      sub: t('agenda.rdv.portee.sous', { repeat: lowerFirst(repeatLabel(appointment.repeat, appointment.date)) }),
+      sub: t('agenda.rdv.portee.sous', { repeat: lowerFirst(repeatLabel(appointment)) }),
       content: [
         h('div', { class: 'group rdv-choice' },
           choice('this', t('agenda.rdv.portee.cette'), day),
@@ -310,7 +299,7 @@ export function openAppointment(appointmentId, original = null, { returnTo = nul
     replace(body,
       h('div', { class: 'group' },
         detailRow('calendar-clock', when, past ? t('agenda.rdv.fiche.termine', { time: timeText(occurrence) }) : timeText(occurrence), { accent: true }),
-        repeats(appointment) ? detailRow('repeat', repeatLabel(appointment.repeat, appointment.date), seriesSpan(appointment, today)) : null,
+        repeats(appointment) ? detailRow('repeat', repeatLabel(appointment), seriesSpan(appointment, today)) : null,
         occurrence.place ? detailRow('map-pin', occurrence.place) : null,
         reminderRow(appointment, occurrence),
         occurrence.note ? detailRow('note', t('agenda.rdv.champ.note'), occurrence.note) : null,
@@ -376,7 +365,7 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
   const onlyThis = Boolean(editing) && scope === 'this';
   const base = editing
     ? (onlyThis ? occurrenceAt(editing, occurrence) : scope === 'following' ? { ...editing, date: occurrence } : editing)
-    : { title: '', date, allDay: false, start: '09:00', end: null, place: '', note: '', repeat: null, repeatUntil: null, repeatCount: null, remindBefore: null };
+    : { title: '', date, allDay: false, start: '09:00', end: null, place: '', note: '', repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, remindBefore: null };
   if (!base) {
     toast(t('agenda.rdv.introuvable'));
     return null;
@@ -384,7 +373,10 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
   // Valeurs en cours de la feuille
   const v = {
     title: base.title, date: base.date, allDay: base.allDay, start: base.start ?? '09:00', end: base.end ?? null, place: base.place ?? '', note: base.note ?? '',
-    repeat: onlyThis ? null : base.repeat ?? null, endMode: base.repeatCount ? 'count' : base.repeatUntil ? 'until' : 'never',
+    // Une copie locale d'avant la migration 57 ('2week') : des semaines, tous les 2
+    repeat: onlyThis ? null : base.repeat === '2week' ? 'week' : base.repeat ?? null,
+    every: onlyThis || !base.repeat ? 1 : (base.repeatInterval ?? 1) * (base.repeat === '2week' ? 2 : 1),
+    endMode: base.repeatCount ? 'count' : base.repeatUntil ? 'until' : 'never',
     until: base.repeatUntil ?? addDays(base.date, 91), count: base.repeatCount ?? 10, remind: onlyThis ? null : base.remindBefore ?? null,
   };
   const owner = !editing || editing.access === 'owner';
@@ -431,12 +423,15 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
     if (v.allDay && v.remind !== null && !ALL_DAY_REMINDERS.includes(v.remind)) v.remind = null;
     paint();
   } });
-  const repeatSelect = pickerSelect(repeatChoices(v.date));
-  const repeatPicker = nativePicker(repeatSelect, 'repeat');
-  repeatSelect.addEventListener('change', () => {
-    v.repeat = APPOINTMENT_REPEATS.includes(repeatSelect.value) ? repeatSelect.value : null;
+  // « Ne se répète pas », ou « Tous les [N] [jours | semaines | mois |
+  // ans] » (screens/repeat-every.js, décision du 3 décembre 2026) ; la
+  // phrase dessous dit le jour (« Toutes les 3 semaines (le jeudi) »)
+  const repeatControl = repeatEveryControl({ neverLabel: t('agenda.rdv.repetition.aucune'), onChange: ({ unit, every }) => {
+    v.repeat = APPOINTMENT_REPEATS.includes(unit) ? unit : null;
+    v.every = v.repeat ? every : 1;
     paint();
-  });
+  } });
+  const repeatHint = h('p', { class: 'field__hint' });
   const endModes = [['never', t('agenda.rdv.fin.jamais')], ['until', t('agenda.rdv.fin.le')], ['count', t('agenda.rdv.fin.apres')]].map(([value, label]) => {
     const option = h('button', { class: 'segmented__opt', type: 'button', role: 'radio', onClick: () => {
       v.endMode = value;
@@ -489,7 +484,7 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
   // Champs tels qu'ils seraient enregistrés
   const fieldsNow = () => ({
     title: titleInput.value, date: v.date, allDay: v.allDay, start: v.allDay ? null : v.start, end: v.allDay ? null : v.end,
-    place: placeInput.value, note: noteInput.value, repeat: v.repeat,
+    place: placeInput.value, note: noteInput.value, repeat: v.repeat, repeatInterval: v.repeat ? v.every : 1,
     repeatUntil: v.repeat && v.endMode === 'until' ? v.until : null, repeatCount: v.repeat && v.endMode === 'count' ? v.count : null,
     remindBefore: v.remind,
   });
@@ -504,10 +499,11 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
     endPicker.set(v.end ? timeLabel(v.end) : t('agenda.rdv.fin.aucune'), t('agenda.rdv.choisir.fin', { value: v.end ? timeLabel(v.end) : t('agenda.rdv.fin.aucune') }));
     endInput.value = v.end ?? '';
     clearEnd.hidden = !v.end;
-    // Les libellés de la répétition suivent la date (« le jeudi »)
-    replace(repeatSelect, repeatChoices(v.date).map(([value, label]) => h('option', { value }, label)));
-    repeatSelect.value = v.repeat ?? '';
-    repeatPicker.set(repeatLabel(v.repeat, v.date), t('agenda.rdv.choisir.repetition', { value: repeatLabel(v.repeat, v.date) }));
+    // La phrase de la répétition suit la date (« le jeudi »)
+    const repeatText = repeatLabel({ date: v.date, repeat: v.repeat, repeatInterval: v.every });
+    repeatControl.set({ unit: v.repeat ?? '', every: v.every, label: t('agenda.rdv.choisir.repetition', { value: repeatText }) });
+    repeatHint.textContent = v.repeat ? repeatText : '';
+    repeatHint.hidden = !v.repeat;
     repeatSub.hidden = !v.repeat;
     for (const option of endModes) option.setAttribute('aria-checked', String(option.dataset.value === v.endMode));
     untilPicker.element.hidden = v.endMode !== 'until';
@@ -533,7 +529,7 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
       allDaySwitch)),
     timeRow,
     formField(t('agenda.rdv.champ.lieu'), placeInput, { aside: t('agenda.rdv.facultatif') }),
-    onlyThis ? null : formField(t('agenda.rdv.champ.repetition'), repeatPicker.element),
+    onlyThis ? null : formField(t('agenda.rdv.champ.repetition'), repeatControl.element, { hint: repeatHint }),
     onlyThis ? null : repeatSub,
     onlyThis ? null : formField(t('agenda.rdv.champ.rappel'), remindPicker.element),
     formField(t('agenda.rdv.champ.note'), noteInput, { aside: t('agenda.rdv.facultative') }),

@@ -2508,6 +2508,36 @@ span.nf-task__box::after { display: none; }
 .shell__col--tabs > .screen > .scroll.home-scroll { padding-bottom: calc(var(--dock-bottom) + 66px + var(--space-2)); }
 .tiles > .home-empty { grid-column: 1 / -1; padding: var(--space-5) var(--space-3); }
 
+/* 16.63 « Se répète » en un seul réglage (décision du propriétaire du 3
+   décembre 2026, « moins lourd ») : « Jamais », ou « Tous les [N] [jours |
+   semaines | mois | ans] », dans la fiche d'une tâche et la feuille d'un
+   rendez-vous (screens/repeat-every.js).
+   - .repeat-every : une ligne qui passe à la ligne sur un écran étroit :
+     .repeat-every__lead (« Tous les », « Toutes les »), le compteur
+     .stepper, puis l'unité (.due-picker, la liste de choix du téléphone
+     posée sur le champ ; « Jamais » seul quand rien ne se répète).
+   - .stepper : même hauteur et même bord que .input ; « − » et « + »
+     (.stepper__btn, #i-minus et #i-plus, zones de 44 px, noms lus
+     « Diminuer » et « Augmenter ») et le nombre au milieu
+     (.stepper__input, chiffres de même largeur, écrit au clavier après un
+     toucher ; le contour du focus entoure alors tout le compteur). Au bout
+     de la plage, le bouton reste à sa place, grisé (aria-disabled : il
+     garde le focus et ne fait plus rien). */
+.repeat-every { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.repeat-every__lead { flex: none; color: var(--color-text); font-weight: 600; }
+.repeat-every > .due-picker { flex: 1 1 108px; min-width: 0; }
+.repeat-every .input--select { padding: 0 10px 0 12px; }
+.stepper { display: inline-flex; flex: none; align-items: center; height: 52px; padding: 0 3px; border: 1px solid var(--color-control); border-radius: var(--radius-sm); background: var(--color-surface); }
+.stepper:has(.stepper__input:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.stepper__btn { display: inline-grid; place-items: center; width: var(--tap-min); height: var(--tap-min); padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--color-accent-ink); }
+.stepper__btn[aria-disabled="true"] { color: var(--color-text-2); opacity: 0.45; }
+.stepper__input { width: 40px; height: var(--tap-min); padding: 0; border: 0; background: transparent; color: var(--color-text); font: inherit; font-size: var(--text-lg); font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+.stepper .stepper__input:focus-visible { outline: 0; }
+.stepper .stepper__btn:focus-visible { outline-offset: -2px; }
+/* Ordinateur : la hauteur des champs (40 px), boutons de --tap-min */
+.app--pc .stepper { height: 40px; }
+.app--pc .stepper__input { height: var(--tap-min); font-size: var(--text-base); }
+
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }
 .stage__row[data-theme="dark"] { --stage: #060A12; }

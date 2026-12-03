@@ -48,11 +48,13 @@ export default {
   'agenda.rdv.lu.nouveaute': 'changed since your last visit',
   'agenda.rdv.lu.ouvrir': '{title}, {details}',
   'agenda.rdv.repetition.aucune': 'Does not repeat',
-  'agenda.rdv.repetition.jour': 'Every day',
-  'agenda.rdv.repetition.semaine': 'Every week (on {day})',
-  'agenda.rdv.repetition.deuxSemaines': 'Every 2 weeks (on {day})',
+  // count : N de « tous les N » (1 : chaque ; décision du 3 décembre 2026)
+  'agenda.rdv.repetition.jour': { one: 'Every day', other: 'Every {count} days' },
+  'agenda.rdv.repetition.semaine': { one: 'Every week (on {day})', other: 'Every {count} weeks (on {day})' },
+  // count : le jour du mois ; {n} : N de « tous les N mois » (2 à 24)
   'agenda.rdv.repetition.mois': { one: 'Every month (on day {count})', other: 'Every month (on day {count})' },
-  'agenda.rdv.repetition.annee': 'Every year (on {date})',
+  'agenda.rdv.repetition.moisN': { one: 'Every {n} months (on day {count})', other: 'Every {n} months (on day {count})' },
+  'agenda.rdv.repetition.annee': { one: 'Every year (on {date})', other: 'Every {count} years (on {date})' },
   'agenda.rdv.rappel.aucun': 'None',
   'agenda.rdv.rappel.15': '15 min before',
   'agenda.rdv.rappel.60': '1 h before',

@@ -12,12 +12,14 @@
 // - « Toute la journée », ou une heure de début « HH:MM » et une heure de
 //   fin facultative (après le début, le même jour) ;
 // - un lieu et une note facultatifs (texte simple, jamais un lien appelé) ;
-// - une répétition facultative : 'day' (chaque jour), 'week' (chaque
-//   semaine, le même jour), '2week' (toutes les 2 semaines), 'month'
-//   (chaque mois, le même jour ; le 31 : le dernier jour des mois plus
-//   courts), 'year' (chaque année ; le 29 février : le 28 les autres
-//   années), avec une fin : jamais, le … (une date comprise) ou après N
-//   fois (2 à 500) ;
+// - une répétition facultative : « tous les N » (repeatInterval, 1 :
+//   chaque ; décision du 3 décembre 2026) 'day' (jours, 1 à 365), 'week'
+//   (semaines, le même jour, 1 à 52), 'month' (mois, le même jour ; le
+//   31 : le dernier jour des mois plus courts ; 1 à 24), 'year' (ans ; le
+//   29 février : le 28 les autres années ; 1 à 10), avec une fin : jamais,
+//   le … (une date comprise) ou après N fois (2 à 500). '2week' (« toutes
+//   les 2 semaines », d'avant le 3 décembre 2026, changé par la migration
+//   57) se lit encore 'week' tous les 2 ;
 // - un rappel facultatif : 15 min avant, 1 h avant, la veille (24 h avant
 //   l'heure ; pour « Toute la journée », la veille à 18:00).
 //
@@ -47,8 +49,10 @@ export const REPEAT_COUNT_MAX = 500;
 // (route POST /api/ops ; un téléphone n'en envoie que quelques-unes)
 export const APPOINTMENT_WRITES_PER_HOUR = 600;
 
-// Répétitions (mêmes noms que celles des tâches, repeat.js)
-export const APPOINTMENT_REPEATS = ['day', 'week', '2week', 'month', 'year'];
+// Répétitions (mêmes noms et mêmes bornes de « tous les N » que celles
+// des tâches, repeat.js)
+export const APPOINTMENT_REPEATS = ['day', 'week', 'month', 'year'];
+export const REPEAT_INTERVAL_MAX = { day: 365, week: 52, month: 24, year: 10 };
 // Rappels : minutes avant le début (1440 : la veille)
 export const APPOINTMENT_REMINDERS = [15, 60, 1440];
 // « Toute la journée » : seulement « La veille » (à 18:00)
@@ -94,63 +98,84 @@ const daysIn = (year, month) => new Date(Date.UTC(year, month, 0)).getUTCDate();
 // Jour de la semaine, 1 = lundi … 7 = dimanche
 export const weekdayOf = (key) => ((new Date(utc(key)).getUTCDay() + 6) % 7) + 1;
 
+// Unité et pas d'une répétition : { unit, step } (step : N de « tous les
+// N », 1 au moins). '2week' (d'avant la migration 57) : des semaines,
+// deux fois le pas. Un pas absent ou faux : 1.
+export function stepOf(repeat, interval = 1) {
+  const n = Number.isInteger(interval) && interval >= 1 ? interval : 1;
+  return repeat === '2week' ? { unit: 'week', step: 2 * n } : { unit: repeat, step: n };
+}
+// Le pas d'un rendez-vous (1 sans répétition)
+const intervalOf = (appointment) => appointment?.repeatInterval ?? 1;
+
 // Date de la fois de rang index (0 : la première), sans tenir compte de la
-// fin ni des exceptions. Chaque mois : le même jour que la première fois,
-// ou le dernier jour d'un mois plus court ; chaque année : de même (29
-// février → 28 février).
-export function dateAtIndex(start, repeat, index) {
+// fin ni des exceptions ; interval : N de « tous les N ». Tous les N mois :
+// le même jour que la première fois, ou le dernier jour d'un mois plus
+// court ; tous les N ans : de même (29 février → 28 février).
+export function dateAtIndex(start, repeat, index, interval = 1) {
   if (!repeat || index === 0) return start;
   const [y, m, d] = start.split('-').map(Number);
-  switch (repeat) {
-    case 'day': return plusDays(start, index);
-    case 'week': return plusDays(start, 7 * index);
-    case '2week': return plusDays(start, 14 * index);
+  const { unit, step } = stepOf(repeat, interval);
+  const n = index * step;
+  switch (unit) {
+    case 'day': return plusDays(start, n);
+    case 'week': return plusDays(start, 7 * n);
     case 'month': {
-      const months = (m - 1) + index;
+      const months = (m - 1) + n;
       const year = y + Math.floor(months / 12);
       const month = (months % 12) + 1;
       return `${year}-${pad(month)}-${pad(Math.min(d, daysIn(year, month)))}`;
     }
-    case 'year': return `${y + index}-${pad(m)}-${pad(Math.min(d, daysIn(y + index, m)))}`;
+    case 'year': return `${y + n}-${pad(m)}-${pad(Math.min(d, daysIn(y + n, m)))}`;
     default: return start;
   }
 }
 
 // Rang de la date dans la série (sans la fin), ou -1 si elle n'en est pas
-export function indexOfDate(start, repeat, key) {
+export function indexOfDate(start, repeat, key, interval = 1) {
   if (!isDate(key) || key < start) return -1;
   if (!repeat) return key === start ? 0 : -1;
+  const { unit, step } = stepOf(repeat, interval);
   const days = daysBetween(start, key);
-  let index;
-  switch (repeat) {
-    case 'day': index = days; break;
-    case 'week': index = days % 7 === 0 ? days / 7 : -1; break;
-    case '2week': index = days % 14 === 0 ? days / 14 : -1; break;
+  let units;
+  switch (unit) {
+    case 'day': units = days; break;
+    case 'week': units = days % 7 === 0 ? days / 7 : -1; break;
     case 'month': {
       const [y, m] = key.split('-').map(Number);
       const [sy, sm] = start.split('-').map(Number);
-      index = (y - sy) * 12 + (m - sm);
+      units = (y - sy) * 12 + (m - sm);
       break;
     }
-    case 'year': index = Number(key.slice(0, 4)) - Number(start.slice(0, 4)); break;
+    case 'year': units = Number(key.slice(0, 4)) - Number(start.slice(0, 4)); break;
     default: return -1;
   }
-  return index >= 0 && dateAtIndex(start, repeat, index) === key ? index : -1;
+  if (units < 0 || units % step !== 0) return -1;
+  const index = units / step;
+  return dateAtIndex(start, repeat, index, interval) === key ? index : -1;
+}
+
+// Nombre de jours d'un pas, au plus court et au plus long (recherche d'un
+// rang à partir d'une date : jamais de pas à pas d'un jour sur l'autre)
+function stepDays(repeat, interval, { longest }) {
+  const { unit, step } = stepOf(repeat, interval);
+  const per = { day: 1, week: 7, month: longest ? 31 : 28, year: longest ? 366 : 365 }[unit] ?? 1;
+  return per * step;
 }
 
 // Rang au-delà duquel la série s'arrête (exclu), ou Infinity : « après N
 // fois » (count), « le … » (until, compris), ou jamais
 function endIndexOf(appointment) {
   const { date, repeat, repeatCount, repeatUntil } = appointment;
+  const interval = intervalOf(appointment);
   if (!repeat) return 1;
   if (Number.isInteger(repeatCount) && repeatCount > 0) return repeatCount;
   if (isDate(repeatUntil)) {
     if (repeatUntil < date) return 1;
     // Premier rang dont la date passe la fin (recherche simple, bornée)
-    const approx = { day: 1, week: 7, '2week': 14, month: 28, year: 365 }[repeat] ?? 1;
-    let index = Math.floor(daysBetween(date, repeatUntil) / approx) + 1;
-    while (index > 0 && dateAtIndex(date, repeat, index - 1) > repeatUntil) index -= 1;
-    while (dateAtIndex(date, repeat, index) <= repeatUntil) index += 1;
+    let index = Math.floor(daysBetween(date, repeatUntil) / stepDays(repeat, interval, { longest: false })) + 1;
+    while (index > 0 && dateAtIndex(date, repeat, index - 1, interval) > repeatUntil) index -= 1;
+    while (dateAtIndex(date, repeat, index, interval) <= repeatUntil) index += 1;
     return index;
   }
   return Infinity;
@@ -158,7 +183,7 @@ function endIndexOf(appointment) {
 
 // La date est-elle une fois (d'origine) de la série, fin comprise ?
 export function isSeriesDate(appointment, key) {
-  const index = indexOfDate(appointment.date, appointment.repeat ?? null, key);
+  const index = indexOfDate(appointment.date, appointment.repeat ?? null, key, intervalOf(appointment));
   return index >= 0 && index < endIndexOf(appointment);
 }
 
@@ -172,7 +197,7 @@ export function occurrenceCount(appointment) {
 // Dernière date d'une série qui se termine, ou null
 export function lastDate(appointment) {
   const end = endIndexOf(appointment);
-  return Number.isFinite(end) ? dateAtIndex(appointment.date, appointment.repeat ?? null, end - 1) : null;
+  return Number.isFinite(end) ? dateAtIndex(appointment.date, appointment.repeat ?? null, end - 1, intervalOf(appointment)) : null;
 }
 
 // Les champs d'une fois : ceux de la série, remplacés par ceux de son
@@ -207,6 +232,7 @@ const exceptionsOf = (appointment) => new Map((appointment.exceptions ?? []).map
 export function occurrencesBetween(appointment, from, to, { max = 1000 } = {}) {
   if (!appointment || !isDate(appointment.date) || !isDate(from) || !isDate(to) || to < from) return [];
   const repeat = appointment.repeat ?? null;
+  const interval = intervalOf(appointment);
   const exceptions = exceptionsOf(appointment);
   const end = endIndexOf(appointment);
   const out = [];
@@ -214,11 +240,10 @@ export function occurrencesBetween(appointment, from, to, { max = 1000 } = {}) {
   // Rangs dont la date d'origine est dans la période
   let index = 0;
   if (repeat && from > appointment.date) {
-    const approx = { day: 1, week: 7, '2week': 14, month: 31, year: 366 }[repeat] ?? 1;
-    index = Math.max(0, Math.floor(daysBetween(appointment.date, from) / approx) - 1);
+    index = Math.max(0, Math.floor(daysBetween(appointment.date, from) / stepDays(repeat, interval, { longest: true })) - 1);
   }
   for (; index < end && out.length < max; index += 1) {
-    const original = dateAtIndex(appointment.date, repeat, index);
+    const original = dateAtIndex(appointment.date, repeat, index, interval);
     if (original > to) break;
     if (original < from) continue;
     seen.add(original);
@@ -246,11 +271,18 @@ export function occurrenceAt(appointment, original) {
   return occurrenceOf(appointment, original, exception);
 }
 
+// Nombre de jours où chercher les prochaines fois : 3 ans, ou trois pas
+// pour un pas plus long (tous les 10 ans : 30 ans)
+export function searchDays(appointment) {
+  const span = 3 * 366;
+  return appointment?.repeat ? Math.max(span, 3 * stepDays(appointment.repeat, intervalOf(appointment), { longest: true })) : span;
+}
+
 // Prochaine fois à partir de today (compris : une fois d'aujourd'hui reste
-// jusqu'à minuit, même passée), ou null. Cherche jusqu'à 3 ans plus loin.
+// jusqu'à minuit, même passée), ou null. Cherche sur searchDays.
 export function nextOccurrence(appointment, today) {
   if (!appointment || !isDate(today)) return null;
-  const to = plusDays(today, 3 * 366);
+  const to = plusDays(today, searchDays(appointment));
   return occurrencesBetween(appointment, today, to, { max: 1 + (appointment.exceptions?.length ?? 0) })[0] ?? null;
 }
 
@@ -335,7 +367,7 @@ export function cleanNote(value) {
 // Problème d'un rendez-vous complet (après une création ou une
 // modification) : le nom du texte de refus (public/js/i18n/fr/ops.js), ou
 // null. a : { title, date, allDay, start, end, place, note, repeat,
-// repeatUntil, repeatCount, remindBefore }.
+// repeatInterval, repeatUntil, repeatCount, remindBefore }.
 export function appointmentProblem(a) {
   if (typeof a.title !== 'string' || !a.title.length) return 'ops.rdv.titreManquant';
   if ([...a.title].length > APPOINTMENT_TITLE_MAX) return 'ops.rdv.titreTropLong';
@@ -350,6 +382,9 @@ export function appointmentProblem(a) {
   if (typeof a.place !== 'string' || [...a.place].length > APPOINTMENT_PLACE_MAX) return 'ops.rdv.lieuInvalide';
   if (typeof a.note !== 'string' || [...a.note].length > APPOINTMENT_NOTE_MAX) return 'ops.rdv.noteInvalide';
   if (a.repeat !== null && !APPOINTMENT_REPEATS.includes(a.repeat)) return 'ops.rdv.repetitionInvalide';
+  // Tous les N : 1 sans répétition ; sinon dans les bornes de l'unité
+  const interval = a.repeatInterval ?? 1;
+  if (!Number.isInteger(interval) || interval < 1 || interval > (a.repeat === null ? 1 : REPEAT_INTERVAL_MAX[a.repeat])) return 'ops.rdv.intervalleInvalide';
   if (a.repeat === null && (a.repeatUntil !== null || a.repeatCount !== null)) return 'ops.rdv.finRepetitionInvalide';
   if (a.repeatUntil !== null && a.repeatCount !== null) return 'ops.rdv.finRepetitionInvalide';
   if (a.repeatUntil !== null && (!isDate(a.repeatUntil) || a.repeatUntil < a.date)) return 'ops.rdv.finRepetitionInvalide';
@@ -364,7 +399,7 @@ export function appointmentProblem(a) {
 // Champs d'une modification reçue (création, « Tous », « Celui-ci et les
 // suivants ») : seulement les champs connus, nettoyés ; une valeur d'un
 // mauvais type est gardée telle quelle (appointmentProblem la refusera)
-export const SERIES_FIELDS = ['title', 'date', 'allDay', 'start', 'end', 'place', 'note', 'repeat', 'repeatUntil', 'repeatCount', 'remindBefore'];
+export const SERIES_FIELDS = ['title', 'date', 'allDay', 'start', 'end', 'place', 'note', 'repeat', 'repeatInterval', 'repeatUntil', 'repeatCount', 'remindBefore'];
 // « Ce rendez-vous seulement » : pas la répétition ni le rappel
 export const OCCURRENCE_FIELDS = ['title', 'date', 'allDay', 'start', 'end', 'place', 'note'];
 
@@ -377,17 +412,34 @@ export function cleanFields(fields, allowed = SERIES_FIELDS) {
     if (name === 'title' || name === 'place') out[name] = typeof value === 'string' ? cleanLine(value) : value === null && name === 'place' ? '' : value;
     else if (name === 'note') out[name] = typeof value === 'string' ? cleanNote(value) : value === null ? '' : value;
     else if (['start', 'end', 'repeat', 'repeatUntil', 'repeatCount', 'remindBefore'].includes(name)) out[name] = value === '' ? null : value;
+    else if (name === 'repeatInterval') out[name] = value === '' || value === null ? 1 : value;
     else out[name] = value;
+  }
+  // « Toutes les 2 semaines » d'une version d'avant le 3 décembre 2026
+  // (opération gardée hors ligne) : des semaines, tous les 2
+  if (out.repeat === '2week') {
+    out.repeat = 'week';
+    out.repeatInterval = 2;
   }
   return out;
 }
 
 // Rendez-vous après une modification : changes (cleanFields) appliqués,
 // puis ce qui en découle (« Toute la journée » : pas d'heures ; plus de
-// répétition : plus de fin de répétition ; une fin choisie remplace
+// répétition : plus de fin de répétition, « tous les 1 » ; une autre unité
+// sans N donné : N ramené dans ses bornes ; une fin choisie remplace
 // l'autre ; un rappel qui ne vaut pas pour « Toute la journée » part)
 export function withChanges(appointment, changes) {
   const next = { ...appointment, ...changes };
+  if (next.repeatInterval === undefined || next.repeatInterval === null) next.repeatInterval = 1;
+  if (next.repeat === '2week' && !Object.hasOwn(changes, 'repeat')) {
+    // Copie locale d'avant la migration 57 : lue comme le serveur l'a changée
+    next.repeat = 'week';
+    next.repeatInterval = 2 * next.repeatInterval;
+  }
+  if (Object.hasOwn(changes, 'repeat') && !Object.hasOwn(changes, 'repeatInterval') && REPEAT_INTERVAL_MAX[next.repeat] && Number.isInteger(next.repeatInterval)) {
+    next.repeatInterval = Math.min(next.repeatInterval, REPEAT_INTERVAL_MAX[next.repeat]);
+  }
   if (next.allDay === true) {
     next.start = null;
     next.end = null;
@@ -396,6 +448,7 @@ export function withChanges(appointment, changes) {
   if (next.end === undefined) next.end = null;
   if (!next.repeat) {
     next.repeat = null;
+    next.repeatInterval = 1;
     next.repeatUntil = null;
     next.repeatCount = null;
   } else if (Object.hasOwn(changes, 'repeatUntil') && changes.repeatUntil !== null) next.repeatCount = null;
@@ -407,7 +460,7 @@ export function withChanges(appointment, changes) {
 // qu'elle sera) : mêmes règles que le rendez-vous, sans la répétition
 export function occurrenceProblem(occurrence) {
   return appointmentProblem({
-    ...occurrence, repeat: null, repeatUntil: null, repeatCount: null, remindBefore: null,
+    ...occurrence, repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, remindBefore: null,
   });
 }
 

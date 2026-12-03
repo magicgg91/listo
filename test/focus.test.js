@@ -118,6 +118,11 @@ const ALLOWED_FOCUS = new Map([
   ['public/js/screens/home-settings.js: tileRowEl', 'Réglages › Accueil : feuille d\'une tuile (« Tuile Agenda », « Tuile Projets »…) fermée après un choix (écran redessiné derrière), le focus revient sur la nouvelle ligne de la tuile (un bouton, jamais un champ)'],
   ['public/js/screens/list.js: target', 'ordinateur : focus clavier gardé sur la même ligne après un redessin (un bouton de la ligne, jamais un champ)'],
   ['public/js/shortcuts.js: link', 'touche S : une entrée du sommaire de l\'aide (un lien, jamais un champ)'],
+  // iPhone, champ d'une ligne en bas de l'écran touché par la personne (3
+  // décembre 2026, public/js/app-height.js) : la place du clavier est faite,
+  // puis le curseur est donné au relâchement de CE toucher (le toucher
+  // lui-même ne le donne plus) ; jamais sans ce geste
+  ['public/js/app-height.js: field', 'EXCEPTION voulue : iPhone, champ du bas touché par la personne, curseur donné au relâchement du doigt après avoir fait la place du clavier'],
   ['scripts/site-assets/guide.js: searchButton', 'retour à la loupe quand la barre de recherche se ferme'],
   ['scripts/site-assets/guide.js: title', 'titre de la page (tabindex="-1") après « Retour en haut »'],
   ['scripts/site-assets/guide.js: pageTitle', 'titre du sommaire de la page (tabindex="-1"), navigateur sans <dialog>'],

@@ -31,28 +31,29 @@ const [REPEAT_NOT_HERE, REPEAT_OFF, BAD_REPEAT, REPEAT_NEEDS_DUE, BAD_NEXT_DUE, 
 // --- La règle (repeat.js) ---
 
 test('règle : formes acceptées, tout le reste refusé', () => {
-  assert.deepEqual(parseRepeat('day'), { kind: 'day' });
-  assert.deepEqual(parseRepeat('year'), { kind: 'year' });
-  assert.deepEqual(parseRepeat('week:1,3'), { kind: 'week', days: [1, 3] });
-  assert.deepEqual(parseRepeat('2week:5'), { kind: '2week', days: [5] });
-  assert.deepEqual(parseRepeat('week:1,2,3,4,5,6,7'), { kind: 'week', days: [1, 2, 3, 4, 5, 6, 7] });
-  assert.deepEqual(parseRepeat('month:31'), { kind: 'month', monthDay: 31 });
+  assert.deepEqual(parseRepeat('day'), { kind: 'day', every: 1 });
+  assert.deepEqual(parseRepeat('year'), { kind: 'year', every: 1 });
+  assert.deepEqual(parseRepeat('week:1,3'), { kind: 'week', every: 1, days: [1, 3] });
+  // « Toutes les 2 semaines » d'avant le 3 décembre 2026 : la forme « tous les 2 » de 'week'
+  assert.deepEqual(parseRepeat('2week:5'), { kind: 'week', every: 2, days: [5] });
+  assert.deepEqual(parseRepeat('week:1,2,3,4,5,6,7'), { kind: 'week', every: 1, days: [1, 2, 3, 4, 5, 6, 7] });
+  assert.deepEqual(parseRepeat('month:31'), { kind: 'month', every: 1, monthDay: 31 });
   for (const bad of ['', 'Day', 'jour', 'week', 'week:', 'week:0', 'week:8', 'week:3,1', 'week:1,1', 'week:1,,3', 'week: 1',
-    '3week:1', 'month:0', 'month:32', 'month:05', 'month:', 'year:1', 'day ', null, undefined, 1, {}, ['day'], 'x'.repeat(REPEAT_RULE_MAX + 1)]) {
+    '1week:1', '0week:1', '03week:1', 'month:0', 'month:32', 'month:05', 'month:', 'year:1', 'day ', null, undefined, 1, {}, ['day'], 'x'.repeat(REPEAT_RULE_MAX + 1)]) {
     assert.equal(isRepeatRule(bad), false, JSON.stringify(bad));
   }
   // Fabriquée par l'écran : jours triés, sans doublon ; aucun jour = pas de règle
   assert.equal(makeRepeat('week', { days: [3, 1, 3] }), 'week:1,3');
-  assert.equal(makeRepeat('2week', { days: [7] }), '2week:7');
+  assert.equal(makeRepeat('week', { every: 2, days: [7] }), '2week:7');
   assert.equal(makeRepeat('week', { days: [] }), null);
   assert.equal(makeRepeat('month', { monthDay: 31 }), 'month:31');
   assert.equal(makeRepeat('day'), 'day');
   assert.equal(makeRepeat(''), null);
   // Toute règle fabriquée par l'écran est acceptée par le serveur
-  for (const kind of ['day', 'week', '2week', 'month', 'year']) {
+  for (const [kind, every] of [['day', 1], ['day', 365], ['week', 1], ['week', 2], ['week', 52], ['month', 1], ['month', 24], ['year', 1], ['year', 10]]) {
     for (const days of [[1], [1, 3], [1, 2, 3, 4, 5, 6, 7]]) {
       for (const monthDay of [1, 15, 28, 29, 30, 31]) {
-        const rule = makeRepeat(kind, { days, monthDay });
+        const rule = makeRepeat(kind, { every, days, monthDay });
         assert.ok(isRepeatRule(rule) && rule.length <= REPEAT_RULE_MAX, rule);
       }
     }
@@ -335,7 +336,7 @@ test('écran : « Se répète » seulement avec l\'échéance, règle avec la da
   assert.match(list, /\[\[priorityField, withPriority\], \[dueField, withDue\], \[repeatField, withDue\], \[assignField, options\(\)\.assign\]\]/);
   assert.match(list, /if \(enabled\.due && repeat !== savedRepeat\) changes\.repeat = repeat;/);
   // Échéance effacée : plus de répétition ; règle choisie : la date suit
-  assert.match(list, /if \(!dueDate && repeatKind\) \{\s*repeatKind = '';\s*repeat = null;\s*\}/);
+  assert.match(list, /if \(!dueDate && repeatKind\) \{\s*repeatKind = '';\s*repeatEvery = 1;\s*repeat = null;\s*\}/);
   assert.match(list, /if \(repeat && \(!dueDate \|\| !isOccurrence\(repeat, dueDate, dueDate\)\)\) \{/);
   // Au moins un jour ; jours annoncés par leur nom entier, état par aria-pressed
   assert.match(list, /if \(on && repeatDays\.length === 1\) return; \/\/ au moins un jour/);

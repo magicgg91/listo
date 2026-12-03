@@ -74,7 +74,8 @@ import { keycap, singleKeysOn } from '../shortcuts.js';
 import { createSearchRow } from '../search-row.js';
 import { loupeButton } from '../tabbar.js';
 import { isSearching, filterListView, highlightParts, resultsLabel } from '../search.js';
-import { REPEAT_CHOICES, WEEKDAYS, MONTH_WEEKS, parseRepeat, makeRepeat, isOccurrence, firstOccurrence, weekdayOf, monthWeekOf, repeatSentence, repeatChip } from '../repeat.js';
+import { WEEKDAYS, MONTH_WEEKS, parseRepeat, makeRepeat, isOccurrence, firstOccurrence, withoutInterval, weekdayOf, monthWeekOf, repeatSentence, repeatChip } from '../repeat.js';
+import { repeatEveryControl } from './repeat-every.js';
 import { REMINDERS, reminderLabel, timeLabel, isDueTime } from '../due-time.js';
 import { listDictation } from './dictation.js';
 
@@ -1905,6 +1906,7 @@ export function renderList(listId, onLeave) {
       // Plus d'échéance : plus de répétition (une répétition en demande une)
       if (!dueDate && repeatKind) {
         repeatKind = '';
+        repeatEvery = 1;
         repeat = null;
       }
       drawRepeat();
@@ -1916,15 +1918,17 @@ export function renderList(listId, onLeave) {
       drawDue();
     } }, label);
 
-    // --- Se répète (décisions du 11 novembre 2026, repeat.js) : seulement
-    // avec l'option « Échéance ». Jamais, chaque jour, chaque semaine ou
-    // toutes les 2 semaines (jours choisis, au moins un), chaque mois (le
-    // jour choisi), chaque année. Choisir une répétition pose l'échéance si
-    // elle manque ou si elle ne tombe pas sur la règle ; effacer l'échéance
-    // arrête la répétition. Une phrase résume la règle.
+    // --- Se répète (décisions du 11 novembre 2026, repeat.js ; un seul
+    // réglage « Tous les N … » depuis le 3 décembre 2026) : seulement avec
+    // l'option « Échéance ». Jamais, ou tous les N jours, semaines (jours
+    // choisis, au moins un), mois (le jour choisi, ou « le 1er lundi ») ou
+    // ans. Choisir une répétition pose l'échéance si elle manque ou si elle
+    // ne tombe pas sur la règle ; effacer l'échéance arrête la répétition.
+    // Une phrase résume la règle.
     let repeat = item.repeat ?? null;
     const parsedRepeat = parseRepeat(repeat);
     let repeatKind = parsedRepeat?.kind ?? '';
+    let repeatEvery = parsedRepeat?.every ?? 1;
     let repeatDays = parsedRepeat?.days ?? [];
     let monthDay = parsedRepeat?.monthDay ?? null;
     // Chaque mois : un jour précis (« le 5 ») ou un jour de la semaine (« le
@@ -1933,18 +1937,18 @@ export function renderList(listId, onLeave) {
     let monthNth = parsedRepeat?.nth ?? null;
     let monthWeekday = parsedRepeat?.weekday ?? null;
     const savedRepeat = item.repeat ?? null;
-    // Choix « Se répète » et jour du mois : la liste de choix du téléphone,
-    // posée, invisible, sur un champ qui affiche le choix (comme l'échéance)
+    // Jour du mois, rang… : la liste de choix du téléphone, posée,
+    // invisible, sur un champ qui affiche le choix (comme l'échéance)
     const nativePicker = (select) => {
       const text = h('span', { class: 'input__value' });
       return { text, el: h('div', { class: 'due-picker' }, h('span', { class: 'input input--select', 'aria-hidden': 'true' }, text, icon('chev-d')), select) };
     };
-    const kindSelect = h('select', { class: 'due-picker__input' }, REPEAT_CHOICES.map(([value, label]) => h('option', { value }, t(label))));
-    const kindPicker = nativePicker(kindSelect);
-    kindSelect.addEventListener('change', () => {
-      repeatKind = kindSelect.value;
+    // « Jamais » ou « Tous les [N] [unité] » (screens/repeat-every.js)
+    const everyControl = repeatEveryControl({ onChange: ({ unit, every }) => {
+      repeatKind = unit;
+      repeatEvery = every;
       applyRepeat();
-    });
+    } });
     // Jours de la semaine : pastilles Lu … Di, appuyées ou non
     const dayButtons = WEEKDAYS.map(([day, short, long]) => {
       const button = h('button', { class: 'weekdays__opt', type: 'button', 'aria-label': t(long), onClick: () => {
@@ -1992,7 +1996,7 @@ export function renderList(listId, onLeave) {
     // Règle choisie -> repeat ; date posée si besoin
     const applyRepeat = () => {
       const base = dueDate ?? todayKey();
-      if ((repeatKind === 'week' || repeatKind === '2week') && !repeatDays.length) repeatDays = [weekdayOf(base)];
+      if (repeatKind === 'week' && !repeatDays.length) repeatDays = [weekdayOf(base)];
       if (repeatKind === 'month' && !monthDay) monthDay = Number(base.slice(8));
       // « Le 1er lundi » : par défaut, le rang et le jour de l'échéance
       if (repeatKind === 'month' && monthMode === 'week') {
@@ -2000,21 +2004,19 @@ export function renderList(listId, onLeave) {
         if (!monthWeekday) monthWeekday = weekdayOf(base);
       }
       const byWeek = repeatKind === 'month' && monthMode === 'week';
-      repeat = repeatKind ? makeRepeat(repeatKind, { days: repeatDays, monthDay: monthDay ?? 1, ...(byWeek ? { nth: monthNth, weekday: monthWeekday } : {}) }) : null;
+      repeat = repeatKind ? makeRepeat(repeatKind, { every: repeatEvery, days: repeatDays, monthDay: monthDay ?? 1, ...(byWeek ? { nth: monthNth, weekday: monthWeekday } : {}) }) : null;
       if (repeat && (!dueDate || !isOccurrence(repeat, dueDate, dueDate))) {
-        // Toutes les 2 semaines : la première date est le prochain jour
-        // choisi (les semaines se comptent ensuite à partir d'elle)
-        dueDate = firstOccurrence(repeatKind === '2week' ? repeat.replace('2week', 'week') : repeat, todayKey());
+        // Tous les N : la première date est la prochaine de la règle à
+        // partir d'aujourd'hui (les semaines, mois ou années se comptent
+        // ensuite à partir d'elle)
+        dueDate = firstOccurrence(withoutInterval(repeat), todayKey());
       }
       drawDue();
     };
     function drawRepeat() {
-      kindSelect.value = repeatKind;
-      const choice = REPEAT_CHOICES.find(([value]) => value === repeatKind);
-      const label = choice ? t(choice[1]) : t('liste.fiche.jamais');
-      replace(kindPicker.text, icon('repeat', 'icon--sm'), label);
-      kindSelect.setAttribute('aria-label', t('liste.fiche.repete.changer', { label }));
-      daysRow.hidden = repeatKind !== 'week' && repeatKind !== '2week';
+      const label = repeat ? repeatSentence(repeat) : t('liste.fiche.jamais');
+      everyControl.set({ unit: repeatKind, every: repeatEvery, label: t('liste.fiche.repete.changer', { label }) });
+      daysRow.hidden = repeatKind !== 'week';
       for (const button of dayButtons) button.setAttribute('aria-pressed', String(repeatDays.includes(Number(button.dataset.day))));
       modePicker.el.hidden = repeatKind !== 'month';
       modeSelect.value = monthMode;
@@ -2029,7 +2031,9 @@ export function renderList(listId, onLeave) {
       weekdaySelect.setAttribute('aria-label', t('liste.fiche.repete.jourSemaine.changer', { label: weekdayPicker.text.textContent }));
       monthPicker.el.hidden = repeatKind !== 'month' || monthMode !== 'day';
       monthSelect.value = String(monthDay ?? 1);
-      monthPicker.text.textContent = monthDay === 1 || !monthDay ? t('liste.fiche.repete.chaqueMois.premier') : t('liste.fiche.repete.chaqueMois', { count: monthDay });
+      // « Le 5 de chaque mois » ; tous les N mois : « Le 5 » (la phrase dessous dit le reste)
+      monthPicker.text.textContent = repeatEvery > 1 ? t('liste.fiche.repete.leJour', { count: monthDay ?? 1 })
+        : monthDay === 1 || !monthDay ? t('liste.fiche.repete.chaqueMois.premier') : t('liste.fiche.repete.chaqueMois', { count: monthDay });
       monthSelect.setAttribute('aria-label', t('liste.fiche.repete.jourMois.changer', { label: monthPicker.text.textContent }));
       repeatNote.textContent = repeat ? repeatSentence(repeat) : '';
       repeatNote.hidden = !repeat;
@@ -2229,7 +2233,7 @@ export function renderList(listId, onLeave) {
 
     const repeatField = h('div', { class: 'field' },
       h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('liste.fiche.repete')),
-      kindPicker.el, daysRow, modePicker.el, monthPicker.el, monthWeekRow, repeatNote, skipRow);
+      everyControl.element, daysRow, modePicker.el, monthPicker.el, monthWeekRow, repeatNote, skipRow);
     const showOptions = () => {
       const { priority: withPriority, due: withDue } = options();
       // Un champ qui disparaît perd le curseur (clavier ou calendrier refermé)

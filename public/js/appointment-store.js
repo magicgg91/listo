@@ -124,7 +124,7 @@ export function applyAppointmentOp(state, op, { user, now }) {
   switch (op.type) {
     case 'appointment.create': {
       if (!op.appointmentId || state.appointments.has(op.appointmentId)) return;
-      const base = { title: '', date: null, allDay: false, start: null, end: null, place: '', note: '', repeat: null, repeatUntil: null, repeatCount: null, remindBefore: null };
+      const base = { title: '', date: null, allDay: false, start: null, end: null, place: '', note: '', repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, remindBefore: null };
       const fields = withChanges(base, cleanFields(op.fields, SERIES_FIELDS));
       if (appointmentProblem(fields)) return;
       state.appointments.set(op.appointmentId, {
@@ -153,7 +153,7 @@ export function applyAppointmentOp(state, op, { user, now }) {
       if (!Object.keys(changes).length) return;
       if (target.scope === 'following') {
         if (!op.newAppointmentId || state.appointments.has(op.newAppointmentId)) return;
-        const remaining = appointment.repeatCount ? appointment.repeatCount - indexOfDate(appointment.date, appointment.repeat, target.occurrence) : null;
+        const remaining = appointment.repeatCount ? appointment.repeatCount - indexOfDate(appointment.date, appointment.repeat, target.occurrence, appointment.repeatInterval ?? 1) : null;
         const start = { ...appointment, date: target.occurrence, repeatCount: remaining !== null && remaining >= 2 ? remaining : null };
         if (remaining !== null && remaining < 2) Object.assign(start, { repeat: null, repeatUntil: null });
         const fresh = withChanges(start, changes);

@@ -104,7 +104,10 @@ export function seriesOf(row, exceptions = []) {
     end: row.end_time ?? null,
     place: row.place ?? '',
     note: row.note ?? '',
-    repeat: row.repeat ?? null,
+    // '2week' n'existe plus après la migration 57 : lu, par prudence, comme
+    // des semaines tous les 2
+    repeat: row.repeat === '2week' ? 'week' : row.repeat ?? null,
+    repeatInterval: (row.repeat_interval ?? 1) * (row.repeat === '2week' ? 2 : 1),
     repeatUntil: row.repeat_until ?? null,
     repeatCount: row.repeat_count ?? null,
     remindBefore: row.remind_before ?? null,
@@ -140,11 +143,11 @@ export function createAppointmentService(ctx, { OpError }) {
       FROM appointments WHERE appointments.id = :id`),
     row: db.prepare('SELECT * FROM appointments WHERE id = ?'),
     countMine: db.prepare('SELECT COUNT(*) FROM appointments WHERE owner_id = ?').pluck(),
-    insert: db.prepare(`INSERT INTO appointments (id, owner_id, title, date, all_day, start_time, end_time, place, note, repeat, repeat_until, repeat_count, remind_before,
+    insert: db.prepare(`INSERT INTO appointments (id, owner_id, title, date, all_day, start_time, end_time, place, note, repeat, repeat_interval, repeat_until, repeat_count, remind_before,
         version, created_at, updated_at, updated_by, changed_at)
-      VALUES (:id, :ownerId, :title, :date, :allDay, :start, :end, :place, :note, :repeat, :repeatUntil, :repeatCount, :remindBefore, 1, :now, :now, :by, :now)`),
+      VALUES (:id, :ownerId, :title, :date, :allDay, :start, :end, :place, :note, :repeat, :repeatInterval, :repeatUntil, :repeatCount, :remindBefore, 1, :now, :now, :by, :now)`),
     update: db.prepare(`UPDATE appointments SET title = :title, date = :date, all_day = :allDay, start_time = :start, end_time = :end, place = :place, note = :note,
-        repeat = :repeat, repeat_until = :repeatUntil, repeat_count = :repeatCount, remind_before = :remindBefore,
+        repeat = :repeat, repeat_interval = :repeatInterval, repeat_until = :repeatUntil, repeat_count = :repeatCount, remind_before = :remindBefore,
         version = version + 1, updated_at = :now, updated_by = :by, changed_at = :now WHERE id = :id`),
     // Une exception a changé : nouvelle version, sans toucher aux champs
     bump: db.prepare('UPDATE appointments SET version = version + 1, updated_at = :now, updated_by = :by, changed_at = :now WHERE id = :id'),
@@ -268,7 +271,7 @@ export function createAppointmentService(ctx, { OpError }) {
   // Colonnes d'un rendez-vous (règles communes -> base)
   const columns = (a) => ({
     title: a.title, date: a.date, allDay: a.allDay ? 1 : 0, start: a.allDay ? null : a.start, end: a.allDay ? null : a.end ?? null,
-    place: a.place, note: a.note, repeat: a.repeat, repeatUntil: a.repeatUntil, repeatCount: a.repeatCount, remindBefore: a.remindBefore,
+    place: a.place, note: a.note, repeat: a.repeat, repeatInterval: a.repeat ? a.repeatInterval ?? 1 : 1, repeatUntil: a.repeatUntil, repeatCount: a.repeatCount, remindBefore: a.remindBefore,
   });
   const markSeen = (id, userId, version) => q.setSeen.run({ id, userId, version });
 
@@ -357,6 +360,7 @@ export function createAppointmentService(ctx, { OpError }) {
       place: series.place,
       note: series.note,
       repeat: series.repeat,
+      repeatInterval: series.repeatInterval,
       repeatUntil: series.repeatUntil,
       repeatCount: series.repeatCount,
       remindBefore: series.remindBefore,
@@ -385,7 +389,7 @@ export function createAppointmentService(ctx, { OpError }) {
       const id = requireUuid(op.appointmentId);
       if (q.row.get(id)) throw new OpError(409, 'ops.rdvExisteDeja');
       if (q.countMine.get(user.id) >= APPOINTMENTS_MAX) throw new OpError(400, 'ops.rdvLimite', { max: APPOINTMENTS_MAX });
-      const base = { title: '', date: null, allDay: false, start: null, end: null, place: '', note: '', repeat: null, repeatUntil: null, repeatCount: null, remindBefore: null };
+      const base = { title: '', date: null, allDay: false, start: null, end: null, place: '', note: '', repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, remindBefore: null };
       const appointment = withChanges(base, cleanFields(op.fields, SERIES_FIELDS));
       check(appointmentProblem(appointment));
       const now = nowIso();
@@ -427,7 +431,7 @@ export function createAppointmentService(ctx, { OpError }) {
         const changes = changesOf(op, SERIES_FIELDS);
         // La nouvelle série : la même, à partir de cette fois (« après N
         // fois » : ce qui reste), puis les champs changés
-        const remaining = series.repeatCount ? series.repeatCount - indexOfDate(series.date, series.repeat, occurrence) : null;
+        const remaining = series.repeatCount ? series.repeatCount - indexOfDate(series.date, series.repeat, occurrence, series.repeatInterval) : null;
         const start = { ...series, date: occurrence, repeatCount: remaining !== null && remaining >= 2 ? remaining : null };
         if (remaining !== null && remaining < 2) Object.assign(start, { repeat: null, repeatUntil: null });
         const fresh = withChanges(start, changes);

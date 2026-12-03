@@ -68,9 +68,9 @@ const OUTSIDERS = ['paul', 'guillaume', 'max'];
 // --- Migration 55 ---
 
 test('migration 55 : tables des rendez-vous, contraintes, case « Agenda » à 0 pour un invité existant, page Notifications ; base existante migrée sans rien perdre', (t) => {
-  assert.equal(MIGRATIONS.length, 56);
+  assert.equal(MIGRATIONS.length, 57);
   const fresh = openDatabase(':memory:');
-  assert.equal(schemaVersion(fresh), 56);
+  assert.equal(schemaVersion(fresh), 57);
   fresh.prepare("INSERT INTO users (id, username, display_name, password_hash) VALUES (1, 'a', 'A', 'x')").run();
   const insert = fresh.prepare(`INSERT INTO appointments (id, owner_id, title, date, all_day, start_time, end_time, repeat, repeat_until, repeat_count, remind_before, created_at, updated_at, changed_at)
     VALUES (?, 1, ?, '2026-11-23', ?, ?, ?, ?, ?, ?, ?, 'x', 'x', 'x')`);
@@ -106,7 +106,7 @@ test('migration 55 : tables des rendez-vous, contraintes, case « Agenda » à 0
   db.pragma('foreign_keys = ON');
   migrate(db);
   t.after(() => db.close());
-  assert.equal(schemaVersion(db), 56);
+  assert.equal(schemaVersion(db), 57);
   assert.deepEqual(db.prepare('SELECT * FROM users ORDER BY id').all().map(({ agenda_allowed, home_options, ...rest }) => rest), users);
   assert.deepEqual(db.prepare('SELECT agenda_allowed FROM users ORDER BY id').pluck().all(), [1, 0], 'invité existant : pas autorisé');
   assert.deepEqual(db.prepare('SELECT * FROM inbox').all(), inbox, 'lignes de la page Notifications gardées, numéros compris');
@@ -288,7 +288,7 @@ test('synchronisation : champs un par un, droit de chacun, nouveautés (point bl
   const first = await h.sync('marc');
   const a = first.appointments.find((x) => x.id === h.id);
   assert.deepEqual(Object.keys(a).sort(), ['access', 'allDay', 'createdAt', 'date', 'deletedAt', 'end', 'exceptions', 'id', 'members', 'note', 'ownerId', 'place', 'remindBefore',
-    'repeat', 'repeatCount', 'repeatUntil', 'start', 'title', 'updatedAt', 'updatedBy', 'updatedByName', 'version']);
+    'repeat', 'repeatCount', 'repeatInterval', 'repeatUntil', 'start', 'title', 'updatedAt', 'updatedBy', 'updatedByName', 'version']);
   assert.deepEqual(a.members.map((m) => Object.keys(m).sort()), Array(3).fill(['access', 'active', 'displayName', 'id', 'isOwner']));
   assert.ok(!JSON.stringify(first).includes('"username"'), 'jamais un identifiant de connexion');
   for (const who of OUTSIDERS) assert.ok(!(await h.sync(who)).appointmentIds.includes(h.id), who);

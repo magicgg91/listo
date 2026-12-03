@@ -278,7 +278,7 @@ What Listo offers today, by topic. Each point links to the section that explains
 
 - Priority (low, normal, high) and due date, enabled list by list ([8.3 Owner: editing the list](#modifier)).
 - A time, and a reminder chosen task by task ([5.2 Time and reminder](#heure)).
-- Tasks that repeat: every day, on certain days of the week, every month, every year ([5.3 Repeating tasks](#repeter)).
+- Tasks that repeat: every N days, weeks (on certain days of the week), months or years ([5.3 Repeating tasks](#repeter)).
 - Assign a task to a person on the list, and see “Mine” ([5.4 Assign a task](#attribuer)).
 - Put subtasks under a main task ([5.23 Subtasks](#sous-taches)).
 - Sort by priority or by due date ([5.10 Groups, sorting and counter](#tri)).
@@ -330,7 +330,7 @@ What Listo offers today, by topic. Each point links to the section that explains
 ### 2.8 Agenda
 
 - A single screen for everything that has a date: your appointments, tasks with a due date and, if you choose, a project's dated cards; in the “List” view or as a month “Calendar” ([5.12 Getting around: Home, Agenda](#echeances)).
-- Appointments tied to no list: times or all day, place, note, repeat (every day, week, 2 weeks, month or year), reminder ([5.13 Appointments](#rendez-vous)).
+- Appointments tied to no list: times or all day, place, note, repeat (every N days, weeks, months or years), reminder ([5.13 Appointments](#rendez-vous)).
 - An appointment is shared with people on Listo (“Edit” or “Read”); what's new, notifications and a 30-day trash, like lists ([5.13 Appointments](#rendez-vous)).
 - An “Agenda” tile at the top of Home, with today's appointments; the “Agenda” can be disabled for you alone, without deleting anything ([5.12 Getting around: Home, Agenda](#echeances)).
 - An AI assistant can read your appointments and, if you allow it, create, edit or delete them ([9.9 The Agenda](#claude-agenda)).
@@ -794,14 +794,15 @@ Once the time is chosen, “Reminder” offers: “None” (to start with), “A
 
 ### 5.3 Repeating tasks
 
-In a task list where the due date is turned on ([8.3 Owner: editing the list](#modifier)), the details of a task offer “Repeats”: “Never”, “Every day”, “Every week”, “Every 2 weeks”, “Every month” or “Every year”.
+In a task list where the due date is turned on ([8.3 Owner: editing the list](#modifier)), the details of a task offer “Repeats”: “Never”, or “Every” followed by a number of days, weeks, months or years. Choose the unit in the list, then the number with − and + (or tap the number to type it): 1 to 365 days, 1 to 52 weeks, 1 to 24 months, 1 to 10 years. A unit you choose starts at 1 (“Every day”, “Every week”…); changing the unit keeps the number if it is allowed, otherwise the largest allowed.
 
-- Every week, or every 2 weeks: tap the days you want (Mon, Tue, Wed, Thu, Fri, Sat, Sun), at least one. For example, Monday and Thursday to take out the trash.
-- Every month: choose the day (the 5th of every month). The 31st falls on the last day of shorter months.
+- Weeks: tap the days you want (Mon, Tue, Wed, Thu, Fri, Sat, Sun), at least one. For example, every week, Monday and Thursday, to take out the trash; or every 3 weeks, on Monday and Thursday.
+- Months: choose the day (the 5th of every month, or every 6 months, on the 15th). The 31st falls on the last day of shorter months.
 - Or, with “A day of the week”: the 1st, 2nd, 3rd, 4th or last Monday, Tuesday… of the month (“The 1st Monday of every month”, “The last Friday of every month”). To start with, Listo suggests the one of the due date.
-- Every year: the same day and the same month as the due date.
-- A sentence under the choice sums up the rule, for example: Every Monday and Thursday. If the task does not have a due date yet, Listo sets the first date by itself.
-- On the row, a badge shows the repeat (for example ↻ Mon, Thu).
+- Years: the same day and the same month as the due date (every year, every 2 years…). February 29 falls on the 28th in other years.
+- Weeks, months and years are counted from the due date: every 3 weeks means the week of the due date, then three weeks later, and so on.
+- A sentence under the choice sums up the rule, for example: Every Monday and Thursday, Every 3 days, Every 6 months, on the 15th. If the task does not have a due date yet, or if it does not fall on the rule, Listo sets the next date by itself.
+- On the row, a badge shows the repeat (for example ↻ Mon, Thu, ↻ 3 wks · Mon, ↻ 6 mo · The 15th).
 
 When you check a repeating task, it does not go to “Done”: it comes right back, unchecked, at its next date. A message says “Next time:” and the date; “Undo” puts back the old date. A task done late comes back at the next upcoming date, never already overdue. It works the same from the “Agenda” and offline.
 
@@ -971,7 +972,7 @@ Settings, “Features” (just below “Home”) chooses the features you use: �
 An appointment (dentist, judo, parents' evening, birthday) belongs to no list and is never checked. Add one with the round “+” at the top right of the “Agenda” (on a computer, the “New appointment” button in the header, or the R key: [5.22 On a computer](#ordinateur)); in the “Calendar” view, it takes the chosen day. The “+” of the “Agenda” tile on Home also opens “New appointment”, for today.
 
 - The “New appointment” sheet: “Title”, “Date”, “All day” (which hides the times), “Start” and “End” (optional), “Place”, “Repeat”, “Reminder”, “Note” (plain text) and “People”. No keyboard opens by itself: tap a field to type. “Save” and “Cancel” stay at the bottom while the sheet scrolls.
-- “Repeat”: “Does not repeat”, “Every day”, every week or every 2 weeks (the same day of the week), every month (the same day; the 31st becomes the last day of shorter months) or every year (February 29 becomes the 28th in other years). “End of repeat”: “Never”, “On …” (a date, included) or “After N times”; a sentence says how many appointments that makes.
+- “Repeat”: “Does not repeat”, or “Every” followed by a number of days, weeks, months or years, set as for a task ([5.3 Repeating tasks](#repeter)): the unit in the list, the number with − and +. Weeks: the same day of the week; months: the same day (the 31st becomes the last day of shorter months); years: the same day and the same month (February 29 becomes the 28th in other years). A sentence says it again, for example Every 3 weeks (on Thursday). “End of repeat”: “Never”, “On …” (a date, included) or “After N times”; a sentence says how many appointments that makes.
 - “Reminder”: “None”, “15 min before”, “1 h before” or “The day before” (for an all-day appointment, the day before at 6:00 PM). It goes to everyone who sees the appointment, only once for each time of the appointment, in the “Due” kind ([6.3 What you get, and when](#notif-recevoir)).
 - “People”: the same choice as for sharing a list, “Edit” or “Read” for each person; at first, only you. Sharing needs the network; a guest is never offered.
 
@@ -1647,7 +1648,7 @@ This access only exists if the person who runs the server has turned it on ([9.1
 - Priority and due date (task list): ‘Make the Light bulb task high priority, due Friday.’
 - Time and reminder ([5.2 Time and reminder](#heure)): ‘Dentist Thursday at 2 pm, remind me an hour before.’ ‘No more reminder for the dentist.’
 - Assign ([5.4 Assign a task](#attribuer)): ‘Give the light bulb task to Léa.’ ‘What do I have to do this week?’ ‘The garage, for Léa and Marc.’ ‘Trash every Monday, taking turns: Léa, Marc, Zoé.’
-- Task that repeats ([5.3 Repeating tasks](#repeter)): ‘Trash, every Monday and Thursday.’ ‘Rent, on the 5th of every month.’ ‘The meeting, on the first Monday of the month.’ ‘Stop repeating the watering.’ The assistant tells you the next date. If it checks a task that repeats, the task comes back on its next date, and the assistant tells you that date.
+- Task that repeats ([5.3 Repeating tasks](#repeter)): ‘Trash, every Monday and Thursday.’ ‘Rent, on the 5th of every month.’ ‘The meeting, on the first Monday of the month.’ ‘Descaling, every 6 months.’ ‘Stop repeating the watering.’ The assistant tells you the next date. If it checks a task that repeats, the task comes back on its next date, and the assistant tells you that date.
 - Rename or add details: ‘Rename milk to 2% milk’, ‘Add the note organic to the apples.’
 - Move to an aisle: ‘Put the milk in the dairy aisle.’
 - Subtasks ([5.23 Subtasks](#sous-taches)): ‘Add the steps Batch 1, Batch 2 and Batch 3 under the Authelia task.’ ‘Put Bitwarden under the Accounts task.’ ‘Take Mac out of its main task.’ ‘Put Check backups first under Authelia.’

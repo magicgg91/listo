@@ -64,11 +64,13 @@ export default {
   'agenda.rdv.lu.ouvrir': '{title}, {details}',
   // Répétition (choix de la feuille, phrase de la fiche)
   'agenda.rdv.repetition.aucune': 'Ne se répète pas',
-  'agenda.rdv.repetition.jour': 'Chaque jour',
-  'agenda.rdv.repetition.semaine': 'Chaque semaine (le {day})',
-  'agenda.rdv.repetition.deuxSemaines': 'Toutes les 2 semaines (le {day})',
+  // count : N de « tous les N » (1 : chaque ; décision du 3 décembre 2026)
+  'agenda.rdv.repetition.jour': { one: 'Chaque jour', other: 'Tous les {count} jours' },
+  'agenda.rdv.repetition.semaine': { one: 'Chaque semaine (le {day})', other: 'Toutes les {count} semaines (le {day})' },
+  // count : le jour du mois ; {n} : N de « tous les N mois » (2 à 24)
   'agenda.rdv.repetition.mois': { one: 'Chaque mois (le {count}er)', other: 'Chaque mois (le {count})' },
-  'agenda.rdv.repetition.annee': 'Chaque année (le {date})',
+  'agenda.rdv.repetition.moisN': { one: 'Tous les {n} mois (le {count}er)', other: 'Tous les {n} mois (le {count})' },
+  'agenda.rdv.repetition.annee': { one: 'Chaque année (le {date})', other: 'Tous les {count} ans (le {date})' },
   // Rappel
   'agenda.rdv.rappel.aucun': 'Aucun',
   'agenda.rdv.rappel.15': '15 min avant',

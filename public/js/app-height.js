@@ -327,6 +327,9 @@
     var touchX = 0;
     var touchY = 0;
     var touchMoved = true; // vrai : ce toucher n'est pas un simple appui
+    // Écouteurs en phase de capture (true). Posés sur le document, touchstart
+    // et touchmove restent passifs (le défilement n'attend jamais) ;
+    // touchend ne l'est jamais : son action par défaut peut être annulée.
     function fieldToPrepare(target) {
       if (!ios || keyboardOpen || !(keyboardHeight > 0) || !(baseHeight > keyboardHeight)) return null;
       if (isTextField(doc.activeElement)) return null; // clavier déjà ouvert
@@ -342,11 +345,11 @@
         touchX = point.clientX;
         touchY = point.clientY;
       }
-    }, { capture: true, passive: true });
+    }, true);
     doc.addEventListener('touchmove', function (event) {
       var point = event.touches && event.touches[0];
       if (!point || Math.abs(point.clientX - touchX) > 10 || Math.abs(point.clientY - touchY) > 10) touchMoved = true;
-    }, { capture: true, passive: true });
+    }, true);
     doc.addEventListener('touchend', function (event) {
       if (touchMoved || !event.cancelable) return;
       var field = fieldToPrepare(event.target);
@@ -367,7 +370,7 @@
         preparing = false;
         measureSoon();
       }
-    }, { capture: true, passive: false });
+    }, true);
 
     win.addEventListener('resize', measure);
     // Le décalage change pendant que le clavier s'anime

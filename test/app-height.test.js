@@ -748,8 +748,9 @@ test('iPhone, curseur refusé (cas imprévu) : la hauteur revient', () => {
   assert.equal(b.doc.documentElement.attributes['data-keyboard'], undefined);
 });
 
-test('les écouteurs du toucher ne bloquent jamais le défilement (passive), sauf le relâchement', () => {
-  assert.match(script, /'touchstart'[\s\S]*?\{ capture: true, passive: true \}/);
-  assert.match(script, /'touchmove'[\s\S]*?\{ capture: true, passive: true \}/);
-  assert.match(script, /'touchend'[\s\S]*?\{ capture: true, passive: false \}/);
+test('les écouteurs du toucher : phase de capture, sans option passive: false (le défilement n\'attend jamais)', () => {
+  for (const type of ['touchstart', 'touchmove', 'touchend']) {
+    assert.match(script, new RegExp(`'${type}', function \\(event\\) \\{[\\s\\S]*?\\n    \\}, true\\);`), type);
+  }
+  assert.doesNotMatch(script, /passive:\s*false/);
 });

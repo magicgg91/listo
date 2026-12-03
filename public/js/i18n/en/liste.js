@@ -262,7 +262,7 @@ export default {
   'liste.fiche.repete.changer': 'Repeats: {label}. Change',
   'liste.fiche.repete.mode.jourSemaine': 'A day of the week',
   'liste.fiche.repete.mode.jourMois': 'A day of the month',
-  'liste.fiche.repete.mode.changer': 'Every month: {label}. Change',
+  'liste.fiche.repete.mode.changer': 'In the month: {label}. Change',
   'liste.fiche.repete.rang.changer': 'Which one in the month: {label}. Change',
   'liste.fiche.repete.jourSemaine.changer': 'Day of the week: {label}. Change',
   'liste.fiche.repete.chaqueMois.premier': 'The 1st of every month',

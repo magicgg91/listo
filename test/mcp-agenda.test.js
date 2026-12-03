@@ -107,7 +107,8 @@ function assertNoAccounts(out, people) {
   assert.equal(text.includes('login-'), false, 'identifiant de connexion');
   walk(out, (key, value) => {
     assert.ok(!/(^|_)(user|owner|member)_?id$|^ownerId$|^userId$|^username$|^access$|^muted|^seen|^unread|^last_seen/i.test(key ?? ''), `clé interdite : ${key}`);
-    if (typeof value === 'number' && key !== 'count' && !['total', 'restorable_days'].includes(key)) {
+    // interval : N de « tous les N » (1 à 365), jamais un numéro de compte
+    if (typeof value === 'number' && key !== 'count' && !['total', 'restorable_days', 'interval'].includes(key)) {
       assert.ok(!Object.values(people).some((p) => p.id === value), `numéro de compte possible : ${key}=${value}`);
     }
   });
@@ -202,7 +203,7 @@ test('list_events et read_event : propriétaire, « Peut modifier », « Lecture
     assert.deepEqual([out.from, out.to, out.today, out.total, out.truncated], ['2026-10-16', '2026-10-31', '2026-10-16', 2, false]);
     assert.deepEqual(out.occurrences[0], {
       event_id: f.judo, date: '2026-10-19', occurrence_date: '2026-10-19', title: 'Judo de Hugo', all_day: false, start: '18:30', end: '19:30',
-      place: 'Gymnase Jean-Moulin', changed: false, repeat: { every: 'week', until: null, count: null, text: 'Chaque semaine (le lundi)' },
+      place: 'Gymnase Jean-Moulin', changed: false, repeat: { every: 'week', interval: 1, until: null, count: null, text: 'Chaque semaine (le lundi)' },
       role, is_owner: role === 'owner', people: ['Léa', 'Marc', 'Zoé'].filter((name) => name !== { lea: 'Léa', marc: 'Marc', zoe: 'Zoé' }[who]),
     });
     assert.equal(out.occurrences[1].date, '2026-10-26');
@@ -214,7 +215,7 @@ test('list_events et read_event : propriétaire, « Peut modifier », « Lecture
     assert.deepEqual(Object.keys(event).sort(), ['all_day', 'date', 'end', 'id', 'is_owner', 'next_occurrences', 'note', 'owner', 'people', 'place', 'reminder', 'repeat', 'role', 'start', 'title', 'updated_at', 'updated_by']);
     assert.deepEqual({ ...event, next_occurrences: null, updated_at: null }, {
       id: f.judo, title: 'Judo de Hugo', date: '2026-10-19', all_day: false, start: '18:30', end: '19:30', place: 'Gymnase Jean-Moulin', note: 'Kimono, code 4711',
-      repeat: { every: 'week', until: null, count: null, text: 'Chaque semaine (le lundi)' }, reminder: '1h', role, is_owner: role === 'owner', owner: 'Léa',
+      repeat: { every: 'week', interval: 1, until: null, count: null, text: 'Chaque semaine (le lundi)' }, reminder: '1h', role, is_owner: role === 'owner', owner: 'Léa',
       people: [{ name: 'Léa', role: 'owner' }, { name: 'Marc', role: 'editor' }, { name: 'Zoé', role: 'reader' }],
       updated_at: null, updated_by: 'Léa', next_occurrences: null,
     });
@@ -277,7 +278,7 @@ test('écritures : create_event pour chacun (propriétaire, partagé avec person
     const out = data(res);
     assert.deepEqual(Object.keys(out).sort(), ['event', 'event_id', 'status']);
     assert.equal(f.row(out.event_id).owner_id, f.people[who].id);
-    assert.deepEqual(out.event.repeat, { every: 'month', until: null, count: 3, text: 'Chaque mois (le 21), 3 fois' });
+    assert.deepEqual(out.event.repeat, { every: 'month', interval: 1, until: null, count: 3, text: 'Chaque mois (le 21), 3 fois' });
     assert.equal(out.event.reminder, 'day_before');
     assert.equal(out.event.note, 'Ligne 1\nLigne 2');
     assert.equal(f.app.db.prepare('SELECT COUNT(*) FROM appointment_members WHERE appointment_id = ?').pluck().get(out.event_id), 0);
@@ -517,7 +518,8 @@ test('list_events : fois calculées par les règles communes (fin de mois, 29 f�
   const piscine = await create({ title: 'Piscine', date: '2026-11-02', start: '18:00', repeat: { every: '2weeks', until: '2026-11-30' } });
   assert.deepEqual(await datesOf(piscine, '2026-11-01', '2026-12-31'), ['2026-11-02', '2026-11-16', '2026-11-30']);
   const read = data(await lea.tool('read_event', { event_id: piscine })).event;
-  assert.deepEqual(read.repeat, { every: '2weeks', until: '2026-11-30', count: null, text: 'Toutes les 2 semaines (le lundi), jusqu\'au 30 novembre 2026' });
+  // 2weeks (accepté, d'avant le 3 décembre 2026) : des semaines, tous les 2
+  assert.deepEqual(read.repeat, { every: 'week', interval: 2, until: '2026-11-30', count: null, text: 'Toutes les 2 semaines (le lundi), jusqu\'au 30 novembre 2026' });
   // Ordre : par date, toute la journée d'abord, puis l'heure
   const day = data(await lea.tool('list_events', { from: '2026-11-02', to: '2026-11-02' })).occurrences;
   assert.deepEqual(day.map((o) => [o.title, o.start]), [['Piscine', '18:00'], ['Judo de Hugo', '18:30']]);

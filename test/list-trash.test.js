@@ -393,8 +393,17 @@ test('Claude : une liste supprimée est invisible, et redevient visible une fois
   assert.equal((await h.guillaume.post(`/api/lists/${h.ids.maison}/restore`, {})).status, 200);
   assert.deepEqual(await names(), ['Courses', 'Maison', 'Secret']);
   assert.equal(data(await c.tool('read_list', { list_id: h.ids.maison })).items.length, 1);
-  // Aucun outil pour restaurer (ni supprimer)
-  assert.doesNotMatch(read('server/mcp-tools.js'), /restore|restaur|list\.delete/);
+  // Aucun outil pour restaurer, effacer pour de bon ni vider la corbeille.
+  // Mettre à la corbeille : seulement trash_list (propriétaire, décision du
+  // 3 décembre 2026, test/mcp-lists-create.test.js), dans server/mcp-lists.js
+  const toolNames = (await c.rpc('tools/list')).body.result.tools.map((tool) => tool.name);
+  assert.equal(toolNames.some((name) => /restore|purge|empty|untrash/.test(name)), false);
+  const code = (file) => read(file).replace(/\/\/.*$/gm, '');
+  for (const file of ['server/mcp-tools.js', 'server/mcp-lists.js']) {
+    assert.doesNotMatch(code(file), /restoreList|purgeList|purgeTrash|purgeDeleted|list\.restore|list\.purge|restore|purge/, file);
+  }
+  assert.doesNotMatch(code('server/mcp-tools.js'), /list\.delete/);
+  assert.equal(code('server/mcp-lists.js').match(/'list\.delete'/g).length, 1, 'un seul usage : trash_list');
 });
 
 // --- Supprimer définitivement (23 novembre 2026) ---

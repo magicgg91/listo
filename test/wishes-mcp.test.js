@@ -7,7 +7,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addUser, login } from './helpers.js';
 import { uuid, PASSWORD, MARIE_PASSWORD, household, connect, claude, data, PROJECT_TOOL_NAMES, AGENDA_TOOL_NAMES } from './mcp-helpers.js';
-import { TOOLS } from '../server/mcp-tools.js';
+import { TOOLS, LIST_TOOLS } from '../server/mcp-tools.js';
+import { LIST_ADMIN_TOOLS } from '../server/mcp-lists.js';
 
 // « Noël de Marie » : Guillaume (propriétaire, gestionnaire) l'a créée pour
 // Marie ; Paul, un proche, y réserve
@@ -57,8 +58,11 @@ test('Claude du gestionnaire et d\'un proche : jamais de réservation non plus ;
   const text = JSON.stringify((await c.tool('read_list', { list_id: ids.noel, include_checked: true })).body) + JSON.stringify((await c.tool('list_lists')).body);
   assert.equal(/reserv|réserv|Paul|paul/i.test(text), false);
   // Les outils des notes (24 novembre 2026) et des projets (25 novembre 2026) n'ont rien des réservations non plus
-  assert.deepEqual(TOOLS.map((tool) => tool.name), ['list_lists', 'read_list', 'add_items', 'set_checked', 'update_items', 'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', ...PROJECT_TOOL_NAMES, ...AGENDA_TOOL_NAMES]);
-  assert.equal(/reserv|réserv|cadeau acheté|gift/i.test(JSON.stringify(TOOLS.slice(5))), false);
+  assert.deepEqual(TOOLS.map((tool) => tool.name), ['list_lists', 'read_list', 'add_items', 'set_checked', 'update_items', 'create_list', 'update_list', 'trash_list', 'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', ...PROJECT_TOOL_NAMES, ...AGENDA_TOOL_NAMES]);
+  assert.equal(/reserv|réserv|cadeau acheté|gift/i.test(JSON.stringify(TOOLS.slice(LIST_TOOLS.length))), false);
+  // Création et réglages des listes (3 décembre 2026) : rien des
+  // réservations ni de « Acheté » (« gift » n'y est que le nom d'une icône)
+  assert.equal(/reserv|réserv|acheté|bought/i.test(JSON.stringify(LIST_ADMIN_TOOLS)), false);
   const descriptions = JSON.stringify(TOOLS);
   assert.match(descriptions, /wishes : liste d'envies/);
   assert.match(descriptions, /les réservations des listes d'envies ne sont jamais données/);

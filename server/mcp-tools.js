@@ -10,6 +10,9 @@
 // - update_items : modifier le nom, la quantité, la note, la priorité,
 //   l'échéance, le rayon ou le magasin (liste « multi ») de 1 à 20 éléments
 //   existants (300 par heure et par connexion).
+// Listes (décision du 3 décembre 2026, server/mcp-lists.js) : create_list,
+// update_list, trash_list (écriture ; propriétaire pour les réglages et la
+// corbeille ; jamais de restauration ni d'effacement définitif).
 // Notes (décision du 24 novembre 2026, server/mcp-notes.js) : list_notes et
 // read_note (lecture) ; create_note, append_to_note, replace_note_text,
 // set_note_labels, create_label, delete_note (écriture ; corbeille seulement).
@@ -23,8 +26,9 @@
 // list_events, read_event (lecture) ; create_event, update_event,
 // delete_event (écriture ; corbeille seulement, jamais de partage).
 // Jamais, quel que soit le niveau : supprimer un élément, modifier son lien
-// ou son prix, créer, renommer, supprimer ou partager une liste, gérer les
-// personnes, le lien public, la corbeille, un compte ou l'administration.
+// ou son prix, partager une liste, changer son type ou le bénéficiaire
+// d'une liste d'envies, gérer les personnes, le lien public, restaurer,
+// effacer pour de bon ou vider la corbeille, un compte ou l'administration.
 //
 // Règles :
 // - une liste est visible si elle fait partie de la connexion (toutes, ou
@@ -56,6 +60,7 @@ import {
   NOT_A_SUBTASK, BAD_PLACE,
 } from '../public/js/subtasks.js';
 import { translate } from '../public/js/i18n.js';
+import { LIST_ADMIN_TOOLS, LIST_ADMIN_TOOL_NAMES, createMcpListTools } from './mcp-lists.js';
 import { NOTE_TOOLS, createMcpNoteTools } from './mcp-notes.js';
 import { PROJECT_TOOLS, createMcpProjectTools } from './mcp-projects.js';
 import { AGENDA_TOOLS, createMcpAgendaTools } from './mcp-agenda.js';
@@ -70,11 +75,11 @@ export const LIST_NOT_FOUND = 'Liste introuvable.';
 export const PAGE_MAX = 200;
 export const READ_ONLY_GRANT = 'Cette connexion est en lecture seule.';
 // Listes non utilisées par le compte (un invité sans « Listes »,
-// docs/cadrage-comptes.md, étape 3 ; server/features.js) : les cinq
+// docs/cadrage-comptes.md, étape 3 ; server/features.js) : les huit
 // outils des listes refusent, avant tout autre contrôle
 export const LISTS_NOT_ALLOWED = 'Les listes ne sont pas ouvertes pour ce compte (c\'est l\'Admin de Listo qui les autorise) : les outils des listes sont indisponibles.';
 export const LISTS_OFF = 'Les listes sont désactivées pour ce compte (Réglages › Fonctions, dans Listo) : les outils des listes sont indisponibles. La personne peut les réactiver elle-même dans Listo.';
-export const LIST_TOOLS = ['list_lists', 'read_list', 'add_items', 'set_checked', 'update_items'];
+export const LIST_TOOLS = ['list_lists', 'read_list', 'add_items', 'set_checked', 'update_items', ...LIST_ADMIN_TOOL_NAMES];
 export const ADD_MAX = 20;            // éléments par add_items
 export const CHECK_MAX = 20;          // éléments par set_checked
 export const ADDS_PER_HOUR = 100;     // éléments ajoutés par heure et par connexion
@@ -344,6 +349,8 @@ export const TOOLS = [
     },
     annotations: { title: 'Modifier des éléments', readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
+  // Listes (server/mcp-lists.js) : create_list, update_list, trash_list
+  ...LIST_ADMIN_TOOLS,
   // Notes (server/mcp-notes.js) : list_notes, read_note, create_note,
   // append_to_note, replace_note_text, set_note_labels, create_label, delete_note
   ...NOTE_TOOLS,
@@ -1122,6 +1129,8 @@ export function createMcpTools(ctx) {
     };
   }
 
+  // Création, réglages et corbeille des listes (server/mcp-lists.js)
+  const listAdmin = createMcpListTools(ctx, { ParamsError, clip, READ_ONLY_GRANT, LIST_NOT_FOUND });
   // Outils des notes (server/mcp-notes.js)
   const notes = createMcpNoteTools(ctx, { ParamsError, clip, READ_ONLY_GRANT });
   // Outils des projets (server/mcp-projects.js)
@@ -1130,7 +1139,7 @@ export function createMcpTools(ctx) {
   const agenda = createMcpAgendaTools(ctx, { ParamsError, clip, READ_ONLY_GRANT });
   const handlers = {
     list_lists: listLists, read_list: readList, add_items: addItems, set_checked: setChecked, update_items: updateItems,
-    ...notes.handlers, ...projects.handlers, ...agenda.handlers,
+    ...listAdmin.handlers, ...notes.handlers, ...projects.handlers, ...agenda.handlers,
   };
 
   // Appelle un outil. Renvoie { result, count } ; un nom d'outil inconnu ou
@@ -1164,6 +1173,7 @@ export function createMcpTools(ctx) {
         else times.delete(grantId);
       }
     }
+    listAdmin.prune();
     notes.prune();
     projects.prune();
     agenda.prune();

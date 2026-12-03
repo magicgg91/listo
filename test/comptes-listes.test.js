@@ -524,7 +524,7 @@ test('résumé du matin et rappels : jamais les tâches d\'un invité sans Liste
 
 // --- Assistants IA ---
 
-test('assistants IA : les cinq outils des listes refusés sans Listes (message clair), les autres selon leur fonction ; l\'autorisation ne propose pas « Certaines listes »', async (t) => {
+test('assistants IA : les huit outils des listes refusés sans Listes (message clair), les autres selon leur fonction ; l\'autorisation ne propose pas « Certaines listes »', async (t) => {
   const h = await family(t, { mcp: true });
   await addGuest(h, 'max', 'Max', { lists: true, notes: true, mcp: true });
   const { listId, itemId } = await sharedList(h, ['max']);
@@ -537,6 +537,9 @@ test('assistants IA : les cinq outils des listes refusés sans Listes (message c
     add_items: { list_id: listId, items: [{ name: 'Clous' }] },
     set_checked: { list_id: listId, item_ids: [itemId], checked: true },
     update_items: { list_id: listId, items: [{ id: itemId, name: 'Écrous' }] },
+    create_list: { name: 'Atelier 2', type: 'tasks' },
+    update_list: { list_id: listId, name: 'Garage' },
+    trash_list: { list_id: listId },
   };
   assert.deepEqual(Object.keys(args), LIST_TOOLS);
   for (const [state, message] of [['éteintes', MCP_LISTS_OFF], ['non autorisées', MCP_LISTS_NOT_ALLOWED]]) {

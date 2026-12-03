@@ -147,7 +147,7 @@ export default {
       blocks: [{ ul: [
         'Tap the header of an aisle (or of a store, or of a priority) to collapse or expand it. The chevron at the end of the row under the list title (“Collapse all”, then “Expand all”) acts on all the groups, and on subtasks ([[sous-taches]]).',
         '“Lists” can be sorted by date or alphabetically (button at the top).',
-        'On the phone, under the “Lists” title, “All”, “Shopping”, “Tasks” or “Wishes” shows only the lists of that type. Your last choice is remembered on this phone. On a computer, the type is chosen in the menu on the left ([[ordinateur]]).',
+        'On the phone, under the “Lists” title, “All”, “Shopping”, “Tasks” or “Wishes” shows only the lists of that type. Your last choice is remembered on this phone: a list\'s back arrow brings you back to it; the “Lists” button of the menu bar and the title of the “Lists” tile always open “All”. On a computer, the type is chosen in the menu on the left ([[ordinateur]]).',
         'In a shopping list, “Sort list” offers “By aisle” (“By store” for a “Multi” store) or “Alphabetical”: the items are then shown in one flat list, under “To buy”. Each item keeps its aisle.',
         'In a task list, “Sort list” offers “Alphabetical”, “By priority”, “By due date” and “By person”, depending on the list\'s options.',
         'The sorting you choose applies only to you, on this phone: it changes nothing for the others, and it is allowed with read-only access.',

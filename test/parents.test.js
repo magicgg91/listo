@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PARENT_ROUTES, parentOf, parentTarget, backLabelKey, parentStep } from '../public/js/parents.js';
-import { ROUTES, matchRoute, pathFor, navigate, goParent, setParentRule, backLabelNow } from '../public/js/router.js';
+import { ROUTES, matchRoute, pathFor, navigate, goParent, goBackTo, setParentRule, backLabelNow } from '../public/js/router.js';
 import { firstScreen } from '../public/js/home-tiles.js';
 import { screenAllowed } from '../public/js/features.js';
 import fr from '../public/js/i18n/fr.js';
@@ -253,9 +253,42 @@ test('garde-fou : toutes les flèches « < » des écrans passent par goParent e
   // La barre de titre des réglages lit le même nom
   assert.match(code('public/js/screens/settings.js'), /onBack \? iconButton\('chev-l', t\(backLabelNow\(\)\), onBack\) : null,/);
   // Le bouton « Accueil » de la barre de menu : un retour en arrière, comme avant
-  assert.match(code('public/js/tabbar.js'), /if \(name === 'home'\) \{\s*goBack\('home'\);\s*return;\s*\}/);
+  assert.match(code('public/js/tabbar.js'), /if \(name === 'home'\) \{\s*goBackTo\('home'\);\s*return;\s*\}/);
   // Les fenêtres superposées recopient l'écran d'avant (Retour d'une feuille inchangé)
   const router = code('public/js/router.js');
   assert.equal((router.match(/history\.pushState\(\{ depth: depth\(\), overlay: true, from: history\.state\?\.from \}, '', location\.hash\);/g) ?? []).length, 2);
   assert.match(router, /export function goParent\(\) \{/);
+});
+
+// 3 décembre 2026, après l'essai : Accueil → page Notifications → une liste
+// → « < » (Listes remplace la liste) → bouton « Accueil » de la barre de
+// menu. Avant : simple retour en arrière, qui ramenait à la page
+// Notifications. Maintenant : goBackTo('home'), l'Accueil remplace Listes.
+test('bouton « Accueil » de la barre : jamais la page Notifications (Accueil → Notifications → liste → « < » → Accueil)', () => {
+  const browser = fakeBrowser('#/accueil');
+  useRule(browser);
+  navigate('inbox');
+  navigate('list', { id: 'l1' });
+  goParent();
+  assert.equal(browser.location.hash, '#/listes');
+  assert.equal(browser.history.state.from, '#/notifications');
+  goBackTo('home');
+  assert.equal(browser.location.hash, '#/accueil');
+  assert.deepEqual(browser.entries(), ['#/accueil', '#/notifications', '#/accueil']);
+  // Cas habituel inchangé : Accueil → Listes → « Accueil » = simple retour
+  const usual = fakeBrowser('#/accueil');
+  useRule(usual);
+  navigate('lists');
+  goBackTo('home');
+  assert.equal(usual.location.hash, '#/accueil');
+  assert.deepEqual(usual.entries(), ['#/accueil', '#/listes']);
+  assert.equal(usual.at(), 0);
+  // La barre passe par goBackTo pour l'Accueil
+  assert.match(fs.readFileSync(new URL('../public/js/tabbar.js', import.meta.url), 'utf8'), /if \(name === 'home'\) \{\s*goBackTo\('home'\);/);
+});
+
+// 3 décembre 2026 : « Listes » dans la barre de menu ouvre toujours « Toutes »
+test('bouton « Listes » de la barre : toujours « Toutes »', () => {
+  const tabbar = fs.readFileSync(new URL('../public/js/tabbar.js', import.meta.url), 'utf8');
+  assert.match(tabbar, /if \(name === 'lists'\) saveTypeFilter\('all'\);\s*navigate\(name, \{\}, \{ replace: current !== 'home' \}\);/);
 });

@@ -48,12 +48,13 @@
 // un autre), sans être refait.
 
 import { h, icon, replace } from './dom.js';
-import { navigate, goBack } from './router.js';
+import { navigate, goBackTo } from './router.js';
 import { app, onDataChange, shownFeatures } from './app.js';
 import { deadlineBadges, deadlinesLabel, badgeText } from './deadlines.js';
 import { watchNewDay, watchMinute } from './ui.js';
 import { tabScreens, tabsOnHome } from './home-tiles.js';
 import { t } from './i18n.js';
+import { saveTypeFilter } from './store.js';
 
 // [écran, icône, libellé] (le libellé est une fonction : il est lu dans la
 // langue choisie au moment de dessiner le bandeau)
@@ -81,17 +82,23 @@ export const tabOf = (routeName) => {
 export const hasTabs = (routeName) => (routeName === 'home' ? tabsOnHome(app.data.home, shownFeatures()) : tabOf(routeName) !== null);
 
 // Aller à un écran de la barre. L'Accueil est l'écran de départ : on y
-// revient par un retour en arrière (le bouton Retour du téléphone ne fait
-// pas faire le tour des onglets) ; depuis l'Accueil, l'écran choisi
+// revient par un retour en arrière quand l'écran d'avant est l'Accueil (le
+// bouton Retour du téléphone ne fait pas faire le tour des onglets), sinon
+// l'Accueil remplace l'écran quitté (goBackTo ; un retour en arrière
+// aveugle ramenait sur la page Notifications) ; depuis l'Accueil, l'écran choisi
 // s'ajoute par-dessus ; entre Échéances, Listes, Notes et Réglages, un
 // écran remplace l'autre.
 export function goToTab(name) {
   const current = app.route?.name;
   if (name === current) return;
   if (name === 'home') {
-    goBack('home');
+    goBackTo('home');
     return;
   }
+  // « Listes » ouvre toujours « Toutes » (décision du propriétaire du 3
+  // décembre 2026, comme le titre de la tuile Listes de l'Accueil) ; la
+  // flèche « < » d'une liste, elle, revient sur le type de cette liste
+  if (name === 'lists') saveTypeFilter('all');
   navigate(name, {}, { replace: current !== 'home' });
 }
 

@@ -235,7 +235,7 @@ test('bandeau du bas : cinq boutons (Accueil, Échéances, Listes, Notes, Régla
   assert.equal(fr['navigation.reglages'], 'Réglages');
   assert.equal(fr['navigation.notes'], 'Notes');
   // Retour vers l'Accueil : un retour en arrière ; entre les autres, un écran remplace l'autre
-  assert.match(tabbar, /if \(name === 'home'\) \{\s*goBack\('home'\);\s*return;\s*\}\s*navigate\(name, \{\}, \{ replace: current !== 'home' \}\);/);
+  assert.match(tabbar, /if \(name === 'home'\) \{\s*goBackTo\('home'\);\s*return;\s*\}[\s\S]*?navigate\(name, \{\}, \{ replace: current !== 'home' \}\);/);
   // Pas de barre de menu sur l'Accueil (décision du propriétaire, de nouveau
   // le 23 novembre 2026), sauf option de chaque compte (3 décembre 2026,
   // test/barre-accueil.test.js) ; « À offrir » l'a, avec « Listes » marqué

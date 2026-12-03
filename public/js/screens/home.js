@@ -364,7 +364,7 @@ function listsTile(pc, withQuick = false) {
   // Le titre ouvre « Listes » sur « Toutes », sur ordinateur comme sur le
   // téléphone (décision du propriétaire du 1er décembre 2026 : avant, le
   // téléphone gardait le dernier type choisi, par exemple « Tâches »). Le
-  // bouton « Listes » du bandeau du bas, lui, garde le filtre retenu.
+  // bouton « Listes » de la barre de menu aussi, depuis le 3 décembre 2026.
   const open = () => {
     pick('all');
     navigate('lists');

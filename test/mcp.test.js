@@ -133,11 +133,11 @@ test('protocole : JSON invalide, corps trop gros, lot refusé, requête mal form
   assert.equal(evil.headers.get('access-control-allow-origin'), null, 'pas de CORS');
 });
 
-test('tools/list : cinq outils des listes, huit des notes, dix-sept des projets puis cinq de l\'Agenda, annotations (lecture, ajout, cochage, modification), descriptions sans donnée d\'un compte', async (t) => {
+test('tools/list : huit outils des listes, huit des notes, dix-sept des projets puis cinq de l\'Agenda, annotations (lecture, ajout, cochage, modification), descriptions sans donnée d\'un compte', async (t) => {
   const h = await household(t);
   const { access_token: token } = await connect(h, h.guillaume, PASSWORD);
   const { tools } = (await claude(h, token).rpc('tools/list')).body.result;
-  assert.deepEqual(tools.map((tool) => tool.name), ['list_lists', 'read_list', 'add_items', 'set_checked', 'update_items', 'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', ...PROJECT_TOOL_NAMES, ...AGENDA_TOOL_NAMES]);
+  assert.deepEqual(tools.map((tool) => tool.name), ['list_lists', 'read_list', 'add_items', 'set_checked', 'update_items', 'create_list', 'update_list', 'trash_list', 'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', ...PROJECT_TOOL_NAMES, ...AGENDA_TOOL_NAMES]);
   const hints = Object.fromEntries(tools.map((tool) => [tool.name, tool.annotations]));
   for (const name of ['list_lists', 'read_list']) assert.equal(hints[name].readOnlyHint, true, name);
   for (const name of ['add_items', 'set_checked', 'update_items']) {
@@ -147,6 +147,9 @@ test('tools/list : cinq outils des listes, huit des notes, dix-sept des projets 
   assert.equal(hints.add_items.idempotentHint, false);
   assert.equal(hints.set_checked.idempotentHint, true);
   assert.equal(hints.update_items.idempotentHint, true);
+  // Listes elles-mêmes (3 décembre 2026, test/mcp-lists-create.test.js)
+  for (const name of ['create_list', 'update_list', 'trash_list']) assert.equal(hints[name].readOnlyHint, false, name);
+  assert.deepEqual([hints.create_list.destructiveHint, hints.update_list.destructiveHint, hints.trash_list.destructiveHint], [false, false, true]);
   for (const tool of tools) {
     assert.equal(tool.annotations.openWorldHint, false);
     assert.equal(tool.inputSchema.type, 'object');

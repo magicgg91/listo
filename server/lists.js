@@ -492,6 +492,16 @@ export function createListService(ctx) {
       .sort((a, b) => compareNames(a.name, b.name, 'fr'));
   }
 
+  // Magasins qu'on peut choisir pour une liste de courses (« Nouvelle
+  // liste », « Modifier la liste ») : les magasins actifs, simples et
+  // « multi », { id, name, isMulti }, dans l'ordre alphabétique des noms
+  // (assistants IA seulement, create_list et update_list : ordre français)
+  function activeStores() {
+    return q.allStores.all().filter((row) => row.active === 1)
+      .map((row) => ({ id: row.id, name: row.name, isMulti: row.is_multi === 1 }))
+      .sort((a, b) => compareNames(a.name, b.name, 'fr'));
+  }
+
   // Magasin choisi pour un article d'une liste « multi » : vide (« Sans
   // magasin »), ou un des magasins regroupés par celui de la liste, actif.
   function chosenStore(value, multiStoreId) {
@@ -2192,7 +2202,7 @@ export function createListService(ctx) {
 
   return {
     applyOps, myLists, readList, suggestions, changesSince, setMembers, convertToWishes, duplicateList, leaveList, purgeDeleted, directoryFor, news,
-    deletedLists, restoreList, purgeList, purgeTrash, activeAisles, activeStoreChoices,
+    deletedLists, restoreList, purgeList, purgeTrash, activeAisles, activeStoreChoices, activeStores,
     photoItem, setPhotoDate, nowIso, OpError, listForMember, listForEditor, knownProduct, notes,
   };
 }

@@ -1103,6 +1103,7 @@ Liste courte, datée ; chaque point est décrit dans le texte ci-dessus, et sa r
   - La flèche « < » d'un écran mène à son écran parent, partout (une carte → son projet, un projet → Projets, Mon compte → Réglages…), avec un nom lu qui dit où elle mène ; le Retour du téléphone revient toujours à l'écran précédent.
   - Nom : le « bandeau du bas » s'appelle « barre de menu » (« menu bar ») partout où on peut le lire.
 - **3 décembre 2026 (après l'essai)**
+  - iPhone, clavier d'un champ (barre d'ajout d'une liste…) : l'écran ne descend plus d'un coup à l'ouverture du clavier ni ne remonte un instant à la fermeture (vidéo du propriétaire) ; l'application, déjà calée au-dessus du clavier, annule le glissement de la page fait par l'iPhone au lieu de le suivre avec un temps de retard (public/js/app-height.js ; deux annulations au plus par champ, puis comportement d'avant). À confirmer sur l'iPhone.
   - Bouton « Accueil » de la barre de menu : revient à l'Accueil par la même règle que la flèche (goBackTo, router.js) ; il ne ramène plus à la page Notifications (Accueil → Notifications → une liste → « < » → « Accueil »).
   - Bouton « Listes » de la barre de menu : ouvre toujours « Toutes », comme le titre de la tuile Listes ; la flèche « < » d'une liste revient toujours sur le type de cette liste.
 - **2 décembre 2026**

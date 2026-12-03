@@ -1548,7 +1548,7 @@ export const GUIDE = [
         id: 'claude-quoi',
         title: 'À quoi ça sert',
         blocks: [
-          'Un assistant IA est un programme avec qui l\'on discute, par exemple Claude (l\'assistant d\'Anthropic : claude.ai, l\'application mobile, Claude Desktop, Claude Code). Listo suit le standard MCP : tout assistant IA qui accepte un connecteur personnalisé (ou serveur MCP) peut s\'y brancher, comme Claude, ChatGPT ou Le Chat de Mistral, selon leurs versions et leurs abonnements. Une fois connecté, il peut lire vos listes et, si vous le permettez, y ajouter des éléments, en cocher et les modifier, simplement en le lui demandant. Il peut aussi lire vos notes et, si vous le permettez, en créer, les compléter ou les ranger avec des étiquettes ([[claude-notes]]) ; et travailler dans vos projets : lire leurs cartes et, si vous le permettez, en créer, les déplacer, ou y reprendre un tableau d\'un autre outil ([[claude-projets]]) ; et tenir votre agenda : lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer ([[claude-agenda]]).',
+          'Un assistant IA est un programme avec qui l\'on discute, par exemple Claude (l\'assistant d\'Anthropic : claude.ai, l\'application mobile, Claude Desktop, Claude Code). Listo suit le standard MCP : tout assistant IA qui accepte un connecteur personnalisé (ou serveur MCP) peut s\'y brancher, comme Claude, ChatGPT ou Le Chat de Mistral, selon leurs versions et leurs abonnements. Une fois connecté, il peut lire vos listes et, si vous le permettez, y ajouter des éléments, en cocher et les modifier, et aussi créer des listes, changer leurs réglages ou les mettre à la corbeille ([[claude-listes]]), simplement en le lui demandant. Il peut aussi lire vos notes et, si vous le permettez, en créer, les compléter ou les ranger avec des étiquettes ([[claude-notes]]) ; et travailler dans vos projets : lire leurs cartes et, si vous le permettez, en créer, les déplacer, ou y reprendre un tableau d\'un autre outil ([[claude-projets]]) ; et tenir votre agenda : lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer ([[claude-agenda]]).',
           'L\'assistant agit avec votre compte et vos droits, jamais plus : ce qu\'il ajoute apparaît à votre nom, comme si vous l\'aviez fait vous-même, et il ne voit que les listes que vous lui avez autorisées. Rien ne se fait sans votre accord, donné sur l\'écran « Autoriser un assistant IA » de Listo.',
           'Cet accès n\'existe que si la personne qui gère le serveur l\'a activé ([[claude-activation]]). Sinon, la section « Assistants IA » n\'apparaît pas dans « Mon compte ».',
         ],
@@ -1569,6 +1569,7 @@ export const GUIDE = [
             'Renommer ou compléter : “Renomme lait en lait demi-écrémé”, “Ajoute la note bio aux pommes.”',
             'Ranger : “Range le lait au rayon crèmerie.”',
             'Sous-tâches ([[sous-taches]]) : “Ajoute les étapes Lot 1, Lot 2 et Lot 3 sous la tâche Authelia.” “Range Bitwarden sous la tâche Comptes.” “Sors Mac de sa tâche principale.” “Mets Vérifier les sauvegardes en premier sous Authelia.”',
+            'Listes ([[claude-listes]]) : “Crée une liste de courses Samedi, chez Lidl.” “Crée une liste de tâches Travaux, avec les échéances et les sous-tâches.” “Crée une liste d\'envies pour Zoé.” “Renomme la liste Vacances en Vacances d\'été.” “Mets la liste Déménagement à la corbeille.”',
             'Notes ([[claude-notes]]) : “Qu\'y a-t-il dans ma note Codes ?” “Ajoute des piles AA à ma note Courses à prévoir.” “Crée une note Idées cadeaux avec l\'étiquette Famille.” “Mets l\'étiquette Recettes sur la note Crumble.” “Mets la note Brouillon à la corbeille.”',
             'Projets ([[claude-projets]]) : “Quelles cartes me sont attribuées dans DomoPi Articles ?” “Ajoute une carte Proxmox 9 dans la colonne Idées, pour Léa, avec l\'étiquette Proxmox.” “Déplace la carte 2FAuth vers Relecture.” “Recrée mon tableau Planka Blog dans Listo.”',
             'Agenda ([[claude-agenda]]) : “Qu\'ai-je comme rendez-vous cette semaine ?” “Ajoute le dentiste jeudi à 14 h 30, au cabinet du Dr Martin, avec un rappel une heure avant.” “Le judo de lundi prochain est à 19 h, cette fois seulement.” “Annule le judo du 2 novembre.” “Le judo passe au mardi à partir de la semaine prochaine.”',
@@ -1583,9 +1584,9 @@ export const GUIDE = [
           'Au moment de connecter un assistant, l\'écran « Autoriser un assistant IA » de Listo vous laisse choisir :',
           { ul: [
             '« Lecture seule » (choisi au départ) : l\'assistant peut lire vos listes, vos notes, vos projets et votre agenda, sans rien y changer.',
-            '« Lecture et écriture » : en plus, l\'assistant peut ajouter des éléments, en cocher ou décocher, et modifier leur nom, leur quantité, leur note, leur priorité, leur échéance (date, heure, rappel), leur répétition, la personne à qui elles sont attribuées, leur rayon ou leur magasin ; et, pour les notes, en créer, les compléter, remplacer leur texte, poser leurs étiquettes, créer une étiquette ou mettre une note à la corbeille ([[claude-notes]]) ; et, dans vos projets, selon votre rôle, créer et modifier des projets, des colonnes, des étiquettes, des cartes et des commentaires ([[claude-projets]]) ; et, dans l\'Agenda, créer des rendez-vous, modifier ceux que vous pouvez modifier et supprimer les vôtres ([[claude-agenda]]).',
+            '« Lecture et écriture » : en plus, l\'assistant peut ajouter des éléments, en cocher ou décocher, et modifier leur nom, leur quantité, leur note, leur priorité, leur échéance (date, heure, rappel), leur répétition, la personne à qui elles sont attribuées, leur rayon ou leur magasin ; créer des listes, changer les réglages des vôtres ou les mettre à la corbeille ([[claude-listes]]) ; et, pour les notes, en créer, les compléter, remplacer leur texte, poser leurs étiquettes, créer une étiquette ou mettre une note à la corbeille ([[claude-notes]]) ; et, dans vos projets, selon votre rôle, créer et modifier des projets, des colonnes, des étiquettes, des cartes et des commentaires ([[claude-projets]]) ; et, dans l\'Agenda, créer des rendez-vous, modifier ceux que vous pouvez modifier et supprimer les vôtres ([[claude-agenda]]).',
           ] },
-          'Vous choisissez aussi « Toutes mes listes, mes notes, mes projets et mon agenda » ou « Certaines listes ». Avec « Certaines listes », l\'assistant ne voit aucune note, aucun projet ni aucun rendez-vous. Même en « Lecture et écriture », l\'assistant ne peut écrire que là où vous-même pouvez écrire : avec le droit « Lecture seule » sur une liste, une note, un projet ou un rendez-vous, il ne peut que le lire.',
+          'Vous choisissez aussi « Toutes mes listes, mes notes, mes projets et mon agenda » ou « Certaines listes ». Avec « Certaines listes », l\'assistant ne voit aucune note, aucun projet ni aucun rendez-vous, et ne crée pas de liste. Même en « Lecture et écriture », l\'assistant ne peut écrire que là où vous-même pouvez écrire : avec le droit « Lecture seule » sur une liste, une note, un projet ou un rendez-vous, il ne peut que le lire.',
         ],
       },
       {
@@ -1595,14 +1596,31 @@ export const GUIDE = [
           'Quel que soit le niveau d\'accord, un assistant IA ne peut jamais :',
           { ul: [
             'supprimer un élément, ni changer son lien ou son prix ;',
-            'créer, renommer, supprimer ou partager une liste ;',
-            'gérer les personnes, le lien public ou la corbeille ;',
+            'partager une liste, changer son type, ses personnes ou leurs droits, ni pour qui est une liste d\'envies ;',
+            'gérer le lien public ;',
+            'restaurer, effacer pour de bon ou vider la corbeille, pour les listes, les notes, les projets, les cartes et les rendez-vous ;',
             'effacer une note pour de bon, la restaurer, la partager ou gérer son lien public ;',
             'renommer, recolorer ou supprimer une étiquette des notes ;',
             'partager un projet, changer un rôle, quitter un projet, restaurer ou effacer pour de bon un projet ou une carte, vider une corbeille ;',
             'partager un rendez-vous, changer le droit d\'une personne, quitter un rendez-vous, le restaurer ou l\'effacer pour de bon ;',
             'voir les photos, ni qui a ajouté quoi.',
           ] },
+          'Mettre à la corbeille, en revanche, il le peut, avec votre confirmation : une liste, une note, un projet, une carte ou un rendez-vous, s\'ils sont à vous ou si votre droit le permet. Restaurer, effacer pour de bon ou vider la corbeille reste à vous, dans Listo ([[corbeille]]).',
+        ],
+      },
+      {
+        id: 'claude-listes',
+        title: 'Créer et régler des listes',
+        blocks: [
+          'En « Lecture et écriture », un assistant IA crée et règle vos listes comme les feuilles « Nouvelle liste » et « Modifier la liste » ([[creer]]), à votre nom.',
+          { ul: [
+            'Créer une liste : son nom, son type (courses, tâches ou envies) et, si vous le dites, son icône ; pour une liste de courses, son magasin, désigné par son nom (un magasin inconnu, et rien n\'est créé : il vous cite les magasins possibles) ; pour une liste de tâches, les options « Priorité », « Échéance », « Attribution » et « Sous-tâches » ; pour une liste d\'envies, l\'option « Priorité ». La liste est à vous, partagée avec personne : vous la partagez ensuite vous-même ([[partager]]). Il doit vous demander confirmation avant de créer plusieurs listes d\'un coup.',
+            'Liste d\'envies : il demande pour qui elle est, comme « Pour qui ? » dans l\'application ([[envies]]) : vous-même, un compte de Listo désigné par son prénom (seulement un compte que vous pourriez choisir vous-même dans l\'application, jamais un invité ; il devient membre de la liste et en est prévenu, comme dans l\'application), ou une personne sans compte. Un prénom inconnu, ou porté par deux comptes : rien n\'est créé, et l\'assistant vous cite les prénoms possibles. Le bénéficiaire ne voit jamais les réservations, avec un assistant comme sans lui ([[claude-envies]]).',
+            'Modifier une de vos listes : son nom, son icône, ses options, le magasin d\'une liste de courses. Désactiver une option n\'efface rien. Jamais son type, ses personnes, ni pour qui est une liste d\'envies.',
+            'Mettre une de vos listes à la corbeille : elle disparaît pour tout le monde et son lien public s\'arrête ; vous pouvez la restaurer pendant 30 jours (Réglages, « Corbeille », onglet « Listes », [[corbeille]]). Il doit toujours vous demander confirmation avant ; il ne peut ni la restaurer ni l\'effacer pour de bon.',
+            'Une liste dont vous n\'êtes pas le propriétaire : il peut y ajouter, cocher ou modifier des éléments selon votre droit, mais ni la régler ni la mettre à la corbeille.',
+          ] },
+          'Une connexion limitée à « Certaines listes » ne crée pas de liste, et ne règle ou ne met à la corbeille que les listes choisies : pour créer des listes, reconnectez l\'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([[claude-connecter]]).',
         ],
       },
       {
@@ -1669,6 +1687,7 @@ export const GUIDE = [
         blocks: [{ ul: [
           '20 éléments au plus par demande.',
           'Par connexion et par heure : 100 ajouts, 300 éléments cochés ou décochés, 300 éléments modifiés, 100 écritures de notes. Au-delà, l\'assistant reçoit un refus et rien n\'est écrit.',
+          'Listes : par connexion et par heure, 20 listes créées, 100 listes modifiées et 5 mises à la corbeille.',
           'Notes : 100 au plus dans une réponse (l\'assistant peut chercher ou filtrer par étiquette) ; une note garde 20 000 caractères au plus.',
           'Projets : 50 cartes, déplacements ou commentaires au plus par demande ; par connexion et par heure, 1 000 cartes créées, modifiées, déplacées ou supprimées, 300 commentaires et 5 projets mis à la corbeille ; 200 cartes au plus dans une réponse (l\'assistant lit la suite page par page).',
           'Agenda : 500 fois au plus dans une réponse, sur un an au plus ; par connexion et par heure, 200 rendez-vous créés ou modifiés et 10 suppressions.',

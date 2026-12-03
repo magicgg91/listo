@@ -7,7 +7,7 @@ export default {
       id: 'claude-quoi',
       title: 'What it\'s for',
       blocks: [
-        'An AI assistant is a program you chat with, for example Claude (Anthropic\'s assistant: claude.ai, the mobile app, Claude Desktop, Claude Code). Listo follows the MCP standard: any AI assistant that accepts a custom connector (or MCP server) can plug into it, such as Claude, ChatGPT or Mistral\'s Le Chat, depending on their versions and plans. Once it\'s connected, it can read your lists and, if you allow it, add items to them, check them and edit them, just by asking. It can also read your notes and, if you allow it, create notes, add to them or sort them with labels ([[claude-notes]]); and work in your projects: read their cards and, if you allow it, create cards, move them, or bring over a board from another tool ([[claude-projets]]); and keep your agenda: read your appointments and, if you allow it, create, edit or delete them ([[claude-agenda]]).',
+        'An AI assistant is a program you chat with, for example Claude (Anthropic\'s assistant: claude.ai, the mobile app, Claude Desktop, Claude Code). Listo follows the MCP standard: any AI assistant that accepts a custom connector (or MCP server) can plug into it, such as Claude, ChatGPT or Mistral\'s Le Chat, depending on their versions and plans. Once it\'s connected, it can read your lists and, if you allow it, add items to them, check them and edit them, and also create lists, change their settings or move them to the trash ([[claude-listes]]), just by asking. It can also read your notes and, if you allow it, create notes, add to them or sort them with labels ([[claude-notes]]); and work in your projects: read their cards and, if you allow it, create cards, move them, or bring over a board from another tool ([[claude-projets]]); and keep your agenda: read your appointments and, if you allow it, create, edit or delete them ([[claude-agenda]]).',
         'The assistant acts with your account and your rights, never more: what it adds shows up under your name, as if you had done it yourself, and it only sees the lists you allowed it to. Nothing happens without your approval, given on Listo\'s “Authorize an AI assistant” screen.',
         'This access only exists if the person who runs the server has turned it on ([[claude-activation]]). Otherwise, the “AI assistants” section doesn\'t appear in “My account”.',
       ],
@@ -28,6 +28,7 @@ export default {
           'Rename or add details: ‘Rename milk to 2% milk’, ‘Add the note organic to the apples.’',
           'Move to an aisle: ‘Put the milk in the dairy aisle.’',
           'Subtasks ([[sous-taches]]): ‘Add the steps Batch 1, Batch 2 and Batch 3 under the Authelia task.’ ‘Put Bitwarden under the Accounts task.’ ‘Take Mac out of its main task.’ ‘Put Check backups first under Authelia.’',
+          'Lists ([[claude-listes]]): ‘Create a Saturday grocery list, at Lidl.’ ‘Create a Renovation task list, with due dates and subtasks.’ ‘Create a wish list for Zoé.’ ‘Rename the Vacation list to Summer vacation.’ ‘Move the Moving list to the trash.’',
           'Notes ([[claude-notes]]): ‘What\'s in my Codes note?’ ‘Add some AA batteries to my To buy soon note.’ ‘Create a Gift ideas note with the Family label.’ ‘Put the Recipes label on the Crumble note.’ ‘Move the Draft note to the trash.’',
           'Projects ([[claude-projets]]): ‘Which cards are assigned to me in DomoPi Articles?’ ‘Add a Proxmox 9 card in the Ideas column, for Léa, with the Proxmox label.’ ‘Move the 2FAuth card to Review.’ ‘Recreate my Planka Blog board in Listo.’',
           'Agenda ([[claude-agenda]]): ‘What appointments do I have this week?’ ‘Add the dentist on Thursday at 2:30 pm, at Dr Martin\'s office, with a reminder an hour before.’ ‘Next Monday\'s judo is at 7 pm, this time only.’ ‘Cancel the judo on November 2.’ ‘Judo moves to Tuesday from next week on.’',
@@ -42,9 +43,9 @@ export default {
         'When you connect an assistant, Listo\'s “Authorize an AI assistant” screen lets you choose:',
         { ul: [
           '“Read only” (selected at first): the assistant can read your lists, your notes, your projects and your agenda, without changing anything.',
-          '“Read and write”: on top of that, the assistant can add items, check or uncheck them, and change their name, quantity, note, priority, due date (date, time, reminder), repeat, the person they\'re assigned to, their aisle or their store; and, for notes, create notes, add to them, replace their text, set their labels, create a label or move a note to the trash ([[claude-notes]]); and, in your projects, depending on your role, create and edit projects, columns, labels, cards and comments ([[claude-projets]]); and, in the Agenda, create appointments, edit those you can edit and delete yours ([[claude-agenda]]).',
+          '“Read and write”: on top of that, the assistant can add items, check or uncheck them, and change their name, quantity, note, priority, due date (date, time, reminder), repeat, the person they\'re assigned to, their aisle or their store; create lists, change the settings of yours or move them to the trash ([[claude-listes]]); and, for notes, create notes, add to them, replace their text, set their labels, create a label or move a note to the trash ([[claude-notes]]); and, in your projects, depending on your role, create and edit projects, columns, labels, cards and comments ([[claude-projets]]); and, in the Agenda, create appointments, edit those you can edit and delete yours ([[claude-agenda]]).',
         ] },
-        'You also choose “All my lists, notes, projects and agenda” or “Some lists”. With “Some lists”, the assistant sees no notes, no projects and no appointments at all. Even with “Read and write”, the assistant can only write where you yourself can write: if you have the “Read only” right on a list, a note, a project or an appointment, it can only read it.',
+        'You also choose “All my lists, notes, projects and agenda” or “Some lists”. With “Some lists”, the assistant sees no notes, no projects and no appointments at all, and doesn\'t create lists. Even with “Read and write”, the assistant can only write where you yourself can write: if you have the “Read only” right on a list, a note, a project or an appointment, it can only read it.',
       ],
     },
     {
@@ -54,14 +55,31 @@ export default {
         'Whatever the level of access, an AI assistant can never:',
         { ul: [
           'delete an item, or change its link or its price;',
-          'create, rename, delete or share a list;',
-          'manage people, the public link or the trash;',
+          'share a list, change its type, its people or their rights, or who a wish list is for;',
+          'manage the public link;',
+          'restore, delete for good or empty the trash, for lists, notes, projects, cards and appointments;',
           'delete a note for good, restore it, share it or manage its public link;',
           'rename, recolor or delete a notes label;',
           'share a project, change a role, leave a project, restore or delete for good a project or a card, empty a trash;',
           'share an appointment, change a person\'s right, leave an appointment, restore it or delete it for good;',
           'see photos, or who added what.',
         ] },
+        'Moving something to the trash, on the other hand, it can do, with your confirmation: a list, a note, a project, a card or an appointment, if it\'s yours or your right allows it. Restoring, deleting for good or emptying the trash stays with you, in Listo ([[corbeille]]).',
+      ],
+    },
+    {
+      id: 'claude-listes',
+      title: 'Creating and setting up lists',
+      blocks: [
+        'With “Read and write”, an AI assistant creates and sets up your lists like the “New list” and “Edit list” sheets ([[creer]]), on your behalf.',
+        { ul: [
+          'Create a list: its name, its type (groceries, tasks or wishes) and, if you say so, its icon; for a grocery list, its store, named by its name (an unknown store, and nothing is created: it tells you the possible stores); for a task list, the “Priority”, “Due date”, “Assignment” and “Subtasks” options; for a wish list, the “Priority” option. The list is yours, shared with no one: you share it yourself afterwards ([[partager]]). It must ask you to confirm before creating several lists at once.',
+          'Wish list: it asks who it\'s for, like “Who is it for?” in the app ([[envies]]): yourself, a Listo account named by its first name (only an account you could pick yourself in the app, never a guest; that account becomes a member of the list and is notified, as in the app), or a person without an account. An unknown first name, or one shared by two accounts: nothing is created, and the assistant tells you the possible names. The recipient never sees reservations, with or without an assistant ([[claude-envies]]).',
+          'Edit one of your lists: its name, its icon, its options, the store of a grocery list. Disabling an option erases nothing. Never its type, its people, or who a wish list is for.',
+          'Move one of your lists to the trash: it disappears for everyone and its public link stops; you can restore it for 30 days (Settings, “Trash”, “Lists” tab, [[corbeille]]). It must always ask you to confirm first; it can neither restore it nor delete it for good.',
+          'A list you don\'t own: it can add, check or edit items there according to your right, but neither change its settings nor move it to the trash.',
+        ] },
+        'A connection limited to “Some lists” doesn\'t create lists, and only sets up or moves to the trash the chosen lists: to create lists, reconnect the assistant with “All my lists, notes, projects and agenda” ([[claude-connecter]]).',
       ],
     },
     {
@@ -128,6 +146,7 @@ export default {
       blocks: [{ ul: [
         '20 items at most per request.',
         'Per connection and per hour: 100 additions, 300 items checked or unchecked, 300 items edited, 100 note writes. Beyond that, the assistant gets a refusal and nothing is written.',
+        'Lists: per connection and per hour, 20 lists created, 100 lists edited and 5 moved to the trash.',
         'Notes: 100 at most in one answer (the assistant can search or filter by label); a note holds 20,000 characters at most.',
         'Projects: 50 cards, moves or comments at most per request; per connection and per hour, 1,000 cards created, edited, moved or deleted, 300 comments and 5 projects moved to the trash; 200 cards at most in one answer (the assistant reads the rest page by page).',
         'Agenda: 500 times at most in one answer, over a year at most; per connection and per hour, 200 appointments created or edited and 10 deletions.',

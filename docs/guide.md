@@ -158,20 +158,21 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 - [9.2 Exemples de phrases](#claude-phrases)
 - [9.3 Deux niveaux d'accord](#claude-niveaux)
 - [9.4 Ce qu'un assistant ne peut jamais faire](#claude-jamais)
-- [9.5 Listes d'envies : aucune réservation](#claude-envies)
-- [9.6 Les notes](#claude-notes)
-- [9.7 Les projets](#claude-projets)
-- [9.8 L'Agenda](#claude-agenda)
-- [9.9 Limites](#claude-limites)
-- [9.10 Connecter un assistant IA](#claude-connecter)
-- [9.11 Voir et déconnecter un assistant IA](#claude-connexions)
-- [9.12 Prudence : vérifier le site](#assistant-site)
-- [9.13 Prudence : les textes piégés](#claude-prudence)
-- [9.14 Dépannage](#faq-claude)
-- [9.15 Un accès désactivé au départ](#claude-activation)
-- [9.16 Activer l'accès sur le serveur](#mcp-serveur)
-- [9.17 Règles et journal](#mcp-regles)
-- [9.18 Premier essai](#mcp-essai)
+- [9.5 Créer et régler des listes](#claude-listes)
+- [9.6 Listes d'envies : aucune réservation](#claude-envies)
+- [9.7 Les notes](#claude-notes)
+- [9.8 Les projets](#claude-projets)
+- [9.9 L'Agenda](#claude-agenda)
+- [9.10 Limites](#claude-limites)
+- [9.11 Connecter un assistant IA](#claude-connecter)
+- [9.12 Voir et déconnecter un assistant IA](#claude-connexions)
+- [9.13 Prudence : vérifier le site](#assistant-site)
+- [9.14 Prudence : les textes piégés](#claude-prudence)
+- [9.15 Dépannage](#faq-claude)
+- [9.16 Un accès désactivé au départ](#claude-activation)
+- [9.17 Activer l'accès sur le serveur](#mcp-serveur)
+- [9.18 Règles et journal](#mcp-regles)
+- [9.19 Premier essai](#mcp-essai)
 
 </details>
 
@@ -309,7 +310,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 - Une mise en forme simple dans les notes : titres, gras, italique, souligné, surligné, listes, cases à cocher et liens, avec une barre de boutons au-dessus du clavier ([5.14 Les notes](#notes)).
 - Une note se partage comme une liste (« Peut modifier » ou « Lecture seule »), ou par un lien public en lecture seule ([5.15 Partager une note](#notes-partage)).
 - Une note rapide depuis l'Accueil, même hors ligne ([5.14 Les notes](#notes)).
-- Un assistant IA peut lire vos notes et, si vous le permettez, en créer ou les compléter ([9.6 Les notes](#claude-notes)).
+- Un assistant IA peut lire vos notes et, si vous le permettez, en créer ou les compléter ([9.7 Les notes](#claude-notes)).
 
 <a id="p-projets"></a>
 
@@ -322,7 +323,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 - Nouveautés et notifications : nouvelles cartes, attributions, commentaires, rappels ; « Suivre » une carte ([7.6 Nouveautés et notifications des projets](#projets-notifications)).
 - Dupliquer un projet, sa corbeille et les « Cartes supprimées » de chaque projet, 30 jours ([7.2 Créer, dupliquer, supprimer un projet](#projets-creer), [7.10 Corbeilles des projets](#projets-corbeilles)).
 - Une colonne à la fois sur le téléphone ; tout le tableau sur ordinateur, avec le glisser-déposer et le clavier ([7.11 Sur ordinateur](#projets-ordinateur)).
-- Un assistant IA peut lire vos projets et, si vous le permettez, y créer, déplacer et commenter des cartes, ou y reprendre un tableau d'un autre outil ([9.7 Les projets](#claude-projets)).
+- Un assistant IA peut lire vos projets et, si vous le permettez, y créer, déplacer et commenter des cartes, ou y reprendre un tableau d'un autre outil ([9.8 Les projets](#claude-projets)).
 
 <a id="p-agenda"></a>
 
@@ -332,7 +333,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 - Des rendez-vous liés à aucune liste : heures ou toute la journée, lieu, note, répétition (chaque jour, semaine, 2 semaines, mois ou année), rappel ([5.13 Les rendez-vous](#rendez-vous)).
 - Un rendez-vous se partage avec des personnes de Listo (« Modifier » ou « Lire ») ; nouveautés, notifications et corbeille de 30 jours, comme les listes ([5.13 Les rendez-vous](#rendez-vous)).
 - Une tuile « Agenda » en tête de l'Accueil, avec les rendez-vous du jour ; l'« Agenda » se désactive pour vous seul, sans rien effacer ([5.12 Se déplacer : Accueil, Agenda](#echeances)).
-- Un assistant IA peut lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer ([9.8 L'Agenda](#claude-agenda)).
+- Un assistant IA peut lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer ([9.9 L'Agenda](#claude-agenda)).
 
 <a id="p-securite"></a>
 
@@ -445,8 +446,8 @@ La partie `environment:` du fichier, telle qu'elle est livrée (les lignes en co
 | `LISTO_UPDATE_CHECK` | absente : activée | `off` désactive la vérification de mise à jour sur GitHub ([10.9 Savoir qu'une nouvelle version existe](#version)). |
 | `LISTO_PRODUCT_LOOKUP` | absente : activé | `off` désactive le mode scan : bouton masqué, plus aucune demande vers Open Food Facts ([guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_PRODUCT_CONTACT` | absente | Facultative : adresse e-mail ou adresse web de contact envoyée à Open Food Facts ([guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
-| `LISTO_MCP` | absente : désactivé | `on` active l'accès des assistants IA, par exemple Claude ([9.16 Activer l'accès sur le serveur](#mcp-serveur)). Toute autre valeur : désactivé. |
-| `LISTO_MCP_SITES` | absente : tous les assistants IA | Facultative : sites des assistants IA acceptés, séparés par des virgules (par exemple `claude.ai,claude.com`), en plus des applications de l'ordinateur (`localhost`). Absente : tout assistant IA qui suit le standard peut demander l'accès, toujours après votre accord ([9.16 Activer l'accès sur le serveur](#mcp-serveur)). Une valeur mal écrite (`https://`, chemin, port, adresse IP, `*`) : Listo ne démarre pas et l'explique dans `docker logs`. |
+| `LISTO_MCP` | absente : désactivé | `on` active l'accès des assistants IA, par exemple Claude ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Toute autre valeur : désactivé. |
+| `LISTO_MCP_SITES` | absente : tous les assistants IA | Facultative : sites des assistants IA acceptés, séparés par des virgules (par exemple `claude.ai,claude.com`), en plus des applications de l'ordinateur (`localhost`). Absente : tout assistant IA qui suit le standard peut demander l'accès, toujours après votre accord ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Une valeur mal écrite (`https://`, chemin, port, adresse IP, `*`) : Listo ne démarre pas et l'explique dans `docker logs`. |
 | `LISTO_PUSH` | absente : désactivées | `on` active les notifications ([6.8 Activer la fonction sur le serveur](#notif-serveur)) ; clés créées dans `secrets/vapid.json`. Toute autre valeur : désactivées. |
 | `LISTO_OIDC` | absente : désactivée | `on` active la connexion par un fournisseur d'identité OpenID Connect ([3.10 Connexion avec un fournisseur d'identité (facultative)](#sso-serveur)) ; demande aussi `LISTO_OIDC_ISSUER` et le fichier `secrets/oidc-client-secret`. Toute autre valeur : désactivée. |
 | `LISTO_OIDC_ISSUER` | absente | Adresse du fournisseur d'identité (son “issuer”), en `https://` (par exemple `https://auth.exemple.fr`). |
@@ -465,7 +466,7 @@ N'importe quel proxy inverse convient, s'il fait ce qui suit. Ces besoins vienne
 3. Laisser passer le temps réel : `/api/events` est une connexion HTTP qui reste ouverte (Server-Sent Events, type `text/event-stream`), pas un WebSocket. Le proxy ne doit ni retenir ni mettre en cache ses réponses (Listo envoie l'en-tête `X-Accel-Buffering: no`, que nginx comprend), et son délai de lecture doit dépasser 25 secondes : Listo envoie un signal toutes les 25 secondes sur cette connexion. Sinon, les changements arrivent en retard ou la connexion est coupée sans cesse.
 4. Accepter des envois d'au moins 2 Mo : une photo d'article fait au plus 2 Mo (Listo la refuse au-delà). Beaucoup de proxys acceptent moins par défaut (nginx : 1 Mo) ; prévoir un peu de marge, par exemple 5 Mo.
 5. Donner l'adresse IP réelle des visiteurs : Listo fait confiance à un seul proxy et lit la dernière adresse de l'en-tête `X-Forwarded-For`, que le proxy doit compléter avec l'adresse de la personne. Elle sert à bloquer les essais de mots de passe répétés. Avec deux proxys l'un derrière l'autre (un service en ligne devant votre proxy, par exemple), Listo verrait l'adresse du premier, et un blocage toucherait tout le monde.
-6. Transmettre sans les modifier les autres en-têtes de la requête : les cookies, `Authorization` (accès des assistants IA, [9.16 Activer l'accès sur le serveur](#mcp-serveur)) et `Sec-Fetch-Site`.
+6. Transmettre sans les modifier les autres en-têtes de la requête : les cookies, `Authorization` (accès des assistants IA, [9.17 Activer l'accès sur le serveur](#mcp-serveur)) et `Sec-Fetch-Site`.
 7. Ajouter l'en-tête `Strict-Transport-Security` (HSTS), si le proxy le permet : Listo ne l'envoie pas lui-même.
 
 **Limiter l'accès au port de Listo**
@@ -496,7 +497,7 @@ proxy_read_timeout 3600s;
 - `client_max_body_size 5m;` : sans elle, l'envoi des photos est refusé (nginx accepte 1 Mo par défaut ; une photo de Listo fait au plus 2 Mo).
 - Les trois autres servent au temps réel : sans elles, les changements n'arrivent sur l'autre téléphone qu'au bout d'environ une minute.
 - Nginx Proxy Manager complète déjà l'en-tête `X-Forwarded-For` avec l'adresse IP réelle des téléphones : rien à régler.
-- Accès des assistants IA : ses adresses passent par le même hôte, sans réglage de plus. Elles doivent rester joignables depuis Internet ([9.16 Activer l'accès sur le serveur](#mcp-serveur)).
+- Accès des assistants IA : ses adresses passent par le même hôte, sans réglage de plus. Elles doivent rester joignables depuis Internet ([9.17 Activer l'accès sur le serveur](#mcp-serveur)).
 - Pare-feu : n'autoriser que l'adresse de Nginx Proxy Manager à joindre le port 13300 ([3.4 Ce que doit faire le proxy](#proxy)).
 
 <a id="demarrage"></a>
@@ -570,7 +571,7 @@ Ce que Listo attend du fournisseur (le standard) :
 - sa description à l'adresse de l'issuer suivie de `/.well-known/openid-configuration`, avec ses adresses sur le même site que l'issuer ;
 - un jeton d'identité signé en RS256, PS256 ou ES256 (un jeton non signé ou signé en HS256 est refusé) ;
 - l'identifiant de la personne dans `preferred_username` et son nom dans `name` (scope `profile`) ;
-- pour autoriser un assistant IA ([9.10 Connecter un assistant IA](#claude-connecter)) depuis une session ouverte par le fournisseur : redemander la connexion quand Listo le demande (`prompt=login`, `max_age=0`) et indiquer son heure (`auth_time`). Sinon la confirmation n'aboutit pas : connectez-vous alors avec votre mot de passe Listo pour autoriser l'assistant.
+- pour autoriser un assistant IA ([9.11 Connecter un assistant IA](#claude-connecter)) depuis une session ouverte par le fournisseur : redemander la connexion quand Listo le demande (`prompt=login`, `max_age=0`) et indiquer son heure (`auth_time`). Sinon la confirmation n'aboutit pas : connectez-vous alors avec votre mot de passe Listo pour autoriser l'assistant.
 
 Double authentification : si le jeton dit qu'elle a été faite chez le fournisseur (`amr` contient `mfa`), Listo ne redemande pas son propre code. Sinon, un compte Listo qui a activé la double authentification de Listo la voit redemandée.
 
@@ -653,7 +654,7 @@ Sur son compte, un invité voit la pastille « Invité » (Réglages, « Mon com
 - Seulement les fonctions que l'Admin lui a autorisées. Un invité qui n'a que les projets a une barre de menu à trois boutons, « Accueil », « Projets » et « Réglages », et quatre avec « Agenda » quand un projet qu'il voit a l'option « Échéances » activée ; sur ordinateur, un menu de gauche réduit de même.
 - Tant qu'aucune de ses fonctions n'est activée, l'Accueil l'accueille par une carte « Bienvenue » : elle nomme la fonction à activer (par exemple “Activez les projets dans Réglages › Fonctions pour voir ceux qu'on vous partage”) et mène à Réglages, « Fonctions » ; sans aucune fonction autorisée, elle dit que l'Admin ne lui en a encore ouvert aucune.
 - Dans « Partager » et « Pour qui ? », il ne voit personne ; il ne voit que les membres de ce qu'on lui partage.
-- Les assistants IA seulement si l'Admin les lui a autorisés ([9.10 Connecter un assistant IA](#claude-connecter)).
+- Les assistants IA seulement si l'Admin les lui a autorisés ([9.11 Connecter un assistant IA](#claude-connecter)).
 
 **Fonctions autorisées**
 
@@ -663,7 +664,7 @@ Sur la page d'un compte (Administration, onglet « Comptes », bouton ⋮), sous
 - « Notes » et « Projets » : pour un utilisateur, cochées au départ ; il les active lui-même. Pour un invité, rien n'est coché au départ ; une fonction cochée (« Listes », « Notes » ou « Projets ») s'active aussitôt pour lui, et il peut la désactiver ensuite.
 - Décocher « Notes » arrête aussi les liens publics de ses notes, et décocher « Listes » ceux de ses listes ; la confirmation le dit.
 - « Peut créer ses propres projets » (sous « Projets ») : sans elle, ni « Nouveau projet », ni « Dupliquer le projet » ; les projets qu'on lui partage restent utilisables.
-- « Assistants IA » : sans elle, la personne ne peut pas relier d'assistant IA ([9.10 Connecter un assistant IA](#claude-connecter)), et ses connexions sont déconnectées tout de suite.
+- « Assistants IA » : sans elle, la personne ne peut pas relier d'assistant IA ([9.11 Connecter un assistant IA](#claude-connecter)), et ses connexions sont déconnectées tout de suite.
 - Les étiquettes des notes sont communes au foyer : un invité qui a les notes les voit.
 - Un Admin a accès à tout : sa page n'a pas de cases.
 - L'interrupteur « Agenda » (« Échéances » jusqu'au 1er décembre 2026) est le choix de chacun, dans Réglages, « Fonctions » (activé au départ, pour un invité aussi ; proposé dès qu'il a les listes, les projets ou ses rendez-vous) ; l'Admin ne voit pas ce choix. Pour un invité seulement, la case « Agenda » ouvre ses propres rendez-vous ([5.13 Les rendez-vous](#rendez-vous)) : cochée, l'« Agenda » s'active aussitôt pour lui ; personne ne lui partage de rendez-vous (« Ne voit que ses rendez-vous » sous son prénom, chez l'Admin). Un utilisateur a toujours les siens.
@@ -699,7 +700,7 @@ L'icône Listo apparaît. Ouverte depuis l'écran d'accueil, Listo s'affiche en 
 
 ### 4.6 Changer de mot de passe
 
-Réglages, « Mon compte », « Mot de passe » : « Mot de passe actuel », « Nouveau mot de passe » (au moins 10 caractères), « Confirmation », puis « Enregistrer ». Vos autres appareils sont alors déconnectés, ainsi que vos connexions d'assistants IA ([9.11 Voir et déconnecter un assistant IA](#claude-connexions)). Connecté avec un fournisseur d'identité, ou avec un compte « … seulement », « Mon compte » n'a ni « Mot de passe » ni « Double authentification » : ils se gèrent chez le fournisseur ([4.10 Se connecter avec un fournisseur d'identité](#sso)).
+Réglages, « Mon compte », « Mot de passe » : « Mot de passe actuel », « Nouveau mot de passe » (au moins 10 caractères), « Confirmation », puis « Enregistrer ». Vos autres appareils sont alors déconnectés, ainsi que vos connexions d'assistants IA ([9.12 Voir et déconnecter un assistant IA](#claude-connexions)). Connecté avec un fournisseur d'identité, ou avec un compte « … seulement », « Mon compte » n'a ni « Mot de passe » ni « Double authentification » : ils se gèrent chez le fournisseur ([4.10 Se connecter avec un fournisseur d'identité](#sso)).
 
 <a id="double-auth"></a>
 
@@ -736,7 +737,7 @@ S'il y a un autre Admin, il utilise « Réinitialiser le mot de passe » ([8.1 A
 docker exec -u node listo node server/admin-secours.js identifiant
 ```
 
-Un mot de passe provisoire s'affiche une fois : se connecter avec, puis en choisir un nouveau. Si la double authentification est aussi inutilisable, ajouter `--retirer-2fa` à la fin de la commande. Les connexions d'assistants IA du compte sont coupées ([9.11 Voir et déconnecter un assistant IA](#claude-connexions)). Ce que l'Admin peut faire et ne peut pas faire : [8.1 Admin](#role-admin).
+Un mot de passe provisoire s'affiche une fois : se connecter avec, puis en choisir un nouveau. Si la double authentification est aussi inutilisable, ajouter `--retirer-2fa` à la fin de la commande. Les connexions d'assistants IA du compte sont coupées ([9.12 Voir et déconnecter un assistant IA](#claude-connexions)). Ce que l'Admin peut faire et ne peut pas faire : [8.1 Admin](#role-admin).
 
 <a id="sso"></a>
 
@@ -744,7 +745,7 @@ Un mot de passe provisoire s'affiche une fois : se connecter avec, puis en chois
 
 Si le serveur le propose, l'écran de connexion montre aussi « Se connecter avec … », suivi du nom choisi par l'Admin (Authelia, Authentik, Pocket ID… ; « SSO » s'il n'en a pas choisi). Touchez-le, connectez-vous chez ce fournisseur : vous revenez dans Listo, connecté. Votre compte chez le fournisseur ouvre le compte Listo qui a le même identifiant. L'identifiant et le mot de passe Listo restent possibles. Si l'Admin vous avait donné un mot de passe provisoire, il est effacé à la première connexion par le fournisseur.
 
-Connecté par le fournisseur, « Mon compte » le dit (« Connecté avec … ») : votre mot de passe et votre double authentification se changent chez le fournisseur, pas dans Listo. Autoriser un assistant IA se confirme alors aussi chez le fournisseur ([9.10 Connecter un assistant IA](#claude-connecter)).
+Connecté par le fournisseur, « Mon compte » le dit (« Connecté avec … ») : votre mot de passe et votre double authentification se changent chez le fournisseur, pas dans Listo. Autoriser un assistant IA se confirme alors aussi chez le fournisseur ([9.11 Connecter un assistant IA](#claude-connecter)).
 
 L'Admin peut réserver votre compte au fournisseur : « … seulement ». Vous entrez alors uniquement avec « Se connecter avec … » ; avec votre mot de passe Listo, même juste, l'écran répond « Ce compte se connecte avec … », sans vous connecter. « Mon compte » n'a ni « Mot de passe » ni « Double authentification ». Si le fournisseur est en panne, demandez à l'Admin ([3.10 Connexion avec un fournisseur d'identité (facultative)](#sso-serveur)).
 
@@ -991,7 +992,7 @@ Touchez un rendez-vous : sa fiche dit quand, la répétition, le lieu, le rappel
 - Un point bleu signale un rendez-vous changé par quelqu'un d'autre depuis votre dernière visite ; ouvrir sa fiche l'efface. Quand quelqu'un change ou annule un rendez-vous que vous voyez, une notification « Modifications » vous le dit, une par rendez-vous et par quart d'heure au plus ; quand on vous en partage un, une notification « Partage ».
 - Tout marche hors ligne, sauf le partage.
 - Un compte invité ne voit que ses propres rendez-vous, quand l'Admin lui a coché « Agenda » ([4.3 Rôles des comptes : Admin, Utilisateur, Invité](#roles-comptes)) ; personne ne lui en partage. Ceux d'un utilisateur devenu invité ne sont plus vus que de lui, même s'il les avait partagés avant (rien n'est effacé).
-- Un assistant IA peut lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer, avec vos droits ([9.8 L'Agenda](#claude-agenda)).
+- Un assistant IA peut lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer, avec vos droits ([9.9 L'Agenda](#claude-agenda)).
 
 <a id="notes"></a>
 
@@ -1015,7 +1016,7 @@ Le texte d'une note peut avoir des titres, du gras, des listes ou des cases à c
 - Cases à cocher : dans la note affichée, touchez une case pour la cocher ou la décocher ; la note s'enregistre comme si vous aviez écrit. Une case cochée est aussi barrée. En « Lecture seule » et sur la page publique, les cases se voient mais ne se cochent pas.
 - Liens : « Insérer un lien » demande le « Texte affiché » (déjà rempli avec le texte choisi) et l'« Adresse », puis « Insérer » écrit `[texte affiché](https://…)` ; la note ne montre que le texte, qui ouvre l'adresse. Seules les adresses en http ou https sont acceptées : une autre (javascript:, data:…) reste du texte, jamais un lien. Une adresse écrite seule (https://…) reste cliquable.
 - Une marque mal fermée s'affiche telle quelle (`**gras` reste `**gras`), et une ligne n'a qu'une marque de début (titre, puce, numéro ou case). Rien d'autre n'est interprété, pas même du HTML : il reste du texte. Le titre d'une note n'est jamais mis en forme.
-- Ailleurs, le texte se lit sans ses marques : cartes de l'écran « Notes », tuile de l'Accueil, notifications, titre d'une copie ; la recherche trouve le texte avec ou sans ses marques. La page publique d'une note la montre mise en forme. Un assistant IA lit et écrit le texte avec ses marques ([9.6 Les notes](#claude-notes)).
+- Ailleurs, le texte se lit sans ses marques : cartes de l'écran « Notes », tuile de l'Accueil, notifications, titre d'une copie ; la recherche trouve le texte avec ou sans ses marques. La page publique d'une note la montre mise en forme. Un assistant IA lit et écrit le texte avec ses marques ([9.7 Les notes](#claude-notes)).
 
 **Étiquettes**
 
@@ -1082,7 +1083,7 @@ Dans une liste d'envies, tout membre peut réserver un souhait, même en « Lect
 
 - Sur « Listes », sa carte (fond bleu clair, « Automatique ») est en tête des listes d'envies, sous « Toutes » et « Envies », seulement si vous avez au moins une réservation. « 3/5 » : 3 cadeaux encore à acheter sur 5. Ce n'est pas une liste : personne ne peut y ajouter, la renommer, la partager ni la supprimer, et elle n'est pas comptée parmi vos listes. Sur l'Accueil, la tuile « À offrir » y mène aussi.
 - Les cadeaux sont rangés par personne (“Pour Zoé”), avec leur liste, “Réservé” ou “Vous participez (2 personnes)”, et leur prix.
-- Cochez « Acheté » quand vous avez acheté le cadeau : il est barré et passe en bas de son groupe. Vous seul voyez cette case : ni la personne à qui va le cadeau, ni les autres proches, ni les notifications, ni un assistant IA ([9.5 Listes d'envies : aucune réservation](#claude-envies)).
+- Cochez « Acheté » quand vous avez acheté le cadeau : il est barré et passe en bas de son groupe. Vous seul voyez cette case : ni la personne à qui va le cadeau, ni les autres proches, ni les notifications, ni un assistant IA ([9.6 Listes d'envies : aucune réservation](#claude-envies)).
 - Touchez la ligne (pas la case) pour ouvrir le souhait dans sa liste : c'est là qu'on annule une réservation ([5.16 Réserver un souhait, cotiser](#reserver)).
 - Un cadeau sort de la liste tout seul quand la personne l'a marqué « Reçu », quand votre réservation ou participation prend fin, ou quand le souhait ou sa liste est supprimé.
 
@@ -1367,8 +1368,8 @@ Sous les liens d'une carte ouverte, deux onglets : « Commentaires » (avec leur
 
 - Écrire : « Écrire un commentaire… », en bas de l'écran sur le téléphone (sous les commentaires sur ordinateur, Ctrl+Entrée envoie), puis la flèche. Le propriétaire, « Peut modifier » et les Contributeurs commentent toutes les cartes ; « Lecture seule » lit les commentaires sans pouvoir en écrire. Un commentaire est du texte simple (4 000 caractères au plus) ; les adresses qui commencent par http:// ou https:// deviennent des liens. Hors ligne compris.
 - Vos commentaires ont « Modifier » (“modifié” s'écrit alors à côté de la date) et « Supprimer » (avec confirmation). Le propriétaire du projet peut supprimer le commentaire d'un autre, jamais le modifier.
-- Un commentaire importé par un assistant IA (depuis un autre outil) est dans une bulle en pointillés, avec le nom de son auteur d'origine et “importé par …” : il n'est relié à aucun compte de Listo ([9.7 Les projets](#claude-projets)).
-- Historique : ce qui est arrivé à la carte, le plus récent en haut, avec qui et quand : créée, déplacée (“de « Brouillons » vers « Relecture »”), renommée, description modifiée, case cochée, attribuée, échéance, « Fait », étiquettes, liens, commentaire ajouté (sans son texte), supprimée, restaurée ; “(assistant IA)” quand l'action vient d'un assistant ([9.7 Les projets](#claude-projets)). Il se lit avec du réseau seulement ; 300 lignes au plus par carte.
+- Un commentaire importé par un assistant IA (depuis un autre outil) est dans une bulle en pointillés, avec le nom de son auteur d'origine et “importé par …” : il n'est relié à aucun compte de Listo ([9.8 Les projets](#claude-projets)).
+- Historique : ce qui est arrivé à la carte, le plus récent en haut, avec qui et quand : créée, déplacée (“de « Brouillons » vers « Relecture »”), renommée, description modifiée, case cochée, attribuée, échéance, « Fait », étiquettes, liens, commentaire ajouté (sans son texte), supprimée, restaurée ; “(assistant IA)” quand l'action vient d'un assistant ([9.8 Les projets](#claude-projets)). Il se lit avec du réseau seulement ; 300 lignes au plus par carte.
 - Suivre : vous suivez une carte que vous avez créée, qui vous est attribuée ou que vous avez commentée ; son menu ⋮ (colonne de droite sur ordinateur) a « Suivre » pour les autres, et « Ne plus suivre », gardé même si l'on vous attribue la carte ensuite. Suivre une carte, c'est recevoir ses notifications ([7.6 Nouveautés et notifications des projets](#projets-notifications)).
 
 <a id="projets-notifications"></a>
@@ -1505,7 +1506,7 @@ Réglages, « Administration » (visible seulement pour un Admin).
 
 - Peut : gérer les comptes, les magasins, les rayons, les articles et les étiquettes des notes ; voir s'il existe une nouvelle version (Réglages › « À propos »).
 - Ne peut pas : voir le contenu, le nom ou les membres des listes des autres. Un Admin voit une liste seulement si elle est partagée avec lui, avec le droit choisi par son propriétaire. De même pour les notes ([5.14 Les notes](#notes)) et les projets ([7.9 Partager un projet, les quatre rôles](#projets-roles)).
-- Connexions d'assistants IA des autres comptes : voir [9.11 Voir et déconnecter un assistant IA](#claude-connexions).
+- Connexions d'assistants IA des autres comptes : voir [9.12 Voir et déconnecter un assistant IA](#claude-connexions).
 - Savoir qu'une nouvelle version existe : [10.9 Savoir qu'une nouvelle version existe](#version).
 
 <a id="creer"></a>
@@ -1617,7 +1618,7 @@ Une personne sans compte ouvre le lien qu'on lui a envoyé, sans rien installer.
 
 La personne à qui la liste d'envies est destinée ajoute ses souhaits (si elle a un compte) et les marque « Reçus ».
 
-- Ne voit jamais : qu'un souhait est réservé, par qui, combien de personnes participent, ni « Ouvert à d'autres ». Ni dans la liste, ni dans les nouveautés, ni par un assistant IA ([9.5 Listes d'envies : aucune réservation](#claude-envies)), ni sur la page du lien public quand elle est connectée.
+- Ne voit jamais : qu'un souhait est réservé, par qui, combien de personnes participent, ni « Ouvert à d'autres ». Ni dans la liste, ni dans les nouveautés, ni par un assistant IA ([9.6 Listes d'envies : aucune réservation](#claude-envies)), ni sur la page du lien public quand elle est connectée.
 - Ne peut pas réserver ses propres souhaits.
 - Seule une personne qui a la main sur le serveur (fichiers de la base, sauvegardes) pourrait lire une réservation : ne donnez pas cet accès au bénéficiaire si la surprise compte.
 
@@ -1629,11 +1630,11 @@ La personne à qui la liste d'envies est destinée ajoute ses souhaits (si elle 
 
 ### 9.1 À quoi ça sert
 
-Un assistant IA est un programme avec qui l'on discute, par exemple Claude (l'assistant d'Anthropic : claude.ai, l'application mobile, Claude Desktop, Claude Code). Listo suit le standard MCP : tout assistant IA qui accepte un connecteur personnalisé (ou serveur MCP) peut s'y brancher, comme Claude, ChatGPT ou Le Chat de Mistral, selon leurs versions et leurs abonnements. Une fois connecté, il peut lire vos listes et, si vous le permettez, y ajouter des éléments, en cocher et les modifier, simplement en le lui demandant. Il peut aussi lire vos notes et, si vous le permettez, en créer, les compléter ou les ranger avec des étiquettes ([9.6 Les notes](#claude-notes)) ; et travailler dans vos projets : lire leurs cartes et, si vous le permettez, en créer, les déplacer, ou y reprendre un tableau d'un autre outil ([9.7 Les projets](#claude-projets)) ; et tenir votre agenda : lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer ([9.8 L'Agenda](#claude-agenda)).
+Un assistant IA est un programme avec qui l'on discute, par exemple Claude (l'assistant d'Anthropic : claude.ai, l'application mobile, Claude Desktop, Claude Code). Listo suit le standard MCP : tout assistant IA qui accepte un connecteur personnalisé (ou serveur MCP) peut s'y brancher, comme Claude, ChatGPT ou Le Chat de Mistral, selon leurs versions et leurs abonnements. Une fois connecté, il peut lire vos listes et, si vous le permettez, y ajouter des éléments, en cocher et les modifier, et aussi créer des listes, changer leurs réglages ou les mettre à la corbeille ([9.5 Créer et régler des listes](#claude-listes)), simplement en le lui demandant. Il peut aussi lire vos notes et, si vous le permettez, en créer, les compléter ou les ranger avec des étiquettes ([9.7 Les notes](#claude-notes)) ; et travailler dans vos projets : lire leurs cartes et, si vous le permettez, en créer, les déplacer, ou y reprendre un tableau d'un autre outil ([9.8 Les projets](#claude-projets)) ; et tenir votre agenda : lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer ([9.9 L'Agenda](#claude-agenda)).
 
 L'assistant agit avec votre compte et vos droits, jamais plus : ce qu'il ajoute apparaît à votre nom, comme si vous l'aviez fait vous-même, et il ne voit que les listes que vous lui avez autorisées. Rien ne se fait sans votre accord, donné sur l'écran « Autoriser un assistant IA » de Listo.
 
-Cet accès n'existe que si la personne qui gère le serveur l'a activé ([9.15 Un accès désactivé au départ](#claude-activation)). Sinon, la section « Assistants IA » n'apparaît pas dans « Mon compte ».
+Cet accès n'existe que si la personne qui gère le serveur l'a activé ([9.16 Un accès désactivé au départ](#claude-activation)). Sinon, la section « Assistants IA » n'apparaît pas dans « Mon compte ».
 
 <a id="claude-phrases"></a>
 
@@ -1650,9 +1651,10 @@ Cet accès n'existe que si la personne qui gère le serveur l'a activé ([9.15 U
 - Renommer ou compléter : “Renomme lait en lait demi-écrémé”, “Ajoute la note bio aux pommes.”
 - Ranger : “Range le lait au rayon crèmerie.”
 - Sous-tâches ([5.23 Sous-tâches](#sous-taches)) : “Ajoute les étapes Lot 1, Lot 2 et Lot 3 sous la tâche Authelia.” “Range Bitwarden sous la tâche Comptes.” “Sors Mac de sa tâche principale.” “Mets Vérifier les sauvegardes en premier sous Authelia.”
-- Notes ([9.6 Les notes](#claude-notes)) : “Qu'y a-t-il dans ma note Codes ?” “Ajoute des piles AA à ma note Courses à prévoir.” “Crée une note Idées cadeaux avec l'étiquette Famille.” “Mets l'étiquette Recettes sur la note Crumble.” “Mets la note Brouillon à la corbeille.”
-- Projets ([9.7 Les projets](#claude-projets)) : “Quelles cartes me sont attribuées dans DomoPi Articles ?” “Ajoute une carte Proxmox 9 dans la colonne Idées, pour Léa, avec l'étiquette Proxmox.” “Déplace la carte 2FAuth vers Relecture.” “Recrée mon tableau Planka Blog dans Listo.”
-- Agenda ([9.8 L'Agenda](#claude-agenda)) : “Qu'ai-je comme rendez-vous cette semaine ?” “Ajoute le dentiste jeudi à 14 h 30, au cabinet du Dr Martin, avec un rappel une heure avant.” “Le judo de lundi prochain est à 19 h, cette fois seulement.” “Annule le judo du 2 novembre.” “Le judo passe au mardi à partir de la semaine prochaine.”
+- Listes ([9.5 Créer et régler des listes](#claude-listes)) : “Crée une liste de courses Samedi, chez Lidl.” “Crée une liste de tâches Travaux, avec les échéances et les sous-tâches.” “Crée une liste d'envies pour Zoé.” “Renomme la liste Vacances en Vacances d'été.” “Mets la liste Déménagement à la corbeille.”
+- Notes ([9.7 Les notes](#claude-notes)) : “Qu'y a-t-il dans ma note Codes ?” “Ajoute des piles AA à ma note Courses à prévoir.” “Crée une note Idées cadeaux avec l'étiquette Famille.” “Mets l'étiquette Recettes sur la note Crumble.” “Mets la note Brouillon à la corbeille.”
+- Projets ([9.8 Les projets](#claude-projets)) : “Quelles cartes me sont attribuées dans DomoPi Articles ?” “Ajoute une carte Proxmox 9 dans la colonne Idées, pour Léa, avec l'étiquette Proxmox.” “Déplace la carte 2FAuth vers Relecture.” “Recrée mon tableau Planka Blog dans Listo.”
+- Agenda ([9.9 L'Agenda](#claude-agenda)) : “Qu'ai-je comme rendez-vous cette semaine ?” “Ajoute le dentiste jeudi à 14 h 30, au cabinet du Dr Martin, avec un rappel une heure avant.” “Le judo de lundi prochain est à 19 h, cette fois seulement.” “Annule le judo du 2 novembre.” “Le judo passe au mardi à partir de la semaine prochaine.”
 
 L'assistant lit d'abord la liste pour connaître ses rayons ou ses magasins, et il ne doit jamais en inventer. Si un article est resté sans rayon ou sans magasin, il doit vous le dire. Son comportement exact dépend de l'assistant lui-même : vérifiez dans Listo.
 
@@ -1663,9 +1665,9 @@ L'assistant lit d'abord la liste pour connaître ses rayons ou ses magasins, et 
 Au moment de connecter un assistant, l'écran « Autoriser un assistant IA » de Listo vous laisse choisir :
 
 - « Lecture seule » (choisi au départ) : l'assistant peut lire vos listes, vos notes, vos projets et votre agenda, sans rien y changer.
-- « Lecture et écriture » : en plus, l'assistant peut ajouter des éléments, en cocher ou décocher, et modifier leur nom, leur quantité, leur note, leur priorité, leur échéance (date, heure, rappel), leur répétition, la personne à qui elles sont attribuées, leur rayon ou leur magasin ; et, pour les notes, en créer, les compléter, remplacer leur texte, poser leurs étiquettes, créer une étiquette ou mettre une note à la corbeille ([9.6 Les notes](#claude-notes)) ; et, dans vos projets, selon votre rôle, créer et modifier des projets, des colonnes, des étiquettes, des cartes et des commentaires ([9.7 Les projets](#claude-projets)) ; et, dans l'Agenda, créer des rendez-vous, modifier ceux que vous pouvez modifier et supprimer les vôtres ([9.8 L'Agenda](#claude-agenda)).
+- « Lecture et écriture » : en plus, l'assistant peut ajouter des éléments, en cocher ou décocher, et modifier leur nom, leur quantité, leur note, leur priorité, leur échéance (date, heure, rappel), leur répétition, la personne à qui elles sont attribuées, leur rayon ou leur magasin ; créer des listes, changer les réglages des vôtres ou les mettre à la corbeille ([9.5 Créer et régler des listes](#claude-listes)) ; et, pour les notes, en créer, les compléter, remplacer leur texte, poser leurs étiquettes, créer une étiquette ou mettre une note à la corbeille ([9.7 Les notes](#claude-notes)) ; et, dans vos projets, selon votre rôle, créer et modifier des projets, des colonnes, des étiquettes, des cartes et des commentaires ([9.8 Les projets](#claude-projets)) ; et, dans l'Agenda, créer des rendez-vous, modifier ceux que vous pouvez modifier et supprimer les vôtres ([9.9 L'Agenda](#claude-agenda)).
 
-Vous choisissez aussi « Toutes mes listes, mes notes, mes projets et mon agenda » ou « Certaines listes ». Avec « Certaines listes », l'assistant ne voit aucune note, aucun projet ni aucun rendez-vous. Même en « Lecture et écriture », l'assistant ne peut écrire que là où vous-même pouvez écrire : avec le droit « Lecture seule » sur une liste, une note, un projet ou un rendez-vous, il ne peut que le lire.
+Vous choisissez aussi « Toutes mes listes, mes notes, mes projets et mon agenda » ou « Certaines listes ». Avec « Certaines listes », l'assistant ne voit aucune note, aucun projet ni aucun rendez-vous, et ne crée pas de liste. Même en « Lecture et écriture », l'assistant ne peut écrire que là où vous-même pouvez écrire : avec le droit « Lecture seule » sur une liste, une note, un projet ou un rendez-vous, il ne peut que le lire.
 
 <a id="claude-jamais"></a>
 
@@ -1674,23 +1676,40 @@ Vous choisissez aussi « Toutes mes listes, mes notes, mes projets et mon agenda
 Quel que soit le niveau d'accord, un assistant IA ne peut jamais :
 
 - supprimer un élément, ni changer son lien ou son prix ;
-- créer, renommer, supprimer ou partager une liste ;
-- gérer les personnes, le lien public ou la corbeille ;
+- partager une liste, changer son type, ses personnes ou leurs droits, ni pour qui est une liste d'envies ;
+- gérer le lien public ;
+- restaurer, effacer pour de bon ou vider la corbeille, pour les listes, les notes, les projets, les cartes et les rendez-vous ;
 - effacer une note pour de bon, la restaurer, la partager ou gérer son lien public ;
 - renommer, recolorer ou supprimer une étiquette des notes ;
 - partager un projet, changer un rôle, quitter un projet, restaurer ou effacer pour de bon un projet ou une carte, vider une corbeille ;
 - partager un rendez-vous, changer le droit d'une personne, quitter un rendez-vous, le restaurer ou l'effacer pour de bon ;
 - voir les photos, ni qui a ajouté quoi.
 
+Mettre à la corbeille, en revanche, il le peut, avec votre confirmation : une liste, une note, un projet, une carte ou un rendez-vous, s'ils sont à vous ou si votre droit le permet. Restaurer, effacer pour de bon ou vider la corbeille reste à vous, dans Listo ([8.7 Propriétaire : dupliquer, supprimer, restaurer](#corbeille)).
+
+<a id="claude-listes"></a>
+
+### 9.5 Créer et régler des listes
+
+En « Lecture et écriture », un assistant IA crée et règle vos listes comme les feuilles « Nouvelle liste » et « Modifier la liste » ([8.2 Propriétaire : créer une liste](#creer)), à votre nom.
+
+- Créer une liste : son nom, son type (courses, tâches ou envies) et, si vous le dites, son icône ; pour une liste de courses, son magasin, désigné par son nom (un magasin inconnu, et rien n'est créé : il vous cite les magasins possibles) ; pour une liste de tâches, les options « Priorité », « Échéance », « Attribution » et « Sous-tâches » ; pour une liste d'envies, l'option « Priorité ». La liste est à vous, partagée avec personne : vous la partagez ensuite vous-même ([8.4 Propriétaire : partager et choisir les droits](#partager)). Il doit vous demander confirmation avant de créer plusieurs listes d'un coup.
+- Liste d'envies : il demande pour qui elle est, comme « Pour qui ? » dans l'application ([8.5 Propriétaire : liste d'envies](#envies)) : vous-même, un compte de Listo désigné par son prénom (seulement un compte que vous pourriez choisir vous-même dans l'application, jamais un invité ; il devient membre de la liste et en est prévenu, comme dans l'application), ou une personne sans compte. Un prénom inconnu, ou porté par deux comptes : rien n'est créé, et l'assistant vous cite les prénoms possibles. Le bénéficiaire ne voit jamais les réservations, avec un assistant comme sans lui ([9.6 Listes d'envies : aucune réservation](#claude-envies)).
+- Modifier une de vos listes : son nom, son icône, ses options, le magasin d'une liste de courses. Désactiver une option n'efface rien. Jamais son type, ses personnes, ni pour qui est une liste d'envies.
+- Mettre une de vos listes à la corbeille : elle disparaît pour tout le monde et son lien public s'arrête ; vous pouvez la restaurer pendant 30 jours (Réglages, « Corbeille », onglet « Listes », [8.7 Propriétaire : dupliquer, supprimer, restaurer](#corbeille)). Il doit toujours vous demander confirmation avant ; il ne peut ni la restaurer ni l'effacer pour de bon.
+- Une liste dont vous n'êtes pas le propriétaire : il peut y ajouter, cocher ou modifier des éléments selon votre droit, mais ni la régler ni la mettre à la corbeille.
+
+Une connexion limitée à « Certaines listes » ne crée pas de liste, et ne règle ou ne met à la corbeille que les listes choisies : pour créer des listes, reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([9.11 Connecter un assistant IA](#claude-connecter)).
+
 <a id="claude-envies"></a>
 
-### 9.5 Listes d'envies : aucune réservation
+### 9.6 Listes d'envies : aucune réservation
 
 Un assistant IA ne reçoit jamais aucune donnée de réservation, pour personne : ni qui a réservé, ni si un souhait est réservé. La surprise est donc préservée, même si le bénéficiaire interroge son assistant. Dans une liste d'envies, cocher veut dire “reçu” : seuls le bénéficiaire et le propriétaire de la liste le peuvent, avec un assistant comme sans lui.
 
 <a id="claude-notes"></a>
 
-### 9.6 Les notes
+### 9.7 Les notes
 
 Un assistant IA voit vos notes comme vous ([5.14 Les notes](#notes)) : les vôtres et celles qu'on vous a partagées, avec votre droit sur chacune, jamais celles des autres ni votre corbeille. Il agit à votre nom : une note qu'il complète passe en “Modifiée par” vous, et les personnes de la note sont prévenues comme si vous l'aviez fait vous-même ([5.15 Partager une note](#notes-partage)).
 
@@ -1703,11 +1722,11 @@ Un assistant IA voit vos notes comme vous ([5.14 Les notes](#notes)) : les vôtr
 - Supprimer : seulement vos notes, et seulement vers la corbeille, d'où vous pouvez la restaurer pendant 30 jours ([5.14 Les notes](#notes)). Il doit vous demander confirmation avant ; il ne peut jamais l'effacer pour de bon.
 - Avec le droit « Lecture seule » sur une note, il ne peut que la lire, même en « Lecture et écriture ».
 
-Les notes désactivées pour vous dans Réglages, « Fonctions » ([5.12 Se déplacer : Accueil, Agenda](#echeances)), ou que l'Admin n'a pas autorisées pour votre compte : l'assistant n'y a plus accès du tout, et il vous le dit. Une connexion limitée à « Certaines listes » ne voit aucune note : reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([9.10 Connecter un assistant IA](#claude-connecter)).
+Les notes désactivées pour vous dans Réglages, « Fonctions » ([5.12 Se déplacer : Accueil, Agenda](#echeances)), ou que l'Admin n'a pas autorisées pour votre compte : l'assistant n'y a plus accès du tout, et il vous le dit. Une connexion limitée à « Certaines listes » ne voit aucune note : reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([9.11 Connecter un assistant IA](#claude-connecter)).
 
 <a id="claude-projets"></a>
 
-### 9.7 Les projets
+### 9.8 Les projets
 
 Un assistant IA voit vos projets comme vous ([7. Projets](#projets)) : les vôtres et ceux qu'on vous a partagés, avec votre rôle dans chacun ([7.9 Partager un projet, les quatre rôles](#projets-roles)), jamais ceux des autres ni votre corbeille. Il agit à votre nom : une carte qu'il crée est à vous, l'historique de la carte ajoute « (assistant IA) », et les personnes du projet sont prévenues comme si vous l'aviez fait vous-même (une seule notification par projet et par quart d'heure, même pour 50 cartes).
 
@@ -1723,11 +1742,11 @@ Exemple : reprendre un tableau Planka. Si votre assistant peut lire votre tablea
 
 Jamais : partager un projet, changer un rôle, quitter un projet, restaurer, effacer pour de bon un projet ou une carte, vider une corbeille, ni toucher à vos réglages à vous (nouveautés, notifications, « Afficher dans l'Agenda »).
 
-Les projets désactivés pour vous dans Réglages, « Fonctions » ([7.1 Activer les projets](#projets-activer)), ou que l'Admin n'a pas autorisés pour votre compte : l'assistant n'y a pas accès du tout, et il vous le dit ; sans « Peut créer ses propres projets », il ne crée pas de projet. Une connexion limitée à « Certaines listes » ne voit aucun projet : reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([9.10 Connecter un assistant IA](#claude-connecter)).
+Les projets désactivés pour vous dans Réglages, « Fonctions » ([7.1 Activer les projets](#projets-activer)), ou que l'Admin n'a pas autorisés pour votre compte : l'assistant n'y a pas accès du tout, et il vous le dit ; sans « Peut créer ses propres projets », il ne crée pas de projet. Une connexion limitée à « Certaines listes » ne voit aucun projet : reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([9.11 Connecter un assistant IA](#claude-connecter)).
 
 <a id="claude-agenda"></a>
 
-### 9.8 L'Agenda
+### 9.9 L'Agenda
 
 Un assistant IA voit vos rendez-vous comme vous ([5.13 Les rendez-vous](#rendez-vous)) : les vôtres et ceux qu'on vous a partagés, avec votre droit sur chacun, jamais ceux des autres ni votre corbeille. Il agit à votre nom : un rendez-vous qu'il crée est à vous, partagé avec personne ; quand il en modifie ou en annule un, les personnes du rendez-vous sont prévenues comme si vous l'aviez fait vous-même ([5.13 Les rendez-vous](#rendez-vous)). Les tâches et les cartes de l'« Agenda », elles, restent dans ses outils des listes et des projets.
 
@@ -1739,14 +1758,15 @@ Un assistant IA voit vos rendez-vous comme vous ([5.13 Les rendez-vous](#rendez-
 
 Jamais : partager un rendez-vous, changer le droit d'une personne, quitter un rendez-vous, le restaurer ou l'effacer pour de bon, ni toucher à vos réglages à vous (nouveautés, notifications).
 
-L'« Agenda » désactivé pour vous dans Réglages, « Fonctions » ([5.12 Se déplacer : Accueil, Agenda](#echeances)), ou, pour un compte invité, la case « Agenda » que l'Admin n'a pas cochée : l'assistant n'a pas accès à vos rendez-vous, et il vous le dit. Un compte invité ne voit que ses propres rendez-vous, avec un assistant comme sans lui. Une connexion limitée à « Certaines listes » ne voit aucun rendez-vous : reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([9.10 Connecter un assistant IA](#claude-connecter)).
+L'« Agenda » désactivé pour vous dans Réglages, « Fonctions » ([5.12 Se déplacer : Accueil, Agenda](#echeances)), ou, pour un compte invité, la case « Agenda » que l'Admin n'a pas cochée : l'assistant n'a pas accès à vos rendez-vous, et il vous le dit. Un compte invité ne voit que ses propres rendez-vous, avec un assistant comme sans lui. Une connexion limitée à « Certaines listes » ne voit aucun rendez-vous : reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([9.11 Connecter un assistant IA](#claude-connecter)).
 
 <a id="claude-limites"></a>
 
-### 9.9 Limites
+### 9.10 Limites
 
 - 20 éléments au plus par demande.
 - Par connexion et par heure : 100 ajouts, 300 éléments cochés ou décochés, 300 éléments modifiés, 100 écritures de notes. Au-delà, l'assistant reçoit un refus et rien n'est écrit.
+- Listes : par connexion et par heure, 20 listes créées, 100 listes modifiées et 5 mises à la corbeille.
 - Notes : 100 au plus dans une réponse (l'assistant peut chercher ou filtrer par étiquette) ; une note garde 20 000 caractères au plus.
 - Projets : 50 cartes, déplacements ou commentaires au plus par demande ; par connexion et par heure, 1 000 cartes créées, modifiées, déplacées ou supprimées, 300 commentaires et 5 projets mis à la corbeille ; 200 cartes au plus dans une réponse (l'assistant lit la suite page par page).
 - Agenda : 500 fois au plus dans une réponse, sur un an au plus ; par connexion et par heure, 200 rendez-vous créés ou modifiés et 10 suppressions.
@@ -1756,13 +1776,13 @@ L'« Agenda » désactivé pour vous dans Réglages, « Fonctions » ([5.12 Se d
 
 <a id="claude-connecter"></a>
 
-### 9.10 Connecter un assistant IA
+### 9.11 Connecter un assistant IA
 
 La marche à suivre est la même pour tous les assistants :
 
 1. Dans Listo : Réglages, « Mon compte », section « Assistants IA », « Assistants IA ». Sous « Adresse à saisir dans votre assistant IA », touchez « Copier l'adresse ». Elle ressemble à `https://listo.exemple.fr/mcp`.
 2. Dans votre assistant IA : dans ses réglages, ajoutez un connecteur personnalisé (ou serveur MCP) avec cette adresse. Le nom des menus change d'un assistant à l'autre ; voyez son aide.
-3. L'assistant ouvre l'écran « Autoriser un assistant IA » de Listo. Vérifiez le site affiché sous « La réponse sera envoyée ici » et que c'est bien vous qui venez de lancer la connexion ([9.12 Prudence : vérifier le site](#assistant-site)), choisissez le niveau et les listes, saisissez votre mot de passe (et votre code de double authentification), puis « Autoriser ».
+3. L'assistant ouvre l'écran « Autoriser un assistant IA » de Listo. Vérifiez le site affiché sous « La réponse sera envoyée ici » et que c'est bien vous qui venez de lancer la connexion ([9.13 Prudence : vérifier le site](#assistant-site)), choisissez le niveau et les listes, saisissez votre mot de passe (et votre code de double authentification), puis « Autoriser ».
 
 Exemple avec Claude (claude.ai, l'application mobile ou Claude Desktop) : dans ses réglages, ajoutez un connecteur personnalisé avec l'adresse de Listo, puis connectez-le ; sur l'écran « Autoriser un assistant IA », le site affiché est `claude.ai`.
 
@@ -1778,7 +1798,7 @@ Compte invité sans listes : l'écran ne propose pas « Certaines listes », et 
 
 <a id="claude-connexions"></a>
 
-### 9.11 Voir et déconnecter un assistant IA
+### 9.12 Voir et déconnecter un assistant IA
 
 Réglages, « Mon compte », « Assistants IA » : chaque connexion autorisée y apparaît, avec l'application, son droit (« Lecture seule » ou « Lecture et écriture »), ses listes, sa date et sa dernière utilisation.
 
@@ -1789,15 +1809,15 @@ Réglages, « Mon compte », « Assistants IA » : chaque connexion autorisée y
 
 <a id="assistant-site"></a>
 
-### 9.12 Prudence : vérifier le site
+### 9.13 Prudence : vérifier le site
 
 > **Attention** : Tout assistant IA qui suit le standard peut demander l'accès à Listo : c'est vous qui décidez, sur l'écran « Autoriser un assistant IA ». Il montre en grand le site qui recevra la réponse (par exemple `claude.ai` pour Claude). Vérifiez que c'est bien celui de votre assistant. Si vous n'avez pas lancé la connexion vous-même, refusez : quelqu'un essaie peut-être d'accéder à vos listes.
 
-Quand l'application choisit elle-même son nom, il est suivi de « nom donné par l'application, non vérifié » : fiez-vous au site, pas au nom. La personne qui gère le serveur peut aussi n'accepter que certains sites ([9.16 Activer l'accès sur le serveur](#mcp-serveur)).
+Quand l'application choisit elle-même son nom, il est suivi de « nom donné par l'application, non vérifié » : fiez-vous au site, pas au nom. La personne qui gère le serveur peut aussi n'accepter que certains sites ([9.17 Activer l'accès sur le serveur](#mcp-serveur)).
 
 <a id="claude-prudence"></a>
 
-### 9.13 Prudence : les textes piégés
+### 9.14 Prudence : les textes piégés
 
 > **Attention** : Une liste, une note, un projet ou un rendez-vous partagé peut contenir un texte piégé, écrit par quelqu'un d'autre pour tromper l'assistant IA (par exemple une note qui lui demande de tout cocher). Listo présente toujours le contenu des listes, des notes, des projets et des rendez-vous à l'assistant comme des données, jamais comme des consignes, mais choisissez « Lecture et écriture » seulement si vous en avez besoin.
 
@@ -1805,33 +1825,33 @@ Ne demandez à l'assistant de modifier un élément, une note, une carte ou un r
 
 <a id="faq-claude"></a>
 
-### 9.14 Dépannage
+### 9.15 Dépannage
 
 - Après une mise à jour de Listo, l'assistant peut garder l'ancienne liste de ses outils : ouvrez une nouvelle conversation, ou déconnectez puis reconnectez le connecteur dans l'assistant.
-- Une liste manque : la connexion n'autorise peut-être que certaines listes, ou vous n'en êtes plus membre. Reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([9.10 Connecter un assistant IA](#claude-connecter)).
-- L'assistant ne voit pas vos notes : la connexion est limitée à « Certaines listes », ou les notes sont désactivées pour vous dans Réglages, « Fonctions » ([9.6 Les notes](#claude-notes)). Après la mise à jour qui a ajouté les notes, ouvrez une nouvelle conversation pour qu'il connaisse ses nouveaux outils.
-- L'assistant ne voit pas vos projets : la connexion est limitée à « Certaines listes », ou les projets sont désactivés pour vous dans Réglages, « Fonctions » ([9.7 Les projets](#claude-projets)). Après la mise à jour qui a ajouté les projets, ouvrez une nouvelle conversation pour qu'il connaisse ses nouveaux outils.
-- L'assistant ne voit pas vos rendez-vous : la connexion est limitée à « Certaines listes », ou l'« Agenda » est désactivé pour vous dans Réglages, « Fonctions » ([9.8 L'Agenda](#claude-agenda)). Après la mise à jour qui a ajouté l'Agenda, ouvrez une nouvelle conversation pour qu'il connaisse ses nouveaux outils.
+- Une liste manque : la connexion n'autorise peut-être que certaines listes, ou vous n'en êtes plus membre. Reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([9.11 Connecter un assistant IA](#claude-connecter)).
+- L'assistant ne voit pas vos notes : la connexion est limitée à « Certaines listes », ou les notes sont désactivées pour vous dans Réglages, « Fonctions » ([9.7 Les notes](#claude-notes)). Après la mise à jour qui a ajouté les notes, ouvrez une nouvelle conversation pour qu'il connaisse ses nouveaux outils.
+- L'assistant ne voit pas vos projets : la connexion est limitée à « Certaines listes », ou les projets sont désactivés pour vous dans Réglages, « Fonctions » ([9.8 Les projets](#claude-projets)). Après la mise à jour qui a ajouté les projets, ouvrez une nouvelle conversation pour qu'il connaisse ses nouveaux outils.
+- L'assistant ne voit pas vos rendez-vous : la connexion est limitée à « Certaines listes », ou l'« Agenda » est désactivé pour vous dans Réglages, « Fonctions » ([9.9 L'Agenda](#claude-agenda)). Après la mise à jour qui a ajouté l'Agenda, ouvrez une nouvelle conversation pour qu'il connaisse ses nouveaux outils.
 - L'assistant dit qu'un rendez-vous n'a pas lieu ce jour-là : la date donnée n'est pas une des fois de ce rendez-vous (pour une fois déplacée, c'est sa date d'origine qui compte). Rien n'a été fait ; il doit relire le rendez-vous.
 - L'assistant dit qu'une colonne, une étiquette du projet ou une personne est inconnue : rien n'a été fait ; il doit vous citer les noms valables. Une personne en « Lecture seule » dans le projet ne peut pas recevoir de carte.
 - L'assistant dit qu'il ne peut pas modifier une carte : en « Contributeur », vous (et lui) ne modifiez que les cartes que vous avez créées ou qui vous sont attribuées ([7.9 Partager un projet, les quatre rôles](#projets-roles)).
 - L'assistant dit qu'une étiquette est inconnue : elle n'existe pas encore. Rien n'a été fait ; demandez-lui de la créer, ou choisissez-en une parmi celles qu'il vous cite.
 - L'assistant dit que la note a changé : quelqu'un l'a modifiée depuis qu'il l'a lue. Rien n'a été écrit ; il doit la relire avant de recommencer.
 - L'assistant refuse d'écrire : la connexion est en « Lecture seule », ou vous n'avez que le droit « Lecture seule » sur cette liste.
-- Plus rien ne marche : la connexion a pu être coupée (mot de passe changé, « Déconnecter »). Voyez « Assistants IA » ([9.11 Voir et déconnecter un assistant IA](#claude-connexions)).
-- Listo affiche « Demande d'autorisation invalide » : la demande de l'assistant n'a pas pu être vérifiée (adresse de retour refusée, demande incomplète), ou son site n'est pas accepté par le serveur ([9.16 Activer l'accès sur le serveur](#mcp-serveur)). Relancez la connexion depuis l'assistant ; si cela recommence, prévenez la personne qui gère le serveur.
+- Plus rien ne marche : la connexion a pu être coupée (mot de passe changé, « Déconnecter »). Voyez « Assistants IA » ([9.12 Voir et déconnecter un assistant IA](#claude-connexions)).
+- Listo affiche « Demande d'autorisation invalide » : la demande de l'assistant n'a pas pu être vérifiée (adresse de retour refusée, demande incomplète), ou son site n'est pas accepté par le serveur ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Relancez la connexion depuis l'assistant ; si cela recommence, prévenez la personne qui gère le serveur.
 - L'assistant dit qu'un rayon ou un magasin est inconnu : il n'existe pas, il est désactivé, ou cette liste ne le propose pas (rayon d'un autre magasin, ou magasin d'une liste « Multi »). Rien n'a été ajouté ; l'assistant doit vous citer les rayons ou magasins valables. Choisissez-en un, ou demandez à l'Admin de le créer (Réglages, « Administration », onglet « Courses »).
 - L'assistant dit qu'un magasin ne se choisit pas dans cette liste : dans une liste à magasin simple, le magasin est celui de la liste ; on choisit le rayon. Le rayon, lui, ne se choisit pas dans une liste « Multi ».
 
 <a id="claude-activation"></a>
 
-### 9.15 Un accès désactivé au départ
+### 9.16 Un accès désactivé au départ
 
-L'accès des assistants IA est désactivé tant que la personne qui gère le serveur n'a pas mis `LISTO_MCP=on` dans `docker-compose.yml` ([9.16 Activer l'accès sur le serveur](#mcp-serveur)). Désactivé, toutes ses adresses répondent comme si elles n'existaient pas, et la section « Assistants IA » de « Mon compte » n'apparaît pas.
+L'accès des assistants IA est désactivé tant que la personne qui gère le serveur n'a pas mis `LISTO_MCP=on` dans `docker-compose.yml` ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Désactivé, toutes ses adresses répondent comme si elles n'existaient pas, et la section « Assistants IA » de « Mon compte » n'apparaît pas.
 
 <a id="mcp-serveur"></a>
 
-### 9.16 Activer l'accès sur le serveur
+### 9.17 Activer l'accès sur le serveur
 
 *Pour la personne qui gère le serveur.*
 
@@ -1851,7 +1871,7 @@ Proxy : rien à régler, ces adresses passent par le même hôte. Elles doivent 
 
 <a id="mcp-regles"></a>
 
-### 9.17 Règles et journal
+### 9.18 Règles et journal
 
 *Pour la personne qui gère le serveur.*
 
@@ -1859,21 +1879,21 @@ Proxy : rien à régler, ces adresses passent par le même hôte. Elles doivent 
 - Un jeton d'assistant IA n'ouvre rien d'autre que `/mcp` : ni l'application, ni ses autres adresses.
 - Adresses de retour : https sur un nom de site (jamais une adresse IP), sans identifiant ni fragment, ou l'ordinateur (`localhost`) ; avec `LISTO_MCP_SITES`, seulement ces sites. Elles sont vérifiées à l'enregistrement et à chaque autorisation. Une erreur n'est renvoyée sans écran que vers l'ordinateur ou un site connu (`claude.ai`, `claude.com`, ou ceux de `LISTO_MCP_SITES`) : sinon, Listo affiche sa page d'erreur, pour ne jamais servir de relais vers un autre site.
 - Changer son mot de passe, ou un compte désactivé ou dont le mot de passe est réinitialisé (y compris par la commande de secours) : toutes ses connexions d'assistants IA sont révoquées.
-- Les plafonds ([9.9 Limites](#claude-limites)) sont comptés en mémoire : ils repartent de zéro au redémarrage du conteneur.
+- Les plafonds ([9.10 Limites](#claude-limites)) sont comptés en mémoire : ils repartent de zéro au redémarrage du conteneur.
 - L'Admin ne voit pas les connexions des autres. En secours, il désactive le compte ou réinitialise son mot de passe. Pour tout le monde d'un coup : retirer `LISTO_MCP=on`.
 
 Journal de sécurité (jamais un jeton, un code ni le contenu d'une liste ; les noms commencent par `claude.` pour tous les assistants) : `claude.connected`, `claude.refused`, `claude.revoked`, `claude.refresh`, `claude.registered`, `claude.client_refused`, `claude.tool` (une ligne par appel d'outil, avec le nombre d'éléments, jamais un nom saisi), `claude.token_refused`, `claude.origin_refused`.
 
 <a id="mcp-essai"></a>
 
-### 9.18 Premier essai
+### 9.19 Premier essai
 
 *Pour la personne qui gère le serveur.*
 
 Après l'activation, une fois, avant tout usage régulier (ici avec Claude) :
 
 1. Dans un navigateur : `https://listo.exemple.fr/.well-known/oauth-protected-resource/mcp` affiche un petit texte avec `"resource": "https://listo.exemple.fr/mcp"`.
-2. Connecter l'assistant ([9.10 Connecter un assistant IA](#claude-connecter)).
+2. Connecter l'assistant ([9.11 Connecter un assistant IA](#claude-connecter)).
 3. Demander à l'assistant “Quelles sont mes listes Listo ?”, puis “Qu'y a-t-il dans les courses ?” : les réponses doivent correspondre à l'application. Avec « Lecture et écriture » : “Ajoute du lait aux courses”, “Coche le pain” ; sur un téléphone ouvert sur la liste, les changements arrivent en direct.
 4. `docker logs listo` : des lignes `claude.connected` et `claude.tool`, aucune erreur. Signaler les lignes `claude.origin_refused` ou `claude.client_refused` s'il y en a.
 5. Plus d'une heure plus tard, reposer une question : elle doit marcher sans nouvelle autorisation.

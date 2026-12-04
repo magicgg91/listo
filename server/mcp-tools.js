@@ -764,7 +764,7 @@ export function createMcpTools(ctx) {
     const ignored = results.length - created - reused;
     return {
       data: { list_id: target.id, results, created, ...(reuseChecked ? { reused } : {}), ignored },
-      count: created + reused, log: { created, reused, ignored },
+      count: created + reused, log: { created, ...(reuseChecked ? { reused } : {}), ignored },
     };
   }
 

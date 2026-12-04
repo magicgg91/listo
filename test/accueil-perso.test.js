@@ -287,8 +287,8 @@ const run = async (client, op) => {
 
 test('migration 56 : colonne home_options, vide au départ, 1 000 caractères au plus ; texte abîmé = l\'Accueil d\'avant', () => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 57);
-  assert.equal(schemaVersion(db), 57);
+  assert.equal(MIGRATIONS.length, 58);
+  assert.equal(schemaVersion(db), 58);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.equal(db.prepare('SELECT home_options FROM users WHERE id = ?').pluck().get(id), null);
   assert.throws(() => db.prepare('UPDATE users SET home_options = ? WHERE id = ?').run('x'.repeat(1001), id), /CHECK/);

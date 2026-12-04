@@ -15,7 +15,8 @@ import { household as mcpHousehold, connect, claude, data, PASSWORD } from './mc
 import * as refusals from '../server/lists.js';
 import fr from '../public/js/i18n/fr.js';
 import { localDay, REMIND_LATE_MS } from '../server/notify.js';
-import { isDueTime, isReminder, isLate, compareDue, reminderAt, timeLabel, nowTime, REMINDERS } from '../public/js/due-time.js';
+import { isDueTime, isLate, compareDue, timeLabel, nowTime } from '../public/js/due-time.js';
+import { choicesFor, isReminderRule, reminderMoments } from '../public/js/reminders.js';
 import { dueChip } from '../public/js/format.js';
 import { deadlineGroup } from '../public/js/deadlines.js';
 import { sortTasks } from '../public/js/sorting.js';
@@ -31,9 +32,9 @@ const [BAD_TIME, BAD_REMINDER, TIME_NEEDS_DUE, REMIND_NEEDS_TIME, DUE_NOT_HERE] 
 test('heure et rappel : formes acceptées, « En retard » dès l\'heure dépassée, ordre, moment du rappel', () => {
   for (const ok of ['00:00', '09:05', '23:59', '12:30']) assert.ok(isDueTime(ok), ok);
   for (const bad of ['24:00', '9:05', '09:5', '09:60', '0905', ' 09:05', '09:05:00', '', null, 905]) assert.equal(isDueTime(bad), false, String(bad));
-  assert.deepEqual(REMINDERS.map(([m]) => m), [null, 0, 15, 30, 60, 120, 1440]);
-  for (const ok of [0, 15, 30, 60, 120, 1440]) assert.ok(isReminder(ok));
-  for (const bad of [null, 5, 45, 90, '60', 60.5, -15]) assert.equal(isReminder(bad), false, String(bad));
+  // La liste commune (public/js/reminders.js, test/reminders.test.js)
+  assert.deepEqual(choicesFor(true), ['b0', 'b15', 'b30', 'b60', 'b120', 'b1440']);
+  for (const bad of [null, 'b7', 'b-15', 60, '60']) assert.equal(isReminderRule(bad), false, String(bad));
   assert.equal(timeLabel('09:05'), '9:05');
   assert.equal(timeLabel('18:30'), '18:30');
   assert.equal(nowTime(new Date(2026, 10, 11, 7, 4)), '07:04');
@@ -47,11 +48,11 @@ test('heure et rappel : formes acceptées, « En retard » dès l\'heure dépass
   const tasks = [['d', '2026-11-12', null], ['c', '2026-11-11', null], ['b', '2026-11-11', '18:00'], ['a', '2026-11-11', '09:00']];
   assert.deepEqual(tasks.sort((x, y) => compareDue(x[1], x[2], y[1], y[2])).map((t) => t[0]), ['a', 'b', 'c', 'd']);
   // Moment du rappel (heure locale)
-  assert.equal(reminderAt('2026-11-12', '14:00', 60), new Date(2026, 10, 12, 13, 0).getTime());
-  assert.equal(reminderAt('2026-11-12', '14:00', 1440), new Date(2026, 10, 11, 14, 0).getTime(), 'la veille, 24 h pile avant');
-  assert.equal(reminderAt('2026-11-12', '14:00', 0), new Date(2026, 10, 12, 14, 0).getTime());
-  assert.equal(reminderAt('2026-11-12', null, 60), null);
-  assert.equal(reminderAt('2026-11-12', '14:00', null), null);
+  assert.deepEqual(reminderMoments(['b60'], '2026-11-12', '14:00'), [new Date(2026, 10, 12, 13, 0).getTime()]);
+  assert.deepEqual(reminderMoments(['b1440'], '2026-11-12', '14:00'), [new Date(2026, 10, 11, 14, 0).getTime()], 'la veille, 24 h pile avant');
+  assert.deepEqual(reminderMoments(['b0'], '2026-11-12', '14:00'), [new Date(2026, 10, 12, 14, 0).getTime()]);
+  assert.deepEqual(reminderMoments(['b60'], '2026-11-12', null), []);
+  assert.deepEqual(reminderMoments([], '2026-11-12', '14:00'), []);
   // Pastille : l'heure, et « En retard » à l'heure dépassée
   assert.deepEqual(dueChip('2026-11-11', false, '2026-11-11', '18:30', '10:00'), { state: 'today', text: 'Aujourd\'hui · 18:30', label: 'Échéance : aujourd\'hui à 18:30' });
   assert.deepEqual(dueChip('2026-11-11', false, '2026-11-11', '09:00', '10:00'), { state: 'late', text: 'En retard · 9:00', label: 'Échéance : aujourd\'hui à 9:00, en retard' });
@@ -80,7 +81,7 @@ async function household(t) {
     { type: 'item.create', listId: lists.courses, itemId: items.lait, name: 'Lait' },
   ].map((o) => ({ id: uuid(), ...o })) });
   assert.ok(res.body.results.every((r) => r.status === 200), res.text);
-  const row = (id) => app.db.prepare('SELECT due_date, due_time, remind_before, repeat FROM items WHERE id = ?').get(id);
+  const row = (id) => app.db.prepare('SELECT due_date, due_time, reminders, repeat FROM items WHERE id = ?').get(id);
   return { app, guillaume, lists, items, row };
 }
 const op = async (client, operation) => {
@@ -89,14 +90,17 @@ const op = async (client, operation) => {
   return res.body.results[0];
 };
 
-test('serveur : heure et rappel enregistrés ; refus sans rien écrire ; effacer la date efface l\'heure, effacer l\'heure efface le rappel', async (t) => {
+test('serveur : heure et rappels enregistrés ; refus sans rien écrire ; effacer la date efface l\'heure et les rappels, effacer l\'heure efface les rappels « avant l\'heure »', async (t) => {
   const h = await household(t);
-  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.items.plombier, dueTime: '14:00', remindBefore: 60 })).status, 200);
-  assert.deepEqual(h.row(h.items.plombier), { due_date: '2030-01-07', due_time: '14:00', remind_before: 60, repeat: null });
+  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.items.plombier, dueTime: '14:00', reminders: ['b60'] })).status, 200);
+  assert.deepEqual(h.row(h.items.plombier), { due_date: '2030-01-07', due_time: '14:00', reminders: 'b60', repeat: null });
   const before = h.row(h.items.plombier);
   for (const [fields, error] of [
     [{ dueTime: '24:00' }, BAD_TIME], [{ dueTime: '9:00' }, BAD_TIME], [{ dueTime: 900 }, BAD_TIME],
-    [{ remindBefore: 45 }, BAD_REMINDER], [{ remindBefore: '60' }, BAD_REMINDER],
+    [{ reminders: ['b7'] }, BAD_REMINDER], [{ reminders: 'x' }, BAD_REMINDER], [{ reminders: ['b0', 'b15', 'b30'] }, BAD_REMINDER],
+    // Ancien champ (file d'attente d'avant le 4 décembre 2026) : mêmes refus
+    [{ remindBefore: 7 }, BAD_REMINDER], [{ remindBefore: '60' }, BAD_REMINDER],
+    [{ reminders: ['b60', 'b60'] }, fr['ops.rappelsIdentiques']], [{ reminders: ['b1440', 'd1@14:00'] }, fr['ops.rappelsIdentiques']],
   ]) {
     const res = await op(h.guillaume, { type: 'item.update', itemId: h.items.plombier, name: 'Ne doit pas être écrit', ...fields });
     assert.equal(res.error, error, JSON.stringify(fields));
@@ -106,25 +110,36 @@ test('serveur : heure et rappel enregistrés ; refus sans rien écrire ; effacer
   assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.items.lait, dueTime: '10:00' })).error, DUE_NOT_HERE);
   // Création : heure sans date, rappel sans heure
   assert.equal((await op(h.guillaume, { type: 'item.create', listId: h.lists.maison, itemId: uuid(), name: 'X', dueTime: '10:00' })).error, TIME_NEEDS_DUE);
+  assert.equal((await op(h.guillaume, { type: 'item.create', listId: h.lists.maison, itemId: uuid(), name: 'Y', dueDate: '2030-01-08', reminders: ['b15'] })).error, REMIND_NEEDS_TIME);
   assert.equal((await op(h.guillaume, { type: 'item.create', listId: h.lists.maison, itemId: uuid(), name: 'Y', dueDate: '2030-01-08', remindBefore: 15 })).error, REMIND_NEEDS_TIME);
-  // Effacer l'heure efface le rappel ; effacer la date efface l'heure
+  assert.equal((await op(h.guillaume, { type: 'item.create', listId: h.lists.maison, itemId: uuid(), name: 'Y', reminders: ['d1@18:00'] })).error, BAD_REMINDER, 'sans date : aucun rappel');
+  // Avec une date seulement : les rappels « à une heure précise » (décision 10.2)
+  const dayOnly = uuid();
+  assert.equal((await op(h.guillaume, { type: 'item.create', listId: h.lists.maison, itemId: dayOnly, name: 'Z', dueDate: '2030-01-08', reminders: ['d0@08:00', 'd1@18:00'] })).status, 200);
+  assert.deepEqual(h.row(dayOnly), { due_date: '2030-01-08', due_time: null, reminders: 'd1@18:00,d0@08:00', repeat: null }, 'du plus tôt au plus tard');
+  // Effacer l'heure efface les rappels « avant l'heure » et garde les autres ; effacer la date efface tout
+  await op(h.guillaume, { type: 'item.update', itemId: h.items.plombier, reminders: ['b60', 'd1@18:00'] });
   await op(h.guillaume, { type: 'item.update', itemId: h.items.plombier, dueTime: null });
-  assert.deepEqual(h.row(h.items.plombier), { due_date: '2030-01-07', due_time: null, remind_before: null, repeat: null });
+  assert.deepEqual(h.row(h.items.plombier), { due_date: '2030-01-07', due_time: null, reminders: 'd1@18:00', repeat: null });
+  await op(h.guillaume, { type: 'item.update', itemId: h.items.plombier, dueTime: null, reminders: [] });
+  assert.deepEqual(h.row(h.items.plombier), { due_date: '2030-01-07', due_time: null, reminders: null, repeat: null });
   await op(h.guillaume, { type: 'item.update', itemId: h.items.plombier, dueTime: '08:00', remindBefore: 1440 });
+  assert.equal(h.row(h.items.plombier).reminders, 'b1440', 'ancien champ : un rappel');
   await op(h.guillaume, { type: 'item.update', itemId: h.items.plombier, dueDate: null });
-  assert.deepEqual(h.row(h.items.plombier), { due_date: null, due_time: null, remind_before: null, repeat: null });
-  // Tâche qui se répète : elle garde son heure et son rappel à sa date suivante
-  await op(h.guillaume, { type: 'item.update', itemId: h.items.plombier, dueDate: '2030-01-07', repeat: 'week:1', dueTime: '07:30', remindBefore: 30 });
+  assert.deepEqual(h.row(h.items.plombier), { due_date: null, due_time: null, reminders: null, repeat: null });
+  // Tâche qui se répète : elle garde son heure et ses rappels à sa date suivante
+  await op(h.guillaume, { type: 'item.update', itemId: h.items.plombier, dueDate: '2030-01-07', repeat: 'week:1', dueTime: '07:30', reminders: ['b30', 'b1440'] });
   assert.equal((await op(h.guillaume, { type: 'item.check', itemId: h.items.plombier, checked: true })).repeated, '2030-01-14');
-  assert.deepEqual(h.row(h.items.plombier), { due_date: '2030-01-14', due_time: '07:30', remind_before: 30, repeat: 'week:1' });
+  assert.deepEqual(h.row(h.items.plombier), { due_date: '2030-01-14', due_time: '07:30', reminders: 'b1440,b30', repeat: 'week:1' });
   // Synchronisation, duplication
   const synced = (await h.guillaume.get('/api/sync')).body.items.find((i) => i.id === h.items.plombier);
-  assert.deepEqual([synced.dueTime, synced.remindBefore], ['07:30', 30]);
+  assert.deepEqual([synced.dueTime, synced.reminders], ['07:30', ['b1440', 'b30']]);
+  assert.ok(!('remindBefore' in synced) && !('remindersSetAt' in synced));
   const copy = await h.guillaume.post(`/api/lists/${h.lists.maison}/duplicate`, { name: 'Maison (copie)', withItems: true });
-  assert.deepEqual(h.app.db.prepare('SELECT due_time, remind_before FROM items WHERE list_id = ?').get(copy.body.list.id), { due_time: '07:30', remind_before: 30 });
+  assert.deepEqual(h.app.db.prepare('SELECT due_time, reminders FROM items WHERE list_id = ? AND repeat IS NOT NULL').get(copy.body.list.id), { due_time: '07:30', reminders: 'b1440,b30' });
   // Base : formes refusées même écrites directement
   assert.throws(() => h.app.db.prepare('UPDATE items SET due_time = ? WHERE id = ?').run('7:30', h.items.plombier), /CHECK/);
-  assert.throws(() => h.app.db.prepare('UPDATE items SET remind_before = ? WHERE id = ?').run(45, h.items.plombier), /CHECK/);
+  assert.throws(() => h.app.db.prepare('UPDATE items SET reminders = ? WHERE id = ?').run('x45', h.items.plombier), /CHECK/);
   // Lien public : l'heure, jamais le rappel
   const share = await h.guillaume.request('PUT', `/api/lists/${h.lists.maison}/share`, {});
   const token = share.body.share.url.split('/p/')[1];
@@ -223,23 +238,38 @@ test('rappels : au bon moment, une seule fois ; à la personne attribuée, sinon
 
 // --- Claude ---
 
-test('Claude : due_time et remind en lecture et en écriture ; refus de tout l\'appel sinon', async (t) => {
+test('Claude : due_time et reminders (et l\'ancien remind) en lecture et en écriture ; refus de tout l\'appel sinon', async (t) => {
   const h = await mcpHousehold(t);
   const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
   const toolError = (r) => (r.body.result?.isError ? r.body.result.content[0].text : null);
   const added = data(await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'Plombier', due_date: '2030-01-10', due_time: '14:00', remind: '30min' }] }));
-  assert.deepEqual([added.results[0].due_time, added.results[0].remind], ['14:00', '30min']);
+  assert.deepEqual([added.results[0].due_time, added.results[0].reminders], ['14:00', ['30min']]);
   const listed = data(await c.tool('read_list', { list_id: h.ids.maison })).items.find((i) => i.name === 'Plombier');
-  assert.deepEqual([listed.due_date, listed.due_time, listed.remind], ['2030-01-10', '14:00', '30min']);
-  const updated = data(await c.tool('update_items', { list_id: h.ids.maison, items: [{ id: listed.id, remind: 'day_before' }] }));
-  assert.equal(updated.results[0].remind, 'day_before');
-  assert.equal(data(await c.tool('update_items', { list_id: h.ids.maison, items: [{ id: listed.id, due_time: null }] })).results[0].remind, 'none', 'sans heure : plus de rappel');
+  assert.deepEqual([listed.due_date, listed.due_time, listed.reminders, listed.next_reminder], ['2030-01-10', '14:00', ['30min'], '2030-01-10T13:30']);
+  assert.ok(!('remind' in listed));
+  const updated = data(await c.tool('update_items', { list_id: h.ids.maison, items: [{ id: listed.id, reminders: ['at_time', 'day_before'] }] }));
+  assert.deepEqual(updated.results[0].reminders, ['day_before', 'at_time'], 'du plus tôt au plus tard');
+  assert.deepEqual(data(await c.tool('update_items', { list_id: h.ids.maison, items: [{ id: listed.id, due_time: null }] })).results[0].reminders, [], 'sans heure : plus de rappel « avant l\'heure »');
   // Refus de tout l'appel
   assert.equal(toolError(await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'A' }, { name: 'B', due_time: '10:00' }] })), TIME_NEEDS_DUE);
   assert.equal(toolError(await c.tool('update_items', { list_id: h.ids.maison, items: [{ id: listed.id, remind: '1h' }] })), REMIND_NEEDS_TIME);
   assert.equal(toolError(await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'C', due_date: '2030-01-10', due_time: '25:00' }] })), BAD_TIME);
   assert.equal((await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'D', due_date: '2030-01-10', due_time: '10:00', remind: '45min' }] })).body.error?.code, -32602);
   assert.equal(h.app.db.prepare("SELECT COUNT(*) FROM items WHERE name IN ('A', 'B', 'C', 'D')").pluck().get(), 0);
+  // Objets et date seulement (« heure précise »), puis refus de tout l'appel sans rien écrire
+  const objects = data(await c.tool('add_items', { list_id: h.ids.maison, items: [
+    { name: 'Vidange', due_date: '2030-01-12', due_time: '10:00', reminders: [{ minutes_before: 90 }, { days_before: 2, at: '09:00' }] },
+    { name: 'Poubelles', due_date: '2030-01-12', reminders: ['day_before', 'same_day'] },
+  ] })).results;
+  assert.deepEqual(objects.map((r) => r.reminders), [[{ days_before: 2, at: '09:00' }, { minutes_before: 90 }], ['day_before', 'same_day']]);
+  assert.equal(h.app.db.prepare("SELECT reminders FROM items WHERE name = 'Poubelles'").pluck().get(), 'd1@18:00,d0@08:00');
+  for (const reminders of [['at_time', '1h', '2h'], ['day_before', { minutes_before: 1440 }], [{ minutes_before: 7 }]]) {
+    const res = await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'E' }, { name: 'F', due_date: '2030-01-10', due_time: '10:00', reminders }] });
+    assert.ok(toolError(res) ?? res.body.error, JSON.stringify(reminders));
+  }
+  assert.equal((await c.tool('update_items', { list_id: h.ids.maison, items: [{ id: listed.id, reminders: ['1h'], remind: '1h' }] })).body.error?.code, -32602, 'les deux champs : refus');
+  assert.equal((await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'G', reminders: ['day_before'] }] })).body.result?.isError, true, 'sans échéance : refus');
+  assert.equal(h.app.db.prepare("SELECT COUNT(*) FROM items WHERE name IN ('E', 'F', 'G')").pluck().get(), 0);
 });
 
 // --- Téléphone ---
@@ -249,17 +279,21 @@ test('copie locale et écran : effacements en cascade ; champs « Heure » et «
   const user = { id: 1, username: 'g', displayName: 'G' };
   const now = '2030-01-07T08:00:00.000Z';
   applyOp(state, { type: 'list.create', listId: 'l', name: 'Maison', listType: 'tasks', dueEnabled: true }, { user, now });
+  // Ancien champ remindBefore (file d'attente d'avant le 4 décembre 2026)
   applyOp(state, { type: 'item.create', listId: 'l', itemId: 'i', name: 'Plombier', dueDate: '2030-01-07', dueTime: '14:00', remindBefore: 60 }, { user, now });
-  assert.deepEqual([state.items.get('i').dueTime, state.items.get('i').remindBefore], ['14:00', 60]);
+  assert.deepEqual([state.items.get('i').dueTime, state.items.get('i').reminders], ['14:00', ['b60']]);
+  applyOp(state, { type: 'item.update', itemId: 'i', reminders: ['d1@18:00', 'b60'] }, { user, now });
+  assert.deepEqual(state.items.get('i').reminders, ['d1@18:00', 'b60']);
   applyOp(state, { type: 'item.update', itemId: 'i', dueTime: null }, { user, now });
-  assert.deepEqual([state.items.get('i').dueTime, state.items.get('i').remindBefore], [null, null]);
-  applyOp(state, { type: 'item.update', itemId: 'i', dueTime: '09:00', remindBefore: 0 }, { user, now });
+  assert.deepEqual([state.items.get('i').dueTime, state.items.get('i').reminders], [null, ['d1@18:00']]);
+  applyOp(state, { type: 'item.update', itemId: 'i', dueTime: '09:00', reminders: ['b0'] }, { user, now });
   applyOp(state, { type: 'item.update', itemId: 'i', dueDate: null }, { user, now });
-  assert.deepEqual([state.items.get('i').dueTime, state.items.get('i').remindBefore], [null, null]);
+  assert.deepEqual([state.items.get('i').dueTime, state.items.get('i').reminders], [null, []]);
   const list = read('public/js/screens/list.js');
-  // Rappel proposé même sans LISTO_PUSH : il arrive dans la page Notifications (étape 4)
-  assert.match(list, /timeField\.hidden = !withDue \|\| !dueDate;\s*(\/\/ [^\n]*\s*)+remindField\.hidden = !withDue \|\| !dueDate \|\| !dueTime;/);
-  assert.match(list, /if \(enabled\.due && dueTime !== savedDueTime\) changes\.dueTime = dueTime; \/\/ null : sans heure\s*if \(enabled\.due && remind !== savedRemind\) changes\.remindBefore = remind; \/\/ null : aucun rappel/);
+  // Rappels proposés même sans LISTO_PUSH (page Notifications), avec une date (avec ou sans heure)
+  assert.match(list, /timeField\.hidden = !withDue \|\| !dueDate;\s*(\/\/ [^\n]*\s*)+remindField\.hidden = !withDue \|\| !dueDate;/);
+  assert.match(list, /if \(enabled\.due && dueTime !== savedDueTime\) changes\.dueTime = dueTime; \/\/ null : sans heure/);
+  assert.match(list, /const checked = cleanReminders\(dueDate \? reminders : \[\], \{ hasTime: Boolean\(dueTime\), time: dueTime \}\);/);
   assert.match(list, /const timeInput = h\('input', \{ class: 'due-picker__input', type: 'time', step: '60' \}\);/);
   // Rien d'écrit en HTML ; le rappel n'est jamais sur la page publique
   for (const file of ['public/js/due-time.js', 'public/js/screens/list.js', 'public/js/format.js']) assert.doesNotMatch(read(file).replace(/\/\/.*$/gm, ''), /innerHTML|outerHTML|insertAdjacentHTML/, file);

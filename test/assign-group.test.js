@@ -292,7 +292,7 @@ test('écran : « Plusieurs personnes… » et « Chacun son tour… » (tâche 
 
 test('fiche d\'une tâche : lignes résumées, sous-pages, Retour et Échap reviennent à la fiche, pas de quantité', () => {
   const list = read('public/js/screens/list.js');
-  assert.match(list, /const dueSub = tasks \? subpage\(t\('liste\.fiche\.echeance'\), 'calendar', \[dueField, timeField, remindField\]\) : null;/);
+  assert.match(list, /const dueSub = tasks \? subpage\(t\('liste\.fiche\.echeance'\), 'calendar', \[dueField, timeField, remindField, customPage\]\) : null;/);
   assert.match(list, /const repeatSub = tasks \? subpage\(t\('liste\.fiche\.repete'\), 'repeat', \[repeatField\]\) : null;/);
   assert.match(list, /const assignSub = tasks \? subpage\(t\('liste\.fiche\.pour'\), 'users', \[assignField\]\) : null;/);
   assert.equal(fr['liste.fiche.echeance'], 'Échéance');

@@ -22,7 +22,7 @@ export default {
           'Add, with a store (“Multi” list): ‘Add milk at Costco to the Saturday list.’',
           'Check: ‘Check off the bread and the butter.’ Uncheck: ‘Uncheck the milk.’',
           'Priority and due date (task list): ‘Make the Light bulb task high priority, due Friday.’',
-          'Time and reminder ([[heure]]): ‘Dentist Thursday at 2 pm, remind me an hour before.’ ‘No more reminder for the dentist.’',
+          'Time and reminders ([[heure]]): ‘Dentist Thursday at 2 pm, remind me the day before and an hour before.’ ‘No more reminder for the dentist.’',
           'Assign ([[attribuer]]): ‘Give the light bulb task to Léa.’ ‘What do I have to do this week?’ ‘The garage, for Léa and Marc.’ ‘Trash every Monday, taking turns: Léa, Marc, Zoé.’',
           'Task that repeats ([[repeter]]): ‘Trash, every Monday and Thursday.’ ‘Rent, on the 5th of every month.’ ‘The meeting, on the first Monday of the month.’ ‘Descaling, every 6 months.’ ‘Stop repeating the watering.’ The assistant tells you the next date. If it checks a task that repeats, the task comes back on its next date, and the assistant tells you that date.',
           'Rename or add details: ‘Rename milk to 2% milk’, ‘Add the note organic to the apples.’',
@@ -43,7 +43,7 @@ export default {
         'When you connect an assistant, Listo\'s “Authorize an AI assistant” screen lets you choose:',
         { ul: [
           '“Read only” (selected at first): the assistant can read your lists, your notes, your projects and your agenda, without changing anything.',
-          '“Read and write”: on top of that, the assistant can add items, check or uncheck them, and change their name, quantity, note, priority, due date (date, time, reminder), repeat, the person they\'re assigned to, their aisle or their store; create lists, change the settings of yours or move them to the trash ([[claude-listes]]); and, for notes, create notes, add to them, replace their text, set their labels, create a label or move a note to the trash ([[claude-notes]]); and, in your projects, depending on your role, create and edit projects, columns, labels, cards and comments ([[claude-projets]]); and, in the Agenda, create appointments, edit those you can edit and delete yours ([[claude-agenda]]).',
+          '“Read and write”: on top of that, the assistant can add items, check or uncheck them, and change their name, quantity, note, priority, due date (date, time, reminders), repeat, the person they\'re assigned to, their aisle or their store; create lists, change the settings of yours or move them to the trash ([[claude-listes]]); and, for notes, create notes, add to them, replace their text, set their labels, create a label or move a note to the trash ([[claude-notes]]); and, in your projects, depending on your role, create and edit projects, columns, labels, cards and comments ([[claude-projets]]); and, in the Agenda, create appointments, edit those you can edit and delete yours ([[claude-agenda]]).',
         ] },
         'You also choose “All my lists, notes, projects and agenda” or “Some lists”. With “Some lists”, the assistant sees no notes, no projects and no appointments at all, and doesn\'t create lists. Even with “Read and write”, the assistant can only write where you yourself can write: if you have the “Read only” right on a list, a note, a project or an appointment, it can only read it.',
       ],
@@ -130,8 +130,8 @@ export default {
       blocks: [
         'An AI assistant sees your appointments as you do ([[rendez-vous]]): yours and those shared with you, with your right on each one, never other people\'s appointments or your trash. It acts on your behalf: an appointment it creates is yours, shared with no one; when it edits or cancels one, the people of the appointment are told just as if you had done it yourself ([[rendez-vous]]). The tasks and cards of the “Agenda” stay with its list and project tools.',
         { ul: [
-          'Read: your appointments between two dates (a month from today if you don\'t say, a year at most), each time of a repeating appointment on its own line; then a whole appointment: times, place, note, repeat, reminder, people (by first name) and its next times.',
-          'Create: title, date, times or “All day”, place, note, repeat and reminder, like the “New appointment” sheet. It never chooses people: you share the appointment yourself in Listo.',
+          'Read: your appointments between two dates (a month from today if you don\'t say, a year at most), each time of a repeating appointment on its own line; then a whole appointment: times, place, note, repeat, reminders, people (by first name) and its next times.',
+          'Create: title, date, times or “All day”, place, note, repeat and reminders (two at most), like the “New appointment” sheet. It never chooses people: you share the appointment yourself in Listo.',
           'Edit (owner and “Can edit”): only what you ask for. For a repeating appointment, as in the app: “This appointment only”, “This one and the following ones” or “All”. It must ask you to confirm before changing “All” or “This one and the following ones”.',
           'Delete (your appointments only): “This appointment only” cancels one time; “This one and the following ones” stops the repeat; the whole appointment goes to the “Trash” in Settings, “Appointments” tab, where you can restore it for 30 days. It must always ask you to confirm first; it can never delete it for good.',
           'With the “Read only” right on an appointment, it can only read it, even with “Read and write”.',

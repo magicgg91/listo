@@ -43,6 +43,9 @@ html, body { height: 100%; margin: 0; }
 .subpage__bar { display: flex; align-items: center; gap: 4px; margin-left: -10px; }
 .subpage__title { margin: 0; font-size: 20px; font-weight: 700; }
 .subpage__title:focus { outline: none; }
+/* « Rappel personnalisé » dans la sous-page « Échéance » d'une tâche
+   (screens/list.js, kit 16.64) : seule la feuille personnalisée reste */
+.subpage.is-custom > :not(.reminder-sub) { display: none !important; }
 /* Raccourcis de date : trois boutons de même largeur, une ligne (texte un
    peu plus petit sur les très petits écrans) */
 .due-shortcuts--row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }

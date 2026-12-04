@@ -20,8 +20,11 @@
 //   le … (une date comprise) ou après N fois (2 à 500). '2week' (« toutes
 //   les 2 semaines », d'avant le 3 décembre 2026, changé par la migration
 //   57) se lit encore 'week' tous les 2 ;
-// - un rappel facultatif : 15 min avant, 1 h avant, la veille (24 h avant
-//   l'heure ; pour « Toute la journée », la veille à 18:00).
+// - jusqu'à deux rappels (décisions du 4 décembre 2026,
+//   docs/cadrage-rappels.md) : des règles de la liste commune
+//   (public/js/reminders.js, la même que les tâches et les cartes) ; pour
+//   « Toute la journée », seulement des rappels « à une heure précise »
+//   (la veille à 18:00, le jour même à 8:00, ou personnalisé).
 //
 // Fois d'une répétition (« occurrences ») : calculées ici seulement, par
 // leur rang depuis la première fois (jamais de pas à pas d'un jour sur
@@ -35,6 +38,8 @@
 // supprimer compris), 'edit' (« Peut modifier » : les champs et la
 // répétition, jamais partager ni supprimer), 'read' (« Lecture seule » :
 // lire). Toute autre personne, l'Admin compris : rien (404 côté serveur).
+
+import { cleanReminders, legacyReminders, reminderMoments, withoutTimeRules } from './reminders.js';
 
 export const APPOINTMENT_TITLE_MAX = 200;
 export const APPOINTMENT_PLACE_MAX = 200;
@@ -53,11 +58,6 @@ export const APPOINTMENT_WRITES_PER_HOUR = 600;
 // des tâches, repeat.js)
 export const APPOINTMENT_REPEATS = ['day', 'week', 'month', 'year'];
 export const REPEAT_INTERVAL_MAX = { day: 365, week: 52, month: 24, year: 10 };
-// Rappels : minutes avant le début (1440 : la veille)
-export const APPOINTMENT_REMINDERS = [15, 60, 1440];
-// « Toute la journée » : seulement « La veille » (à 18:00)
-export const ALL_DAY_REMINDERS = [1440];
-export const ALL_DAY_EVE_TIME = '18:00';
 // Droits donnés au partage, comme les listes (appointment_members.access)
 export const APPOINTMENT_ACCESS = ['modification', 'lecture'];
 // Portées d'une modification ou d'une suppression d'un rendez-vous qui se
@@ -312,25 +312,13 @@ export function countOn(appointments, day) {
 
 // --- Rappels ---
 
-// Moment du rappel d'une fois (millisecondes, heure locale de la machine
-// qui calcule), ou null sans rappel. La veille d'un rendez-vous « Toute la
-// journée » : 18:00 la veille.
-export function reminderMoment(occurrence, remindBefore) {
-  if (!occurrence || !APPOINTMENT_REMINDERS.includes(remindBefore)) return null;
-  const [y, m, d] = occurrence.date.split('-').map(Number);
-  if (occurrence.allDay) {
-    if (remindBefore !== 1440) return null;
-    const [hh, mm] = ALL_DAY_EVE_TIME.split(':').map(Number);
-    return new Date(y, m - 1, d - 1, hh, mm, 0, 0).getTime();
-  }
-  if (!isTime(occurrence.start)) return null;
-  const [hh, mm] = occurrence.start.split(':').map(Number);
-  return new Date(y, m - 1, d, hh, mm, 0, 0).getTime() - remindBefore * 60 * 1000;
-}
-
-// Signature d'un rappel : changer la date, l'heure ou le délai en donne une
-// nouvelle (le rappel peut alors partir de nouveau, une fois)
-export const reminderSignature = (occurrence, remindBefore) => `${occurrence.date} ${occurrence.allDay ? 'jour' : occurrence.start} ${remindBefore}`;
+// Moments des rappels d'une fois (millisecondes, heure locale de la machine
+// qui calcule), avec les règles de la série (public/js/reminders.js) : une
+// fois déplacée (« Ce rendez-vous seulement ») les calcule sur sa nouvelle
+// date et sa nouvelle heure ; « Toute la journée » : seulement les rappels
+// « à une heure précise »
+export const occurrenceReminderMoments = (occurrence, rules) => (occurrence
+  ? reminderMoments(rules, occurrence.date, occurrence.allDay ? null : occurrence.start) : []);
 
 // --- Droits ---
 
@@ -367,7 +355,7 @@ export function cleanNote(value) {
 // Problème d'un rendez-vous complet (après une création ou une
 // modification) : le nom du texte de refus (public/js/i18n/fr/ops.js), ou
 // null. a : { title, date, allDay, start, end, place, note, repeat,
-// repeatInterval, repeatUntil, repeatCount, remindBefore }.
+// repeatInterval, repeatUntil, repeatCount, reminders }.
 export function appointmentProblem(a) {
   if (typeof a.title !== 'string' || !a.title.length) return 'ops.rdv.titreManquant';
   if ([...a.title].length > APPOINTMENT_TITLE_MAX) return 'ops.rdv.titreTropLong';
@@ -389,18 +377,18 @@ export function appointmentProblem(a) {
   if (a.repeatUntil !== null && a.repeatCount !== null) return 'ops.rdv.finRepetitionInvalide';
   if (a.repeatUntil !== null && (!isDate(a.repeatUntil) || a.repeatUntil < a.date)) return 'ops.rdv.finRepetitionInvalide';
   if (a.repeatCount !== null && (!Number.isInteger(a.repeatCount) || a.repeatCount < REPEAT_COUNT_MIN || a.repeatCount > REPEAT_COUNT_MAX)) return 'ops.rdv.nombreFoisInvalide';
-  if (a.remindBefore !== null) {
-    if (!APPOINTMENT_REMINDERS.includes(a.remindBefore)) return 'ops.rdv.rappelInvalide';
-    if (a.allDay && !ALL_DAY_REMINDERS.includes(a.remindBefore)) return 'ops.rdv.rappelInvalide';
-  }
+  // Rappels : la règle commune (au plus deux, distincts ; « avant le
+  // début » seulement avec une heure)
+  const reminders = cleanReminders(a.reminders ?? [], { hasTime: !a.allDay, time: a.allDay ? null : a.start });
+  if (reminders.error) return reminders.error;
   return null;
 }
 
 // Champs d'une modification reçue (création, « Tous », « Celui-ci et les
 // suivants ») : seulement les champs connus, nettoyés ; une valeur d'un
 // mauvais type est gardée telle quelle (appointmentProblem la refusera)
-export const SERIES_FIELDS = ['title', 'date', 'allDay', 'start', 'end', 'place', 'note', 'repeat', 'repeatInterval', 'repeatUntil', 'repeatCount', 'remindBefore'];
-// « Ce rendez-vous seulement » : pas la répétition ni le rappel
+export const SERIES_FIELDS = ['title', 'date', 'allDay', 'start', 'end', 'place', 'note', 'repeat', 'repeatInterval', 'repeatUntil', 'repeatCount', 'reminders'];
+// « Ce rendez-vous seulement » : pas la répétition ni les rappels
 export const OCCURRENCE_FIELDS = ['title', 'date', 'allDay', 'start', 'end', 'place', 'note'];
 
 export function cleanFields(fields, allowed = SERIES_FIELDS) {
@@ -411,9 +399,16 @@ export function cleanFields(fields, allowed = SERIES_FIELDS) {
     const value = fields[name];
     if (name === 'title' || name === 'place') out[name] = typeof value === 'string' ? cleanLine(value) : value === null && name === 'place' ? '' : value;
     else if (name === 'note') out[name] = typeof value === 'string' ? cleanNote(value) : value === null ? '' : value;
-    else if (['start', 'end', 'repeat', 'repeatUntil', 'repeatCount', 'remindBefore'].includes(name)) out[name] = value === '' ? null : value;
+    else if (['start', 'end', 'repeat', 'repeatUntil', 'repeatCount'].includes(name)) out[name] = value === '' ? null : value;
+    else if (name === 'reminders') out[name] = value === '' || value === null ? [] : value;
     else if (name === 'repeatInterval') out[name] = value === '' || value === null ? 1 : value;
     else out[name] = value;
+  }
+  // Ancien champ « remindBefore » (minutes) d'une version d'avant le
+  // 4 décembre 2026 (opération gardée hors ligne) : lu par withChanges, qui
+  // sait si le rendez-vous est « Toute la journée »
+  if (allowed.includes('reminders') && !Object.hasOwn(fields, 'reminders') && Object.hasOwn(fields, 'remindBefore')) {
+    out.remindBefore = fields.remindBefore === '' ? null : fields.remindBefore;
   }
   // « Toutes les 2 semaines » d'une version d'avant le 3 décembre 2026
   // (opération gardée hors ligne) : des semaines, tous les 2
@@ -428,9 +423,14 @@ export function cleanFields(fields, allowed = SERIES_FIELDS) {
 // puis ce qui en découle (« Toute la journée » : pas d'heures ; plus de
 // répétition : plus de fin de répétition, « tous les 1 » ; une autre unité
 // sans N donné : N ramené dans ses bornes ; une fin choisie remplace
-// l'autre ; un rappel qui ne vaut pas pour « Toute la journée » part)
+// l'autre ; « Toute la journée » : les rappels « avant le début » partent)
 export function withChanges(appointment, changes) {
   const next = { ...appointment, ...changes };
+  if (Object.hasOwn(changes, 'remindBefore')) {
+    next.reminders = legacyReminders(changes.remindBefore, { allDay: next.allDay === true });
+    delete next.remindBefore;
+  }
+  if (next.reminders === undefined || next.reminders === null) next.reminders = [];
   if (next.repeatInterval === undefined || next.repeatInterval === null) next.repeatInterval = 1;
   if (next.repeat === '2week' && !Object.hasOwn(changes, 'repeat')) {
     // Copie locale d'avant la migration 57 : lue comme le serveur l'a changée
@@ -443,7 +443,7 @@ export function withChanges(appointment, changes) {
   if (next.allDay === true) {
     next.start = null;
     next.end = null;
-    if (next.remindBefore !== null && !ALL_DAY_REMINDERS.includes(next.remindBefore)) next.remindBefore = null;
+    if (!Object.hasOwn(changes, 'reminders') && Array.isArray(next.reminders)) next.reminders = withoutTimeRules(next.reminders);
   }
   if (next.end === undefined) next.end = null;
   if (!next.repeat) {
@@ -460,7 +460,7 @@ export function withChanges(appointment, changes) {
 // qu'elle sera) : mêmes règles que le rendez-vous, sans la répétition
 export function occurrenceProblem(occurrence) {
   return appointmentProblem({
-    ...occurrence, repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, remindBefore: null,
+    ...occurrence, repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, reminders: [],
   });
 }
 

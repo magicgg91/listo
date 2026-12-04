@@ -28,10 +28,10 @@ export default {
     },
     {
       id: 'p-taches',
-      title: "Tasks: priority, due date, time, reminder, repeat, assignment",
+      title: "Tasks: priority, due date, time, reminders, repeat, assignment",
       blocks: [{ ul: [
         "Priority (low, normal, high) and due date, enabled list by list ([[modifier]]).",
-        "A time, and a reminder chosen task by task ([[heure]]).",
+        "A time, and up to two reminders chosen task by task, from a single list of choices or “Custom…” ([[heure]]).",
         "Tasks that repeat: every N days, weeks (on certain days of the week), months or years ([[repeter]]).",
         "Assign a task to a person on the list, and see “Mine” ([[attribuer]]).",
         "Put subtasks under a main task ([[sous-taches]]).",
@@ -89,7 +89,7 @@ export default {
       title: "Agenda",
       blocks: [{ ul: [
         "A single screen for everything that has a date: your appointments, tasks with a due date and, if you choose, a project's dated cards; in the “List” view or as a month “Calendar” ([[echeances]]).",
-        "Appointments tied to no list: times or all day, place, note, repeat (every N days, weeks, months or years), reminder ([[rendez-vous]]).",
+        "Appointments tied to no list: times or all day, place, note, repeat (every N days, weeks, months or years), two reminders at most ([[rendez-vous]]).",
         "An appointment is shared with people on Listo (“Edit” or “Read”); what's new, notifications and a 30-day trash, like lists ([[rendez-vous]]).",
         "An “Agenda” tile at the top of Home, with today's appointments; the “Agenda” can be disabled for you alone, without deleting anything ([[echeances]]).",
         "An AI assistant can read your appointments and, if you allow it, create, edit or delete them ([[claude-agenda]]).",

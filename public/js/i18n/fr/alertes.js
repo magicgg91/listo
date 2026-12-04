@@ -74,6 +74,9 @@ export default {
   'alertes.carte.rappel.aujourdhui': 'Rappel : une carte aujourd\'hui à {time}',
   'alertes.carte.rappel.demain': 'Rappel : une carte demain à {time}',
   'alertes.carte.rappel.date': 'Rappel : une carte le {date} à {time}',
+  'alertes.carte.rappel.journee.aujourdhui': 'Rappel : une carte aujourd\'hui',
+  'alertes.carte.rappel.journee.demain': 'Rappel : une carte demain',
+  'alertes.carte.rappel.journee.date': 'Rappel : une carte le {date}',
   'alertes.carte.dansProjet': 'Dans « {project} »',
   'alertes.projet.partage': '{actor} a partagé le projet « {project} » avec vous',
   'alertes.projet.droit.modifier': 'Vous pouvez modifier toutes les cartes et les colonnes.',
@@ -102,11 +105,17 @@ export default {
   'alertes.rappel.aujourdhui': 'Rappel : une tâche aujourd\'hui à {time}',
   'alertes.rappel.demain': 'Rappel : une tâche demain à {time}',
   'alertes.rappel.date': 'Rappel : une tâche le {date} à {time}',
+  'alertes.rappel.journee.aujourdhui': 'Rappel : une tâche aujourd\'hui',
+  'alertes.rappel.journee.demain': 'Rappel : une tâche demain',
+  'alertes.rappel.journee.date': 'Rappel : une tâche le {date}',
   // e) Rappel d'une tâche (avec le détail : titre, puis texte)
   'alertes.rappel.detail': 'Rappel : {name}',
   'alertes.rappel.detail.aujourdhui': 'Aujourd\'hui à {time} · « {list} »',
   'alertes.rappel.detail.demain': 'Demain à {time} · « {list} »',
   'alertes.rappel.detail.date': 'Le {date} à {time} · « {list} »',
+  'alertes.rappel.detail.journee.aujourdhui': 'Aujourd\'hui · « {list} »',
+  'alertes.rappel.detail.journee.demain': 'Demain · « {list} »',
+  'alertes.rappel.detail.journee.date': 'Le {date} · « {list} »',
 
   // Notification test (server/push.js)
   'alertes.test.corps': 'Notification test : les notifications arrivent bien sur cet appareil.',

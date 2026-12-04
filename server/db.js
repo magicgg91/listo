@@ -1388,6 +1388,81 @@ export const MIGRATIONS = [
   ALTER TABLE appointments ADD COLUMN repeat_interval INTEGER NOT NULL DEFAULT 1 CHECK (repeat_interval BETWEEN 1 AND 365);
   UPDATE appointments SET repeat = 'week', repeat_interval = 2, changed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE repeat = '2week';
   `,
+
+  // --- Migration 58 : deux rappels, une seule liste de choix, rappel
+  // personnalisé (4 décembre 2026, docs/cadrage-rappels.md ; règles dans
+  // public/js/reminders.js) ---
+  // reminders (items, cards, appointments) remplace remind_before : une ou
+  // deux règles séparées par une virgule, du plus tôt au plus tard (NULL :
+  // aucun) ; « b<minutes> » avant l'heure, « d<jours>@HH:MM » le jour de
+  // l'échéance moins N jours à cette heure. Conversion : m -> b<m> ;
+  // rendez-vous « Toute la journée » avec 1440 (la veille à 18:00) ->
+  // d1@18:00.
+  // reminders_set_at : posé par le serveur à chaque changement de la date,
+  // de l'heure, de « Toute la journée », de la répétition ou des rappels
+  // (et quand une tâche qui se répète passe à sa fois suivante) ; un moment
+  // antérieur ne part jamais. Posé ici à l'heure de la migration partout :
+  // aucun rappel déjà passé ne repart, aucun rappel futur n'est perdu.
+  // Suivi des envois : une ligne PAR MOMENT remis (« AAAA-MM-JJTHH:MM »,
+  // heure locale), notée avant la remise : item_reminders remplace
+  // push_reminders ; card_reminders et appointment_reminders sont recréées
+  // (vides) avec la colonne moment. Les colonnes remind_before sont
+  // retirées (avec leur contrainte).
+  (db) => {
+    const now = new Date().toISOString();
+    const rules = "reminders TEXT CHECK (reminders IS NULL OR (length(reminders) BETWEEN 2 AND 20 AND reminders GLOB '[bd]*'))";
+    db.exec(`
+      ALTER TABLE items ADD COLUMN ${rules};
+      ALTER TABLE items ADD COLUMN reminders_set_at TEXT;
+      ALTER TABLE cards ADD COLUMN ${rules};
+      ALTER TABLE cards ADD COLUMN reminders_set_at TEXT;
+      ALTER TABLE appointments ADD COLUMN ${rules};
+      ALTER TABLE appointments ADD COLUMN reminders_set_at TEXT;
+      UPDATE items SET reminders = 'b' || remind_before WHERE remind_before IS NOT NULL;
+      UPDATE cards SET reminders = 'b' || remind_before WHERE remind_before IS NOT NULL;
+      UPDATE appointments SET reminders = CASE WHEN all_day = 1 THEN (CASE WHEN remind_before = 1440 THEN 'd1@18:00' END) ELSE 'b' || remind_before END
+        WHERE remind_before IS NOT NULL;
+
+      DROP TABLE push_reminders;
+      CREATE TABLE item_reminders (
+        item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+        moment  TEXT NOT NULL CHECK (length(moment) = 16),
+        sent_at TEXT NOT NULL,
+        PRIMARY KEY (item_id, moment)
+      );
+      CREATE INDEX item_reminders_sent ON item_reminders(sent_at);
+
+      DROP TABLE card_reminders;
+      CREATE TABLE card_reminders (
+        card_id TEXT    NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        moment  TEXT    NOT NULL CHECK (length(moment) = 16),
+        sent_at TEXT    NOT NULL,
+        PRIMARY KEY (card_id, user_id, moment)
+      );
+      CREATE INDEX card_reminders_sent ON card_reminders(sent_at);
+
+      DROP INDEX appointment_reminders_sent;
+      DROP TABLE appointment_reminders;
+      CREATE TABLE appointment_reminders (
+        appointment_id TEXT    NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
+        user_id        INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        occurrence     TEXT    NOT NULL CHECK (length(occurrence) = 10),
+        moment         TEXT    NOT NULL CHECK (length(moment) = 16),
+        sent_at        TEXT    NOT NULL,
+        PRIMARY KEY (appointment_id, user_id, occurrence, moment)
+      );
+      CREATE INDEX appointment_reminders_sent ON appointment_reminders(sent_at);
+
+      ALTER TABLE items DROP COLUMN remind_before;
+      ALTER TABLE cards DROP COLUMN remind_before;
+      ALTER TABLE appointments DROP COLUMN remind_before;
+    `);
+    const stamp = db.prepare('UPDATE items SET reminders_set_at = ?');
+    stamp.run(now);
+    db.prepare('UPDATE cards SET reminders_set_at = ?').run(now);
+    db.prepare('UPDATE appointments SET reminders_set_at = ?').run(now);
+  },
 ];
 
 // Migration 55 : la table inbox recréée pour accepter la cible

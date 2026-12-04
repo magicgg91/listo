@@ -22,7 +22,7 @@ import {
   appointmentRepeatText, clampInterval, REPEAT_INTERVAL_MAX, REPEAT_RULE_MAX, REPEAT_UNIT_CHOICES,
 } from '../public/js/repeat.js';
 import {
-  occurrencesBetween, dateAtIndex, indexOfDate, occurrenceCount, lastDate, nextOccurrence, reminderMoment, appointmentProblem, withChanges, cleanFields,
+  occurrencesBetween, dateAtIndex, indexOfDate, occurrenceCount, lastDate, nextOccurrence, occurrenceReminderMoments, appointmentProblem, withChanges, cleanFields,
 } from '../public/js/appointments.js';
 import { emptyState, loadSync, applyOp } from '../public/js/store.js';
 import { appointmentEntries } from '../public/js/deadlines.js';
@@ -218,7 +218,7 @@ test('serveur : « Tous les 6 mois, le 15 » enregistré, cocher la fait revenir
 
 const appointment = (extra = {}) => ({
   id: 'a', title: 'Judo', date: '2026-11-02', allDay: false, start: '18:30', end: '19:30', place: '', note: '',
-  repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, remindBefore: null, exceptions: [], ...extra,
+  repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, reminders: [], exceptions: [], ...extra,
 });
 const dates = (a, from, to) => occurrencesBetween(a, from, to).map((o) => o.date);
 
@@ -242,7 +242,7 @@ test('rendez-vous : fois par le rang avec un intervalle (semaines, mois le 31, a
   assert.equal(nextOccurrence(appointment({ date: '2026-06-15', repeat: 'year', repeatInterval: 10, allDay: true, start: null, end: null }), '2027-01-01').date, '2036-06-15');
   assert.equal(nextOccurrence(appointment({ repeat: 'week', repeatInterval: 52 }), '2026-11-03').date, '2027-11-01');
   // Rappels : sur les seules fois de la série
-  const reminded = occurrencesBetween(appointment({ repeat: 'week', repeatInterval: 3, remindBefore: 60 }), '2026-11-01', '2026-11-30').map((o) => new Date(reminderMoment(o, 60)).getDate());
+  const reminded = occurrencesBetween(appointment({ repeat: 'week', repeatInterval: 3, reminders: ['b60'] }), '2026-11-01', '2026-11-30').map((o) => new Date(occurrenceReminderMoments(o, ['b60'])[0]).getDate());
   assert.deepEqual(reminded, [2, 23]);
 });
 
@@ -279,7 +279,7 @@ test('migration 57 : colonne repeat_interval (1 à 365), \'2week\' devient des s
   db.pragma('foreign_keys = ON');
   migrate(db);
   t.after(() => db.close());
-  assert.equal(schemaVersion(db), 57);
+  assert.equal(schemaVersion(db), 58);
   const rows = Object.fromEntries(db.prepare('SELECT id, repeat, repeat_interval, changed_at FROM appointments').all().map((r) => [r.id, r]));
   assert.deepEqual([rows.piscine.repeat, rows.piscine.repeat_interval], ['week', 2]);
   assert.notEqual(rows.piscine.changed_at, 'c', 'envoyé de nouveau aux téléphones');
@@ -302,7 +302,7 @@ test('rendez-vous, serveur et téléphone hors ligne : même effet (créer avec 
   const NOW = '2026-11-01T10:00:00.000Z';
   const [judo, next, piscine, bad] = [uuid(), uuid(), uuid(), uuid()];
   const ops = [
-    { type: 'appointment.create', appointmentId: judo, fields: { title: 'Judo', date: '2026-11-02', allDay: false, start: '18:30', end: '19:30', repeat: 'week', repeatInterval: 3, repeatCount: 6, remindBefore: 60 } },
+    { type: 'appointment.create', appointmentId: judo, fields: { title: 'Judo', date: '2026-11-02', allDay: false, start: '18:30', end: '19:30', repeat: 'week', repeatInterval: 3, repeatCount: 6, reminders: ['b60'] } },
     { type: 'appointment.update', appointmentId: judo, scope: 'this', occurrence: '2026-11-23', fields: { start: '17:00', end: '18:00' } },
     { type: 'appointment.delete', appointmentId: judo, scope: 'this', occurrence: '2026-12-14' },
     // Celui-ci et les suivants : à partir de la 3e fois (14 décembre), 4 fois restent

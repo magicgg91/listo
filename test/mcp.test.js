@@ -231,7 +231,7 @@ test('sorties : seulement les champs prévus, aucun nom de personne, contenu pr�
   // Avec les cochés ; tâches avec priorité et échéance
   assert.equal(data(await c.tool('read_list', { list_id: h.ids.courses, include_checked: true })).items.length, 3);
   const maison = data(await c.tool('read_list', { list_id: h.ids.maison }));
-  assert.deepEqual(maison.items, [{ id: h.ids.ampoule, name: 'Ampoule', quantity: '', checked: false, priority: 'high', due_date: '2026-11-05' }]);
+  assert.deepEqual(maison.items, [{ id: h.ids.ampoule, name: 'Ampoule', quantity: '', checked: false, priority: 'high', due_date: '2026-11-05', reminders: [] }], 'avec une échéance : reminders, même vide');
   assert.equal(maison.list.type, 'tasks');
 });
 

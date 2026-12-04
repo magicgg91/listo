@@ -60,7 +60,9 @@ import { app, onDataChange, refreshData } from '../app.js';
 import { syncPill, openMenu, openSheet, openPanel, toast, drawWhenIdle, confirmDialog } from '../ui.js';
 import { t, formatDate } from '../i18n.js';
 import { dueDateLabel, namesList } from '../format.js';
-import { REMINDERS, isDueTime, timeLabel } from '../due-time.js';
+import { isDueTime, timeLabel } from '../due-time.js';
+import { cleanReminders, withoutTimeRules, remindersSummary } from '../reminders.js';
+import { remindersField, customReminderPanel } from './reminders-field.js';
 import {
   projectRights, cleanCardTitle, cleanLinkUrl, cleanLinkTitle, assignableRole, isCardPriority, CARD_PRIORITIES, deadlinesOn,
   CARD_TITLE_MAX, LABELS_PER_CARD_MAX, ASSIGNEES_MAX, LINKS_PER_CARD_MAX, LINK_TITLE_MAX, LINK_URL_MAX,
@@ -249,19 +251,18 @@ function peopleValue(card, project) {
   ];
 }
 
-// --- Échéance, heure, rappel, « Fait » (5.3) ---
-
-const REMIND_TEXTS = { 0: 'projets.rappel.aLHeure', 15: 'projets.rappel.15', 30: 'projets.rappel.30', 60: 'projets.rappel.60', 120: 'projets.rappel.120', 1440: 'projets.rappel.veille' };
+// --- Échéance, heure, rappels, « Fait » (5.3) ---
 
 // Feuille « Échéance » : la date (sélecteur du téléphone), l'heure
-// facultative, le rappel (seulement avec une heure) ; « Retirer
-// l'échéance » quand il y en a une
+// facultative, jusqu'à deux rappels (avec une date ; la liste commune de
+// reminders.js, screens/reminders-field.js : sans heure, la liste « sans
+// heure ») ; « Retirer l'échéance » quand il y en a une
 export function openDueSheet(cardId) {
   const start = foundCard(cardId);
   if (!start || !rightsOn(start.card, start.project).edit || !deadlinesOn(start.project)) return null;
   let date = start.card.dueDate ?? null;
   let time = start.card.dueTime ?? null;
-  let remind = start.card.remindBefore ?? null;
+  let reminders = [...(start.card.reminders ?? [])];
   const picker = (input, text) => {
     input.addEventListener('click', () => {
       try {
@@ -288,21 +289,46 @@ export function openDueSheet(cardId) {
     time = null;
     draw();
   } }, t('projets.echeance.effacerHeure'));
-  const remindText = h('span', { class: 'input__value' });
-  const remindSelect = h('select', { class: 'due-picker__input' }, REMINDERS.map(([minutes, label]) => h('option', { value: minutes === null ? '' : String(minutes) }, t(label))));
-  remindSelect.addEventListener('change', () => {
-    remind = remindSelect.value === '' ? null : Number(remindSelect.value);
-    draw();
+  // « Personnalisé… » : une feuille par-dessus celle-ci (fenêtre sur
+  // ordinateur) ; rien n'est changé avant « OK »
+  const openCustom = ({ index, rule, other }) => {
+    const custom = openSheet({
+      title: t('rappels.perso.titre'),
+      content: customReminderPanel({
+        kind: 'card', date, time, rule, other,
+        onCancel: () => custom.close(),
+        onOk: (value) => {
+          custom.close();
+          const next = [...reminders];
+          next[index] = value;
+          reminders = next.filter(Boolean);
+          draw();
+        },
+      }).element,
+      pc: 'modal',
+      size: 'sm',
+    });
+  };
+  const remindersControl = remindersField({
+    onChange: (rules) => {
+      reminders = rules;
+      draw();
+    },
+    onCustom: openCustom,
   });
-  const remindField = h('div', { class: 'field' }, h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('projets.echeance.rappel')),
-    h('div', { class: 'due-picker' }, h('span', { class: 'input input--select', 'aria-hidden': 'true' }, remindText, icon('chev-d')), remindSelect),
-    h('p', { class: 'field__hint' }, t('projets.echeance.rappel.aide')));
+  const remindField = remindersControl.element;
   const saveButton = h('button', { class: 'btn btn--primary', type: 'button', onClick: () => {
+    // Vérifiés (la même règle que le serveur), rangés du plus tôt au plus tard
+    const checked = cleanReminders(reminders, { hasTime: Boolean(time), time });
+    if (checked.error) {
+      toast(t(checked.error));
+      return;
+    }
     sheet.close();
-    projectActions.setCardDue(cardId, { date, time, remindBefore: time ? remind : null });
+    projectActions.setCardDue(cardId, { date, time, reminders: checked.rules });
   } }, t('projets.enregistrer'));
   function draw() {
-    if (!time) remind = null;
+    if (!time) reminders = withoutTimeRules(reminders);
     const dateLabel = date ? dueDateLabel(date) : t('projets.echeance.choisirDate');
     replace(dateText, icon('calendar', 'icon--sm'), dateLabel);
     dateInput.value = date ?? '';
@@ -312,11 +338,8 @@ export function openDueSheet(cardId) {
     timeInput.value = time ?? '';
     timeInput.setAttribute('aria-label', t('projets.echeance.heure.lu', { label: timeShown }));
     clearTime.hidden = !time;
-    remindField.hidden = !time;
-    remindSelect.value = remind === null ? '' : String(remind);
-    const remindLabel = t(REMINDERS.find(([minutes]) => minutes === remind)?.[1] ?? 'repetition.rappel.aucun');
-    replace(remindText, icon('bell', 'icon--sm'), remindLabel);
-    remindSelect.setAttribute('aria-label', t('projets.echeance.rappel.lu', { label: remindLabel }));
+    remindField.hidden = !date;
+    remindersControl.set({ rules: reminders, hasTime: Boolean(time), time, hint: t('projets.echeance.rappel.aide') });
     saveButton.disabled = !date;
   }
   const sheet = openSheet({
@@ -344,7 +367,7 @@ export function openDueSheet(cardId) {
 }
 
 // L'échéance d'une carte ouverte : la case « Fait » puis la date et
-// l'heure (un bouton qui ouvre la feuille), sur une ligne ; le rappel
+// l'heure (un bouton qui ouvre la feuille), sur une ligne ; les rappels
 // dessous, en petit ; sans échéance, « + Ajouter une échéance »
 function dueValue(card, project) {
   const can = rightsOn(card, project).edit;
@@ -363,9 +386,10 @@ function dueValue(card, project) {
   const date = can
     ? h('button', { class: 'kdue__date', type: 'button', 'aria-haspopup': 'dialog', 'aria-label': t('projets.echeance.modifier.lu', { label: due.label }), onClick: () => openDueSheet(card.id) }, chip)
     : h('span', { class: 'kdue__date', role: 'img', 'aria-label': due.label }, chip);
+  // Rappels : « Rappels la veille et à l'heure » (peut passer à la ligne)
   return h('div', { class: 'kdue' }, doneBox, date,
-    card.remindBefore !== null && card.remindBefore !== undefined && card.dueTime
-      ? h('span', { class: 'kdue__remind' }, icon('bell', 'icon--sm'), t(REMIND_TEXTS[card.remindBefore] ?? 'projets.rappel.60')) : null);
+    card.reminders?.length
+      ? h('span', { class: 'kdue__remind' }, icon('bell', 'icon--sm'), remindersSummary(card.reminders, { capital: true })) : null);
 }
 
 // --- Priorité (5.5) : basse, normale, élevée, quand l'option du projet est

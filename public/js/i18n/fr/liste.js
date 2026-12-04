@@ -263,10 +263,8 @@ export default {
 
   // Fiche : heure et rappel
   'liste.fiche.heure': 'Heure (facultative)',
-  'liste.fiche.rappel': 'Rappel',
   'liste.fiche.aucuneHeure': 'Aucune heure',
   'liste.fiche.heure.choisir': 'Heure : {label}. Choisir une heure',
-  'liste.fiche.rappel.changer': 'Rappel : {label}. Changer',
   'liste.fiche.rappel.aide.pour': 'Une notification à la personne choisie dans « Pour », sinon à tous les membres, si leurs notifications sont activées.',
   'liste.fiche.rappel.aide': 'Une notification à tous les membres de la liste, si leurs notifications sont activées.',
   'liste.fiche.priorite': 'Priorité',
@@ -305,7 +303,6 @@ export default {
   'liste.fiche.parent.aucune': 'Aucune (tâche principale)',
 
   // Fiche : résumés des sous-pages
-  'liste.fiche.resume.rappel': 'rappel {label}',
   'liste.fiche.resume.tour.cetteFois': 'Chacun son tour : {names} · cette fois : {name}',
   'liste.fiche.resume.tour': 'Chacun son tour : {names}',
   'liste.fiche.resume.tacheSupprimee': 'Tâche supprimée',

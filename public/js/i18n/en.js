@@ -44,6 +44,7 @@ import photos from './en/photos.js';
 import projets from './en/projets.js';
 import push from './en/push.js';
 import raccourcis from './en/raccourcis.js';
+import rappels from './en/rappels.js';
 import recherche from './en/recherche.js';
 import reference from './en/reference.js';
 import references from './en/references.js';
@@ -54,6 +55,6 @@ import reseau from './en/reseau.js';
 import scan from './en/scan.js';
 import version from './en/version.js';
 
-export const PARTS = { accueil, agenda, administration, aide, ajout, alertes, annulation, application, autorisation, claude, compte, comptes, connexion, corbeille, demarrage, dictee, donnees, echeances, fenetres, format, formulaire, icones, inbox, lienpublic, liens, liste, listes, menu, mots, navigation, notes, notifications, offrir, ops, partage, photo, photos, projets, push, raccourcis, recherche, reference, references, reglages, regles, repetition, reseau, scan, version };
+export const PARTS = { accueil, agenda, administration, aide, ajout, alertes, annulation, application, autorisation, claude, compte, comptes, connexion, corbeille, demarrage, dictee, donnees, echeances, fenetres, format, formulaire, icones, inbox, lienpublic, liens, liste, listes, menu, mots, navigation, notes, notifications, offrir, ops, partage, photo, photos, projets, push, raccourcis, rappels, recherche, reference, references, reglages, regles, repetition, reseau, scan, version };
 
 export default Object.assign({}, ...Object.values(PARTS));

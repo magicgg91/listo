@@ -23,7 +23,7 @@ import { appointmentAccess } from '../server/appointments.js';
 
 const uuid = () => crypto.randomUUID();
 const DAY = 24 * 60 * 60 * 1000;
-const FIELDS = { title: 'Judo de Hugo', date: '2026-10-19', allDay: false, start: '18:30', end: '19:30', place: 'Gymnase Jean-Moulin', note: 'Kimono', repeat: 'week', remindBefore: 60 };
+const FIELDS = { title: 'Judo de Hugo', date: '2026-10-19', allDay: false, start: '18:30', end: '19:30', place: 'Gymnase Jean-Moulin', note: 'Kimono', repeat: 'week', reminders: ['b60'] };
 
 async function household(t) {
   const app = await startTestApp(t);
@@ -68,13 +68,13 @@ const OUTSIDERS = ['paul', 'guillaume', 'max'];
 // --- Migration 55 ---
 
 test('migration 55 : tables des rendez-vous, contraintes, case « Agenda » à 0 pour un invité existant, page Notifications ; base existante migrée sans rien perdre', (t) => {
-  assert.equal(MIGRATIONS.length, 57);
+  assert.equal(MIGRATIONS.length, 58);
   const fresh = openDatabase(':memory:');
-  assert.equal(schemaVersion(fresh), 57);
+  assert.equal(schemaVersion(fresh), 58);
   fresh.prepare("INSERT INTO users (id, username, display_name, password_hash) VALUES (1, 'a', 'A', 'x')").run();
-  const insert = fresh.prepare(`INSERT INTO appointments (id, owner_id, title, date, all_day, start_time, end_time, repeat, repeat_until, repeat_count, remind_before, created_at, updated_at, changed_at)
+  const insert = fresh.prepare(`INSERT INTO appointments (id, owner_id, title, date, all_day, start_time, end_time, repeat, repeat_until, repeat_count, reminders, created_at, updated_at, changed_at)
     VALUES (?, 1, ?, '2026-11-23', ?, ?, ?, ?, ?, ?, ?, 'x', 'x', 'x')`);
-  insert.run('ok', 'Dentiste', 0, '14:30', '15:00', 'week', null, 4, 15);
+  insert.run('ok', 'Dentiste', 0, '14:30', '15:00', 'week', null, 4, 'b15');
   for (const [id, title, allDay, start, end, repeat, until, count, remind] of [
     ['a', '', 0, '14:30', null, null, null, null, null],
     ['b', 'x', 1, '14:30', null, null, null, null, null],
@@ -83,14 +83,14 @@ test('migration 55 : tables des rendez-vous, contraintes, case « Agenda » à 0
     ['e', 'x', 0, '14:30', null, null, '2026-12-01', null, null],
     ['f', 'x', 0, '14:30', null, 'week', '2026-12-01', 3, null],
     ['g', 'x', 0, '14:30', null, 'week', null, 1, null],
-    ['h', 'x', 0, '14:30', null, null, null, null, 30],
+    ['h', 'x', 0, '14:30', null, null, null, null, 'x30'],
   ]) assert.throws(() => insert.run(id, title, allDay, start, end, repeat, until, count, remind), /CHECK/, id);
   assert.throws(() => fresh.prepare("INSERT INTO appointment_members (appointment_id, user_id, access, added_at) VALUES ('ok', 1, 'admin', 'x')").run(), /CHECK/);
   fresh.prepare("INSERT INTO inbox (user_id, num, category, text_key, target_type, target_id, created_at, updated_at) VALUES (1, 1, 'changes', 'appointment.changes', 'appointment', 'ok', 'x', 'x')").run();
   // Cascade : effacé avec ses personnes, exceptions, réglages, rappels
   fresh.prepare("INSERT INTO appointment_exceptions (appointment_id, date, deleted, updated_at) VALUES ('ok', '2026-11-30', 1, 'x')").run();
   fresh.prepare("INSERT INTO appointment_user_state (appointment_id, user_id) VALUES ('ok', 1)").run();
-  fresh.prepare("INSERT INTO appointment_reminders (appointment_id, user_id, occurrence, signature, sent_at) VALUES ('ok', 1, '2026-11-23', 's', 'x')").run();
+  fresh.prepare("INSERT INTO appointment_reminders (appointment_id, user_id, occurrence, moment, sent_at) VALUES ('ok', 1, '2026-11-23', '2026-11-23T14:15', 'x')").run();
   fresh.prepare("DELETE FROM appointments WHERE id = 'ok'").run();
   for (const table of ['appointment_exceptions', 'appointment_user_state', 'appointment_reminders']) assert.equal(fresh.prepare(`SELECT COUNT(*) FROM ${table}`).pluck().get(), 0, table);
 
@@ -106,7 +106,7 @@ test('migration 55 : tables des rendez-vous, contraintes, case « Agenda » à 0
   db.pragma('foreign_keys = ON');
   migrate(db);
   t.after(() => db.close());
-  assert.equal(schemaVersion(db), 57);
+  assert.equal(schemaVersion(db), 58);
   assert.deepEqual(db.prepare('SELECT * FROM users ORDER BY id').all().map(({ agenda_allowed, home_options, ...rest }) => rest), users);
   assert.deepEqual(db.prepare('SELECT agenda_allowed FROM users ORDER BY id').pluck().all(), [1, 0], 'invité existant : pas autorisé');
   assert.deepEqual(db.prepare('SELECT * FROM inbox').all(), inbox, 'lignes de la page Notifications gardées, numéros compris');
@@ -287,7 +287,7 @@ test('synchronisation : champs un par un, droit de chacun, nouveautés (point bl
   const h = await shared(t);
   const first = await h.sync('marc');
   const a = first.appointments.find((x) => x.id === h.id);
-  assert.deepEqual(Object.keys(a).sort(), ['access', 'allDay', 'createdAt', 'date', 'deletedAt', 'end', 'exceptions', 'id', 'members', 'note', 'ownerId', 'place', 'remindBefore',
+  assert.deepEqual(Object.keys(a).sort(), ['access', 'allDay', 'createdAt', 'date', 'deletedAt', 'end', 'exceptions', 'id', 'members', 'note', 'ownerId', 'place', 'reminders',
     'repeat', 'repeatCount', 'repeatInterval', 'repeatUntil', 'start', 'title', 'updatedAt', 'updatedBy', 'updatedByName', 'version']);
   assert.deepEqual(a.members.map((m) => Object.keys(m).sort()), Array(3).fill(['access', 'active', 'displayName', 'id', 'isOwner']));
   assert.ok(!JSON.stringify(first).includes('"username"'), 'jamais un identifiant de connexion');
@@ -334,16 +334,22 @@ test('file d\'attente : une opération renvoyée deux fois (coupure réseau) n\'
   assert.deepEqual(first.map((r) => r.status), [200, 200]);
   assert.deepEqual(again.map((r) => r.duplicate), [true, true]);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM appointments WHERE owner_id = ?').pluck().get(h.people.lea.id), 2, 'deux séries, pas quatre');
-  for (const fields of [{ ...FIELDS, title: '' }, { ...FIELDS, end: '10:00' }, { ...FIELDS, remindBefore: 30 }, { ...FIELDS, date: '2026-13-01' }]) {
+  for (const fields of [{ ...FIELDS, title: '' }, { ...FIELDS, end: '10:00' }, { ...FIELDS, reminders: ['b60', 'b60'] }, { ...FIELDS, reminders: ['b7'] }, { ...FIELDS, reminders: ['b60', 'b0', 'b15'] }, { ...FIELDS, date: '2026-13-01' }]) {
     const res = await h.one('lea', { type: 'appointment.create', appointmentId: uuid(), fields });
     assert.equal(res.status, 400, JSON.stringify(fields));
   }
   assert.equal((await h.one('lea', { type: 'appointment.create', appointmentId: 'pas-un-uuid', fields: FIELDS })).status, 400);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM appointments').pluck().get(), 2);
-  // « Toute la journée » : les heures et un rappel qui n'y vaut pas partent
+  // « Toute la journée » : l'ancien champ remindBefore (opération gardée
+  // hors ligne avant le 4 décembre 2026) : 1440 = la veille à 18:00
   const day = uuid();
   assert.equal((await h.one('lea', { type: 'appointment.create', appointmentId: day, fields: { title: 'Anniversaire', date: '2026-11-28', allDay: true, remindBefore: 1440 } })).status, 200);
-  assert.deepEqual([h.row(day).all_day, h.row(day).start_time, h.row(day).remind_before], [1, null, 1440]);
+  assert.deepEqual([h.row(day).all_day, h.row(day).start_time, h.row(day).reminders], [1, null, 'd1@18:00']);
+  // Deux rappels « Toute la journée » ; « avant le début » refusé sans heure
+  const two = uuid();
+  assert.equal((await h.one('lea', { type: 'appointment.create', appointmentId: two, fields: { title: 'Fête', date: '2026-11-28', allDay: true, reminders: ['d0@08:00', 'd1@18:00'] } })).status, 200);
+  assert.equal(h.row(two).reminders, 'd1@18:00,d0@08:00', 'du plus tôt au plus tard');
+  assert.equal((await h.one('lea', { type: 'appointment.create', appointmentId: uuid(), fields: { title: 'Fête', date: '2026-11-28', allDay: true, reminders: ['b60'] } })).code, 'ops.rappelSansHeure');
 });
 
 test('temps réel : « event: appointment » aux seules personnes du rendez-vous qui utilisent l\'Agenda, jamais aux autres', async (t) => {

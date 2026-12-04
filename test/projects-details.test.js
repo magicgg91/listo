@@ -104,18 +104,20 @@ test('migration 44 : description et version, priorité, échéance et « Fait »
   old.prepare("INSERT INTO cards (id, project_id, column_id, position, title, created_by, created_at, updated_at) VALUES ('k', 'p', 'c', 1, 'T', 1, 'x', 'x')").run();
   old.close();
   const db = openDatabase(file);
-  assert.equal(schemaVersion(db), 57);
-  assert.deepEqual(db.prepare('SELECT description, description_version, priority, due_date, due_time, remind_before, due_done FROM cards').get(),
-    { description: '', description_version: 1, priority: 'normal', due_date: null, due_time: null, remind_before: null, due_done: 0 }, 'une carte d\'avant garde ses valeurs, avec les nouvelles à leur défaut');
+  assert.equal(schemaVersion(db), 58);
+  assert.deepEqual(db.prepare('SELECT description, description_version, priority, due_date, due_time, reminders, due_done FROM cards').get(),
+    { description: '', description_version: 1, priority: 'normal', due_date: null, due_time: null, reminders: null, due_done: 0 }, 'une carte d\'avant garde ses valeurs, avec les nouvelles à leur défaut');
   for (const table of ['card_links', 'card_reminders']) assert.equal(db.prepare(`SELECT COUNT(*) FROM ${table}`).pluck().get(), 0, table);
   assert.throws(() => db.prepare("UPDATE cards SET due_done = 1 WHERE id = 'k'").run(), /CHECK/, '« Fait » demande une échéance');
   assert.throws(() => db.prepare("UPDATE cards SET due_time = '18:00' WHERE id = 'k'").run(), /CHECK/, 'une heure demande une date');
-  assert.throws(() => db.prepare("UPDATE cards SET due_date = '2026-11-28', remind_before = 60 WHERE id = 'k'").run(), /CHECK/, 'un rappel demande une heure');
+  // Rappels (migration 58) : la base refuse une forme inconnue ; « avec une
+  // date » et la liste exacte sont vérifiés par le serveur (cleanReminders)
+  assert.throws(() => db.prepare("UPDATE cards SET due_date = '2026-11-28', reminders = 'x60' WHERE id = 'k'").run(), /CHECK/);
   assert.throws(() => db.prepare("UPDATE cards SET priority = 'urgent' WHERE id = 'k'").run(), /CHECK/);
-  db.prepare("UPDATE cards SET due_date = '2026-11-28', due_time = '18:00', remind_before = 60, due_done = 1 WHERE id = 'k'").run();
+  db.prepare("UPDATE cards SET due_date = '2026-11-28', due_time = '18:00', reminders = 'b60', due_done = 1 WHERE id = 'k'").run();
   assert.throws(() => db.prepare("INSERT INTO card_links (id, card_id, url, created_at) VALUES ('l0', 'k', 'javascript:alert(1)', 'x')").run(), /CHECK/);
   db.prepare("INSERT INTO card_links (id, card_id, url, created_at) VALUES ('l', 'k', 'https://docs.ntfy.sh/', 'x')").run();
-  db.prepare("INSERT INTO card_reminders VALUES ('k', 1, '2026-11-28 18:00 60', 'x')").run();
+  db.prepare("INSERT INTO card_reminders (card_id, user_id, moment, sent_at) VALUES ('k', 1, '2026-11-28T17:00', 'x')").run();
   db.prepare("DELETE FROM cards WHERE id = 'k'").run();
   for (const table of ['card_links', 'card_reminders']) assert.equal(db.prepare(`SELECT COUNT(*) FROM ${table}`).pluck().get(), 0, `${table} : effacé avec la carte`);
   assert.deepEqual(db.pragma('foreign_key_check'), []);
@@ -333,18 +335,26 @@ test('échéance : date valable, heure facultative, rappel seulement avec une he
   const p = await h.project();
   const cardId = await h.card(p);
   assert.deepEqual(statusOf(await h.one('lea', { type: 'card.done', cardId, done: true })), [400, 'ops.carteSansEcheance']);
-  for (const due of [{ date: '2026-02-30' }, { date: '1999-12-31' }, { date: '2026-11-28', time: '25:00' }, { date: '2026-11-28', remindBefore: 60 }, { date: '2026-11-28', time: '18:00', remindBefore: 45 }, 'demain', []]) {
+  for (const due of [{ date: '2026-02-30' }, { date: '1999-12-31' }, { date: '2026-11-28', time: '25:00' }, 'demain', []]) {
     assert.deepEqual(statusOf(await h.one('lea', { type: 'card.update', cardId, due })), [400, 'ops.echeanceCarteInvalide'], JSON.stringify(due));
     if (typeof due === 'object' && !Array.isArray(due)) assert.equal(cleanCardDue(due), undefined);
+  }
+  // Rappels refusés : le message dit pourquoi (public/js/reminders.js)
+  for (const [due, code] of [
+    [{ date: '2026-11-28', remindBefore: 60 }, 'ops.rappelSansHeure'], [{ date: '2026-11-28', reminders: ['b60'] }, 'ops.rappelSansHeure'],
+    [{ date: '2026-11-28', time: '18:00', remindBefore: 7 }, 'ops.rappelInvalide'], [{ date: '2026-11-28', time: '18:00', reminders: ['b0', 'b5', 'b10'] }, 'ops.rappelInvalide'],
+    [{ date: '2026-11-28', time: '18:00', reminders: ['b1440', 'd1@18:00'] }, 'ops.rappelsIdentiques'],
+  ]) {
+    assert.deepEqual(statusOf(await h.one('lea', { type: 'card.update', cardId, due })), [400, code], JSON.stringify(due));
   }
   assert.equal((await h.one('lea', { type: 'card.update', cardId, due: { date: '2026-11-28', time: '18:00', remindBefore: 60 } })).status, 200);
   assert.equal((await h.one('zoe', { type: 'card.done', cardId, done: true })).status, 200);
   let row = h.cardRow(cardId);
-  assert.deepEqual([row.due_date, row.due_time, row.remind_before, row.due_done, Boolean(row.due_done_at)], ['2026-11-28', '18:00', 60, 1, true]);
+  assert.deepEqual([row.due_date, row.due_time, row.reminders, row.due_done, Boolean(row.due_done_at)], ['2026-11-28', '18:00', 'b60', 1, true]);
   // Une autre date garde la case ; « Fait » ne déplace jamais la carte (pas de colonne de fin)
   assert.equal((await h.one('lea', { type: 'card.update', cardId, due: { date: '2026-11-30' } })).status, 200);
   row = h.cardRow(cardId);
-  assert.deepEqual([row.due_date, row.due_time, row.remind_before, row.due_done, row.column_id], ['2026-11-30', null, null, 1, p.col]);
+  assert.deepEqual([row.due_date, row.due_time, row.reminders, row.due_done, row.column_id], ['2026-11-30', null, null, 1, p.col]);
   let synced = (await h.sync('marc')).cards.find((c) => c.id === cardId);
   assert.deepEqual([synced.dueDate, synced.done, cardDone(synced)], ['2026-11-30', true, true]);
   // Retirer l'échéance retire « Fait »
@@ -374,8 +384,8 @@ test('dupliquer : description, étiquettes, personnes, liens, priorité et éch�
   const newLinkId = uuid();
   assert.equal((await h.one('hugo', { type: 'card.duplicate', cardId, newCardId, title: 'Article 2FAuth (copie)', linkIds: { [linkId]: newLinkId } })).status, 200);
   const copy = h.cardRow(newCardId);
-  assert.deepEqual([copy.description, copy.description_version, copy.priority, copy.due_date, copy.due_time, copy.remind_before, copy.due_done, copy.created_by],
-    ['- [x] Relire', 1, 'high', '2026-11-28', '18:00', 15, 0, h.people.hugo.id]);
+  assert.deepEqual([copy.description, copy.description_version, copy.priority, copy.due_date, copy.due_time, copy.reminders, copy.due_done, copy.created_by],
+    ['- [x] Relire', 1, 'high', '2026-11-28', '18:00', 'b15', 0, h.people.hugo.id]);
   assert.deepEqual(h.app.db.prepare('SELECT id, title, url FROM card_links WHERE card_id = ?').all(newCardId), [{ id: newLinkId, title: 'Doc', url: 'https://docs.2fauth.app/' }]);
   // Un identifiant de lien déjà pris : refus
   assert.deepEqual(statusOf(await h.one('lea', { type: 'card.duplicate', cardId, newCardId: uuid(), linkIds: { [linkId]: newLinkId } })), [409, 'ops.lienExisteDeja']);

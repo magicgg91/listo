@@ -253,7 +253,7 @@ test('read_project : filtres (colonne, étiquette, à moi, texte, faites), pages
   assert.deepEqual([page.cards.length, page.total, page.truncated], [2, 3, false]);
   assert.equal(data(await c.tool('read_project', { project_id: f.projectId, limit: 1 })).truncated, true);
   const done = data(await c.tool('read_project', { project_id: f.projectId, label: 'Sécurité' })).cards[0];
-  assert.deepEqual(done.due, { date: '2026-11-28', time: '18:00', remind_before: 60, done: true });
+  assert.deepEqual(done.due, { date: '2026-11-28', time: '18:00', reminders: ['1h'], done: true }, 'faite : pas de prochain rappel');
   assert.equal('priority' in done, false);
   assert.equal(toolError(await c.tool('read_project', { project_id: f.projectId, column: 'Brouillons' })), 'Colonne inconnue : « Brouillons ». Colonnes du projet : Idées, Relecture, Publiés. Rien n\'a été écrit.');
   await f.one('lea', { type: 'project.update', projectId: f.projectId, priorityEnabled: true });
@@ -378,10 +378,10 @@ test('option « Échéances » coupée : read_project et read_card sans due ; cr
   }
   assert.equal(f.snapshot(), before, 'rien d\'écrit');
   const kept = f.card(f.cards.assigned);
-  assert.deepEqual([kept.due_date, kept.due_time, kept.remind_before, kept.due_done], ['2026-11-28', '18:00', 60, 1], 'rien d\'effacé');
+  assert.deepEqual([kept.due_date, kept.due_time, kept.reminders, kept.due_done], ['2026-11-28', '18:00', 'b60', 1], 'rien d\'effacé');
   // Rallumée : tout revient
   await f.one('lea', { type: 'project.update', projectId: f.projectId, deadlinesEnabled: true });
-  assert.deepEqual(data(await hugo.tool('read_card', { card_id: f.cards.assigned })).card.due, { date: '2026-11-28', time: '18:00', remind_before: 60, done: true });
+  assert.deepEqual(data(await hugo.tool('read_card', { card_id: f.cards.assigned })).card.due, { date: '2026-11-28', time: '18:00', reminders: ['1h'], done: true });
 });
 
 // --- Colonnes et étiquettes ---
@@ -480,7 +480,7 @@ test('create_cards : rôles ; étiquettes, personnes, échéance, « Fait », li
   assert.deepEqual(out.cards.map((c) => [c.title, c.column]), [['Proxmox 9', 'Relecture'], ['Premier', 'Relecture'], ['Deuxième', 'Relecture']]);
   const first = f.card(out.cards[0].id);
   assert.equal(first.created_by, f.people.hugo.id, 'au nom du compte');
-  assert.deepEqual([first.due_date, first.due_time, first.remind_before, first.due_done, first.description_version], ['2026-12-01', '18:00', 60, 1, 2]);
+  assert.deepEqual([first.due_date, first.due_time, first.reminders, first.due_done, first.description_version], ['2026-12-01', '18:00', 'b60', 1, 2], 'ancien champ remind_before accepté');
   assert.deepEqual(f.app.db.prepare('SELECT user_id FROM card_assignees WHERE card_id = ? ORDER BY position').pluck().all(first.id), [f.people.lea.id, f.people.hugo.id]);
   assert.deepEqual(f.app.db.prepare('SELECT url, title FROM card_links WHERE card_id = ?').all(first.id), [{ url: 'https://example.org/a', title: 'Source' }]);
   const order = data(await hugo.tool('read_project', { project_id: f.projectId, column: 'Relecture' })).cards.map((c) => c.title);
@@ -727,4 +727,42 @@ test('textes : consignes du serveur, écran d\'autorisation et aide (français e
   const section = (guide, id) => JSON.stringify(guide.flatMap((c) => c.sections ?? []).find((s) => s.id === id));
   assert.match(section(GUIDE, 'claude-projets'), /Planka/);
   assert.match(section(GUIDE_EN, 'claude-projets'), /Planka/);
+});
+
+test('rappels (4 décembre 2026) : due.reminders, mots et objets, deux au plus, ancien remind_before ; refus de tout l\'appel sans rien écrire ; lecture reminders et next_reminder', async (t) => {
+  const f = await family(t);
+  const lea = await f.as('lea');
+  const due = (card) => data(card).card.due;
+  // Deux rappels : la veille et à l'heure, rangés du plus tôt au plus tard
+  assert.ok(data(await lea.tool('update_cards', { cards: [{ card_id: f.cards.lea, due: { date: '2026-10-18', time: '18:00', reminders: ['at_time', 'day_before'] } }] })));
+  assert.equal(f.card(f.cards.lea).reminders, 'b1440,b0');
+  assert.deepEqual(due(await lea.tool('read_card', { card_id: f.cards.lea })), { date: '2026-10-18', time: '18:00', reminders: ['day_before', 'at_time'], next_reminder: '2026-10-17T18:00', done: false });
+  // Objets ; sans heure, « day_before » vaut la veille à 18:00
+  await lea.tool('update_cards', { cards: [{ card_id: f.cards.lea, due: { date: '2026-10-18', time: '18:00', reminders: [{ minutes_before: 90 }, { days_before: 2, at: '09:00' }] } }] });
+  assert.equal(f.card(f.cards.lea).reminders, 'd2@09:00,b90');
+  await lea.tool('update_cards', { cards: [{ card_id: f.cards.lea, due: { date: '2026-10-20', reminders: ['day_before', 'same_day'] } }] });
+  assert.deepEqual([f.card(f.cards.lea).due_time, f.card(f.cards.lea).reminders], [null, 'd1@18:00,d0@08:00']);
+  assert.deepEqual(due(await lea.tool('read_card', { card_id: f.cards.lea })).reminders, ['day_before', 'same_day']);
+  // Une échéance donnée sans reminders garde les rappels (sans heure : les « heure précise »)
+  await lea.tool('update_cards', { cards: [{ card_id: f.cards.lea, due: { date: '2026-10-21' } }] });
+  assert.equal(f.card(f.cards.lea).reminders, 'd1@18:00,d0@08:00');
+  // Ancien champ
+  await lea.tool('update_cards', { cards: [{ card_id: f.cards.lea, due: { date: '2026-10-21', time: '10:00', remind_before: 30 } }] });
+  assert.equal(f.card(f.cards.lea).reminders, 'b30');
+  // Refus de tout l'appel, rien d'écrit
+  const before = f.snapshot();
+  for (const [reminders, expected] of [
+    [['at_time', '1h', '2h'], /Deux rappels au plus/],
+    [['day_before', { minutes_before: 1440 }], /même moment/],
+    [[{ minutes_before: 7 }], null],
+    [['soon'], null],
+  ]) {
+    const res = await lea.tool('update_cards', { cards: [{ card_id: f.cards.hugo, title: 'Renommée' }, { card_id: f.cards.lea, due: { date: '2026-10-21', time: '10:00', reminders } }] });
+    const text = toolError(res) ?? rpcError(res)?.message ?? '';
+    assert.ok(text, JSON.stringify(reminders));
+    if (expected) assert.match(text, expected);
+  }
+  assert.ok(rpcError(await lea.tool('update_cards', { cards: [{ card_id: f.cards.lea, due: { date: '2026-10-21', time: '10:00', reminders: ['1h'], remind_before: 60 } }] })), 'les deux champs : refus');
+  assert.match(toolError(await lea.tool('update_cards', { cards: [{ card_id: f.cards.lea, due: { date: '2026-10-21', reminders: ['1h'] } }] })) ?? '', /demande une heure/);
+  assert.equal(f.snapshot(), before, 'rien n\'a été écrit');
 });

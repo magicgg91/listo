@@ -54,7 +54,8 @@ import {
 } from '../public/js/wishes.js';
 import { isRepeatRule, isOccurrence, nextDue } from '../public/js/repeat.js';
 import { ASSIGN_MODES, parsePeople, formatPeople, isPeopleList, assigneesOf, turnAfterCheck, withoutPerson } from '../public/js/assign.js';
-import { isDueTime, isReminder } from '../public/js/due-time.js';
+import { isDueTime } from '../public/js/due-time.js';
+import { cleanReminders, remindersText, readReminders, remindersAfterChange, requestedRemindersOf } from '../public/js/reminders.js';
 import {
   usesSubtasks, SUBTASK_NOT_HERE, SUBTASKS_OFF, BAD_PARENT, PARENT_IS_SUBTASK, HAS_SUBTASKS, NOT_OWN_PARENT, SUBTASK_NO_REPEAT,
   NOT_A_SUBTASK, BAD_PLACE, nextPosition, reorderedIds,
@@ -128,11 +129,12 @@ export const REPEAT_OFF = 'ops.repetitionDesactivee';
 export const BAD_REPEAT = 'ops.repetitionInvalide';
 export const REPEAT_NEEDS_DUE = 'ops.repetitionSansEcheance';
 export const BAD_NEXT_DUE = 'ops.dateSuivanteInvalide';
-// Heure d'échéance et rappel (public/js/due-time.js)
+// Heure d'échéance (public/js/due-time.js) et rappels (public/js/reminders.js)
 export const BAD_TIME = 'ops.heureInvalide';
 export const BAD_REMINDER = 'ops.rappelInvalide';
 export const TIME_NEEDS_DUE = 'ops.heureSansDate';
 export const REMIND_NEEDS_TIME = 'ops.rappelSansHeure';
+export const SAME_REMINDERS = 'ops.rappelsIdentiques';
 // Attribuer une tâche (décisions du 11 novembre 2026)
 export const ASSIGN_NOT_HERE = 'ops.attributionPasIci';
 export const ASSIGN_OFF = 'ops.attributionDesactivee';
@@ -140,6 +142,15 @@ export const BAD_ASSIGNEE = 'ops.personneNonAttribuable';
 export const BAD_ASSIGN_MODE = 'ops.facondAttribuerInconnue';
 export const BAD_PEOPLE = 'ops.personnesInvalides';
 export const TURN_NEEDS_REPEAT = 'ops.tourSansRepetition';
+
+// Rappels demandés par une opération (reminders, ou l'ancien
+// remindBefore d'une file d'attente) : public/js/reminders.js
+export const requestedReminders = requestedRemindersOf;
+
+// LA règle des rappels d'une tâche après une création ou une modification
+// (opérations item.create et item.update, copie du téléphone, connexion des
+// assistants IA) : remindersAfterChange, public/js/reminders.js
+export const itemRemindersAfter = remindersAfterChange;
 
 // Date du jour sur le serveur (AAAA-MM-JJ, fuseau du serveur : variable TZ)
 export const serverToday = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -156,9 +167,9 @@ export const serverToday = (date = new Date()) => `${date.getFullYear()}-${Strin
 // tâches, échéance activée.
 // Ordre : le type de liste s'en sert-il, le réglage est-il activé, la
 // valeur est-elle permise (vraie date du calendrier, entre 2000 et 2100).
-export function itemOptionsError(type, { priorityEnabled, dueEnabled }, { priority, dueDate, repeat, dueTime, remindBefore }) {
-  // L'heure et le rappel suivent l'échéance (même type de liste, même réglage)
-  const dueLike = [dueDate, dueTime, remindBefore].some((value) => value !== undefined);
+export function itemOptionsError(type, { priorityEnabled, dueEnabled }, { priority, dueDate, repeat, dueTime, remindBefore, reminders }) {
+  // L'heure et les rappels suivent l'échéance (même type de liste, même réglage)
+  const dueLike = [dueDate, dueTime, remindBefore, reminders].some((value) => value !== undefined);
   if (priority !== undefined && !usesPriority(type)) return PRIORITY_NOT_HERE;
   if (dueLike && !usesDue(type)) return DUE_NOT_HERE;
   if (repeat !== undefined && !usesDue(type)) return REPEAT_NOT_HERE;
@@ -169,7 +180,11 @@ export function itemOptionsError(type, { priorityEnabled, dueEnabled }, { priori
   if (dueDate !== undefined && dueDate !== null && !isDueDate(dueDate)) return BAD_DUE;
   if (repeat !== undefined && repeat !== null && !isRepeatRule(repeat)) return BAD_REPEAT;
   if (dueTime !== undefined && dueTime !== null && !isDueTime(dueTime)) return BAD_TIME;
-  if (remindBefore !== undefined && remindBefore !== null && !isReminder(remindBefore)) return BAD_REMINDER;
+  // Forme des rappels (au plus deux règles permises) ; l'heure et
+  // l'égalité de deux moments sont vérifiées avec l'échéance
+  // (itemRemindersAfter)
+  const wanted = requestedReminders({ reminders, remindBefore });
+  if (wanted !== undefined && cleanReminders(wanted, { hasTime: true, time: '12:00' }).error === BAD_REMINDER) return BAD_REMINDER;
   return null;
 }
 export const ACCESS = ['modification', 'lecture'];
@@ -303,7 +318,7 @@ export function checkItemEdit(type, enabled, op) {
     if (op.dueDate !== undefined) fields.dueDate = op.dueDate;
     if (op.repeat !== undefined) fields.repeat = op.repeat;
     if (op.dueTime !== undefined) fields.dueTime = op.dueTime;
-    if (op.remindBefore !== undefined) fields.remindBefore = op.remindBefore;
+    if (op.reminders !== undefined) fields.reminders = op.reminders;
     return { fields };
   } catch (err) {
     if (err instanceof OpError) return { error: err.message };
@@ -828,9 +843,10 @@ export function createListService(ctx) {
     // la personne de cette fois) : les personnes, dans l'ordre (assign.js)
     assignMode: item.assign_mode ?? 'one',
     assignPeople: parsePeople(item.assign_people),
-    // Heure « HH:MM » et rappel (minutes avant l'heure), ou null
+    // Heure « HH:MM », ou null ; rappels : jusqu'à deux règles, du plus
+    // tôt au plus tard (public/js/reminders.js ; [] : aucun)
     dueTime: item.due_time ?? null,
-    remindBefore: item.remind_before ?? null,
+    reminders: readReminders(item.reminders),
     // Tâche principale d'une sous-tâche (identifiant), ou null
     // (public/js/subtasks.js : ignorée si l'option est coupée)
     parentId: item.parent_id ?? null,
@@ -1180,9 +1196,10 @@ export function createListService(ctx) {
         ?? { mode: 'one', people: [], assignedTo: null };
       const assignedTo = assignment.assignedTo;
       const dueTime = op.dueTime ?? null;
-      const remindBefore = op.remindBefore ?? null;
       if (dueTime !== null && dueDate === null) throw new OpError(400, TIME_NEEDS_DUE);
-      if (remindBefore !== null && dueTime === null) throw new OpError(400, REMIND_NEEDS_TIME);
+      // Rappels (jusqu'à deux) : avec une date ; « avant l'heure » avec une heure
+      const reminders = itemRemindersAfter({ requested: requestedReminders(op), dueDate, dueTime });
+      if (reminders.error) throw new OpError(400, reminders.error);
       const ean = op.ean === undefined ? null : eanOf(op.ean);
       const link = linkOf(op.link) ?? null;
       const priceCents = priceOf(op.priceCents) ?? null;
@@ -1196,9 +1213,10 @@ export function createListService(ctx) {
       const now = nowIso();
       // Sous-tâche : à la fin des sous-tâches de sa principale
       const position = parent ? lastPosition(parent) : null;
-      db.prepare(`INSERT INTO items (id, list_id, name, quantity, note, aisle_id, store_id, ean, link, price_cents, priority, due_date, repeat, assigned_to, assign_mode, assign_people, due_time, remind_before, parent_id, position, created_by, created_at, updated_at)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-        .run(id, list.id, name, quantity(op.quantity), note(op.note), aisleId, storeId, ean, link, priceCents, priority, dueDate, repeat, assignedTo, assignment.mode, formatPeople(assignment.people), dueTime, remindBefore, parent?.id ?? null, position, user.id, now, now);
+      // reminders_set_at : daté par le serveur (un moment antérieur ne part jamais)
+      db.prepare(`INSERT INTO items (id, list_id, name, quantity, note, aisle_id, store_id, ean, link, price_cents, priority, due_date, repeat, assigned_to, assign_mode, assign_people, due_time, reminders, reminders_set_at, parent_id, position, created_by, created_at, updated_at)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .run(id, list.id, name, quantity(op.quantity), note(op.note), aisleId, storeId, ean, link, priceCents, priority, dueDate, repeat, assignedTo, assignment.mode, formatPeople(assignment.people), dueTime, remindersText(reminders.rules), now, parent?.id ?? null, position, user.id, now, now);
       // Une nouvelle sous-tâche à faire : sa principale cochée se décoche
       reopenParent(parent, now);
       // Historique (listes de courses seulement) : magasin de l'article
@@ -1252,12 +1270,15 @@ export function createListService(ctx) {
       // Plus de répétition : « chacun son tour » redevient « une personne » (celle de cette fois)
       if (assignment.mode === 'turn' && repeat === null) assignment = { mode: 'one', people: [], assignedTo: assignment.assignedTo };
       const assignedTo = assignment.assignedTo;
-      // Heure et rappel : effacer l'échéance efface l'heure ; effacer
-      // l'heure efface le rappel (comme la répétition)
+      // Heure et rappels : effacer l'échéance efface l'heure et les
+      // rappels ; effacer l'heure efface les rappels « avant l'heure » et
+      // garde ceux « à une heure précise » (itemRemindersAfter)
       const dueTime = op.dueTime !== undefined ? op.dueTime : op.dueDate === null ? null : item.due_time ?? null;
-      const remindBefore = op.remindBefore !== undefined ? op.remindBefore : dueTime === null ? null : item.remind_before ?? null;
       if (dueTime !== null && !dueDate) throw new OpError(400, TIME_NEEDS_DUE);
-      if (remindBefore !== null && dueTime === null) throw new OpError(400, REMIND_NEEDS_TIME);
+      const savedReminders = readReminders(item.reminders);
+      const remindersAfter = itemRemindersAfter({ requested: requestedReminders(op), current: savedReminders, dueDate, dueTime });
+      if (remindersAfter.error) throw new OpError(400, remindersAfter.error);
+      const reminders = remindersText(remindersAfter.rules);
       const name = op.name === undefined ? item.name : itemName(op.name);
       const qty = op.quantity === undefined ? item.quantity : quantity(op.quantity);
       const text = op.note === undefined ? item.note : note(op.note);
@@ -1277,7 +1298,7 @@ export function createListService(ctx) {
         const wanted = op.storeId === null ? null : parseId(op.storeId);
         if (wanted !== item.store_id) storeId = chosenStore(op.storeId, item.list_store_id);
       }
-      if ([op.name, op.quantity, op.note, op.aisleId, op.storeId, op.priority, op.dueDate, op.repeat, op.assignedTo, op.assignMode, op.assignPeople, op.dueTime, op.remindBefore, op.ean, op.link, op.priceCents, op.parentId].every((value) => value === undefined)) {
+      if ([op.name, op.quantity, op.note, op.aisleId, op.storeId, op.priority, op.dueDate, op.repeat, op.assignedTo, op.assignMode, op.assignPeople, op.dueTime, op.reminders, op.remindBefore, op.ean, op.link, op.priceCents, op.parentId].every((value) => value === undefined)) {
         throw new OpError(400, 'ops.rienAModifier');
       }
       const now = nowIso();
@@ -1285,8 +1306,13 @@ export function createListService(ctx) {
       // de ses sous-tâches ; sortie, elle n'a plus de place
       const moved = newParent !== undefined && (newParent?.id ?? null) !== (item.parent_id ?? null);
       const position = !moved ? item.position ?? null : newParent ? lastPosition(newParent) : null;
-      db.prepare('UPDATE items SET name = ?, quantity = ?, note = ?, aisle_id = ?, store_id = ?, priority = ?, due_date = ?, repeat = ?, assigned_to = ?, assign_mode = ?, assign_people = ?, due_time = ?, remind_before = ?, ean = ?, link = ?, price_cents = ?, parent_id = ?, position = ?, updated_at = ? WHERE id = ?')
-        .run(name, qty, text, aisleId, storeId, priority, dueDate, repeat, assignedTo, assignment.mode, formatPeople(assignment.people), dueTime, remindBefore, ean, link, priceCents, parentId, position, now, item.id);
+      // Date, heure, répétition ou rappels changés : les rappels sont
+      // datés de nouveau (un moment déjà passé ne part pas)
+      const remindersMoved = (item.due_date ?? null) !== (dueDate ?? null) || (item.due_time ?? null) !== dueTime
+        || (item.repeat ?? null) !== repeat || (item.reminders ?? null) !== reminders;
+      const setAt = remindersMoved ? now : item.reminders_set_at ?? null;
+      db.prepare('UPDATE items SET name = ?, quantity = ?, note = ?, aisle_id = ?, store_id = ?, priority = ?, due_date = ?, repeat = ?, assigned_to = ?, assign_mode = ?, assign_people = ?, due_time = ?, reminders = ?, reminders_set_at = ?, ean = ?, link = ?, price_cents = ?, parent_id = ?, position = ?, updated_at = ? WHERE id = ?')
+        .run(name, qty, text, aisleId, storeId, priority, dueDate, repeat, assignedTo, assignment.mode, formatPeople(assignment.people), dueTime, reminders, setAt, ean, link, priceCents, parentId, position, now, item.id);
       // Tâche à faire rangée sous une principale cochée : celle-ci se décoche
       if (newParent && item.checked !== 1) reopenParent(newParent, now);
 
@@ -1332,7 +1358,9 @@ export function createListService(ctx) {
         const turn = item.assign_mode === 'turn' && item.list_assign_enabled === 1;
         const nextPerson = turn ? turnAfterCheck(parsePeople(item.assign_people), item.assigned_to, user.id) : item.assigned_to ?? null;
         const at = nowIso();
-        db.prepare('UPDATE items SET due_date = ?, assigned_to = ?, checked = 0, checked_at = NULL, updated_at = ? WHERE id = ?').run(next, nextPerson, at, item.id);
+        // La fois suivante : ses rappels sont datés de maintenant (ceux de la
+        // fois passée qui n'étaient pas partis ne partent plus)
+        db.prepare('UPDATE items SET due_date = ?, assigned_to = ?, checked = 0, checked_at = NULL, reminders_set_at = ?, updated_at = ? WHERE id = ?').run(next, nextPerson, at, at, item.id);
         // Sous-tâches (regroupement actif) : toutes décochées pour la fois
         // suivante (une check-list qui se répète)
         if (nests(item)) {
@@ -1976,13 +2004,13 @@ export function createListService(ctx) {
         .run(id, title, typeOf(source), source.store_id, user.id, source.priority_enabled, source.due_enabled, source.assign_enabled ?? 0, source.subtasks_enabled ?? 0, source.icon, source.add_mode, now, now);
       db.prepare("INSERT INTO list_members (list_id, user_id, access) VALUES (?, ?, 'modification')").run(id, user.id);
       news.startReading(id, user.id);
-      const insert = db.prepare(`INSERT INTO items (id, list_id, name, quantity, note, aisle_id, store_id, priority, due_date, repeat, due_time, remind_before, ean, created_by, created_at, updated_at)
-                                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+      const insert = db.prepare(`INSERT INTO items (id, list_id, name, quantity, note, aisle_id, store_id, priority, due_date, repeat, due_time, reminders, reminders_set_at, ean, created_by, created_at, updated_at)
+                                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
       // Nouveaux identifiants ; les sous-tâches suivent leur principale
       // (le lien est posé une fois tous les éléments copiés)
       const newIds = new Map(items.map((item) => [item.id, crypto.randomUUID()]));
       for (const item of items) {
-        insert.run(newIds.get(item.id), id, item.name, item.quantity, item.note, item.aisle_id, item.store_id, item.priority, item.due_date, item.repeat ?? null, item.due_time ?? null, item.remind_before ?? null, item.ean, user.id, now, now);
+        insert.run(newIds.get(item.id), id, item.name, item.quantity, item.note, item.aisle_id, item.store_id, item.priority, item.due_date, item.repeat ?? null, item.due_time ?? null, item.reminders ?? null, now, item.ean, user.id, now, now);
         // Comme un ajout : la mémoire des noms (listes de courses seulement)
         if (isShoppingList(source)) remember(item.name, { storeId: source.is_multi === 1 ? item.store_id : source.store_id, aisleId: item.aisle_id, count: 1 });
       }

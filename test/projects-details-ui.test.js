@@ -34,7 +34,7 @@ function sample(role = 'editor', { priority = false } = {}) {
     id, projectId: 'p1', columnId: 'c1', position: 1024, title: id, labelIds: [], assigneeIds: [], createdByMe: false, createdByName: 'Léa',
     createdAt: NOW, updatedAt: NOW, updatedByName: null, deletedAt: null, deletedByName: null, deletedColumnName: null,
     description: '', descriptionVersion: 1, descriptionByMe: false, descriptionByName: null, descriptionAt: null,
-    priority: 'normal', dueDate: null, dueTime: null, remindBefore: null, done: false, doneAt: null, links: [], ...extra,
+    priority: 'normal', dueDate: null, dueTime: null, reminders: [], done: false, doneAt: null, links: [], ...extra,
   });
   loadSync(state, {
     serverTime: NOW, listIds: [], lists: [], items: [], stores: [], aisles: [], history: [], features: { notes: true, projects: true },
@@ -77,11 +77,18 @@ test('cases de la description : liste, « x/y », cocher une seule case par son 
 });
 
 test('échéance, liens, description : règles partagées avec le serveur', () => {
-  assert.deepEqual(cleanCardDue({ date: '2026-11-28' }), { date: '2026-11-28', time: null, remindBefore: null });
+  assert.deepEqual(cleanCardDue({ date: '2026-11-28' }), { date: '2026-11-28', time: null, reminders: [] });
   assert.equal(cleanCardDue(null), null);
-  for (const bad of [{ date: '2026-13-01' }, { date: '2026-11-28', time: '7:45' }, { date: '2026-11-28', remindBefore: 0 }, { date: '2026-11-28', time: '07:45', remindBefore: 5 }, 'x']) {
+  for (const bad of [{ date: '2026-13-01' }, { date: '2026-11-28', time: '7:45' }, 'x']) {
     assert.equal(cleanCardDue(bad), undefined, JSON.stringify(bad));
   }
+  // Rappels (public/js/reminders.js) : deux au plus, « avant l'heure » seulement avec une heure
+  assert.deepEqual(cleanCardDue({ date: '2026-11-28', time: '18:00', reminders: ['b15', 'd1@18:00'] }), { date: '2026-11-28', time: '18:00', reminders: ['d1@18:00', 'b15'] });
+  assert.deepEqual(cleanCardDue({ date: '2026-11-28', reminders: ['d0@08:00'] }), { date: '2026-11-28', time: null, reminders: ['d0@08:00'] });
+  assert.deepEqual(cleanCardDue({ date: '2026-11-28', time: '07:45', remindBefore: 60 }), { date: '2026-11-28', time: '07:45', reminders: ['b60'] }, 'ancien champ');
+  assert.deepEqual(cleanCardDue({ date: '2026-11-28', remindBefore: 0 }), { error: 'ops.rappelSansHeure' });
+  assert.deepEqual(cleanCardDue({ date: '2026-11-28', time: '07:45', reminders: ['b7'] }), { error: 'ops.rappelInvalide' });
+  assert.deepEqual(cleanCardDue({ date: '2026-11-28', time: '07:45', reminders: ['b0', 'b15', 'b30'] }), { error: 'ops.rappelInvalide' });
   assert.equal(cleanLinkUrl(' https://docs.ntfy.sh '), 'https://docs.ntfy.sh/');
   for (const bad of ['javascript:alert(1)', 'data:text/html,x', 'vbscript:x', 'file:///x', '//x.example', 'https://x.example/a\u0000b', 'mailto:a@b.fr']) assert.equal(cleanLinkUrl(bad), null, bad);
   assert.equal(cleanLinkTitle(''), '');
@@ -141,7 +148,9 @@ test('filtres : personnes (moi, un membre, « Personne ») ET étiquettes ; pers
 test('copie locale : échéance, « Fait », priorité (option), liens, description (version), case, personnes ; rien de ce que mon rôle ne permet pas', () => {
   const state = sample();
   apply(state, { type: 'card.update', cardId: 'd', due: { date: '2026-11-30', time: '09:00', remindBefore: 15 } });
-  assert.deepEqual(['dueDate', 'dueTime', 'remindBefore'].map((k) => state.cards.get('d')[k]), ['2026-11-30', '09:00', 15]);
+  assert.deepEqual(['dueDate', 'dueTime', 'reminders'].map((k) => state.cards.get('d')[k]), ['2026-11-30', '09:00', ['b15']], 'ancien champ (file d\'attente)');
+  apply(state, { type: 'card.update', cardId: 'd', due: { date: '2026-11-30', time: '09:00', reminders: ['b15', 'b1440'] } });
+  assert.deepEqual(state.cards.get('d').reminders, ['b1440', 'b15']);
   apply(state, { type: 'card.done', cardId: 'd', done: true });
   assert.equal(state.cards.get('d').done, true);
   apply(state, { type: 'card.update', cardId: 'd', due: null });

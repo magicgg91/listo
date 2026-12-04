@@ -391,7 +391,7 @@ export function applyProjectOp(state, op, { user, now }) {
 // Détails d'une carte neuve (étape 2)
 const EMPTY_DETAILS = {
   description: '', descriptionVersion: 1, descriptionByMe: false, descriptionByName: null, descriptionAt: null,
-  priority: 'normal', dueDate: null, dueTime: null, remindBefore: null, done: false, doneAt: null, links: [],
+  priority: 'normal', dueDate: null, dueTime: null, reminders: [], done: false, doneAt: null, links: [],
 };
 
 // Opérations sur une carte existante
@@ -415,8 +415,8 @@ function applyCardOp(state, op, { user, me, now }) {
       }
       if (op.due !== undefined) {
         const due = cleanCardDue(op.due);
-        if (due === undefined || !deadlinesOn(project)) return;
-        Object.assign(next, { dueDate: due?.date ?? null, dueTime: due?.time ?? null, remindBefore: due?.remindBefore ?? null });
+        if (due === undefined || due?.error || !deadlinesOn(project)) return;
+        Object.assign(next, { dueDate: due?.date ?? null, dueTime: due?.time ?? null, reminders: due?.reminders ?? [] });
         if (due === null) Object.assign(next, { done: false, doneAt: null });
       }
       if (op.priority !== undefined) {

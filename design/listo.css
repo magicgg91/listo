@@ -2538,6 +2538,51 @@ span.nf-task__box::after { display: none; }
 .app--pc .stepper { height: 40px; }
 .app--pc .stepper__input { height: var(--tap-min); font-size: var(--text-base); }
 
+/* 16.64 Deux rappels, une seule liste de choix, rappel personnalisé
+   (décisions du propriétaire du 4 décembre 2026, docs/cadrage-rappels.md ;
+   maquettes design/rappels). Fiche d'une tâche (sous-page « Échéance »),
+   feuille « Échéance » d'une carte, feuille d'un rendez-vous : un seul
+   module, screens/reminders-field.js.
+   - .reminders : les lignes du champ « Rappel » (une ou deux), l'une sous
+     l'autre ; chacune est une .time-row (.due-picker, la liste du
+     téléphone posée sur le champ, et « Retirer », .btn--sm, quand il y en
+     a deux).
+   - .reminders__add : « + Deuxième rappel », bouton secondaire de 44 px
+     (.btn--sm) qui porte lui-même la liste du deuxième rappel, posée,
+     invisible, dessus (.due-picker__input) : le toucher ouvre la liste.
+     Largeur de son texte, à gauche ; contour du focus sur le bouton.
+   - Feuille « Rappel personnalisé » (.reminder-custom) :
+     .reminder-modes, les deux choix (.segmented) sur une ligne à 390 px
+     avec la coche : marges intérieures réduites (4 px), jamais de passage
+     à la ligne, texte un peu plus petit sous 380 px ;
+     .reminder-duration, les deux compteurs du kit 16.63 (heures, minutes)
+     suivis de « h » et « min » (.reminder-duration__unit) ;
+     .reminder-preview, l'aperçu : une ligne encadrée, la cloche dans une
+     pastille (.reminder-preview__icon), le moment en gras et l'explication
+     dessous ; .is-warning (hors des bornes, même moment que l'autre
+     rappel) : la cloche en rouge, jamais la couleur seule (le texte le
+     dit) ;
+     « Annuler » et « OK » : .dialog__actions (même largeur). */
+.reminders { display: flex; flex-direction: column; gap: var(--space-1); }
+.reminders__add { align-self: flex-start; }
+.reminders__add > .btn { pointer-events: none; }
+.reminders__add:focus-within > .btn { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.due-picker.reminders__add:focus-within .input { outline: 0; }
+.reminder-modes .segmented__opt { flex: 1 1 0; min-width: 0; padding: 0 4px; white-space: nowrap; }
+@media (max-width: 379px) {
+  .reminder-modes .segmented__opt { font-size: var(--text-sm); }
+}
+.reminder-duration { display: flex; align-items: center; gap: var(--space-1); }
+.reminder-duration__unit { flex: none; color: var(--color-text); font-weight: 600; }
+.reminder-preview { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.reminder-preview__icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--color-neutral-soft); color: var(--color-text); }
+.reminder-preview__body { display: flex; flex-direction: column; min-width: 0; }
+.reminder-preview__title { font-weight: 600; color: var(--color-text); }
+.reminder-preview__sub { font-size: var(--text-sm); color: var(--color-text-2); }
+.reminder-preview__sub:empty { display: none; }
+.reminder-preview.is-warning .reminder-preview__icon { color: var(--color-danger-ink); }
+.reminder-custom > .dialog__actions { margin-top: var(--space-1); }
+
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }
 .stage__row[data-theme="dark"] { --stage: #060A12; }

@@ -15,7 +15,7 @@ import path from 'node:path';
 import { taskLines, taskCount, setTaskAt } from '../public/js/note-format.js';
 import { cleanCardDue, cleanLinkUrl, cleanLinkTitle, cleanDescription, cardDone } from '../public/js/projects.js';
 import {
-  cardMatches, cleanFilter, cardShown, visibleCards, cardDueState, cardMarkers, myCards, myCardCounts, urgentCards, NO_ONE,
+  cardMatches, cleanFilter, cardShown, visibleCards, cardDueState, cardMarkers, myCards, myCardCounts, urgentCards, NO_ONE, labelCounts,
 } from '../public/js/project-view.js';
 import { emptyState, loadSync, applyOp, toSnapshot, fromSnapshot } from '../public/js/store.js';
 import { translate } from '../public/js/i18n.js';
@@ -141,6 +141,38 @@ test('filtres : personnes (moi, un membre, « Personne ») ET étiquettes ; pers
   assert.equal(cardMatches(state.cards.get('a'), project, 'deux'), true, 'texte d\'une case');
   assert.equal(cardMatches(state.cards.get('a'), project, 'github'), true, 'titre d\'un lien');
   assert.equal(cardMatches(state.cards.get('a'), project, '**'), false, 'jamais les marques');
+});
+
+test('nombre de cartes par étiquette (kit 16.65) : cartes qu\'on verrait en la choisissant seule ; filtre « Personnes » et recherche compris, choix des étiquettes ignoré ; toutes les colonnes, jamais une carte supprimée ; nom du bouton', () => {
+  const state = sample();
+  const project = { ...state.projects.get('p1'), labels: [{ id: 'l1', name: 'Sécurité', color: 'gris' }, { id: 'l2', name: 'Bug', color: 'rouge' }, { id: 'l3', name: 'Vide', color: 'vert' }] };
+  state.projects.set('p1', project);
+  const set = (id, extra) => state.cards.set(id, { ...state.cards.get(id), ...extra });
+  set('a', { labelIds: ['l1', 'l2'] });
+  set('c', { labelIds: ['l2', 'l2'], columnId: 'c2' }); // autre colonne ; une étiquette en double compte une fois
+  set('d', { labelIds: ['l1', 'l9'] }); // l9 : étiquette inconnue, ignorée
+  const counts = (options) => Object.fromEntries(labelCounts(state, project, options));
+  assert.deepEqual(counts(), { l1: 3, l2: 2, l3: 0 }, 'toutes les colonnes ; 0 pour une étiquette sans carte');
+  assert.deepEqual(counts({ people: [3] }), { l1: 1, l2: 0, l3: 0 }, 'filtre « Personnes » : Hugo n\'a que b');
+  assert.deepEqual(counts({ people: [NO_ONE] }), { l1: 1, l2: 0, l3: 0 }, '« Personne » : d');
+  assert.deepEqual(counts({ query: 'github' }), { l1: 1, l2: 1, l3: 0 }, 'recherche : seulement a');
+  // Égal à ce qu'on voit en choisissant l'étiquette seule (mêmes personnes)
+  const shown = (labels, people = []) => ['c1', 'c2'].reduce((sum, c) => sum + visibleCards(state, project, c, { filter: { people, labels } }).length, 0);
+  for (const people of [[], [1], [3], [NO_ONE]]) {
+    for (const [id, n] of labelCounts(state, project, { people })) assert.equal(n, shown([id], people), `${id} avec ${people}`);
+  }
+  set('b', { deletedAt: NOW });
+  assert.equal(labelCounts(state, project).get('l1'), 2, 'carte supprimée jamais comptée');
+  assert.equal(labelCounts(state, null).size, 0);
+  // Nom du bouton : le nombre est dit, la bulle est cachée aux lecteurs d'écran
+  assert.equal(translate('fr', 'projets.filtre.etiquette', { name: 'Bug', count: 1 }), 'Bug, 1 carte');
+  assert.equal(translate('fr', 'projets.filtre.etiquette', { name: 'Bug', count: 6 }), 'Bug, 6 cartes');
+  assert.equal(translate('en', 'projets.filtre.etiquette', { name: 'Bug', count: 6 }), 'Bug, 6 cards');
+  const screen = code('public/js/screens/project.js');
+  assert.equal((screen.match(/labelCounts\(app\.data/g) ?? []).length, 2, 'barre de l\'ordinateur et feuille « Filtrer »');
+  assert.equal((screen.match(/'projets\.filtre\.etiquette'/g) ?? []).length, 2);
+  assert.match(code('public/js/screens/note-labels.js'), /class: 'label__count', 'aria-hidden': 'true' \}, String\(count\)/);
+  for (const file of ['design/listo.css', 'public/css/listo.css']) assert.match(read(file), /\.label__count \{ display: inline-grid;/, file);
 });
 
 // --- Copie locale : mêmes effets que le serveur ---

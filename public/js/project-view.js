@@ -169,6 +169,26 @@ export function visibleCards(state, project, columnId, { filter, labelIds = [], 
     .filter((card) => cardShown(card, chosen) && cardMatches(card, project, query));
 }
 
+// Nombre de cartes par étiquette, montré dans les filtres (décisions du
+// propriétaire du 4 décembre 2026) : pour chaque étiquette du projet, les
+// cartes que l'on verrait en choisissant cette seule étiquette, c'est-à-dire
+// les cartes du projet (toutes les colonnes, hors cartes supprimées) qui
+// passent le filtre « Personnes » et la recherche. Le choix des étiquettes
+// est ignoré : sinon, une étiquette choisie ferait tomber les autres à des
+// nombres sans rapport avec ce qu'on verrait en les ajoutant.
+// Renvoie une Map étiquette → nombre (0 pour une étiquette sans carte).
+export function labelCounts(state, project, { people = [], query = '' } = {}) {
+  const counts = new Map((project?.labels ?? []).map((label) => [label.id, 0]));
+  if (!project) return counts;
+  for (const card of liveCards(state, project.id)) {
+    if (!cardShown(card, { people, labels: [] }) || !cardMatches(card, project, query)) continue;
+    for (const id of new Set(card.labelIds ?? [])) {
+      if (counts.has(id)) counts.set(id, counts.get(id) + 1);
+    }
+  }
+  return counts;
+}
+
 // --- Repères d'une carte (face, maquettes projet-1 et pc-projet-1) ---
 
 // État de l'échéance : null (aucune, ou option « Échéances » du projet

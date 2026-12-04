@@ -3,6 +3,9 @@
 Évolutions notées de côté, ni validées ni commencées. Chacune passera par
 un plan court et l'accord du propriétaire avant d'être construite.
 
+Depuis le 4 décembre 2026, les idées sont suivies dans Listo, projet
+« Dév Listo » (une carte par idée) ; ce fichier n'est plus complété.
+
 ## Connexion unique (SSO) avec OpenID Connect
 
 **Faite le 15 novembre 2026** (connexion avec Authelia, avec les demandes

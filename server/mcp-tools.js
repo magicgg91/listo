@@ -142,7 +142,7 @@ function repeatSpec(value) {
   const extra = Object.keys(value).filter((key) => !['every', 'interval', 'weekdays', 'month_day', 'month_week'].includes(key));
   if (extra.length) throw new ParamsError(`repeat : champ inconnu ${extra[0].slice(0, 50)} (seuls every, interval, weekdays, month_day et month_week sont acceptés).`);
   const [kind, base] = typeof value.every === 'string' && Object.hasOwn(REPEAT_EVERY, value.every) ? REPEAT_EVERY[value.every] : [null, 1];
-  if (!kind) throw new ParamsError('repeat.every : day, week, 2weeks, month ou year attendu.');
+  if (!kind) throw new ParamsError('repeat.every : day, week, 2weeks, month ou year attendu. Pour « tous les N », every donne l\'unité et interval le nombre : par exemple { every: "month", interval: 6 } pour tous les 6 mois (jamais « 6months »).');
   let every = base;
   if (value.interval !== undefined) {
     if (value.every === '2weeks') throw new ParamsError('repeat.interval : pas avec 2weeks (utilisez every week et interval).');

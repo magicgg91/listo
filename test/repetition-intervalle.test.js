@@ -375,6 +375,10 @@ test('assistant IA, tâches : interval accepté (phrase dans la réponse), 2week
   ]) {
     assert.equal((await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'Essai', due_date: '2030-01-07', repeat }] })).body.error?.code, -32602, JSON.stringify(repeat));
   }
+  // « 6months » (nom inventé) : le refus explique la forme attendue
+  const wrong = (await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'Essai', due_date: '2030-01-07', repeat: { every: '6months' } }] })).body.error;
+  assert.equal(wrong?.code, -32602);
+  assert.match(wrong.message, /\{ every: "month", interval: 6 \}/);
   assert.equal(h.app.db.prepare("SELECT COUNT(*) FROM items WHERE name = 'Essai'").pluck().get(), 0);
 });
 
@@ -394,6 +398,9 @@ test('assistant IA, agenda : create_event avec interval, read_event le rend (eve
   for (const repeat of [{ every: '2weeks', interval: 2 }, { every: 'day', interval: 366 }, { every: 'year', interval: 11 }, { every: 'week', interval: 0 }]) {
     assert.equal((await c.tool('create_event', { title: 'Essai', date: '2026-11-15', all_day: true, repeat })).body.error?.code, -32602, JSON.stringify(repeat));
   }
+  const wrong = (await c.tool('create_event', { title: 'Essai', date: '2026-11-15', all_day: true, repeat: { every: '6months' } })).body.error;
+  assert.equal(wrong?.code, -32602);
+  assert.match(wrong.message, /\{ every: "month", interval: 6 \}/);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM appointments').pluck().get(), before);
 });
 

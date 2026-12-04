@@ -283,7 +283,7 @@ export function createMcpAgendaTools(ctx, { ParamsError, clip, READ_ONLY_GRANT }
         if (!spec || typeof spec !== 'object' || Array.isArray(spec)) throw new ParamsError('repeat : objet { every, interval?, until?, count? } ou null attendu.');
         const extra = Object.keys(spec).find((name) => !['every', 'interval', 'until', 'count'].includes(name));
         if (extra) throw new ParamsError(`repeat : champ inconnu ${extra.slice(0, 50)} (seuls every, interval, until et count sont acceptés).`);
-        if (typeof spec.every !== 'string' || !Object.hasOwn(REPEAT_EVERY, spec.every)) throw new ParamsError(`repeat.every : ${Object.keys(REPEAT_EVERY).join(', ')} attendu.`);
+        if (typeof spec.every !== 'string' || !Object.hasOwn(REPEAT_EVERY, spec.every)) throw new ParamsError(`repeat.every : ${Object.keys(REPEAT_EVERY).join(', ')} attendu. Pour « tous les N », every donne l'unité et interval le nombre : par exemple { every: "month", interval: 6 } pour tous les 6 mois (jamais « 6months »).`);
         const [unit, base] = REPEAT_EVERY[spec.every];
         if (spec.interval !== undefined) {
           if (spec.every === '2weeks') throw new ParamsError('repeat.interval : pas avec 2weeks (utilisez every week et interval).');

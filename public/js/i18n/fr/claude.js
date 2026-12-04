@@ -64,13 +64,13 @@ export default {
   'claude.autoriser.impossible': 'Demande impossible à afficher',
 
   // Autoriser un assistant IA : confirmation chez le fournisseur d'identité
-  'claude.autoriser.fournisseur.echec': '{provider} n\'a pas redemandé la connexion : la confirmation n\'a pas abouti. Réessayez.',
+  'claude.autoriser.fournisseur.echec': '{provider} n\'a pas confirmé une connexion avec double authentification pour ce compte : la confirmation n\'a pas abouti. Réessayez.',
   'claude.autoriser.refuser': 'Refuser',
   'claude.autoriser.intro': 'Un assistant IA demande l\'accès à vos listes, à vos notes, à vos projets et à votre agenda Listo. Il agira avec votre compte et vos droits, jamais plus.',
   'claude.autoriser.attention': 'Ne continuez que si vous venez de lancer la connexion depuis votre assistant IA.',
   'claude.autoriser.nomSeul': '« {name} »',
   'claude.autoriser.application': 'Application qui demande l\'accès',
-  'claude.autoriser.fournisseur.texte': 'Vous êtes connecté avec {provider} : confirmez d\'abord votre identité. {provider} vous redemandera de vous connecter, puis vous reviendrez ici pour choisir l\'accès et les listes.',
+  'claude.autoriser.fournisseur.texte': 'Vous êtes connecté avec {provider} : confirmez d\'abord votre identité. {provider} vérifie que c\'est bien vous, avec sa double authentification, puis vous reviendrez ici pour choisir l\'accès et les listes.',
   'claude.autoriser.fournisseur.confirmer': 'Confirmer avec {provider}',
 
   // Autoriser un assistant IA : le formulaire

@@ -64,13 +64,13 @@ export default {
   'claude.autoriser.impossible': 'Can\'t show this request',
 
   // Autoriser un assistant IA : confirmation chez le fournisseur d'identité
-  'claude.autoriser.fournisseur.echec': '{provider} didn\'t ask you to sign in again: the confirmation didn\'t go through. Try again.',
+  'claude.autoriser.fournisseur.echec': '{provider} didn\'t confirm a sign-in with two-factor authentication for this account: the confirmation didn\'t go through. Try again.',
   'claude.autoriser.refuser': 'Deny',
   'claude.autoriser.intro': 'An AI assistant is asking for access to your Listo lists, notes, projects and agenda. It will act with your account and your permissions, never more.',
   'claude.autoriser.attention': 'Only continue if you just started the connection from your AI assistant.',
   'claude.autoriser.nomSeul': '“{name}”',
   'claude.autoriser.application': 'App requesting access',
-  'claude.autoriser.fournisseur.texte': 'You are signed in with {provider}: confirm your identity first. {provider} will ask you to sign in again, then you\'ll come back here to choose the access and the lists.',
+  'claude.autoriser.fournisseur.texte': 'You are signed in with {provider}: confirm your identity first. {provider} checks that it\'s really you, with its two-factor authentication, then you\'ll come back here to choose the access and the lists.',
   'claude.autoriser.fournisseur.confirmer': 'Confirm with {provider}',
 
   // Autoriser un assistant IA : le formulaire

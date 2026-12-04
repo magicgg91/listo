@@ -571,7 +571,7 @@ Ce que Listo attend du fournisseur (le standard) :
 - sa description à l'adresse de l'issuer suivie de `/.well-known/openid-configuration`, avec ses adresses sur le même site que l'issuer ;
 - un jeton d'identité signé en RS256, PS256 ou ES256 (un jeton non signé ou signé en HS256 est refusé) ;
 - l'identifiant de la personne dans `preferred_username` et son nom dans `name` (scope `profile`) ;
-- pour autoriser un assistant IA ([9.11 Connecter un assistant IA](#claude-connecter)) depuis une session ouverte par le fournisseur : redemander la connexion quand Listo le demande (`prompt=login`, `max_age=0`) et indiquer son heure (`auth_time`). Sinon la confirmation n'aboutit pas : connectez-vous alors avec votre mot de passe Listo pour autoriser l'assistant.
+- pour autoriser un assistant IA ([9.11 Connecter un assistant IA](#claude-connecter)) depuis une session ouverte par le fournisseur : exiger sa double authentification pour Listo et l'indiquer dans le jeton (`amr` contient `mfa`). Sinon la confirmation n'aboutit pas : connectez-vous alors avec votre mot de passe Listo pour autoriser l'assistant.
 
 Double authentification : si le jeton dit qu'elle a été faite chez le fournisseur (`amr` contient `mfa`), Listo ne redemande pas son propre code. Sinon, un compte Listo qui a activé la double authentification de Listo la voit redemandée.
 
@@ -1794,7 +1794,7 @@ Exemple avec Claude (claude.ai, l'application mobile ou Claude Desktop) : dans s
 
 Avec Claude Code, sur un ordinateur : `claude mcp add --transport http listo https://listo.exemple.fr/mcp`, puis `/mcp` pour autoriser. La réponse va alors à « une application sur cet ordinateur (localhost) ».
 
-Connecté par un fournisseur d'identité ([4.10 Se connecter avec un fournisseur d'identité](#sso)) : pas de mot de passe à cette étape. L'écran demande d'abord « Confirmer avec … » : le fournisseur vous redemande de vous connecter, puis vous revenez choisir le niveau et les listes, et « Autoriser ».
+Connecté par un fournisseur d'identité ([4.10 Se connecter avec un fournisseur d'identité](#sso)) : pas de mot de passe à cette étape. L'écran demande d'abord « Confirmer avec … » : le fournisseur vérifie que c'est bien vous, avec sa double authentification (il ne vous redemande de vous connecter que si vous ne l'êtes plus chez lui), puis vous revenez choisir le niveau et les listes, et « Autoriser ».
 
 Si vous n'avez pas lancé vous-même la connexion, touchez « Refuser ».
 

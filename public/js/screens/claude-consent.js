@@ -116,7 +116,7 @@ export function renderClaudeConsent(id) {
 }
 
 // Session ouverte avec le fournisseur d'identité, pas encore reconfirmée : le fournisseur d'identité doit
-// redemander la connexion avant tout choix (le retour recharge la page :
+// confirmer le même compte, avec sa double authentification, avant tout choix (le retour recharge la page :
 // les choix faits avant seraient perdus). « Refuser » reste possible.
 function confirmFirst(id, request, failed) {
   const error = errorNote();

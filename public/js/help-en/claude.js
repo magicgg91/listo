@@ -167,7 +167,7 @@ export default {
         ] },
         'Example with Claude (claude.ai, the mobile app or Claude Desktop): in its settings, add a custom connector with Listo\'s address, then connect it; on the “Authorize an AI assistant” screen, the website shown is `claude.ai`.',
         'With Claude Code, on a computer: `claude mcp add --transport http listo https://listo.exemple.fr/mcp`, then `/mcp` to authorize. The response then goes to “an app on this computer (localhost)”.',
-        'Signed in with an identity provider ([[sso]]): no password at this step. The screen first asks “Confirm with …”: the provider asks you to sign in again, then you come back to choose the level and the lists, and “Authorize”.',
+        'Signed in with an identity provider ([[sso]]): no password at this step. The screen first asks “Confirm with …”: the provider checks that it\'s really you, with its two-factor authentication (it only asks you to sign in again if you\'re no longer signed in there), then you come back to choose the level and the lists, and “Authorize”.',
         'If you didn\'t start the connection yourself, tap “Deny”.',
         'No “AI assistants” section in “My account”? The Admin hasn\'t allowed it for your account ([[roles-comptes]]): the “Authorize an AI assistant” screen says so too.',
         'Guest account without lists: the screen doesn\'t offer “Some lists”, and the assistant only sees your notes, your projects and your agenda (if they are enabled); its list tools answer that lists aren\'t open for your account.',

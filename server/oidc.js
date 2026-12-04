@@ -169,7 +169,7 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
   const redirectUri = `${withoutSlash(config.publicUrl)}/oidc/retour`;
   const cookieName = `${config.production ? '__Host-' : ''}listo_oidc`;
   const cookieOptions = { httpOnly: true, secure: config.production, sameSite: 'lax', path: '/' };
-  const flows = new Map(); // empreinte de state -> { nonce, verifier, expiresAt, startedAt, confirm, returnTo }
+  const flows = new Map(); // empreinte de state -> { nonce, verifier, expiresAt, confirm, returnTo }
   // Reconfirmations par le fournisseur d'identité pour autoriser un assistant IA : « demande:compte » -> fin de validité
   const confirmations = new Map();
   let metadata = null;     // { value, expiresAt }
@@ -247,7 +247,7 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
     if (info.json.sub !== claims.sub) throw new Error('userinfo for another account');
     const username = info.json.preferred_username ?? claims.preferred_username;
     const name = info.json.name ?? claims.name;
-    return { sub: claims.sub, username: typeof username === 'string' ? username : '', name: typeof name === 'string' ? name : '', mfa: didMfa(claims), authTime: typeof claims.auth_time === 'number' ? claims.auth_time : null };
+    return { sub: claims.sub, username: typeof username === 'string' ? username : '', name: typeof name === 'string' ? name : '', mfa: didMfa(claims) };
   }
 
   const q = {
@@ -294,8 +294,10 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
   // - retour=autoriser/<demande> : revenir sur l'écran « Autoriser un assistant IA »
   //   après la connexion (seule adresse de retour acceptée) ;
   // - confirmer=<demande> : reconfirmation pour autoriser un assistant IA, depuis une
-  //   session ouverte avec le fournisseur d'identité ; le fournisseur d'identité redemande la connexion
-  //   (prompt=login, max_age=0), puis l'écran d'autorisation reprend.
+  //   session ouverte avec le fournisseur d'identité ; le fournisseur d'identité vérifie sa
+  //   propre session (plus de prompt=login ni de max_age=0, qui faisaient échouer
+  //   la reconfirmation chez Authelia 4.39 : décision du 4 décembre 2026),
+  //   puis l'écran d'autorisation reprend.
   router.get('/oidc/connexion', loadSession(ctx), async (req, res) => {
     const returnMatch = typeof req.query.retour === 'string' ? /^autoriser\/([A-Za-z0-9_-]+)$/.exec(req.query.retour) : null;
     const returnTo = returnMatch && REQUEST_ID.test(returnMatch[1]) ? `autoriser/${returnMatch[1]}` : null;
@@ -324,7 +326,7 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
     const state = randomToken();
     const nonce = randomToken();
     const verifier = randomToken(48);
-    flows.set(hashToken(state), { nonce, verifier, expiresAt: nowMs() + FLOW_MS, startedAt: nowMs(), confirm, returnTo: confirm ? `autoriser/${confirm.requestId}` : returnTo });
+    flows.set(hashToken(state), { nonce, verifier, expiresAt: nowMs() + FLOW_MS, confirm, returnTo: confirm ? `autoriser/${confirm.requestId}` : returnTo });
     res.cookie(cookieName, state, { ...cookieOptions, maxAge: FLOW_MS });
     const url = new URL(meta.authorization_endpoint);
     for (const [key, value] of Object.entries({
@@ -336,8 +338,6 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
       nonce,
       code_challenge: sha256url(verifier),
       code_challenge_method: 'S256',
-      // Reconfirmation : le fournisseur d'identité doit redemander la connexion
-      ...(confirm ? { prompt: 'login', max_age: '0' } : {}),
     })) url.searchParams.set(key, value);
     res.redirect(303, url.href);
   });
@@ -373,15 +373,16 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
       return finish(res, 'erreur');
     }
 
-    // Reconfirmation pour autoriser un assistant IA : le même compte chez le fournisseur d'identité que la
-    // session, et une connexion faite à l'instant chez le fournisseur d'identité (auth_time
-    // après le départ) ; valable 5 minutes, pour cette demande seulement
+    // Reconfirmation pour autoriser un assistant IA : le même compte chez le fournisseur
+    // d'identité que la session, avec une double authentification faite chez lui (« amr »
+    // contient « mfa ») ; valable 5 minutes, pour cette demande seulement. Un cookie de
+    // Listo volé ne suffit pas : il faut aussi la session du fournisseur, sur son site.
     if (flow.confirm) {
       const owner = db.prepare('SELECT * FROM users WHERE id = ? AND active = 1').get(flow.confirm.userId);
-      const fresh = identity.authTime !== null && identity.authTime * 1000 >= flow.startedAt - CLOCK_SKEW_S * 1000;
-      if (!owner || owner.oidc_sub !== identity.sub || !fresh) {
+      const sameAccount = !!owner && owner.oidc_sub === identity.sub;
+      if (!sameAccount || !identity.mfa) {
         failed(req);
-        audit('oidc_confirmation_refused', { user: owner?.username ?? '(unknown)', reason: !fresh ? 'identity provider did not ask to log in again' : 'other account', ip: req.ip });
+        audit('oidc_confirmation_refused', { user: owner?.username ?? '(unknown)', reason: !sameAccount ? 'other account' : 'no two-factor authentication at the identity provider', ip: req.ip });
         return res.redirect(303, `/#/${flow.returnTo}?authelia=non-confirme`);
       }
       pruneConfirmations();

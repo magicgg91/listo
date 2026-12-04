@@ -1926,8 +1926,12 @@ span.nf-task__box::after { display: none; }
    créer ses propres projets », sous « Projets ») : décalé, titre plus
    petit ; désactivé (Projets décoché), il est pâli ET non cliquable
    (.switch[disabled] du kit). */
-.toggle-row.toggle-row--sub { padding-left: calc(var(--space-2) + 20px); }
+.toggle-row.toggle-row--sub { position: relative; padding-left: calc(var(--space-2) + 20px); }
 .toggle-row--sub .row__title { font-size: var(--text-base); font-weight: 600; }
+/* Marqueur de la sous-option (4 décembre 2026) : un coude qui part du haut
+   de la ligne et arrive devant le titre, pour la rattacher à « Projets » ;
+   dessiné en CSS (aucun texte lu), place gardée dans le décalage */
+.toggle-row--sub::before { content: ""; position: absolute; left: calc(var(--space-2) + 2px); top: 0; width: 10px; height: 25px; border-left: 2px solid var(--color-control); border-bottom: 2px solid var(--color-control); border-bottom-left-radius: 6px; pointer-events: none; }
 
 /* 16.50 Administration sur ordinateur (.app--pc ; maquette
    pc-admin-comptes-1) : dans la colonne de 1 040 px, la liste des comptes

@@ -54,7 +54,7 @@
 // - Enregistrement automatique (file d'attente, hors ligne compris) ; le
 //   serveur revérifie tout. Textes posés par textContent (h()).
 
-import { h, icon, iconButton, replace, avatar, field, errorNote } from '../dom.js';
+import { h, icon, iconButton, replace, avatar, field, errorNote, openPickerOnClick } from '../dom.js';
 import { navigate, goBack, goParent, backLabelNow } from '../router.js';
 import { app, onDataChange, refreshData } from '../app.js';
 import { syncPill, openMenu, openSheet, openPanel, toast, drawWhenIdle, confirmDialog } from '../ui.js';
@@ -264,13 +264,7 @@ export function openDueSheet(cardId) {
   let time = start.card.dueTime ?? null;
   let reminders = [...(start.card.reminders ?? [])];
   const picker = (input, text) => {
-    input.addEventListener('click', () => {
-      try {
-        input.showPicker?.();
-      } catch {
-        // sélecteur indisponible : le champ reste utilisable
-      }
-    });
+    openPickerOnClick(input);
     return h('div', { class: 'due-picker' }, h('span', { class: 'input input--select', 'aria-hidden': 'true' }, text, icon('chev-d')), input);
   };
   const dateText = h('span', { class: 'input__value' });

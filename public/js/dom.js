@@ -8,6 +8,23 @@ import { t, getLocale } from './i18n.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
+// Sur ordinateur, un clic sur un champ de date ou d'heure ouvre aussi son
+// calendrier (le navigateur ne le fait pas toujours tout seul). Jamais pour
+// une liste de choix (<select>) : elle s'ouvre déjà d'elle-même, et choisir
+// une option envoie un nouveau clic, qui la rouvrirait aussitôt (liste restée
+// ouverte sur ordinateur, signalé le 4 décembre 2026).
+export function openPickerOnClick(control) {
+  if (control.tagName === 'SELECT') return control;
+  control.addEventListener('click', () => {
+    try {
+      control.showPicker?.();
+    } catch {
+      // sélecteur indisponible : le champ reste utilisable
+    }
+  });
+  return control;
+}
+
 // Crée un élément HTML.
 //   h('button', { class: 'btn', type: 'button', onClick: f }, 'Texte', autreElement)
 // - les attributs « onXxx » deviennent des écouteurs d'événements ;

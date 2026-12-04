@@ -91,6 +91,7 @@ export const DUPLICATE_MS = 2 * 60 * 1000;
 const HOUR = 60 * 60 * 1000;
 const ALREADY_ADDED = 'déjà ajouté il y a moins de 2 minutes';
 const ALREADY_THERE = 'déjà dans la liste, non coché';
+const REUSE_NOT_HERE = 'reuse_checked : seulement pour une liste de courses (ailleurs, coché veut dire fait ou reçu).';
 const NOT_IN_LIST = 'élément introuvable dans cette liste';
 export const AISLE_NOT_HERE = 'Le rayon ne se choisit que dans une liste de courses.';
 // Magasin d'un article : seulement dans une liste « multi »
@@ -288,7 +289,7 @@ export const TOOLS = [
   {
     name: 'add_items',
     title: 'Ajouter des éléments',
-    description: `Ajoute 1 à ${ADD_MAX} éléments à une liste Listo (identifiant donné par list_lists), au nom du compte qui a autorisé la connexion. Chaque élément : name (obligatoire), quantity et note (facultatives) ; pour une liste d'envies : pas de quantité, mais link (adresse web en http ou https) et price (prix indicatif en euros), facultatifs ; priority (low, normal ou high) pour une liste de tâches ou d'envies dont la priorité est activée ; due_date (date AAAA-MM-JJ) pour une liste de tâches dont l'échéance est activée (jamais pour une liste de courses ou d'envies), avec si besoin due_time (heure HH:MM) et reminders (deux rappels au plus : mots at_time, 15min, 30min, 1h, 2h, day_before, same_day, ou { minutes_before } ou { days_before, at } ; par exemple ["day_before", "at_time"], la veille et à l'heure ; remind, un seul mot, reste accepté) ; repeat pour une tâche qui se répète, dans les mêmes listes (par exemple { every: "week", weekdays: ["monday", "thursday"] } ou { every: "month", month_day: 5 }) : sans due_date, l'échéance est posée sur la prochaine date de la règle, et la réponse la donne (due_date) avec la règle en clair (repeat) : dites-les à la personne. Si un élément demande une priorité, une échéance ou une répétition que la liste n'active pas, ou une date qui n'existe pas, l'appel entier est refusé et rien n'est ajouté. Pour une liste de courses à magasin simple : aisle (facultatif), le nom d'un rayon pris dans list.aisles de read_list (accents et majuscules ignorés ; texte vide : sans rayon) ; sans aisle, le rayon habituel est choisi comme dans l'application. N'inventez pas de rayon : un rayon inconnu, désactivé ou que cette liste ne propose pas refuse l'appel entier (le message donne les rayons valides) ; pas de rayon dans une liste « multi », de tâches ou d'envies. La réponse donne le rayon obtenu (aisle) ; s'il est absent, l'article est sans rayon : dites-le à la personne. Pour une liste « multi » (chaque article a son magasin, pas de rayon) : store (facultatif), le nom d'un magasin pris dans list.stores de read_list (accents et majuscules ignorés ; texte vide : sans magasin) ; sans store, le magasin habituel de l'article est choisi comme dans l'application. N'inventez pas de magasin : un magasin inconnu, désactivé ou que cette liste ne propose pas refuse l'appel entier (le message donne les magasins valides) ; store est refusé hors liste « multi » (dans une liste à magasin simple, le magasin est celui de la liste : choisissez le rayon avec aisle). La réponse donne le magasin obtenu (store) ; s'il est absent, l'article est sans magasin : dites-le à la personne. Sous-tâches (liste de tâches dont l'option « Sous-tâches » est activée, list.subtasks de read_list) : parent_id, l'identifiant (donné par read_list) d'une tâche de la liste qui n'est pas elle-même une sous-tâche ; un seul niveau, jamais de répétition pour une sous-tâche ; une principale inconnue, une sous-tâche donnée comme principale ou l'option désactivée refusent l'appel entier. Pour créer une principale et ses sous-tâches, ajoutez d'abord la principale, puis ses sous-tâches avec l'identifiant obtenu. Ne crée rien si un élément de même nom est déjà dans la liste sans être coché (sous la même principale, pour une sous-tâche ; il n'est pas modifié), ou vient d'être ajouté par cette connexion (moins de 2 minutes) : la réponse le signale. ${ADDS_PER_HOUR} ajouts par heure au plus. Exige une connexion « Lecture et écriture » et le droit de modifier la liste. Demandez confirmation avant d'ajouter plus de 5 éléments.`,
+    description: `Ajoute 1 à ${ADD_MAX} éléments à une liste Listo (identifiant donné par list_lists), au nom du compte qui a autorisé la connexion. Chaque élément : name (obligatoire), quantity et note (facultatives) ; pour une liste d'envies : pas de quantité, mais link (adresse web en http ou https) et price (prix indicatif en euros), facultatifs ; priority (low, normal ou high) pour une liste de tâches ou d'envies dont la priorité est activée ; due_date (date AAAA-MM-JJ) pour une liste de tâches dont l'échéance est activée (jamais pour une liste de courses ou d'envies), avec si besoin due_time (heure HH:MM) et reminders (deux rappels au plus : mots at_time, 15min, 30min, 1h, 2h, day_before, same_day, ou { minutes_before } ou { days_before, at } ; par exemple ["day_before", "at_time"], la veille et à l'heure ; remind, un seul mot, reste accepté) ; repeat pour une tâche qui se répète, dans les mêmes listes (par exemple { every: "week", weekdays: ["monday", "thursday"] } ou { every: "month", month_day: 5 }) : sans due_date, l'échéance est posée sur la prochaine date de la règle, et la réponse la donne (due_date) avec la règle en clair (repeat) : dites-les à la personne. Si un élément demande une priorité, une échéance ou une répétition que la liste n'active pas, ou une date qui n'existe pas, l'appel entier est refusé et rien n'est ajouté. Pour une liste de courses à magasin simple : aisle (facultatif), le nom d'un rayon pris dans list.aisles de read_list (accents et majuscules ignorés ; texte vide : sans rayon) ; sans aisle, le rayon habituel est choisi comme dans l'application. N'inventez pas de rayon : un rayon inconnu, désactivé ou que cette liste ne propose pas refuse l'appel entier (le message donne les rayons valides) ; pas de rayon dans une liste « multi », de tâches ou d'envies. La réponse donne le rayon obtenu (aisle) ; s'il est absent, l'article est sans rayon : dites-le à la personne. Pour une liste « multi » (chaque article a son magasin, pas de rayon) : store (facultatif), le nom d'un magasin pris dans list.stores de read_list (accents et majuscules ignorés ; texte vide : sans magasin) ; sans store, le magasin habituel de l'article est choisi comme dans l'application. N'inventez pas de magasin : un magasin inconnu, désactivé ou que cette liste ne propose pas refuse l'appel entier (le message donne les magasins valides) ; store est refusé hors liste « multi » (dans une liste à magasin simple, le magasin est celui de la liste : choisissez le rayon avec aisle). La réponse donne le magasin obtenu (store) ; s'il est absent, l'article est sans magasin : dites-le à la personne. Sous-tâches (liste de tâches dont l'option « Sous-tâches » est activée, list.subtasks de read_list) : parent_id, l'identifiant (donné par read_list) d'une tâche de la liste qui n'est pas elle-même une sous-tâche ; un seul niveau, jamais de répétition pour une sous-tâche ; une principale inconnue, une sous-tâche donnée comme principale ou l'option désactivée refusent l'appel entier. Pour créer une principale et ses sous-tâches, ajoutez d'abord la principale, puis ses sous-tâches avec l'identifiant obtenu. Ne crée rien si un élément de même nom est déjà dans la liste sans être coché (sous la même principale, pour une sous-tâche ; il n'est pas modifié), ou vient d'être ajouté par cette connexion (moins de 2 minutes) : la réponse le signale. Avec reuse_checked (listes de courses seulement), un élément de même nom déjà dans la liste mais coché est décoché et repris, avec la quantité et la note données (status « reused ») ; sans lui, un nouvel élément est créé à côté. ${ADDS_PER_HOUR} ajouts par heure au plus. Exige une connexion « Lecture et écriture » et le droit de modifier la liste. Demandez confirmation avant d'ajouter plus de 5 éléments.`,
     inputSchema: {
       type: 'object',
       properties: {
@@ -323,6 +324,7 @@ export const TOOLS = [
             additionalProperties: false,
           },
         },
+        reuse_checked: { type: 'boolean', description: 'Listes de courses seulement (faux par défaut) : un élément de même nom déjà dans la liste mais coché est décoché et repris (quantity et note données remplacent les siennes) au lieu d\'en créer un second.' },
       },
       required: ['list_id', 'items'],
       additionalProperties: false,
@@ -578,8 +580,9 @@ export function createMcpTools(ctx) {
 
   // add_items : 1 à 20 éléments { name, quantity?, note? }
   function addItems(access, args) {
-    const { list_id: listId, items } = args;
+    const { list_id: listId, items, reuse_checked: reuseChecked = false } = args;
     if (typeof listId !== 'string' || !listId) throw new ParamsError('list_id : texte attendu.');
+    if (typeof reuseChecked !== 'boolean') throw new ParamsError('reuse_checked : vrai ou faux attendu.');
     if (!Array.isArray(items) || items.length < 1 || items.length > ADD_MAX) throw new ParamsError(`items : 1 à ${ADD_MAX} éléments attendus.`);
     const repeats = new Map(); // élément demandé -> répétition (repeatSpec)
     const remindersWanted = new Map(); // élément demandé -> rappels demandés (undefined : aucun)
@@ -602,6 +605,9 @@ export function createMcpTools(ctx) {
     }
     const target = writable(access, listId);
     if (target.error) return { error: target.error };
+    // Reprendre un article coché : listes de courses seulement (ailleurs,
+    // « coché » veut dire « fait » ou « reçu » : jamais défait ainsi)
+    if (reuseChecked && !isShoppingList(target.read.list)) return { error: REUSE_NOT_HERE };
     // Priorité et échéance : la règle de l'application (itemOptionsError),
     // appliquée à TOUS les éléments avant toute écriture ; un seul refus
     // (réglage désactivé, type de liste, valeur, date qui n'existe pas)
@@ -647,13 +653,18 @@ export function createMcpTools(ctx) {
     const presentById = new Map(present.map((item) => [item.id, item]));
     const nest = nestsSubtasks(target.read.list);
     const unchecked = new Map();
+    // reuse_checked : les éléments cochés, par nom (le premier trouvé)
+    const checkedByKey = new Map();
     for (const item of present) {
-      if (!item.checked) unchecked.set(`${(nest ? parentOf(item, presentById)?.id : null) ?? ''}|${normalizeItemName(item.name)}`, item.id);
+      const key = `${(nest ? parentOf(item, presentById)?.id : null) ?? ''}|${normalizeItemName(item.name)}`;
+      if (!item.checked) unchecked.set(key, item.id);
+      else if (reuseChecked && !checkedByKey.has(key)) checkedByKey.set(key, item);
     }
 
     // Tri : ce qui sera tenté, ce qui est ignoré tout de suite
     const results = [];
     const tries = [];
+    const reuses = []; // éléments cochés repris (reuse_checked)
     const seen = new Set();
     for (const item of items) {
       const shown = clip(item.name.trim(), MAX.name);
@@ -664,6 +675,10 @@ export function createMcpTools(ctx) {
         results.push({ name: shown, status: 'ignored', reason: ALREADY_ADDED });
       } else if (norm && unchecked.has(key)) {
         results.push({ name: shown, status: 'ignored', reason: ALREADY_THERE, existing_id: unchecked.get(key) });
+      } else if (norm && checkedByKey.has(key)) {
+        const slot = { name: shown };
+        results.push(slot);
+        reuses.push({ slot, item, existing: checkedByKey.get(key) });
       } else {
         const slot = { name: shown };
         results.push(slot);
@@ -674,7 +689,7 @@ export function createMcpTools(ctx) {
 
     // Plafond : 100 ajouts par heure et par connexion (rien n'est écrit au-delà)
     const recent = addsInLastHour(grant.id, time);
-    if (recent.length + tries.length > ADDS_PER_HOUR) {
+    if (recent.length + tries.length + reuses.length > ADDS_PER_HOUR) {
       return { error: `Plafond atteint : ${ADDS_PER_HOUR} ajouts par heure et par connexion (encore ${Math.max(0, ADDS_PER_HOUR - recent.length)} possibles). Réessayez plus tard.` };
     }
 
@@ -721,10 +736,36 @@ export function createMcpTools(ctx) {
         Object.assign(slot, { status: 'ignored', reason: outcome.error });
       }
     });
+    // Éléments cochés repris : décochés, puis quantité et note données
+    // (seulement si elles changent), par le chemin de l'application
+    for (const { slot, item, existing } of reuses) {
+      const changes = {};
+      if (item.quantity !== undefined && item.quantity !== (existing.quantity ?? '')) changes.quantity = item.quantity;
+      if (item.note !== undefined && item.note !== (existing.note ?? '')) changes.note = item.note;
+      const ops = [{ id: newId(), type: 'item.check', itemId: existing.id, checked: false }];
+      if (Object.keys(changes).length) ops.push({ id: newId(), type: 'item.update', itemId: existing.id, ...changes });
+      const outcomes = ctx.lists.applyOps(user, ops);
+      const failed = outcomes.find((outcome) => outcome.status !== 200);
+      if (failed) {
+        Object.assign(slot, { status: 'ignored', reason: failed.error });
+        continue;
+      }
+      const after = outcomes.at(-1).item ?? existing;
+      Object.assign(slot, {
+        name: clip(after.name, MAX.name), status: 'reused', id: existing.id,
+        quantity: clip(after.quantity ?? '', MAX.quantity), ...placeOut(target.read, after),
+      });
+      recentAdds.set(keyOf(item), time);
+      recent.push(time);
+    }
     addTimes.set(grant.id, recent);
     const created = results.filter((r) => r.status === 'created').length;
-    const ignored = results.length - created;
-    return { data: { list_id: target.id, results, created, ignored }, count: created, log: { created, ignored } };
+    const reused = results.filter((r) => r.status === 'reused').length;
+    const ignored = results.length - created - reused;
+    return {
+      data: { list_id: target.id, results, created, ...(reuseChecked ? { reused } : {}), ignored },
+      count: created + reused, log: { created, reused, ignored },
+    };
   }
 
   // set_checked : cocher ou décocher 1 à 20 éléments

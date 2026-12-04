@@ -60,7 +60,7 @@ import { isSearching } from '../search.js';
 import { t } from '../i18n.js';
 import { projectRights, cardRights, byPosition, afterIdForStep, cleanCardTitle, CARD_TITLE_MAX } from '../projects.js';
 import {
-  visibleCards, liveCards, cardCount, otherMembers, cleanFilter, loadProjectFilter, saveProjectFilter, emptyFilter, filterCount, cardShown, NO_ONE,
+  visibleCards, liveCards, cardCount, otherMembers, cleanFilter, loadProjectFilter, saveProjectFilter, emptyFilter, filterCount, cardShown, NO_ONE, labelCounts,
   loadProjectColumn, saveProjectColumn, startColumn, neighbourColumn, cardDueState, cardMarkers,
 } from '../project-view.js';
 import { columnCards, followingCard, cardCommentsOf } from '../project-store.js';
@@ -263,10 +263,15 @@ function openFilterSheet(project, current, onApply) {
       tick.classList.toggle('is-on', on);
       replace(tick, on ? icon('check') : null);
     }
+    // Nombre de cartes par étiquette : celles qu'on verrait avec les
+    // personnes cochées dans cette feuille (kit 16.65)
+    const counts = labelCounts(app.data, project, { people: [...chosen.people] });
     for (const { opt, label } of labelRows) {
       const on = chosen.labels.has(label.id);
+      const count = counts.get(label.id) ?? 0;
       opt.setAttribute('aria-pressed', String(on));
-      replace(opt, labelChip(label, { extra: on ? icon('check') : null }));
+      opt.setAttribute('aria-label', t('projets.filtre.etiquette', { name: label.name, count }));
+      replace(opt, labelChip(label, { extra: on ? icon('check') : null, count }));
     }
     const filter = { people: [...chosen.people], labels: [...chosen.labels] };
     const count = liveCards(app.data, project.id).filter((card) => cardShown(card, filter)).length;
@@ -719,6 +724,10 @@ function renderBoard(projectId, onLeave) {
     const togglePerson = (id) => set({ ...filter, people: filter.people.includes(id) ? filter.people.filter((x) => x !== id) : [...filter.people, id] });
     const toggleLabel = (id) => set({ ...filter, labels: filter.labels.includes(id) ? filter.labels.filter((x) => x !== id) : [...filter.labels, id] });
     const shown = showAllLabels ? labels : labels.slice(0, 6);
+    // Nombre de cartes par étiquette : celles qu'on verrait en la
+    // choisissant seule, avec le filtre « Personnes » et la recherche
+    // (kit 16.65 ; règle labelCounts, project-view.js)
+    const counts = labelCounts(app.data, p, { people: filter.people, query: search.value });
     replace(filters,
       h('div', { class: 'kfilters__group', role: 'group', 'aria-label': t('projets.personnes') },
         h('span', { class: 'kfilters__name', 'aria-hidden': 'true' }, t('projets.personnes')),
@@ -731,8 +740,11 @@ function renderBoard(projectId, onLeave) {
         h('span', { class: 'kfilters__name', 'aria-hidden': 'true' }, t('projets.etiquettes')),
         shown.map((label) => {
           const on = filter.labels.includes(label.id);
-          return h('button', { class: 'label-filter__opt', type: 'button', 'aria-pressed': String(on), 'data-label': label.id, onClick: () => toggleLabel(label.id) },
-            labelChip(label, { extra: on ? icon('check') : null }));
+          const count = counts.get(label.id) ?? 0;
+          return h('button', {
+            class: 'label-filter__opt', type: 'button', 'aria-pressed': String(on), 'data-label': label.id,
+            'aria-label': t('projets.filtre.etiquette', { name: label.name, count }), onClick: () => toggleLabel(label.id),
+          }, labelChip(label, { extra: on ? icon('check') : null, count }));
         }),
         labels.length > shown.length ? h('button', { class: 'pfilter pfilter--text', type: 'button', onClick: () => {
           showAllLabels = true;

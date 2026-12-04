@@ -2586,3 +2586,15 @@ span.nf-task__box::after { display: none; }
 .reminder-preview__sub:empty { display: none; }
 .reminder-preview.is-warning .reminder-preview__icon { color: var(--color-danger-ink); }
 .reminder-custom > .dialog__actions { margin-top: var(--space-1); }
+
+/* 16.65 Nombre de cartes par étiquette dans les filtres d'un projet
+   (décisions du propriétaire du 4 décembre 2026, variante B de la
+   maquette). Barre des filtres de l'ordinateur (.kfilters) et feuille
+   « Filtrer » du téléphone : après le nom de l'étiquette, une petite
+   bulle (.label__count) avec le nombre de cartes que l'on verrait en
+   choisissant cette seule étiquette (filtre « Personnes » et recherche
+   compris, toutes les colonnes). Bulle de la couleur du texte de
+   l'étiquette, fond à 18 % ; chiffres de même largeur. Le nombre est
+   aussi dit par le nom du bouton (« Accueil, 6 cartes ») : la bulle est
+   cachée aux lecteurs d'écran. */
+.label__count { display: inline-grid; place-items: center; flex: none; min-width: 20px; height: 18px; padding: 0 5px; border-radius: 9px; background: color-mix(in srgb, currentColor 18%, transparent); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }

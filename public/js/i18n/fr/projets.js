@@ -110,6 +110,7 @@ export default {
   'projets.filtre.effacer': 'Effacer',
   'projets.filtre.effacerTout': 'Effacer les filtres',
   'projets.filtre.voir': { one: 'Voir {count} carte', other: 'Voir {count} cartes' },
+  'projets.filtre.etiquette': { one: '{name}, {count} carte', other: '{name}, {count} cartes' },
   'projets.filtre.aucuneEtiquette': 'Ce projet n\'a pas encore d\'étiquettes.',
   'projets.filtre.plus': '+ {count}',
 

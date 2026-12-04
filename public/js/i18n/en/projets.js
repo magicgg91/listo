@@ -108,6 +108,7 @@ export default {
   'projets.filtre.effacer': 'Clear',
   'projets.filtre.effacerTout': 'Clear filters',
   'projets.filtre.voir': { one: 'Show {count} card', other: 'Show {count} cards' },
+  'projets.filtre.etiquette': { one: '{name}, {count} card', other: '{name}, {count} cards' },
   'projets.filtre.aucuneEtiquette': 'This project has no labels yet.',
   'projets.filtre.plus': '+ {count}',
 

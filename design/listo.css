@@ -1710,7 +1710,10 @@ span.nf-task__box::after { display: none; }
 .kadd::after { content: ""; position: absolute; inset: -8px -2px; }
 .kadd .icon { width: 16px; height: 16px; }
 .kc__section { display: flex; align-items: center; gap: 8px; margin: 4px 2px -4px; font-size: var(--text-sm); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-text-2); }
-.kdialog { position: absolute; top: 56px; left: 50%; z-index: 11; display: grid; grid-template-columns: minmax(0, 1fr) 296px; width: 940px; max-width: calc(100% - 2 * var(--pc-gutter, 24px)); max-height: calc(100% - 112px); transform: translateX(-50%); overflow: hidden; border: 1px solid var(--color-border); border-radius: 20px; background: var(--color-surface); box-shadow: var(--shadow-pop); }
+.kdialog { position: absolute; top: 56px; left: 50%; z-index: 11; display: grid; grid-template-columns: minmax(0, 1fr) 296px; grid-template-rows: minmax(0, 1fr); width: 940px; max-width: calc(100% - 2 * var(--pc-gutter, 24px)); max-height: calc(100% - 112px); transform: translateX(-50%); overflow: hidden; border: 1px solid var(--color-border); border-radius: 20px; background: var(--color-surface); box-shadow: var(--shadow-pop); }
+/* Ligne de la grille bornée à la fenêtre (minmax(0, 1fr)) : sans elle, la
+   ligne prend la hauteur du contenu et une longue description est coupée
+   en bas sans pouvoir défiler (corrigé le 4 décembre 2026). */
 .kdialog__main { display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; padding: 24px 24px 20px 28px; }
 .kdialog__main > * { flex: none; }
 .kdialog__side { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; padding: 18px 18px 18px 16px; border-left: 1px solid var(--color-border); background: var(--color-bg); }

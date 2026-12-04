@@ -284,3 +284,14 @@ test('fichiers gardés hors ligne, kit identique dans les deux feuilles de style
   assert.equal(translate('fr', 'projets.pourVous', { count: 1 }), '1 carte pour vous');
   assert.equal(translate('en', 'projets.pourVous', { count: 2 }), '2 cards for you');
 });
+
+test('carte ouverte sur ordinateur (.kdialog) : la ligne de la grille est bornée à la fenêtre, une longue description défile jusqu\'à la fin (bug du 4 décembre 2026)', () => {
+  // Sans grid-template-rows: minmax(0, 1fr), la ligne prend la hauteur du
+  // contenu : .kdialog__main ne défile pas et le bas du texte est coupé.
+  for (const file of ['public/css/listo.css', 'design/listo.css']) {
+    const css = read(file);
+    assert.match(css, /\.kdialog \{[^}]*grid-template-rows: minmax\(0, 1fr\);[^}]*max-height: [^}]*overflow: hidden;/, file);
+    assert.match(css, /\.kdialog__main \{[^}]*min-height: 0; overflow-y: auto;/, file);
+    assert.match(css, /\.kdialog__side \{[^}]*min-height: 0; overflow-y: auto;/, file);
+  }
+});

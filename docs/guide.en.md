@@ -571,7 +571,7 @@ What Listo expects from the provider (the standard):
 - its description at the issuer's address followed by `/.well-known/openid-configuration`, with its addresses on the same site as the issuer;
 - an ID token signed with RS256, PS256 or ES256 (an unsigned token or one signed with HS256 is refused);
 - the person's username in `preferred_username` and their name in `name` (`profile` scope);
-- to authorize an AI assistant ([9.11 Connect an AI assistant](#claude-connecter)) from a session opened through the provider: ask for sign-in again when Listo asks for it (`prompt=login`, `max_age=0`) and give its time (`auth_time`). Otherwise the confirmation doesn't go through: in that case, sign in with your Listo password to authorize the assistant.
+- to authorize an AI assistant ([9.11 Connect an AI assistant](#claude-connecter)) from a session opened through the provider: require its two-factor authentication for Listo and say so in the token (`amr` contains `mfa`). Otherwise the confirmation doesn't go through: in that case, sign in with your Listo password to authorize the assistant.
 
 Two-factor authentication: if the token says it was done at the provider (`amr` contains `mfa`), Listo doesn't ask for its own code again. Otherwise, a Listo account that turned on Listo's two-factor authentication is asked for it again.
 
@@ -1794,7 +1794,7 @@ Example with Claude (claude.ai, the mobile app or Claude Desktop): in its settin
 
 With Claude Code, on a computer: `claude mcp add --transport http listo https://listo.exemple.fr/mcp`, then `/mcp` to authorize. The response then goes to “an app on this computer (localhost)”.
 
-Signed in with an identity provider ([4.10 Signing in with an identity provider](#sso)): no password at this step. The screen first asks “Confirm with …”: the provider asks you to sign in again, then you come back to choose the level and the lists, and “Authorize”.
+Signed in with an identity provider ([4.10 Signing in with an identity provider](#sso)): no password at this step. The screen first asks “Confirm with …”: the provider checks that it's really you, with its two-factor authentication (it only asks you to sign in again if you're no longer signed in there), then you come back to choose the level and the lists, and “Authorize”.
 
 If you didn't start the connection yourself, tap “Deny”.
 

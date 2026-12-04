@@ -409,7 +409,7 @@ test('retour après connexion : l\'écran « Autoriser Claude » demandé avant 
   for (const bad of ['retour=https://ailleurs.test', 'retour=listes', 'retour=autoriser/court', `retour=autoriser/${id}/x`]) assert.equal(await go(bad), '/#/listes', bad);
 });
 
-test('Claude depuis une session Authelia : reconfirmation par Authelia (connexion redemandée), à la place du mot de passe ; une seule fois', async (t) => {
+test('Claude depuis une session Authelia : reconfirmation par Authelia (même compte, double authentification faite chez lui), à la place du mot de passe ; une seule fois', async (t) => {
   const fake = fakeAuthelia({ users: PEOPLE });
   const app = await startTestApp(t, { config: { ...OIDC_CONFIG, mcp: true }, oidcRequest: fake.request, oidcClientSecret: SECRET });
   await setupAdmin(app);
@@ -428,21 +428,25 @@ test('Claude depuis une session Authelia : reconfirmation par Authelia (connexio
   // Sans reconfirmation : refusé, même avec un mot de passe
   assert.equal((await browser.post(`/api/oauth/demandes/${requestId}/accord`, { scope: 'read', lists: 'all', password: 'MotDePasseAdmin!' })).status, 403);
 
-  // Reconfirmation : Authelia doit redemander la connexion (prompt=login, max_age=0)
-  const confirm = async (claims) => {
+  // Reconfirmation : Authelia vérifie sa propre session, sans prompt=login ni max_age=0
+  // (ils faisaient échouer la reconfirmation chez Authelia 4.39, décision du 4 décembre 2026)
+  const confirm = async (person, claims = {}) => {
     fake.tweak.claims = claims;
     const start = await browser.request('GET', `/oidc/connexion?confirmer=${requestId}`, undefined, {}, { redirect: 'manual' });
     const url = new URL(start.headers.get('location'));
-    assert.equal(url.searchParams.get('prompt'), 'login');
-    assert.equal(url.searchParams.get('max_age'), '0');
-    const back = fake.authorize(start.headers.get('location'), 'adminmfa');
+    assert.equal(url.searchParams.get('prompt'), null);
+    assert.equal(url.searchParams.get('max_age'), null);
+    const back = fake.authorize(start.headers.get('location'), person);
     return (await browser.request('GET', `/oidc/retour?code=${back.code}&state=${back.state}`, undefined, {}, { redirect: 'manual' })).headers.get('location');
   };
-  // Authelia n'a pas redemandé la connexion (auth_time ancien) : pas de confirmation
-  assert.equal(await confirm({ auth_time: fake.nowS() - 3600 }), `/#/autoriser/${requestId}?authelia=non-confirme`);
+  // Même compte, mais sans double authentification chez Authelia (« amr » sans « mfa ») : pas de confirmation
+  assert.equal(await confirm('admin2fa'), `/#/autoriser/${requestId}?authelia=non-confirme`);
   assert.equal((await browser.get(`/api/oauth/demandes/${requestId}`)).body.confirmed, false);
-  // Connexion redemandée à l'instant : confirmée
-  assert.equal(await confirm({ auth_time: fake.nowS() }), `/#/autoriser/${requestId}?authelia=confirme`);
+  // Un autre compte chez Authelia, même avec la double authentification : pas de confirmation
+  assert.equal(await confirm('imposteur', { amr: ['pwd', 'otp', 'mfa'] }), `/#/autoriser/${requestId}?authelia=non-confirme`);
+  assert.equal((await browser.get(`/api/oauth/demandes/${requestId}`)).body.confirmed, false);
+  // Même compte, double authentification faite, connexion ancienne (auth_time d'il y a une heure) : confirmée
+  assert.equal(await confirm('adminmfa', { auth_time: fake.nowS() - 3600 }), `/#/autoriser/${requestId}?authelia=confirme`);
   shown = (await browser.get(`/api/oauth/demandes/${requestId}`)).body;
   assert.equal(shown.confirmed, true);
   const ok = await browser.post(`/api/oauth/demandes/${requestId}/accord`, { scope: 'read', lists: 'all' });

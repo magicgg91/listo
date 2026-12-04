@@ -398,12 +398,11 @@ test('« Autoriser un assistant IA » : un compte « … seulement » reconfirme
   assert.equal(shown.confirmed, false);
   // Le bon mot de passe ne suffit pas
   assert.equal((await lea.post(`/api/oauth/demandes/${requestId}/accord`, { scope: 'read', lists: 'all', password: 'MotDePasse-lea' })).status, 403);
-  // Reconfirmation : connexion redemandée chez le fournisseur (prompt=login, max_age=0)
-  fake.tweak.claims = { auth_time: fake.nowS() };
+  // Reconfirmation chez le fournisseur : même compte et double authentification faite chez lui
   const start = await lea.request('GET', `/oidc/connexion?confirmer=${requestId}`, undefined, {}, { redirect: 'manual' });
   const url = new URL(start.headers.get('location'));
-  assert.equal(url.searchParams.get('prompt'), 'login');
-  assert.equal(url.searchParams.get('max_age'), '0');
+  assert.equal(url.searchParams.get('prompt'), null);
+  assert.equal(url.searchParams.get('max_age'), null);
   const back = fake.authorize(start.headers.get('location'), 'lea');
   assert.equal((await lea.request('GET', `/oidc/retour?code=${back.code}&state=${back.state}`, undefined, {}, { redirect: 'manual' })).headers.get('location'), `/#/autoriser/${requestId}?authelia=confirme`);
   const ok = await lea.post(`/api/oauth/demandes/${requestId}/accord`, { scope: 'read', lists: 'all' });

@@ -165,7 +165,7 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 - [9.9 L'Agenda](#claude-agenda)
 - [9.10 Limites](#claude-limites)
 - [9.11 Connecter un assistant IA](#claude-connecter)
-- [9.12 Voir et déconnecter un assistant IA](#claude-connexions)
+- [9.12 Voir, modifier et déconnecter un assistant IA](#claude-connexions)
 - [9.13 Prudence : vérifier le site](#assistant-site)
 - [9.14 Prudence : les textes piégés](#claude-prudence)
 - [9.15 Dépannage](#faq-claude)
@@ -700,7 +700,7 @@ L'icône Listo apparaît. Ouverte depuis l'écran d'accueil, Listo s'affiche en 
 
 ### 4.6 Changer de mot de passe
 
-Réglages, « Mon compte », « Mot de passe » : « Mot de passe actuel », « Nouveau mot de passe » (au moins 10 caractères), « Confirmation », puis « Enregistrer ». Vos autres appareils sont alors déconnectés, ainsi que vos connexions d'assistants IA ([9.12 Voir et déconnecter un assistant IA](#claude-connexions)). Connecté avec un fournisseur d'identité, ou avec un compte « … seulement », « Mon compte » n'a ni « Mot de passe » ni « Double authentification » : ils se gèrent chez le fournisseur ([4.10 Se connecter avec un fournisseur d'identité](#sso)).
+Réglages, « Mon compte », « Mot de passe » : « Mot de passe actuel », « Nouveau mot de passe » (au moins 10 caractères), « Confirmation », puis « Enregistrer ». Vos autres appareils sont alors déconnectés, ainsi que vos connexions d'assistants IA ([9.12 Voir, modifier et déconnecter un assistant IA](#claude-connexions)). Connecté avec un fournisseur d'identité, ou avec un compte « … seulement », « Mon compte » n'a ni « Mot de passe » ni « Double authentification » : ils se gèrent chez le fournisseur ([4.10 Se connecter avec un fournisseur d'identité](#sso)).
 
 <a id="double-auth"></a>
 
@@ -737,7 +737,7 @@ S'il y a un autre Admin, il utilise « Réinitialiser le mot de passe » ([8.1 A
 docker exec -u node listo node server/admin-secours.js identifiant
 ```
 
-Un mot de passe provisoire s'affiche une fois : se connecter avec, puis en choisir un nouveau. Si la double authentification est aussi inutilisable, ajouter `--retirer-2fa` à la fin de la commande. Les connexions d'assistants IA du compte sont coupées ([9.12 Voir et déconnecter un assistant IA](#claude-connexions)). Ce que l'Admin peut faire et ne peut pas faire : [8.1 Admin](#role-admin).
+Un mot de passe provisoire s'affiche une fois : se connecter avec, puis en choisir un nouveau. Si la double authentification est aussi inutilisable, ajouter `--retirer-2fa` à la fin de la commande. Les connexions d'assistants IA du compte sont coupées ([9.12 Voir, modifier et déconnecter un assistant IA](#claude-connexions)). Ce que l'Admin peut faire et ne peut pas faire : [8.1 Admin](#role-admin).
 
 <a id="sso"></a>
 
@@ -1512,7 +1512,7 @@ Réglages, « Administration » (visible seulement pour un Admin).
 
 - Peut : gérer les comptes, les magasins, les rayons, les articles et les étiquettes des notes ; voir s'il existe une nouvelle version (Réglages › « À propos »).
 - Ne peut pas : voir le contenu, le nom ou les membres des listes des autres. Un Admin voit une liste seulement si elle est partagée avec lui, avec le droit choisi par son propriétaire. De même pour les notes ([5.14 Les notes](#notes)) et les projets ([7.9 Partager un projet, les quatre rôles](#projets-roles)).
-- Connexions d'assistants IA des autres comptes : voir [9.12 Voir et déconnecter un assistant IA](#claude-connexions).
+- Connexions d'assistants IA des autres comptes : voir [9.12 Voir, modifier et déconnecter un assistant IA](#claude-connexions).
 - Savoir qu'une nouvelle version existe : [10.9 Savoir qu'une nouvelle version existe](#version).
 
 <a id="creer"></a>
@@ -1804,10 +1804,13 @@ Compte invité sans listes : l'écran ne propose pas « Certaines listes », et 
 
 <a id="claude-connexions"></a>
 
-### 9.12 Voir et déconnecter un assistant IA
+### 9.12 Voir, modifier et déconnecter un assistant IA
 
-Réglages, « Mon compte », « Assistants IA » : chaque connexion autorisée y apparaît, avec l'application, son droit (« Lecture seule » ou « Lecture et écriture »), ses listes, sa date et sa dernière utilisation.
+Réglages, « Mon compte », « Assistants IA » : chaque connexion autorisée y apparaît, avec l'application, son droit (« Lecture seule » ou « Lecture et écriture »), ses listes, sa date et sa dernière utilisation. Sur ordinateur, les connexions sont côte à côte.
 
+- « Modifier » change le niveau (« Lecture seule » ou « Lecture et écriture ») et les listes, sans reconnecter l'assistant : le changement vaut dès son prochain appel.
+- Retirer des accès (une liste, l'écriture) ne demande rien. En donner plus (ajouter une liste, passer en écriture ou à « Toutes mes listes, mes notes, mes projets et mon agenda ») se confirme comme une nouvelle autorisation : mot de passe et code, ou, si vous êtes connecté avec un fournisseur d'identité ([4.10 Se connecter avec un fournisseur d'identité](#sso)), un passage chez lui.
+- « Lecture et écriture » n'est proposée que si l'application l'avait demandée. Une connexion autorisée avant le 4 décembre 2026 en lecture seule reste en lecture seule : pour l'écriture, déconnectez-la puis reconnectez-la.
 - « Déconnecter » coupe une connexion tout de suite ; « Tout déconnecter » les coupe toutes. Aucun mot de passe n'est demandé.
 - Changer votre mot de passe déconnecte aussi toutes vos connexions d'assistants IA.
 - Pour reconnecter un assistant, il faut l'autoriser de nouveau.
@@ -1844,7 +1847,7 @@ Ne demandez à l'assistant de modifier un élément, une note, une carte ou un r
 - L'assistant dit qu'une étiquette est inconnue : elle n'existe pas encore. Rien n'a été fait ; demandez-lui de la créer, ou choisissez-en une parmi celles qu'il vous cite.
 - L'assistant dit que la note a changé : quelqu'un l'a modifiée depuis qu'il l'a lue. Rien n'a été écrit ; il doit la relire avant de recommencer.
 - L'assistant refuse d'écrire : la connexion est en « Lecture seule », ou vous n'avez que le droit « Lecture seule » sur cette liste.
-- Plus rien ne marche : la connexion a pu être coupée (mot de passe changé, « Déconnecter »). Voyez « Assistants IA » ([9.12 Voir et déconnecter un assistant IA](#claude-connexions)).
+- Plus rien ne marche : la connexion a pu être coupée (mot de passe changé, « Déconnecter »). Voyez « Assistants IA » ([9.12 Voir, modifier et déconnecter un assistant IA](#claude-connexions)).
 - Listo affiche « Demande d'autorisation invalide » : la demande de l'assistant n'a pas pu être vérifiée (adresse de retour refusée, demande incomplète), ou son site n'est pas accepté par le serveur ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Relancez la connexion depuis l'assistant ; si cela recommence, prévenez la personne qui gère le serveur.
 - L'assistant dit qu'un rayon ou un magasin est inconnu : il n'existe pas, il est désactivé, ou cette liste ne le propose pas (rayon d'un autre magasin, ou magasin d'une liste « Multi »). Rien n'a été ajouté ; l'assistant doit vous citer les rayons ou magasins valables. Choisissez-en un, ou demandez à l'Admin de le créer (Réglages, « Administration », onglet « Courses »).
 - L'assistant dit qu'un magasin ne se choisit pas dans cette liste : dans une liste à magasin simple, le magasin est celui de la liste ; on choisit le rayon. Le rayon, lui, ne se choisit pas dans une liste « Multi ».

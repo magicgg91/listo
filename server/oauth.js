@@ -161,8 +161,16 @@ export function createOAuthService(ctx, { fetchMetadata = fetchClientMetadata } 
       JOIN list_members ON list_members.list_id = lists.id AND list_members.user_id = ?
       WHERE oauth_grant_lists.grant_id = ? ORDER BY lists.name COLLATE NOCASE`).pluck(),
     // last_used_at : dernier appel de /mcp (vide tant que l'assistant n'a rien demandé)
-    insertGrant: db.prepare(`INSERT INTO oauth_grants (user_id, client_id, app_key, client_host, redirect_host, scope, all_lists, created_at)
-      VALUES (@userId, @clientId, @appKey, @clientHost, @redirectHost, @scope, @allLists, @now)`),
+    insertGrant: db.prepare(`INSERT INTO oauth_grants (user_id, client_id, app_key, client_host, redirect_host, scope, all_lists, asked_write, created_at)
+      VALUES (@userId, @clientId, @appKey, @clientHost, @redirectHost, @scope, @allLists, @askedWrite, @now)`),
+    // Modification d'une connexion depuis l'écran « Assistants IA » (migration 59)
+    updateGrant: db.prepare('UPDATE oauth_grants SET scope = ?, all_lists = ? WHERE id = ? AND revoked_at IS NULL'),
+    clearGrantLists: db.prepare('DELETE FROM oauth_grant_lists WHERE grant_id = ?'),
+    // Listes choisies encore existantes dont le compte est membre (identifiants)
+    grantListIds: db.prepare(`SELECT lists.id FROM oauth_grant_lists
+      JOIN lists ON lists.id = oauth_grant_lists.list_id AND lists.deleted_at IS NULL
+      JOIN list_members ON list_members.list_id = lists.id AND list_members.user_id = ?
+      WHERE oauth_grant_lists.grant_id = ? ORDER BY lists.id`).pluck(),
     insertGrantList: db.prepare('INSERT INTO oauth_grant_lists (grant_id, list_id) VALUES (?, ?)'),
     grant: db.prepare('SELECT * FROM oauth_grants WHERE id = ?'),
     grantLists: db.prepare('SELECT list_id FROM oauth_grant_lists WHERE grant_id = ? ORDER BY list_id').pluck(),
@@ -329,7 +337,7 @@ export function createOAuthService(ctx, { fetchMetadata = fetchClientMetadata } 
       }
       const grantId = Number(q.insertGrant.run({
         userId: user.id, clientId: request.client_id, appKey, clientHost: host, redirectHost: redirectHostName,
-        scope: granted, allLists: allLists ? 1 : 0, now: iso(time),
+        scope: granted, allLists: allLists ? 1 : 0, askedWrite: describeRequest(request).write ? 1 : 0, now: iso(time),
       }).lastInsertRowid);
       if (!allLists) for (const listId of listIds) q.insertGrantList.run(grantId, listId);
       q.insertCode.run({
@@ -494,6 +502,74 @@ export function createOAuthService(ctx, { fetchMetadata = fetchClientMetadata } 
     }));
   }
 
+  // Une connexion active du compte (même règle que l'écran « Assistants IA » :
+  // pas révoquée, utilisée dans les 30 derniers jours), sinon null : une
+  // connexion d'un autre compte répond comme une connexion inconnue
+  function ownGrant(user, grantId) {
+    const grant = Number.isSafeInteger(grantId) ? q.grant.get(grantId) : null;
+    if (!grant || grant.user_id !== user.id || grant.revoked_at) return null;
+    if (Date.parse(grant.last_used_at ?? grant.created_at) <= ctx.now() - REFRESH_TTL) return null;
+    return grant;
+  }
+
+  // Écran « Modifier la connexion » : ce qui est accordé aujourd'hui,
+  // construit champ par champ (jamais de jeton ni d'identifiant
+  // d'application). listIds : seulement les listes encore existantes dont
+  // le compte est membre.
+  function describeOwnGrant(user, grantId) {
+    const grant = ownGrant(user, grantId);
+    if (!grant) return null;
+    const shown = listGrants(user).find((one) => one.id === grant.id);
+    if (!shown) return null;
+    return {
+      ...shown,
+      askedWrite: grant.asked_write === 1,
+      listIds: grant.all_lists === 1 ? [] : q.grantListIds.all(user.id, grant.id),
+    };
+  }
+
+  // Ce que change une modification : « élargir » (passer en écriture,
+  // passer à « Toutes mes listes… », ajouter une liste) demande une
+  // confirmation, comme une nouvelle autorisation ; restreindre, non.
+  // choice : { scope: 'read' | 'write', allLists, listIds } (déjà vérifiés)
+  // Renvoie null pour une connexion inconnue ou d'un autre compte.
+  function widensGrant(user, grantId, { scope, allLists, listIds }) {
+    const grant = ownGrant(user, grantId);
+    if (!grant) return null;
+    if (scope === 'write' && accessOf(grant.scope.split(' ')) !== 'write') return true;
+    if (grant.all_lists === 1) return false;
+    if (allLists) return true;
+    const current = new Set(q.grantListIds.all(user.id, grant.id));
+    return listIds.some((id) => !current.has(id));
+  }
+
+  // Modifie une connexion active du compte : niveau et listes. Renvoie
+  // false pour une connexion inconnue ou d'un autre compte. Les jetons
+  // déjà donnés à l'assistant restent valables : les droits sont relus en
+  // base à chaque appel (verifyAccess), le changement vaut donc dès l'appel
+  // suivant. L'appelant a vérifié les listes et, pour un élargissement, la
+  // confirmation.
+  function updateOwnGrant(user, grantId, { scope, allLists, listIds }, { widened, ip }) {
+    const fresh = q.user.get(user.id);
+    if (!fresh || fresh.active !== 1 || !allowedFromRow(fresh).mcp) return false;
+    const granted = GRANT_SCOPES[scope];
+    const done = db.transaction(() => {
+      const grant = ownGrant(user, grantId);
+      if (!grant) return null;
+      q.updateGrant.run(granted, allLists ? 1 : 0, grant.id);
+      q.clearGrantLists.run(grant.id);
+      if (!allLists) for (const listId of listIds) q.insertGrantList.run(grant.id, listId);
+      return grant;
+    })();
+    if (!done) return false;
+    // Journal : jamais le nom d'une liste, seulement leur nombre
+    audit('claude.changed', {
+      user: user.username, client: done.client_host, scopes: granted,
+      lists: allLists ? 'all' : listIds.length, widened, ip,
+    });
+    return true;
+  }
+
   // Déconnexion depuis l'écran « Assistants IA » : seulement une
   // connexion active du compte (sinon false, comme une connexion inconnue)
   function revokeOwnGrant(user, grantId) {
@@ -589,6 +665,6 @@ export function createOAuthService(ctx, { fetchMetadata = fetchClientMetadata } 
     issuer, resource,
     resolveClient, register, clientRedirect, canSendErrorTo, createRequest, findRequest, describeRequest,
     approve, refuse, exchangeCode, refresh, revokeGrant, revokeAllForUser, revokeToken, verifyAccess, useGrant, purge,
-    listGrants, revokeOwnGrant, revokeAllOwn,
+    listGrants, revokeOwnGrant, revokeAllOwn, describeOwnGrant, widensGrant, updateOwnGrant,
   };
 }

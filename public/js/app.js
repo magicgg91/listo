@@ -18,6 +18,7 @@ import { startLive, stopLive, groupCalls } from './live.js';
 import { renderLogin, renderForcedChange } from './screens/login.js';
 import { renderClaudeConsent } from './screens/claude-consent.js';
 import { renderClaudeConnections } from './screens/claude-connections.js';
+import { renderClaudeConnection } from './screens/claude-connection.js';
 import { renderTrash } from './screens/trash-page.js';
 import { renderLists } from './screens/lists.js';
 import { renderGifts } from './screens/gifts.js';
@@ -1044,6 +1045,11 @@ function show(route) {
     // Assistants IA : seulement si l'accès est activé sur le serveur
     case 'claudeConnections':
       if (app.user.claudeUrl && allowedNow().mcp) mount(() => renderClaudeConnections());
+      else navigate('account', {}, { replace: true });
+      break;
+    // Modifier une connexion : mêmes conditions
+    case 'claudeConnection':
+      if (app.user.claudeUrl && allowedNow().mcp) mount(() => renderClaudeConnection(params.id));
       else navigate('account', {}, { replace: true });
       break;
     // Ancienne adresse (#/reglages/claude) : remplacée par la nouvelle

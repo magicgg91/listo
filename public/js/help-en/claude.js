@@ -175,10 +175,13 @@ export default {
     },
     {
       id: 'claude-connexions',
-      title: 'See and disconnect an AI assistant',
+      title: 'See, edit and disconnect an AI assistant',
       blocks: [
-        'Settings, “My account”, “AI assistants”: every authorized connection appears there, with the app, its right (“Read only” or “Read and write”), its lists, its date and when it was last used.',
+        'Settings, “My account”, “AI assistants”: every authorized connection appears there, with the app, its right (“Read only” or “Read and write”), its lists, its date and when it was last used. On a computer, the connections are side by side.',
         { ul: [
+          '“Edit” changes the level (“Read only” or “Read and write”) and the lists, without connecting the assistant again: the change applies from its next call.',
+          'Removing access (a list, writing) asks for nothing. Giving more (adding a list, switching to writing or to “All my lists, notes, projects and agenda”) is confirmed like a new authorization: password and code, or, if you are signed in with an identity provider ([[sso]]), a trip through it.',
+          '“Read and write” is only offered if the app asked for it. A connection authorized as read only before December 4, 2026 stays read only: for writing, disconnect it, then connect it again.',
           '“Disconnect” cuts a connection right away; “Disconnect all” cuts them all. No password is asked.',
           'Changing your password also disconnects all your AI assistant connections.',
           'To reconnect an assistant, you have to authorize it again.',

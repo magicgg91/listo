@@ -26,7 +26,7 @@ export default {
 
   // Assistants IA : chargement
   'claude.connexions.reseau': 'Internet connection needed',
-  'claude.connexions.reseau.texte': 'You need to be online to see and disconnect AI assistant connections.',
+  'claude.connexions.reseau.texte': 'You need to be online to see, edit and disconnect AI assistant connections.',
   'claude.connexions.indisponibles': 'Connections unavailable',
 
   // Assistants IA : la liste
@@ -94,4 +94,18 @@ export default {
   'claude.autoriser.choisirListe': 'Choose at least one list.',
   'claude.autoriser.motDePasse.manquant': 'Enter your password',
   'claude.autoriser.code.manquant': 'Enter a code',
+
+  // Edit a connection (December 4, 2026)
+  'claude.connexions.modifier': 'Edit',
+  'claude.connexions.modifier.nom': 'Edit {name}',
+  'claude.modifier.titre': 'Edit connection',
+  'claude.modifier.intro': 'The change applies from the AI assistant\'s next call, without connecting it again. Removing access asks for nothing; giving more is confirmed, like a new authorization.',
+  'claude.modifier.lectureSeulement': 'This app only asked to read. To give it write access, disconnect it, then connect it again from the AI assistant.',
+  'claude.modifier.elargir': 'You are giving more access: confirm with your password.',
+  'claude.modifier.elargir.fournisseur': 'You are giving more access: “Save” first takes you to {provider}, which checks that it\'s really you, then you come back here.',
+  'claude.modifier.reprendre': 'Identity confirmed with {provider}: check your choices, then tap “Save”.',
+  'claude.modifier.enregistrer': 'Save',
+  'claude.modifier.fait': 'Connection updated',
+  'claude.modifier.introuvable': 'Connection not found',
+  'claude.modifier.introuvable.texte': 'It may have been disconnected, or not used for 30 days.',
 };

@@ -165,7 +165,7 @@ The complete Listo manual, the same as the app's “Help” page (Settings › �
 - [9.9 The Agenda](#claude-agenda)
 - [9.10 Limits](#claude-limites)
 - [9.11 Connect an AI assistant](#claude-connecter)
-- [9.12 See and disconnect an AI assistant](#claude-connexions)
+- [9.12 See, edit and disconnect an AI assistant](#claude-connexions)
 - [9.13 Be careful: check the website](#assistant-site)
 - [9.14 Be careful: booby-trapped texts](#claude-prudence)
 - [9.15 Troubleshooting](#faq-claude)
@@ -700,7 +700,7 @@ The Listo icon appears. When you open it from the home screen, Listo shows full 
 
 ### 4.6 Changing your password
 
-Settings, “My account”, “Password”: “Current password”, “New password” (at least 10 characters), “Confirm password”, then “Save”. Your other devices are then signed out, and so are your AI assistant connections ([9.12 See and disconnect an AI assistant](#claude-connexions)). When you're signed in through an identity provider, or with an “… only” account, “My account” has neither “Password” nor “Two-factor authentication”: they're managed at the provider ([4.10 Signing in with an identity provider](#sso)).
+Settings, “My account”, “Password”: “Current password”, “New password” (at least 10 characters), “Confirm password”, then “Save”. Your other devices are then signed out, and so are your AI assistant connections ([9.12 See, edit and disconnect an AI assistant](#claude-connexions)). When you're signed in through an identity provider, or with an “… only” account, “My account” has neither “Password” nor “Two-factor authentication”: they're managed at the provider ([4.10 Signing in with an identity provider](#sso)).
 
 <a id="double-auth"></a>
 
@@ -737,7 +737,7 @@ If there's another Admin, they use “Reset password” ([8.1 Admin](#role-admin
 docker exec -u node listo node server/admin-secours.js identifiant
 ```
 
-A temporary password is shown once: sign in with it, then choose a new one. If two-factor authentication can't be used either, add `--remove-2fa` at the end of the command. The account's AI assistant connections are cut off ([9.12 See and disconnect an AI assistant](#claude-connexions)). What the Admin can and can't do: [8.1 Admin](#role-admin).
+A temporary password is shown once: sign in with it, then choose a new one. If two-factor authentication can't be used either, add `--remove-2fa` at the end of the command. The account's AI assistant connections are cut off ([9.12 See, edit and disconnect an AI assistant](#claude-connexions)). What the Admin can and can't do: [8.1 Admin](#role-admin).
 
 <a id="sso"></a>
 
@@ -1512,7 +1512,7 @@ Settings, “Administration” (visible only to an Admin).
 
 - Can: manage accounts, stores, aisles, items and note labels; see whether a new version exists (Settings › “About”).
 - Can't: see the content, the name or the members of other people's lists. An Admin sees a list only if it's shared with them, with the permission chosen by its owner. The same goes for notes ([5.14 Notes](#notes)) and projects ([7.9 Sharing a project, the four roles](#projets-roles)).
-- Other accounts' AI assistant connections: see [9.12 See and disconnect an AI assistant](#claude-connexions).
+- Other accounts' AI assistant connections: see [9.12 See, edit and disconnect an AI assistant](#claude-connexions).
 - Finding out that a new version exists: [10.9 Knowing a new version exists](#version).
 
 <a id="creer"></a>
@@ -1804,10 +1804,13 @@ Guest account without lists: the screen doesn't offer “Some lists”, and the 
 
 <a id="claude-connexions"></a>
 
-### 9.12 See and disconnect an AI assistant
+### 9.12 See, edit and disconnect an AI assistant
 
-Settings, “My account”, “AI assistants”: every authorized connection appears there, with the app, its right (“Read only” or “Read and write”), its lists, its date and when it was last used.
+Settings, “My account”, “AI assistants”: every authorized connection appears there, with the app, its right (“Read only” or “Read and write”), its lists, its date and when it was last used. On a computer, the connections are side by side.
 
+- “Edit” changes the level (“Read only” or “Read and write”) and the lists, without connecting the assistant again: the change applies from its next call.
+- Removing access (a list, writing) asks for nothing. Giving more (adding a list, switching to writing or to “All my lists, notes, projects and agenda”) is confirmed like a new authorization: password and code, or, if you are signed in with an identity provider ([4.10 Signing in with an identity provider](#sso)), a trip through it.
+- “Read and write” is only offered if the app asked for it. A connection authorized as read only before December 4, 2026 stays read only: for writing, disconnect it, then connect it again.
 - “Disconnect” cuts a connection right away; “Disconnect all” cuts them all. No password is asked.
 - Changing your password also disconnects all your AI assistant connections.
 - To reconnect an assistant, you have to authorize it again.
@@ -1844,7 +1847,7 @@ Only ask the assistant to change an item, a note, a card or an appointment yours
 - The assistant says a label is unknown: it doesn't exist yet. Nothing was done; ask it to create the label, or choose one of those it lists for you.
 - The assistant says the note has changed: someone edited it since it read it. Nothing was written; it has to read it again before trying again.
 - The assistant refuses to write: the connection is “Read only”, or you only have the “Read only” right on this list.
-- Nothing works anymore: the connection may have been cut (password changed, “Disconnect”). See “AI assistants” ([9.12 See and disconnect an AI assistant](#claude-connexions)).
+- Nothing works anymore: the connection may have been cut (password changed, “Disconnect”). See “AI assistants” ([9.12 See, edit and disconnect an AI assistant](#claude-connexions)).
 - Listo shows a page saying the authorization request is invalid: the assistant's request couldn't be verified (return address refused, incomplete request), or its website isn't accepted by the server ([9.17 Turn on access on the server](#mcp-serveur)). Start the connection again from the assistant; if it happens again, tell the person who runs the server.
 - The assistant says an aisle or a store is unknown: it doesn't exist, it's disabled, or this list doesn't offer it (an aisle from another store, or a store in a “Multi” list). Nothing was added; the assistant should list the valid aisles or stores for you. Choose one, or ask the Admin to create it (Settings, “Administration”, “Shopping” tab).
 - The assistant says a store can't be chosen in this list: in a list with a “Single” store, the store is the list's own; you choose the aisle. The aisle, for its part, can't be chosen in a “Multi” list.

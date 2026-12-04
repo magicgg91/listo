@@ -632,8 +632,30 @@ html[data-keyboard] .toast--low { bottom: var(--space-3); }
 .claude-connections__url { font-weight: 600; overflow-wrap: anywhere; }
 .claude-connections .row { align-items: flex-start; }
 .claude-connections__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
-.claude-connections__button { margin-top: var(--space-1); }
+/* « Modifier » et « Déconnecter » côte à côte (4 décembre 2026) */
+.claude-connections__buttons { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
 .claude-connections__all { margin: var(--space-3) var(--space-2) 0; }
+/* Téléphone : rien de changé (les deux enveloppes ne comptent pas dans la mise en page) */
+.claude-connections__address-text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.claude-connections__all-pc { display: none; }
+/* Ordinateur : l'adresse et « Copier » sur une ligne, les connexions en
+   cartes côte à côte (deux par ligne dans la colonne de 1 040 px),
+   « Tout déconnecter » à droite du titre des connexions */
+.app--pc .claude-connections__address { flex-direction: row; align-items: center; gap: var(--space-3); }
+.app--pc .claude-connections__address-text { flex: 1; }
+.app--pc .claude-connections__address > .btn { width: auto; flex: none; }
+.app--pc .claude-connections__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: var(--space-3) var(--space-2) var(--space-1); }
+.app--pc .claude-connections__head .section-title { margin: 0; padding: 0 var(--space-1); }
+.app--pc .claude-connections__all-pc { display: inline-flex; }
+.app--pc .claude-connections__all { display: none; }
+.app--pc .claude-connections__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 16px; overflow: visible; border: 0; background: none; box-shadow: none; }
+.app--pc .claude-connections__list > .row { height: 100%; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-1); }
+/* Modifier une connexion (claude-connection.js) : sur ordinateur, les choix sur deux colonnes */
+.claude-connection__confirm:empty { display: none; }
+.app--pc .claude-connection__form .form-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--space-3); }
+.app--pc .claude-connection__form .form-body > :not(.field) { grid-column: 1 / -1; }
+.app--pc .claude-connection__form > .footer { display: flex; flex-direction: row-reverse; justify-content: flex-start; gap: var(--space-1); }
+.app--pc .claude-connection__form > .footer > .btn { width: auto; min-width: 180px; margin: 0; }
 
 /* Page publique d'une liste d'envies (visiteur) : état et bouton de
    réservation sous la ligne du souhait (texte ET bouton de 44 px) */

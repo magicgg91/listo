@@ -27,6 +27,7 @@ export default {
   'navigation.retour.projet': 'Retour au projet',
   'navigation.retour.reglages': 'Retour aux réglages',
   'navigation.retour.compte': 'Retour à Mon compte',
+  'navigation.retour.assistants': 'Retour aux assistants IA',
   'navigation.retour.comptes': 'Retour aux comptes',
 
   // Menu de gauche : recherche

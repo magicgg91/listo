@@ -1463,6 +1463,18 @@ export const MIGRATIONS = [
     db.prepare('UPDATE cards SET reminders_set_at = ?').run(now);
     db.prepare('UPDATE appointments SET reminders_set_at = ?').run(now);
   },
+
+  // --- Migration 59 : modifier une connexion d'assistant IA (4 décembre 2026) ---
+  // asked_write : l'application avait demandé « Lecture et écriture » au
+  // moment de l'autorisation. Sur l'écran « Assistants IA », une connexion
+  // ne peut passer en écriture que si c'est le cas. Pour les connexions
+  // existantes, Listo ne l'a pas retenu : on le déduit de ce qui a été
+  // accordé (une connexion accordée en lecture seule reste en lecture
+  // seule ; pour l'écriture, il faut la reconnecter).
+  `
+  ALTER TABLE oauth_grants ADD COLUMN asked_write INTEGER NOT NULL DEFAULT 0 CHECK (asked_write IN (0, 1));
+  UPDATE oauth_grants SET asked_write = 1 WHERE ' ' || scope || ' ' LIKE '% lists:write %';
+  `,
 ];
 
 // Migration 55 : la table inbox recréée pour accepter la cible

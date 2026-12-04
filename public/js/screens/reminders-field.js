@@ -26,7 +26,7 @@
 // feuille personnalisée, ni en changeant de mode) : le clavier ne s'ouvre
 // que si la personne touche un nombre.
 
-import { h, icon, replace } from '../dom.js';
+import { h, icon, replace, openPickerOnClick } from '../dom.js';
 import { t, formatDate, formatTime, getLocale, intlTag } from '../i18n.js';
 import {
   choicesFor, reminderLabel, parseReminder, beforeRule, dayRule, sameMoment, reminderMoments,
@@ -36,17 +36,9 @@ import {
 const CUSTOM = 'custom';
 const pad = (n) => String(n).padStart(2, '0');
 
-// Sur ordinateur, un clic ouvre aussi la liste (ou le sélecteur d'heure)
-function openOnClick(input) {
-  input.addEventListener('click', () => {
-    try {
-      input.showPicker?.();
-    } catch {
-      // liste indisponible : le champ reste utilisable
-    }
-  });
-  return input;
-}
+// Sur ordinateur, un clic ouvre aussi le sélecteur d'heure (jamais une
+// liste de choix : voir openPickerOnClick dans dom.js)
+const openOnClick = openPickerOnClick;
 
 // Options de la liste d'un rappel : Aucun, la liste commune (le choix de
 // l'autre rappel grisé), le personnalisé en cours, un trait, Personnalisé…

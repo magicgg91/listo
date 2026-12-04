@@ -24,7 +24,7 @@
 // passent par appointment-actions.js (file d'attente, hors ligne compris).
 // Tout est posé avec textContent (h()) : jamais de HTML.
 
-import { h, icon, avatar, replace, errorNote } from '../dom.js';
+import { h, icon, avatar, replace, errorNote, openPickerOnClick } from '../dom.js';
 import { app, onDataChange, isDesktop } from '../app.js';
 import { openSheet, openMenu, confirmDialog, toast } from '../ui.js';
 import { errorMessage } from '../api.js';
@@ -338,13 +338,7 @@ export function openAppointment(appointmentId, original = null, { returnTo = nul
 // d'une tâche) : aucune saisie au clavier, aucun curseur
 function nativePicker(control, iconName) {
   const text = h('span', { class: 'input__value' });
-  control.addEventListener('click', () => {
-    try {
-      control.showPicker?.();
-    } catch {
-      // sélecteur indisponible : le champ reste utilisable
-    }
-  });
+  openPickerOnClick(control);
   const element = h('div', { class: 'due-picker' }, h('span', { class: 'input input--select', 'aria-hidden': 'true' }, text, icon('chev-d', 'icon--sm')), control);
   return {
     element,

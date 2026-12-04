@@ -26,15 +26,8 @@ export function repeatEveryControl({ neverLabel = t('repetition.unite.jamais'), 
   let unit = '';
   let every = 1;
 
+  // Liste de choix : elle s'ouvre d'elle-même au clic (voir openPickerOnClick)
   const select = h('select', { class: 'due-picker__input' });
-  // Sur ordinateur, un clic ouvre aussi la liste
-  select.addEventListener('click', () => {
-    try {
-      select.showPicker?.();
-    } catch {
-      // liste indisponible : le champ reste utilisable
-    }
-  });
   const text = h('span', { class: 'input__value' });
   const picker = h('div', { class: 'due-picker' }, h('span', { class: 'input input--select', 'aria-hidden': 'true' }, text, icon('chev-d')), select);
   select.addEventListener('change', () => {

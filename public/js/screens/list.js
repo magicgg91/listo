@@ -37,7 +37,7 @@
 
 import { isShoppingList, isWishList, typeLabel, typeIcon, commasFor } from '../list-types.js';
 import { wishForLabel, formatPrice, parsePrice, priceInputText, cleanLink, LINK_MAX } from '../wishes.js';
-import { h, icon, iconButton, avatar, field, replace, errorNote, multiBadge, LABEL_INPUT } from '../dom.js';
+import { h, icon, iconButton, avatar, field, replace, errorNote, multiBadge, LABEL_INPUT, openPickerOnClick } from '../dom.js';
 import { errorMessage } from '../api.js';
 import * as actions from '../actions.js';
 import { shrinkPhoto, PhotoError, createImagePicker } from '../photo.js';
@@ -1882,13 +1882,7 @@ export function renderList(listId, onLeave) {
     const dueText = h('span', { class: 'input__value' });
     const dateInput = h('input', { class: 'due-picker__input', type: 'date', min: '2000-01-01', max: '2100-12-31' });
     // Sur ordinateur, un clic ouvre aussi le calendrier
-    dateInput.addEventListener('click', () => {
-      try {
-        dateInput.showPicker?.();
-      } catch {
-        // calendrier indisponible : le champ reste utilisable
-      }
-    });
+    openPickerOnClick(dateInput);
     dateInput.addEventListener('change', () => {
       if (dateInput.value) dueDate = dateInput.value;
       drawDue();
@@ -2088,13 +2082,7 @@ export function renderList(listId, onLeave) {
     const savedReminders = JSON.stringify(item.reminders ?? []);
     const timeText = h('span', { class: 'input__value' });
     const timeInput = h('input', { class: 'due-picker__input', type: 'time', step: '60' });
-    timeInput.addEventListener('click', () => {
-      try {
-        timeInput.showPicker?.();
-      } catch {
-        // sélecteur indisponible : le champ reste utilisable
-      }
-    });
+    openPickerOnClick(timeInput);
     timeInput.addEventListener('change', () => {
       if (isDueTime(timeInput.value)) dueTime = timeInput.value;
       drawTime();

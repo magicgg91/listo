@@ -77,13 +77,4 @@ export default {
   'repetition.pastille.tousJours': 'Tous les jours',
   'repetition.pastille.semaines': { one: '{count} sem. · {jours}', other: '{count} sem. · {jours}' },
   'repetition.pastille.moisN': { one: '{count} mois · {jour}', other: '{count} mois · {jour}' },
-
-  // Rappels proposés
-  'repetition.rappel.aucun': 'Aucun',
-  'repetition.rappel.aLHeure': 'À l\'heure',
-  'repetition.rappel.quinzeMinutes': '15 min avant',
-  'repetition.rappel.trenteMinutes': '30 min avant',
-  'repetition.rappel.uneHeure': '1 h avant',
-  'repetition.rappel.deuxHeures': '2 h avant',
-  'repetition.rappel.veille': 'La veille (24 h avant)',
 };

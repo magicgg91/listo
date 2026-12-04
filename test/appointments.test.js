@@ -8,13 +8,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   occurrencesBetween, occurrenceAt, nextOccurrence, isSeriesDate, indexOfDate, dateAtIndex, occurrenceCount, lastDate, isFinished,
-  countOn, reminderMoment, reminderSignature, appointmentRights, appointmentProblem, occurrenceProblem, withChanges, cleanFields,
-  repeats, isDate, isTime, cleanLine, cleanNote, compareOccurrences, SERIES_FIELDS, OCCURRENCE_FIELDS, APPOINTMENT_REPEATS, APPOINTMENT_REMINDERS,
+  countOn, occurrenceReminderMoments, appointmentRights, appointmentProblem, occurrenceProblem, withChanges, cleanFields,
+  repeats, isDate, isTime, cleanLine, cleanNote, compareOccurrences, SERIES_FIELDS, OCCURRENCE_FIELDS, APPOINTMENT_REPEATS,
 } from '../public/js/appointments.js';
 
 const base = (extra = {}) => ({
   id: 'a', title: 'Judo', date: '2026-11-02', allDay: false, start: '18:30', end: '19:30', place: '', note: '',
-  repeat: null, repeatUntil: null, repeatCount: null, remindBefore: null, exceptions: [], ...extra,
+  repeat: null, repeatUntil: null, repeatCount: null, reminders: [], exceptions: [], ...extra,
 });
 const dates = (a, from, to) => occurrencesBetween(a, from, to).map((o) => o.date);
 
@@ -50,7 +50,8 @@ test('changements d\'heure : aucun jour décalé (fin mars, fin octobre), rappel
   assert.deepEqual(dates(base({ date: '2026-03-27', repeat: 'day' }), '2026-03-27', '2026-03-31'), ['2026-03-27', '2026-03-28', '2026-03-29', '2026-03-30', '2026-03-31']);
   assert.deepEqual(dates(base({ date: '2026-10-19', repeat: 'week' }), '2026-10-19', '2026-11-02'), ['2026-10-19', '2026-10-26', '2026-11-02']);
   // Rappel une heure avant un rendez-vous à 9:00 le jour du changement d'heure
-  const at = new Date(reminderMoment({ date: '2026-03-29', allDay: false, start: '09:00' }, 60));
+  const [at0] = occurrenceReminderMoments({ date: '2026-03-29', allDay: false, start: '09:00' }, ['b60']);
+  const at = new Date(at0);
   assert.equal(`${at.getHours()}:${at.getMinutes()}`, '8:0', `heure locale (TZ=${tz ?? 'système'})`);
   assert.equal(at.getDate(), 29);
 });
@@ -118,17 +119,13 @@ test('prochaine fois (vue « Liste ») : aujourd\'hui compris même passée, sin
   assert.deepEqual([{ date: 'x', allDay: false, start: '09:00', title: 'b' }, { date: 'x', allDay: true, start: null, title: 'z' }].sort(compareOccurrences).map((o) => o.title), ['z', 'b'], 'toute la journée d\'abord');
 });
 
-test('rappels : 15 min, 1 h, la veille ; « Toute la journée » : la veille à 18:00 seulement ; signature', () => {
-  assert.deepEqual(APPOINTMENT_REMINDERS, [15, 60, 1440]);
+test('rappels (règles de public/js/reminders.js) : moments de chaque fois ; « Toute la journée » : seulement à une heure précise', () => {
   const o = { date: '2026-11-23', allDay: false, start: '14:30' };
-  assert.equal(reminderMoment(o, 15), new Date(2026, 10, 23, 14, 15).getTime());
-  assert.equal(reminderMoment(o, 1440), new Date(2026, 10, 22, 14, 30).getTime());
-  assert.equal(reminderMoment({ date: '2026-11-23', allDay: true }, 1440), new Date(2026, 10, 22, 18, 0).getTime());
-  assert.equal(reminderMoment({ date: '2026-11-23', allDay: true }, 60), null);
-  assert.equal(reminderMoment(o, null), null);
-  assert.equal(reminderMoment(o, 30), null, 'délai inconnu');
-  assert.equal(reminderSignature(o, 15), '2026-11-23 14:30 15');
-  assert.notEqual(reminderSignature({ ...o, start: '15:00' }, 15), reminderSignature(o, 15));
+  assert.deepEqual(occurrenceReminderMoments(o, ['b15', 'b1440']), [new Date(2026, 10, 23, 14, 15).getTime(), new Date(2026, 10, 22, 14, 30).getTime()]);
+  assert.deepEqual(occurrenceReminderMoments({ date: '2026-11-23', allDay: true }, ['d1@18:00', 'd0@08:00']), [new Date(2026, 10, 22, 18, 0).getTime(), new Date(2026, 10, 23, 8, 0).getTime()]);
+  assert.deepEqual(occurrenceReminderMoments({ date: '2026-11-23', allDay: true }, ['b60']), [], '« avant le début » sans heure : rien');
+  assert.deepEqual(occurrenceReminderMoments(o, []), []);
+  assert.deepEqual(occurrenceReminderMoments(null, ['b15']), []);
 });
 
 test('droits : propriétaire, « Peut modifier », « Lecture seule », personne', () => {
@@ -154,16 +151,25 @@ test('champs : titre, date, heures, lieu, note, répétition, fin, rappel ; nett
     [{ repeat: 'week', repeatUntil: '2026-11-01' }, 'ops.rdv.finRepetitionInvalide'],
     [{ repeat: 'week', repeatCount: 1 }, 'ops.rdv.nombreFoisInvalide'],
     [{ repeat: 'week', repeatCount: 501 }, 'ops.rdv.nombreFoisInvalide'],
-    [{ remindBefore: 30 }, 'ops.rdv.rappelInvalide'],
+    [{ reminders: ['b7'] }, 'ops.rappelInvalide'],
+    [{ reminders: ['b60', 'b0', 'b15'] }, 'ops.rappelInvalide'],
+    [{ reminders: ['b60', 'b60'] }, 'ops.rappelsIdentiques'],
+    [{ reminders: ['b1440', 'd1@18:30'] }, 'ops.rappelsIdentiques'],
   ];
   for (const [change, key] of problems) assert.equal(appointmentProblem({ ...ok, ...change }), key, JSON.stringify(change));
   assert.equal(appointmentProblem({ ...ok, repeatUntil: '2026-12-01' }), 'ops.rdv.finRepetitionInvalide', 'une fin sans répétition');
   assert.equal(appointmentProblem({ ...ok, repeat: 'week', repeatUntil: '2026-12-01', repeatCount: 3 }), 'ops.rdv.finRepetitionInvalide', 'les deux fins');
-  assert.equal(appointmentProblem({ ...ok, allDay: true, start: null, end: null, remindBefore: 60 }), 'ops.rdv.rappelInvalide');
-  // « Toute la journée » : plus d'heures, et un rappel qui n'y vaut pas part
-  const allDay = withChanges({ ...ok, remindBefore: 60 }, { allDay: true });
-  assert.deepEqual([allDay.start, allDay.end, allDay.remindBefore], [null, null, null]);
+  assert.equal(appointmentProblem({ ...ok, allDay: true, start: null, end: null, reminders: ['b60'] }), 'ops.rappelSansHeure');
+  assert.equal(appointmentProblem({ ...ok, allDay: true, start: null, end: null, reminders: ['d1@18:00', 'd0@08:00'] }), null);
+  // « Toute la journée » : plus d'heures ; les rappels « avant le début »
+  // partent, ceux « à une heure précise » restent
+  const allDay = withChanges({ ...ok, reminders: ['d2@09:00', 'b60'] }, { allDay: true });
+  assert.deepEqual([allDay.start, allDay.end, allDay.reminders], [null, null, ['d2@09:00']]);
   assert.equal(appointmentProblem(allDay), null);
+  // Ancien champ remindBefore (file d'attente d'avant le 4 décembre 2026)
+  assert.deepEqual(withChanges(ok, { remindBefore: 60 }).reminders, ['b60']);
+  assert.deepEqual(withChanges({ ...ok, allDay: true, start: null, end: null }, { remindBefore: 1440 }).reminders, ['d1@18:00']);
+  assert.deepEqual(cleanFields({ remindBefore: 15 }), { remindBefore: 15 });
   // Plus de répétition : plus de fin ; une fin choisie remplace l'autre
   assert.deepEqual(withChanges(base({ repeat: 'week', repeatCount: 4 }), { repeat: null }).repeatCount, null);
   assert.deepEqual(withChanges(base({ repeat: 'week', repeatCount: 4 }), { repeatUntil: '2026-12-31' }).repeatCount, null);
@@ -173,7 +179,7 @@ test('champs : titre, date, heures, lieu, note, répétition, fin, rappel ; nett
   assert.deepEqual(cleanFields({ note: 'a\r\nb\u0000' }), { note: 'a\nb' });
   assert.deepEqual(cleanFields({ repeat: '', start: '' }), { repeat: null, start: null });
   assert.deepEqual(cleanFields({ title: 'x', repeat: 'week' }, OCCURRENCE_FIELDS), { title: 'x' }, '« Ce rendez-vous seulement » : pas la répétition');
-  assert.ok(!OCCURRENCE_FIELDS.includes('remindBefore') && SERIES_FIELDS.includes('remindBefore'));
+  assert.ok(!OCCURRENCE_FIELDS.includes('reminders') && SERIES_FIELDS.includes('reminders'));
   assert.equal(occurrenceProblem({ ...ok, repeat: 'week' }), null, 'une fois n\'a pas de répétition à vérifier');
   assert.equal(cleanLine(42), null);
   assert.equal(cleanNote('  x  '), 'x');

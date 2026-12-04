@@ -25,7 +25,8 @@
 
 import { LABEL_COLORS, labelKey } from './labels.js';
 import { safeLink } from './note-format.js';
-import { isDueTime, isReminder } from './due-time.js';
+import { isDueTime } from './due-time.js';
+import { cleanReminders, legacyReminders } from './reminders.js';
 
 // --- Limites (cadrage, sections 5.1, 10 et 13, validées le 25 novembre 2026) ---
 export const PROJECT_NAME_MAX = 80;
@@ -229,17 +230,22 @@ export function isCardDate(value) {
 }
 
 // Échéance demandée pour une carte : null (retirée), ou { date, time,
-// remindBefore } (heure « HH:MM » facultative ; rappel facultatif, parmi
-// 0, 15, 30, 60, 120 ou 1 440 minutes avant, seulement avec une heure).
-// undefined si elle n'est pas valable.
+// reminders } (heure « HH:MM » facultative ; jusqu'à deux rappels,
+// public/js/reminders.js : « avant l'heure » seulement avec une heure,
+// « à une heure précise » avec ou sans heure). Renvoie l'échéance telle
+// qu'elle sera gardée (rappels rangés du plus tôt au plus tard),
+// undefined si la date ou l'heure n'est pas valable, ou { error } (nom du
+// texte de refus) pour des rappels refusés. remindBefore (minutes) : ancien
+// champ d'une opération gardée hors ligne avant le 4 décembre 2026.
 export function cleanCardDue(value) {
   if (value === null) return null;
   if (!value || typeof value !== 'object' || Array.isArray(value) || !isCardDate(value.date)) return undefined;
   const time = value.time ?? null;
-  const remindBefore = value.remindBefore ?? null;
   if (time !== null && !isDueTime(time)) return undefined;
-  if (remindBefore !== null && (time === null || !isReminder(remindBefore))) return undefined;
-  return { date: value.date, time, remindBefore };
+  const wanted = value.reminders !== undefined ? value.reminders : legacyReminders(value.remindBefore ?? null);
+  const checked = cleanReminders(wanted, { hasTime: time !== null, time });
+  if (checked.error) return { error: checked.error };
+  return { date: value.date, time, reminders: checked.rules };
 }
 
 // --- Option « Échéances » du projet (décision du propriétaire du

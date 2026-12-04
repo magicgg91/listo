@@ -85,6 +85,24 @@ const names = (value) => (Array.isArray(value) ? value.filter((v) => typeof v ==
 const count = (value) => (Number.isSafeInteger(value) && value > 0 ? value : 0);
 
 // « Lait, Pain et 3 autres »
+// Phrase d'un rappel (tâche ou carte) : « Dentiste à 9:15 », « … demain à
+// 9:15 », « … le 12/11/2026 à 9:15 » ; sans heure (date seulement, rappel
+// « à une heure précise ») : « Dentiste aujourd'hui », « … demain »,
+// « … le 12/11/2026 ». Noms écrits en entier (jamais calculés).
+function reminderSentence(p, name, locale) {
+  const time = timeLabel(text(p.time, 5), { locale });
+  const keys = time
+    ? { today: 'inbox.rappel.aujourdhui', tomorrow: 'inbox.rappel.demain', date: 'inbox.rappel.date' }
+    : { today: 'inbox.rappel.journee.aujourdhui', tomorrow: 'inbox.rappel.journee.demain', date: 'inbox.rappel.journee.date' };
+  if (p.when === 'tomorrow') return translate(locale, keys.tomorrow, { name, time });
+  if (p.when === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(text(p.date, 10))) {
+    const [y, m, d] = p.date.split('-').map(Number);
+    const date = formatDate(new Date(Date.UTC(y, m - 1, d)), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }, { locale });
+    return translate(locale, keys.date, { name, time, date });
+  }
+  return translate(locale, keys.today, { name, time });
+}
+
 function nameList(locale, list) {
   const shown = list.slice(0, NAMES_MAX);
   const rest = list.length - shown.length;
@@ -205,15 +223,7 @@ export function renderRow(textKey, params, category, locale, { note = null, proj
     }
     // Rappel d'une tâche : « Dentiste à 9:15 », « … demain à 9:15 », « … le 12/11/2026 à 9:15 »
     case 'reminder': {
-      const time = timeLabel(text(p.time, 5), { locale });
-      const name = text(p.name, 200);
-      let sentence;
-      if (p.when === 'tomorrow') sentence = translate(locale, 'inbox.rappel.demain', { name, time });
-      else if (p.when === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(text(p.date, 10))) {
-        const [y, m, d] = p.date.split('-').map(Number);
-        const date = formatDate(new Date(Date.UTC(y, m - 1, d)), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }, { locale });
-        sentence = translate(locale, 'inbox.rappel.date', { name, time, date });
-      } else sentence = translate(locale, 'inbox.rappel.aujourdhui', { name, time });
+      const sentence = reminderSentence(p, text(p.name, 200), locale);
       return { kind: 'reminder', text: sentence, sub: translate(locale, 'inbox.sous', { label: translate(locale, 'inbox.rappel'), context: list }) };
     }
     // --- Projets (étape 3) ---
@@ -259,15 +269,7 @@ export function renderRow(textKey, params, category, locale, { note = null, proj
     }
     // Rappel d'une carte : « 2FAuth à 18:00 », « … demain à 18:00 »…
     case 'card.reminder': {
-      const time = timeLabel(text(p.time, 5), { locale });
-      const name = card?.title ?? translate(locale, 'inbox.carte.uneCarte');
-      let sentence;
-      if (p.when === 'tomorrow') sentence = translate(locale, 'inbox.rappel.demain', { name, time });
-      else if (p.when === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(text(p.date, 10))) {
-        const [y, m, d] = p.date.split('-').map(Number);
-        const date = formatDate(new Date(Date.UTC(y, m - 1, d)), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }, { locale });
-        sentence = translate(locale, 'inbox.rappel.date', { name, time, date });
-      } else sentence = translate(locale, 'inbox.rappel.aujourdhui', { name, time });
+      const sentence = reminderSentence(p, card?.title ?? translate(locale, 'inbox.carte.uneCarte'), locale);
       const rappel = translate(locale, 'inbox.rappel');
       return { kind: 'reminder', text: sentence, sub: project ? translate(locale, 'inbox.sous', { label: rappel, context: project.name }) : rappel };
     }

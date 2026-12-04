@@ -60,14 +60,20 @@
 //   que le nombre soit celui de l'écran Échéances et de ses pastilles ;
 //   avec des cartes, « 3 échéances aujourd'hui » et le message ouvre
 //   l'écran Échéances.
-// - e) rappel d'une tâche à heure précise (même catégorie 'due', décisions
-//   du 11 novembre 2026) : le délai est choisi tâche par tâche (à l'heure,
-//   15 min, 30 min, 1 h, 2 h avant, ou la veille). Une notification par
-//   tâche, à la personne à qui elle est attribuée, sinon aux membres de la
-//   liste. Une seule fois par date, heure et délai (push_reminders, noté
-//   AVANT l'envoi) ; serveur arrêté au bon moment : envoyé au redémarrage
-//   avec moins de 30 minutes de retard, sinon abandonné. Une tâche cochée
-//   ou supprimée avant ne déclenche rien. Le jour est noté en
+// - e) rappels d'une tâche (même catégorie 'due', décisions du 11 novembre
+//   2026 ; deux rappels depuis le 4 décembre 2026, docs/cadrage-rappels.md) :
+//   jusqu'à deux règles par tâche (public/js/reminders.js : à l'heure,
+//   15 min… la veille, ou personnalisé ; avec une date seulement : « la
+//   veille à 18:00 », « le jour même à 8:00 »…). Une notification par
+//   moment, à la personne à qui la tâche est attribuée, sinon aux membres
+//   de la liste ; le deuxième remplace le premier sur l'appareil (même
+//   tag), la page Notifications garde les deux lignes. Chaque moment part
+//   une seule fois (item_reminders, noté AVANT l'envoi ; deux règles au
+//   même moment : un seul envoi), jamais avant reminders_set_at (une
+//   modification n'envoie pas tout de suite un moment déjà passé) ;
+//   serveur arrêté au bon moment : envoyé au redémarrage avec moins de
+//   30 minutes de retard, sinon abandonné. Une tâche cochée ou supprimée
+//   avant ne déclenche rien. (Résumé du matin, d) :) Le jour est noté en
 //   base (push_digests) AVANT l'envoi, pour chaque personne examinée : un
 //   redémarrage ne renvoie jamais le résumé, une tâche ajoutée plus tard
 //   n'en déclenche pas un second. Serveur arrêté à 8 h : envoi au
@@ -109,7 +115,8 @@
 
 import { buildMessage } from './push.js';
 import { wishListOf, beneficiaryId, seesReservations } from '../public/js/wishes.js';
-import { reminderAt, timeLabel } from '../public/js/due-time.js';
+import { timeLabel } from '../public/js/due-time.js';
+import { reminderMoments, momentKey, readReminders } from '../public/js/reminders.js';
 import { assigneesOf, parsePeople } from '../public/js/assign.js';
 import { translate, formatDate, formatList } from '../public/js/i18n.js';
 import { userLocale } from './locale.js';
@@ -243,17 +250,19 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
         AND (NOT EXISTS (SELECT 1 FROM card_assignees WHERE card_assignees.card_id = cards.id)
           OR EXISTS (SELECT 1 FROM card_assignees WHERE card_assignees.card_id = cards.id AND card_assignees.user_id = :userId))
       ORDER BY cards.due_date, COALESCE(cards.due_time, '99:99'), cards.title COLLATE NOCASE`),
-    // Rappels : tâches à faire avec date, heure et délai, autour d'aujourd'hui
-    // (le moment exact est calculé ensuite, en heure locale du serveur)
-    reminderTasks: db.prepare(`SELECT items.id, items.name, items.due_date, items.due_time, items.remind_before, items.assigned_to, items.assign_mode, items.assign_people,
+    // Rappels : tâches à faire avec une date et des rappels, de la veille à
+    // J + 8 (« 7 jours avant » ; les moments exacts sont calculés ensuite,
+    // en heure locale du serveur)
+    reminderTasks: db.prepare(`SELECT items.id, items.name, items.due_date, items.due_time, items.reminders, items.reminders_set_at, items.assigned_to, items.assign_mode, items.assign_people,
         lists.id AS list_id, lists.assign_enabled
       FROM items
       JOIN lists ON lists.id = items.list_id AND lists.deleted_at IS NULL AND lists.type = 'tasks' AND lists.due_enabled = 1
-      WHERE items.deleted_at IS NULL AND items.checked = 0 AND items.due_time IS NOT NULL AND items.remind_before IS NOT NULL
+      WHERE items.deleted_at IS NULL AND items.checked = 0 AND items.reminders IS NOT NULL
         AND items.due_date BETWEEN :from AND :to`),
-    // « Envoyé pour cette signature » : noté avant l'envoi ; changes = 0 : déjà fait
-    claimReminder: db.prepare(`INSERT INTO push_reminders (item_id, sent_key) VALUES (:itemId, :key)
-      ON CONFLICT(item_id) DO UPDATE SET sent_key = :key WHERE push_reminders.sent_key <> :key`),
+    // « Ce moment envoyé » : noté avant l'envoi ; changes = 0 : déjà fait
+    claimReminder: db.prepare(`INSERT INTO item_reminders (item_id, moment, sent_at) VALUES (:itemId, :moment, :now)
+      ON CONFLICT (item_id, moment) DO NOTHING`),
+    purgeItemReminders: db.prepare('DELETE FROM item_reminders WHERE sent_at < ?'),
     seen: db.prepare('SELECT last_seen FROM list_reads WHERE list_id = ? AND user_id = ?').pluck(),
     // --- Notes ---
     // La note telle que ce compte la voit (droit lu dans note_members),
@@ -862,7 +871,7 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
   // (public/js/appointments.js)
   const seriesFromRow = (row) => ({
     id: row.id, title: row.title, date: row.date, allDay: row.all_day === 1, start: row.start_time, end: row.end_time, place: row.place, note: row.note,
-    repeat: row.repeat, repeatInterval: row.repeat_interval ?? 1, repeatUntil: row.repeat_until, repeatCount: row.repeat_count, remindBefore: row.remind_before,
+    repeat: row.repeat, repeatInterval: row.repeat_interval ?? 1, repeatUntil: row.repeat_until, repeatCount: row.repeat_count, reminders: readReminders(row.reminders),
     exceptions: db.prepare('SELECT * FROM appointment_exceptions WHERE appointment_id = ?').all(row.id).map((e) => ({
       date: e.date, deleted: e.deleted === 1,
       ...(e.title !== null ? { title: e.title } : {}), ...(e.new_date !== null ? { newDate: e.new_date } : {}),
@@ -1131,16 +1140,23 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
   function reminderMessage(task, list, detail, today, locale) {
     const time = timeLabel(task.due_time, { locale });
     // Quand : aujourd'hui, demain, ou le 12/11/2026 (11/12/2026 en anglais
-    // américain : la date dans la langue du destinataire)
+    // américain : la date dans la langue du destinataire) ; sans heure
+    // (rappel « à une heure précise » d'une tâche avec une date seulement) :
+    // les textes sans l'heure
     const when = task.due_date === today ? 'aujourdhui' : task.due_date === dayShift(today, 1) ? 'demain' : 'date';
     const [y, m, d] = task.due_date.split('-').map(Number);
     const date = formatDate(new Date(Date.UTC(y, m - 1, d)), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }, { locale });
     const values = { time, date, list: list.name };
-    const keys = {
+    // Noms écrits en entier (jamais calculés : test/i18n-textes.test.js)
+    const keys = (time ? {
       aujourdhui: ['alertes.rappel.aujourdhui', 'alertes.rappel.detail.aujourdhui'],
       demain: ['alertes.rappel.demain', 'alertes.rappel.detail.demain'],
       date: ['alertes.rappel.date', 'alertes.rappel.detail.date'],
-    }[when];
+    } : {
+      aujourdhui: ['alertes.rappel.journee.aujourdhui', 'alertes.rappel.detail.journee.aujourdhui'],
+      demain: ['alertes.rappel.journee.demain', 'alertes.rappel.detail.journee.demain'],
+      date: ['alertes.rappel.journee.date', 'alertes.rappel.detail.journee.date'],
+    })[when];
     const message = detail
       ? { title: translate(locale, 'alertes.rappel.detail', { name: task.name }), body: translate(locale, keys[1], values) }
       : { title: translate(locale, keys[0], values), body: translate(locale, 'alertes.dans', { list: list.name }) };
@@ -1153,7 +1169,7 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
     return {
       category: 'due',
       textKey: 'reminder',
-      params: { name: task.name, list: list.name, time: task.due_time, date: task.due_date, when },
+      params: { name: task.name, list: list.name, time: task.due_time ?? null, date: task.due_date, when },
       targetType: 'item',
       targetId: task.id,
     };
@@ -1163,22 +1179,30 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
     const now = ctx.now();
     const today = localDay(new Date(now));
     const work = [];
-    for (const task of q.reminderTasks.all({ from: dayShift(today, -1), to: dayShift(today, 2) })) {
-      const at = reminderAt(task.due_date, task.due_time, task.remind_before);
-      if (at === null || at > now || now - at > REMIND_LATE_MS) continue;
-      // Noté AVANT tout envoi : jamais deux fois pour la même signature
-      const key = `${task.due_date} ${task.due_time} ${task.remind_before}`;
-      if (!q.claimReminder.run({ itemId: task.id, key }).changes) continue;
-      // Destinataires : la personne à qui elle est attribuée, sinon les membres
-      // (plusieurs personnes : chacune ; chacun son tour : celle de cette fois)
-      const people = task.assign_enabled === 1 ? assigneesOf({ assignMode: task.assign_mode, assignPeople: parsePeople(task.assign_people), assignedTo: task.assigned_to }) : [];
-      const recipients = people.length ? people : q.members.all(task.list_id);
-      for (const userId of recipients) {
-        const list = allowed(userId, task.list_id, 'due');
-        if (!list) continue;
-        work.push(deliver(userId, reminderEntry(task, list, today), () => reminderMessage(task, list, settingsOf(userId).detail, today, localeOf(userId))));
+    const stamp = new Date(now).toISOString();
+    for (const task of q.reminderTasks.all({ from: dayShift(today, -1), to: dayShift(today, 8) })) {
+      // Moments atteints, de moins de 30 minutes, pas antérieurs au dernier
+      // changement (reminders_set_at) ; deux règles au même moment : une clé
+      const setAt = task.reminders_set_at ? Date.parse(task.reminders_set_at) : 0;
+      const moments = [...new Set(reminderMoments(readReminders(task.reminders), task.due_date, task.due_time)
+        .filter((at) => at <= now && now - at <= REMIND_LATE_MS && at >= setAt)
+        .map(momentKey))];
+      for (const moment of moments) {
+        // Noté AVANT tout envoi : jamais deux fois le même moment
+        if (!q.claimReminder.run({ itemId: task.id, moment, now: stamp }).changes) continue;
+        // Destinataires : la personne à qui elle est attribuée, sinon les membres
+        // (plusieurs personnes : chacune ; chacun son tour : celle de cette fois)
+        const people = task.assign_enabled === 1 ? assigneesOf({ assignMode: task.assign_mode, assignPeople: parsePeople(task.assign_people), assignedTo: task.assigned_to }) : [];
+        const recipients = people.length ? people : q.members.all(task.list_id);
+        for (const userId of recipients) {
+          const list = allowed(userId, task.list_id, 'due');
+          if (!list) continue;
+          work.push(deliver(userId, reminderEntry(task, list, today), () => reminderMessage(task, list, settingsOf(userId).detail, today, localeOf(userId))));
+        }
       }
     }
+    // Moments remis depuis plus de 60 jours : plus utiles
+    q.purgeItemReminders.run(new Date(now - 60 * 24 * HOUR).toISOString());
     // Rappels des rendez-vous de l'Agenda : choisis (et notés, une fois par
     // fois et par signature) par server/appointments.js ; ici, les réglages
     // de chacun (catégorie « Échéances », rendez-vous dont il a coupé les
@@ -1206,7 +1230,7 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
   // détail, « une carte »)
   function cardReminderEntry(card, today) {
     const when = card.due_date === today ? 'today' : card.due_date === dayShift(today, 1) ? 'tomorrow' : 'date';
-    return { category: 'due', textKey: 'card.reminder', params: { time: card.due_time, date: card.due_date, when }, targetType: 'card', targetId: card.id };
+    return { category: 'due', textKey: 'card.reminder', params: { time: card.due_time ?? null, date: card.due_date, when }, targetType: 'card', targetId: card.id };
   }
   function cardReminderMessage(card, project, detail, today, locale) {
     const time = timeLabel(card.due_time, { locale });
@@ -1214,11 +1238,17 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
     const [y, m, d] = card.due_date.split('-').map(Number);
     const date = formatDate(new Date(Date.UTC(y, m - 1, d)), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }, { locale });
     const values = { time, date, list: project.name, project: project.name };
-    const keys = {
+    // Sans heure (rappel « à une heure précise » d'une carte avec une date
+    // seulement) : les textes sans l'heure
+    const keys = (time ? {
       aujourdhui: ['alertes.carte.rappel.aujourdhui', 'alertes.rappel.detail.aujourdhui'],
       demain: ['alertes.carte.rappel.demain', 'alertes.rappel.detail.demain'],
       date: ['alertes.carte.rappel.date', 'alertes.rappel.detail.date'],
-    }[when];
+    } : {
+      aujourdhui: ['alertes.carte.rappel.journee.aujourdhui', 'alertes.rappel.detail.journee.aujourdhui'],
+      demain: ['alertes.carte.rappel.journee.demain', 'alertes.rappel.detail.journee.demain'],
+      date: ['alertes.carte.rappel.journee.date', 'alertes.rappel.detail.journee.date'],
+    })[when];
     const message = detail
       ? { title: translate(locale, 'alertes.rappel.detail', { name: card.title }), body: translate(locale, keys[1], values) }
       : { title: translate(locale, keys[0], values), body: translate(locale, 'alertes.carte.dansProjet', values) };

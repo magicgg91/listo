@@ -97,9 +97,9 @@ async function household(t) {
 // --- Migration 46 ---
 
 test('migration 46 : projects.deadlines_enabled, allumée au départ (projets existants compris), 0 ou 1 seulement ; une base 45 migre sans rien changer', (t) => {
-  assert.equal(MIGRATIONS.length, 57);
+  assert.equal(MIGRATIONS.length, 58);
   const fresh = openDatabase(':memory:');
-  assert.equal(schemaVersion(fresh), 57);
+  assert.equal(schemaVersion(fresh), 58);
   const column = fresh.prepare('PRAGMA table_info(projects)').all().find((c) => c.name === 'deadlines_enabled');
   assert.deepEqual([column.notnull, column.dflt_value], [1, '1']);
   const file = path.join(tempDir(t), 'old.db');
@@ -110,7 +110,7 @@ test('migration 46 : projects.deadlines_enabled, allumée au départ (projets ex
   old.prepare("INSERT INTO cards (id, project_id, column_id, position, title, created_by, created_at, updated_at, due_date, due_done) VALUES ('k', 'p', 'c', 1, 'T', 1, 'x', 'x', '2026-11-28', 1)").run();
   old.close();
   const db = openDatabase(file);
-  assert.equal(schemaVersion(db), 57);
+  assert.equal(schemaVersion(db), 58);
   assert.deepEqual({ ...db.prepare('SELECT name, priority_enabled, deadlines_enabled FROM projects').get() }, { name: 'P', priority_enabled: 1, deadlines_enabled: 1 }, 'un projet d\'avant : option allumée, le reste inchangé');
   assert.deepEqual({ ...db.prepare('SELECT due_date, due_done FROM cards').get() }, { due_date: '2026-11-28', due_done: 1 });
   for (const bad of [2, -1, null]) assert.throws(() => db.prepare('UPDATE projects SET deadlines_enabled = ?').run(bad), /constraint/i, String(bad));
@@ -185,7 +185,7 @@ test('option coupée : échéance (card.update due) et « Fait » (card.done) re
     other: await h.card(p, { due: at }),
   };
   assert.equal((await h.one('lea', { type: 'project.update', projectId: p.projectId, deadlinesEnabled: false })).status, 200);
-  const before = JSON.stringify(h.app.db.prepare('SELECT id, due_date, due_time, remind_before, due_done, due_done_at FROM cards ORDER BY id').all());
+  const before = JSON.stringify(h.app.db.prepare('SELECT id, due_date, due_time, reminders, due_done, due_done_at FROM cards ORDER BY id').all());
   for (const [who, kind, status, code] of [
     ['lea', 'lea', 400, 'ops.echeancesProjetCoupees'], ['zoe', 'other', 400, 'ops.echeancesProjetCoupees'],
     ['hugo', 'own', 400, 'ops.echeancesProjetCoupees'], ['hugo', 'assigned', 400, 'ops.echeancesProjetCoupees'],
@@ -199,13 +199,13 @@ test('option coupée : échéance (card.update due) et « Fait » (card.done) re
   }
   assert.equal(fr['ops.echeancesProjetCoupees'].includes('réglages du projet'), true);
   assert.ok(en['ops.echeancesProjetCoupees']);
-  assert.equal(JSON.stringify(h.app.db.prepare('SELECT id, due_date, due_time, remind_before, due_done, due_done_at FROM cards ORDER BY id').all()), before, 'rien d\'effacé, rien d\'écrit');
+  assert.equal(JSON.stringify(h.app.db.prepare('SELECT id, due_date, due_time, reminders, due_done, due_done_at FROM cards ORDER BY id').all()), before, 'rien d\'effacé, rien d\'écrit');
   // Le reste de la carte se modifie toujours
   assert.equal((await h.one('hugo', { type: 'card.update', cardId: cards.assigned, title: 'Renommée' })).status, 200);
   // Rallumée : tout revient, et se modifie de nouveau
   assert.equal((await h.one('zoe', { type: 'project.update', projectId: p.projectId, deadlinesEnabled: true })).status, 200);
   const synced = (await h.sync('hugo')).cards.find((c) => c.id === cards.lea);
-  assert.deepEqual([synced.dueDate, synced.dueTime, synced.remindBefore, synced.done], ['2026-11-28', '18:00', 60, true]);
+  assert.deepEqual([synced.dueDate, synced.dueTime, synced.reminders, synced.done], ['2026-11-28', '18:00', ['b60'], true]);
   assert.equal((await h.one('hugo', { type: 'card.done', cardId: cards.assigned, done: true })).status, 200);
 });
 

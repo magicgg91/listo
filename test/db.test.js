@@ -21,7 +21,7 @@ const TABLES = [
   'visitor_reservations', // réservations des visiteurs du lien public (migration 20)
   // notifications push (migration 23)
   'push_subscriptions', 'push_settings', 'push_list_mutes', 'push_digests',
-  'push_reminders', // rappels des tâches à heure précise (migration 26)
+  'item_reminders', // rappels des tâches, un par moment remis (migration 58, remplace push_reminders de la migration 26)
   'account_requests', // demandes de compte par Authelia (migration 29)
   'notes', 'note_user_state', // notes (migration 36)
   'note_members', 'note_public_shares', // partage des notes (migration 37)

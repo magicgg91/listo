@@ -73,6 +73,9 @@ export default {
   'alertes.carte.rappel.aujourdhui': 'Reminder: a card today at {time}',
   'alertes.carte.rappel.demain': 'Reminder: a card tomorrow at {time}',
   'alertes.carte.rappel.date': 'Reminder: a card on {date} at {time}',
+  'alertes.carte.rappel.journee.aujourdhui': 'Reminder: a card today',
+  'alertes.carte.rappel.journee.demain': 'Reminder: a card tomorrow',
+  'alertes.carte.rappel.journee.date': 'Reminder: a card on {date}',
   'alertes.carte.dansProjet': 'In “{project}”',
   'alertes.projet.partage': '{actor} shared the project “{project}” with you',
   'alertes.projet.droit.modifier': 'You can edit every card and column.',
@@ -100,11 +103,17 @@ export default {
   'alertes.rappel.aujourdhui': 'Reminder: a task today at {time}',
   'alertes.rappel.demain': 'Reminder: a task tomorrow at {time}',
   'alertes.rappel.date': 'Reminder: a task on {date} at {time}',
+  'alertes.rappel.journee.aujourdhui': 'Reminder: a task today',
+  'alertes.rappel.journee.demain': 'Reminder: a task tomorrow',
+  'alertes.rappel.journee.date': 'Reminder: a task on {date}',
   // e) Rappel d'une tâche (avec le détail : titre, puis texte)
   'alertes.rappel.detail': 'Reminder: {name}',
   'alertes.rappel.detail.aujourdhui': 'Today at {time} · “{list}”',
   'alertes.rappel.detail.demain': 'Tomorrow at {time} · “{list}”',
   'alertes.rappel.detail.date': 'On {date} at {time} · “{list}”',
+  'alertes.rappel.detail.journee.aujourdhui': 'Today · “{list}”',
+  'alertes.rappel.detail.journee.demain': 'Tomorrow · “{list}”',
+  'alertes.rappel.detail.journee.date': 'On {date} · “{list}”',
 
   // Notification test (server/push.js)
   'alertes.test.corps': 'Test notification: notifications are reaching this device.',

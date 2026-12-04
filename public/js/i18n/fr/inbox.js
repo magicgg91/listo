@@ -12,6 +12,9 @@ export default {
   'inbox.rappel.aujourdhui': '{name} à {time}',
   'inbox.rappel.demain': '{name} demain à {time}',
   'inbox.rappel.date': '{name} le {date} à {time}',
+  'inbox.rappel.journee.aujourdhui': '{name} aujourd\'hui',
+  'inbox.rappel.journee.demain': '{name} demain',
+  'inbox.rappel.journee.date': '{name} le {date}',
   // Chacun son tour : « C'est votre tour : Sortir les poubelles »
   'inbox.tour': 'C\'est votre tour : {names}',
   // count : nombre de personnes ; {things} : « 4 articles » ; {changes} : « 3 changements »

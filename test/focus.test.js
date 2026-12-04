@@ -79,6 +79,10 @@ const ALLOWED_FOCUS = new Map([
   // le champ, curseur à l'endroit touché
   ['public/js/screens/note.js: input', 'EXCEPTION voulue : texte d\'une note, après « Nouvelle note » (+ de la tuile Notes, + de l\'écran Notes, N) ou un appui sur le texte affiché'],
   ['public/js/screens/list.js: heading', 'titre d\'une sous-page de la fiche (tabindex="-1"), après un appui sur sa ligne'],
+  // « Personnalisé… » d'un rappel (4 décembre 2026, docs/cadrage-rappels.md) :
+  // le panneau remplace la sous-page « Échéance », le focus va sur son titre
+  // comme pour une sous-page, jamais dans un champ
+  ['public/js/screens/list.js: customHeading', 'titre du panneau « Rappel personnalisé » (tabindex="-1"), après le choix « Personnalisé… »'],
   // Projets (docs/cadrage-projets.md, 14 ; 25 novembre 2026) : gestes faits
   // pour écrire. « Nouveau projet » (« + », bouton du menu de gauche, N) :
   // le nom ; « + Ajouter une carte » d'une colonne, « Nouvelle carte » ou N

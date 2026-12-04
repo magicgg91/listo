@@ -281,10 +281,8 @@ export default {
 
   // Fiche : heure et rappel
   'liste.fiche.heure': 'Time (optional)',
-  'liste.fiche.rappel': 'Reminder',
   'liste.fiche.aucuneHeure': 'No time',
   'liste.fiche.heure.choisir': 'Time: {label}. Choose a time',
-  'liste.fiche.rappel.changer': 'Reminder: {label}. Change',
   'liste.fiche.rappel.aide.pour': 'A notification to the person chosen in “For”, otherwise to all members, if their notifications are on.',
   'liste.fiche.rappel.aide': 'A notification to all members of the list, if their notifications are on.',
   'liste.fiche.priorite': 'Priority',
@@ -323,7 +321,6 @@ export default {
   'liste.fiche.parent.aucune': 'None (main task)',
 
   // Fiche : résumés des sous-pages
-  'liste.fiche.resume.rappel': 'reminder {label}',
   'liste.fiche.resume.tour.cetteFois': 'Take turns: {names} · this time: {name}',
   'liste.fiche.resume.tour': 'Take turns: {names}',
   'liste.fiche.resume.tacheSupprimee': 'Deleted task',

@@ -82,7 +82,7 @@ test('migration 15 : courses → rester ; autre liste avec priorité ou échéan
   } finally {
     console.log = log;
   }
-  assert.equal(schemaVersion(db), 57);
+  assert.equal(schemaVersion(db), 58);
   const after = db.prepare('SELECT * FROM lists ORDER BY id').all();
   assert.deepEqual(after.map(({ add_mode: mode, type, for_user_id: forUser, for_name: forName, assign_enabled: assign, subtasks_enabled: subtasks, ...rest }) => rest), before.map(({ category_id: category, ...rest }) => rest), 'rien d\'autre ne change (type : migration 18)');
   assert.deepEqual(Object.fromEntries(after.map((l) => [l.id, l.add_mode])), {
@@ -100,7 +100,7 @@ test('migration 15 : courses → rester ; autre liste avec priorité ou échéan
   // Une seule fois : un second démarrage ne refait rien
   db.close();
   db = openDatabase(file);
-  assert.equal(schemaVersion(db), 57);
+  assert.equal(schemaVersion(db), 58);
   // Contrainte : 'quick' ou 'detail' seulement ; nouvelle ligne sans valeur : 'quick'
   for (const bad of ['rapide', 'QUICK', '', 1]) assert.throws(() => db.prepare("UPDATE lists SET add_mode = ? WHERE id = 'courses'").run(bad), /CHECK/);
   db.prepare("INSERT INTO lists (id, name, type, owner_id) VALUES ('neuve', 'Brico', 'tasks', 1)").run();
@@ -229,7 +229,7 @@ test('écran : ajout détaillé = fiche de l\'élément créé, une fois le clav
   const sheet = list.slice(list.indexOf('function openItemSheet('), list.indexOf('function openItemView('));
   // (seules exceptions : le titre d'une sous-page de la fiche et la ligne qui
   // l'a ouverte, jamais un champ : voir test/focus.test.js)
-  assert.doesNotMatch((sheet + add).replace(/entry\.heading\.focus\(\)|row\.focus\(\)/g, ''), /\.focus\(|autofocus|\.select\(\)/);
+  assert.doesNotMatch((sheet + add).replace(/entry\.heading\.focus\(\)|dueSub\?\.heading\.focus\(\)|customHeading\.focus\(\)|row\.focus\(\)/g, ''), /\.focus\(|autofocus|\.select\(\)/);
   // « + », Entrée et suggestion passent tous par addTyped ; le scan garde son déroulement
   assert.match(list, /const plus = taps\.button\(\(\) => \{\s*dictation\.commit\(\);\s*return input\.value\.trim\(\) \? addTyped\(input\.value\) : openHabitual\(\);\s*\}, \{ persistent: true \}\);/);
   assert.match(list, /addForm\.addEventListener\('submit', \(event\) => \{\s*event\.preventDefault\(\);\s*dictation\.commit\(\);\s*addTyped\(input\.value\);/);

@@ -15,6 +15,7 @@ import { isListIcon } from './list-icons.js';
 import { LIST_TYPES, isListType, isShoppingList, usesPriority, usesDue, usesAssign, typeOf } from './list-types.js';
 import { modeOf, turnAfterCheck } from './assign.js';
 import { nestsSubtasks, nestItems, parentOf, orderSubtasks, nextPosition, reorderedIds } from './subtasks.js';
+import { remindersAfterChange, requestedRemindersOf } from './reminders.js';
 import { t, compareText } from './i18n.js';
 import { suggest, habitual, hideHabitual, isKnownName, usualAisle, usualStore, recordUse, moveUse, normalizeItemName } from './history.js';
 import { aislesForStore, offeredAisles, rematchAisle } from './aisles.js';
@@ -125,7 +126,12 @@ const emptyNews = () => ({ enabled: true, checks: false, lists: {} });
 // Version 5 : partage des notes (droit, personnes, nouveautés). Une copie
 // de la version 4 est rechargée entièrement : ses notes n'ont pas leurs
 // personnes, et une synchronisation « depuis » ne les apporterait pas.
-export const SNAPSHOT_VERSION = 5;
+// Version 6 : deux rappels (4 décembre 2026, migration 58) : « reminders »
+// (une liste de règles) remplace « remindBefore » dans les tâches, les
+// cartes et les rendez-vous ; une copie de la version 5 est rechargée
+// entièrement (une synchronisation « depuis » n'apporterait la nouvelle
+// forme que des lignes changées depuis).
+export const SNAPSHOT_VERSION = 6;
 
 // Forme enregistrable de la copie (tableaux simples, sans Map ni Set)
 export function toSnapshot(state, savedAt = new Date().toISOString()) {
@@ -522,8 +528,10 @@ export function applyOp(state, op, { user, now, hint = {} } = {}) {
         // Plusieurs personnes ('all') ou chacun son tour ('turn') : assign.js
         assignMode: op.assignMode ?? 'one',
         assignPeople: op.assignMode && op.assignMode !== 'one' ? op.assignPeople ?? [] : [],
-        dueTime: op.dueTime ?? null, // heure de l'échéance (« HH:MM ») et rappel (minutes avant)
-        remindBefore: op.remindBefore ?? null,
+        dueTime: op.dueTime ?? null, // heure de l'échéance (« HH:MM »)
+        // Rappels : jusqu'à deux règles (reminders.js ; ancien remindBefore
+        // d'une file d'attente lu aussi), rangées comme le serveur
+        reminders: remindersAfterChange({ requested: requestedRemindersOf(op), dueDate: op.dueDate ?? null, dueTime: op.dueTime ?? null }).rules ?? [],
         parentId: op.parentId ?? null, // tâche principale (sous-tâches, subtasks.js)
         // Ordre manuel : une nouvelle sous-tâche va à la fin (le serveur confirme)
         position: op.parentId ? nextPosition(itemsOf(state, op.listId).filter((it) => it.parentId === op.parentId)) : null,
@@ -543,20 +551,22 @@ export function applyOp(state, op, { user, now, hint = {} } = {}) {
       const next = { ...item, updatedAt: now };
       // Seuls les champs présents changent (dueDate: null efface l'échéance,
       // ean: null le code-barres)
-      for (const field of ['name', 'quantity', 'note', 'aisleId', 'storeId', 'priority', 'dueDate', 'repeat', 'assignedTo', 'assignMode', 'assignPeople', 'dueTime', 'remindBefore', 'ean', 'link', 'priceCents', 'parentId']) if (op[field] !== undefined) next[field] = op[field];
+      for (const field of ['name', 'quantity', 'note', 'aisleId', 'storeId', 'priority', 'dueDate', 'repeat', 'assignedTo', 'assignMode', 'assignPeople', 'dueTime', 'ean', 'link', 'priceCents', 'parentId']) if (op[field] !== undefined) next[field] = op[field];
       // Attribution (mêmes règles que le serveur, assign.js) : une personne
       // demandée seule fait repasser en « une personne », sauf si c'est la
       // personne de cette fois d'un tour ; plusieurs : personne « de cette fois »
       if (op.assignedTo !== undefined && op.assignMode === undefined && !(modeOf(item) === 'turn' && (item.assignPeople ?? []).includes(op.assignedTo))) next.assignMode = 'one';
       if (modeOf(next) === 'one') next.assignPeople = [];
       if (modeOf(next) === 'all') next.assignedTo = null;
-      // Effacer l'échéance arrête la répétition et efface l'heure ; effacer
-      // l'heure efface le rappel (mêmes règles que le serveur)
+      // Effacer l'échéance arrête la répétition et efface l'heure et les
+      // rappels ; effacer l'heure efface les rappels « avant l'heure »
+      // (mêmes règles que le serveur, reminders.js)
       if (op.dueDate === null && op.repeat === undefined) next.repeat = null;
       // Plus de répétition : « chacun son tour » redevient « une personne »
       if (next.repeat == null && modeOf(next) === 'turn') Object.assign(next, { assignMode: 'one', assignPeople: [] });
       if (op.dueDate === null && op.dueTime === undefined) next.dueTime = null;
-      if (next.dueTime == null && op.remindBefore === undefined) next.remindBefore = null;
+      const reminders = remindersAfterChange({ requested: requestedRemindersOf(op), current: item.reminders ?? [], dueDate: next.dueDate ?? null, dueTime: next.dueTime ?? null });
+      if (reminders.rules) next.reminders = reminders.rules;
       // Ordre manuel (comme le serveur) : rangée sous une autre principale,
       // à la fin de ses sous-tâches ; sortie, plus de place
       if (op.parentId !== undefined && (op.parentId ?? null) !== (item.parentId ?? null)) {

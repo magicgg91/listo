@@ -1,0 +1,77 @@
+// Textes des rappels, en anglais. Mêmes noms que public/js/i18n/fr/rappels.js.
+
+export default {
+  // Liste de choix
+  'rappels.aucun': 'None',
+  'rappels.aLHeure': 'At the time',
+  'rappels.avant': '{duration} before',
+  'rappels.veille24': 'The day before (24 hours)',
+  'rappels.court.veille': 'the day before',
+  'rappels.jourMeme': 'The same day at {time}',
+  'rappels.veille': 'The day before at {time}',
+  'rappels.joursAvant': { one: '{count} day before at {time}', other: '{count} days before at {time}' },
+  // Sans l'heure
+  'rappels.jourMeme.seul': 'The same day',
+  'rappels.veille.seul': 'The day before',
+  'rappels.joursAvant.seul': { one: '{count} day before', other: '{count} days before' },
+  'rappels.personnalise': 'Custom…',
+  // Durées
+  'rappels.duree.minutes': '{count} min',
+  'rappels.duree.heures': { one: '{count} hour', other: '{count} hours' },
+  'rappels.duree.heuresMinutes': '{hours} h {minutes} min',
+  'rappels.duree.jours': { one: '{count} day', other: '{count} days' },
+  // Résumés
+  'rappels.resume.un': 'reminder {label}',
+  'rappels.resume.plusieurs': 'reminders {labels}',
+  'rappels.resume.titre.un': 'Reminder {label}',
+  'rappels.resume.titre.plusieurs': 'Reminders {labels}',
+
+  // Le champ « Rappel »
+  'rappels.champ.un': 'Reminder',
+  'rappels.champ.deux': 'Reminders',
+  'rappels.changer': 'Reminder: {label}. Change',
+  'rappels.changer.deuxieme': 'Second reminder: {label}. Change',
+  'rappels.retirer': 'Remove',
+  'rappels.retirer.lu': 'Remove the reminder {label}',
+  'rappels.ajouter': 'Second reminder',
+  'rappels.ajouter.lu': 'Add a second reminder',
+  'rappels.dejaChoisi': '{label}, already chosen',
+
+  // La feuille « Rappel personnalisé »
+  'rappels.perso.titre': 'Custom reminder',
+  'rappels.perso.retour': 'Back to the due date',
+  'rappels.perso.modes': 'Kind of reminder',
+  'rappels.perso.avantEcheance': 'Before due',
+  'rappels.perso.avantDebut': 'Before start',
+  'rappels.perso.heurePrecise': 'Exact time',
+  'rappels.perso.combien': 'How long before',
+  'rappels.perso.h': 'h',
+  'rappels.perso.min': 'min',
+  'rappels.perso.heures': 'Number of hours',
+  'rappels.perso.minutes': 'Number of minutes',
+  'rappels.perso.moins': 'Decrease',
+  'rappels.perso.plus': 'Increase',
+  'rappels.perso.aideDuree': 'From 5 min to 7 days; minutes go in steps of 5.',
+  'rappels.perso.quelJour': 'Which day',
+  'rappels.perso.jour.0': 'The same day',
+  'rappels.perso.jour.1': 'The day before',
+  'rappels.perso.jour.n': '{count} days before',
+  'rappels.perso.jour.lu': 'Which day: {value}. Change',
+  'rappels.perso.aQuelleHeure': 'At what time',
+  'rappels.perso.heure.lu': 'At what time: {value}. Change',
+  'rappels.perso.aideHeure': 'The same day, the day before, or up to 7 days before.',
+  'rappels.perso.aideHeure.repete': 'The same day, the day before, or up to 7 days before. For something that repeats: each time.',
+  'rappels.perso.apercu': '{date} at {time}',
+  'rappels.perso.apercu.echeance': '{duration} before due ({time})',
+  'rappels.perso.apercu.debut': '{duration} before the start ({time})',
+  'rappels.perso.apercu.trop': 'From 5 min to 7 days.',
+  'rappels.perso.apercu.revient': 'This task comes back before then: this reminder will not be sent.',
+  'rappels.perso.apercu.identique': 'That is already the other reminder.',
+  'rappels.perso.annuler': 'Cancel',
+  'rappels.perso.ok': 'OK',
+
+  // Fiche d'un rendez-vous
+  'rappels.fiche.a': 'at {time}',
+  'rappels.fiche.veilleA': 'the day before at {time}',
+  'rappels.fiche.joursAvantA': { one: '{count} day before at {time}', other: '{count} days before at {time}' },
+};

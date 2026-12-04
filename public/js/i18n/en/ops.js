@@ -32,7 +32,8 @@ export default {
   'ops.heureInvalide': 'Invalid time (HH:MM, for example 09:30).',
   'ops.rappelInvalide': 'Invalid reminder.',
   'ops.heureSansDate': 'A time needs a due date.',
-  'ops.rappelSansHeure': 'A reminder needs a time.',
+  'ops.rappelSansHeure': 'A reminder “before the time” needs a time (without a time: the day before or the same day, at an exact time).',
+  'ops.rappelsIdentiques': 'Both reminders fall at the same moment: choose another one.',
 
   // Attribution d'une tâche
   'ops.attributionPasIci': 'Assignment can only be set in a task list.',
@@ -225,7 +226,7 @@ export default {
   'ops.descriptionInvalide': 'Invalid description: {max} characters at most.',
   'ops.caseInvalide': 'Invalid description checkbox.',
   'ops.caseIntrouvable': 'This checkbox is no longer in the description (it was changed in the meantime).',
-  'ops.echeanceCarteInvalide': 'Invalid due date: a date (2000 to 2100), an optional time, and a reminder only with a time.',
+  'ops.echeanceCarteInvalide': 'Invalid due date: a date (2000 to 2100), an optional time, and at most two reminders.',
   'ops.prioriteCarteInvalide': 'Invalid priority.',
   'ops.prioriteProjetCoupee': 'The “Priority” option of this project is disabled.',
   'ops.echeancesProjetCoupees': 'The “Due dates” option of this project is disabled: enable it in the project settings.',
@@ -286,5 +287,4 @@ export default {
   'ops.rdv.intervalleInvalide': 'Repeats go from 1 to 365 days, 52 weeks, 24 months or 10 years.',
   'ops.rdv.finRepetitionInvalide': 'Invalid end of repeat: a date after the first time, or a number of times.',
   'ops.rdv.nombreFoisInvalide': 'The number of times goes from 2 to 500.',
-  'ops.rdv.rappelInvalide': 'Invalid reminder (“All day”: the day before only).',
 };

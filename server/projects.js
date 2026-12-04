@@ -75,7 +75,7 @@ import {
 } from '../public/js/projects.js';
 import { DEFAULT_LABEL_COLOR } from '../public/js/labels.js';
 import { setTaskAt } from '../public/js/note-format.js';
-import { reminderAt } from '../public/js/due-time.js';
+import { reminderMoments, momentKey, readReminders, remindersText } from '../public/js/reminders.js';
 import { translate } from '../public/js/i18n.js';
 import { userLocale } from './locale.js';
 import { createDirectory } from './directory.js';
@@ -240,10 +240,11 @@ export function createProjectService(ctx, { OpError }) {
     // Détails (étape 2) : description, échéance, « Fait », priorité
     describeCard: db.prepare(`UPDATE cards SET description = ?, description_version = description_version + 1, description_by = ?, description_at = ?,
       updated_at = ?, updated_by = ? WHERE id = ?`),
-    setDue: db.prepare('UPDATE cards SET due_date = ?, due_time = ?, remind_before = ?, due_done = ?, due_done_at = ?, updated_at = ?, updated_by = ? WHERE id = ?'),
+    setDue: db.prepare('UPDATE cards SET due_date = ?, due_time = ?, reminders = ?, reminders_set_at = ?, due_done = ?, due_done_at = ?, updated_at = ?, updated_by = ? WHERE id = ?'),
+    setDone: db.prepare('UPDATE cards SET due_done = ?, due_done_at = ?, updated_at = ?, updated_by = ? WHERE id = ?'),
     setCardPriority: db.prepare('UPDATE cards SET priority = ?, updated_at = ?, updated_by = ? WHERE id = ?'),
-    copyDetails: db.prepare(`UPDATE cards SET description = ?, description_by = ?, description_at = ?, priority = ?, due_date = ?, due_time = ?, remind_before = ?
-      WHERE id = ?`),
+    copyDetails: db.prepare(`UPDATE cards SET description = ?, description_by = ?, description_at = ?, priority = ?, due_date = ?, due_time = ?, reminders = ?,
+      reminders_set_at = ? WHERE id = ?`),
     // Enregistrement précédent encore en file sur le téléphone (afterOp)
     applied: db.prepare('SELECT user_id, result FROM applied_ops WHERE id = ?'),
     lastCardEvent: db.prepare('SELECT * FROM card_events WHERE card_id = ? ORDER BY id DESC LIMIT 1'),
@@ -576,7 +577,9 @@ export function createProjectService(ctx, { OpError }) {
       priority: card.priority ?? 'normal',
       dueDate: card.due_date ?? null,
       dueTime: card.due_time ?? null,
-      remindBefore: card.remind_before ?? null,
+      // Rappels : jusqu'à deux règles, du plus tôt au plus tard
+      // (public/js/reminders.js ; [] : aucun)
+      reminders: readReminders(card.reminders),
       done: card.due_done === 1,
       doneAt: card.due_done_at ?? null,
       links: (linksOf?.get(card.id) ?? []).map((link) => ({ id: link.id, title: link.title, url: link.url })),
@@ -1062,7 +1065,7 @@ export function createProjectService(ctx, { OpError }) {
 
     // Modifier les champs simples d'une carte, seulement ceux qui changent
     // (la dernière modification reçue gagne, champ par champ) : title ;
-    // due ({ date, time?, remindBefore? } ou null : retirée, « Fait »
+    // due ({ date, time?, reminders? } ou null : retirée, « Fait »
     // compris ; option « Échéances » du projet allumée) ; priority ('low',
     // 'normal', 'high' : option « Priorité » du projet allumée). Seulement si
     // mon rôle permet de modifier CETTE carte.
@@ -1074,6 +1077,7 @@ export function createProjectService(ctx, { OpError }) {
       const title = op.title === undefined ? undefined : cardTitleOf(op.title);
       const due = op.due === undefined ? undefined : cleanCardDue(op.due);
       if (op.due !== undefined && due === undefined) throw new OpError(400, 'ops.echeanceCarteInvalide');
+      if (due?.error) throw new OpError(400, due.error);
       if (op.due !== undefined && !deadlinesOn(project)) throw new OpError(400, DEADLINES_OFF);
       if (op.priority !== undefined && !isCardPriority(op.priority)) throw new OpError(400, 'ops.prioriteCarteInvalide');
       if (op.priority !== undefined && project.priority_enabled !== 1) throw new OpError(400, 'ops.prioriteProjetCoupee');
@@ -1087,12 +1091,13 @@ export function createProjectService(ctx, { OpError }) {
       if (due !== undefined) {
         const same = due === null
           ? card.due_date === null
-          : card.due_date === due.date && card.due_time === due.time && card.remind_before === due.remindBefore;
+          : card.due_date === due.date && card.due_time === due.time && (card.reminders ?? null) === remindersText(due.reminders);
         if (!same) {
           // Sans échéance, pas de case « Fait » ; une échéance changée garde
-          // sa case
+          // sa case. Les rappels sont datés de nouveau (un moment déjà
+          // passé ne part pas, docs/cadrage-rappels.md 4.2)
           const done = due === null ? 0 : card.due_done;
-          q.setDue.run(due?.date ?? null, due?.time ?? null, due?.remindBefore ?? null, done, done ? card.due_done_at : null, now, user.id, card.id);
+          q.setDue.run(due?.date ?? null, due?.time ?? null, remindersText(due?.reminders), now, done, done ? card.due_done_at : null, now, user.id, card.id);
           cardActivity('due', card, user, logEvent(card, user, 'due', due === null ? { date: null } : { date: due.date, time: due.time }, meta.source));
           changed = true;
         }
@@ -1116,7 +1121,7 @@ export function createProjectService(ctx, { OpError }) {
       if (!card.due_date) throw new OpError(400, 'ops.carteSansEcheance');
       if ((card.due_done === 1) === op.done) return {};
       const now = nowIso();
-      q.setDue.run(card.due_date, card.due_time, card.remind_before, Number(op.done), op.done ? now : null, now, user.id, card.id);
+      q.setDone.run(Number(op.done), op.done ? now : null, now, user.id, card.id);
       cardActivity(op.done ? 'done' : 'undone', card, user, logEvent(card, user, op.done ? 'done' : 'undone', {}, meta.source));
       changedForProject(project);
       return {};
@@ -1310,7 +1315,7 @@ export function createProjectService(ctx, { OpError }) {
       q.insertCard.run(id, project.id, card.column_id, place.position, title, user.id, now, now, user.id);
       for (const labelId of q.cardLabelIds.all(card.id)) q.addCardLabel.run(id, labelId);
       q.cardAssignees.all(card.id).forEach((userId, index) => q.addAssignee.run(id, userId, index));
-      q.copyDetails.run(card.description, card.description ? user.id : null, card.description ? now : null, card.priority, card.due_date, card.due_time, card.remind_before, id);
+      q.copyDetails.run(card.description, card.description ? user.id : null, card.description ? now : null, card.priority, card.due_date, card.due_time, card.reminders ?? null, now, id);
       for (const link of links) q.insertLink.run(link.id, id, link.title, link.url, link.position, user.id, now);
       const copy = q.card.get(id);
       cardActivity('card', copy, user, logEvent(copy, user, 'duplicate', { from: card.id }, meta.source));
@@ -1766,29 +1771,32 @@ export function createProjectService(ctx, { OpError }) {
     return { projectId: project.id, cardId: card.id, lines };
   }
 
-  // --- Rappels des cartes (section 9.3) ---
+  // --- Rappels des cartes (section 9.3 ; deux rappels depuis le 4 décembre
+  // 2026, docs/cadrage-rappels.md) ---
   // Cartes à faire (pas « Fait »), présentes, d'un projet présent dont
-  // l'option « Échéances » est allumée, avec date, heure et délai, autour
-  // d'aujourd'hui ; le moment exact est calculé ensuite, en heure locale du
-  // serveur (comme les tâches)
-  const reminderCards = db.prepare(`SELECT cards.id, cards.project_id, cards.due_date, cards.due_time, cards.remind_before
+  // l'option « Échéances » est allumée, avec une date et des rappels,
+  // de la veille à J + 8 (« 7 jours avant ») ; les moments exacts sont
+  // calculés ensuite, en heure locale du serveur (comme les tâches)
+  const reminderCards = db.prepare(`SELECT cards.id, cards.project_id, cards.due_date, cards.due_time, cards.reminders, cards.reminders_set_at
     FROM cards JOIN projects ON projects.id = cards.project_id AND projects.deleted_at IS NULL AND projects.deadlines_enabled = 1
-    WHERE cards.deleted_at IS NULL AND cards.due_done = 0 AND cards.due_time IS NOT NULL AND cards.remind_before IS NOT NULL
+    WHERE cards.deleted_at IS NULL AND cards.due_done = 0 AND cards.reminders IS NOT NULL
       AND cards.due_date BETWEEN ? AND ?`);
-  // « Rappel remis à cette personne pour cette signature » : noté AVANT la
-  // remise ; changes = 0 : déjà fait
-  const claimReminder = db.prepare(`INSERT INTO card_reminders (card_id, user_id, signature, sent_at) VALUES (:cardId, :userId, :signature, :now)
-    ON CONFLICT (card_id, user_id) DO UPDATE SET signature = :signature, sent_at = :now WHERE card_reminders.signature <> :signature`);
+  // « Ce moment remis à cette personne » : noté AVANT la remise ;
+  // changes = 0 : déjà fait (une modification ne renvoie jamais un moment
+  // déjà remis ; deux règles au même moment : une seule fois)
+  const claimReminder = db.prepare(`INSERT INTO card_reminders (card_id, user_id, moment, sent_at) VALUES (:cardId, :userId, :moment, :now)
+    ON CONFLICT (card_id, user_id, moment) DO NOTHING`);
   const activeUser = db.prepare('SELECT active FROM users WHERE id = ?').pluck();
 
   // Les rappels à remettre maintenant : [{ cardId, projectId, userId,
-  // signature }], chacun noté dans card_reminders (une seule fois par
-  // personne et par signature « date heure délai » ; changer l'échéance ou
-  // le délai donne une nouvelle signature). Destinataires : les personnes
-  // attribuées, sinon tous les membres du projet (comme les tâches) ;
-  // seulement les comptes actifs qui ont les projets allumés et voient
-  // toujours le projet. Jamais pour une carte faite, supprimée, ou dont le
-  // moment est passé depuis plus de 30 minutes (serveur arrêté).
+  // moment }], chacun noté dans card_reminders (une seule fois par
+  // personne et par moment). Un moment part s'il est atteint, s'il a moins
+  // de 30 minutes de retard (serveur arrêté) et s'il n'est pas antérieur à
+  // reminders_set_at (une modification n'envoie jamais tout de suite un
+  // moment déjà passé). Destinataires : les personnes attribuées, sinon
+  // tous les membres du projet (comme les tâches) ; seulement les comptes
+  // actifs qui ont les projets allumés et voient toujours le projet.
+  // Jamais pour une carte faite ou supprimée.
   // (Remis par server/notify.js, runReminders, avec deliver.)
   function takeCardReminders(now = ctx.now()) {
     const day = (ms) => {
@@ -1797,17 +1805,21 @@ export function createProjectService(ctx, { OpError }) {
     };
     const out = [];
     const stamp = new Date(now).toISOString();
-    for (const card of reminderCards.all(day(now - DAY), day(now + 2 * DAY))) {
-      const at = reminderAt(card.due_date, card.due_time, card.remind_before);
-      if (at === null || at > now || now - at > REMIND_LATE_MS) continue;
-      const signature = `${card.due_date} ${card.due_time} ${card.remind_before}`;
+    for (const card of reminderCards.all(day(now - DAY), day(now + 8 * DAY))) {
+      const setAt = card.reminders_set_at ? Date.parse(card.reminders_set_at) : 0;
+      const due = [...new Set(reminderMoments(readReminders(card.reminders), card.due_date, card.due_time)
+        .filter((at) => at <= now && now - at <= REMIND_LATE_MS && at >= setAt)
+        .map(momentKey))];
+      if (!due.length) continue;
       const project = q.project.get(card.project_id);
       const assigned = q.cardAssignees.all(card.id);
       const people = assigned.length ? assigned : [project.owner_id, ...q.memberIds.all(project.id)];
-      for (const userId of people) {
-        if (activeUser.get(userId) !== 1 || !projectsOn(userId) || !roleOfUser(project, userId)) continue;
-        if (!claimReminder.run({ cardId: card.id, userId, signature, now: stamp }).changes) continue;
-        out.push({ cardId: card.id, projectId: project.id, userId, signature });
+      for (const moment of due) {
+        for (const userId of people) {
+          if (activeUser.get(userId) !== 1 || !projectsOn(userId) || !roleOfUser(project, userId)) continue;
+          if (!claimReminder.run({ cardId: card.id, userId, moment, now: stamp }).changes) continue;
+          out.push({ cardId: card.id, projectId: project.id, userId, moment });
+        }
       }
     }
     return out;
@@ -1824,6 +1836,8 @@ export function createProjectService(ctx, { OpError }) {
     const cards = db.prepare('DELETE FROM cards WHERE deleted_at IS NOT NULL AND deleted_at < ?').run(limit).changes;
     // Commentaires supprimés (texte déjà effacé) : la ligne part après 30 jours
     db.prepare('DELETE FROM card_comments WHERE deleted_at IS NOT NULL AND deleted_at < ?').run(limit);
+    // Rappels remis depuis plus de 60 jours : plus utiles
+    db.prepare('DELETE FROM card_reminders WHERE sent_at < ?').run(new Date(ctx.now() - 60 * DAY).toISOString());
     const now = nowIso();
     for (const id of touchedProjects) {
       q.touch.run(now, id);

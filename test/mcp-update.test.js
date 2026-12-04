@@ -130,7 +130,7 @@ test('update_items : nom, quantité, note, priorité, échéance par item.update
   assert.equal(data(await c.tool('update_items', { list_id: h.ids.courses, items: [{ id: h.ids.lait, note: '' }] })).updated, 1);
   assert.equal(row(h, h.ids.lait).note, '');
   const tasks = data(await c.tool('update_items', { list_id: h.ids.maison, items: [{ id: h.ids.ampoule, name: 'Ampoule LED', quantity: '3', priority: 'low', due_date: null }] }));
-  assert.deepEqual(tasks.results, [{ id: h.ids.ampoule, status: 'updated', name: 'Ampoule LED', quantity: '3', note: '', priority: 'low', due_date: null, due_time: null, remind: 'none', repeat: null }]);
+  assert.deepEqual(tasks.results, [{ id: h.ids.ampoule, status: 'updated', name: 'Ampoule LED', quantity: '3', note: '', priority: 'low', due_date: null, due_time: null, reminders: [], repeat: null }]);
   // Un élément coché se modifie aussi (Pain)
   assert.equal(data(await c.tool('update_items', { list_id: h.ids.courses, items: [{ id: h.ids.pain, name: 'Pain complet' }] })).updated, 1);
 });
@@ -308,7 +308,7 @@ test('migrations 21 puis 22 : une connexion « modification » repasse en « éc
 
 test('textes : deux niveaux, outils par niveau, interdits permanents, données jamais consignes ; écran d\'autorisation avec avertissement ; « Assistants IA » ; description de l\'outil', () => {
   assert.match(INSTRUCTIONS, /- « Lecture seule » : list_lists, puis read_list ; pour les notes, list_notes, puis read_note\. Rien d'autre : les outils d'écriture sont refusés\./);
-  assert.match(INSTRUCTIONS, /- « Lecture et écriture » : en plus, add_items \(ajouter\), set_checked \(cocher ou décocher\) et update_items \(modifier le nom, la quantité, la note, la priorité, l'échéance \(date, heure, rappel\), la répétition, le rayon ou le magasin d'éléments existants\) ; et, pour les listes elles-mêmes, create_list, update_list et trash_list/);
+  assert.match(INSTRUCTIONS, /- « Lecture et écriture » : en plus, add_items \(ajouter\), set_checked \(cocher ou décocher\) et update_items \(modifier le nom, la quantité, la note, la priorité, l'échéance \(date, heure, rappels\), la répétition, le rayon ou le magasin d'éléments existants\) ; et, pour les listes elles-mêmes, create_list, update_list et trash_list/);
   assert.match(INSTRUCTIONS, /Jamais, quel que soit le niveau : supprimer un élément ; partager une liste, changer son type, ses personnes ou leurs droits, ou pour qui est une liste d'envies ; gérer le lien public ; toucher aux réservations\./);
   // Listes (3 décembre 2026, test/mcp-lists-create.test.js) : la corbeille, oui ; jamais restaurer, effacer ni vider
   assert.match(INSTRUCTIONS, /mettre à la corbeille, oui \(avec confirmation de la personne\) ; jamais restaurer, supprimer définitivement ni vider la corbeille/);
@@ -330,7 +330,7 @@ test('textes : deux niveaux, outils par niveau, interdits permanents, données j
   assert.equal(fr['claude.acces.lecture'], 'Lecture seule');
   assert.equal(fr['claude.acces.ecriture'], 'Lecture et écriture');
   const tool = TOOLS.find((t) => t.name === 'update_items');
-  assert.deepEqual(Object.keys(tool.inputSchema.properties.items.items.properties), ['id', 'name', 'quantity', 'note', 'priority', 'due_date', 'repeat', 'due_time', 'remind', 'assigned_to', 'together', 'turn', 'aisle', 'store', 'parent_id', 'after_id']);
+  assert.deepEqual(Object.keys(tool.inputSchema.properties.items.items.properties), ['id', 'name', 'quantity', 'note', 'priority', 'due_date', 'repeat', 'due_time', 'reminders', 'remind', 'assigned_to', 'together', 'turn', 'aisle', 'store', 'parent_id', 'after_id']);
   assert.equal(tool.inputSchema.properties.items.items.additionalProperties, false);
   assert.match(tool.description, /une seule erreur .* refuse l'appel entier et rien n'est modifié/);
   assert.match(tool.description, /Ne supprime jamais rien\. 300 éléments modifiés par heure au plus\. Exige une connexion « Lecture et écriture » et le droit de modifier la liste\./);

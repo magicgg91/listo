@@ -54,7 +54,7 @@ import { syncPill, openSheet, openMenu, confirmDialog, confirmSheet, toast, open
 import { itemWords, wordKind, byKind, countItems, doneZoneWords, progressText, progressLabel, progressShare } from '../words.js';
 import { listIcon } from '../list-icons.js';
 import { isMultiList } from '../sorting.js';
-import { t, compareText, currencyName, lowerFirst, priceIcon } from '../i18n.js';
+import { t, compareText, currencyName, lowerFirst, priceIcon, formatList } from '../i18n.js';
 
 // « article » → « Article », « élément » → « Élément »
 const capitalized = (word) => word.charAt(0).toUpperCase() + word.slice(1);
@@ -74,9 +74,11 @@ import { keycap, singleKeysOn } from '../shortcuts.js';
 import { createSearchRow } from '../search-row.js';
 import { loupeButton } from '../tabbar.js';
 import { isSearching, filterListView, highlightParts, resultsLabel } from '../search.js';
-import { WEEKDAYS, MONTH_WEEKS, parseRepeat, makeRepeat, isOccurrence, firstOccurrence, withoutInterval, weekdayOf, monthWeekOf, repeatSentence, repeatChip } from '../repeat.js';
+import { WEEKDAYS, MONTH_WEEKS, parseRepeat, makeRepeat, isOccurrence, firstOccurrence, occurrenceAfter, withoutInterval, weekdayOf, monthWeekOf, repeatSentence, repeatChip } from '../repeat.js';
 import { repeatEveryControl } from './repeat-every.js';
-import { REMINDERS, reminderLabel, timeLabel, isDueTime } from '../due-time.js';
+import { timeLabel, isDueTime } from '../due-time.js';
+import { cleanReminders, withoutTimeRules, remindersSummary, reminderLabel } from '../reminders.js';
+import { remindersField, customReminderPanel } from './reminders-field.js';
 import { listDictation } from './dictation.js';
 
 export function renderList(listId, onLeave) {
@@ -2072,15 +2074,18 @@ export function renderList(listId, onLeave) {
         moveSaved(next, before.dueDate);
       } });
     };
-    // --- Heure et rappel (décisions du 11 novembre 2026, due-time.js) :
-    // seulement avec une date (effacer la date efface l'heure ; effacer
-    // l'heure efface le rappel). L'heure : le sélecteur d'heure du téléphone,
-    // posé, invisible, sur un champ qui l'affiche ; « Effacer » à côté. Le
-    // rappel : Aucun, À l'heure, 15 min, 30 min, 1 h, 2 h ou la veille.
+    // --- Heure et rappels (décisions du 11 novembre 2026, due-time.js ;
+    // deux rappels depuis le 4 décembre 2026, docs/cadrage-rappels.md) :
+    // seulement avec une date (effacer la date efface l'heure et les
+    // rappels ; effacer l'heure retire les rappels « avant l'heure » et
+    // garde ceux « à une heure précise »). L'heure : le sélecteur d'heure du
+    // téléphone, posé, invisible, sur un champ qui l'affiche ; « Effacer » à
+    // côté. Les rappels : la liste commune de reminders.js
+    // (screens/reminders-field.js).
     let dueTime = item.dueTime ?? null;
     const savedDueTime = item.dueTime ?? null;
-    let remind = item.remindBefore ?? null;
-    const savedRemind = item.remindBefore ?? null;
+    let reminders = [...(item.reminders ?? [])];
+    const savedReminders = JSON.stringify(item.reminders ?? []);
     const timeText = h('span', { class: 'input__value' });
     const timeInput = h('input', { class: 'due-picker__input', type: 'time', step: '60' });
     timeInput.addEventListener('click', () => {
@@ -2101,35 +2106,35 @@ export function renderList(listId, onLeave) {
     const timeRow = h('div', { class: 'time-row' },
       h('div', { class: 'due-picker' }, h('span', { class: 'input input--select', 'aria-hidden': 'true' }, timeText, icon('chev-d')), timeInput),
       clearTime);
-    const remindSelect = h('select', { class: 'due-picker__input' }, REMINDERS.map(([minutes, label]) => h('option', { value: minutes === null ? '' : String(minutes) }, t(label))));
-    const remindPicker = nativePicker(remindSelect);
-    remindSelect.addEventListener('change', () => {
-      remind = remindSelect.value === '' ? null : Number(remindSelect.value);
-      drawTime();
+    const remindersControl = remindersField({
+      onChange: (rules) => {
+        reminders = rules;
+        drawTime();
+      },
+      onCustom: (request) => openCustomReminder(request),
     });
     const timeField = h('div', { class: 'field' }, h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('liste.fiche.heure')), timeRow);
-    // Texte d'aide : à qui part le rappel (voir server/notify.js)
-    const remindHint = h('p', { class: 'field__hint' });
-    const remindField = h('div', { class: 'field' }, h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('liste.fiche.rappel')), remindPicker.el, remindHint);
+    const remindField = remindersControl.element;
     function drawTime() {
       if (!dueDate) dueTime = null;
-      if (!dueTime) remind = null;
+      if (!dueDate) reminders = [];
+      else if (!dueTime) reminders = withoutTimeRules(reminders);
       const label = dueTime ? timeLabel(dueTime) : t('liste.fiche.aucuneHeure');
       replace(timeText, icon('clock', 'icon--sm'), label);
       timeInput.value = dueTime ?? '';
       timeInput.setAttribute('aria-label', t('liste.fiche.heure.choisir', { label }));
       clearTime.disabled = !dueTime;
-      remindSelect.value = remind === null ? '' : String(remind);
-      replace(remindPicker.text, icon('bell', 'icon--sm'), reminderLabel(remind));
-      remindSelect.setAttribute('aria-label', t('liste.fiche.rappel.changer', { label: reminderLabel(remind) }));
       const withDue = options().due;
-      remindHint.textContent = options().assign
-        ? t('liste.fiche.rappel.aide.pour')
-        : t('liste.fiche.rappel.aide');
+      // Texte d'aide : à qui part le rappel (voir server/notify.js)
+      remindersControl.set({
+        rules: reminders, hasTime: Boolean(dueTime), time: dueTime,
+        hint: options().assign ? t('liste.fiche.rappel.aide.pour') : t('liste.fiche.rappel.aide'),
+      });
       timeField.hidden = !withDue || !dueDate;
-      // Rappel proposé même sans notifications sur le serveur : il arrive
-      // alors dans la page Notifications (étape 4 du cadrage)
-      remindField.hidden = !withDue || !dueDate || !dueTime;
+      // Rappels proposés même sans notifications sur le serveur : ils
+      // arrivent alors dans la page Notifications ; avec une date seulement,
+      // la liste « sans heure » (La veille à 18:00, Le jour même à 8:00)
+      remindField.hidden = !withDue || !dueDate;
     }
 
     drawDue();
@@ -2246,6 +2251,68 @@ export function renderList(listId, onLeave) {
     };
     showOptions();
 
+    // « Personnalisé… » : la sous-page « Rappel personnalisé » DANS la
+    // sous-page « Échéance » (flèche « < » vers « Échéance ») ; rien n'est
+    // changé avant « OK ». Fiche sans sous-pages (envies) : une feuille
+    // par-dessus la fiche.
+    const customPage = h('div', { class: 'reminder-sub stack', hidden: true });
+    let customOpen = false;
+    // Une tâche qui se répète revient-elle avant ce moment ? (la fois d'avant
+    // est l'échéance en cours jusqu'à ce qu'elle soit cochée : un rappel
+    // plus tôt que le jour de la fois d'avant ne partirait jamais)
+    const comesBackBefore = (at) => {
+      if (!repeat || !dueDate) return false;
+      const next = occurrenceAfter(repeat, dueDate, dueDate);
+      if (!next) return false;
+      const day = (key) => new Date(`${key}T00:00:00Z`).getTime();
+      const gap = Math.round((day(next) - day(dueDate)) / 86400000);
+      const [y, m, d] = dueDate.split('-').map(Number);
+      return at < new Date(y, m - 1, d - gap).getTime();
+    };
+    function closeCustom() {
+      if (!customOpen) return false;
+      customOpen = false;
+      customPage.hidden = true;
+      replace(customPage);
+      dueSub?.page.classList.remove('is-custom');
+      // Retour au titre de « Échéance » (tabindex="-1"), jamais un champ
+      dueSub?.heading.focus();
+      return true;
+    }
+    function openCustomReminder({ index, rule, other }) {
+      const apply = (value) => {
+        const next = [...reminders];
+        next[index] = value;
+        reminders = next.filter(Boolean);
+        drawTime();
+      };
+      const panelOf = (onCancel, onOk) => customReminderPanel({
+        kind: 'task', date: dueDate, time: dueTime, rule, other, repeats: Boolean(repeat), comesBackBefore, onCancel, onOk,
+      });
+      if (!dueSub) {
+        const stacked = openSheet({ title: t('rappels.perso.titre'), content: panelOf(() => stacked.close(), (value) => {
+          stacked.close();
+          apply(value);
+        }).element });
+        return;
+      }
+      const customHeading = h('h3', { class: 'subpage__title', tabindex: '-1' }, t('rappels.perso.titre'));
+      replace(customPage,
+        h('div', { class: 'subpage__bar' },
+          h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('rappels.perso.retour'), onClick: () => closeCustom() }, icon('chev-l')),
+          customHeading),
+        panelOf(() => closeCustom(), (value) => {
+          closeCustom();
+          apply(value);
+        }).element);
+      customOpen = true;
+      customPage.hidden = false;
+      dueSub.page.classList.add('is-custom');
+      form.closest('.sheet, .pc-drawer')?.scrollTo?.(0, 0);
+      // Le titre de la sous-page (tabindex="-1"), jamais un champ
+      customHeading.focus();
+    }
+
     // --- Sous-pages (décision du 11 novembre 2026 : la fiche d'une tâche
     // devenait trop longue). La fiche garde la priorité et trois lignes
     // résumées : « Échéance » (date, heure, rappel), « Se répète », « Pour ».
@@ -2274,7 +2341,7 @@ export function renderList(listId, onLeave) {
       subpages.push(entry);
       return entry;
     };
-    const dueSub = tasks ? subpage(t('liste.fiche.echeance'), 'calendar', [dueField, timeField, remindField]) : null;
+    const dueSub = tasks ? subpage(t('liste.fiche.echeance'), 'calendar', [dueField, timeField, remindField, customPage]) : null;
     const repeatSub = tasks ? subpage(t('liste.fiche.repete'), 'repeat', [repeatField]) : null;
     const assignSub = tasks ? subpage(t('liste.fiche.pour'), 'users', [assignField]) : null;
 
@@ -2338,7 +2405,7 @@ export function renderList(listId, onLeave) {
       const names = memberNames(app.data.lists.get(listId));
       const nameOf = (id) => (id === app.user.id ? t('liste.moi') : names.get(id) ?? t('liste.fiche.ancienMembre'));
       const due = !dueDate ? t('liste.fiche.aucuneEcheance') : [dueDateLabel(dueDate), dueTime ? timeLabel(dueTime) : null,
-        dueTime && remind !== null ? t('liste.fiche.resume.rappel', { label: `${reminderLabel(remind).charAt(0).toLowerCase()}${reminderLabel(remind).slice(1)}` }) : null].filter(Boolean).join(' · ');
+        remindersSummary(reminders) || null].filter(Boolean).join(' · ');
       const turnNow = assignee !== null && assignPeople.includes(assignee) ? assignee : assignPeople[0];
       const who = assignMode === 'all' ? assignPeople.map(nameOf).join(', ') || t('liste.fiche.pour.plusieurs')
         : assignMode === 'turn' ? (turnNow != null ? t('liste.fiche.resume.tour.cetteFois', { names: assignPeople.map(nameOf).join(', '), name: nameOf(turnNow) }) : t('liste.fiche.resume.tour', { names: assignPeople.map(nameOf).join(', ') }))
@@ -2375,6 +2442,8 @@ export function renderList(listId, onLeave) {
       entry.heading.focus();
     }
     function leaveSub() {
+      // D'abord la sous-page « Rappel personnalisé », vers « Échéance »
+      if (closeCustom()) return true;
       if (!currentSub) return false;
       const { row } = currentSub;
       currentSub = null;
@@ -2510,7 +2579,7 @@ export function renderList(listId, onLeave) {
     // mon envoi, ne déclenchent pas d'avertissement.)
     const conflictText = h('span');
     const conflict = h('div', { class: 'note', role: 'status', hidden: true }, icon('alert'), conflictText);
-    const contentOf = (it) => JSON.stringify([it.name, it.quantity, it.note, it.aisleId ?? null, it.storeId ?? null, it.priority ?? 'normal', it.dueDate ?? null, it.ean ?? null, it.link ?? null, it.priceCents ?? null, it.repeat ?? null, it.assignedTo ?? null, modeOf(it), peopleOf(it), it.dueTime ?? null, it.remindBefore ?? null]);
+    const contentOf = (it) => JSON.stringify([it.name, it.quantity, it.note, it.aisleId ?? null, it.storeId ?? null, it.priority ?? 'normal', it.dueDate ?? null, it.ean ?? null, it.link ?? null, it.priceCents ?? null, it.repeat ?? null, it.assignedTo ?? null, modeOf(it), peopleOf(it), it.dueTime ?? null, it.reminders ?? []]);
     let seen = contentOf(item);
     let mine = false; // vrai pendant mes propres enregistrements
     const stopWatching = onDataChange(() => {
@@ -2586,7 +2655,7 @@ export function renderList(listId, onLeave) {
     // Ce qui est tapé ou choisi (hors photo, envoyée tout de suite) : sert à
     // savoir s'il reste des modifications non enregistrées (ordinateur)
     function snapshot() {
-      return JSON.stringify([name.value, quantity.value, note.value, linkInput.value, priceInput.value, eanInput.value, aisleId ?? null, storeId ?? null, priority, dueDate, repeat, assignee, assignMode, assignPeople, dueTime, remind, parentChoice]);
+      return JSON.stringify([name.value, quantity.value, note.value, linkInput.value, priceInput.value, eanInput.value, aisleId ?? null, storeId ?? null, priority, dueDate, repeat, assignee, assignMode, assignPeople, dueTime, reminders, parentChoice]);
     }
     let initialSnapshot = snapshot();
     const dirty = () => snapshot() !== initialSnapshot;
@@ -2672,7 +2741,16 @@ export function renderList(listId, onLeave) {
         if (assignMode === 'turn') changes.assignedTo = turnNow;
       }
       if (enabled.due && dueTime !== savedDueTime) changes.dueTime = dueTime; // null : sans heure
-      if (enabled.due && remind !== savedRemind) changes.remindBefore = remind; // null : aucun rappel
+      // Rappels : vérifiés (la même règle que le serveur), rangés du plus tôt
+      // au plus tard ; [] : aucun rappel
+      if (enabled.due) {
+        const checked = cleanReminders(dueDate ? reminders : [], { hasTime: Boolean(dueTime), time: dueTime });
+        if (checked.error) {
+          toast(t(checked.error));
+          return;
+        }
+        if (JSON.stringify(checked.rules) !== savedReminders) changes.reminders = checked.rules;
+      }
       if (shopping && newEan !== (item.ean ?? null)) changes.ean = newEan; // null : code effacé
       // Sous-tâche de… (null : redevient une tâche principale ou ordinaire)
       if (enabled.subtasks && parentChoice !== savedParent) {
@@ -2728,8 +2806,9 @@ export function renderList(listId, onLeave) {
         it.note ? value(t('liste.detail.note'), it.note) : null,
         options.priority ? value(t('liste.fiche.priorite'), PRIORITY_LABELS[it.priority ?? 'normal'] ?? t('liste.fiche.priorite.normale')) : null,
         options.due ? value(t('liste.fiche.echeance'), it.dueDate ? (it.dueTime ? t('liste.detail.echeance.heure', { date: dueDateLabel(it.dueDate), time: timeLabel(it.dueTime) }) : dueDateLabel(it.dueDate)) : t('liste.fiche.aucuneEcheance')) : null,
-        // Rappel : propre à cette tâche, jamais sur la page publique
-        options.due && it.dueDate && it.dueTime && it.remindBefore != null ? value(t('liste.fiche.rappel'), reminderLabel(it.remindBefore)) : null,
+        // Rappels : propres à cette tâche, jamais sur la page publique
+        options.due && it.dueDate && it.reminders?.length ? value(t(it.reminders.length > 1 ? 'rappels.champ.deux' : 'rappels.champ.un'),
+          formatList(it.reminders.map((rule, i) => reminderLabel(rule, { short: i > 0 })))) : null,
         options.due && it.dueDate && it.repeat ? value(t('liste.fiche.repete'), repeatSentence(it.repeat)) : null,
         // Jamais sur la page publique (prénoms de la famille) : voir public-sheet
         options.assign ? value(t('liste.fiche.pour'), assignText(it)) : null,

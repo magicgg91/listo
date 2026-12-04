@@ -318,7 +318,7 @@ test('copie locale : enregistrée puis relue à l\'identique ; illisible ou d\'u
   // Copie d'avant les types de liste (version 1, avec les catégories) ou
   // d'avant les notes (version 3), ou d'avant leur partage (version 4) :
   // écartée, tout est rechargé
-  assert.equal(snapshot.version, 5);
+  assert.equal(snapshot.version, 6);
   assert.equal(fromSnapshot({ ...snapshot, version: 3 }), null);
   assert.equal(fromSnapshot({ ...snapshot, version: 4 }), null);
   assert.equal(fromSnapshot({ ...snapshot, version: 1, categories: [] }), null);

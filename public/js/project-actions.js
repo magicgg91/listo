@@ -165,7 +165,7 @@ export async function purgeCards(projectId, cardIds) {
 
 // --- Détails d'une carte (étape 2) ---
 
-// Échéance : { date, time, remindBefore } (heure et rappel facultatifs), ou
+// Échéance : { date, time, reminders } (heure et rappels facultatifs, reminders.js), ou
 // null pour la retirer (avec « Fait »)
 export const setCardDue = (cardId, due) => perform({ type: 'card.update', cardId, due });
 // Case « Fait » de l'échéance

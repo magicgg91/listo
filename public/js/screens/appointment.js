@@ -33,9 +33,11 @@ import { timeLabel, nowTime } from '../due-time.js';
 import { t, formatDate, intlTag, getLocale, lowerFirst, formatList } from '../i18n.js';
 import {
   APPOINTMENT_TITLE_MAX, APPOINTMENT_PLACE_MAX, APPOINTMENT_NOTE_MAX, APPOINTMENT_REPEATS, REPEAT_COUNT_MIN, REPEAT_COUNT_MAX,
-  ALL_DAY_REMINDERS, ALL_DAY_EVE_TIME, appointmentProblem, occurrenceProblem, withChanges, cleanFields, occurrenceAt, occurrenceCount,
-  lastDate, repeats, isFinished, reminderMoment, isDate, isTime, nextOccurrence, SERIES_FIELDS, OCCURRENCE_FIELDS,
+  appointmentProblem, occurrenceProblem, withChanges, cleanFields, occurrenceAt, occurrenceCount,
+  lastDate, repeats, isFinished, occurrenceReminderMoments, isDate, isTime, nextOccurrence, SERIES_FIELDS, OCCURRENCE_FIELDS,
 } from '../appointments.js';
+import { withoutTimeRules, remindersSummary, reminderLabel, readReminders } from '../reminders.js';
+import { remindersField, customReminderPanel } from './reminders-field.js';
 import { myAppointmentRights, appointmentUnread } from '../appointment-store.js';
 import { inboxRowsFor } from '../store.js';
 import { markInboxRead } from '../actions.js';
@@ -77,10 +79,6 @@ function whenSpoken(occurrence, today) {
 // semaines (le jeudi) », « Tous les 6 mois (le 12) »… ; repeat.js, la même
 // pour l'assistant IA)
 const repeatLabel = (appointment) => appointmentRepeatText({ ...appointment, date: isDate(appointment.date) ? appointment.date : todayKey() });
-
-// Rappels proposés (« Toute la journée » : la veille seulement)
-const REMINDER_CHOICES = [[null, 'agenda.rdv.rappel.aucun'], [15, 'agenda.rdv.rappel.15'], [60, 'agenda.rdv.rappel.60'], [1440, 'agenda.rdv.rappel.veille']];
-const reminderChoices = (allDay) => REMINDER_CHOICES.filter(([value]) => value === null || !allDay || ALL_DAY_REMINDERS.includes(value));
 
 // Prénoms des autres personnes (moi exclu)
 const othersOf = (appointment) => (appointment.members ?? []).filter((m) => m.id !== app.user?.id && m.active !== false).map((m) => m.displayName);
@@ -178,15 +176,29 @@ function seriesSpan(appointment, today) {
   return last ? t('agenda.rdv.fiche.depuisJusqua', { from, to: longDay(last, today, { year: true }) }) : t('agenda.rdv.fiche.depuis', { from });
 }
 
-// Rappel : « Rappel 15 min avant », « à 14:15 » ; la veille : « la veille à 18:00 »
+// Rappels (docs/cadrage-rappels.md, planche G) : une seule ligne cloche,
+// « Rappels 1 h avant et à l'heure », dessous les moments de cette fois,
+// « à 13:30 et à 14:30 » (« la veille à 18:00 », « 2 jours avant à 9:00 ») ;
+// « Toute la journée » : « Rappels la veille et le jour même », dessous
+// « la veille à 18:00 et le jour même à 8:00 »
 function reminderRow(appointment, occurrence) {
-  if (appointment.remindBefore === null || appointment.remindBefore === undefined) return null;
-  const moment = reminderMoment(occurrence, appointment.remindBefore);
-  if (moment === null) return null;
-  const date = new Date(moment);
-  const time = timeLabel(`${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`);
-  const title = t({ 15: 'agenda.rdv.fiche.rappel.15', 60: 'agenda.rdv.fiche.rappel.60', 1440: 'agenda.rdv.fiche.rappel.veille' }[appointment.remindBefore]);
-  const sub = appointment.remindBefore === 1440 ? t('agenda.rdv.fiche.rappelVeille', { time: occurrence.allDay ? timeLabel(ALL_DAY_EVE_TIME) : time }) : t('agenda.rdv.fiche.rappelA', { time });
+  const rules = (appointment.reminders ?? []).filter((rule) => readReminders(rule).length);
+  if (!rules.length || !occurrence) return null;
+  const title = remindersSummary(rules, { capital: true, dayOnly: occurrence.allDay });
+  const [y, m, d] = occurrence.date.split('-').map(Number);
+  const moments = occurrence.allDay
+    ? rules.map((rule) => reminderLabel(rule, { short: true }))
+    : occurrenceReminderMoments(occurrence, rules).map((at) => {
+      const date = new Date(at);
+      const time = timeLabel(`${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`);
+      // Jours avant cette fois (0 : le jour même)
+      const days = Math.round((new Date(y, m - 1, d).getTime() - new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()) / 86400000);
+      if (days <= 0) return t('rappels.fiche.a', { time });
+      if (days === 1) return t('rappels.fiche.veilleA', { time });
+      return t('rappels.fiche.joursAvantA', { count: days, time });
+    });
+  if (!moments.length) return null;
+  const sub = formatList(moments); // « à 13:30 et à 14:30 »
   return detailRow('bell', title, sub);
 }
 
@@ -343,7 +355,6 @@ function nativePicker(control, iconName) {
   };
 }
 const pickerInput = (type) => h('input', { class: 'due-picker__input', type, ...(type === 'date' ? { min: '1900-01-01', max: '2200-12-31' } : { step: '60' }) });
-const pickerSelect = (choices) => h('select', { class: 'due-picker__input' }, choices.map(([value, label]) => h('option', { value: String(value ?? '') }, label)));
 
 // Un champ du formulaire : libellé (et « (facultatif) »), le contrôle, une aide
 function formField(label, control, { aside = null, hint = null } = {}) {
@@ -365,7 +376,7 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
   const onlyThis = Boolean(editing) && scope === 'this';
   const base = editing
     ? (onlyThis ? occurrenceAt(editing, occurrence) : scope === 'following' ? { ...editing, date: occurrence } : editing)
-    : { title: '', date, allDay: false, start: '09:00', end: null, place: '', note: '', repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, remindBefore: null };
+    : { title: '', date, allDay: false, start: '09:00', end: null, place: '', note: '', repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, reminders: [] };
   if (!base) {
     toast(t('agenda.rdv.introuvable'));
     return null;
@@ -377,7 +388,7 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
     repeat: onlyThis ? null : base.repeat === '2week' ? 'week' : base.repeat ?? null,
     every: onlyThis || !base.repeat ? 1 : (base.repeatInterval ?? 1) * (base.repeat === '2week' ? 2 : 1),
     endMode: base.repeatCount ? 'count' : base.repeatUntil ? 'until' : 'never',
-    until: base.repeatUntil ?? addDays(base.date, 91), count: base.repeatCount ?? 10, remind: onlyThis ? null : base.remindBefore ?? null,
+    until: base.repeatUntil ?? addDays(base.date, 91), count: base.repeatCount ?? 10, reminders: onlyThis ? [] : [...(base.reminders ?? [])],
   };
   const owner = !editing || editing.access === 'owner';
   const withPeople = !onlyThis && scope !== 'following' && owner && mayShareOwn(app.user?.role);
@@ -420,7 +431,9 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
   } }, icon('close', 'icon--sm'));
   const allDaySwitch = h('button', { class: 'switch', type: 'button', role: 'switch', 'aria-label': t('agenda.rdv.champ.journee'), onClick: () => {
     v.allDay = !v.allDay;
-    if (v.allDay && v.remind !== null && !ALL_DAY_REMINDERS.includes(v.remind)) v.remind = null;
+    // « Toute la journée » : les rappels « avant le début » s'en vont, ceux
+    // « à une heure précise » restent
+    if (v.allDay) v.reminders = withoutTimeRules(v.reminders);
     paint();
   } });
   // « Ne se répète pas », ou « Tous les [N] [jours | semaines | mois |
@@ -455,11 +468,32 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
     paintTotal();
   });
   const total = h('p', { class: 'field__hint', role: 'status' });
-  const remindSelect = pickerSelect([]);
-  const remindPicker = nativePicker(remindSelect, 'bell');
-  remindSelect.addEventListener('change', () => {
-    v.remind = remindSelect.value === '' ? null : Number(remindSelect.value);
-    paint();
+  // Rappels : jusqu'à deux, la liste commune de reminders.js
+  // (screens/reminders-field.js) ; « Personnalisé… » : une feuille
+  // par-dessus celle-ci (fenêtre sur ordinateur), rien de changé avant « OK »
+  const remindersControl = remindersField({
+    onChange: (rules) => {
+      v.reminders = rules;
+      paint();
+    },
+    onCustom: ({ index, rule, other }) => {
+      const custom = openSheet({
+        title: t('rappels.perso.titre'),
+        content: customReminderPanel({
+          kind: 'appointment', date: v.date, time: v.allDay ? null : v.start, rule, other, repeats: Boolean(v.repeat),
+          onCancel: () => custom.close(),
+          onOk: (value) => {
+            custom.close();
+            const next = [...v.reminders];
+            next[index] = value;
+            v.reminders = next.filter(Boolean);
+            paint();
+          },
+        }).element,
+        pc: 'modal',
+        size: 'sm',
+      });
+    },
   });
 
   const timeRow = h('div', { class: 'time-row' },
@@ -486,7 +520,7 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
     title: titleInput.value, date: v.date, allDay: v.allDay, start: v.allDay ? null : v.start, end: v.allDay ? null : v.end,
     place: placeInput.value, note: noteInput.value, repeat: v.repeat, repeatInterval: v.repeat ? v.every : 1,
     repeatUntil: v.repeat && v.endMode === 'until' ? v.until : null, repeatCount: v.repeat && v.endMode === 'count' ? v.count : null,
-    remindBefore: v.remind,
+    reminders: v.reminders,
   });
 
   const paint = () => {
@@ -512,11 +546,7 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
     untilInput.value = v.until;
     untilInput.min = v.date;
     countInput.parentElement.hidden = v.endMode !== 'count';
-    const reminders = reminderChoices(v.allDay);
-    replace(remindSelect, reminders.map(([value, key]) => h('option', { value: String(value ?? '') }, t(key))));
-    remindSelect.value = String(v.remind ?? '');
-    const remindText = t(REMINDER_CHOICES.find(([value]) => value === v.remind)?.[1] ?? 'agenda.rdv.rappel.aucun');
-    remindPicker.set(remindText, t('agenda.rdv.choisir.rappel', { value: remindText }));
+    remindersControl.set({ rules: v.reminders, hasTime: !v.allDay, time: v.allDay ? null : v.start, hint: '' });
     paintTotal();
   };
 
@@ -531,7 +561,7 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
     formField(t('agenda.rdv.champ.lieu'), placeInput, { aside: t('agenda.rdv.facultatif') }),
     onlyThis ? null : formField(t('agenda.rdv.champ.repetition'), repeatControl.element, { hint: repeatHint }),
     onlyThis ? null : repeatSub,
-    onlyThis ? null : formField(t('agenda.rdv.champ.rappel'), remindPicker.element),
+    onlyThis ? null : remindersControl.element,
     formField(t('agenda.rdv.champ.note'), noteInput, { aside: t('agenda.rdv.facultative') }),
     picker ? h('div', { class: 'field' },
       h('span', { class: 'field__label' }, t('agenda.rdv.champ.personnes')),
@@ -545,7 +575,8 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
     const out = {};
     for (const name of allowed) {
       const before = base[name] ?? (['place', 'note'].includes(name) ? '' : name === 'allDay' ? false : null);
-      if (next[name] !== before) out[name] = next[name];
+      // Rappels : une liste, comparée par son contenu
+      if (name === 'reminders' ? JSON.stringify(next[name] ?? []) !== JSON.stringify(base[name] ?? []) : next[name] !== before) out[name] = next[name];
     }
     // « Celui-ci et les suivants » : la date est celle de cette fois
     if (scope === 'following') delete out.date;
@@ -556,7 +587,7 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
   async function save() {
     if (busy) return;
     const fields = cleanFields(fieldsNow(), onlyThis ? OCCURRENCE_FIELDS : SERIES_FIELDS);
-    const check = onlyThis ? withChanges({ ...base, repeat: null, remindBefore: null }, fields) : withChanges(base, fields);
+    const check = onlyThis ? withChanges({ ...base, repeat: null, reminders: [] }, fields) : withChanges(base, fields);
     const problem = onlyThis ? occurrenceProblem(check) : appointmentProblem(check);
     if (problem) {
       error.show(t(problem, { max: APPOINTMENT_TITLE_MAX }), problem.includes('titre') ? titleInput : null);

@@ -47,8 +47,9 @@
 import {
   APPOINTMENTS_MAX, APPOINTMENT_TITLE_MAX, APPOINTMENT_MEMBERS_MAX, APPOINTMENT_ACCESS, APPOINTMENT_TRASH_DAYS, APPOINTMENT_SCOPES, EXCEPTIONS_MAX,
   SERIES_FIELDS, OCCURRENCE_FIELDS, isUuid, isDate, plusDays, cleanFields, withChanges, appointmentProblem, occurrenceProblem,
-  isSeriesDate, indexOfDate, occurrenceAt, occurrencesBetween, occurrenceCount, repeats, reminderMoment, reminderSignature, countOn,
+  isSeriesDate, indexOfDate, occurrenceAt, occurrencesBetween, occurrenceCount, repeats, occurrenceReminderMoments, countOn,
 } from '../public/js/appointments.js';
+import { readReminders, remindersText, sortReminders, momentKey } from '../public/js/reminders.js';
 import { accountRole, mayShareOwn, mayReceiveAppointments } from '../public/js/access.js';
 import { createDirectory } from './directory.js';
 import { createFeatures } from './features.js';
@@ -110,7 +111,9 @@ export function seriesOf(row, exceptions = []) {
     repeatInterval: (row.repeat_interval ?? 1) * (row.repeat === '2week' ? 2 : 1),
     repeatUntil: row.repeat_until ?? null,
     repeatCount: row.repeat_count ?? null,
-    remindBefore: row.remind_before ?? null,
+    // Rappels : jusqu'à deux règles, du plus tôt au plus tard
+    // (public/js/reminders.js ; [] : aucun)
+    reminders: readReminders(row.reminders),
     exceptions,
   };
 }
@@ -143,12 +146,15 @@ export function createAppointmentService(ctx, { OpError }) {
       FROM appointments WHERE appointments.id = :id`),
     row: db.prepare('SELECT * FROM appointments WHERE id = ?'),
     countMine: db.prepare('SELECT COUNT(*) FROM appointments WHERE owner_id = ?').pluck(),
-    insert: db.prepare(`INSERT INTO appointments (id, owner_id, title, date, all_day, start_time, end_time, place, note, repeat, repeat_interval, repeat_until, repeat_count, remind_before,
-        version, created_at, updated_at, updated_by, changed_at)
-      VALUES (:id, :ownerId, :title, :date, :allDay, :start, :end, :place, :note, :repeat, :repeatInterval, :repeatUntil, :repeatCount, :remindBefore, 1, :now, :now, :by, :now)`),
+    insert: db.prepare(`INSERT INTO appointments (id, owner_id, title, date, all_day, start_time, end_time, place, note, repeat, repeat_interval, repeat_until, repeat_count, reminders,
+        reminders_set_at, version, created_at, updated_at, updated_by, changed_at)
+      VALUES (:id, :ownerId, :title, :date, :allDay, :start, :end, :place, :note, :repeat, :repeatInterval, :repeatUntil, :repeatCount, :reminders, :now, 1, :now, :now, :by, :now)`),
     update: db.prepare(`UPDATE appointments SET title = :title, date = :date, all_day = :allDay, start_time = :start, end_time = :end, place = :place, note = :note,
-        repeat = :repeat, repeat_interval = :repeatInterval, repeat_until = :repeatUntil, repeat_count = :repeatCount, remind_before = :remindBefore,
+        repeat = :repeat, repeat_interval = :repeatInterval, repeat_until = :repeatUntil, repeat_count = :repeatCount, reminders = :reminders,
         version = version + 1, updated_at = :now, updated_by = :by, changed_at = :now WHERE id = :id`),
+    // Les fois ou leurs rappels ont changé : les rappels sont datés de
+    // nouveau (un moment déjà passé ne part jamais, docs/cadrage-rappels.md 4.2)
+    remindersMoved: db.prepare('UPDATE appointments SET reminders_set_at = ? WHERE id = ?'),
     // Une exception a changé : nouvelle version, sans toucher aux champs
     bump: db.prepare('UPDATE appointments SET version = version + 1, updated_at = :now, updated_by = :by, changed_at = :now WHERE id = :id'),
     trash: db.prepare('UPDATE appointments SET deleted_at = :now, deleted_by = :by, version = version + 1, updated_at = :now, updated_by = :by, changed_at = :now WHERE id = :id'),
@@ -190,12 +196,13 @@ export function createAppointmentService(ctx, { OpError }) {
       FROM appointments LEFT JOIN appointment_members m ON m.appointment_id = appointments.id AND m.user_id = :me
       WHERE appointments.owner_id = :me OR (m.user_id IS NOT NULL AND appointments.deleted_at IS NULL)`),
     myStates: db.prepare('SELECT * FROM appointment_user_state WHERE user_id = ?'),
-    // Rappels : rendez-vous présents avec un rappel
-    withReminder: db.prepare('SELECT * FROM appointments WHERE deleted_at IS NULL AND remind_before IS NOT NULL'),
-    claimReminder: db.prepare(`INSERT INTO appointment_reminders (appointment_id, user_id, occurrence, signature, sent_at)
-      VALUES (:id, :userId, :occurrence, :signature, :now)
-      ON CONFLICT (appointment_id, user_id, occurrence) DO UPDATE SET signature = :signature, sent_at = :now
-        WHERE appointment_reminders.signature <> :signature`),
+    // Rappels : rendez-vous présents avec des rappels
+    withReminder: db.prepare('SELECT * FROM appointments WHERE deleted_at IS NULL AND reminders IS NOT NULL'),
+    // « Ce moment de cette fois remis à cette personne » : noté AVANT la
+    // remise ; changes = 0 : déjà fait
+    claimReminder: db.prepare(`INSERT INTO appointment_reminders (appointment_id, user_id, occurrence, moment, sent_at)
+      VALUES (:id, :userId, :occurrence, :moment, :now)
+      ON CONFLICT (appointment_id, user_id, occurrence, moment) DO NOTHING`),
   };
 
   // --- Après l'écriture réussie : temps réel, notifications, journal ---
@@ -271,8 +278,14 @@ export function createAppointmentService(ctx, { OpError }) {
   // Colonnes d'un rendez-vous (règles communes -> base)
   const columns = (a) => ({
     title: a.title, date: a.date, allDay: a.allDay ? 1 : 0, start: a.allDay ? null : a.start, end: a.allDay ? null : a.end ?? null,
-    place: a.place, note: a.note, repeat: a.repeat, repeatInterval: a.repeat ? a.repeatInterval ?? 1 : 1, repeatUntil: a.repeatUntil, repeatCount: a.repeatCount, remindBefore: a.remindBefore,
+    place: a.place, note: a.note, repeat: a.repeat, repeatInterval: a.repeat ? a.repeatInterval ?? 1 : 1, repeatUntil: a.repeatUntil, repeatCount: a.repeatCount,
+    // Rappels gardés du plus tôt au plus tard
+    reminders: remindersText(sortReminders(a.reminders ?? [], { time: a.allDay ? null : a.start })),
   });
+  // Une modification touche-t-elle aux fois ou aux rappels ? (date, heures,
+  // « Toute la journée », répétition, rappels)
+  const MOMENT_FIELDS = ['date', 'allDay', 'start', 'repeat', 'repeatInterval', 'repeatUntil', 'repeatCount', 'reminders', 'remindBefore'];
+  const movesReminders = (changes) => MOMENT_FIELDS.some((name) => Object.hasOwn(changes, name));
   const markSeen = (id, userId, version) => q.setSeen.run({ id, userId, version });
 
   // Champs reçus : SEULEMENT les champs connus ; rien à modifier : refus
@@ -363,7 +376,7 @@ export function createAppointmentService(ctx, { OpError }) {
       repeatInterval: series.repeatInterval,
       repeatUntil: series.repeatUntil,
       repeatCount: series.repeatCount,
-      remindBefore: series.remindBefore,
+      reminders: series.reminders,
       exceptions: series.exceptions,
       version: row.version,
       ownerId: row.owner_id,
@@ -389,7 +402,7 @@ export function createAppointmentService(ctx, { OpError }) {
       const id = requireUuid(op.appointmentId);
       if (q.row.get(id)) throw new OpError(409, 'ops.rdvExisteDeja');
       if (q.countMine.get(user.id) >= APPOINTMENTS_MAX) throw new OpError(400, 'ops.rdvLimite', { max: APPOINTMENTS_MAX });
-      const base = { title: '', date: null, allDay: false, start: null, end: null, place: '', note: '', repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, remindBefore: null };
+      const base = { title: '', date: null, allDay: false, start: null, end: null, place: '', note: '', repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, reminders: [] };
       const appointment = withChanges(base, cleanFields(op.fields, SERIES_FIELDS));
       check(appointmentProblem(appointment));
       const now = nowIso();
@@ -415,7 +428,7 @@ export function createAppointmentService(ctx, { OpError }) {
         const changes = changesOf(op, OCCURRENCE_FIELDS);
         const current = occurrenceAt(series, occurrence);
         if (!current) throw new OpError(404, OCCURRENCE_NOT_FOUND);
-        const next = withChanges({ ...current, repeat: null, remindBefore: null }, changes);
+        const next = withChanges({ ...current, repeat: null, reminders: [] }, changes);
         check(occurrenceProblem(next));
         const exact = { ...changes };
         if (next.allDay) {
@@ -424,6 +437,7 @@ export function createAppointmentService(ctx, { OpError }) {
         }
         writeException(row, occurrence, { changes: exact }, now);
         q.bump.run({ id: row.id, now, by: user.id });
+        if (movesReminders(changes)) q.remindersMoved.run(now, row.id);
       } else if (scope === 'following') {
         const newId = requireUuid(op.newAppointmentId);
         if (q.row.get(newId)) throw new OpError(409, 'ops.rdvExisteDeja');
@@ -438,6 +452,7 @@ export function createAppointmentService(ctx, { OpError }) {
         check(appointmentProblem(fresh));
         endSeriesBefore(row, occurrence, user, now);
         q.insert.run({ id: newId, ownerId: row.owner_id, ...columns(fresh), now, by: user.id });
+        q.remindersMoved.run(now, row.id);
         // Les exceptions de cette fois et après suivent, si leur date est
         // encore une fois de la nouvelle série
         for (const exception of series.exceptions) {
@@ -467,6 +482,7 @@ export function createAppointmentService(ctx, { OpError }) {
         const next = withChanges(series, changes);
         check(appointmentProblem(next));
         q.update.run({ id: row.id, ...columns(next), now, by: user.id });
+        if (movesReminders(changes)) q.remindersMoved.run(now, row.id);
         // Les exceptions dont la date n'est plus une fois de la série partent
         for (const exception of series.exceptions) if (!isSeriesDate(next, exception.date)) q.dropException.run(row.id, exception.date);
       }
@@ -733,13 +749,15 @@ export function createAppointmentService(ctx, { OpError }) {
   }
 
   // --- Rappels (remis par server/notify.js, runReminders, avec deliver) ---
-  // [{ appointmentId, userId, occurrence (la fois), signature }], chacun
-  // noté dans appointment_reminders AVANT la remise : une seule fois par
-  // personne, par fois et par signature (date, heure, délai ; les changer
-  // donne une nouvelle signature). Destinataires : tous ceux qui voient le
-  // rendez-vous (propriétaire et membres), comptes actifs qui utilisent
-  // l'Agenda. Jamais pour une fois supprimée, ni passée depuis plus de 30
-  // minutes (serveur arrêté).
+  // [{ appointmentId, userId, occurrence (la fois), moment }], chacun noté
+  // dans appointment_reminders AVANT la remise : une seule fois par
+  // personne, par fois et par moment (deux rappels au même moment : un
+  // seul envoi ; une modification ne renvoie jamais un moment déjà remis).
+  // Un moment part s'il est atteint, s'il a moins de 30 minutes de retard
+  // (serveur arrêté) et s'il n'est pas antérieur à reminders_set_at.
+  // Destinataires : tous ceux qui voient le rendez-vous (propriétaire et
+  // membres), comptes actifs qui utilisent l'Agenda. Jamais pour une fois
+  // supprimée. Fenêtre : de la veille à J + 8 (« 7 jours avant »).
   function takeReminders(now = ctx.now()) {
     const day = (ms) => {
       const date = new Date(ms);
@@ -749,14 +767,17 @@ export function createAppointmentService(ctx, { OpError }) {
     const stamp = new Date(now).toISOString();
     for (const row of q.withReminder.all()) {
       const series = seriesOfRow(row);
-      for (const occurrence of occurrencesBetween(series, day(now - DAY), day(now + 2 * DAY))) {
-        const at = reminderMoment(occurrence, series.remindBefore);
-        if (at === null || at > now || now - at > REMIND_LATE_MS) continue;
-        const signature = reminderSignature(occurrence, series.remindBefore);
-        for (const userId of peopleOf(row)) {
-          if (!visibleTo(userId, row.id)) continue;
-          if (!q.claimReminder.run({ id: row.id, userId, occurrence: occurrence.original, signature, now: stamp }).changes) continue;
-          out.push({ appointmentId: row.id, userId, occurrence: occurrence.original, date: occurrence.date, signature });
+      const setAt = row.reminders_set_at ? Date.parse(row.reminders_set_at) : 0;
+      for (const occurrence of occurrencesBetween(series, day(now - DAY), day(now + 8 * DAY))) {
+        const moments = [...new Set(occurrenceReminderMoments(occurrence, series.reminders)
+          .filter((at) => at <= now && now - at <= REMIND_LATE_MS && at >= setAt)
+          .map(momentKey))];
+        for (const moment of moments) {
+          for (const userId of peopleOf(row)) {
+            if (!visibleTo(userId, row.id)) continue;
+            if (!q.claimReminder.run({ id: row.id, userId, occurrence: occurrence.original, moment, now: stamp }).changes) continue;
+            out.push({ appointmentId: row.id, userId, occurrence: occurrence.original, date: occurrence.date, moment });
+          }
         }
       }
     }

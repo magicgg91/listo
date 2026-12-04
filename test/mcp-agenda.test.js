@@ -204,7 +204,7 @@ test('list_events et read_event : propriétaire, « Peut modifier », « Lecture
     assert.deepEqual(out.occurrences[0], {
       event_id: f.judo, date: '2026-10-19', occurrence_date: '2026-10-19', title: 'Judo de Hugo', all_day: false, start: '18:30', end: '19:30',
       place: 'Gymnase Jean-Moulin', changed: false, repeat: { every: 'week', interval: 1, until: null, count: null, text: 'Chaque semaine (le lundi)' },
-      role, is_owner: role === 'owner', people: ['Léa', 'Marc', 'Zoé'].filter((name) => name !== { lea: 'Léa', marc: 'Marc', zoe: 'Zoé' }[who]),
+      reminders: ['1h'], role, is_owner: role === 'owner', people: ['Léa', 'Marc', 'Zoé'].filter((name) => name !== { lea: 'Léa', marc: 'Marc', zoe: 'Zoé' }[who]),
     });
     assert.equal(out.occurrences[1].date, '2026-10-26');
     assertNoAccounts(out, f.people);
@@ -212,10 +212,10 @@ test('list_events et read_event : propriétaire, « Peut modifier », « Lecture
     const read = data(await c.tool('read_event', { event_id: f.judo, occurrence_date: '2026-10-26' }));
     assert.deepEqual(Object.keys(read).sort(), ['event', 'occurrence']);
     const { event } = read;
-    assert.deepEqual(Object.keys(event).sort(), ['all_day', 'date', 'end', 'id', 'is_owner', 'next_occurrences', 'note', 'owner', 'people', 'place', 'reminder', 'repeat', 'role', 'start', 'title', 'updated_at', 'updated_by']);
+    assert.deepEqual(Object.keys(event).sort(), ['all_day', 'date', 'end', 'id', 'is_owner', 'next_occurrences', 'next_reminder', 'note', 'owner', 'people', 'place', 'reminders', 'repeat', 'role', 'start', 'title', 'updated_at', 'updated_by']);
     assert.deepEqual({ ...event, next_occurrences: null, updated_at: null }, {
       id: f.judo, title: 'Judo de Hugo', date: '2026-10-19', all_day: false, start: '18:30', end: '19:30', place: 'Gymnase Jean-Moulin', note: 'Kimono, code 4711',
-      repeat: { every: 'week', interval: 1, until: null, count: null, text: 'Chaque semaine (le lundi)' }, reminder: '1h', role, is_owner: role === 'owner', owner: 'Léa',
+      repeat: { every: 'week', interval: 1, until: null, count: null, text: 'Chaque semaine (le lundi)' }, reminders: ['1h'], next_reminder: '2026-10-19T17:30', role, is_owner: role === 'owner', owner: 'Léa',
       people: [{ name: 'Léa', role: 'owner' }, { name: 'Marc', role: 'editor' }, { name: 'Zoé', role: 'reader' }],
       updated_at: null, updated_by: 'Léa', next_occurrences: null,
     });
@@ -279,7 +279,8 @@ test('écritures : create_event pour chacun (propriétaire, partagé avec person
     assert.deepEqual(Object.keys(out).sort(), ['event', 'event_id', 'status']);
     assert.equal(f.row(out.event_id).owner_id, f.people[who].id);
     assert.deepEqual(out.event.repeat, { every: 'month', interval: 1, until: null, count: 3, text: 'Chaque mois (le 21), 3 fois' });
-    assert.equal(out.event.reminder, 'day_before');
+    assert.deepEqual(out.event.reminders, ['day_before'], 'ancien champ : « la veille » à 18:00 pour toute la journée');
+    assert.equal(f.app.db.prepare('SELECT reminders FROM appointments WHERE id = ?').pluck().get(out.event_id), 'd1@18:00');
     assert.equal(out.event.note, 'Ligne 1\nLigne 2');
     assert.equal(f.app.db.prepare('SELECT COUNT(*) FROM appointment_members WHERE appointment_id = ?').pluck().get(out.event_id), 0);
     assertNoAccounts(out, f.people);
@@ -296,8 +297,10 @@ test('écritures : create_event pour chacun (propriétaire, partagé avec person
   // Marc (« Peut modifier ») modifie tous ; Léa aussi
   const marc = data(await (await f.as('marc')).tool('update_event', { event_id: f.judo, place: 'Dojo', end: null }));
   assert.deepEqual([marc.scope, marc.status, marc.event.place, marc.event.end, marc.event.updated_by], ['all', 'updated', 'Dojo', null, 'Marc']);
+  const two = data(await (await f.as('lea')).tool('update_event', { event_id: f.judo, reminders: [{ minutes_before: 90 }, { days_before: 1, at: '20:00' }] }));
+  assert.deepEqual(two.event.reminders, [{ days_before: 1, at: '20:00' }, { minutes_before: 90 }], 'deux rappels, du plus tôt au plus tard');
   const lea = data(await (await f.as('lea')).tool('update_event', { event_id: f.judo, title: 'Judo', reminder: null }));
-  assert.deepEqual([lea.event.title, lea.event.reminder], ['Judo', null]);
+  assert.deepEqual([lea.event.title, lea.event.reminders, lea.event.next_reminder], ['Judo', [], null]);
   // Léa supprime : corbeille, restaurable, jamais effacé ; journal via=mcp
   const gone = data(await (await f.as('lea')).tool('delete_event', { event_id: f.judo }));
   assert.deepEqual(gone, { event_id: f.judo, scope: 'all', trashed: true, restorable_days: 30 });
@@ -340,8 +343,8 @@ test('portées this, following, all : par l\'assistant, exactement le résultat 
       ['update_event', { scope: 'this', occurrence_date: '2026-11-02', all_day: true }]],
     [{ type: 'appointment.update', scope: 'following', occurrence: '2026-11-09', fields: { start: '17:30', end: '18:30', repeat: 'week', repeatUntil: null, repeatCount: null } },
       ['update_event', { scope: 'following', occurrence_date: '2026-11-09', start: '17:30', end: '18:30', repeat: { every: 'week' } }]],
-    [{ type: 'appointment.update', scope: 'all', fields: { place: 'Dojo', remindBefore: 15 } },
-      ['update_event', { scope: 'all', place: 'Dojo', reminder: '15min' }]],
+    [{ type: 'appointment.update', scope: 'all', fields: { place: 'Dojo', reminders: ['b15'] } },
+      ['update_event', { scope: 'all', place: 'Dojo', reminders: ['15min'] }]],
     [{ type: 'appointment.delete', scope: 'this', occurrence: '2026-11-16' },
       ['delete_event', { scope: 'this', occurrence_date: '2026-11-16' }]],
     [{ type: 'appointment.delete', scope: 'following', occurrence: '2026-11-23' },
@@ -390,15 +393,19 @@ test('un appel avec une seule erreur n\'écrit rien : valeur invalide, fois inex
     ['update_event', { event_id: f.judo, title: 'T'.repeat(201) }, /Le titre compte 200 caractères au plus\. Rien n'a été écrit\./],
     ['update_event', { event_id: f.judo, scope: 'this', title: 'Gala' }, /occurrence_date : obligatoire avec scope this/],
     ['update_event', { event_id: f.judo, scope: 'following', occurrence_date: '2026-10-20', title: 'Gala' }, /^Ce rendez-vous n'a pas lieu ce jour-là\. occurrence_date/],
-    ['update_event', { event_id: f.judo, scope: 'this', occurrence_date: '2026-10-26', title: 'Gala', reminder: '15min' }, /repeat et reminder ne se changent pas pour une seule fois/],
-    ['update_event', { event_id: f.judo, scope: 'this', occurrence_date: '2026-10-26', title: 'Gala', repeat: null }, /repeat et reminder ne se changent pas pour une seule fois/],
-    ['update_event', { event_id: f.judo, all_day: true, reminder: '1h' }, /Rappel invalide/],
+    ['update_event', { event_id: f.judo, scope: 'this', occurrence_date: '2026-10-26', title: 'Gala', reminder: '15min' }, /repeat et reminders ne se changent pas pour une seule fois/],
+    ['update_event', { event_id: f.judo, scope: 'this', occurrence_date: '2026-10-26', title: 'Gala', repeat: null }, /repeat et reminders ne se changent pas pour une seule fois/],
+    ['update_event', { event_id: f.judo, all_day: true, reminder: '1h' }, /demande une heure/],
+    ['update_event', { event_id: f.judo, reminders: ['1h', 'at_time', '2h'] }, /Deux rappels au plus/],
+    ['update_event', { event_id: f.judo, reminders: ['day_before', { days_before: 1, at: '18:30' }] }, /au même moment|identiques|même moment/],
+    ['update_event', { event_id: f.judo, reminders: ['1h'], reminder: '1h' }, null],
     ['update_event', { event_id: f.judo, repeat: { every: 'week', until: '2026-01-01' } }, /Fin de la répétition invalide/],
     ['delete_event', { event_id: f.judo, scope: 'this' }, /occurrence_date : obligatoire avec scope this/],
     ['delete_event', { event_id: f.judo, scope: 'this', occurrence_date: '2026-10-21' }, /^Ce rendez-vous n'a pas lieu ce jour-là\./],
     ['create_event', { title: 'Dentiste', date: '2026-10-22' }, /Choisissez l'heure de début\. Rien n'a été écrit\./],
     ['create_event', { title: '  ', date: '2026-10-22', start: '10:00' }, /Donnez un titre au rendez-vous\./],
-    ['create_event', { title: 'Fête', date: '2026-10-22', all_day: true, reminder: '15min' }, /Rappel invalide/],
+    ['create_event', { title: 'Fête', date: '2026-10-22', all_day: true, reminder: '15min' }, /demande une heure/],
+    ['create_event', { title: 'Fête', date: '2026-10-22', all_day: true, reminders: [{ minutes_before: 30 }] }, /demande une heure/],
     ['create_event', { title: 'Fête', date: '2026-02-30', all_day: true }, /Date invalide\./],
     ['create_event', { title: 'Fête', date: '2026-10-22', start: '10:00', repeat: { every: 'day', count: 501 } }, /Le nombre de fois va de 2 à 500\./],
     ['create_event', { title: 'Fête', date: '2026-10-22', all_day: true, start: '10:00' }, /Un rendez-vous de toute la journée n'a pas d'heures\./],

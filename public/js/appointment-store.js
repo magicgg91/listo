@@ -124,7 +124,7 @@ export function applyAppointmentOp(state, op, { user, now }) {
   switch (op.type) {
     case 'appointment.create': {
       if (!op.appointmentId || state.appointments.has(op.appointmentId)) return;
-      const base = { title: '', date: null, allDay: false, start: null, end: null, place: '', note: '', repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, remindBefore: null };
+      const base = { title: '', date: null, allDay: false, start: null, end: null, place: '', note: '', repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, reminders: [] };
       const fields = withChanges(base, cleanFields(op.fields, SERIES_FIELDS));
       if (appointmentProblem(fields)) return;
       state.appointments.set(op.appointmentId, {
@@ -143,7 +143,7 @@ export function applyAppointmentOp(state, op, { user, now }) {
         const changes = cleanFields(op.fields, OCCURRENCE_FIELDS);
         const current = occurrenceAt(appointment, target.occurrence);
         if (!current || !Object.keys(changes).length) return;
-        const next = withChanges({ ...current, repeat: null, remindBefore: null }, changes);
+        const next = withChanges({ ...current, repeat: null, reminders: [] }, changes);
         if (occurrenceProblem(next)) return;
         const exact = next.allDay ? { ...changes, start: null, end: '' } : changes;
         state.appointments.set(appointment.id, touched(appointment, { exceptions: writeException(appointment, target.occurrence, { changes: exact }) }));

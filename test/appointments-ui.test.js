@@ -29,7 +29,12 @@ test('écrans : jamais de HTML, jamais de curseur mis tout seul, aucun style en 
 
 test('règles pures : appointments.js n\'importe ni écran, ni réseau, ni base ; partagé par le serveur et le téléphone', () => {
   const rules = code('public/js/appointments.js');
-  assert.doesNotMatch(rules, /^import /m, 'aucun import');
+  // Un seul import : les règles communes des rappels (public/js/reminders.js,
+  // pures elles aussi : textes par i18n.js, ni écran, ni réseau, ni base ;
+  // 4 décembre 2026)
+  const imports = rules.match(/^import .*$/gm) ?? [];
+  assert.deepEqual(imports.map((line) => line.match(/from '([^']+)'/)?.[1]), ['./reminders.js'], 'seulement reminders.js');
+  assert.deepEqual((code('public/js/reminders.js').match(/^import .*$/gm) ?? []).map((line) => line.match(/from '([^']+)'/)?.[1]), ['./i18n.js']);
   for (const file of ['server/appointments.js', 'server/notify.js', 'public/js/appointment-store.js', 'public/js/deadlines.js']) assert.match(read(file), /appointments\.js'/, file);
 });
 

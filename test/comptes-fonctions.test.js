@@ -201,8 +201,8 @@ test('migration 48 : quatre colonnes à 1 pour les comptes existants, 0 ou 1 seu
   db.pragma('foreign_keys = ON');
   migrate(db);
   t.after(() => db.close());
-  assert.equal(schemaVersion(db), 57);
-  assert.equal(MIGRATIONS.length, 57);
+  assert.equal(schemaVersion(db), 58);
+  assert.equal(MIGRATIONS.length, 58);
   const after = db.prepare('SELECT * FROM users ORDER BY id').all();
   assert.deepEqual(after.map(({ notes_allowed, projects_allowed, projects_create, mcp_allowed, lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, ...rest }) => rest), before);
   for (const user of after) assert.deepEqual([user.notes_allowed, user.projects_allowed, user.projects_create, user.mcp_allowed], [1, 1, 1, 1]);
@@ -210,7 +210,7 @@ test('migration 48 : quatre colonnes à 1 pour les comptes existants, 0 ou 1 seu
     assert.throws(() => db.prepare(`UPDATE users SET ${column} = 2 WHERE id = 2`).run(), /CHECK/, column);
   }
   migrate(db);
-  assert.equal(schemaVersion(db), 57);
+  assert.equal(schemaVersion(db), 58);
 });
 
 test('nouveau compte : Utilisateur tout autorisé ; invité rien d\'autorisé ni d\'allumé ; cases choisies dans « Nouveau compte », allumées pour un invité ; journal', async (t) => {
@@ -378,7 +378,7 @@ test('projets non autorisés : ni notification ni ligne de la page (même pas «
   const today = new Date();
   const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   await ok(h.guillaume, { type: 'card.create', projectId: project, cardId, columnId: cols[0].columnId, title: 'Rappel' });
-  h.app.db.prepare("UPDATE cards SET due_date = ?, due_time = '23:59', remind_before = 15 WHERE id = ?").run(day, cardId);
+  h.app.db.prepare("UPDATE cards SET due_date = ?, due_time = '23:59', reminders = 'b15' WHERE id = ?").run(day, cardId);
   h.app.db.prepare('INSERT OR IGNORE INTO card_assignees (card_id, user_id, position) VALUES (?, ?, 0)').run(cardId, h.ids.max);
   const late = Date.parse(`${day}T23:58:00`);
   assert.ok(!h.app.ctx.projects.takeCardReminders(late).some((r) => r.userId === h.ids.max));

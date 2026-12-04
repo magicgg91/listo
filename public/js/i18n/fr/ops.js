@@ -32,7 +32,8 @@ export default {
   'ops.heureInvalide': 'Heure invalide (HH:MM, par exemple 09:30).',
   'ops.rappelInvalide': 'Rappel invalide.',
   'ops.heureSansDate': "Une heure demande une date d'échéance.",
-  'ops.rappelSansHeure': 'Un rappel demande une heure.',
+  'ops.rappelSansHeure': 'Un rappel « avant l\'heure » demande une heure (sans heure : la veille ou le jour même, à une heure précise).',
+  'ops.rappelsIdentiques': 'Les deux rappels tombent au même moment : choisissez-en un autre.',
 
   // Attribution d'une tâche
   'ops.attributionPasIci': "L'attribution ne se choisit que dans une liste de tâches.",
@@ -225,7 +226,7 @@ export default {
   'ops.descriptionInvalide': 'Description invalide : {max} caractères au plus.',
   'ops.caseInvalide': 'Case de la description invalide.',
   'ops.caseIntrouvable': 'Cette case n\'est plus dans la description (elle a été modifiée entre-temps).',
-  'ops.echeanceCarteInvalide': 'Échéance invalide : une date (de 2000 à 2100), une heure facultative et un rappel seulement avec une heure.',
+  'ops.echeanceCarteInvalide': 'Échéance invalide : une date (de 2000 à 2100), une heure facultative et deux rappels au plus.',
   'ops.prioriteCarteInvalide': 'Priorité invalide.',
   'ops.prioriteProjetCoupee': 'L\'option « Priorité » de ce projet est désactivée.',
   'ops.echeancesProjetCoupees': 'L\'option « Échéances » de ce projet est désactivée : activez-la dans les réglages du projet.',
@@ -286,5 +287,4 @@ export default {
   'ops.rdv.intervalleInvalide': 'La répétition va de 1 à 365 jours, 52 semaines, 24 mois ou 10 ans.',
   'ops.rdv.finRepetitionInvalide': 'Fin de la répétition invalide : une date après la première fois, ou un nombre de fois.',
   'ops.rdv.nombreFoisInvalide': 'Le nombre de fois va de 2 à 500.',
-  'ops.rdv.rappelInvalide': 'Rappel invalide (« Toute la journée » : la veille seulement).',
 };

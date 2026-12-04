@@ -23,7 +23,7 @@ The complete Listo manual, the same as the app's “Help” page (Settings › �
 - [Go to chapter](#possibilites)
 - [2.1 Lists shared live](#p-partage)
 - [2.2 Shopping: aisles and stores](#p-courses)
-- [2.3 Tasks: priority, due date, time, reminder, repeat, assignment](#p-taches)
+- [2.3 Tasks: priority, due date, time, reminders, repeat, assignment](#p-taches)
 - [2.4 Wishes: reserving and chipping in](#p-envies)
 - [2.5 Quick entry](#p-saisie)
 - [2.6 Notes](#p-notes)
@@ -73,7 +73,7 @@ The complete Listo manual, the same as the app's “Help” page (Settings › �
 
 - [Go to chapter](#quotidien)
 - [5.1 Add, edit, check, delete](#ajouter)
-- [5.2 Time and reminder](#heure)
+- [5.2 Time and reminders](#heure)
 - [5.3 Repeating tasks](#repeter)
 - [5.4 Assign a task](#attribuer)
 - [5.5 Type the quantity with the name](#quantite)
@@ -274,10 +274,10 @@ What Listo offers today, by topic. Each point links to the section that explains
 
 <a id="p-taches"></a>
 
-### 2.3 Tasks: priority, due date, time, reminder, repeat, assignment
+### 2.3 Tasks: priority, due date, time, reminders, repeat, assignment
 
 - Priority (low, normal, high) and due date, enabled list by list ([8.3 Owner: editing the list](#modifier)).
-- A time, and a reminder chosen task by task ([5.2 Time and reminder](#heure)).
+- A time, and up to two reminders chosen task by task, from a single list of choices or “Custom…” ([5.2 Time and reminders](#heure)).
 - Tasks that repeat: every N days, weeks (on certain days of the week), months or years ([5.3 Repeating tasks](#repeter)).
 - Assign a task to a person on the list, and see “Mine” ([5.4 Assign a task](#attribuer)).
 - Put subtasks under a main task ([5.23 Subtasks](#sous-taches)).
@@ -330,7 +330,7 @@ What Listo offers today, by topic. Each point links to the section that explains
 ### 2.8 Agenda
 
 - A single screen for everything that has a date: your appointments, tasks with a due date and, if you choose, a project's dated cards; in the “List” view or as a month “Calendar” ([5.12 Getting around: Home, Agenda](#echeances)).
-- Appointments tied to no list: times or all day, place, note, repeat (every N days, weeks, months or years), reminder ([5.13 Appointments](#rendez-vous)).
+- Appointments tied to no list: times or all day, place, note, repeat (every N days, weeks, months or years), two reminders at most ([5.13 Appointments](#rendez-vous)).
 - An appointment is shared with people on Listo (“Edit” or “Read”); what's new, notifications and a 30-day trash, like lists ([5.13 Appointments](#rendez-vous)).
 - An “Agenda” tile at the top of Home, with today's appointments; the “Agenda” can be disabled for you alone, without deleting anything ([5.12 Getting around: Home, Agenda](#echeances)).
 - An AI assistant can read your appointments and, if you allow it, create, edit or delete them ([9.9 The Agenda](#claude-agenda)).
@@ -765,14 +765,14 @@ The everyday actions, for anyone who can edit the list (the owner or “Can edit
 - “Often added” (shopping lists): tap the field without typing anything, or tap “+” right away (without the keyboard), to see the items added most often at this store over the last two months, except those already on the list to buy. One tap adds the item (if it is in “In the cart”, it comes back to the list); the panel stays open so you can add more. The “Close” cross, or a tap on the list, closes it; as soon as you type, the usual suggestions come back. An item you no longer buy: swipe its row to the left, then “Remove” (on a computer, the crossed-out eye at the end of the row). It is no longer suggested at this store, for the whole family, until someone adds it again.
 - After adding, the keyboard closes. If the list is set to “Open item details”, the details of what you just added open (without the keyboard): set the quantity, note, priority or due date, then tap the floppy disk; the cross closes them without changing anything, and the row stays added.
 - Edit: tap the row. The item details open; the floppy disk saves.
-- In a task list, the details keep the name, the note and the priority, then three rows that sum up “Due date” (date, time, reminder), “Repeats” and “For”. Tap a row to open its page inside the details; the “Back to details” arrow, the phone's Back gesture or a tap outside the details take you back. Nothing is saved when you go back: once you are back on the details, the floppy disk saves everything; the cross discards everything. A task has no quantity.
+- In a task list, the details keep the name, the note and the priority, then three rows that sum up “Due date” (date, time, reminders), “Repeats” and “For”. Tap a row to open its page inside the details; the “Back to details” arrow, the phone's Back gesture or a tap outside the details take you back. Nothing is saved when you go back: once you are back on the details, the floppy disk saves everything; the cross discards everything. A task has no quantity.
 - Check: tap the box. A checked item is crossed out and moves to “In the cart” (“Done” in a task list), at the bottom of the list.
 - Delete: swipe the row to the left, then tap “Delete”. “Undo” brings the row back for a few seconds.
 - All at once, at the bottom of the list, after you confirm: “Put all back on the list” unchecks the items in the cart, “Clear the cart” deletes them for everyone. In a task list: “Reopen all” and “Remove done items”; in a wish list: “Reopen all” and “Remove received”.
 
 <a id="heure"></a>
 
-### 5.2 Time and reminder
+### 5.2 Time and reminders
 
 In a task list where the due date is turned on ([8.3 Owner: editing the list](#modifier)), a task that has a date can also have a time: “Time (optional)”, in its details. “Clear” removes the time; clearing the date removes the time too.
 
@@ -780,15 +780,20 @@ In a task list where the due date is turned on ([8.3 Owner: editing the list](#m
 - A task with a time becomes “Overdue” as soon as the time has passed, without waiting for the next day. Without a time, nothing changes: it becomes overdue the next day.
 - On the same date, tasks with a time come before the others, in order of time (“By due date” sorting and the “Agenda” screen).
 - A repeating task keeps its time every time ([5.3 Repeating tasks](#repeter)).
-- The public link shows the time, never the reminder.
+- The public link shows the time, never the reminders.
 
-Once the time is chosen, “Reminder” offers: “None” (to start with), “At the time”, “15 min before”, “30 min before”, “1 hour before”, “2 hours before” or “The day before (24 hours)”. Each task has its own reminder.
+As soon as the task has a date, “Reminder” offers a list, the same for tasks, project cards and appointments. With a time: “None” (to start with), “At the time”, 15 or 30 min before, 1 or 2 hours before, or “The day before (24 hours)”. With a date only: ‘the day before at 6:00 PM’ or ‘the same day at 8:00 AM’. Each task has its own reminders.
 
-- The reminder is a notification ([6. Notifications](#notifications)): it shows up on the Notifications page, and on your devices where notifications are turned on. It goes to the person the task is assigned to ([5.4 Assign a task](#attribuer)); if it is assigned to nobody, to all the members of the list.
-- It is sent only once. If you change the date, the time or the reminder, it will be sent again at the new moment. A checked task sends nothing.
-- It follows your settings: “Due” notifications turned on, lists whose notifications you muted.
+- Two reminders at most: under the first one, tap “Second reminder” (for example ‘the day before’ and ‘at the time’). The label becomes “Reminders”, each line has its “Remove” button, and they are sorted from earliest to latest when saved. The other reminder's choice is grayed out; two reminders at the same moment are not accepted.
+- “Custom…”, at the bottom of the list, opens “Custom reminder”: “Before due” (from 5 min to 7 days: hours, then minutes in steps of 5) or “Exact time” (the same day, the day before or up to 7 days before, at the time you choose). Without a time, only “Exact time” exists. A preview gives the moment of the reminder; nothing changes before “OK”, and “Cancel” or the arrow take you back to the due date. No keyboard opens by itself.
+- The “Due date” line of the details sums them up: ‘Wed, Nov 25 · 6:00 PM · reminders the day before and at the time’.
+
+- Each reminder is a notification ([6. Notifications](#notifications)): it shows up on the Notifications page, and on your devices where notifications are turned on. It goes to the person the task is assigned to ([5.4 Assign a task](#attribuer)); if it is assigned to nobody, to all the members of the list. On a device, the second reminder replaces the first; the Notifications page keeps both.
+- Each reminder is sent only once. If you change the date, the time or the reminders, they will be sent at the new moments, never for a moment already past. A checked task sends nothing.
+- A repeating task ([5.3 Repeating tasks](#repeter)): the reminders apply to each time (‘the day before at 9:00 AM’ of each time). Only the current due date has reminders: for a daily task, ‘2 days before’ would never be sent, and the preview of “Custom reminder” says so. “Skip this time” skips its reminders too.
+- They follow your settings: “Due” notifications turned on, lists whose notifications you muted.
 - If the server was stopped at the planned moment, the reminder is still sent within the next half hour; after that, it is dropped.
-- If notifications are disabled on the server, the reminder only shows up on the Notifications page.
+- If notifications are disabled on the server, the reminders only show up on the Notifications page.
 
 <a id="repeter"></a>
 
@@ -973,7 +978,7 @@ An appointment (dentist, judo, parents' evening, birthday) belongs to no list an
 
 - The “New appointment” sheet: “Title”, “Date”, “All day” (which hides the times), “Start” and “End” (optional), “Place”, “Repeat”, “Reminder”, “Note” (plain text) and “People”. No keyboard opens by itself: tap a field to type. “Save” and “Cancel” stay at the bottom while the sheet scrolls.
 - “Repeat”: “Does not repeat”, or “Every” followed by a number of days, weeks, months or years, set as for a task ([5.3 Repeating tasks](#repeter)): the unit in the list, the number with − and +. Weeks: the same day of the week; months: the same day (the 31st becomes the last day of shorter months); years: the same day and the same month (February 29 becomes the 28th in other years). A sentence says it again, for example Every 3 weeks (on Thursday). “End of repeat”: “Never”, “On …” (a date, included) or “After N times”; a sentence says how many appointments that makes.
-- “Reminder”: “None”, “15 min before”, “1 h before” or “The day before” (for an all-day appointment, the day before at 6:00 PM). It goes to everyone who sees the appointment, only once for each time of the appointment, in the “Due” kind ([6.3 What you get, and when](#notif-recevoir)).
+- “Reminder”: the same list as tasks ([5.2 Time and reminders](#heure)), with “Before start” in “Custom…”. With times: “None”, “At the time”, 15 or 30 min before, 1 or 2 hours before, “The day before (24 hours)”; “All day”: ‘the day before at 6:00 PM’ or ‘the same day at 8:00 AM’. Up to two reminders (“Second reminder”). Each goes to everyone who sees the appointment, only once for each time of the appointment, in the “Due” kind ([6.3 What you get, and when](#notif-recevoir)). The details sum them up: ‘Reminders 1 hour before and at the time’, below ‘at 1:30 PM and at 2:30 PM’. Reminders do not change for “This appointment only”; a moved time keeps those of the series.
 - “People”: the same choice as for sharing a list, “Edit” or “Read” for each person; at first, only you. Sharing needs the network; a guest is never offered.
 
 **In the Agenda**
@@ -1237,7 +1242,7 @@ Four kinds of notifications, each enabled or disabled in Settings, “Notificati
 | “Changes” | Someone else adds, edits or checks something in a list shared with you, or assigns you a task. Changes made within a minute are grouped into a single notification per list. A shared note changed by someone else: at most one notification per note every quarter of an hour. Projects: new cards, a card assigned to you, comments and changes of a followed card ([7.6 Projects' new activity and notifications](#projets-notifications)). An appointment you see changed or cancelled: at most one notification per appointment every quarter of an hour ([5.13 Appointments](#rendez-vous)). | ‘Léa edited “Shopping”’, ‘Léa assigned you a task in “Home”’, ‘Léa edited the note “Travel”’ |
 | “Wishes” | Someone reserves a wish or chips in for a gift, in a wish list where you can see the reservations. | ‘Marc reserved a wish’ |
 | “Sharing” | You're added to a list, a note, a project or an appointment, or your access changes. | ‘Léa added you to “Home”’, ‘Léa shared the note “Travel” with you’ |
-| “Due” | Every morning around 8 AM, a single summary of the tasks due today and overdue, if there are any (with the cards of the projects shown in the “Agenda”: [7.7 A project's cards in the “Agenda”](#projets-echeances), and today's appointments). And a task's reminder, at the time chosen in its details ([5.2 Time and reminder](#heure)), or an appointment's ([5.13 Appointments](#rendez-vous)). | ‘3 tasks due today · 1 overdue’, ‘Reminder: a task today at 2:00 PM’, ‘Dentist at 2:30 PM’ |
+| “Due” | Every morning around 8 AM, a single summary of the tasks due today and overdue, if there are any (with the cards of the projects shown in the “Agenda”: [7.7 A project's cards in the “Agenda”](#projets-echeances), and today's appointments). And the reminders of a task, at the moments chosen in its details ([5.2 Time and reminders](#heure)), of a card ([7.4 An open card](#projets-carte)) or of an appointment ([5.13 Appointments](#rendez-vous)): two at most for each. | ‘3 tasks due today · 1 overdue’, ‘Reminder: a task today at 2:00 PM’, ‘Dentist at 2:30 PM’ |
 
 You're never notified about what you do yourself (or about what an AI assistant does for you: [9. AI assistants (MCP)](#claude)). Unchecking and deleting are not notified. The due-date summary only counts task lists where due dates are turned on, and never tasks assigned to someone else. A task's reminder goes to the person it's assigned to, otherwise to all the members of the list. With the “Agenda” screen disabled (Settings, “Features”: [5.12 Getting around: Home, Agenda](#echeances)), the morning summary and task reminders arrive as before; appointment ones stop. An appointment's reminder goes to everyone who sees it, once for each time.
 
@@ -1350,7 +1355,7 @@ On the phone, a project shows one column at a time. At the top, the column tabs 
 Each field of a card is always there, with its “+” or, when empty, a line to fill it (“Assign”, “Add a due date”…): there is only one place to fill it. Everything saves on its own, offline included. What your role doesn't allow has no button ([7.9 Sharing a project, the four roles](#projets-roles)).
 
 - People: the badges and first names of the assigned people; “+” (or “Assign”) opens the choice, with “Assign to me” at the top. A card can be assigned to the owner, a “Can edit” or a “Contributor”, never to a person with “Read only” (10 at most). A person who leaves the project, is removed from it or becomes “Read only” is removed from their cards.
-- Due (when the project's “Due dates” option is enabled, which it is at first), on a single line: the “Done” box, then the date and time (tap them to change them). Without a due date: “Add a due date”. The time is optional; with a time, a reminder can be chosen (at the time, 15 min, 30 min, 1 h, 2 h before, or the day before), written small below. “Remove due date” removes it, with the “Done” box.
+- Due (when the project's “Due dates” option is enabled, which it is at first), on a single line: the “Done” box, then the date and time (tap them to change them). Without a due date: “Add a due date”. The time is optional; as soon as there is a date, up to two reminders can be chosen from the same list as tasks ([5.2 Time and reminders](#heure); with “Before due” or “Exact time” in “Custom…”), written small below: ‘Reminders the day before and at the time’. “Remove due date” removes it, with the “Done” box.
 - The “Done” box is the only mark of a done card: the due date stays, in green, with a check mark. A done card is no longer overdue and has no reminder; it doesn't change column: put it away yourself (in ‘Published’, for example), or delete it. An overdue card has its date in red, with a triangle.
 - Labels: “Label” (or its “+”) adds or removes the project's labels (10 at most per card).
 - Priority (when the project's “Priority” option is enabled): “Low”, “Normal” or “High”. Disabled, the priority is kept without being shown.
@@ -1452,7 +1457,7 @@ In one of your projects, “Share” (the people button at the top, or the ⋮ m
 - An open project takes the full width: at the top, its name, ‘Project · 5 columns · 55 cards’, “Share” (P key) and the search (/ key); below, the filters by person (“All”, “Me”, each member, “Nobody”) and by label (several choices; ‘+ 2’ shows the others; “Clear filters”); then the columns side by side, which scroll sideways.
 - Each column has its ⋮ menu (owner and “Can edit”): rename and change the color, move left or right, “Delete column”. “Add a card”, at the bottom of a column, opens a field (Enter adds, Escape closes); the “+” of the “One project” tile on Home opens this field in the first column. “Add a column” is at the end.
 - Drag and drop: hold a card with the mouse and drop it in the same column or another one; a dashed place shows where it will land. With the keyboard: the arrows go from card to card (up and down in a column, left and right from one column to the next), Enter opens the card, M opens “Move to…”. Right-click on a card: its menu.
-- A card opens in a window in the middle, over the project: on the left the title and ‘in Review · DomoPi Articles · created by Guillaume on October 2’, its description, its links, then the comments and the history; on the right, in this order, the column, the people, the labels, the due date (“Done” box and date on one line, reminder below), the priority (option enabled) and the actions (“Move to…”, “Duplicate”, “Follow” or “Unfollow”, “Delete”). The address is the card's: you can send it or come back to it. Escape or the cross close it.
+- A card opens in a window in the middle, over the project: on the left the title and ‘in Review · DomoPi Articles · created by Guillaume on October 2’, its description, its links, then the comments and the history; on the right, in this order, the column, the people, the labels, the due date (“Done” box and date on one line, reminders below), the priority (option enabled) and the actions (“Move to…”, “Duplicate”, “Follow” or “Unfollow”, “Delete”). The address is the card's: you can send it or come back to it. Escape or the cross close it.
 
 <a id="roles"></a>
 
@@ -1646,7 +1651,7 @@ This access only exists if the person who runs the server has turned it on ([9.1
 - Add, with a store (“Multi” list): ‘Add milk at Costco to the Saturday list.’
 - Check: ‘Check off the bread and the butter.’ Uncheck: ‘Uncheck the milk.’
 - Priority and due date (task list): ‘Make the Light bulb task high priority, due Friday.’
-- Time and reminder ([5.2 Time and reminder](#heure)): ‘Dentist Thursday at 2 pm, remind me an hour before.’ ‘No more reminder for the dentist.’
+- Time and reminders ([5.2 Time and reminders](#heure)): ‘Dentist Thursday at 2 pm, remind me the day before and an hour before.’ ‘No more reminder for the dentist.’
 - Assign ([5.4 Assign a task](#attribuer)): ‘Give the light bulb task to Léa.’ ‘What do I have to do this week?’ ‘The garage, for Léa and Marc.’ ‘Trash every Monday, taking turns: Léa, Marc, Zoé.’
 - Task that repeats ([5.3 Repeating tasks](#repeter)): ‘Trash, every Monday and Thursday.’ ‘Rent, on the 5th of every month.’ ‘The meeting, on the first Monday of the month.’ ‘Descaling, every 6 months.’ ‘Stop repeating the watering.’ The assistant tells you the next date. If it checks a task that repeats, the task comes back on its next date, and the assistant tells you that date.
 - Rename or add details: ‘Rename milk to 2% milk’, ‘Add the note organic to the apples.’
@@ -1666,7 +1671,7 @@ The assistant first reads the list to learn its aisles or stores, and it must ne
 When you connect an assistant, Listo's “Authorize an AI assistant” screen lets you choose:
 
 - “Read only” (selected at first): the assistant can read your lists, your notes, your projects and your agenda, without changing anything.
-- “Read and write”: on top of that, the assistant can add items, check or uncheck them, and change their name, quantity, note, priority, due date (date, time, reminder), repeat, the person they're assigned to, their aisle or their store; create lists, change the settings of yours or move them to the trash ([9.5 Creating and setting up lists](#claude-listes)); and, for notes, create notes, add to them, replace their text, set their labels, create a label or move a note to the trash ([9.7 Notes](#claude-notes)); and, in your projects, depending on your role, create and edit projects, columns, labels, cards and comments ([9.8 Projects](#claude-projets)); and, in the Agenda, create appointments, edit those you can edit and delete yours ([9.9 The Agenda](#claude-agenda)).
+- “Read and write”: on top of that, the assistant can add items, check or uncheck them, and change their name, quantity, note, priority, due date (date, time, reminders), repeat, the person they're assigned to, their aisle or their store; create lists, change the settings of yours or move them to the trash ([9.5 Creating and setting up lists](#claude-listes)); and, for notes, create notes, add to them, replace their text, set their labels, create a label or move a note to the trash ([9.7 Notes](#claude-notes)); and, in your projects, depending on your role, create and edit projects, columns, labels, cards and comments ([9.8 Projects](#claude-projets)); and, in the Agenda, create appointments, edit those you can edit and delete yours ([9.9 The Agenda](#claude-agenda)).
 
 You also choose “All my lists, notes, projects and agenda” or “Some lists”. With “Some lists”, the assistant sees no notes, no projects and no appointments at all, and doesn't create lists. Even with “Read and write”, the assistant can only write where you yourself can write: if you have the “Read only” right on a list, a note, a project or an appointment, it can only read it.
 
@@ -1751,8 +1756,8 @@ Projects disabled for you in Settings, “Features” ([7.1 Enabling projects](#
 
 An AI assistant sees your appointments as you do ([5.13 Appointments](#rendez-vous)): yours and those shared with you, with your right on each one, never other people's appointments or your trash. It acts on your behalf: an appointment it creates is yours, shared with no one; when it edits or cancels one, the people of the appointment are told just as if you had done it yourself ([5.13 Appointments](#rendez-vous)). The tasks and cards of the “Agenda” stay with its list and project tools.
 
-- Read: your appointments between two dates (a month from today if you don't say, a year at most), each time of a repeating appointment on its own line; then a whole appointment: times, place, note, repeat, reminder, people (by first name) and its next times.
-- Create: title, date, times or “All day”, place, note, repeat and reminder, like the “New appointment” sheet. It never chooses people: you share the appointment yourself in Listo.
+- Read: your appointments between two dates (a month from today if you don't say, a year at most), each time of a repeating appointment on its own line; then a whole appointment: times, place, note, repeat, reminders, people (by first name) and its next times.
+- Create: title, date, times or “All day”, place, note, repeat and reminders (two at most), like the “New appointment” sheet. It never chooses people: you share the appointment yourself in Listo.
 - Edit (owner and “Can edit”): only what you ask for. For a repeating appointment, as in the app: “This appointment only”, “This one and the following ones” or “All”. It must ask you to confirm before changing “All” or “This one and the following ones”.
 - Delete (your appointments only): “This appointment only” cancels one time; “This one and the following ones” stops the repeat; the whole appointment goes to the “Trash” in Settings, “Appointments” tab, where you can restore it for 30 days. It must always ask you to confirm first; it can never delete it for good.
 - With the “Read only” right on an appointment, it can only read it, even with “Read and write”.

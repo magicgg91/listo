@@ -172,3 +172,20 @@ Aide en français et en anglais (`public/js/help-content.js`, `public/js/help-en
 12. **Rappels propres à chacun** : hors de cette demande.
 
 Dans tout le document, « avant l'heure » (règle `b…`) désigne ce mode.
+
+## 11. Construit le 4 décembre 2026
+
+Construit tel que décrit ci-dessus (migration 58, `public/js/reminders.js`, `public/js/screens/reminders-field.js`, kit 16.64), avec ces écarts, chacun choisi comme l'option la plus simple et la plus sûre :
+
+1. **Copie locale rechargée** : la forme des rappels change dans la synchronisation (`reminders`, une liste), donc `SNAPSHOT_VERSION` passe à 6 ; chaque téléphone recharge une fois toute sa copie locale.
+2. **Opérations** : `reminders` doit être une liste (ou `null`) ; une chaîne est refusée (400 `ops.rappelInvalide`). L'ancien champ `remindBefore` d'une file d'attente hors ligne reste accepté (minutes → `b…`, ancien `1440` « Toute la journée » → `d1@18:00`).
+3. **Anciens champs des assistants IA acceptés** : `remind` (listes), `remind_before` (projets), `reminder` (agenda), traduits dans les nouvelles règles ; envoyer l'ancien et le nouveau champ ensemble est refusé. `day_before` sans heure (tâche, carte ou rendez-vous « Toute la journée ») devient « La veille à 18:00 » (`d1@18:00`).
+4. **Réponses des assistants IA** : erreur de forme (mot inconnu, objet mal formé) = erreur de paramètres (-32602) ; erreur de sens (rappel « avant l'échéance » sans heure, deux rappels identiques, plus de deux) = refus de l'outil, rien d'écrit. `next_reminder` est donné à l'heure locale du serveur ; `read_list` donne `reminders` (même vide) dès qu'il y a une échéance ; les entrées de `list_events` donnent aussi `reminders`. `update_cards` avec une échéance et sans `reminders` garde les rappels existants (ceux « avant l'échéance » sont retirés si l'heure disparaît).
+5. **Règles gardées telles quelles** : un rappel personnalisé « La veille à 18:00 » n'est jamais converti en « 24 h avant », même quand l'échéance est à 18:00 ; deux règles différentes qui tombent au même moment ne donnent qu'une notification (fusion à l'envoi).
+6. **Rendez-vous qui se répète** : `reminders_set_at` est porté par la série ; modifier les rappels redate toute la série. Cas limite accepté : un rappel d'une autre fois, en retard de moins de 30 minutes et pas encore envoyé au moment de la modification, peut ne pas partir.
+7. **Avertissement « revient »** (rappel personnalisé plus tôt que la fois précédente d'une répétition) : comparé au minuit local de (échéance − écart entre deux fois), l'écart venant de `occurrenceAfter`.
+8. **Place du panneau « Rappel personnalisé »** : pour une tâche, un panneau dans la sous-page Échéance (titre qui reçoit le focus, `tabindex="-1"`, sans clavier ni curseur ; exception justifiée ajoutée à `test/focus.test.js`, et une flèche de plus à `ALLOWED_ARROWS` dans `test/parents.test.js`) ; pour une carte et un rendez-vous, une feuille superposée avec la croix de fermeture.
+9. **Séparateurs** : la liste des choix utilise `<hr>` dans le `<select>` pour séparer « Personnalisé… ».
+10. **Textes** : les résumés à deux rappels utilisent `rappels.resume.plusieurs` avec `{labels}` assemblé par `formatList` (`Intl.ListFormat`) au lieu de `{first} et {second}` : le garde-fou `i18n-grammaire` refuse les énumérations assemblées à la main. Les noms des textes sont tous écrits en entier dans le code (garde-fou `i18n-textes`). « 2 h » est un pluriel en français comme en anglais.
+11. **Vue en lecture seule d'une tâche** : montre aussi les rappels (libellés longs puis courts).
+12. **Base** : la contrainte CHECK de la colonne `reminders` vérifie la forme et la longueur ; « pas de rappel sans échéance » et « pas de rappel avant l'heure sans heure » sont vérifiés par le serveur (opérations, MCP), pas par la base.

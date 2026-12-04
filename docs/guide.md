@@ -23,7 +23,7 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 - [Aller au chapitre](#possibilites)
 - [2.1 Listes partagées en direct](#p-partage)
 - [2.2 Courses : rayons et magasins](#p-courses)
-- [2.3 Tâches : priorité, échéance, heure, rappel, répétition, attribution](#p-taches)
+- [2.3 Tâches : priorité, échéance, heure, rappels, répétition, attribution](#p-taches)
 - [2.4 Envies : réservation et cotisation](#p-envies)
 - [2.5 Saisie rapide](#p-saisie)
 - [2.6 Notes](#p-notes)
@@ -73,7 +73,7 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 
 - [Aller au chapitre](#quotidien)
 - [5.1 Ajouter, modifier, cocher, supprimer](#ajouter)
-- [5.2 Heure et rappel](#heure)
+- [5.2 Heure et rappels](#heure)
 - [5.3 Tâches qui se répètent](#repeter)
 - [5.4 Attribuer une tâche](#attribuer)
 - [5.5 Saisir la quantité avec le nom](#quantite)
@@ -274,10 +274,10 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 
 <a id="p-taches"></a>
 
-### 2.3 Tâches : priorité, échéance, heure, rappel, répétition, attribution
+### 2.3 Tâches : priorité, échéance, heure, rappels, répétition, attribution
 
 - Priorité (basse, normale, élevée) et échéance, activées liste par liste ([8.3 Propriétaire : modifier la liste](#modifier)).
-- Une heure, et un rappel choisi tâche par tâche ([5.2 Heure et rappel](#heure)).
+- Une heure, et jusqu'à deux rappels choisis tâche par tâche, dans une seule liste de choix ou « Personnalisé… » ([5.2 Heure et rappels](#heure)).
 - Tâches qui se répètent : tous les N jours, semaines (certains jours de la semaine), mois ou ans ([5.3 Tâches qui se répètent](#repeter)).
 - Attribuer une tâche à une personne de la liste, et voir « Les miennes » ([5.4 Attribuer une tâche](#attribuer)).
 - Ranger des sous-tâches sous une tâche principale ([5.23 Sous-tâches](#sous-taches)).
@@ -330,7 +330,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 ### 2.8 Agenda
 
 - Un seul écran pour ce qui a une date : vos rendez-vous, les tâches avec une échéance et, si vous le choisissez, les cartes datées d'un projet ; en vue « Liste » ou en « Calendrier » du mois ([5.12 Se déplacer : Accueil, Agenda](#echeances)).
-- Des rendez-vous liés à aucune liste : heures ou toute la journée, lieu, note, répétition (tous les N jours, semaines, mois ou ans), rappel ([5.13 Les rendez-vous](#rendez-vous)).
+- Des rendez-vous liés à aucune liste : heures ou toute la journée, lieu, note, répétition (tous les N jours, semaines, mois ou ans), deux rappels au plus ([5.13 Les rendez-vous](#rendez-vous)).
 - Un rendez-vous se partage avec des personnes de Listo (« Modifier » ou « Lire ») ; nouveautés, notifications et corbeille de 30 jours, comme les listes ([5.13 Les rendez-vous](#rendez-vous)).
 - Une tuile « Agenda » en tête de l'Accueil, avec les rendez-vous du jour ; l'« Agenda » se désactive pour vous seul, sans rien effacer ([5.12 Se déplacer : Accueil, Agenda](#echeances)).
 - Un assistant IA peut lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer ([9.9 L'Agenda](#claude-agenda)).
@@ -765,14 +765,14 @@ Les gestes de tous les jours, pour toute personne qui peut modifier la liste (pr
 - « Souvent ajoutés » (listes de courses) : touchez le champ sans rien taper, ou « + » directement (sans clavier), pour voir les articles les plus ajoutés dans ce magasin ces deux derniers mois, sauf ceux déjà à acheter. Un appui ajoute l'article (s'il est dans « Dans le panier », il revient dans la liste) ; l'encart reste ouvert pour en ajouter d'autres. La croix « Fermer », ou toucher la liste, le referme ; dès que vous tapez, les suggestions habituelles reprennent. Un article qu'on n'achète plus : faites glisser sa ligne vers la gauche, puis « Retirer » (sur ordinateur, l'œil barré au bout de la ligne). Il n'est plus proposé dans ce magasin, pour toute la famille, jusqu'à ce que quelqu'un l'ajoute de nouveau.
 - Après l'ajout, le clavier se replie. Si la liste est réglée sur « Ouvrir la fiche », la fiche de ce qui vient d'être ajouté s'ouvre (sans clavier) : réglez quantité, note, priorité ou échéance, puis la disquette ; la croix la referme sans rien changer, la ligne reste ajoutée.
 - Modifier : touchez la ligne. La fiche s'ouvre ; la disquette enregistre.
-- Dans une liste de tâches, la fiche garde le nom, la note et la priorité, puis trois lignes qui résument « Échéance » (date, heure, rappel), « Se répète » et « Pour ». Touchez une ligne pour ouvrir sa page dans la fiche ; la flèche « Retour à la fiche », le geste Retour du téléphone ou un appui en dehors de la fiche y ramènent. Rien n'est enregistré en revenant : de retour sur la fiche, la disquette enregistre tout ; la croix abandonne tout. Une tâche n'a pas de quantité.
+- Dans une liste de tâches, la fiche garde le nom, la note et la priorité, puis trois lignes qui résument « Échéance » (date, heure, rappels), « Se répète » et « Pour ». Touchez une ligne pour ouvrir sa page dans la fiche ; la flèche « Retour à la fiche », le geste Retour du téléphone ou un appui en dehors de la fiche y ramènent. Rien n'est enregistré en revenant : de retour sur la fiche, la disquette enregistre tout ; la croix abandonne tout. Une tâche n'a pas de quantité.
 - Cocher : touchez la case. Un article coché est barré et passe dans « Dans le panier » (« Terminés » dans une liste de tâches), en bas de la liste.
 - Supprimer : faites glisser la ligne vers la gauche, puis touchez « Supprimer ». « Annuler » remet la ligne pendant quelques secondes.
 - Tout d'un coup, en bas de la liste, après confirmation : « Tout remettre à acheter » décoche les articles du panier, « Retirer du panier » les supprime pour tout le monde. Dans une liste de tâches : « Tout rouvrir » et « Retirer les terminés » ; dans une liste d'envies : « Tout rouvrir » et « Retirer les reçus ».
 
 <a id="heure"></a>
 
-### 5.2 Heure et rappel
+### 5.2 Heure et rappels
 
 Dans une liste de tâches où l'échéance est activée ([8.3 Propriétaire : modifier la liste](#modifier)), une tâche qui a une date peut aussi avoir une heure : « Heure (facultative) », dans sa fiche. « Effacer » retire l'heure ; effacer la date retire aussi l'heure.
 
@@ -780,15 +780,20 @@ Dans une liste de tâches où l'échéance est activée ([8.3 Propriétaire : mo
 - Une tâche avec une heure passe « En retard » dès que l'heure est dépassée, sans attendre le lendemain. Sans heure, rien ne change : elle passe en retard le lendemain.
 - À la même date, les tâches avec une heure passent avant les autres, dans l'ordre des heures (tri « Par échéance » et écran « Agenda »).
 - Une tâche qui se répète garde son heure à chaque fois ([5.3 Tâches qui se répètent](#repeter)).
-- Le lien public montre l'heure, jamais le rappel.
+- Le lien public montre l'heure, jamais les rappels.
 
-Une fois l'heure choisie, « Rappel » propose : « Aucun » (au départ), « À l'heure », « 15 min avant », « 30 min avant », « 1 h avant », « 2 h avant » ou « La veille (24 h avant) ». Chaque tâche a son propre rappel.
+Dès que la tâche a une date, « Rappel » propose une liste, la même pour les tâches, les cartes des projets et les rendez-vous. Avec une heure : « Aucun » (au départ), « À l'heure », 15 ou 30 min avant, 1 h ou 2 h avant, ou « La veille (24 h avant) ». Avec une date seulement : “la veille à 18:00” ou “le jour même à 8:00”. Chaque tâche a ses propres rappels.
 
-- Le rappel est une notification ([6. Notifications](#notifications)) : il arrive dans la page Notifications, et sur vos appareils où les notifications sont activées. Il part vers la personne à qui la tâche est attribuée ([5.4 Attribuer une tâche](#attribuer)) ; si elle n'est attribuée à personne, vers tous les membres de la liste.
-- Il ne part qu'une fois. Si vous changez la date, l'heure ou le rappel, il repartira au nouveau moment. Une tâche cochée n'envoie rien.
-- Il suit vos réglages : catégorie « Échéances », liste dont vous avez coupé les notifications.
+- Deux rappels au plus : sous le premier, touchez « Deuxième rappel » (par exemple “la veille” et “à l'heure”). Le libellé devient « Rappels », chaque ligne a son bouton « Retirer », et ils sont rangés du plus tôt au plus tard à l'enregistrement. Le choix de l'autre rappel est grisé ; deux rappels qui tombent au même moment ne sont pas acceptés.
+- « Personnalisé… », en bas de la liste, ouvre « Rappel personnalisé » : « Avant l'échéance » (de 5 min à 7 jours : des heures, puis des minutes de 5 en 5) ou « Heure précise » (le jour même, la veille ou jusqu'à 7 jours avant, à l'heure de votre choix). Sans heure, seule « Heure précise » existe. Un aperçu donne le moment du rappel ; rien n'est changé avant « OK », et « Annuler » ou la flèche ramènent à l'échéance. Aucun clavier ne s'ouvre tout seul.
+- La ligne « Échéance » de la fiche les résume : “mer. 25 nov. · 18:00 · rappels la veille et à l'heure”.
+
+- Chaque rappel est une notification ([6. Notifications](#notifications)) : il arrive dans la page Notifications, et sur vos appareils où les notifications sont activées. Il part vers la personne à qui la tâche est attribuée ([5.4 Attribuer une tâche](#attribuer)) ; si elle n'est attribuée à personne, vers tous les membres de la liste. Sur un appareil, le deuxième rappel remplace le premier ; la page Notifications garde les deux.
+- Chaque rappel ne part qu'une fois. Si vous changez la date, l'heure ou les rappels, ils partiront aux nouveaux moments, jamais pour un moment déjà passé. Une tâche cochée n'envoie rien.
+- Une tâche qui se répète ([5.3 Tâches qui se répètent](#repeter)) : les rappels valent pour chaque fois (“la veille à 9:00” de chaque fois). Seule l'échéance en cours a des rappels : pour une tâche de chaque jour, “2 jours avant” ne partirait jamais, et l'aperçu de « Rappel personnalisé » le dit. « Passer cette fois » passe aussi ses rappels.
+- Ils suivent vos réglages : catégorie « Échéances », liste dont vous avez coupé les notifications.
 - Si le serveur était arrêté au moment prévu, le rappel part encore dans la demi-heure qui suit ; après, il est abandonné.
-- Si les notifications sont désactivées sur le serveur, le rappel arrive seulement dans la page Notifications.
+- Si les notifications sont désactivées sur le serveur, les rappels arrivent seulement dans la page Notifications.
 
 <a id="repeter"></a>
 
@@ -973,7 +978,7 @@ Un rendez-vous (dentiste, judo, réunion de parents, anniversaire) n'est lié à
 
 - La feuille « Nouveau rendez-vous » : « Titre », « Date », « Toute la journée » (qui cache les heures), « Début » et « Fin » (facultative), « Lieu », « Répétition », « Rappel », « Note » (du texte simple) et « Personnes ». Aucun clavier ne s'ouvre tout seul : touchez un champ pour écrire. « Enregistrer » et « Annuler » restent en bas quand la feuille défile.
 - « Répétition » : « Ne se répète pas », ou « Tous les » suivi d'un nombre de jours, de semaines, de mois ou d'ans, réglé comme pour une tâche ([5.3 Tâches qui se répètent](#repeter)) : l'unité dans la liste, le nombre avec − et +. Semaines : le même jour de la semaine ; mois : le même jour (le 31 devient le dernier jour des mois plus courts) ; ans : le même jour et le même mois (le 29 février devient le 28 les autres années). Une phrase le redit, par exemple Toutes les 3 semaines (le jeudi). « Fin de la répétition » : « Jamais », « Le … » (une date, comprise) ou « Après N fois » ; une phrase dit combien de rendez-vous cela fait.
-- « Rappel » : « Aucun », « 15 min avant », « 1 h avant » ou « La veille » (pour un rendez-vous de toute la journée, la veille à 18:00). Il part vers toutes les personnes qui voient le rendez-vous, une seule fois pour chaque fois du rendez-vous, dans la catégorie « Échéances » ([6.3 Ce que vous recevez, et quand](#notif-recevoir)).
+- « Rappel » : la même liste que les tâches ([5.2 Heure et rappels](#heure)), avec « Avant le début » dans « Personnalisé… ». À heure : « Aucun », « À l'heure », 15 ou 30 min avant, 1 h ou 2 h avant, « La veille (24 h avant) » ; « Toute la journée » : “la veille à 18:00” ou “le jour même à 8:00”. Jusqu'à deux rappels (« Deuxième rappel »). Chacun part vers toutes les personnes qui voient le rendez-vous, une seule fois pour chaque fois du rendez-vous, dans la catégorie « Échéances » ([6.3 Ce que vous recevez, et quand](#notif-recevoir)). La fiche les résume : “Rappels 1 h avant et à l'heure”, dessous “à 13:30 et à 14:30”. Les rappels ne se changent pas pour « Ce rendez-vous seulement » ; une fois déplacée garde ceux de la série.
 - « Personnes » : le même choix que pour partager une liste, « Modifier » ou « Lire » pour chacun ; au départ, vous seul. Le partage demande du réseau ; un invité n'y est jamais proposé.
 
 **Dans l'Agenda**
@@ -1237,7 +1242,7 @@ Quatre catégories, chacune activée ou désactivée dans Réglages, « Notifica
 | « Modifications » | Quelqu'un d'autre ajoute, modifie ou coche dans une liste partagée avec vous, ou vous attribue une tâche. Les changements d'une minute sont regroupés en une seule notification par liste. Une note partagée modifiée par quelqu'un d'autre : une notification par note et par quart d'heure au plus. Projets : nouvelles cartes, carte attribuée, commentaires et changements d'une carte suivie ([7.6 Nouveautés et notifications des projets](#projets-notifications)). Un rendez-vous que vous voyez changé ou annulé : une notification par rendez-vous et par quart d'heure au plus ([5.13 Les rendez-vous](#rendez-vous)). | “Léa a modifié « Courses »”, “Léa vous a attribué une tâche dans « Maison »”, “Léa a modifié la note « Vacances »” |
 | « Envies » | Quelqu'un réserve un souhait ou participe à un cadeau, dans une liste d'envies dont vous voyez les réservations. | “Marc a réservé un souhait” |
 | « Partage » | On vous ajoute à une liste, à une note, à un projet ou à un rendez-vous, ou votre droit change. | “Léa vous a ajouté à « Maison »”, “Léa a partagé la note « Vacances » avec vous” |
-| « Échéances » | Chaque matin vers 8 h, un seul résumé des tâches à faire aujourd'hui et en retard, s'il y en a (avec les cartes des projets montrés dans l'« Agenda » : [7.7 Les cartes d'un projet dans l'« Agenda »](#projets-echeances), et les rendez-vous du jour). Et le rappel d'une tâche, au moment choisi dans sa fiche ([5.2 Heure et rappel](#heure)), ou d'un rendez-vous ([5.13 Les rendez-vous](#rendez-vous)). | “3 tâches à faire aujourd'hui · 1 en retard”, “Rappel : une tâche aujourd'hui à 14:00”, “Dentiste à 14:30” |
+| « Échéances » | Chaque matin vers 8 h, un seul résumé des tâches à faire aujourd'hui et en retard, s'il y en a (avec les cartes des projets montrés dans l'« Agenda » : [7.7 Les cartes d'un projet dans l'« Agenda »](#projets-echeances), et les rendez-vous du jour). Et les rappels d'une tâche, aux moments choisis dans sa fiche ([5.2 Heure et rappels](#heure)), d'une carte ([7.4 Une carte ouverte](#projets-carte)) ou d'un rendez-vous ([5.13 Les rendez-vous](#rendez-vous)) : deux au plus pour chacun. | “3 tâches à faire aujourd'hui · 1 en retard”, “Rappel : une tâche aujourd'hui à 14:00”, “Dentiste à 14:30” |
 
 Vous n'êtes jamais prévenu de ce que vous faites vous-même (ni de ce qu'un assistant IA fait pour vous : [9. Assistants IA (MCP)](#claude)). Ni les décochés ni les suppressions ne sont notifiés. Le résumé des échéances ne compte que les listes de tâches dont l'échéance est activée, et jamais les tâches attribuées à quelqu'un d'autre. Le rappel d'une tâche part vers la personne à qui elle est attribuée, sinon vers tous les membres de la liste. L'écran « Agenda » désactivé (Réglages, « Fonctions » : [5.12 Se déplacer : Accueil, Agenda](#echeances)), le résumé du matin et les rappels des tâches arrivent comme avant ; ceux des rendez-vous s'arrêtent. Le rappel d'un rendez-vous part vers toutes les personnes qui le voient, une fois pour chaque fois.
 
@@ -1350,7 +1355,7 @@ Sur le téléphone, un projet montre une colonne à la fois. En haut, les onglet
 Chaque champ d'une carte est toujours là, avec son « + » ou, vide, une ligne pour le remplir (« Attribuer », « Ajouter une échéance »…) : il n'y a qu'un seul endroit pour le remplir. Tout s'enregistre tout seul, hors ligne compris. Ce que votre rôle ne permet pas n'a pas de bouton ([7.9 Partager un projet, les quatre rôles](#projets-roles)).
 
 - Personnes : les pastilles et les prénoms des personnes attribuées ; « + » (ou « Attribuer ») ouvre le choix, avec « M'attribuer » en tête. On peut attribuer une carte au propriétaire, à un « Peut modifier » ou à un « Contributeur », jamais à une personne en « Lecture seule » (10 au plus). Une personne qui quitte le projet, en est retirée ou passe en « Lecture seule » est retirée de ses cartes.
-- Échéance (quand l'option « Échéances » du projet est activée, ce qui est le cas au départ), sur une seule ligne : la case « Fait », puis la date et l'heure (touchez-les pour les changer). Sans échéance : « Ajouter une échéance ». L'heure est facultative ; avec une heure, un rappel peut être choisi (à l'heure, 15 min, 30 min, 1 h, 2 h avant, ou la veille), écrit en petit dessous. « Retirer l'échéance » la retire, avec la case « Fait ».
+- Échéance (quand l'option « Échéances » du projet est activée, ce qui est le cas au départ), sur une seule ligne : la case « Fait », puis la date et l'heure (touchez-les pour les changer). Sans échéance : « Ajouter une échéance ». L'heure est facultative ; dès qu'il y a une date, jusqu'à deux rappels peuvent être choisis dans la même liste que les tâches ([5.2 Heure et rappels](#heure) ; avec « Avant l'échéance » ou « Heure précise » dans « Personnalisé… »), écrits en petit dessous : “Rappels la veille et à l'heure”. « Retirer l'échéance » la retire, avec la case « Fait ».
 - La case « Fait » est la seule marque d'une carte faite : l'échéance reste, en vert, avec une coche. Une carte faite n'est plus en retard et n'a plus de rappel ; elle ne change pas de colonne : rangez-la vous-même (dans « Publiés », par exemple), ou supprimez-la. Une carte en retard a sa date en rouge, avec un triangle.
 - Étiquettes : « Étiquette » (ou son « + ») pose ou retire les étiquettes du projet (10 au plus par carte).
 - Priorité (quand l'option « Priorité » du projet est activée) : « Basse », « Normale » ou « Élevée ». Désactivée, la priorité est gardée sans être montrée.
@@ -1452,7 +1457,7 @@ Dans un de vos projets, « Partager » (le bouton des personnes en haut, ou le m
 - Un projet ouvert prend toute la largeur : en haut, son nom, « Projet · 5 colonnes · 55 cartes », « Partager » (touche P) et la recherche (touche /) ; dessous, les filtres par personne (« Tout », « Moi », chaque membre, « Personne ») et par étiquette (plusieurs choix ; “+ 2” montre les autres ; « Effacer les filtres ») ; puis les colonnes côte à côte, qui défilent de côté.
 - Chaque colonne a son menu ⋮ (propriétaire et « Peut modifier ») : renommer et changer la couleur, déplacer à gauche ou à droite, « Supprimer la colonne ». « Ajouter une carte », en bas d'une colonne, ouvre un champ (Entrée ajoute, Échap referme) ; le « + » de la tuile « Un projet » de l'Accueil ouvre ce champ dans la première colonne. « Ajouter une colonne » est au bout.
 - Glisser-déposer : tenez une carte avec la souris et posez-la dans la même colonne ou dans une autre ; une place en pointillés montre où elle tombera. Au clavier : les flèches passent d'une carte à l'autre (haut et bas dans une colonne, gauche et droite d'une colonne à l'autre), Entrée ouvre la carte, M ouvre « Déplacer vers… ». Clic droit sur une carte : son menu.
-- Une carte s'ouvre dans une fenêtre au centre, par-dessus le projet : à gauche le titre et “dans Relecture · DomoPi Articles · créée par Guillaume le 2 octobre”, sa description, ses liens, puis les commentaires et l'historique ; à droite, dans cet ordre, la colonne, les personnes, les étiquettes, l'échéance (case « Fait » et date sur une ligne, rappel dessous), la priorité (option activée) et les actions (« Déplacer vers… », « Dupliquer », « Suivre » ou « Ne plus suivre », « Supprimer »). L'adresse est celle de la carte : on peut l'envoyer ou y revenir. Échap ou la croix la ferment.
+- Une carte s'ouvre dans une fenêtre au centre, par-dessus le projet : à gauche le titre et “dans Relecture · DomoPi Articles · créée par Guillaume le 2 octobre”, sa description, ses liens, puis les commentaires et l'historique ; à droite, dans cet ordre, la colonne, les personnes, les étiquettes, l'échéance (case « Fait » et date sur une ligne, rappels dessous), la priorité (option activée) et les actions (« Déplacer vers… », « Dupliquer », « Suivre » ou « Ne plus suivre », « Supprimer »). L'adresse est celle de la carte : on peut l'envoyer ou y revenir. Échap ou la croix la ferment.
 
 <a id="roles"></a>
 
@@ -1646,7 +1651,7 @@ Cet accès n'existe que si la personne qui gère le serveur l'a activé ([9.16 U
 - Ajouter, avec un magasin (liste « Multi ») : “Ajoute du lait chez Leclerc dans la liste Samedi.”
 - Cocher : “Coche le pain et le beurre.” Décocher : “Décoche le lait.”
 - Priorité et échéance (liste de tâches) : “Mets la tâche Ampoule en priorité élevée, pour vendredi.”
-- Heure et rappel ([5.2 Heure et rappel](#heure)) : “Dentiste jeudi à 14 h, rappelle-le une heure avant.” “Plus de rappel pour le dentiste.”
+- Heure et rappels ([5.2 Heure et rappels](#heure)) : “Dentiste jeudi à 14 h, rappelle-le la veille et une heure avant.” “Plus de rappel pour le dentiste.”
 - Attribuer ([5.4 Attribuer une tâche](#attribuer)) : “Donne la tâche ampoule à Léa.” “Qu'est-ce que j'ai à faire cette semaine ?” “Le garage, pour Léa et Marc.” “Les poubelles chaque lundi, chacun son tour : Léa, Marc, Zoé.”
 - Tâche qui se répète ([5.3 Tâches qui se répètent](#repeter)) : “Les poubelles, chaque lundi et jeudi.” “Le loyer, le 5 de chaque mois.” “La réunion, le premier lundi du mois.” “Le détartrage, tous les 6 mois.” “Arrête de répéter l'arrosage.” L'assistant dit la prochaine date. S'il coche une tâche qui se répète, elle revient à sa date suivante, et il vous la donne.
 - Renommer ou compléter : “Renomme lait en lait demi-écrémé”, “Ajoute la note bio aux pommes.”
@@ -1666,7 +1671,7 @@ L'assistant lit d'abord la liste pour connaître ses rayons ou ses magasins, et 
 Au moment de connecter un assistant, l'écran « Autoriser un assistant IA » de Listo vous laisse choisir :
 
 - « Lecture seule » (choisi au départ) : l'assistant peut lire vos listes, vos notes, vos projets et votre agenda, sans rien y changer.
-- « Lecture et écriture » : en plus, l'assistant peut ajouter des éléments, en cocher ou décocher, et modifier leur nom, leur quantité, leur note, leur priorité, leur échéance (date, heure, rappel), leur répétition, la personne à qui elles sont attribuées, leur rayon ou leur magasin ; créer des listes, changer les réglages des vôtres ou les mettre à la corbeille ([9.5 Créer et régler des listes](#claude-listes)) ; et, pour les notes, en créer, les compléter, remplacer leur texte, poser leurs étiquettes, créer une étiquette ou mettre une note à la corbeille ([9.7 Les notes](#claude-notes)) ; et, dans vos projets, selon votre rôle, créer et modifier des projets, des colonnes, des étiquettes, des cartes et des commentaires ([9.8 Les projets](#claude-projets)) ; et, dans l'Agenda, créer des rendez-vous, modifier ceux que vous pouvez modifier et supprimer les vôtres ([9.9 L'Agenda](#claude-agenda)).
+- « Lecture et écriture » : en plus, l'assistant peut ajouter des éléments, en cocher ou décocher, et modifier leur nom, leur quantité, leur note, leur priorité, leur échéance (date, heure, rappels), leur répétition, la personne à qui elles sont attribuées, leur rayon ou leur magasin ; créer des listes, changer les réglages des vôtres ou les mettre à la corbeille ([9.5 Créer et régler des listes](#claude-listes)) ; et, pour les notes, en créer, les compléter, remplacer leur texte, poser leurs étiquettes, créer une étiquette ou mettre une note à la corbeille ([9.7 Les notes](#claude-notes)) ; et, dans vos projets, selon votre rôle, créer et modifier des projets, des colonnes, des étiquettes, des cartes et des commentaires ([9.8 Les projets](#claude-projets)) ; et, dans l'Agenda, créer des rendez-vous, modifier ceux que vous pouvez modifier et supprimer les vôtres ([9.9 L'Agenda](#claude-agenda)).
 
 Vous choisissez aussi « Toutes mes listes, mes notes, mes projets et mon agenda » ou « Certaines listes ». Avec « Certaines listes », l'assistant ne voit aucune note, aucun projet ni aucun rendez-vous, et ne crée pas de liste. Même en « Lecture et écriture », l'assistant ne peut écrire que là où vous-même pouvez écrire : avec le droit « Lecture seule » sur une liste, une note, un projet ou un rendez-vous, il ne peut que le lire.
 
@@ -1751,8 +1756,8 @@ Les projets désactivés pour vous dans Réglages, « Fonctions » ([7.1 Activer
 
 Un assistant IA voit vos rendez-vous comme vous ([5.13 Les rendez-vous](#rendez-vous)) : les vôtres et ceux qu'on vous a partagés, avec votre droit sur chacun, jamais ceux des autres ni votre corbeille. Il agit à votre nom : un rendez-vous qu'il crée est à vous, partagé avec personne ; quand il en modifie ou en annule un, les personnes du rendez-vous sont prévenues comme si vous l'aviez fait vous-même ([5.13 Les rendez-vous](#rendez-vous)). Les tâches et les cartes de l'« Agenda », elles, restent dans ses outils des listes et des projets.
 
-- Lire : vos rendez-vous entre deux dates (un mois à partir d'aujourd'hui si vous ne dites rien, un an au plus), chaque fois d'un rendez-vous qui se répète sur sa ligne ; puis un rendez-vous entier : heures, lieu, note, répétition, rappel, personnes (par leur prénom) et ses prochaines fois.
-- Créer : titre, date, heures ou « Toute la journée », lieu, note, répétition et rappel, comme la feuille « Nouveau rendez-vous ». Il ne choisit jamais de personnes : vous partagez le rendez-vous vous-même dans Listo.
+- Lire : vos rendez-vous entre deux dates (un mois à partir d'aujourd'hui si vous ne dites rien, un an au plus), chaque fois d'un rendez-vous qui se répète sur sa ligne ; puis un rendez-vous entier : heures, lieu, note, répétition, rappels, personnes (par leur prénom) et ses prochaines fois.
+- Créer : titre, date, heures ou « Toute la journée », lieu, note, répétition et rappels (deux au plus), comme la feuille « Nouveau rendez-vous ». Il ne choisit jamais de personnes : vous partagez le rendez-vous vous-même dans Listo.
 - Modifier (propriétaire et « Peut modifier ») : seulement ce que vous lui demandez. Pour un rendez-vous qui se répète, comme dans l'application : « Ce rendez-vous seulement », « Celui-ci et les suivants » ou « Tous ». Il doit vous demander confirmation avant de changer « Tous » ou « Celui-ci et les suivants ».
 - Supprimer (vos rendez-vous seulement) : « Ce rendez-vous seulement » annule une fois ; « Celui-ci et les suivants » arrête la répétition ; tout le rendez-vous va dans la « Corbeille » des Réglages, onglet « Rendez-vous », d'où vous pouvez le restaurer pendant 30 jours. Il doit toujours vous demander confirmation avant ; il ne peut jamais l'effacer pour de bon.
 - Avec le droit « Lecture seule » sur un rendez-vous, il ne peut que le lire, même en « Lecture et écriture ».

@@ -26,7 +26,7 @@ export default {
 
   // Assistants IA : chargement
   'claude.connexions.reseau': 'Connexion nécessaire',
-  'claude.connexions.reseau.texte': 'Il faut du réseau pour voir et déconnecter les connexions des assistants IA.',
+  'claude.connexions.reseau.texte': 'Il faut du réseau pour voir, modifier et déconnecter les connexions des assistants IA.',
   'claude.connexions.indisponibles': 'Connexions indisponibles',
 
   // Assistants IA : la liste
@@ -94,4 +94,18 @@ export default {
   'claude.autoriser.choisirListe': 'Choisissez au moins une liste.',
   'claude.autoriser.motDePasse.manquant': 'Saisissez votre mot de passe',
   'claude.autoriser.code.manquant': 'Saisissez un code',
+
+  // Modifier une connexion (4 décembre 2026)
+  'claude.connexions.modifier': 'Modifier',
+  'claude.connexions.modifier.nom': 'Modifier {name}',
+  'claude.modifier.titre': 'Modifier la connexion',
+  'claude.modifier.intro': 'Le changement vaut dès le prochain appel de l\'assistant IA, sans le reconnecter. Retirer des accès ne demande rien ; en donner plus se confirme, comme une nouvelle autorisation.',
+  'claude.modifier.lectureSeulement': 'Cette application n\'a demandé que la lecture. Pour lui donner l\'écriture, déconnectez-la, puis reconnectez-la depuis l\'assistant IA.',
+  'claude.modifier.elargir': 'Vous donnez plus d\'accès : confirmez avec votre mot de passe.',
+  'claude.modifier.elargir.fournisseur': 'Vous donnez plus d\'accès : « Enregistrer » vous mène d\'abord vers {provider}, qui vérifie que c\'est bien vous, puis vous revenez ici.',
+  'claude.modifier.reprendre': 'Identité confirmée avec {provider} : vérifiez vos choix, puis touchez « Enregistrer ».',
+  'claude.modifier.enregistrer': 'Enregistrer',
+  'claude.modifier.fait': 'Connexion modifiée',
+  'claude.modifier.introuvable': 'Connexion introuvable',
+  'claude.modifier.introuvable.texte': 'Elle a peut-être été déconnectée, ou n\'a pas servi depuis 30 jours.',
 };

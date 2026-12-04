@@ -297,7 +297,10 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
   //   session ouverte avec le fournisseur d'identité ; le fournisseur d'identité vérifie sa
   //   propre session (plus de prompt=login ni de max_age=0, qui faisaient échouer
   //   la reconfirmation chez Authelia 4.39 : décision du 4 décembre 2026),
-  //   puis l'écran d'autorisation reprend.
+  //   puis l'écran d'autorisation reprend ;
+  // - modifier=<connexion> : même reconfirmation, pour élargir une connexion
+  //   d'assistant IA (écran « Modifier la connexion », 4 décembre 2026),
+  //   puis cet écran reprend.
   router.get('/oidc/connexion', loadSession(ctx), async (req, res) => {
     const returnMatch = typeof req.query.retour === 'string' ? /^autoriser\/([A-Za-z0-9_-]+)$/.exec(req.query.retour) : null;
     const returnTo = returnMatch && REQUEST_ID.test(returnMatch[1]) ? `autoriser/${returnMatch[1]}` : null;
@@ -305,7 +308,13 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
     if (req.query.confirmer !== undefined) {
       const requestId = typeof req.query.confirmer === 'string' && REQUEST_ID.test(req.query.confirmer) ? req.query.confirmer : null;
       if (!requestId || !req.user || req.sessionMethod !== 'oidc' || !req.user.oidc_sub) return finish(res, 'erreur');
-      confirm = { requestId, userId: req.user.id };
+      confirm = { key: requestId, userId: req.user.id, returnTo: `autoriser/${requestId}`, step: 'ai assistant authorization' };
+    } else if (req.query.modifier !== undefined) {
+      // Clé « connexion:<numéro> » : jamais confondue avec une demande
+      // (les « : » ne sont pas permis dans REQUEST_ID)
+      const grantId = typeof req.query.modifier === 'string' && /^\d{1,15}$/.test(req.query.modifier) ? req.query.modifier : null;
+      if (!grantId || !req.user || req.sessionMethod !== 'oidc' || !req.user.oidc_sub) return finish(res, 'erreur');
+      confirm = { key: `connexion:${grantId}`, userId: req.user.id, returnTo: `reglages/assistants/${grantId}`, step: 'ai assistant change' };
     }
     if (ctx.limiter.isBlocked(failKeys(req))) {
       audit('oidc_login_blocked', { ip: req.ip });
@@ -326,7 +335,7 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
     const state = randomToken();
     const nonce = randomToken();
     const verifier = randomToken(48);
-    flows.set(hashToken(state), { nonce, verifier, expiresAt: nowMs() + FLOW_MS, confirm, returnTo: confirm ? `autoriser/${confirm.requestId}` : returnTo });
+    flows.set(hashToken(state), { nonce, verifier, expiresAt: nowMs() + FLOW_MS, confirm, returnTo: confirm ? confirm.returnTo : returnTo });
     res.cookie(cookieName, state, { ...cookieOptions, maxAge: FLOW_MS });
     const url = new URL(meta.authorization_endpoint);
     for (const [key, value] of Object.entries({
@@ -386,8 +395,8 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
         return res.redirect(303, `/#/${flow.returnTo}?authelia=non-confirme`);
       }
       pruneConfirmations();
-      confirmations.set(confirmKey(flow.confirm.requestId, owner.id), nowMs() + CONFIRM_MS);
-      audit('oidc_confirmation', { user: owner.username, ip: req.ip, step: 'ai assistant authorization' });
+      confirmations.set(confirmKey(flow.confirm.key, owner.id), nowMs() + CONFIRM_MS);
+      audit('oidc_confirmation', { user: owner.username, ip: req.ip, step: flow.confirm.step });
       return res.redirect(303, `/#/${flow.returnTo}?authelia=confirme`);
     }
 

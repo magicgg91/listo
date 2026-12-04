@@ -1723,10 +1723,13 @@ export const GUIDE = [
       },
       {
         id: 'claude-connexions',
-        title: 'Voir et déconnecter un assistant IA',
+        title: 'Voir, modifier et déconnecter un assistant IA',
         blocks: [
-          'Réglages, « Mon compte », « Assistants IA » : chaque connexion autorisée y apparaît, avec l\'application, son droit (« Lecture seule » ou « Lecture et écriture »), ses listes, sa date et sa dernière utilisation.',
+          'Réglages, « Mon compte », « Assistants IA » : chaque connexion autorisée y apparaît, avec l\'application, son droit (« Lecture seule » ou « Lecture et écriture »), ses listes, sa date et sa dernière utilisation. Sur ordinateur, les connexions sont côte à côte.',
           { ul: [
+            '« Modifier » change le niveau (« Lecture seule » ou « Lecture et écriture ») et les listes, sans reconnecter l\'assistant : le changement vaut dès son prochain appel.',
+            'Retirer des accès (une liste, l\'écriture) ne demande rien. En donner plus (ajouter une liste, passer en écriture ou à « Toutes mes listes, mes notes, mes projets et mon agenda ») se confirme comme une nouvelle autorisation : mot de passe et code, ou, si vous êtes connecté avec un fournisseur d\'identité ([[sso]]), un passage chez lui.',
+            '« Lecture et écriture » n\'est proposée que si l\'application l\'avait demandée. Une connexion autorisée avant le 4 décembre 2026 en lecture seule reste en lecture seule : pour l\'écriture, déconnectez-la puis reconnectez-la.',
             '« Déconnecter » coupe une connexion tout de suite ; « Tout déconnecter » les coupe toutes. Aucun mot de passe n\'est demandé.',
             'Changer votre mot de passe déconnecte aussi toutes vos connexions d\'assistants IA.',
             'Pour reconnecter un assistant, il faut l\'autoriser de nouveau.',

@@ -209,6 +209,56 @@ export function oauthConsentRoutes(ctx) {
     return false;
   };
 
+  // Mot de passe (et code 2FA) redemandés : accord d'une demande, ou
+  // élargissement d'une connexion. Même limitation des tentatives que la
+  // connexion (5 échecs en 15 min). Renvoie true, ou a déjà répondu.
+  // step : étape écrite dans le journal (en anglais)
+  async function passwordConfirmed(req, res, step) {
+    const { password, code } = req.body ?? {};
+    const user = req.user;
+    if (typeof password !== 'string' || !password || password.length > PASSWORD_MAX) {
+      res.status(400).json({ error: req.t('autorisation.saisirMotDePasse') });
+      return false;
+    }
+    if (user.totp_enabled === 1 && (typeof code !== 'string' || !code.trim())) {
+      res.status(400).json({ error: req.t('autorisation.saisirCode') });
+      return false;
+    }
+    const keys = attemptKeys(req, user.username);
+    if (limiter.isBlocked(keys)) {
+      audit('login_blocked', { user: user.username, ip: req.ip, step });
+      res.status(429).json({ error: req.t(BLOCKED) });
+      return false;
+    }
+    limiter.fail(keys); // compté d'avance, remis à zéro en cas de succès
+    if (!(await verifyPassword(password, user.password_hash))) {
+      audit('password_refused', { user: user.username, ip: req.ip, step });
+      res.status(403).json({ error: req.t('autorisation.motDePasseIncorrect') });
+      return false;
+    }
+    if (user.totp_enabled === 1 && !checkSecondFactor(ctx, user, code)) {
+      audit('login_failure', { user: user.username, ip: req.ip, step: `${step}, 2fa` });
+      res.status(403).json({ error: req.t('autorisation.codeIncorrect') });
+      return false;
+    }
+    limiter.reset(keys);
+    return true;
+  }
+
+  // Choix des listes envoyé par l'écran : 'all', ou des identifiants de
+  // listes dont le compte est membre. Renvoie { allLists, listIds } ou une
+  // clé de message d'erreur (400).
+  function listsChoice(user, lists) {
+    if (lists === 'all') return { allLists: true, listIds: [] };
+    if (!Array.isArray(lists) || !lists.length || lists.length > MAX_LISTS || !lists.every((id) => typeof id === 'string')) {
+      return { error: 'autorisation.choisirListe' };
+    }
+    const mine = new Set(ctx.lists.myLists(user).map((list) => list.id));
+    const listIds = [...new Set(lists)];
+    if (!listIds.every((id) => mine.has(id))) return { error: 'autorisation.listeIntrouvable' };
+    return { allLists: false, listIds };
+  }
+
   // Ce qu'il faut afficher : application, adresse de retour, portées
   // possibles, compte connecté, ses listes (identifiant, nom, icône et type)
   router.get('/oauth/demandes/:id', (req, res) => {
@@ -238,22 +288,15 @@ export function oauthConsentRoutes(ctx) {
     if (!mcpAllowed(req, res)) return;
     const request = findRequest(req, res);
     if (!request) return;
-    const { password, code, scope, lists } = req.body ?? {};
+    const { scope, lists } = req.body ?? {};
     const user = req.user;
     const described = oauth.describeRequest(request);
 
     if (scope !== 'read' && scope !== 'write') return res.status(400).json({ error: req.t('autorisation.choisirNiveau') });
     if (scope === 'write' && !described.write) return res.status(400).json({ error: req.t('autorisation.lectureSeulementDemandee') });
-    const allLists = lists === 'all';
-    let listIds = [];
-    if (!allLists) {
-      if (!Array.isArray(lists) || !lists.length || lists.length > MAX_LISTS || !lists.every((id) => typeof id === 'string')) {
-        return res.status(400).json({ error: req.t('autorisation.choisirListe') });
-      }
-      const mine = new Set(ctx.lists.myLists(user).map((list) => list.id));
-      listIds = [...new Set(lists)];
-      if (!listIds.every((id) => mine.has(id))) return res.status(400).json({ error: req.t('autorisation.listeIntrouvable') });
-    }
+    const choice = listsChoice(user, lists);
+    if (choice.error) return res.status(400).json({ error: req.t(choice.error) });
+    const { allLists, listIds } = choice;
     // Session ouverte avec le fournisseur d'identité : la confirmation vient du fournisseur d'identité
     // (reconnexion redemandée, voir oidc.js), à la place du mot de passe et
     // du code ; elle ne sert qu'une fois
@@ -270,29 +313,7 @@ export function oauthConsentRoutes(ctx) {
         return res.status(error.status).json({ error: consentError(req, error) });
       }
     }
-    if (typeof password !== 'string' || !password || password.length > PASSWORD_MAX) {
-      return res.status(400).json({ error: req.t('autorisation.saisirMotDePasse') });
-    }
-    if (user.totp_enabled === 1 && (typeof code !== 'string' || !code.trim())) {
-      return res.status(400).json({ error: req.t('autorisation.saisirCode') });
-    }
-
-    // Même limitation des tentatives que la connexion (5 échecs en 15 min)
-    const keys = attemptKeys(req, user.username);
-    if (limiter.isBlocked(keys)) {
-      audit('login_blocked', { user: user.username, ip: req.ip, step: 'ai assistant authorization' });
-      return res.status(429).json({ error: req.t(BLOCKED) });
-    }
-    limiter.fail(keys); // compté d'avance, remis à zéro en cas de succès
-    if (!(await verifyPassword(password, user.password_hash))) {
-      audit('password_refused', { user: user.username, ip: req.ip, step: 'ai assistant authorization' });
-      return res.status(403).json({ error: req.t('autorisation.motDePasseIncorrect') });
-    }
-    if (user.totp_enabled === 1 && !checkSecondFactor(ctx, user, code)) {
-      audit('login_failure', { user: user.username, ip: req.ip, step: 'ai assistant authorization, 2fa' });
-      return res.status(403).json({ error: req.t('autorisation.codeIncorrect') });
-    }
-    limiter.reset(keys);
+    if (!(await passwordConfirmed(req, res, 'ai assistant authorization'))) return undefined;
 
     // La demande a pu expirer pendant la vérification du mot de passe
     const still = oauth.findRequest(request.id);
@@ -318,6 +339,68 @@ export function oauthConsentRoutes(ctx) {
   // connexion inconnue (404).
   router.get('/me/claude', (req, res) => {
     res.json({ url: oauth.resource, connections: oauth.listGrants(req.user) });
+  });
+
+  // --- Modifier une connexion (4 décembre 2026, migration 59) ---
+  // Niveau et listes. Restreindre ne redemande rien ; élargir (passer en
+  // écriture, passer à « Toutes mes listes… », ajouter une liste) redemande
+  // le mot de passe et le code, ou, depuis une session ouverte avec le
+  // fournisseur d'identité, sa confirmation (/oidc/connexion?modifier=<id>),
+  // comme une nouvelle autorisation. L'écriture n'est possible que si
+  // l'application l'avait demandée. Une connexion d'un autre compte répond
+  // comme une connexion inconnue (404).
+  const grantId = (req) => (/^\d{1,15}$/.test(req.params.id) ? Number(req.params.id) : null);
+  const viaProvider = (req) => req.sessionMethod === 'oidc' && !!ctx.oidc;
+  const confirmKey = (id) => `connexion:${id}`;
+
+  router.get('/me/claude/:id', (req, res) => {
+    if (!mcpAllowed(req, res)) return undefined;
+    const id = grantId(req);
+    const connection = id === null ? null : oauth.describeOwnGrant(req.user, id);
+    if (!connection) return res.status(404).json({ error: req.t('autorisation.connexionIntrouvable') });
+    const lists = ctx.lists.myLists(req.user).map((list) => ({ id: list.id, name: list.name, icon: list.icon, type: list.type }));
+    return res.json({
+      connection,
+      lists,
+      listsUsed: ctx.features.listsUsed(req.user.id),
+      twoFactor: req.user.totp_enabled === 1,
+      confirmWith: viaProvider(req) ? 'authelia' : 'password',
+      confirmed: viaProvider(req) ? ctx.oidc.confirmed(confirmKey(id), req.user.id) : false,
+    });
+  });
+
+  router.patch('/me/claude/:id', async (req, res) => {
+    if (!mcpAllowed(req, res)) return undefined;
+    const id = grantId(req);
+    const user = req.user;
+    const current = id === null ? null : oauth.describeOwnGrant(user, id);
+    if (!current) return res.status(404).json({ error: req.t('autorisation.connexionIntrouvable') });
+    const { scope, lists } = req.body ?? {};
+    if (scope !== 'read' && scope !== 'write') return res.status(400).json({ error: req.t('autorisation.choisirNiveau') });
+    if (scope === 'write' && !current.askedWrite) return res.status(400).json({ error: req.t('autorisation.lectureSeulementDemandee') });
+    // Compte sans « Listes » (un invité) : les listes ne se choisissent pas,
+    // la sélection reste telle quelle
+    const choice = ctx.features.listsUsed(user.id)
+      ? listsChoice(user, lists)
+      : { allLists: current.allLists, listIds: current.listIds };
+    if (choice.error) return res.status(400).json({ error: req.t(choice.error) });
+    const change = { scope, allLists: choice.allLists, listIds: choice.listIds };
+    const widened = oauth.widensGrant(user, id, change);
+    if (widened === null) return res.status(404).json({ error: req.t('autorisation.connexionIntrouvable') });
+    if (widened) {
+      if (viaProvider(req)) {
+        if (!ctx.oidc.confirmed(confirmKey(id), user.id, { consume: true })) {
+          return res.status(403).json({ error: req.t('autorisation.confirmerAvecFournisseur', { provider: ctx.config.oidcName }), confirm: true });
+        }
+      } else if (!(await passwordConfirmed(req, res, 'ai assistant change'))) {
+        return undefined;
+      }
+    }
+    // La connexion a pu être déconnectée pendant la vérification du mot de passe
+    if (!oauth.updateOwnGrant(user, id, change, { widened, ip: req.ip })) {
+      return res.status(404).json({ error: req.t('autorisation.connexionIntrouvable') });
+    }
+    return res.json({ connection: oauth.describeOwnGrant(user, id) });
   });
 
   router.delete('/me/claude/:id', (req, res) => {

@@ -201,8 +201,8 @@ test('migration 48 : quatre colonnes à 1 pour les comptes existants, 0 ou 1 seu
   db.pragma('foreign_keys = ON');
   migrate(db);
   t.after(() => db.close());
-  assert.equal(schemaVersion(db), 58);
-  assert.equal(MIGRATIONS.length, 58);
+  assert.equal(schemaVersion(db), 59);
+  assert.equal(MIGRATIONS.length, 59);
   const after = db.prepare('SELECT * FROM users ORDER BY id').all();
   assert.deepEqual(after.map(({ notes_allowed, projects_allowed, projects_create, mcp_allowed, lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, ...rest }) => rest), before);
   for (const user of after) assert.deepEqual([user.notes_allowed, user.projects_allowed, user.projects_create, user.mcp_allowed], [1, 1, 1, 1]);
@@ -210,7 +210,7 @@ test('migration 48 : quatre colonnes à 1 pour les comptes existants, 0 ou 1 seu
     assert.throws(() => db.prepare(`UPDATE users SET ${column} = 2 WHERE id = 2`).run(), /CHECK/, column);
   }
   migrate(db);
-  assert.equal(schemaVersion(db), 58);
+  assert.equal(schemaVersion(db), 59);
 });
 
 test('nouveau compte : Utilisateur tout autorisé ; invité rien d\'autorisé ni d\'allumé ; cases choisies dans « Nouveau compte », allumées pour un invité ; journal', async (t) => {
@@ -503,7 +503,9 @@ test('écrans : Réglages › Fonctions ne propose que l\'autorisé ; page d\'un
   // Kit : sections 16.49 (interrupteur décalé) et 16.51 (invitation), identiques dans les deux copies
   for (const file of ['design/listo.css', 'public/css/listo.css']) {
     const css = read(file);
-    assert.match(css, /\.toggle-row\.toggle-row--sub \{ padding-left: calc\(var\(--space-2\) \+ 20px\); \}/, file);
+    assert.match(css, /\.toggle-row\.toggle-row--sub \{ position: relative; padding-left: calc\(var\(--space-2\) \+ 20px\); \}/, file);
+    // Marqueur devant la sous-option (4 décembre 2026), dessiné en CSS
+    assert.match(css, /\.toggle-row--sub::before \{ content: "";/, file);
     assert.match(css, /\.home-hint \{ grid-column: 1 \/ -1;/, file);
   }
   const part = (file) => read(file).slice(read(file).indexOf('/* 16.48'), read(file).indexOf('/* 16.51')) + read(file).slice(read(file).indexOf('.home-hint {'), read(file).indexOf('.home-hint__text'));

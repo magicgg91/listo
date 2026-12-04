@@ -39,7 +39,7 @@ export const editWarningText = () => t('claude.autoriser.ecriture.avertissement'
 // Choix exclusif du kit (.radio-row dans une carte) : rond plein ET texte
 // en gras sur le choix actif (jamais la couleur seule). Une ligne par choix :
 // les libellés tiennent même sur un petit téléphone.
-function radioGroup(labelId, options, initial, onChange) {
+export function radioGroup(labelId, options, initial, onChange) {
   let current = initial;
   const buttons = options.map(([value, label]) => {
     const button = h('button', { class: 'radio-row', type: 'button', role: 'radio', onClick: () => {
@@ -63,7 +63,7 @@ function radioGroup(labelId, options, initial, onChange) {
 }
 
 // Ligne de liste à cocher (.tick-row du kit, comme le partage d'une liste)
-function listTick(list, chosen) {
+export function listTick(list, chosen) {
   const button = h('button', { class: 'tick-row', type: 'button', role: 'checkbox' });
   const paint = () => {
     const on = chosen.has(list.id);

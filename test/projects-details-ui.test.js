@@ -336,3 +336,38 @@ test('écran « Projets » (kit 16.67, 5 décembre 2026) : chaque pastille de co
     assert.match(css, /\.proj-card__cols > \.colchip::after \{ content: ""; position: absolute; inset: -9px -3px; \}/, file);
   }
 });
+
+test('ordinateur (kit 16.68, 5 décembre 2026) : changer une carte de colonne par un menu déroulant ; « Déplacer vers… » sans rappel du titre de la carte', () => {
+  const code = read('public/js/screens/project.js');
+  // Une seule entrée : « Déplacer vers… », touche M, clic droit et bouton de la colonne passent par openMoveSheet
+  assert.match(code, /if \(onPc\(\)\) return openColumnMenu\(card, project\);/);
+  const menu = code.slice(code.indexOf('function openColumnMenu('), code.indexOf('// --- « Filtrer les cartes »'));
+  assert.match(menu, /checked: current,/);
+  assert.match(menu, /ariaLabel: t\('projets\.deplacer\.option', \{ name: column\.name, count \}\)/);
+  // Une autre colonne : la carte y va, en haut ou en bas selon « Placer » ; la colonne actuelle : rien
+  assert.match(menu, /let top = true;/);
+  assert.match(menu, /if \(!current\) projectActions\.moveCard\(card\.id, \{ columnId: column\.id, \.\.\.\(top \? \{ afterId: null \} : \{\}\) \}\);/);
+  // « Placer : En haut | En bas » en fin de liste, qui change le choix sans fermer le menu
+  assert.match(menu, /segment: \{\s*label: t\('projets\.deplacer\.placer'\)/);
+  assert.match(menu, /onSelect: \(\) => \{ top = value; \}/);
+  assert.match(menu, /openMenu\(items, \{ label: t\('projets\.deplacer\.titre'\), anchor: open \?\? face \?\? null, pc: true \}\)/);
+  // Le rappel du titre de la carte n'est plus dans la feuille
+  assert.doesNotMatch(code, /projets\.deplacer\.carte/);
+  assert.equal(translate('fr', 'projets.deplacer.option', { name: 'Terminé', count: 44 }), 'Terminé, 44 cartes');
+  assert.equal(translate('en', 'projets.deplacer.option', { name: 'Done', count: 1 }), 'Done, 1 card');
+  // Le bouton de la colonne annonce un menu sur l'ordinateur
+  assert.match(read('public/js/screens/project-card.js'), /'aria-haspopup': onPc\(\) \? 'menu' : 'dialog'/);
+  // openMenu : couche des fenêtres, aligné sous le bouton, fond non assombri
+  const ui = read('public/js/ui.js');
+  assert.match(ui, /export function openMenu\(items, \{ label = t\('fenetres\.menu'\), onClose, anchor = null, at = null, pc = false \} = \{\}\)/);
+  assert.match(ui, /panel\.classList\.add\('menu--pc', 'menu--drop'\);/);
+  // Choix à segments : boutons « menu__keep » qui ne ferment pas le menu, joignables aux flèches
+  const segment = ui.slice(ui.indexOf('function menuSegment('), ui.indexOf('function menuSegment(') + 900);
+  assert.match(segment, /class: 'segmented__opt menu__keep'/);
+  assert.doesNotMatch(segment, /close\(/);
+  assert.match(ui, /'\.menu__item, \.menu__keep'/);
+  for (const file of ['public/css/listo.css', 'design/listo.css']) {
+    assert.match(read(file), /\.scrim--clear \{ background: transparent; \}/, file);
+    assert.match(read(file), /\.menu__place \{ display: flex;/, file);
+  }
+});

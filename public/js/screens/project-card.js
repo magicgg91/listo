@@ -57,7 +57,7 @@
 import { h, icon, iconButton, replace, avatar, field, errorNote, openPickerOnClick } from '../dom.js';
 import { navigate, goBack, goParent, backLabelNow } from '../router.js';
 import { app, onDataChange, refreshData } from '../app.js';
-import { syncPill, openMenu, openSheet, openPanel, toast, drawWhenIdle, confirmDialog } from '../ui.js';
+import { syncPill, openMenu, openSheet, openPanel, toast, drawWhenIdle, confirmDialog, onPc } from '../ui.js';
 import { t, formatDate } from '../i18n.js';
 import { dueDateLabel, namesList } from '../format.js';
 import { isDueTime, timeLabel } from '../due-time.js';
@@ -546,7 +546,7 @@ function columnPart(card, project, className) {
     return h('span', { class: `${className} c-${color} is-static` }, h('span', { class: 'coldot', 'aria-hidden': 'true' }), t('projets.carte.dans', { name }));
   }
   return h('button', {
-    class: `${className} c-${color}`, type: 'button', 'aria-haspopup': 'dialog', 'aria-label': t('projets.carte.colonne.lu', { name }),
+    class: `${className} c-${color}`, type: 'button', 'aria-haspopup': onPc() ? 'menu' : 'dialog', 'aria-label': t('projets.carte.colonne.lu', { name }),
     onClick: () => openMoveSheet(card.id),
   }, h('span', { class: 'coldot', 'aria-hidden': 'true' }), name, icon('chev-d'));
 }
@@ -730,7 +730,7 @@ export function openProjectCardPanel(projectId, cardId) {
     }
     const section = (text) => h('h2', { class: 'kc__section' }, text);
     const actions = [
-      can.move ? h('button', { class: 'kside', type: 'button', 'data-shortcut': 'm', 'aria-keyshortcuts': 'M', 'aria-haspopup': 'dialog', onClick: () => openMoveSheet(card.id) },
+      can.move ? h('button', { class: 'kside', type: 'button', 'data-shortcut': 'm', 'aria-keyshortcuts': 'M', 'aria-haspopup': 'menu', onClick: () => openMoveSheet(card.id) },
         icon('move'), t('projets.carte.deplacer'), keycap('M')) : null,
       can.duplicate ? h('button', { class: 'kside', type: 'button', onClick: () => duplicateCard(card) }, icon('copy'), t('projets.carte.dupliquer')) : null,
       (() => {
@@ -764,7 +764,7 @@ export function openProjectCardPanel(projectId, cardId) {
   };
 
   const stop = onDataChange(draw);
-  const panel = openPanel(() => h('div', { class: 'kdialog', 'aria-labelledby': titleId, onKeydown: onKey }, main, side), {
+  const panel = openPanel(() => h('div', { class: 'kdialog', 'data-open-card': cardId, 'aria-labelledby': titleId, onKeydown: onKey }, main, side), {
     history: false, // l'adresse de la carte est déjà dans l'historique
     onClose: () => {
       stop();

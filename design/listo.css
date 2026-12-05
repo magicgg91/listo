@@ -2646,6 +2646,26 @@ span.nf-task__box::after { display: none; }
   .app--pc .proj-card__cols > .colchip::after { inset: 0 -3px; }
 }
 
+/* 16.68 Ordinateur : changer une carte de colonne par un menu déroulant
+   (décision du propriétaire du 5 décembre 2026, après l'essai de la grille
+   16.66 : « plus rapide »). Le bouton de la colonne de la carte ouverte
+   (.kside--col), « Déplacer vers… », la touche M et le clic droit ouvrent
+   un menu (.menu.menu--pc.menu--drop) sous le bouton (ou sous la carte du
+   tableau), aligné sur son bord gauche, au moins aussi large que lui :
+   une ligne par colonne (point de couleur .coldot, nom, nombre de cartes
+   .move__count, coche sur la colonne actuelle, menuitemradio). Un clic sur
+   une autre colonne y met la carte et le menu se referme ; Échap le
+   ferme. En bas du menu, « Placer » et « En haut | En bas » (.menu__place,
+   .segmented ; En haut au départ) : le toucher change le choix sans
+   fermer le menu. Le fond n'est pas assombri (.scrim--clear). Téléphone : la
+   grille 16.66, inchangée. */
+.scrim--clear { background: transparent; }
+.menu--drop .menu__item .coldot { margin: 0 2px; }
+.menu--drop .menu__item .move__count { margin-left: 0; }
+.menu__place { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 4px 2px 12px; font-size: var(--text-sm); font-weight: 700; }
+.menu__place .segmented { flex: none; padding: 3px; }
+.menu__place .segmented__opt { min-height: 32px; padding: 0 12px; }
+
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }
 .stage__row[data-theme="dark"] { --stage: #060A12; }

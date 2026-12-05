@@ -50,12 +50,12 @@ async function ok(client, op) {
   return result;
 }
 
-// Guillaume (Admin), Léa et Hugo (Utilisateurs)
+// Gabriel (Admin), Léa et Hugo (Utilisateurs)
 async function family(t, { mcp = false } = {}) {
   const app = await startTestApp(t, { config: { mcp } });
-  const guillaume = await setupAdmin(app, { username: 'g.admin' });
-  const ids = { guillaume: app.db.prepare("SELECT id FROM users WHERE username = 'g.admin'").pluck().get() };
-  const h = { app, guillaume, ids };
+  const gabriel = await setupAdmin(app, { username: 'g.admin' });
+  const ids = { gabriel: app.db.prepare("SELECT id FROM users WHERE username = 'g.admin'").pluck().get() };
+  const h = { app, gabriel, ids };
   for (const [name, display] of [['lea', 'Léa'], ['hugo', 'Hugo']]) {
     ids[name] = await addUser(app.db, { username: `${name}.login`, password: pass(name), displayName: display });
     h[name] = app.client();
@@ -66,7 +66,7 @@ async function family(t, { mcp = false } = {}) {
 
 // Un invité créé par l'Admin, avec ses cases (allowed : facultatif)
 async function addGuest(h, name, display, allowed) {
-  const res = await h.guillaume.post('/api/admin/users', { username: `${name}.login`, displayName: display, role: 'guest', password: pass(name), ...(allowed ? { allowed } : {}) });
+  const res = await h.gabriel.post('/api/admin/users', { username: `${name}.login`, displayName: display, role: 'guest', password: pass(name), ...(allowed ? { allowed } : {}) });
   assert.equal(res.status, 201, res.text);
   h.app.db.prepare('UPDATE users SET must_change_password = 0 WHERE id = ?').run(res.body.user.id);
   h.ids[name] = res.body.user.id;
@@ -74,19 +74,19 @@ async function addGuest(h, name, display, allowed) {
   await login(h[name], `${name}.login`, pass(name));
   return res.body.user;
 }
-const setAllowed = (h, name, allowed) => h.guillaume.request('PATCH', `/api/admin/users/${h.ids[name]}`, { allowed });
+const setAllowed = (h, name, allowed) => h.gabriel.request('PATCH', `/api/admin/users/${h.ids[name]}`, { allowed });
 const listsRow = (h, name) => h.app.db.prepare('SELECT lists_allowed, lists_enabled FROM users WHERE id = ?').get(h.ids[name]);
 
-// Une liste de courses de Guillaume (un article, un rayon) partagée en
+// Une liste de courses de Gabriel (un article, un rayon) partagée en
 // modification avec les comptes donnés
 async function sharedList(h, names, { type = 'shopping' } = {}) {
   const listId = uuid();
   const itemId = uuid();
-  await ops(h.guillaume, [
+  await ops(h.gabriel, [
     { type: 'list.create', listId, name: 'Atelier', listType: type },
     { type: 'item.create', listId, itemId, name: 'Vis' },
   ]);
-  const res = await h.guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: names.map((n) => h.ids[n]), access: Object.fromEntries(names.map((n) => [h.ids[n], 'modification'])) });
+  const res = await h.gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: names.map((n) => h.ids[n]), access: Object.fromEntries(names.map((n) => [h.ids[n], 'modification'])) });
   assert.equal(res.status, 200, res.text);
   return { listId, itemId };
 }
@@ -215,7 +215,7 @@ test('Admin : case « Listes » d\'un invité seulement ; cochée = allumée aus
   // Un Utilisateur : pas de case « Listes » (refus, rien d'écrit)
   const refused = await setAllowed(h, 'lea', { lists: false });
   assert.deepEqual([refused.status, refused.body.error], [400, fr['comptes.fonctions.listesInviteSeulement']]);
-  assert.equal((await h.guillaume.post('/api/admin/users', { username: 'paul.login', password: pass('paul'), role: 'user', allowed: { lists: false } })).status, 400);
+  assert.equal((await h.gabriel.post('/api/admin/users', { username: 'paul.login', password: pass('paul'), role: 'user', allowed: { lists: false } })).status, 400);
   // Ni l'invité, ni la famille ne changent une case
   assert.equal((await h.max.request('PATCH', `/api/admin/users/${h.ids.max}`, { allowed: { lists: true } })).status, 403);
   assert.equal((await h.lea.request('PATCH', `/api/admin/users/${h.ids.max}`, { allowed: { lists: true } })).status, 403);
@@ -240,7 +240,7 @@ test('Admin : case « Listes » d\'un invité seulement ; cochée = allumée aus
   }
   // Ligne de l'Administration : « Invité · Listes, Projets »
   await setAllowed(h, 'max', { lists: true, projects: true });
-  const row = (await h.guillaume.get('/api/admin/users')).body.users.find((u) => u.id === h.ids.max);
+  const row = (await h.gabriel.get('/api/admin/users')).body.users.find((u) => u.id === h.ids.max);
   assert.deepEqual([row.allowed.lists, row.allowed.projects, row.used.lists], [true, true, true]);
   const journal = h.app.logs.join('\n');
   assert.match(journal, /admin_access_changed admin="g\.admin" user="max\.login" ip="[^"]+" lists=1 agenda=0 notes=0 projects=0 create=0 mcp=0 previous="lists=0 agenda=0 notes=0 projects=0 create=0 mcp=0" turned_on="lists"/);
@@ -252,14 +252,14 @@ test('routes des listes : 403 pour un invité sans Listes (non autorisées, puis
   const h = await family(t);
   await addGuest(h, 'max', 'Max', { lists: true });
   const { listId, itemId } = await sharedList(h, ['max', 'lea']);
-  // Une liste d'envies de Guillaume pour Léa, partagée avec Max (souhait)
+  // Une liste d'envies de Gabriel pour Léa, partagée avec Max (souhait)
   const wishes = uuid();
   const wish = uuid();
-  await ops(h.guillaume, [
+  await ops(h.gabriel, [
     { type: 'list.create', listId: wishes, name: 'Envies de Léa', listType: 'wishes', forUserId: h.ids.lea },
     { type: 'item.create', listId: wishes, itemId: wish, name: 'Livre' },
   ]);
-  assert.equal((await h.guillaume.request('PUT', `/api/lists/${wishes}/members`, { userIds: [h.ids.lea, h.ids.max], access: { [h.ids.max]: 'modification' } })).status, 200);
+  assert.equal((await h.gabriel.request('PUT', `/api/lists/${wishes}/members`, { userIds: [h.ids.lea, h.ids.max], access: { [h.ids.max]: 'modification' } })).status, 200);
   // Toutes les adresses des listes et de ce qui en dépend
   const requests = [
     ['GET', '/api/lists'],
@@ -320,7 +320,7 @@ test('routes des listes : 403 pour un invité sans Listes (non autorisées, puis
   assert.equal((await h.hugo.get(`/api/lists/${listId}`)).status, 404);
   assert.equal((await h.hugo.get('/api/lists')).body.lists.length, 0);
   assert.equal((await h.lea.get(`/api/lists/${listId}`)).status, 200);
-  assert.equal((await h.guillaume.get(`/api/lists/${listId}/share`)).status, 200);
+  assert.equal((await h.gabriel.get(`/api/lists/${listId}/share`)).status, 200);
   // L'annuaire n'est pas une route des listes (il sert aux notes et projets)
   assert.equal((await h.max.get('/api/users')).status, 200);
 });
@@ -375,11 +375,11 @@ test('synchronisation : rien des listes sans Listes (listes, articles, envies, �
   const { listId } = await sharedList(h, ['max']);
   const wishes = uuid();
   const wish = uuid();
-  await ops(h.guillaume, [
+  await ops(h.gabriel, [
     { type: 'list.create', listId: wishes, name: 'Envies de Léa', listType: 'wishes', forUserId: h.ids.lea },
     { type: 'item.create', listId: wishes, itemId: wish, name: 'Livre' },
   ]);
-  await h.guillaume.request('PUT', `/api/lists/${wishes}/members`, { userIds: [h.ids.lea, h.ids.max], access: { [h.ids.max]: 'modification' } });
+  await h.gabriel.request('PUT', `/api/lists/${wishes}/members`, { userIds: [h.ids.lea, h.ids.max], access: { [h.ids.max]: 'modification' } });
   assert.equal((await h.max.post(`/api/items/${wish}/reservation`, {})).status, 200);
   await ok(h.max, { type: 'gift.bought', itemId: wish, bought: true });
   const full = (await h.max.get('/api/sync')).body;
@@ -441,16 +441,16 @@ test('temps réel : ni « event: list » ni « refs » des magasins sans Listes 
   await ok(h.max, { type: 'account.features', lists: false });
   const off = await openStream(h.app, h.max);
   await pause(50);
-  await ops(h.guillaume, [{ type: 'item.create', listId, itemId: uuid(), name: 'Clous' }]);
-  assert.equal((await h.guillaume.post('/api/admin/stores', { name: 'Brico' })).status, 201);
+  await ops(h.gabriel, [{ type: 'item.create', listId, itemId: uuid(), name: 'Clous' }]);
+  assert.equal((await h.gabriel.post('/api/admin/stores', { name: 'Brico' })).status, 201);
   await pause(100);
   assert.deepEqual(off.events.filter((event) => event !== 'ready'), []);
   off.close();
   await ok(h.max, { type: 'account.features', lists: true });
   const on = await openStream(h.app, h.max);
   await pause(50);
-  await ops(h.guillaume, [{ type: 'item.create', listId, itemId: uuid(), name: 'Écrous' }]);
-  assert.equal((await h.guillaume.post('/api/admin/stores', { name: 'Leroy' })).status, 201);
+  await ops(h.gabriel, [{ type: 'item.create', listId, itemId: uuid(), name: 'Écrous' }]);
+  assert.equal((await h.gabriel.post('/api/admin/stores', { name: 'Leroy' })).status, 201);
   await pause(100);
   assert.ok(on.events.includes('list') && on.events.includes('refs'), on.events.join(','));
   on.close();
@@ -468,7 +468,7 @@ test('notifications : rien des listes sans Listes (modifications, partage non au
   };
   // Avec Listes : partage et modifications arrivent
   const { listId } = await sharedList(h, ['max']);
-  await ops(h.guillaume, [{ type: 'item.create', listId, itemId: uuid(), name: 'Clous' }]);
+  await ops(h.gabriel, [{ type: 'item.create', listId, itemId: uuid(), name: 'Clous' }]);
   await flush();
   assert.deepEqual((await page()).map((row) => row.kind).sort(), ['changes', 'sharing']);
   // Éteintes : les lignes déjà là disparaissent, sauf « Partage » (qui
@@ -476,10 +476,10 @@ test('notifications : rien des listes sans Listes (modifications, partage non au
   await ok(h.max, { type: 'account.features', lists: false });
   let rows = await page();
   assert.deepEqual(rows.map((row) => [row.kind, row.target, row.sub]), [['sharing', { type: 'features' }, fr['alertes.liste.activer']]]);
-  await ops(h.guillaume, [{ type: 'item.create', listId, itemId: uuid(), name: 'Écrous' }]);
+  await ops(h.gabriel, [{ type: 'item.create', listId, itemId: uuid(), name: 'Écrous' }]);
   const other = uuid();
-  await ops(h.guillaume, [{ type: 'list.create', listId: other, name: 'Garage', listType: 'tasks' }]);
-  await h.guillaume.request('PUT', `/api/lists/${other}/members`, { userIds: [h.ids.max] });
+  await ops(h.gabriel, [{ type: 'list.create', listId: other, name: 'Garage', listType: 'tasks' }]);
+  await h.gabriel.request('PUT', `/api/lists/${other}/members`, { userIds: [h.ids.max] });
   await flush();
   rows = await page();
   assert.deepEqual(rows.map((row) => row.kind), ['sharing', 'sharing']);
@@ -488,9 +488,9 @@ test('notifications : rien des listes sans Listes (modifications, partage non au
   assert.equal((await setAllowed(h, 'max', { lists: false })).status, 200);
   assert.deepEqual(await page(), []);
   const third = uuid();
-  await ops(h.guillaume, [{ type: 'list.create', listId: third, name: 'Cave', listType: 'tasks' }]);
+  await ops(h.gabriel, [{ type: 'list.create', listId: third, name: 'Cave', listType: 'tasks' }]);
   // (l'Admin ne peut pas la lui partager : refus nommé)
-  const share = await h.guillaume.request('PUT', `/api/lists/${third}/members`, { userIds: [h.ids.max] });
+  const share = await h.gabriel.request('PUT', `/api/lists/${third}/members`, { userIds: [h.ids.max] });
   assert.deepEqual([share.status, share.body.error], [400, fr['ops.personneSansListes'].replace('{name}', 'Max')]);
   // Rien n'est effacé : autorisées de nouveau, les lignes reviennent
   assert.equal((await setAllowed(h, 'max', { lists: true })).status, 200);
@@ -505,12 +505,12 @@ test('résumé du matin et rappels : jamais les tâches d\'un invité sans Liste
   date.setDate(date.getDate() + 1);
   date.setHours(8, 30, 0, 0);
   const today = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  await ops(h.guillaume, [
+  await ops(h.gabriel, [
     { type: 'list.create', listId, name: 'Maison', listType: 'tasks', dueEnabled: true },
     { type: 'item.create', listId, itemId: uuid(), name: 'Payer', dueDate: today },
     { type: 'item.create', listId, itemId: uuid(), name: 'Dentiste', dueDate: today, dueTime: '09:00', remindBefore: 15 },
   ]);
-  await h.guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: [h.ids.max, h.ids.lea] });
+  await h.gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: [h.ids.max, h.ids.lea] });
   await ok(h.max, { type: 'account.features', lists: false });
   h.app.clock.now = date.getTime();
   await h.app.ctx.notify.runDigest();
@@ -611,7 +611,7 @@ test('Utilisateur devenu invité : il garde ses Listes (autorisées, allumées) 
   await ok(h.hugo, { type: 'list.create', listId, name: 'Vélo', listType: 'tasks' });
   h.app.db.prepare('UPDATE users SET lists_allowed = 0, lists_enabled = 0 WHERE id = ?').run(h.ids.hugo);
   assert.equal((await h.hugo.get('/api/sync')).body.features.lists, true, 'Utilisateur : les valeurs ne comptent pas');
-  const res = await h.guillaume.request('PATCH', `/api/admin/users/${h.ids.hugo}`, { role: 'guest' });
+  const res = await h.gabriel.request('PATCH', `/api/admin/users/${h.ids.hugo}`, { role: 'guest' });
   assert.equal(res.status, 200, res.text);
   assert.deepEqual([res.body.user.allowed.lists, res.body.user.used.lists], [true, true]);
   assert.deepEqual((await h.hugo.get('/api/sync')).body.listIds, [listId]);

@@ -4,7 +4,7 @@
 // copie locale du téléphone (même résultat que le serveur) et file
 // d'attente hors ligne.
 //
-// Foyer : Guillaume (Admin) et Léa. Étape 2 : une note n'est visible que
+// Foyer : Gabriel (Admin) et Léa. Étape 2 : une note n'est visible que
 // par son propriétaire ; l'Admin ne voit jamais celles des autres.
 
 import { test } from 'node:test';
@@ -26,7 +26,7 @@ const DAY = 24 * 60 * 60 * 1000;
 
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const leaId = await addUser(app.db, { username: 'lea', password: 'MotDePasse-lea' });
   app.db.prepare("UPDATE users SET display_name = 'Léa' WHERE id = ?").run(leaId);
   const lea = app.client();
@@ -34,7 +34,7 @@ async function household(t) {
   const ops = async (client, list) => (await client.post('/api/ops', { ops: list.map((op) => ({ id: uuid(), ...op })) })).body.results;
   const one = async (client, op) => (await ops(client, [op]))[0];
   const sync = async (client, since) => (await client.get(since ? `/api/sync?since=${encodeURIComponent(since)}` : '/api/sync')).body;
-  return { app, guillaume, lea, leaId, ops, one, sync };
+  return { app, gabriel, lea, leaId, ops, one, sync };
 }
 
 // --- Migration 36 ---
@@ -75,22 +75,22 @@ test('droits : seul le propriétaire voit et modifie sa note ; une autre personn
   assert.equal(created.status, 200);
   assert.deepEqual(Object.keys(created).sort(), ['id', 'status', 'version'], 'réponse courte, sans le texte');
   assert.equal(created.version, 1);
-  // L'Admin (Guillaume) : la note n'existe pas pour lui, quelle que soit l'opération
+  // L'Admin (Gabriel) : la note n'existe pas pour lui, quelle que soit l'opération
   for (const op of [
     { type: 'note.update', noteId, title: 'Piraté', baseVersion: 1 },
     { type: 'note.delete', noteId },
     { type: 'note.restore', noteId },
     { type: 'note.pin', noteId, pinned: true },
   ]) {
-    const res = await h.one(h.guillaume, op);
+    const res = await h.one(h.gabriel, op);
     assert.equal(res.status, 404, op.type);
     assert.equal(res.code, 'ops.noteIntrouvable');
   }
   // Même réponse qu'une note inconnue
-  assert.equal((await h.one(h.guillaume, { type: 'note.update', noteId: uuid(), title: 'x', baseVersion: 1 })).code, 'ops.noteIntrouvable');
+  assert.equal((await h.one(h.gabriel, { type: 'note.update', noteId: uuid(), title: 'x', baseVersion: 1 })).code, 'ops.noteIntrouvable');
   // « Supprimer définitivement » une note d'un autre : rien n'est effacé, rien n'est dit
-  assert.deepEqual((await h.one(h.guillaume, { type: 'note.purge', noteIds: [noteId] })).purged, 0);
-  const admin = await h.sync(h.guillaume);
+  assert.deepEqual((await h.one(h.gabriel, { type: 'note.purge', noteIds: [noteId] })).purged, 0);
+  const admin = await h.sync(h.gabriel);
   assert.deepEqual(admin.notes, []);
   assert.deepEqual(admin.noteIds, []);
   assert.ok(!JSON.stringify(admin).includes('Wi-Fi'));
@@ -255,7 +255,7 @@ test('épingle propre à chaque personne : jamais transmise à une autre', async
   const noteId = uuid();
   await h.ops(h.lea, [{ type: 'note.create', noteId, body: 'x' }, { type: 'note.pin', noteId, pinned: true }]);
   assert.deepEqual((await h.sync(h.lea)).pinnedNotes, [noteId]);
-  assert.deepEqual((await h.sync(h.guillaume)).pinnedNotes, []);
+  assert.deepEqual((await h.sync(h.gabriel)).pinnedNotes, []);
   assert.equal((await h.one(h.lea, { type: 'note.pin', noteId, pinned: 'oui' })).code, 'ops.epingleInvalide');
 });
 
@@ -337,7 +337,7 @@ test('plafond de débit : un lot qui dépasse le plafond des enregistrements est
   assert.equal(res.status, 429);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM notes').pluck().get(), 0);
   // Les autres personnes ne sont pas gênées
-  assert.equal((await h.one(h.guillaume, { type: 'note.create', noteId: uuid(), body: 'ok' })).status, 200);
+  assert.equal((await h.one(h.gabriel, { type: 'note.create', noteId: uuid(), body: 'ok' })).status, 200);
 });
 
 test('temps réel : seuls les appareils du propriétaire sont prévenus, sans aucune donnée de la note', async (t) => {

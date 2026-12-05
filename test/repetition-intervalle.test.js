@@ -349,7 +349,7 @@ test('rendez-vous, serveur et téléphone hors ligne : même effet (créer avec 
 
 test('assistant IA, tâches : interval accepté (phrase dans la réponse), 2weeks gardé ; interval avec 2weeks ou hors bornes refusé, rien d\'écrit', async (t) => {
   const h = await mcpHousehold(t);
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   const added = data(await c.tool('add_items', { list_id: h.ids.maison, items: [
     { name: 'Détartrage', due_date: '2030-01-15', repeat: { every: 'month', interval: 6, month_day: 15 } },
     { name: 'Poubelles', due_date: '2030-01-07', repeat: { every: 'week', interval: 3, weekdays: ['monday', 'thursday'] } },
@@ -384,7 +384,7 @@ test('assistant IA, tâches : interval accepté (phrase dans la réponse), 2week
 
 test('assistant IA, agenda : create_event avec interval, read_event le rend (every, interval, phrase), update_event le change ; refus hors bornes ou avec 2weeks', async (t) => {
   const h = await mcpHousehold(t);
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   const created = data(await c.tool('create_event', { title: 'Contrôle', date: '2026-11-15', all_day: true, repeat: { every: 'month', interval: 6 } }));
   const id = created.event_id;
   assert.ok(id);

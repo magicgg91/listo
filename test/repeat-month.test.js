@@ -59,7 +59,7 @@ test('serveur : règle acceptée, cocher la fait revenir au bon jour', async (t)
 
 test('Claude : month_week (first … last) avec un jour ; refus des formes invalides', async (t) => {
   const h = await mcpHousehold(t);
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   const added = data(await c.tool('add_items', { list_id: h.ids.maison, items: [
     { name: 'Réunion', due_date: '2030-01-07', repeat: { every: 'month', month_week: 'first', weekdays: ['monday'] } },
     { name: 'Compta', due_date: '2030-01-25', repeat: { every: 'month', month_week: 'last' } }, // jour de l'échéance : vendredi

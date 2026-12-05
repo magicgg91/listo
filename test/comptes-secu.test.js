@@ -30,12 +30,12 @@ async function ops(client, list) {
   return res.body.results;
 }
 
-// Guillaume (Admin), Léa (Utilisateur)
+// Gabriel (Admin), Léa (Utilisateur)
 async function family(t, { mcp = false } = {}) {
   const app = await startTestApp(t, { config: { mcp } });
-  const guillaume = await setupAdmin(app, { username: 'g.admin' });
+  const gabriel = await setupAdmin(app, { username: 'g.admin' });
   const ids = {};
-  const h = { app, guillaume, ids };
+  const h = { app, gabriel, ids };
   ids.lea = await addUser(app.db, { username: 'lea.login', password: pass('lea'), displayName: 'Léa' });
   h.lea = app.client();
   await login(h.lea, 'lea.login', pass('lea'));
@@ -44,14 +44,14 @@ async function family(t, { mcp = false } = {}) {
 
 // Un invité créé par l'Admin, avec ses cases
 async function addGuest(h, name, display, allowed) {
-  const res = await h.guillaume.post('/api/admin/users', { username: `${name}.login`, displayName: display, role: 'guest', password: pass(name), allowed });
+  const res = await h.gabriel.post('/api/admin/users', { username: `${name}.login`, displayName: display, role: 'guest', password: pass(name), allowed });
   assert.equal(res.status, 201, res.text);
   h.app.db.prepare('UPDATE users SET must_change_password = 0 WHERE id = ?').run(res.body.user.id);
   h.ids[name] = res.body.user.id;
   h[name] = h.app.client();
   await login(h[name], `${name}.login`, pass(name));
 }
-const setAllowed = (h, name, allowed) => h.guillaume.request('PATCH', `/api/admin/users/${h.ids[name]}`, { allowed });
+const setAllowed = (h, name, allowed) => h.gabriel.request('PATCH', `/api/admin/users/${h.ids[name]}`, { allowed });
 
 // Flux temps réel d'un client : noms des événements reçus
 async function openStream(h, client) {
@@ -173,18 +173,18 @@ test('lien public dont le propriétaire est devenu invité ou sans Notes (sans p
 test('temps réel : ni « event: note » sans notes autorisées, ni « event: project » sans projets utilisés ; notes autorisées mais éteintes : signal gardé (comme la synchronisation)', async (t) => {
   const h = await family(t);
   await addGuest(h, 'max', 'Max', { lists: true, notes: true, projects: true });
-  await ops(h.guillaume, [{ type: 'account.features', projects: true }]);
+  await ops(h.gabriel, [{ type: 'account.features', projects: true }]);
   const note = uuid();
   const project = uuid();
-  await ops(h.guillaume, [
+  await ops(h.gabriel, [
     { type: 'note.create', noteId: note, title: 'Codes', body: '1' },
     { type: 'project.create', projectId: project, name: 'P', columns: [{ columnId: uuid(), name: 'A', color: 'gris' }] },
   ]);
-  assert.equal((await h.guillaume.request('PUT', `/api/notes/${note}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'lecture' } })).status, 200);
-  assert.equal((await h.guillaume.request('PUT', `/api/projects/${project}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'lecture' } })).status, 200);
+  assert.equal((await h.gabriel.request('PUT', `/api/notes/${note}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'lecture' } })).status, 200);
+  assert.equal((await h.gabriel.request('PUT', `/api/projects/${project}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'lecture' } })).status, 200);
   let version = 1;
   const touch = async (stream) => {
-    await ops(h.guillaume, [{ type: 'note.update', noteId: note, baseVersion: version++, body: `v${version}` }, { type: 'project.update', projectId: project, name: `P${version}` }]);
+    await ops(h.gabriel, [{ type: 'note.update', noteId: note, baseVersion: version++, body: `v${version}` }, { type: 'project.update', projectId: project, name: `P${version}` }]);
     await pause(80);
     const got = { note: stream.events.includes('note'), project: stream.events.includes('project') };
     stream.events.length = 0;
@@ -210,12 +210,12 @@ test('réglages des notifications : sourdines vides sans Listes ou sans notes au
   await addGuest(h, 'max', 'Max', { lists: true, notes: true });
   const listId = uuid();
   const noteId = uuid();
-  await ops(h.guillaume, [
+  await ops(h.gabriel, [
     { type: 'list.create', listId, name: 'Atelier', listType: 'tasks' },
     { type: 'note.create', noteId, title: 'Codes', body: '1' },
   ]);
-  assert.equal((await h.guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'lecture' } })).status, 200);
-  assert.equal((await h.guillaume.request('PUT', `/api/notes/${noteId}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'lecture' } })).status, 200);
+  assert.equal((await h.gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'lecture' } })).status, 200);
+  assert.equal((await h.gabriel.request('PUT', `/api/notes/${noteId}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'lecture' } })).status, 200);
   assert.equal((await h.max.request('PUT', `/api/push/mutes/${listId}`, { muted: true })).status, 200);
   assert.equal((await h.max.request('PUT', `/api/push/note-mutes/${noteId}`, { muted: true })).status, 200);
   const settings = async () => (await h.max.get('/api/push/settings')).body;

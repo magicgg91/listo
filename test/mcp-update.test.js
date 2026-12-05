@@ -5,7 +5,7 @@
 // l'écriture passe par item.update. Un troisième niveau (lists:edit) a
 // existé brièvement : migrations 21 et 22.
 //
-// Foyer (mcp-helpers.js) : Guillaume (Admin) a « Courses » (courses, Marie
+// Foyer (mcp-helpers.js) : Gabriel (Admin) a « Courses » (courses, Marie
 // en lecture seule ; Lait, Pain coché, un élément piégé), « Maison » (tâches,
 // priorité et échéance activées ; Ampoule) et « Secret » (tâches, sans
 // option) ; Marie a « Perso ».
@@ -41,15 +41,15 @@ const WRITE_TOOLS = ['add_items', 'set_checked', 'update_items'];
 
 async function editor(t) {
   const h = await household(t);
-  const tokens = await connect(h, h.guillaume, PASSWORD, { scope: 'write' });
+  const tokens = await connect(h, h.gabriel, PASSWORD, { scope: 'write' });
   return { h, c: claude(h, tokens.access_token), tokens };
 }
 
 test('deux niveaux : « Lecture seule » n\'écrit rien (appel direct refusé) ; « Lecture et écriture » a les trois outils d\'écriture ; plus de set_item_options', async (t) => {
   const h = await household(t);
-  const readOnly = claude(h, (await connect(h, h.guillaume, PASSWORD)).access_token);
+  const readOnly = claude(h, (await connect(h, h.gabriel, PASSWORD)).access_token);
   separateApp(h);
-  const writer = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  const writer = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   // Puis les outils des notes (test/mcp-notes.test.js) et des projets (test/mcp-projects.test.js)
   const all = ['list_lists', 'read_list', ...WRITE_TOOLS, 'create_list', 'update_list', 'trash_list', 'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', ...PROJECT_TOOL_NAMES, ...AGENDA_TOOL_NAMES];
   assert.deepEqual(await names(readOnly), all, 'outils décrits à tous ; l\'écriture est refusée à l\'appel');
@@ -71,7 +71,7 @@ test('deux niveaux : « Lecture seule » n\'écrit rien (appel direct refusé) ;
   // set_item_options n'existe plus
   assert.equal(rpcError(await writer.tool('set_item_options', { list_id: h.ids.maison, items: [{ id: h.ids.ampoule, priority: 'high' }] }))?.code, -32602);
   // Mon compte › Assistants IA
-  assert.deepEqual((await h.guillaume.get('/api/me/claude')).body.connections.map((c) => c.access).sort(), ['read', 'write']);
+  assert.deepEqual((await h.gabriel.get('/api/me/claude')).body.connections.map((c) => c.access).sort(), ['read', 'write']);
   assert.deepEqual(SCOPES, ['lists:read', 'lists:write']);
   assert.deepEqual(GRANT_SCOPES, { read: 'lists:read', write: 'lists:read lists:write' });
 });
@@ -89,17 +89,17 @@ test('compatibilité : une demande lists:edit compte comme une demande d\'écrit
   assert.equal(start.status, 303);
   const requestId = start.headers.get('location').split('/').pop();
   assert.equal(h.app.db.prepare('SELECT scope FROM oauth_requests WHERE id = ?').pluck().get(requestId), 'lists:read lists:write');
-  const shown = (await h.guillaume.get(`/api/oauth/demandes/${requestId}`)).body.request;
+  const shown = (await h.gabriel.get(`/api/oauth/demandes/${requestId}`)).body.request;
   assert.equal(shown.write, true);
   assert.equal(shown.edit, undefined);
   // Le niveau « edit » n'existe plus
-  assert.equal((await h.guillaume.post(`/api/oauth/demandes/${requestId}/accord`, { password: PASSWORD, scope: 'edit', lists: 'all' })).status, 400);
-  const ok = await h.guillaume.post(`/api/oauth/demandes/${requestId}/accord`, { password: PASSWORD, scope: 'write', lists: 'all' });
+  assert.equal((await h.gabriel.post(`/api/oauth/demandes/${requestId}/accord`, { password: PASSWORD, scope: 'edit', lists: 'all' })).status, 400);
+  const ok = await h.gabriel.post(`/api/oauth/demandes/${requestId}/accord`, { password: PASSWORD, scope: 'write', lists: 'all' });
   assert.equal(ok.status, 200, ok.text);
   assert.deepEqual(h.app.db.prepare('SELECT scope FROM oauth_grants').pluck().all(), ['lists:read lists:write']);
   // Une connexion en lecture seule ne s'élargit pas en renouvelant son jeton (lists:edit compris)
   separateApp(h);
-  const tokens = await connect(h, h.guillaume, PASSWORD);
+  const tokens = await connect(h, h.gabriel, PASSWORD);
   for (const scope of ['lists:read lists:write', 'lists:read lists:edit']) {
     const wider = await fetch(`${h.app.base}/oauth/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: tokens.refresh_token, client_id: tokens.clientId, scope }) });
     assert.equal(wider.status, 400, scope);
@@ -172,17 +172,17 @@ test('update_items : droits — compte sans droit d\'édition, liste d\'un autre
   assert.equal(toolError(await marie.tool('update_items', { list_id: h.ids.courses, items: [{ id: h.ids.lait, name: 'Piraté' }] })), READ_ONLY);
   assert.equal(row(h, h.ids.lait).name, 'Lait');
   // Devenue « Peut modifier » : permis
-  await h.guillaume.request('PUT', `/api/lists/${h.ids.courses}/members`, { userIds: [h.marieId], access: { [h.marieId]: 'modification' } });
+  await h.gabriel.request('PUT', `/api/lists/${h.ids.courses}/members`, { userIds: [h.marieId], access: { [h.marieId]: 'modification' } });
   assert.equal(data(await marie.tool('update_items', { list_id: h.ids.courses, items: [{ id: h.ids.lait, note: 'de Marie' }] })).updated, 1);
   // Liste d'un autre, inconnue, hors connexion : « Liste introuvable. »
   assert.equal(toolError(await c.tool('update_items', { list_id: h.ids.perso, items: [{ id: h.ids.lait, name: 'X' }] })), LIST_NOT_FOUND);
   assert.equal(toolError(await c.tool('update_items', { list_id: uuid(), items: [{ id: h.ids.lait, name: 'X' }] })), LIST_NOT_FOUND);
   separateApp(h);
-  const limited = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write', lists: [h.ids.maison] })).access_token);
+  const limited = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write', lists: [h.ids.maison] })).access_token);
   assert.equal(toolError(await limited.tool('update_items', { list_id: h.ids.courses, items: [{ id: h.ids.lait, name: 'X' }] })), LIST_NOT_FOUND);
   // Élément d'une autre liste, inconnu, supprimé : ignorés, même raison ; rien ne change
   const gone = data(await limited.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'Vis' }] })).results[0].id;
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'item.delete', itemId: gone }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'item.delete', itemId: gone }] });
   const res = data(await limited.tool('update_items', { list_id: h.ids.maison, items: [{ id: h.ids.lait, name: 'X' }, { id: uuid(), name: 'X' }, { id: gone, name: 'X' }] }));
   assert.deepEqual(res.results.map((r) => [r.status, r.reason]), Array(3).fill(['ignored', 'élément introuvable dans cette liste']));
   assert.deepEqual([row(h, h.ids.lait).name, row(h, gone).name], ['Lait', 'Vis']);
@@ -194,15 +194,15 @@ test('update_items : listes d\'envies — quantité refusée (règle de l\'appli
   const paul = h.app.client();
   await login(paul, 'paul', 'MotDePasse-paul');
   const ids = { noel: uuid(), velo: uuid() };
-  await h.guillaume.post('/api/ops', { ops: [
+  await h.gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId: ids.noel, name: 'Noël de Marie', listType: 'wishes', forUserId: h.marieId, priorityEnabled: true },
     { id: uuid(), type: 'item.create', listId: ids.noel, itemId: ids.velo, name: 'Vélo', priceCents: 24990, link: 'https://exemple.fr/velo' },
   ] });
-  await h.guillaume.request('PUT', `/api/lists/${ids.noel}/members`, { userIds: [h.marieId, paulId], access: { [h.marieId]: 'modification', [paulId]: 'modification' } });
+  await h.gabriel.request('PUT', `/api/lists/${ids.noel}/members`, { userIds: [h.marieId, paulId], access: { [h.marieId]: 'modification', [paulId]: 'modification' } });
   assert.equal((await paul.post(`/api/items/${ids.velo}/reservation`, { open: true })).status, 200);
   const marieSync = async () => (await h.marie.get('/api/sync')).body.reservations;
   const syncBefore = await marieSync();
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   assert.equal(toolError(await c.tool('update_items', { list_id: ids.noel, items: [{ id: ids.velo, quantity: '2' }] })), 'Pas de quantité dans une liste d\'envies.');
   assert.equal(toolError(await c.tool('update_items', { list_id: ids.noel, items: [{ id: ids.velo, due_date: '2026-12-24' }] })), DUE_NOT_HERE);
   const res = await c.tool('update_items', { list_id: ids.noel, items: [{ id: ids.velo, name: 'Vélo rouge', note: 'taille 24', priority: 'high' }] });

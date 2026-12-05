@@ -97,7 +97,7 @@ Feuille du bas sur le téléphone (boutons « Annuler » et « Enregistrer » co
 
 ### 4.4 Fiche d'un rendez-vous (étape 2 ; maquettes `6`, `6b`, `6c`, `6d`)
 
-Lignes : quand (« Aujourd'hui, lundi 23 novembre », « 14:30 – 15:00 »), répétition (« Chaque semaine (le lundi) », « Depuis le lundi 7 septembre · jusqu'au lundi 28 juin 2027 »), lieu, rappel (« Rappel 15 min avant », « à 14:15 »), note, personnes (« Guillaume (vous), Léa », « Léa peut modifier »). Boutons selon le droit (section 6) ; « Lecture seule » : « Léa a partagé ce rendez-vous avec vous en lecture seule. » ; « Quitter le rendez-vous » pour toute personne qui n'est pas le propriétaire. Rendez-vous qui se répète : « Modifier » et « Supprimer » ouvrent le choix « Ce rendez-vous seulement » / « Celui-ci et les suivants » / « Tous ».
+Lignes : quand (« Aujourd'hui, lundi 23 novembre », « 14:30 – 15:00 »), répétition (« Chaque semaine (le lundi) », « Depuis le lundi 7 septembre · jusqu'au lundi 28 juin 2027 »), lieu, rappel (« Rappel 15 min avant », « à 14:15 »), note, personnes (« Gabriel (vous), Léa », « Léa peut modifier »). Boutons selon le droit (section 6) ; « Lecture seule » : « Léa a partagé ce rendez-vous avec vous en lecture seule. » ; « Quitter le rendez-vous » pour toute personne qui n'est pas le propriétaire. Rendez-vous qui se répète : « Modifier » et « Supprimer » ouvrent le choix « Ce rendez-vous seulement » / « Celui-ci et les suivants » / « Tous ».
 
 ### 4.5 Tuile « Agenda » de l'Accueil (maquette `7b`)
 

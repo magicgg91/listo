@@ -6,7 +6,7 @@
 // magasin « multi ») ; le magasin passe par storeId, le même chemin que
 // l'application (item.create, item.update, mémoire des noms).
 //
-// Foyer (mcp-helpers.js) : Guillaume (Admin) a « Courses » (courses sans
+// Foyer (mcp-helpers.js) : Gabriel (Admin) a « Courses » (courses sans
 // magasin, Lait au rayon Crèmerie), « Maison » (tâches)… Ici on ajoute :
 // - magasins simples E.Leclerc, Lidl (de départ), Primeur, Épicerie Fermée
 //   (désactivée ensuite) et Carrefour (de départ, regroupé ailleurs) ;
@@ -32,14 +32,14 @@ const toolError = (res) => (res.body.result?.isError ? res.body.result.content[0
 const storeOf = (h, itemId) => h.app.db.prepare('SELECT stores.name FROM items LEFT JOIN stores ON stores.id = items.store_id WHERE items.id = ?').pluck().get(itemId) ?? null;
 const count = (h, listId) => h.app.db.prepare('SELECT COUNT(*) FROM items WHERE list_id = ?').pluck().get(listId);
 const storeId = (h, name) => h.app.db.prepare('SELECT id FROM stores WHERE name = ?').pluck().get(name);
-const ops = (h, list) => h.guillaume.post('/api/ops', { ops: list.map((op) => ({ id: uuid(), ...op })) });
+const ops = (h, list) => h.gabriel.post('/api/ops', { ops: list.map((op) => ({ id: uuid(), ...op })) });
 
 // Le foyer, les magasins et les listes ci-dessus, puis une connexion
 // (« Lecture et écriture » par défaut) créée APRÈS les listes
 async function town(t, choice = { scope: 'write' }) {
   const h = await household(t);
   const addStore = async (name, isMulti = false) => {
-    const res = await h.guillaume.post('/api/admin/stores', { name, isMulti });
+    const res = await h.gabriel.post('/api/admin/stores', { name, isMulti });
     assert.equal(res.status, 201, res.text);
     return res.body.item.id;
   };
@@ -47,10 +47,10 @@ async function town(t, choice = { scope: 'write' }) {
   const fermee = await addStore('Épicerie Fermée');
   const tournee = await addStore('Tournée', true);
   const autre = await addStore('Autre tournée', true);
-  const regroup = (id, storeIds) => h.guillaume.request('PATCH', `/api/admin/stores/${id}`, { storeIds });
+  const regroup = (id, storeIds) => h.gabriel.request('PATCH', `/api/admin/stores/${id}`, { storeIds });
   assert.equal((await regroup(tournee, [storeId(h, 'E.Leclerc'), storeId(h, 'Lidl'), primeur, fermee])).status, 200);
   assert.equal((await regroup(autre, [storeId(h, 'Carrefour')])).status, 200);
-  assert.equal((await h.guillaume.request('PATCH', `/api/admin/stores/${fermee}`, { active: false })).status, 200);
+  assert.equal((await h.gabriel.request('PATCH', `/api/admin/stores/${fermee}`, { active: false })).status, 200);
   const ids = { samedi: uuid(), lidl: uuid(), noel: uuid(), pommes: uuid() };
   await ops(h, [
     { type: 'list.create', listId: ids.samedi, name: 'Samedi', listType: 'shopping', storeId: tournee },
@@ -59,7 +59,7 @@ async function town(t, choice = { scope: 'write' }) {
     { type: 'list.create', listId: ids.noel, name: 'Noël', listType: 'wishes' },
   ]);
   Object.assign(h.ids, ids);
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, choice)).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, choice)).access_token);
   return { h, c };
 }
 
@@ -94,7 +94,7 @@ test('add_items : magasin précisé (accents et majuscules ignorés) utilisé po
   assert.deepEqual([storeOf(h, byName.Lait.id), storeOf(h, byName.Salade.id), storeOf(h, byName.Piles.id), storeOf(h, byName.Lessive.id)], ['E.Leclerc', 'Primeur', null, null]);
   for (const r of res.results) assert.equal('aisle' in r, false, 'pas de rayon dans une liste « multi »');
   // L'application voit l'article dans le groupe de son magasin
-  const groups = (await h.guillaume.get(`/api/lists/${h.ids.samedi}`)).body.groups;
+  const groups = (await h.gabriel.get(`/api/lists/${h.ids.samedi}`)).body.groups;
   assert.ok(groups.find((g) => g.store?.name === 'E.Leclerc').items.some((i) => i.name === 'Lait'));
 });
 
@@ -179,7 +179,7 @@ test('update_items : changer le magasin (mémorisé), le vider, mêmes règles ;
 
 test('update_items : un magasin désactivé que l\'article avait déjà est gardé et redonné dans la réponse (pas « sans magasin »)', async (t) => {
   const { h, c } = await town(t);
-  await h.guillaume.request('PATCH', `/api/admin/stores/${storeId(h, 'Primeur')}`, { active: false });
+  await h.gabriel.request('PATCH', `/api/admin/stores/${storeId(h, 'Primeur')}`, { active: false });
   const res = data(await c.tool('update_items', { list_id: h.ids.samedi, items: [{ id: h.ids.pommes, note: 'bien mûres' }] }));
   assert.equal(res.results[0].store, 'Primeur');
   assert.equal(storeOf(h, h.ids.pommes), 'Primeur');

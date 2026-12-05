@@ -4,7 +4,7 @@
 // aux rayons actifs ; le rayon passe par aisleId, le même chemin que
 // l'application (item.create, item.update, mémoire des noms).
 //
-// Foyer (mcp-helpers.js) : Guillaume (Admin) a « Courses » (courses, Marie
+// Foyer (mcp-helpers.js) : Gabriel (Admin) a « Courses » (courses, Marie
 // en lecture seule ; Lait au rayon Crèmerie, Pain coché), « Maison » (tâches)
 // et « Secret » (tâches) ; Marie a « Perso ».
 
@@ -27,7 +27,7 @@ const count = (h, listId) => h.app.db.prepare('SELECT COUNT(*) FROM items WHERE 
 
 async function writer(t) {
   const h = await household(t);
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   return { h, c };
 }
 
@@ -63,16 +63,16 @@ test('add_items : rayon précisé pour un article nouveau (accents et majuscules
   // Mémorisé comme dans l'application : le prochain ajout sans rayon le retrouve
   const history = h.app.db.prepare('SELECT aisle_id FROM item_history WHERE name_normalized = ? AND store_id IS NULL').pluck().get(normalizeItemName('Tomates'));
   assert.equal(history, aisleId(h, 'Fruits et légumes'));
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'item.delete', itemId: byName.Tomates.id }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'item.delete', itemId: byName.Tomates.id }] });
   h.app.clock.now += 3 * 60 * 1000; // au-delà de l'anti-doublon (2 minutes)
   const again = data(await c.tool('add_items', { list_id: h.ids.courses, items: [{ name: 'tomates' }] }));
   assert.equal(again.results[0].aisle, 'Fruits et légumes', 'rayon habituel retrouvé');
   // Un rayon précisé l'emporte sur le rayon habituel
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'item.delete', itemId: again.results[0].id }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'item.delete', itemId: again.results[0].id }] });
   h.app.clock.now += 3 * 60 * 1000;
   assert.equal(data(await c.tool('add_items', { list_id: h.ids.courses, items: [{ name: 'Tomates', aisle: 'Épicerie salée' }] })).results[0].aisle, 'Épicerie salée');
   // L'application voit l'article dans son rayon
-  const groups = (await h.guillaume.get(`/api/lists/${h.ids.courses}`)).body.groups;
+  const groups = (await h.gabriel.get(`/api/lists/${h.ids.courses}`)).body.groups;
   assert.ok(groups.find((g) => g.aisle?.name === 'Épicerie salée').items.some((i) => i.name === 'Tomates'));
 });
 
@@ -88,17 +88,17 @@ test('add_items : rayon inconnu ou désactivé, liste multi, de tâches ou d\'en
   // Tâches et envies
   assert.equal(toolError(await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'Vis', aisle: 'Boissons' }] })), AISLE_NOT_HERE);
   const noel = uuid();
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId: noel, name: 'Noël', listType: 'wishes' }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId: noel, name: 'Noël', listType: 'wishes' }] });
   assert.equal(toolError(await c.tool('add_items', { list_id: noel, items: [{ name: 'Vélo', aisle: '' }] })), AISLE_NOT_HERE);
   // Liste « multi »
-  const store = async (name, isMulti = false) => (await h.guillaume.post('/api/admin/stores', { name, isMulti })).body.item.id;
+  const store = async (name, isMulti = false) => (await h.gabriel.post('/api/admin/stores', { name, isMulti })).body.item.id;
   const primeur = await store('Primeur');
   const tournee = await store('Tournée', true);
-  await h.guillaume.request('PATCH', `/api/admin/stores/${tournee}`, { storeIds: [primeur] });
+  await h.gabriel.request('PATCH', `/api/admin/stores/${tournee}`, { storeIds: [primeur] });
   const multi = uuid();
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId: multi, name: 'Samedi', listType: 'shopping', storeId: tournee }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId: multi, name: 'Samedi', listType: 'shopping', storeId: tournee }] });
   separate(h);
-  const all = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  const all = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   assert.equal(data(await all.tool('read_list', { list_id: multi })).list.aisles, undefined, 'liste multi : pas de rayons proposés');
   assert.equal(toolError(await all.tool('add_items', { list_id: multi, items: [{ name: 'Salade', aisle: 'Fruits et légumes' }] })), MULTI_NO_AISLE);
   assert.equal(count(h, multi), 0);
@@ -136,7 +136,7 @@ test('update_items : changer le rayon (mémorisé), « Sans rayon » avec un tex
 
 test('connexion en lecture seule : toujours refusée, rayon ou pas', async (t) => {
   const h = await household(t);
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD)).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD)).access_token);
   assert.equal(toolError(await c.tool('add_items', { list_id: h.ids.courses, items: [{ name: 'Tomates', aisle: 'Fruits et légumes' }] })), READ_ONLY_GRANT);
   assert.equal(toolError(await c.tool('update_items', { list_id: h.ids.courses, items: [{ id: h.ids.lait, aisle: 'Boissons' }] })), READ_ONLY_GRANT);
   assert.equal(aisleOf(h, h.ids.lait), 'Crèmerie');

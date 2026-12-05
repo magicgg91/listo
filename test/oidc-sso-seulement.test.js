@@ -30,7 +30,7 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const PEOPLE = {
-  adminmfa: { sub: 'sub-admin', username: 'guillaume', name: 'Guillaume', amr: ['pwd', 'otp', 'mfa'] },
+  adminmfa: { sub: 'sub-admin', username: 'gabriel', name: 'Gabriel', amr: ['pwd', 'otp', 'mfa'] },
   lea: { sub: 'sub-lea', username: 'lea', name: 'Léa', amr: ['pwd', 'otp', 'mfa'] },
   lea2fa: { sub: 'sub-lea', username: 'lea', name: 'Léa', amr: ['pwd'] },
   paul: { sub: 'sub-paul', username: 'paul', name: 'Paul', amr: ['pwd', 'otp', 'mfa'] },
@@ -38,7 +38,7 @@ const PEOPLE = {
 };
 
 // Listo avec le fournisseur d'identité (« Authelia » ici), l'Admin
-// guillaume (connecté par mot de passe) et Léa (Utilisateur, mot de passe)
+// gabriel (connecté par mot de passe) et Léa (Utilisateur, mot de passe)
 async function family(t, config = {}) {
   const fake = fakeAuthelia({ users: PEOPLE });
   const app = await oidcApp(t, fake, config);
@@ -279,12 +279,12 @@ test('le dernier Admin qui se connecte par mot de passe le garde (connexion loca
   const paulId = await addUser(app.db, { username: 'paul', password: 'MotDePasse-paul', role: 'admin', displayName: 'Paul' });
   let users = (await admin.get('/api/admin/users')).body.users;
   assert.equal(users.find((u) => u.id === 1).lastPasswordAdmin, false, 'deux Admin avec mot de passe');
-  // Guillaume fait passer Paul en « … seulement » : il reste, lui, un Admin avec mot de passe
+  // Gabriel fait passer Paul en « … seulement » : il reste, lui, un Admin avec mot de passe
   assert.equal((await setSsoOnly(admin, paulId, true)).status, 200);
   users = (await admin.get('/api/admin/users')).body.users;
   assert.equal(users.find((u) => u.id === 1).lastPasswordAdmin, true);
   assert.equal(users.find((u) => u.id === paulId).lastPasswordAdmin, false);
-  // Paul (par le fournisseur) ne peut pas faire de même pour Guillaume
+  // Paul (par le fournisseur) ne peut pas faire de même pour Gabriel
   const paul = app.client();
   assert.equal(await signIn(paul, fake, 'paul'), '/#/listes');
   const refused = await setSsoOnly(paul, 1, true);
@@ -295,7 +295,7 @@ test('le dernier Admin qui se connecte par mot de passe le garde (connexion loca
   assert.equal((await paul.request('PATCH', '/api/admin/users/1', { active: false })).status, 409);
   assert.equal((await paul.request('PATCH', '/api/admin/users/1', { role: 'user' })).status, 409);
   assert.equal(app.db.prepare('SELECT active FROM users WHERE id = 1').pluck().get(), 1);
-  // Un autre Admin avec mot de passe : Guillaume peut alors passer en « … seulement »
+  // Un autre Admin avec mot de passe : Gabriel peut alors passer en « … seulement »
   await addUser(app.db, { username: 'ines', password: 'MotDePasse-ines', role: 'admin' });
   assert.equal((await setSsoOnly(paul, 1, true)).status, 200);
 
@@ -373,8 +373,8 @@ test('journal : admin_login_method_changed (en anglais, avant et après, session
   await setSsoOnly(admin, leaId, false);
   const lines = journal(app, 'admin_login_method_changed');
   assert.equal(lines.length, 2);
-  assert.match(lines[0], /admin="guillaume" user="lea" login="sso only" previous="password or sso" closed_sessions=1/);
-  assert.match(lines[1], /admin="guillaume" user="lea" login="password or sso" previous="sso only"/);
+  assert.match(lines[0], /admin="gabriel" user="lea" login="sso only" previous="password or sso" closed_sessions=1/);
+  assert.match(lines[1], /admin="gabriel" user="lea" login="password or sso" previous="sso only"/);
   assert.doesNotMatch(lines[1], /closed_sessions/);
   assert.ok(!app.logs.join('\n').includes('MotDePasse'));
   assert.ok(!app.logs.filter((line) => line.includes('[journal]')).some((line) => /authelia/i.test(line)), 'jamais le nom du fournisseur');
@@ -414,7 +414,7 @@ test('« Autoriser un assistant IA » : un compte « … seulement » reconfirme
 test('commande de secours : un compte « … seulement » repasse à « Mot de passe ou … » (sinon le mot de passe provisoire ne servirait à rien)', async (t) => {
   const dbPath = path.join(tempDir(t), 'data', 'listo.db');
   const db = openDatabase(dbPath);
-  db.prepare("INSERT INTO users (username, display_name, password_hash, role, sso_only) VALUES ('guillaume', 'Guillaume', 'x', 'admin', 1)").run();
+  db.prepare("INSERT INTO users (username, display_name, password_hash, role, sso_only) VALUES ('gabriel', 'Gabriel', 'x', 'admin', 1)").run();
   db.close();
   const asRoot = process.getuid?.() === 0;
   if (asRoot) {
@@ -423,11 +423,11 @@ test('commande de secours : un compte « … seulement » repasse à « Mot de p
     fs.chownSync(dir, 1000, 1000);
     fs.chownSync(path.dirname(dir), 1000, 1000);
   }
-  await promisify(execFile)(process.execPath, ['server/admin-secours.js', 'guillaume'], { cwd: ROOT, env: { PATH: process.env.PATH, LISTO_DB_PATH: dbPath }, ...(asRoot ? { uid: 1000, gid: 1000 } : {}) });
+  await promisify(execFile)(process.execPath, ['server/admin-secours.js', 'gabriel'], { cwd: ROOT, env: { PATH: process.env.PATH, LISTO_DB_PATH: dbPath }, ...(asRoot ? { uid: 1000, gid: 1000 } : {}) });
   const after = openDatabase(dbPath);
   t.after(() => after.close());
-  assert.equal(after.prepare("SELECT sso_only FROM users WHERE username = 'guillaume'").pluck().get(), 0);
-  assert.match(fs.readFileSync(path.join(path.dirname(dbPath), 'journal.log'), 'utf8'), /rescue_temporary_password user="guillaume" login="password or sso" previous="sso only"/);
+  assert.equal(after.prepare("SELECT sso_only FROM users WHERE username = 'gabriel'").pluck().get(), 0);
+  assert.match(fs.readFileSync(path.join(path.dirname(dbPath), 'journal.log'), 'utf8'), /rescue_temporary_password user="gabriel" login="password or sso" previous="sso only"/);
 });
 
 // --- Écrans ---

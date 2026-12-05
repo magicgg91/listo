@@ -15,25 +15,25 @@ const uuid = () => crypto.randomUUID();
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const READ_ONLY = 'Vous avez un accès en lecture seule à cette liste.';
 
-// Guillaume (Admin, propriétaire) ; Léa « Peut modifier » ; Paul « Lecture
+// Gabriel (Admin, propriétaire) ; Léa « Peut modifier » ; Paul « Lecture
 // seule » ; Zoé, non-membre. Une liste de courses partagée avec Léa et Paul.
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const ids = {};
-  const clients = { guillaume };
+  const clients = { gabriel };
   for (const name of ['lea', 'paul', 'zoe']) {
     ids[name] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
     clients[name] = app.client();
     await login(clients[name], name, `MotDePasse-${name}`);
   }
   const [shop, tasks] = [uuid(), uuid()];
-  await guillaume.post('/api/ops', { ops: [
+  await gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId: shop, name: 'Courses', listType: 'shopping' },
     { id: uuid(), type: 'list.create', listId: tasks, name: 'Maison', listType: 'tasks' },
   ] });
   for (const listId of [shop, tasks]) {
-    await guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
+    await gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
   }
   let refs = 0;
   const notify = app.ctx.events.notifyReferences.bind(app.ctx.events);
@@ -58,7 +58,7 @@ test('un compte qui n\'est pas Admin crée un magasin et un rayon ; ils sont com
   assert.ok(sync.stores.some((s) => s.name === 'Marché du samedi' && s.active));
   assert.ok(sync.aisles.some((a) => a.name === 'Produits du monde' && a.active));
   // Et dans l'Administration, comme les autres
-  const admin = (await h.guillaume.get('/api/admin/aisles')).body.items;
+  const admin = (await h.gabriel.get('/api/admin/aisles')).body.items;
   assert.ok(admin.some((a) => a.name === 'Produits du monde'));
   // Journal : nom du compte et type, rien d'une liste
   const lines = h.app.logs.filter((l) => /store_created|aisle_created/.test(l));
@@ -85,7 +85,7 @@ test('doublon refusé (majuscules, accents, espaces) : l\'existant est proposé 
   const twin = await h.lea.post('/api/stores', { name: 'LECLERC drive' });
   assert.deepEqual([twin.status, twin.body.existing], [409, { id: first.body.item.id, name: 'Leclerc Drive' }]);
   // Désactivé par l'Admin : refus, sans le réactiver, sans le proposer
-  await h.guillaume.request('PATCH', `/api/admin/stores/${first.body.item.id}`, { active: false });
+  await h.gabriel.request('PATCH', `/api/admin/stores/${first.body.item.id}`, { active: false });
   const off = await h.lea.post('/api/stores', { name: 'leclerc drive' });
   assert.equal(off.status, 409);
   assert.equal(off.body.error, 'Le magasin « Leclerc Drive » existe déjà mais il est désactivé : demandez à l\'Admin de le réactiver.');
@@ -135,12 +135,12 @@ test('lecture seule : pas de rayon depuis un article ; un magasin seulement pour
 
 test('article d\'une liste « multi » : le nouveau magasin rejoint ses magasins regroupés et peut être choisi', async (t) => {
   const h = await household(t);
-  const leclerc = (await h.guillaume.post('/api/admin/stores', { name: 'Leclerc' })).body.item;
-  const multi = (await h.guillaume.post('/api/admin/stores', { name: 'Tournée', isMulti: true })).body.item;
-  await h.guillaume.request('PATCH', `/api/admin/stores/${multi.id}`, { storeIds: [leclerc.id] });
+  const leclerc = (await h.gabriel.post('/api/admin/stores', { name: 'Leclerc' })).body.item;
+  const multi = (await h.gabriel.post('/api/admin/stores', { name: 'Tournée', isMulti: true })).body.item;
+  await h.gabriel.request('PATCH', `/api/admin/stores/${multi.id}`, { storeIds: [leclerc.id] });
   const listId = uuid();
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId, name: 'Tournée', listType: 'shopping', storeId: multi.id }] });
-  await h.guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: [h.ids.lea], access: { [h.ids.lea]: 'modification' } });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId, name: 'Tournée', listType: 'shopping', storeId: multi.id }] });
+  await h.gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: [h.ids.lea], access: { [h.ids.lea]: 'modification' } });
   const made = (await h.lea.post('/api/stores', { name: 'Boulangerie Martin', listId })).body.item;
   const members = h.app.db.prepare('SELECT store_id FROM store_members WHERE multi_store_id = ? ORDER BY store_id').pluck().all(multi.id);
   assert.deepEqual(members, [leclerc.id, made.id]);
@@ -158,7 +158,7 @@ test('fréquence : 20 créations par heure et par compte (429), les autres compt
   const res = await h.lea.post('/api/aisles', { name: 'Un de trop', listId: h.shop });
   assert.equal(res.status, 429);
   assert.equal(h.app.db.prepare("SELECT COUNT(*) FROM aisles WHERE name = 'Un de trop'").pluck().get(), 0);
-  assert.equal((await h.guillaume.post('/api/stores', { name: 'Autre compte' })).status, 201);
+  assert.equal((await h.gabriel.post('/api/stores', { name: 'Autre compte' })).status, 201);
   // Un doublon refusé ne compte pas
   assert.equal((await h.paul.post('/api/stores', { name: 'magasin 3' })).status, 409);
 });

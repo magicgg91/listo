@@ -16,7 +16,7 @@ import fr from '../public/js/i18n/fr.js';
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 // Code sans les commentaires
 const code = (file) => read(file).split('\n').map((line) => line.replace(/\/\/.*$/, '')).join('\n');
-const me = { id: 1, username: 'guillaume', displayName: 'Guillaume' };
+const me = { id: 1, username: 'gabriel', displayName: 'Gabriel' };
 const store = { id: 3, name: 'Lidl', active: true, isMulti: false };
 
 // Données comme les envoie le serveur : une liste de tâches qui a été une

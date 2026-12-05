@@ -13,19 +13,19 @@ export const MARIE_PASSWORD = 'MotDePasse-marie';
 export const CALLBACK = 'https://claude.ai/api/mcp/auth_callback';
 export const METADATA = `${ORIGIN}/.well-known/oauth-protected-resource/mcp`;
 
-// Guillaume (Admin) : « Courses » (courses, partagée avec Marie en lecture
+// Gabriel (Admin) : « Courses » (courses, partagée avec Marie en lecture
 // seule), « Maison » (tâches, priorité et échéance), « Secret » (rien que
 // lui). Marie : « Perso ».
 export async function household(t, { mcp = true } = {}) {
   const app = await startTestApp(t, { config: { mcp } });
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const marieId = await addUser(app.db, { username: 'marie', password: MARIE_PASSWORD });
   app.db.prepare("UPDATE users SET display_name = 'Marie' WHERE id = ?").run(marieId);
   const marie = app.client();
   await login(marie, 'marie', MARIE_PASSWORD);
   const ids = { courses: uuid(), maison: uuid(), secret: uuid(), perso: uuid(), lait: uuid(), pain: uuid(), piege: uuid(), ampoule: uuid() };
   const ops = (client, list) => client.post('/api/ops', { ops: list.map((op) => ({ id: uuid(), ...op })) });
-  await ops(guillaume, [
+  await ops(gabriel, [
     { type: 'list.create', listId: ids.courses, name: 'Courses', listType: 'shopping' },
     { type: 'item.create', listId: ids.courses, itemId: ids.lait, name: 'Lait', quantity: '2 L', note: 'demi-écrémé', aisleId: 4, ean: '3428272950019' },
     { type: 'item.create', listId: ids.courses, itemId: ids.pain, name: 'Pain', aisleId: 4 },
@@ -36,9 +36,9 @@ export async function household(t, { mcp = true } = {}) {
     { type: 'item.update', itemId: ids.ampoule, priority: 'high', dueDate: '2026-11-05' },
     { type: 'list.create', listId: ids.secret, name: 'Secret', listType: 'tasks' },
   ]);
-  await guillaume.request('PUT', `/api/lists/${ids.courses}/members`, { userIds: [marieId], access: { [marieId]: 'lecture' } });
+  await gabriel.request('PUT', `/api/lists/${ids.courses}/members`, { userIds: [marieId], access: { [marieId]: 'lecture' } });
   await ops(marie, [{ type: 'list.create', listId: ids.perso, name: 'Perso', listType: 'tasks' }]);
-  return { app, guillaume, marie, marieId, ids };
+  return { app, gabriel, marie, marieId, ids };
 }
 
 // Requête HTTP brute (comme Claude : sans cookie, sans Origin)

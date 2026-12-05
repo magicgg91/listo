@@ -39,8 +39,8 @@ const Q = 'p0000000-0000-4000-8000-000000000002';
 const T = 'p0000000-0000-4000-8000-000000000003';
 function sample() {
   const project = {
-    id: P, name: 'DomoPi Articles', role: 'owner', updatedAt: '2026-11-20T10:00:00.000Z', createdAt: '2026-11-20T10:00:00.000Z', deletedAt: null,
-    members: [{ id: 1, displayName: 'Guillaume', role: 'owner', active: true }, { id: 2, displayName: 'Léa', role: 'contributor', active: true }],
+    id: P, name: 'Bricolab Articles', role: 'owner', updatedAt: '2026-11-20T10:00:00.000Z', createdAt: '2026-11-20T10:00:00.000Z', deletedAt: null,
+    members: [{ id: 1, displayName: 'Gabriel', role: 'owner', active: true }, { id: 2, displayName: 'Léa', role: 'contributor', active: true }],
     columns: [{ id: 'c2', name: 'Relecture', color: 'bleu', position: 2048 }, { id: 'c1', name: 'Idées', color: 'orange', position: 1024 }],
     labels: [{ id: 'l1', name: 'Sécurité', color: 'gris' }, { id: 'l2', name: 'Docker', color: 'bleu' }],
   };
@@ -65,15 +65,15 @@ test('écran Projets : projets ouverts, les plus récemment modifiés d\'abord (
   const state = sample();
   assert.deepEqual(liveProjects(state).map((p) => p.id).sort(), [P, Q].sort());
   assert.deepEqual(trashedProjects(state).map((p) => p.id), [T]);
-  // Le nom de DomoPi date du 20, mais une de ses cartes du 23 : il passe devant
+  // Le nom de Bricolab date du 20, mais une de ses cartes du 23 : il passe devant
   assert.equal(lastActivity(state, state.projects.get(P)), '2026-11-23T09:00:00.000Z');
-  assert.deepEqual(sortedProjects(state).map((p) => p.name), ['DomoPi Articles', 'Travaux maison']);
+  assert.deepEqual(sortedProjects(state).map((p) => p.name), ['Bricolab Articles', 'Travaux maison']);
   assert.deepEqual(homeProjects(state, 1).map((p) => p.id), [P]);
   // Un projet absent de projectIds (quitté, supprimé ailleurs) n'est plus montré
   state.projectIds.delete(Q);
   assert.deepEqual(liveProjects(state).map((p) => p.id), [P]);
   // Recherche par nom (sans les accents ni les majuscules)
-  assert.equal(projectMatches(state.projects.get(P), 'domopi'), true);
+  assert.equal(projectMatches(state.projects.get(P), 'bricolab'), true);
   assert.equal(projectMatches(state.projects.get(P), 'travaux'), false);
   assert.equal(projectMatches(state.projects.get(P), ''), true);
   // Nouveautés : celles que le serveur donne (sourdine déjà comptée)
@@ -232,7 +232,7 @@ test('partager un projet : directement la feuille des personnes, trois droits so
   // Textes
   assert.equal(fr['partage.droit.contribuer'], 'Contribuer');
   assert.equal(en['partage.droit.contribuer'], 'Contribute');
-  assert.equal(translate('fr', 'partage.projet.titre', { name: 'DomoPi' }), 'Partager « DomoPi »');
+  assert.equal(translate('fr', 'partage.projet.titre', { name: 'Bricolab' }), 'Partager « Bricolab »');
   assert.match(fr['partage.projet.intro'], /pas de lien public/);
   // Kit : sous la personne, sur toute la largeur, caché quand elle n'est pas cochée
   for (const file of ['public/css/listo.css', 'design/listo.css']) {

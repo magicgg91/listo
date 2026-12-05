@@ -21,8 +21,8 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const code = (file) => read(file).split('\n').map((line) => line.replace(/^\s*\/\/.*$/, '')).join('\n');
 const NOW = '2026-11-25T09:30:00.000Z';
 
-// Copie locale d'exemple : Guillaume (1) a le rôle donné ; carte « a » à
-// Léa, « b » créée par Guillaume ; un commentaire de Léa sur « a »
+// Copie locale d'exemple : Gabriel (1) a le rôle donné ; carte « a » à
+// Léa, « b » créée par Gabriel ; un commentaire de Léa sur « a »
 function sample(role = 'editor', { projects = true } = {}) {
   const state = emptyState();
   const card = (id, extra = {}) => ({
@@ -33,8 +33,8 @@ function sample(role = 'editor', { projects = true } = {}) {
   loadSync(state, {
     serverTime: NOW, listIds: [], lists: [], items: [], stores: [], aisles: [], history: [], features: { notes: true, projects },
     projects: [{
-      id: 'p1', name: 'DomoPi Articles', role, priorityEnabled: false, createdAt: NOW, updatedAt: NOW, deletedAt: null,
-      members: [{ id: 2, displayName: 'Léa', active: true, role: 'owner' }, { id: 1, displayName: 'Guillaume', active: true, role }],
+      id: 'p1', name: 'Bricolab Articles', role, priorityEnabled: false, createdAt: NOW, updatedAt: NOW, deletedAt: null,
+      members: [{ id: 2, displayName: 'Léa', active: true, role: 'owner' }, { id: 1, displayName: 'Gabriel', active: true, role }],
       columns: [{ id: 'c1', name: 'Relecture', color: 'bleu', position: 1024 }], labels: [], cardIds: ['a', 'b'],
     }],
     projectIds: ['p1'],
@@ -45,7 +45,7 @@ function sample(role = 'editor', { projects = true } = {}) {
   });
   return state;
 }
-const ME = { id: 1, displayName: 'Guillaume' };
+const ME = { id: 1, displayName: 'Gabriel' };
 const apply = (state, op, user = ME) => applyOp(state, { id: uuid(), ...op }, { user, now: NOW });
 
 test('copie locale : commentaires selon le rôle (Lecture seule : rien), modifier le sien, supprimer (le sien ; propriétaire : aussi celui des autres), gardés dans la copie enregistrée', () => {

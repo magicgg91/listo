@@ -1,6 +1,6 @@
 # Listo : deux rappels, une seule liste de choix, rappel personnalisé (maquettes)
 
-Maquettes validées par le propriétaire le **4 décembre 2026** pour le cadrage [`docs/cadrage-rappels.md`](../../docs/cadrage-rappels.md) (réponses en section 10). **Les prénoms, listes et rendez-vous montrés sont des exemples** (Guillaume ; lundi 23 novembre 2026). Les planches disent encore « Avant l'heure » ; le nom retenu est « Avant l'échéance » (tâches et cartes) ou « Avant le début » (rendez-vous), voir `avant-echeance.png`.
+Maquettes validées par le propriétaire le **4 décembre 2026** pour le cadrage [`docs/cadrage-rappels.md`](../../docs/cadrage-rappels.md) (réponses en section 10). **Les prénoms, listes et rendez-vous montrés sont des exemples** (Gabriel ; lundi 23 novembre 2026). Les planches disent encore « Avant l'heure » ; le nom retenu est « Avant l'échéance » (tâches et cartes) ou « Avant le début » (rendez-vous), voir `avant-echeance.png`.
 
 | Fichier | Rôle |
 |---|---|

@@ -27,7 +27,7 @@ const code = (file) => read(file).split('\n').map((line) => line.replace(/^\s*\/
 const NOW = '2026-11-23T09:30:00.000Z';
 const TODAY = '2026-11-23';
 
-// --- Une copie locale d'exemple : Guillaume (1) est « Peut modifier » ---
+// --- Une copie locale d'exemple : Gabriel (1) est « Peut modifier » ---
 function sample(role = 'editor', { priority = false } = {}) {
   const state = emptyState();
   const card = (id, extra = {}) => ({
@@ -39,8 +39,8 @@ function sample(role = 'editor', { priority = false } = {}) {
   loadSync(state, {
     serverTime: NOW, listIds: [], lists: [], items: [], stores: [], aisles: [], history: [], features: { notes: true, projects: true },
     projects: [{
-      id: 'p1', name: 'DomoPi Articles', role, priorityEnabled: priority, createdAt: NOW, updatedAt: NOW, deletedAt: null,
-      members: [{ id: 2, displayName: 'Léa', active: true, role: 'owner' }, { id: 1, displayName: 'Guillaume', active: true, role }, { id: 3, displayName: 'Hugo', active: true, role: 'contributor' }, { id: 4, displayName: 'Marc', active: true, role: 'reader' }],
+      id: 'p1', name: 'Bricolab Articles', role, priorityEnabled: priority, createdAt: NOW, updatedAt: NOW, deletedAt: null,
+      members: [{ id: 2, displayName: 'Léa', active: true, role: 'owner' }, { id: 1, displayName: 'Gabriel', active: true, role }, { id: 3, displayName: 'Hugo', active: true, role: 'contributor' }, { id: 4, displayName: 'Marc', active: true, role: 'reader' }],
       columns: [{ id: 'c1', name: 'Relecture', color: 'bleu', position: 1024 }],
       labels: [{ id: 'l1', name: 'Sécurité', color: 'gris' }],
       cardIds: ['a', 'b', 'c', 'd'],
@@ -56,7 +56,7 @@ function sample(role = 'editor', { priority = false } = {}) {
   });
   return state;
 }
-const ME = { id: 1, displayName: 'Guillaume' };
+const ME = { id: 1, displayName: 'Gabriel' };
 const apply = (state, op, user = ME) => applyOp(state, { id: uuid(), ...op }, { user, now: NOW });
 
 // --- Règles pures ---

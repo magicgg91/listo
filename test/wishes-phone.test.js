@@ -53,7 +53,7 @@ test('règles partagées : bénéficiaire, gestionnaire, « reçu »', () => {
   assert.equal(wishForLabel({ isBeneficiary: true }), 'Pour vous');
   assert.equal(wishForLabel({ forDisplayName: 'Léa' }), 'Pour Léa');
   assert.equal(wishForLabel({ forName: 'Lucas' }), 'Pour Lucas');
-  assert.equal(wishForLabel({ members: [{ isOwner: true, displayName: 'Guillaume' }] }), 'Pour Guillaume');
+  assert.equal(wishForLabel({ members: [{ isOwner: true, displayName: 'Gabriel' }] }), 'Pour Gabriel');
 });
 
 test('écran : réservation montrée seulement si la copie en contient ; lien sûr ; boutons de 44 px ; aucun innerHTML', () => {

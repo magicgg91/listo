@@ -215,7 +215,7 @@ test('serveur : chacun modifie son seul réglage ; /api/me et la synchronisation
   assert.deepEqual((await admin.get('/api/me')).body.user.home, expected);
   // Un autre appareil du même compte reçoit le même réglage
   const phone = app.client();
-  await login(phone, 'guillaume', 'MotDePasseAdmin!');
+  await login(phone, 'gabriel', 'MotDePasseAdmin!');
   assert.deepEqual((await phone.get('/api/sync')).body.home, expected);
   // Le compte de Léa n'a pas changé ; son opération ne touche que le sien
   assert.deepEqual((await lea.get('/api/sync')).body.home, defaultHome());

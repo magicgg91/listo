@@ -57,8 +57,8 @@ async function family(t, { push = false } = {}) {
   const pushService = push ? fakePushService() : null;
   const app = await startTestApp(t, push ? { config: { push: true }, pushRequest: pushService } : {});
   if (pushService) pushService.clock = app.clock;
-  const people = { guillaume: { client: await setupAdmin(app), id: 1 } };
-  app.db.prepare("UPDATE users SET display_name = 'Guillaume' WHERE id = 1").run();
+  const people = { gabriel: { client: await setupAdmin(app), id: 1 } };
+  app.db.prepare("UPDATE users SET display_name = 'Gabriel' WHERE id = 1").run();
   for (const [key, name] of [['lea', 'Léa'], ['marc', 'Marc'], ['camille', 'Camille']]) {
     const id = await addUser(app.db, { username: key, password: `MotDePasse-${key}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, id);
@@ -67,7 +67,7 @@ async function family(t, { push = false } = {}) {
     people[key] = { client, id };
   }
   const { lea, marc, camille } = people;
-  const g = people.guillaume.client;
+  const g = people.gabriel.client;
   const maison = uuid();
   const send = async (client, op) => (await client.post('/api/ops', { ops: [{ id: uuid(), ...op }] })).body.results[0];
   await send(g, { type: 'list.create', listId: maison, name: 'Maison', listType: 'tasks', dueEnabled: true, assignEnabled: true });
@@ -115,16 +115,16 @@ test('serveur : plusieurs personnes et chacun son tour enregistrés ; refus sans
 test('chacun son tour : la fois suivante va à celui qui suit la personne qui a coché ; « Passer cette fois » garde la même ; plus de répétition : une personne', async (t) => {
   const f = await family(t);
   const { lea, marc } = f.people;
-  const g = f.people.guillaume;
+  const g = f.people.gabriel;
   const poubelles = uuid();
-  // Ordre : Léa → Marc → Guillaume ; cette fois : Léa (la première)
+  // Ordre : Léa → Marc → Gabriel ; cette fois : Léa (la première)
   assert.equal((await f.send(f.g, { type: 'item.create', listId: f.maison, itemId: poubelles, name: 'Poubelles', dueDate: '2030-01-07', repeat: 'week:1', assignMode: 'turn', assignPeople: [lea.id, marc.id, g.id] })).status, 200);
   assert.deepEqual(f.row(poubelles), { mode: 'turn', people: `${lea.id},${marc.id},${g.id}`, current: lea.id, due: '2030-01-07' });
   // Léa coche : Marc, la semaine suivante
   const done = await f.send(lea.client, { type: 'item.check', itemId: poubelles, checked: true });
   assert.deepEqual([done.repeated, done.nextPerson], ['2030-01-14', marc.id]);
   assert.equal(f.row(poubelles).current, marc.id);
-  // Guillaume fait celle de Marc : la suivante est pour celui qui suit Guillaume (Léa)
+  // Gabriel fait celle de Marc : la suivante est pour celui qui suit Gabriel (Léa)
   await f.send(f.g, { type: 'item.check', itemId: poubelles, checked: true });
   assert.deepEqual([f.row(poubelles).due, f.row(poubelles).current], ['2030-01-21', lea.id]);
   // « Passer cette fois » (la date avance seule) : toujours Léa
@@ -142,7 +142,7 @@ test('chacun son tour : la fois suivante va à celui qui suit la personne qui a 
 test('départ d\'un membre : retiré du tour ou du groupe ; une seule restante : elle seule ; jamais sur le lien public', async (t) => {
   const f = await family(t);
   const { lea, marc } = f.people;
-  const g = f.people.guillaume;
+  const g = f.people.gabriel;
   const tour = uuid();
   const groupe = uuid();
   await f.send(f.g, { type: 'item.create', listId: f.maison, itemId: tour, name: 'Vaisselle', dueDate: '2030-01-07', repeat: 'day', assignMode: 'turn', assignPeople: [lea.id, marc.id, g.id] });
@@ -151,7 +151,7 @@ test('départ d\'un membre : retiré du tour ou du groupe ; une seule restante :
   assert.equal((await lea.client.post(`/api/lists/${f.maison}/leave`, {})).status, 200);
   assert.deepEqual(f.row(tour), { mode: 'turn', people: `${marc.id},${g.id}`, current: marc.id, due: '2030-01-07' });
   assert.deepEqual(f.row(groupe), { mode: 'one', people: null, current: marc.id, due: null });
-  // Marc passe en lecture seule : le tour se réduit à Guillaume, seul
+  // Marc passe en lecture seule : le tour se réduit à Gabriel, seul
   await f.g.request('PUT', `/api/lists/${f.maison}/members`, { userIds: [marc.id], access: { [marc.id]: 'lecture' } });
   assert.deepEqual(f.row(tour), { mode: 'one', people: null, current: g.id, due: '2030-01-07' });
   assert.equal(f.row(groupe).current, null);
@@ -165,7 +165,7 @@ test('départ d\'un membre : retiré du tour ou du groupe ; une seule restante :
 test('notifications : « C\'est votre tour » à la personne suivante (jamais à celle qui coche) ; résumé de 8 h et rappels à chacune', async (t) => {
   const f = await family(t, { push: true });
   const { lea, marc } = f.people;
-  const g = f.people.guillaume;
+  const g = f.people.gabriel;
   const flush = async (ms = GROUP_MS) => {
     f.app.clock.now += ms;
     await f.app.ctx.notify.flushDue();
@@ -175,11 +175,11 @@ test('notifications : « C\'est votre tour » à la personne suivante (jamais à
   await f.send(f.g, { type: 'item.create', listId: f.maison, itemId: poubelles, name: 'Poubelles', dueDate: '2030-01-07', repeat: 'week:1', assignMode: 'turn', assignPeople: [g.id, lea.id, marc.id] });
   await flush();
   f.push.calls.length = 0;
-  // Guillaume coche son tour : Léa reçoit « C'est votre tour » (neutre), personne d'autre ne la reçoit
+  // Gabriel coche son tour : Léa reçoit « C'est votre tour » (neutre), personne d'autre ne la reçoit
   await f.send(f.g, { type: 'item.check', itemId: poubelles, checked: true });
   await flush();
   assert.deepEqual(f.inbox('lea').map((n) => n.title), ['C\'est votre tour dans « Maison »']);
-  assert.equal(f.inbox('guillaume').length, 0);
+  assert.equal(f.inbox('gabriel').length, 0);
   assert.ok(f.inbox('marc').every((n) => !/votre tour/.test(n.title)));
   // Avec le détail : le nom de la tâche
   assert.equal((await marc.client.request('PUT', '/api/push/settings', { detail: true })).status, 200);
@@ -201,7 +201,7 @@ test('notifications : « C\'est votre tour » à la personne suivante (jamais à
   await f.app.ctx.notify.runDigest();
   await f.app.ctx.push.idle();
   const digest = (who) => f.inbox(who).find((n) => /tâche/.test(n.title));
-  assert.equal(digest('guillaume').title, '1 tâche en retard', 'le garage (à plusieurs)');
+  assert.equal(digest('gabriel').title, '1 tâche en retard', 'le garage (à plusieurs)');
   assert.equal(digest('lea').title, '1 tâche en retard', 'le garage (à plusieurs)');
   assert.deepEqual([digest('marc').title, digest('marc').body], ['1 tâche en retard', 'Poubelles'], 'les poubelles (son tour), pas le garage');
   // Rappels : à chacune des personnes (plusieurs), à celle de cette fois (tour)
@@ -242,25 +242,25 @@ test('copie locale : le tour passe au coché (hors ligne), « Les miennes » et 
 test('Claude : together et turn en lecture et en écriture ; refus de tout l\'appel sinon', async (t) => {
   const h = await mcpHousehold(t);
   const marieId = h.marieId;
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'list.update', listId: h.ids.maison, assignEnabled: true, dueEnabled: true }] });
-  h.app.db.prepare("UPDATE users SET display_name = 'Guillaume' WHERE id = 1").run();
-  await h.guillaume.request('PUT', `/api/lists/${h.ids.maison}/members`, { userIds: [marieId], access: { [marieId]: 'modification' } });
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'list.update', listId: h.ids.maison, assignEnabled: true, dueEnabled: true }] });
+  h.app.db.prepare("UPDATE users SET display_name = 'Gabriel' WHERE id = 1").run();
+  await h.gabriel.request('PUT', `/api/lists/${h.ids.maison}/members`, { userIds: [marieId], access: { [marieId]: 'modification' } });
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   const toolError = (r) => (r.body.result?.isError ? r.body.result.content[0].text : null);
   const added = data(await c.tool('add_items', { list_id: h.ids.maison, items: [
-    { name: 'Garage', together: ['marie', 'Guillaume'] },
-    { name: 'Poubelles', due_date: '2030-01-07', repeat: { every: 'week' }, turn: ['Marie', 'Guillaume'] },
+    { name: 'Garage', together: ['marie', 'Gabriel'] },
+    { name: 'Poubelles', due_date: '2030-01-07', repeat: { every: 'week' }, turn: ['Marie', 'Gabriel'] },
   ] }));
-  assert.deepEqual(added.results.map((r) => [r.together ?? null, r.turn ?? null, r.assigned_to ?? null]), [[['Marie', 'Guillaume'], null, null], [null, ['Marie', 'Guillaume'], 'Marie']]);
+  assert.deepEqual(added.results.map((r) => [r.together ?? null, r.turn ?? null, r.assigned_to ?? null]), [[['Marie', 'Gabriel'], null, null], [null, ['Marie', 'Gabriel'], 'Marie']]);
   const listed = data(await c.tool('read_list', { list_id: h.ids.maison })).items;
-  assert.deepEqual(listed.find((i) => i.name === 'Garage').together, ['Marie', 'Guillaume']);
-  assert.deepEqual(listed.find((i) => i.name === 'Poubelles').turn, ['Marie', 'Guillaume']);
+  assert.deepEqual(listed.find((i) => i.name === 'Garage').together, ['Marie', 'Gabriel']);
+  assert.deepEqual(listed.find((i) => i.name === 'Poubelles').turn, ['Marie', 'Gabriel']);
   // Refus : tour sans répétition, prénom inconnu, un seul prénom, les deux à la fois
   const before = h.app.db.prepare('SELECT COUNT(*) FROM items').pluck().get();
-  assert.equal(toolError(await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'A' }, { name: 'B', turn: ['Marie', 'Guillaume'] }] })), TURN_NEEDS_REPEAT);
+  assert.equal(toolError(await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'A' }, { name: 'B', turn: ['Marie', 'Gabriel'] }] })), TURN_NEEDS_REPEAT);
   assert.match(toolError(await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'C', together: ['Marie', 'Zorro'] }] })), /Personne inconnue/);
   assert.equal((await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'D', together: ['Marie'] }] })).body.error?.code, -32602);
-  assert.equal((await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'E', together: ['Marie', 'Guillaume'], turn: ['Marie', 'Guillaume'] }] })).body.error?.code, -32602);
+  assert.equal((await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'E', together: ['Marie', 'Gabriel'], turn: ['Marie', 'Gabriel'] }] })).body.error?.code, -32602);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM items').pluck().get(), before, 'rien d\'écrit');
   // Modifier : passer le garage en « une personne »
   const garage = listed.find((i) => i.name === 'Garage');

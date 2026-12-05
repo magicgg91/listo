@@ -3,7 +3,7 @@
 // d'éléments existants. La règle est celle de l'application
 // (itemOptionsError, server/lists.js).
 //
-// Foyer (mcp-helpers.js) : Guillaume (Admin) a « Courses » (courses, Marie en
+// Foyer (mcp-helpers.js) : Gabriel (Admin) a « Courses » (courses, Marie en
 // lecture seule), « Maison » (tâches, priorité et échéance activées ;
 // « Ampoule » : élevée, 2026-11-05) et « Secret » (tâches, sans option) ;
 // Marie a « Perso ».
@@ -28,7 +28,7 @@ const countItems = (h, listId) => h.app.db.prepare('SELECT COUNT(*) FROM items W
 
 async function writer(t) {
   const h = await household(t);
-  const tokens = await connect(h, h.guillaume, PASSWORD, write());
+  const tokens = await connect(h, h.gabriel, PASSWORD, write());
   const c = claude(h, tokens.access_token);
   return { h, c, tokens };
 }

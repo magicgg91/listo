@@ -21,11 +21,11 @@ const uuid = () => crypto.randomUUID();
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const INVALID = 'Réglage « Après l\'ajout » invalide.';
 
-// Guillaume (propriétaire) ; Léa « Peut modifier » ; Paul « Lecture seule » ;
+// Gabriel (propriétaire) ; Léa « Peut modifier » ; Paul « Lecture seule » ;
 // Marc, sans accès. Une liste de tâches, une liste de courses.
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const ids = {};
   const clients = {};
   for (const name of ['lea', 'paul', 'marc']) {
@@ -35,12 +35,12 @@ async function household(t) {
   }
   const tasks = uuid();
   const shopping = uuid();
-  await guillaume.post('/api/ops', { ops: [
+  await gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId: tasks, name: 'Maison', listType: 'tasks' },
     { id: uuid(), type: 'list.create', listId: shopping, name: 'Courses', listType: 'shopping' },
   ] });
   for (const listId of [tasks, shopping]) {
-    await guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
+    await gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
   }
   const notified = [];
   const notify = app.ctx.events.notifyList.bind(app.ctx.events);
@@ -49,7 +49,7 @@ async function household(t) {
     notify(listId, options);
   };
   const modeOf = (listId) => app.db.prepare('SELECT add_mode FROM lists WHERE id = ?').pluck().get(listId);
-  return { app, guillaume, ...clients, ids, tasks, shopping, notified, modeOf };
+  return { app, gabriel, ...clients, ids, tasks, shopping, notified, modeOf };
 }
 
 // Résultat d'une opération, sans son identifiant ni le nom du texte de refus (code)
@@ -130,19 +130,19 @@ test('création : « Rester sur la liste » pour une liste de courses, « Ouvrir
   const h = await household(t);
   assert.equal(h.modeOf(h.shopping), 'quick');
   assert.equal(h.modeOf(h.tasks), 'detail');
-  const sync = (await h.guillaume.get('/api/sync')).body.lists;
+  const sync = (await h.gabriel.get('/api/sync')).body.lists;
   assert.equal(sync.find((l) => l.id === h.shopping).addMode, 'quick');
   assert.equal(sync.find((l) => l.id === h.tasks).addMode, 'detail');
   const quickTasks = uuid();
   const detailShop = uuid();
-  assert.equal((await run(h.guillaume, { type: 'list.create', listId: quickTasks, name: 'Idées', listType: 'tasks', addMode: 'quick' })).status, 200);
-  assert.equal((await run(h.guillaume, { type: 'list.create', listId: detailShop, name: 'Bricolage', listType: 'shopping', addMode: 'detail' })).status, 200);
+  assert.equal((await run(h.gabriel, { type: 'list.create', listId: quickTasks, name: 'Idées', listType: 'tasks', addMode: 'quick' })).status, 200);
+  assert.equal((await run(h.gabriel, { type: 'list.create', listId: detailShop, name: 'Bricolage', listType: 'shopping', addMode: 'detail' })).status, 200);
   assert.equal(h.modeOf(quickTasks), 'quick');
   assert.equal(h.modeOf(detailShop), 'detail');
   // Valeur inconnue : refusée, rien n'est écrit
   for (const bad of ['rapide', 'QUICK', '', null, true, 1, ['quick'], { mode: 'quick' }]) {
     const listId = uuid();
-    assert.deepEqual(await run(h.guillaume, { type: 'list.create', listId, name: 'X', listType: 'tasks', addMode: bad }), { status: 400, error: INVALID }, JSON.stringify(bad));
+    assert.deepEqual(await run(h.gabriel, { type: 'list.create', listId, name: 'X', listType: 'tasks', addMode: bad }), { status: 400, error: INVALID }, JSON.stringify(bad));
     assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM lists WHERE id = ?').pluck().get(listId), 0);
   }
   assert.deepEqual(ADD_MODES, ['quick', 'detail']);
@@ -150,22 +150,22 @@ test('création : « Rester sur la liste » pour une liste de courses, « Ouvrir
 
 test('modification : propriétaire seulement ; contributeur et invité 403, non-membre « Liste introuvable », valeur inconnue 400', async (t) => {
   const h = await household(t);
-  assert.deepEqual(await run(h.guillaume, { type: 'list.update', listId: h.tasks, addMode: 'quick' }), { status: 200 });
+  assert.deepEqual(await run(h.gabriel, { type: 'list.update', listId: h.tasks, addMode: 'quick' }), { status: 200 });
   assert.equal(h.modeOf(h.tasks), 'quick');
   assert.ok(h.notified.includes(h.tasks), 'membres prévenus en temps réel');
   assert.deepEqual(await run(h.lea, { type: 'list.update', listId: h.tasks, addMode: 'detail' }), { status: 403, error: 'Seul le propriétaire de la liste peut faire cela.' });
   assert.deepEqual(await run(h.paul, { type: 'list.update', listId: h.tasks, addMode: 'detail' }), { status: 403, error: 'Seul le propriétaire de la liste peut faire cela.' });
   assert.deepEqual(await run(h.marc, { type: 'list.update', listId: h.tasks, addMode: 'detail' }), { status: 404, error: 'Liste introuvable.' });
   for (const bad of ['rapide', '', null, false, 2]) {
-    assert.deepEqual(await run(h.guillaume, { type: 'list.update', listId: h.tasks, addMode: bad }), { status: 400, error: INVALID }, JSON.stringify(bad));
+    assert.deepEqual(await run(h.gabriel, { type: 'list.update', listId: h.tasks, addMode: bad }), { status: 400, error: INVALID }, JSON.stringify(bad));
   }
   assert.equal(h.modeOf(h.tasks), 'quick', 'aucun refus n\'a rien écrit');
   // Autre modification sans le réglage : il ne change pas ; changer de catégorie non plus
-  assert.equal((await run(h.guillaume, { type: 'list.update', listId: h.tasks, name: 'Maison 2' })).status, 200);
-  assert.equal((await run(h.guillaume, { type: 'list.update', listId: h.tasks, listType: 'shopping' })).status, 200);
+  assert.equal((await run(h.gabriel, { type: 'list.update', listId: h.tasks, name: 'Maison 2' })).status, 200);
+  assert.equal((await run(h.gabriel, { type: 'list.update', listId: h.tasks, listType: 'shopping' })).status, 200);
   assert.equal(h.modeOf(h.tasks), 'quick');
   // Courses comprises
-  assert.equal((await run(h.guillaume, { type: 'list.update', listId: h.shopping, addMode: 'detail' })).status, 200);
+  assert.equal((await run(h.gabriel, { type: 'list.update', listId: h.shopping, addMode: 'detail' })).status, 200);
   assert.equal(h.modeOf(h.shopping), 'detail');
 });
 
@@ -173,7 +173,7 @@ test('option changée par un autre téléphone : visible à la synchronisation s
   const h = await household(t);
   const modeFor = async (client) => (await client.get('/api/sync')).body.lists.find((l) => l.id === h.tasks).addMode;
   assert.equal(await modeFor(h.lea), 'detail');
-  await run(h.guillaume, { type: 'list.update', listId: h.tasks, addMode: 'quick' });
+  await run(h.gabriel, { type: 'list.update', listId: h.tasks, addMode: 'quick' });
   assert.equal(await modeFor(h.lea), 'quick');
   assert.equal(await modeFor(h.paul), 'quick');
   // Sur le téléphone : la copie locale reçoit la liste telle quelle ; l'écran
@@ -183,8 +183,8 @@ test('option changée par un autre téléphone : visible à la synchronisation s
 
 test('duplication : la copie garde « Après l\'ajout »', async (t) => {
   const h = await household(t);
-  await run(h.guillaume, { type: 'list.update', listId: h.shopping, addMode: 'detail' });
-  const res = await h.guillaume.post(`/api/lists/${h.shopping}/duplicate`, { name: 'Courses (copie)' });
+  await run(h.gabriel, { type: 'list.update', listId: h.shopping, addMode: 'detail' });
+  const res = await h.gabriel.post(`/api/lists/${h.shopping}/duplicate`, { name: 'Courses (copie)' });
   assert.equal(res.status, 201, res.text);
   assert.equal(h.modeOf(res.body.list.id), 'detail');
   assert.equal(res.body.list.addMode, 'detail');

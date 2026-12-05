@@ -237,7 +237,7 @@ export function takeTheirCardDescription(cardId) {
 }
 
 // « Garder les deux » : ma version est ajoutée SOUS la leur, après une
-// ligne « Version de Guillaume, 25 nov. 21:04 » (heading : cette ligne,
+// ligne « Version de Gabriel, 25 nov. 21:04 » (heading : cette ligne,
 // écrite par l'écran dans sa langue) ; le tout tronqué à la taille
 // permise
 export async function keepBothCardDescriptions(cardId, heading) {

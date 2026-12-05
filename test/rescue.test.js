@@ -58,7 +58,7 @@ test('clé perdue puis recréée : 2FA refusée sans erreur interne, lien public
   // Avant : Admin avec 2FA active, une liste partagée par lien
   let listo = await start(t, dbPath, oldKey);
   const admin = createClient(listo.base);
-  await admin.post('/api/setup', { code: SETUP_CODE, username: 'guillaume', password: 'MotDePasseAdmin!', displayName: 'Guillaume' });
+  await admin.post('/api/setup', { code: SETUP_CODE, username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' });
   await admin.post('/api/me/2fa/enable');
   const user = listo.db.prepare('SELECT * FROM users').get();
   const code = totpCode(openTotpSecret(listo.ctx, user), totpStep(Date.now()));
@@ -72,7 +72,7 @@ test('clé perdue puis recréée : 2FA refusée sans erreur interne, lien public
   // Après : la clé a été perdue, Listo en a créé une nouvelle
   listo = await start(t, dbPath, crypto.randomBytes(32));
   const again = createClient(listo.base);
-  const step1 = await login(again, 'guillaume', 'MotDePasseAdmin!');
+  const step1 = await login(again, 'gabriel', 'MotDePasseAdmin!');
   assert.equal(step1.status, 200);
   assert.equal(step1.body.twoFactorRequired, true);
   const step2 = await again.post('/api/login/2fa', { code: '123456' });
@@ -82,13 +82,13 @@ test('clé perdue puis recréée : 2FA refusée sans erreur interne, lien public
   assert.equal((await createClient(listo.base).get(`/api/public/${token}`)).status, 200);
 
   // Secours : mot de passe provisoire et 2FA retirée, par la commande du serveur
-  const { stdout } = await run(process.execPath, ['server/admin-secours.js', 'guillaume', '--retirer-2fa'], {
+  const { stdout } = await run(process.execPath, ['server/admin-secours.js', 'gabriel', '--retirer-2fa'], {
     cwd: ROOT, env: { PATH: process.env.PATH, LISTO_DB_PATH: dbPath },
   });
   const provisional = stdout.match(/^ {4}(\S{16})$/m)[1];
   assert.match(stdout, /double authentification de ce compte est désactivée/);
   const rescued = createClient(listo.base);
-  const res = await login(rescued, 'guillaume', provisional);
+  const res = await login(rescued, 'gabriel', provisional);
   assert.equal(res.status, 200);
   assert.equal(res.body.user.mustChangePassword, true, 'à changer tout de suite');
   assert.equal(res.body.user.totpEnabled, false);
@@ -104,7 +104,7 @@ test('clé perdue puis recréée : 2FA refusée sans erreur interne, lien public
   const fresh = await rescued.request('PUT', `/api/lists/${listId}/share`, {});
   assert.match(fresh.body.share.url, /\/p\//);
   // Nom anglais de l'option (--remove-2fa) et messages selon LISTO_LANG
-  const english = await run(process.execPath, ['server/admin-secours.js', 'guillaume', '--remove-2fa'], {
+  const english = await run(process.execPath, ['server/admin-secours.js', 'gabriel', '--remove-2fa'], {
     cwd: ROOT, env: { PATH: process.env.PATH, LISTO_DB_PATH: dbPath, LISTO_LANG: 'en' },
   });
   assert.match(english.stdout, /^ {4}\S{16}$/m);
@@ -124,13 +124,13 @@ test('commande de secours : les connexions Claude du compte sont révoquées (mi
   const db = openDatabase(dbPath);
   const now = new Date().toISOString();
   const later = new Date(Date.now() + 3600 * 1000).toISOString();
-  db.prepare("INSERT INTO users (id, username, display_name, password_hash) VALUES (1, 'guillaume', 'Guillaume', 'x')").run();
+  db.prepare("INSERT INTO users (id, username, display_name, password_hash) VALUES (1, 'gabriel', 'Gabriel', 'x')").run();
   db.prepare("INSERT INTO oauth_clients (client_id, kind, redirect_uris, created_at) VALUES ('dcr_x', 'dcr', '[]', ?)").run(now);
   db.prepare(`INSERT INTO oauth_grants (id, user_id, client_id, app_key, client_host, redirect_host, scope, all_lists, created_at)
     VALUES (1, 1, 'dcr_x', 'dcr:claude.ai', 'claude.ai', 'claude.ai', 'lists:read', 1, ?)`).run(now);
   db.prepare("INSERT INTO oauth_tokens (token_hash, grant_id, kind, resource, scope, created_at, expires_at) VALUES ('h', 1, 'access', 'r', 'lists:read', ?, ?)").run(now, later);
   db.close();
-  await run(process.execPath, ['server/admin-secours.js', 'guillaume'], { cwd: ROOT, env: { PATH: process.env.PATH, LISTO_DB_PATH: dbPath } });
+  await run(process.execPath, ['server/admin-secours.js', 'gabriel'], { cwd: ROOT, env: { PATH: process.env.PATH, LISTO_DB_PATH: dbPath } });
   const after = openDatabase(dbPath);
   assert.ok(after.prepare('SELECT revoked_at FROM oauth_grants WHERE id = 1').pluck().get(), 'connexion révoquée');
   assert.ok(after.prepare("SELECT revoked_at FROM oauth_tokens WHERE token_hash = 'h'").pluck().get(), 'jeton révoqué');

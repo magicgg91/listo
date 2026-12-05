@@ -10,7 +10,7 @@
 // l'est pas), le non-membre et l'Admin non membre (404).
 //
 // Foyer : Léa (propriétaire), Zoé (« Peut modifier »), Hugo (Contributeur),
-// Marc (« Lecture seule »), Paul (n'a rien), Guillaume (Admin, n'a rien).
+// Marc (« Lecture seule »), Paul (n'a rien), Gabriel (Admin, n'a rien).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,8 +26,8 @@ const statusOf = (res) => [res.status, res.code ?? null];
 
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume: { client: guillaume, id: 1 } };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel: { client: gabriel, id: 1 } };
   for (const [key, name] of PEOPLE) {
     const id = await addUser(app.db, { username: key, password: `MotDePasse-${key}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, id);
@@ -50,7 +50,7 @@ async function household(t) {
   const cardRow = (cardId) => app.db.prepare('SELECT * FROM cards WHERE id = ?').get(cardId);
   async function project() {
     const projectId = uuid();
-    assert.equal((await one('lea', { type: 'project.create', projectId, name: 'DomoPi Articles' })).status, 200);
+    assert.equal((await one('lea', { type: 'project.create', projectId, name: 'Bricolab Articles' })).status, 200);
     assert.equal((await share(projectId, { zoe: 'modification', hugo: 'contribution', marc: 'lecture' })).status, 200);
     const col = app.db.prepare('SELECT id FROM project_columns WHERE project_id = ? ORDER BY position').pluck().get(projectId);
     return { projectId, col };
@@ -83,7 +83,7 @@ async function matrix(h, make, { setup = {} } = {}) {
     ['lea', 'other', 200], ['zoe', 'other', 200],
     ['hugo', 'own', 200], ['hugo', 'assigned', 200], ['hugo', 'other', 403, 'ops.carteModifierSiennes'],
     ['marc', 'other', 403, 'ops.projetLectureSeule'],
-    ['paul', 'other', 404, 'ops.carteIntrouvable'], ['guillaume', 'other', 404, 'ops.carteIntrouvable'],
+    ['paul', 'other', 404, 'ops.carteIntrouvable'], ['gabriel', 'other', 404, 'ops.carteIntrouvable'],
   ];
   for (const [who, kind, status, code] of expect) {
     const ids = await h.cases(p, setup);
@@ -169,7 +169,7 @@ test('liens (link.create, link.update, link.delete) : mêmes droits que modifier
   const p = await h.project();
   const expect = [
     ['lea', 'other', 200], ['zoe', 'other', 200], ['hugo', 'own', 200], ['hugo', 'assigned', 200],
-    ['hugo', 'other', 403], ['marc', 'other', 403], ['paul', 'other', 404], ['guillaume', 'other', 404],
+    ['hugo', 'other', 403], ['marc', 'other', 403], ['paul', 'other', 404], ['gabriel', 'other', 404],
   ];
   for (const type of ['link.update', 'link.delete']) {
     for (const [who, kind, status] of expect) {
@@ -197,7 +197,7 @@ test('priorité (card.update priority) : seulement quand l\'option du projet est
   // Matrice (option allumée sur un projet neuf à chaque cas)
   const q = await h.project();
   await h.one('lea', { type: 'project.update', projectId: q.projectId, priorityEnabled: true });
-  for (const [who, kind, status] of [['lea', 'other', 200], ['zoe', 'other', 200], ['hugo', 'own', 200], ['hugo', 'assigned', 200], ['hugo', 'other', 403], ['marc', 'other', 403], ['paul', 'other', 404], ['guillaume', 'other', 404]]) {
+  for (const [who, kind, status] of [['lea', 'other', 200], ['zoe', 'other', 200], ['hugo', 'own', 200], ['hugo', 'assigned', 200], ['hugo', 'other', 403], ['marc', 'other', 403], ['paul', 'other', 404], ['gabriel', 'other', 404]]) {
     const ids = await h.cases(q);
     assert.equal((await h.one(who, { type: 'card.update', cardId: ids[kind], priority: 'low' })).status, status, `${who} / ${kind}`);
   }
@@ -211,7 +211,7 @@ test('personnes : seulement le propriétaire, « Peut modifier » et Contributeu
   const cardId = await h.card(p);
   const ids = (...keys) => keys.map((k) => h.people[k].id);
   assert.equal((await h.one('lea', { type: 'card.assign', cardId, userIds: ids('lea', 'zoe', 'hugo') })).status, 200);
-  for (const who of ['marc', 'paul', 'guillaume']) {
+  for (const who of ['marc', 'paul', 'gabriel']) {
     assert.deepEqual(statusOf(await h.one('lea', { type: 'card.assign', cardId, userIds: ids('lea', who) })), [400, 'ops.personneNonAttribuableProjet'], who);
   }
   assert.deepEqual(h.app.db.prepare('SELECT user_id FROM card_assignees WHERE card_id = ? ORDER BY position').pluck().all(cardId), ids('lea', 'zoe', 'hugo'));
@@ -466,7 +466,7 @@ test('synchronisation : détails champ par champ pour tous les membres (Lecture 
     assert.deepEqual([synced.description, synced.descriptionVersion, synced.descriptionByName, synced.descriptionByMe], ['Texte', 2, 'Léa', false], who);
   }
   assert.equal((await h.sync('lea')).cards.find((c) => c.id === cardId).descriptionByMe, true);
-  for (const who of ['paul', 'guillaume']) assert.ok(!(await h.sync(who)).cards.some((c) => c.id === cardId), who);
+  for (const who of ['paul', 'gabriel']) assert.ok(!(await h.sync(who)).cards.some((c) => c.id === cardId), who);
 });
 
 test('plafond des enregistrements de description : au-delà, tout le lot est refusé (429) et rien n\'est appliqué', async (t) => {

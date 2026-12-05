@@ -15,12 +15,12 @@ Maquettes du 23 novembre 2026 pour le cadrage `docs/cadrage-accueil-notes-notifi
 
 ## Captures
 
-- `accueil-1` : « Bonjour Guillaume », la date, la pastille « À jour » et la cloche avec « 3 ». Quatre tuiles : Échéances (En retard 2 en rouge, Aujourd'hui 3 en vert, Plus tard 8 en gris), Listes (Courses, Tâches avec le point des nouveautés, Envies), Notes (« 12 notes », les deux dernières, « Nouvelle note »), Compte (Mon compte, Notifications, Réglages ; le nombre non lu n'est que sur la cloche). Bandeau du bas, Accueil choisi (ajouté sur l'Accueil le 23 novembre 2026, après essai sur iPhone), sans loupe.
+- `accueil-1` : « Bonjour Gabriel », la date, la pastille « À jour » et la cloche avec « 3 ». Quatre tuiles : Échéances (En retard 2 en rouge, Aujourd'hui 3 en vert, Plus tard 8 en gris), Listes (Courses, Tâches avec le point des nouveautés, Envies), Notes (« 12 notes », les deux dernières, « Nouvelle note »), Compte (Mon compte, Notifications, Réglages ; le nombre non lu n'est que sur la cloche). Bandeau du bas, Accueil choisi (ajouté sur l'Accueil le 23 novembre 2026, après essai sur iPhone), sans loupe.
 - `accueil-2` : nouveau compte : « Aucune échéance », « Aucune liste » et « Nouvelle liste », « Aucune note » et « Nouvelle note », cloche sans pastille.
 - `accueil-3` : retirée le 23 novembre 2026 : « Nouvelle note » de la tuile Notes ouvre directement une nouvelle note (écran `note-1`, curseur dans le texte), comme « + ».
 - `notes-1` : écran Notes : corbeille (2), menu ⋮ (« Trier »), « Épinglées » puis « Autres notes », une note modifiée par Léa (pastille et « Modifiée par Léa »), une note en lecture seule, « + » (Nouvelle note) dans la barre du haut comme sur « Listes », loupe à droite au-dessus du bandeau.
 - `notes-3` : Corbeille des notes : date et jours restants, « Partagée avec 2 personnes », Supprimer définitivement / Restaurer, « Vider la corbeille ».
-- `note-1` : une note (« Vacances en Bretagne », à Léa, que Guillaume peut modifier) : « Personnes », « Enregistré », lien cliquable, « Modifiée par Léa · il y a 5 min ».
+- `note-1` : une note (« Vacances en Bretagne », à Léa, que Gabriel peut modifier) : « Personnes », « Enregistré », lien cliquable, « Modifiée par Léa · il y a 5 min ».
 - `note-2` : conflit : « À vérifier », bandeau « Léa vient de modifier cette note », choix Garder la mienne / Prendre la leur / Garder les deux, « Décider plus tard ».
 - `notifications-1` : Aujourd'hui, Hier, Samedi 21 novembre ; trois non lues (point, texte en gras, icône bleue) ; « Tout marquer comme lu » ; une ligne glissée qui montre « Effacer » ; « Tout effacer » en bas.
 - `notifications-2` : « Aucune notification ».
@@ -32,7 +32,7 @@ Maquettes du 23 novembre 2026 pour le cadrage `docs/cadrage-accueil-notes-notifi
 
 ## Choix faits dans les maquettes
 
-- En-tête de l'Accueil : le bonjour seul sur sa ligne, la date dessous avec la pastille et la cloche à droite. Avec la pastille et la cloche sur la même ligne, « Bonjour Guillaume » ne tenait pas sur 390 px.
+- En-tête de l'Accueil : le bonjour seul sur sa ligne, la date dessous avec la pastille et la cloche à droite. Avec la pastille et la cloche sur la même ligne, « Bonjour Gabriel » ne tenait pas sur 390 px.
 - Lignes des tuiles en pilule, comme tous les boutons depuis le 11 novembre. Nombres en pastille : rouge En retard, vert Aujourd'hui, bleu Notifications non lues, gris ailleurs. Le libellé dit toujours ce que compte le nombre.
 - « Lecture seule » des notes : icône œil (`#i-eye`), comme les listes. Le cadrage parle d'un cadenas.
 - « Nouvelle note » : « + » rond plein dans la barre du haut, comme « Listes » (choix du propriétaire du 23 novembre 2026, au lieu d'un gros bouton en bas).

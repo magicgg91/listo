@@ -22,8 +22,8 @@
 //   champs (Personnes, Échéance, Étiquettes, Priorité), puis Description et
 //   Liens.
 // - Ordinateur : une fenêtre au centre, par-dessus le projet (qui reste
-//   ouvert dessous) : à gauche le titre, « dans Relecture · DomoPi
-//   Articles · créée par Guillaume le 2 octobre », Description et Liens ; à
+//   ouvert dessous) : à gauche le titre, « dans Relecture · Bricolab
+//   Articles · créée par Gabriel le 2 octobre », Description et Liens ; à
 //   droite, dans cet ordre (décision du propriétaire du 25 novembre 2026,
 //   aucun bouton en double), Colonne, Personnes, Étiquettes, Échéance,
 //   Priorité (option allumée), puis Actions (« Déplacer vers… » M,
@@ -571,7 +571,7 @@ function readOnlyNote(card, project) {
   return h('p', { class: 'note kc__readonly' }, icon('eye', 'icon--sm'), h('span', {}, text));
 }
 
-// « dans Publiés · DomoPi Articles · créée par Guillaume le 2 octobre »
+// « dans Publiés · Bricolab Articles · créée par Gabriel le 2 octobre »
 function wherePhrase(card, project) {
   const column = (project.columns ?? []).find((c) => c.id === card.columnId);
   const date = formatDate(new Date(card.createdAt), { day: 'numeric', month: 'long' });

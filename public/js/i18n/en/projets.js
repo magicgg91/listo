@@ -366,7 +366,7 @@ export default {
   'projets.commentaire.supprimer.texte': 'It disappears for every member of the project.',
   'projets.commentaire.supprimer.autre': '{name}\'s comment disappears for every member of the project.',
   'projets.commentaire.supprime': 'Comment deleted',
-  // Comment imported by an AI assistant: “Nov 9 · imported by Guillaume”
+  // Comment imported by an AI assistant: “Nov 9 · imported by Gabriel”
   'projets.commentaire.importe': '{date} · imported by {name}',
   // Dates of comments and history: “yesterday, 9:14 PM”, “Mon, Nov 23, 10:40 PM”
   'projets.quand.hier': 'yesterday, {time}',

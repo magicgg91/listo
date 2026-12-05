@@ -119,10 +119,10 @@ test('migration 53 : colonne dictation_enabled, 0 pour tous (désactivée au dé
   assert.match(read('server/features.js'), /dictation: 'dictation_enabled'/);
 });
 
-// Guillaume (Admin), Léa (Utilisatrice)
+// Gabriel (Admin), Léa (Utilisatrice)
 async function family(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const leaId = await addUser(app.db, { username: 'lea', password: pass('lea'), displayName: 'Léa' });
   const lea = app.client();
   await login(lea, 'lea', pass('lea'));
@@ -131,7 +131,7 @@ async function family(t) {
     const { id, ...result } = res.body.results?.[0] ?? { status: res.status };
     return result;
   };
-  return { app, guillaume, lea, leaId, run };
+  return { app, gabriel, lea, leaId, run };
 }
 
 test('opération en ligne : chacun son seul réglage ; /api/me et la synchronisation le donnent ; l\'Admin ne le voit pas ; invité selon la règle', async (t) => {
@@ -141,13 +141,13 @@ test('opération en ligne : chacun son seul réglage ; /api/me et la synchronisa
   assert.deepEqual(await f.run(f.lea, { type: 'account.features', dictation: true }), { status: 200 });
   assert.equal((await f.lea.get('/api/me')).body.user.features.dictation, true);
   assert.equal((await f.lea.get('/api/sync')).body.features.dictation, true);
-  assert.equal((await f.guillaume.get('/api/sync')).body.features.dictation, false, 'Guillaume : rien ne change');
+  assert.equal((await f.gabriel.get('/api/sync')).body.features.dictation, false, 'Gabriel : rien ne change');
   assert.deepEqual(f.app.db.prepare('SELECT dictation_enabled FROM users ORDER BY id').pluck().all(), [0, 1]);
   // Jamais le réglage d'un autre (le compte vient de la session) ; booléens seulement
   assert.equal((await f.run(f.lea, { type: 'account.features', dictation: false, userId: 1 })).status, 400);
   assert.equal((await f.run(f.lea, { type: 'account.features', dictation: 'non' })).status, 400);
   // L'Admin : la page du compte ne montre pas ce choix personnel
-  const page = await f.guillaume.get('/api/admin/users');
+  const page = await f.gabriel.get('/api/admin/users');
   assert.equal(page.status, 200, page.text);
   const described = page.body.users.find((user) => user.id === f.leaId);
   assert.equal(described.used.dictation, undefined);
@@ -161,7 +161,7 @@ test('opération en ligne : chacun son seul réglage ; /api/me et la synchronisa
   assert.equal((await f.lea.get('/api/sync')).body.features.dictation, false);
   // Invité : avec les Listes ou les Notes, sinon refusé (403)
   for (const [name, allowed, status] of [['max', { projects: true }, 403], ['ines', { notes: true }, 200], ['noe', { lists: true }, 200]]) {
-    const res = await f.guillaume.post('/api/admin/users', { username: `${name}.login`, displayName: name, role: 'guest', password: pass(name), allowed });
+    const res = await f.gabriel.post('/api/admin/users', { username: `${name}.login`, displayName: name, role: 'guest', password: pass(name), allowed });
     assert.equal(res.status, 201, res.text);
     f.app.db.prepare('UPDATE users SET must_change_password = 0 WHERE id = ?').run(res.body.user.id);
     assert.equal(f.app.db.prepare('SELECT dictation_enabled FROM users WHERE id = ?').pluck().get(res.body.user.id), 0, name);

@@ -19,12 +19,12 @@ const uuid = () => crypto.randomUUID();
 // Refus : noms des textes ; l'application et Claude les donnent en français
 const [SUBTASK_NOT_HERE, SUBTASKS_OFF, BAD_PARENT, PARENT_IS_SUBTASK, HAS_SUBTASKS, NOT_OWN_PARENT, SUBTASK_NO_REPEAT] = ['SUBTASK_NOT_HERE', 'SUBTASKS_OFF', 'BAD_PARENT', 'PARENT_IS_SUBTASK', 'HAS_SUBTASKS', 'NOT_OWN_PARENT', 'SUBTASK_NO_REPEAT'].map((name) => fr[refusals[name]]);
 
-// Foyer : Guillaume (propriétaire), Léa (« Peut modifier »), Paul (lecture
+// Foyer : Gabriel (propriétaire), Léa (« Peut modifier »), Paul (lecture
 // seule), Zoé (pas membre) ; « Refonte » (tâches, échéance et sous-tâches
 // activées), « Perso » (tâches, sous-tâches désactivées), « Courses »
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const ids = { lea: 0, paul: 0, zoe: 0 };
   for (const name of ['lea', 'paul', 'zoe']) ids[name] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
   const client = async (name) => {
@@ -34,7 +34,7 @@ async function household(t) {
   };
   const lists = { refonte: uuid(), perso: uuid(), courses: uuid() };
   const items = { authelia: uuid(), lot1: uuid(), lot2: uuid(), beszel: uuid(), lire: uuid(), lait: uuid() };
-  const res = await guillaume.post('/api/ops', { ops: [
+  const res = await gabriel.post('/api/ops', { ops: [
     { type: 'list.create', listId: lists.refonte, name: 'Refonte', listType: 'tasks', dueEnabled: true, subtasksEnabled: true },
     { type: 'item.create', listId: lists.refonte, itemId: items.authelia, name: 'Authelia' },
     { type: 'item.create', listId: lists.refonte, itemId: items.lot1, name: 'Lot 1', parentId: items.authelia },
@@ -47,11 +47,11 @@ async function household(t) {
   ].map((o) => ({ id: uuid(), ...o })) });
   assert.ok(res.body.results.every((r) => r.status === 200), res.text);
   for (const id of Object.values(lists)) {
-    const shared = await guillaume.request('PUT', `/api/lists/${id}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
+    const shared = await gabriel.request('PUT', `/api/lists/${id}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
     assert.equal(shared.status, 200, shared.text);
   }
   const row = (id) => app.db.prepare('SELECT parent_id, checked, checked_at, deleted_at, due_date FROM items WHERE id = ?').get(id);
-  return { app, guillaume, lea: await client('lea'), paul: await client('paul'), zoe: await client('zoe'), ids, lists, items, row };
+  return { app, gabriel, lea: await client('lea'), paul: await client('paul'), zoe: await client('zoe'), ids, lists, items, row };
 }
 
 const op = async (client, operation) => {
@@ -73,13 +73,13 @@ test('option : désactivée au départ, activée sur demande, synchronisée avec
   assert.equal(sync.items.find((i) => i.id === h.items.lot1).parentId, h.items.authelia);
   assert.equal(sync.items.find((i) => i.id === h.items.authelia).parentId, null);
   // Réglage invalide refusé ; seul le propriétaire change l'option
-  assert.equal((await op(h.guillaume, { type: 'list.update', listId: h.lists.perso, subtasksEnabled: 'oui' })).status, 400);
+  assert.equal((await op(h.gabriel, { type: 'list.update', listId: h.lists.perso, subtasksEnabled: 'oui' })).status, 400);
   assert.equal((await op(h.lea, { type: 'list.update', listId: h.lists.perso, subtasksEnabled: true })).status, 403);
 });
 
 test('règles : liste de tâches, option activée, même liste, un seul niveau, pas sa propre principale, jamais de répétition ; refus sans rien écrire', async (t) => {
   const h = await household(t);
-  const add = (listId, parentId, extra = {}) => op(h.guillaume, { type: 'item.create', listId, itemId: uuid(), name: 'X', parentId, ...extra });
+  const add = (listId, parentId, extra = {}) => op(h.gabriel, { type: 'item.create', listId, itemId: uuid(), name: 'X', parentId, ...extra });
   assert.equal((await add(h.lists.perso, h.items.lire)).error, SUBTASKS_OFF);
   assert.equal((await add(h.lists.courses, h.items.lait)).error, SUBTASK_NOT_HERE, 'jamais dans une liste de courses, même option demandée');
   assert.equal((await add(h.lists.refonte, h.items.lire)).error, BAD_PARENT, 'principale d\'une autre liste');
@@ -87,18 +87,18 @@ test('règles : liste de tâches, option activée, même liste, un seul niveau, 
   assert.equal((await add(h.lists.refonte, 'pas-un-uuid')).error, BAD_PARENT);
   assert.equal((await add(h.lists.refonte, h.items.lot1)).error, PARENT_IS_SUBTASK, 'un seul niveau');
   assert.equal((await add(h.lists.refonte, h.items.authelia, { dueDate: '2030-01-07', repeat: 'week:1' })).error, SUBTASK_NO_REPEAT);
-  const move = (itemId, parentId) => op(h.guillaume, { type: 'item.update', itemId, parentId });
+  const move = (itemId, parentId) => op(h.gabriel, { type: 'item.update', itemId, parentId });
   assert.equal((await move(h.items.authelia, h.items.beszel)).error, HAS_SUBTASKS);
   assert.equal((await move(h.items.beszel, h.items.beszel)).error, NOT_OWN_PARENT);
   assert.equal((await move(h.items.beszel, h.items.lot2)).error, PARENT_IS_SUBTASK);
   // Une tâche qui se répète ne devient pas une sous-tâche ; une sous-tâche ne se met pas à se répéter
-  await op(h.guillaume, { type: 'item.update', itemId: h.items.beszel, dueDate: '2030-01-07', repeat: 'week:1' });
+  await op(h.gabriel, { type: 'item.update', itemId: h.items.beszel, dueDate: '2030-01-07', repeat: 'week:1' });
   assert.equal((await move(h.items.beszel, h.items.authelia)).error, SUBTASK_NO_REPEAT);
-  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.items.lot1, dueDate: '2030-01-07', repeat: 'week:1' })).error, SUBTASK_NO_REPEAT);
+  assert.equal((await op(h.gabriel, { type: 'item.update', itemId: h.items.lot1, dueDate: '2030-01-07', repeat: 'week:1' })).error, SUBTASK_NO_REPEAT);
   assert.equal(h.row(h.items.beszel).parent_id, null, 'rien n\'est écrit');
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM items WHERE name = ?').pluck().get('X'), 0);
   // Ranger puis sortir une tâche
-  await op(h.guillaume, { type: 'item.update', itemId: h.items.beszel, repeat: null });
+  await op(h.gabriel, { type: 'item.update', itemId: h.items.beszel, repeat: null });
   assert.equal((await move(h.items.beszel, h.items.authelia)).status, 200);
   assert.equal(h.row(h.items.beszel).parent_id, h.items.authelia);
   assert.equal((await move(h.items.beszel, null)).status, 200);
@@ -118,12 +118,12 @@ test('droits : lecture seule refusée (403), non-membre comme une liste inexista
 
 test('cocher : la principale coche ses sous-tâches à faire ; décocher une sous-tâche ou en ajouter une décoche la principale ; jamais cochée toute seule', async (t) => {
   const h = await household(t);
-  await op(h.guillaume, { type: 'item.check', itemId: h.items.lot1, checked: true });
+  await op(h.gabriel, { type: 'item.check', itemId: h.items.lot1, checked: true });
   const before = h.row(h.items.lot1).checked_at;
-  await op(h.guillaume, { type: 'item.check', itemId: h.items.lot2, checked: true });
+  await op(h.gabriel, { type: 'item.check', itemId: h.items.lot2, checked: true });
   assert.equal(h.row(h.items.authelia).checked, 0, 'toutes les sous-tâches cochées : la principale reste à faire');
-  await op(h.guillaume, { type: 'item.check', itemId: h.items.lot2, checked: false });
-  const res = await op(h.guillaume, { type: 'item.check', itemId: h.items.authelia, checked: true });
+  await op(h.gabriel, { type: 'item.check', itemId: h.items.lot2, checked: false });
+  const res = await op(h.gabriel, { type: 'item.check', itemId: h.items.authelia, checked: true });
   assert.deepEqual(res.children, [h.items.lot2], 'seules les sous-tâches cochées ici (pour « Annuler »)');
   assert.equal(h.row(h.items.lot2).checked, 1);
   assert.equal(h.row(h.items.lot1).checked_at, before, 'une sous-tâche déjà cochée garde sa date');
@@ -132,17 +132,17 @@ test('cocher : la principale coche ses sous-tâches à faire ; décocher une sou
   assert.equal(h.row(h.items.authelia).checked, 0);
   assert.equal(h.row(h.items.lot1).checked, 1, 'les autres sous-tâches ne bougent pas');
   // Nouvelle sous-tâche sous une principale cochée : la principale se décoche
-  await op(h.guillaume, { type: 'item.check', itemId: h.items.authelia, checked: true });
-  await op(h.guillaume, { type: 'item.create', listId: h.lists.refonte, itemId: uuid(), name: 'Lot 3', parentId: h.items.authelia });
+  await op(h.gabriel, { type: 'item.check', itemId: h.items.authelia, checked: true });
+  await op(h.gabriel, { type: 'item.create', listId: h.lists.refonte, itemId: uuid(), name: 'Lot 3', parentId: h.items.authelia });
   assert.equal(h.row(h.items.authelia).checked, 0);
   // Tâche à faire rangée sous une principale cochée : idem ; tâche cochée : rien
-  await op(h.guillaume, { type: 'item.check', itemId: h.items.authelia, checked: true });
-  await op(h.guillaume, { type: 'item.check', itemId: h.items.beszel, checked: true });
-  await op(h.guillaume, { type: 'item.update', itemId: h.items.beszel, parentId: h.items.authelia });
+  await op(h.gabriel, { type: 'item.check', itemId: h.items.authelia, checked: true });
+  await op(h.gabriel, { type: 'item.check', itemId: h.items.beszel, checked: true });
+  await op(h.gabriel, { type: 'item.update', itemId: h.items.beszel, parentId: h.items.authelia });
   assert.equal(h.row(h.items.authelia).checked, 1);
-  await op(h.guillaume, { type: 'item.update', itemId: h.items.beszel, parentId: null });
-  await op(h.guillaume, { type: 'item.check', itemId: h.items.beszel, checked: false });
-  await op(h.guillaume, { type: 'item.update', itemId: h.items.beszel, parentId: h.items.authelia });
+  await op(h.gabriel, { type: 'item.update', itemId: h.items.beszel, parentId: null });
+  await op(h.gabriel, { type: 'item.check', itemId: h.items.beszel, checked: false });
+  await op(h.gabriel, { type: 'item.update', itemId: h.items.beszel, parentId: h.items.authelia });
   assert.equal(h.row(h.items.authelia).checked, 0);
 });
 
@@ -150,10 +150,10 @@ test('principale qui se répète : cochée, elle revient à sa date suivante ave
   const h = await household(t);
   const menage = uuid();
   const steps = [uuid(), uuid()];
-  await op(h.guillaume, { type: 'item.create', listId: h.lists.refonte, itemId: menage, name: 'Ménage', dueDate: '2030-01-07', repeat: 'week:1' });
-  for (const id of steps) await op(h.guillaume, { type: 'item.create', listId: h.lists.refonte, itemId: id, name: 'Étape', parentId: menage });
-  await op(h.guillaume, { type: 'item.check', itemId: steps[0], checked: true });
-  const res = await op(h.guillaume, { type: 'item.check', itemId: menage, checked: true, nextDue: '2030-01-14' });
+  await op(h.gabriel, { type: 'item.create', listId: h.lists.refonte, itemId: menage, name: 'Ménage', dueDate: '2030-01-07', repeat: 'week:1' });
+  for (const id of steps) await op(h.gabriel, { type: 'item.create', listId: h.lists.refonte, itemId: id, name: 'Étape', parentId: menage });
+  await op(h.gabriel, { type: 'item.check', itemId: steps[0], checked: true });
+  const res = await op(h.gabriel, { type: 'item.check', itemId: menage, checked: true, nextDue: '2030-01-14' });
   assert.equal(res.repeated, '2030-01-14');
   assert.deepEqual([h.row(menage).checked, h.row(menage).due_date], [0, '2030-01-14']);
   assert.deepEqual(steps.map((id) => h.row(id).checked), [0, 0]);
@@ -161,56 +161,56 @@ test('principale qui se répète : cochée, elle revient à sa date suivante ave
 
 test('supprimer : la principale part avec ses sous-tâches, « Annuler » ramène le groupe ; une sous-tâche seule revient sans principale supprimée', async (t) => {
   const h = await household(t);
-  await op(h.guillaume, { type: 'item.delete', itemId: h.items.authelia });
+  await op(h.gabriel, { type: 'item.delete', itemId: h.items.authelia });
   for (const id of [h.items.authelia, h.items.lot1, h.items.lot2]) assert.ok(h.row(id).deleted_at, id);
   assert.equal(h.row(h.items.beszel).deleted_at, null);
-  const res = await op(h.guillaume, { type: 'item.restore', itemId: h.items.authelia });
+  const res = await op(h.gabriel, { type: 'item.restore', itemId: h.items.authelia });
   assert.deepEqual(res.children.sort(), [h.items.lot1, h.items.lot2].sort());
   for (const id of [h.items.authelia, h.items.lot1, h.items.lot2]) assert.equal(h.row(id).deleted_at, null, id);
   assert.equal(h.row(h.items.lot1).parent_id, h.items.authelia, 'toujours rangée');
   // Une sous-tâche supprimée seule, puis sa principale : elle revient seule, comme une tâche ordinaire
-  await op(h.guillaume, { type: 'item.delete', itemId: h.items.lot1 });
-  await op(h.guillaume, { type: 'item.delete', itemId: h.items.authelia });
-  await op(h.guillaume, { type: 'item.restore', itemId: h.items.lot1 });
+  await op(h.gabriel, { type: 'item.delete', itemId: h.items.lot1 });
+  await op(h.gabriel, { type: 'item.delete', itemId: h.items.authelia });
+  await op(h.gabriel, { type: 'item.restore', itemId: h.items.lot1 });
   assert.deepEqual([h.row(h.items.lot1).deleted_at, h.row(h.items.lot1).parent_id], [null, null]);
   assert.ok(h.row(h.items.authelia).deleted_at);
 });
 
 test('« Retirer les terminés » : une sous-tâche cochée sous une principale à faire reste à sa place', async (t) => {
   const h = await household(t);
-  await op(h.guillaume, { type: 'item.check', itemId: h.items.lot1, checked: true });
-  await op(h.guillaume, { type: 'item.check', itemId: h.items.beszel, checked: true });
-  const res = await op(h.guillaume, { type: 'list.removeChecked', listId: h.lists.refonte });
+  await op(h.gabriel, { type: 'item.check', itemId: h.items.lot1, checked: true });
+  await op(h.gabriel, { type: 'item.check', itemId: h.items.beszel, checked: true });
+  const res = await op(h.gabriel, { type: 'list.removeChecked', listId: h.lists.refonte });
   assert.equal(res.removed, 1);
   assert.equal(h.row(h.items.lot1).deleted_at, null);
   assert.ok(h.row(h.items.beszel).deleted_at);
   // Principale cochée (donc tout son groupe) : retirée avec ses sous-tâches
-  await op(h.guillaume, { type: 'item.check', itemId: h.items.authelia, checked: true });
-  assert.equal((await op(h.guillaume, { type: 'list.removeChecked', listId: h.lists.refonte })).removed, 3);
+  await op(h.gabriel, { type: 'item.check', itemId: h.items.authelia, checked: true });
+  assert.equal((await op(h.gabriel, { type: 'list.removeChecked', listId: h.lists.refonte })).removed, 3);
 });
 
 test('option coupée : tout à plat (ni cocher ni supprimer en groupe), lien gardé en base ; remise : regroupé', async (t) => {
   const h = await household(t);
-  await op(h.guillaume, { type: 'list.update', listId: h.lists.refonte, subtasksEnabled: false });
-  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.items.beszel, parentId: h.items.authelia })).error, SUBTASKS_OFF);
-  await op(h.guillaume, { type: 'item.check', itemId: h.items.authelia, checked: true });
+  await op(h.gabriel, { type: 'list.update', listId: h.lists.refonte, subtasksEnabled: false });
+  assert.equal((await op(h.gabriel, { type: 'item.update', itemId: h.items.beszel, parentId: h.items.authelia })).error, SUBTASKS_OFF);
+  await op(h.gabriel, { type: 'item.check', itemId: h.items.authelia, checked: true });
   assert.equal(h.row(h.items.lot1).checked, 0, 'pas de coché en groupe');
-  await op(h.guillaume, { type: 'item.check', itemId: h.items.authelia, checked: false });
+  await op(h.gabriel, { type: 'item.check', itemId: h.items.authelia, checked: false });
   // Une sous-tâche peut se répéter tant que tout est à plat
-  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.items.lot1, dueDate: '2030-01-07', repeat: 'week:1' })).status, 200);
-  await op(h.guillaume, { type: 'item.update', itemId: h.items.lot1, repeat: null });
-  await op(h.guillaume, { type: 'item.delete', itemId: h.items.authelia });
+  assert.equal((await op(h.gabriel, { type: 'item.update', itemId: h.items.lot1, dueDate: '2030-01-07', repeat: 'week:1' })).status, 200);
+  await op(h.gabriel, { type: 'item.update', itemId: h.items.lot1, repeat: null });
+  await op(h.gabriel, { type: 'item.delete', itemId: h.items.authelia });
   assert.equal(h.row(h.items.lot1).deleted_at, null, 'pas de suppression en groupe');
-  await op(h.guillaume, { type: 'item.restore', itemId: h.items.authelia });
+  await op(h.gabriel, { type: 'item.restore', itemId: h.items.authelia });
   assert.equal(h.row(h.items.lot1).parent_id, h.items.authelia, 'rien n\'est effacé');
-  await op(h.guillaume, { type: 'list.update', listId: h.lists.refonte, subtasksEnabled: true });
-  await op(h.guillaume, { type: 'item.check', itemId: h.items.authelia, checked: true });
+  await op(h.gabriel, { type: 'list.update', listId: h.lists.refonte, subtasksEnabled: true });
+  await op(h.gabriel, { type: 'item.check', itemId: h.items.authelia, checked: true });
   assert.equal(h.row(h.items.lot1).checked, 1, 'regroupé de nouveau');
 });
 
 test('dupliquer : les sous-tâches suivent leur principale (nouveaux identifiants), option copiée', async (t) => {
   const h = await household(t);
-  const res = await h.guillaume.post(`/api/lists/${h.lists.refonte}/duplicate`, { name: 'Refonte (copie)', withItems: true });
+  const res = await h.gabriel.post(`/api/lists/${h.lists.refonte}/duplicate`, { name: 'Refonte (copie)', withItems: true });
   assert.equal(res.status, 201, res.text);
   const copy = res.body.list;
   assert.equal(copy.subtasksEnabled, true);
@@ -241,8 +241,8 @@ test('copie locale : les mêmes gestes donnent le même résultat que sur le ser
   const { emptyState, loadSync, applyOp, computeListView, listOptions } = await import('../public/js/store.js');
   const h = await household(t);
   const state = emptyState();
-  loadSync(state, (await h.guillaume.get('/api/sync')).body);
-  const me = (await h.guillaume.get('/api/me')).body.user;
+  loadSync(state, (await h.gabriel.get('/api/sync')).body);
+  const me = (await h.gabriel.get('/api/me')).body.user;
   assert.equal(listOptions(state.lists.get(h.lists.refonte)).subtasks, true);
   assert.equal(listOptions(state.lists.get(h.lists.perso)).subtasks, false);
   const lot3 = uuid();
@@ -259,7 +259,7 @@ test('copie locale : les mêmes gestes donnent le même résultat que sur le ser
   ];
   for (const step of steps) {
     applyOp(state, step, { user: me, now: new Date().toISOString() });
-    assert.equal((await op(h.guillaume, step)).status, 200, step.type);
+    assert.equal((await op(h.gabriel, step)).status, 200, step.type);
     const server = h.app.db.prepare('SELECT id, checked, parent_id FROM items WHERE list_id = ? AND deleted_at IS NULL ORDER BY id').all(h.lists.refonte)
       .map((r) => [r.id, r.checked === 1, r.parent_id]);
     const local = [...state.items.values()].filter((i) => i.listId === h.lists.refonte).sort((a, b) => a.id.localeCompare(b.id))
@@ -299,8 +299,8 @@ test('copie locale : principale qui se répète, sous-tâches décochées ; opti
 
 test('lien public : sous-tâches rangées sous leur principale, décrites champ par champ, sans identifiant ; option coupée : à plat', async (t) => {
   const h = await household(t);
-  await op(h.guillaume, { type: 'item.check', itemId: h.items.lot1, checked: true });
-  const share = await h.guillaume.request('PUT', `/api/lists/${h.lists.refonte}/share`, {});
+  await op(h.gabriel, { type: 'item.check', itemId: h.items.lot1, checked: true });
+  const share = await h.gabriel.request('PUT', `/api/lists/${h.lists.refonte}/share`, {});
   const token = share.body.share.url.split('/p/')[1];
   const visitor = createClient(h.app.base, { ip: '203.0.113.40' });
   const page = (await visitor.get(`/api/public/${token}`)).body;
@@ -310,7 +310,7 @@ test('lien public : sous-tâches rangées sous leur principale, décrites champ 
   assert.deepEqual(authelia.subtasks.map((i) => [i.name, i.checked]), [['Lot 1', true], ['Lot 2', false]], 'ordre manuel, cochée à sa place');
   const text = JSON.stringify(page);
   for (const secret of [...Object.values(h.items), 'parentId', 'parent_id', 'subtasksEnabled']) assert.ok(!text.includes(secret), secret);
-  await op(h.guillaume, { type: 'list.update', listId: h.lists.refonte, subtasksEnabled: false });
+  await op(h.gabriel, { type: 'list.update', listId: h.lists.refonte, subtasksEnabled: false });
   const flat = (await visitor.get(`/api/public/${token}`)).body;
   assert.equal(flat.groups.flatMap((g) => g.items).length + flat.done.length, 4);
   assert.ok(!JSON.stringify(flat).includes('subtasks'));
@@ -320,13 +320,13 @@ test('lien public : sous-tâches rangées sous leur principale, décrites champ 
 
 test('Claude : read_list donne la principale de chaque sous-tâche ; add_items et update_items rangent, tout ou rien ; jamais sans l\'option', async (t) => {
   const h = await mcpHousehold(t);
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   const toolError = (r) => (r.body.result?.isError ? r.body.result.content[0].text : null);
   const L = h.ids.maison;
   // Option désactivée : refus de tout l'appel, rien n'est écrit
   assert.equal(toolError(await c.tool('add_items', { list_id: L, items: [{ name: 'Douille', parent_id: h.ids.ampoule }] })), SUBTASKS_OFF);
   assert.equal(toolError(await c.tool('add_items', { list_id: h.ids.courses, items: [{ name: 'Beurre', parent_id: h.ids.lait }] })), SUBTASK_NOT_HERE);
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'list.update', listId: L, subtasksEnabled: true }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'list.update', listId: L, subtasksEnabled: true }] });
   let list = data(await c.tool('read_list', { list_id: L }));
   assert.equal(list.list.subtasks, true);
   // Ajout : sous-tâches de l'ampoule ; même nom sous deux principales permis
@@ -375,39 +375,39 @@ test('ordre manuel : ajout à la fin, déplacement (après une autre, en premier
   const [NOT_A_SUBTASK, BAD_PLACE] = [refusals.NOT_A_SUBTASK, refusals.BAD_PLACE].map((key) => fr[key]);
   const h = await household(t);
   const lot3 = uuid();
-  await op(h.guillaume, { type: 'item.create', listId: h.lists.refonte, itemId: lot3, name: 'Lot 3', parentId: h.items.authelia });
+  await op(h.gabriel, { type: 'item.create', listId: h.lists.refonte, itemId: lot3, name: 'Lot 3', parentId: h.items.authelia });
   const order = () => h.app.db.prepare('SELECT name FROM items WHERE parent_id = ? AND deleted_at IS NULL ORDER BY position').pluck().all(h.items.authelia);
   assert.deepEqual(order(), ['Lot 1', 'Lot 2', 'Lot 3'], 'ordre d\'ajout');
   assert.equal((await op(h.lea, { type: 'item.move', itemId: lot3, afterId: null })).status, 200);
   assert.deepEqual(order(), ['Lot 3', 'Lot 1', 'Lot 2']);
-  await op(h.guillaume, { type: 'item.move', itemId: lot3, afterId: h.items.lot2 });
+  await op(h.gabriel, { type: 'item.move', itemId: lot3, afterId: h.items.lot2 });
   assert.deepEqual(order(), ['Lot 1', 'Lot 2', 'Lot 3']);
-  await op(h.guillaume, { type: 'item.move', itemId: h.items.lot1, afterId: h.items.lot2 });
+  await op(h.gabriel, { type: 'item.move', itemId: h.items.lot1, afterId: h.items.lot2 });
   assert.deepEqual(order(), ['Lot 2', 'Lot 1', 'Lot 3']);
   assert.deepEqual(h.app.db.prepare('SELECT position FROM items WHERE parent_id = ? ORDER BY position').pluck().all(h.items.authelia), [1, 2, 3], 'places renumérotées');
   // Refus : pas une sous-tâche, place d'une autre principale ou inconnue, elle-même
-  assert.equal((await op(h.guillaume, { type: 'item.move', itemId: h.items.beszel, afterId: null })).error, NOT_A_SUBTASK);
-  assert.equal((await op(h.guillaume, { type: 'item.move', itemId: h.items.lot1, afterId: h.items.beszel })).error, BAD_PLACE);
-  assert.equal((await op(h.guillaume, { type: 'item.move', itemId: h.items.lot1, afterId: uuid() })).error, BAD_PLACE);
-  assert.equal((await op(h.guillaume, { type: 'item.move', itemId: h.items.lot1, afterId: h.items.lot1 })).error, BAD_PLACE);
-  assert.equal((await op(h.guillaume, { type: 'item.move', itemId: h.items.lot1 })).error, BAD_PLACE, 'afterId obligatoire (null : en premier)');
+  assert.equal((await op(h.gabriel, { type: 'item.move', itemId: h.items.beszel, afterId: null })).error, NOT_A_SUBTASK);
+  assert.equal((await op(h.gabriel, { type: 'item.move', itemId: h.items.lot1, afterId: h.items.beszel })).error, BAD_PLACE);
+  assert.equal((await op(h.gabriel, { type: 'item.move', itemId: h.items.lot1, afterId: uuid() })).error, BAD_PLACE);
+  assert.equal((await op(h.gabriel, { type: 'item.move', itemId: h.items.lot1, afterId: h.items.lot1 })).error, BAD_PLACE);
+  assert.equal((await op(h.gabriel, { type: 'item.move', itemId: h.items.lot1 })).error, BAD_PLACE, 'afterId obligatoire (null : en premier)');
   // Droits : lecture seule 403, non-membre 404
   assert.equal((await op(h.paul, { type: 'item.move', itemId: lot3, afterId: null })).status, 403);
   assert.equal((await op(h.zoe, { type: 'item.move', itemId: lot3, afterId: null })).status, 404);
   assert.deepEqual(order(), ['Lot 2', 'Lot 1', 'Lot 3'], 'rien n\'a bougé');
   // Rangée sous une principale : à la fin ; option coupée : plus de déplacement
-  await op(h.guillaume, { type: 'item.update', itemId: h.items.beszel, parentId: h.items.authelia });
+  await op(h.gabriel, { type: 'item.update', itemId: h.items.beszel, parentId: h.items.authelia });
   assert.deepEqual(order(), ['Lot 2', 'Lot 1', 'Lot 3', 'Beszel']);
-  await op(h.guillaume, { type: 'list.update', listId: h.lists.refonte, subtasksEnabled: false });
-  assert.equal((await op(h.guillaume, { type: 'item.move', itemId: lot3, afterId: null })).error, NOT_A_SUBTASK);
+  await op(h.gabriel, { type: 'list.update', listId: h.lists.refonte, subtasksEnabled: false });
+  assert.equal((await op(h.gabriel, { type: 'item.move', itemId: lot3, afterId: null })).error, NOT_A_SUBTASK);
 });
 
 test('ordre manuel : la copie locale fait comme le serveur, cochées à leur place ; lien public dans le même ordre', async (t) => {
   const { emptyState, loadSync, applyOp, computeListView } = await import('../public/js/store.js');
   const h = await household(t);
   const state = emptyState();
-  loadSync(state, (await h.guillaume.get('/api/sync')).body);
-  const me = (await h.guillaume.get('/api/me')).body.user;
+  loadSync(state, (await h.gabriel.get('/api/sync')).body);
+  const me = (await h.gabriel.get('/api/me')).body.user;
   const lot3 = uuid();
   const steps = [
     { type: 'item.create', listId: h.lists.refonte, itemId: lot3, name: 'Lot 3', parentId: h.items.authelia },
@@ -417,13 +417,13 @@ test('ordre manuel : la copie locale fait comme le serveur, cochées à leur pla
   ];
   for (const step of steps) {
     applyOp(state, step, { user: me, now: new Date().toISOString() });
-    assert.equal((await op(h.guillaume, step)).status, 200);
+    assert.equal((await op(h.gabriel, step)).status, 200);
   }
   const local = computeListView(state, h.lists.refonte).subtasks.get(h.items.authelia).map((i) => [i.name, i.checked]);
   assert.deepEqual(local, [['Lot 3', false], ['Lot 2', false], ['Lot 1', true]], 'la cochée reste à sa place');
   const server = h.app.db.prepare('SELECT name FROM items WHERE parent_id = ? ORDER BY position').pluck().all(h.items.authelia);
   assert.deepEqual(local.map(([name]) => name), server);
-  const share = await h.guillaume.request('PUT', `/api/lists/${h.lists.refonte}/share`, {});
+  const share = await h.gabriel.request('PUT', `/api/lists/${h.lists.refonte}/share`, {});
   const page = (await createClient(h.app.base, { ip: '203.0.113.41' }).get(`/api/public/${share.body.share.url.split('/p/')[1]}`)).body;
   const authelia = page.groups.flatMap((g) => g.items).find((i) => i.name === 'Authelia');
   assert.deepEqual(authelia.subtasks.map((i) => i.name), server);
@@ -433,10 +433,10 @@ test('ordre manuel : la copie locale fait comme le serveur, cochées à leur pla
 test('ordre manuel : deux déplacements en même temps, le dernier arrivé l\'emporte sans rien perdre', async (t) => {
   const h = await household(t);
   const lot3 = uuid();
-  await op(h.guillaume, { type: 'item.create', listId: h.lists.refonte, itemId: lot3, name: 'Lot 3', parentId: h.items.authelia });
-  // Guillaume (hors ligne) met Lot 3 en premier ; Léa met Lot 1 en dernier ; les deux arrivent
+  await op(h.gabriel, { type: 'item.create', listId: h.lists.refonte, itemId: lot3, name: 'Lot 3', parentId: h.items.authelia });
+  // Gabriel (hors ligne) met Lot 3 en premier ; Léa met Lot 1 en dernier ; les deux arrivent
   await op(h.lea, { type: 'item.move', itemId: h.items.lot1, afterId: lot3 });
-  await op(h.guillaume, { type: 'item.move', itemId: lot3, afterId: null });
+  await op(h.gabriel, { type: 'item.move', itemId: lot3, afterId: null });
   const order = h.app.db.prepare('SELECT name FROM items WHERE parent_id = ? ORDER BY position').pluck().all(h.items.authelia);
   assert.deepEqual(order, ['Lot 3', 'Lot 2', 'Lot 1']);
 });
@@ -470,10 +470,10 @@ test('ordre manuel : migration 33, les sous-tâches existantes gardent l\'ordre 
 test('Claude : read_list donne les sous-tâches dans l\'ordre manuel ; update_items les réordonne (after_id), tout ou rien', async (t) => {
   const [BAD_PLACE, NOT_A_SUBTASK] = [refusals.BAD_PLACE, refusals.NOT_A_SUBTASK].map((key) => fr[key]);
   const h = await mcpHousehold(t);
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   const toolError = (r) => (r.body.result?.isError ? r.body.result.content[0].text : null);
   const L = h.ids.maison;
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'list.update', listId: L, subtasksEnabled: true }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'list.update', listId: L, subtasksEnabled: true }] });
   const added = data(await c.tool('add_items', { list_id: L, items: [{ name: 'Couper le courant', parent_id: h.ids.ampoule }, { name: 'Changer', parent_id: h.ids.ampoule }, { name: 'Tester', parent_id: h.ids.ampoule }] }));
   const [couper, changer, tester] = added.results.map((r) => r.id);
   const names = async () => data(await c.tool('read_list', { list_id: L })).items.filter((i) => i.parent_id === h.ids.ampoule).map((i) => i.name);

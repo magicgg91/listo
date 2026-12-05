@@ -38,18 +38,18 @@ const ALLOWED = {
 const itemKeysOk = (item) => ALLOWED.item.every((key) => key in item)
   && Object.keys(item).every((key) => ALLOWED.item.includes(key) || ALLOWED.optional.includes(key));
 
-// Guillaume (propriétaire) et Léa (invitée) ; une liste de courses partagée
+// Gabriel (propriétaire) et Léa (invitée) ; une liste de courses partagée
 // avec 2 articles dont 1 avec photo, et une 2e liste avec sa propre photo.
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const leaId = await addUser(app.db, { username: 'lea', password: 'MotDePasse-lea' });
   const lea = app.client();
   await login(lea, 'lea', 'MotDePasse-lea');
   const listId = uuid();
   const otherListId = uuid();
   const items = { lait: uuid(), pain: uuid(), secret: uuid() };
-  await guillaume.post('/api/ops', { ops: [
+  await gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId, name: 'Courses', listType: 'shopping', storeId: 1 },
     { id: uuid(), type: 'item.create', listId, itemId: items.lait, name: 'Lait', quantity: '2 L', note: 'demi-écrémé', aisleId: 4 },
     { id: uuid(), type: 'item.create', listId, itemId: items.pain, name: 'Pain', aisleId: null },
@@ -57,19 +57,19 @@ async function household(t) {
     { id: uuid(), type: 'list.create', listId: otherListId, name: 'Autre liste', listType: 'shopping' },
     { id: uuid(), type: 'item.create', listId: otherListId, itemId: items.secret, name: 'Cadeau secret' },
   ] });
-  await guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: [leaId] });
+  await gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: [leaId] });
   for (const id of [items.lait, items.secret]) {
     await fetch(`${app.base}/api/items/${id}/photo`, {
       method: 'PUT', body: JPEG,
-      headers: { origin: ORIGIN, 'content-type': 'image/jpeg', cookie: [...guillaume.jar].map(([n, v]) => `${n}=${v}`).join('; ') },
+      headers: { origin: ORIGIN, 'content-type': 'image/jpeg', cookie: [...gabriel.jar].map(([n, v]) => `${n}=${v}`).join('; ') },
     });
   }
-  return { app, guillaume, lea, leaId, listId, otherListId, items };
+  return { app, gabriel, lea, leaId, listId, otherListId, items };
 }
 
 // Crée le lien (options du PUT) et renvoie { share, token }
 async function createLink(h, body = {}, listId = h.listId) {
-  const res = await h.guillaume.request('PUT', `/api/lists/${listId}/share`, body);
+  const res = await h.gabriel.request('PUT', `/api/lists/${listId}/share`, body);
   assert.equal(res.status, 201, res.text);
   const token = res.body.share.url.split('/p/')[1];
   return { share: res.body.share, token };
@@ -135,27 +135,27 @@ test('création : 24 heures par défaut, adresse construite avec LISTO_PUBLIC_UR
 
   // Un faux en-tête Host ne change pas l'adresse
   const res = await fetch(`${h.app.base}/api/lists/${h.listId}/share`, {
-    headers: { host: 'attaquant.example', cookie: [...h.guillaume.jar].map(([n, v]) => `${n}=${v}`).join('; ') },
+    headers: { host: 'attaquant.example', cookie: [...h.gabriel.jar].map(([n, v]) => `${n}=${v}`).join('; ') },
   });
   assert.equal((await res.json()).share.url, share.url);
 
   // Un second PUT modifie le lien existant au lieu d'en créer un autre
-  const again = await h.guillaume.request('PUT', `/api/lists/${h.listId}/share`, { durationHours: 2 });
+  const again = await h.gabriel.request('PUT', `/api/lists/${h.listId}/share`, { durationHours: 2 });
   assert.equal(again.status, 200);
   assert.equal(again.body.share.url, share.url);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM public_shares').pluck().get(), 1);
 
   // Durées hors limites refusées
   for (const durationHours of [0, -1, 1.5, 365 * 24 + 1, '24', {}]) {
-    assert.equal((await h.guillaume.request('PUT', `/api/lists/${h.listId}/share`, { durationHours })).status, 400, String(durationHours));
+    assert.equal((await h.gabriel.request('PUT', `/api/lists/${h.listId}/share`, { durationHours })).status, 400, String(durationHours));
   }
   // 365 jours et illimité acceptés
-  assert.equal((await h.guillaume.request('PUT', `/api/lists/${h.listId}/share`, { durationHours: 365 * 24 })).status, 200);
-  const unlimited = await h.guillaume.request('PUT', `/api/lists/${h.listId}/share`, { durationHours: null });
+  assert.equal((await h.gabriel.request('PUT', `/api/lists/${h.listId}/share`, { durationHours: 365 * 24 })).status, 200);
+  const unlimited = await h.gabriel.request('PUT', `/api/lists/${h.listId}/share`, { durationHours: null });
   assert.equal(unlimited.body.share.expiresAt, null);
 
   // Mes listes : l'icône « lien » pour le propriétaire seulement
-  const mine = (await h.guillaume.get('/api/lists')).body.lists.find((l) => l.id === h.listId);
+  const mine = (await h.gabriel.get('/api/lists')).body.lists.find((l) => l.id === h.listId);
   assert.deepEqual(mine.publicLink, { expiresAt: null });
   const hers = (await h.lea.get('/api/lists')).body.lists.find((l) => l.id === h.listId);
   assert.equal('publicLink' in hers, false);
@@ -195,12 +195,12 @@ test('visiteur : la page et les données en lecture seule, champ par champ (list
   // figure dans l'adresse de la photo (vérifiée plus haut) et peut contenir
   // par hasard « lea » ou « owner » : on le retire avant de chercher.
   const text = res.text.replaceAll(token, '');
-  for (const forbidden of ['guillaume', 'Guillaume', 'lea', 'Cadeau', 'Autre liste', h.listId, h.otherListId, 'members', 'owner', 'createdBy', 'history']) {
+  for (const forbidden of ['gabriel', 'Gabriel', 'lea', 'Cadeau', 'Autre liste', h.listId, h.otherListId, 'members', 'owner', 'createdBy', 'history']) {
     assert.equal(text.includes(forbidden), false, `« ${forbidden} » ne doit pas apparaître`);
   }
 
   // Article supprimé : absent
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'item.delete', itemId: h.items.pain }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'item.delete', itemId: h.items.pain }] });
   const after = await v.get(`/api/public/${token}`);
   assert.deepEqual(after.body.groups.flatMap((g) => g.items.map((i) => i.name)), ['Lait']);
   assert.deepEqual(after.body.done, []);
@@ -217,10 +217,10 @@ test('visiteur : la page et les données en lecture seule, champ par champ (list
 
 test('liste « multi » : regroupement par magasin', async (t) => {
   const h = await household(t);
-  const multi = await h.guillaume.post('/api/admin/stores', { name: 'Centre-ville', isMulti: true });
-  await h.guillaume.request('PATCH', `/api/admin/stores/${multi.body.item.id}`, { storeIds: [1, 2] });
+  const multi = await h.gabriel.post('/api/admin/stores', { name: 'Centre-ville', isMulti: true });
+  await h.gabriel.request('PATCH', `/api/admin/stores/${multi.body.item.id}`, { storeIds: [1, 2] });
   const listId = uuid();
-  await h.guillaume.post('/api/ops', { ops: [
+  await h.gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId, name: 'Centre', listType: 'shopping', storeId: multi.body.item.id },
     { id: uuid(), type: 'item.create', listId, itemId: uuid(), name: 'Comté', storeId: 2 },
     { id: uuid(), type: 'item.create', listId, itemId: uuid(), name: 'Piles', storeId: null },
@@ -273,25 +273,25 @@ test('inconnu, expiré, arrêté, liste supprimée, propriétaire désactivé : 
 
   // Arrêté
   const stopped = await createLink(h);
-  assert.equal((await h.guillaume.del(`/api/lists/${h.listId}/share`)).status, 200);
+  assert.equal((await h.gabriel.del(`/api/lists/${h.listId}/share`)).status, 200);
   assert.deepEqual(await answers(h, stopped.token, '198.51.100.22'), unknown, 'arrêté');
 
   // Liste supprimée
   const deleted = await createLink(h, {}, h.otherListId);
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'list.delete', listId: h.otherListId }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'list.delete', listId: h.otherListId }] });
   assert.deepEqual(await answers(h, deleted.token, '198.51.100.23'), unknown, 'liste supprimée');
 
-  // Propriétaire désactivé (Léa propriétaire de sa propre liste ; Guillaume
+  // Propriétaire désactivé (Léa propriétaire de sa propre liste ; Gabriel
   // admin la désactive)
   const herList = uuid();
   await h.lea.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId: herList, name: 'Liste de Léa', listType: 'tasks' }] });
   const hers = await h.lea.request('PUT', `/api/lists/${herList}/share`, {});
   const herToken = hers.body.share.url.split('/p/')[1];
   assert.equal((await visitor(h).get(`/api/public/${herToken}`)).status, 200);
-  assert.equal((await h.guillaume.request('PATCH', `/api/admin/users/${h.leaId}`, { active: false })).status, 200);
+  assert.equal((await h.gabriel.request('PATCH', `/api/admin/users/${h.leaId}`, { active: false })).status, 200);
   assert.deepEqual(await answers(h, herToken, '198.51.100.24'), unknown, 'propriétaire désactivé');
   // … et le lien reste arrêté si le compte est réactivé
-  await h.guillaume.request('PATCH', `/api/admin/users/${h.leaId}`, { active: true });
+  await h.gabriel.request('PATCH', `/api/admin/users/${h.leaId}`, { active: true });
   assert.deepEqual(await answers(h, herToken, '198.51.100.25'), unknown, 'arrêt définitif');
 });
 
@@ -310,7 +310,7 @@ test('expiration contrôlée à chaque requête : page, données, photo, mot de 
   assert.equal((await v.post(`/api/public/${token}/acces`, { password: share.password })).status, 404);
 
   // Le propriétaire ne voit plus de lien en cours, et peut en créer un nouveau
-  assert.equal((await h.guillaume.get(`/api/lists/${h.listId}/share`)).body.share, null);
+  assert.equal((await h.gabriel.get(`/api/lists/${h.listId}/share`)).body.share, null);
   const fresh = await createLink(h);
   assert.notEqual(fresh.token, token);
 });
@@ -319,7 +319,7 @@ test('changer la durée : le délai repart de maintenant', async (t) => {
   const h = await household(t);
   const { token } = await createLink(h, { durationHours: 2 });
   h.app.clock.now += HOUR;
-  const res = await h.guillaume.request('PUT', `/api/lists/${h.listId}/share`, { durationHours: 2 });
+  const res = await h.gabriel.request('PUT', `/api/lists/${h.listId}/share`, { durationHours: 2 });
   assert.equal(res.body.share.expiresAt, new Date(h.app.clock.now + 2 * HOUR).toISOString());
   h.app.clock.now += 1.5 * HOUR; // 2 h 30 après la création : encore valable
   assert.equal((await visitor(h).get(`/api/public/${token}`)).status, 200);
@@ -331,7 +331,7 @@ test('mot de passe : saisie sans rien révéler, cookie limité à ce lien, 12 h
   assert.equal(share.protected, true);
   assert.equal(share.password.length, 16);
   // Relu ensuite : jamais réaffiché
-  const again = await h.guillaume.get(`/api/lists/${h.listId}/share`);
+  const again = await h.gabriel.get(`/api/lists/${h.listId}/share`);
   assert.equal(again.body.share.password, undefined);
   assert.equal(again.body.share.protected, true);
 
@@ -455,7 +455,7 @@ test('« Nouveau mot de passe » et « Retirer » : l\'ancien mot de passe et le
   assert.equal((await v.get(`/api/public/${token}`)).status, 200);
 
   // Nouveau mot de passe
-  const renewed = await h.guillaume.request('PUT', `/api/lists/${h.listId}/share`, { password: 'new' });
+  const renewed = await h.gabriel.request('PUT', `/api/lists/${h.listId}/share`, { password: 'new' });
   assert.equal(renewed.status, 200);
   const newPassword = renewed.body.share.password;
   assert.equal(newPassword.length, 16);
@@ -466,34 +466,34 @@ test('« Nouveau mot de passe » et « Retirer » : l\'ancien mot de passe et le
   assert.equal((await v.get(`/api/public/${token}`)).status, 200);
 
   // Retirer le mot de passe : le lien devient ouvert, le cookie est effacé…
-  const removed = await h.guillaume.request('PUT', `/api/lists/${h.listId}/share`, { password: 'none' });
+  const removed = await h.gabriel.request('PUT', `/api/lists/${h.listId}/share`, { password: 'none' });
   assert.equal(removed.body.share.protected, false);
   assert.equal(h.app.ctx.publicAccess.size(), 0);
   assert.equal((await visitor(h, '203.0.113.90').get(`/api/public/${token}`)).status, 200);
   // … et quand un mot de passe est remis, l'ancien cookie ne revient pas
-  const added = await h.guillaume.request('PUT', `/api/lists/${h.listId}/share`, { password: 'new' });
+  const added = await h.gabriel.request('PUT', `/api/lists/${h.listId}/share`, { password: 'new' });
   assert.equal((await v.get(`/api/public/${token}`)).status, 401);
   assert.equal((await v.post(`/api/public/${token}/acces`, { password: newPassword })).status, 401);
   assert.equal((await v.post(`/api/public/${token}/acces`, { password: added.body.share.password })).status, 200);
 
   // Arrêt du lien : cookie effacé
-  await h.guillaume.del(`/api/lists/${h.listId}/share`);
+  await h.gabriel.del(`/api/lists/${h.listId}/share`);
   assert.equal(h.app.ctx.publicAccess.size(), 0);
   // Retirer un mot de passe absent : refusé
   await createLink(h);
-  assert.equal((await h.guillaume.request('PUT', `/api/lists/${h.listId}/share`, { password: 'none' })).status, 400);
+  assert.equal((await h.gabriel.request('PUT', `/api/lists/${h.listId}/share`, { password: 'none' })).status, 400);
 });
 
 test('ni le jeton ni le mot de passe en clair dans la base ou le journal', async (t) => {
   const h = await household(t);
   const { share, token } = await createLink(h, { protect: true });
-  const renewed = (await h.guillaume.request('PUT', `/api/lists/${h.listId}/share`, { password: 'new' })).body.share.password;
+  const renewed = (await h.gabriel.request('PUT', `/api/lists/${h.listId}/share`, { password: 'new' })).body.share.password;
   const v = visitor(h);
   await v.post(`/api/public/${token}/acces`, { password: 'faux' });
   await v.post(`/api/public/${token}/acces`, { password: renewed });
   await v.get(`/api/public/${token}`);
-  await h.guillaume.request('PUT', `/api/lists/${h.listId}/share`, { durationHours: 5 });
-  await h.guillaume.del(`/api/lists/${h.listId}/share`);
+  await h.gabriel.request('PUT', `/api/lists/${h.listId}/share`, { durationHours: 5 });
+  await h.gabriel.del(`/api/lists/${h.listId}/share`);
 
   // Tout le contenu de la base, table par table, en texte
   const tables = h.app.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").pluck().all();
@@ -515,9 +515,9 @@ test('nettoyage : liens arrêtés ou expirés depuis plus de 30 jours supprimés
   const h = await household(t);
   await createLink(h, { durationHours: 1 });                      // expirera
   await createLink(h, {}, h.otherListId);
-  await h.guillaume.del(`/api/lists/${h.otherListId}/share`);     // arrêté
+  await h.gabriel.del(`/api/lists/${h.otherListId}/share`);     // arrêté
   const thirdList = uuid();
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId: thirdList, name: 'Durable', listType: 'tasks' }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId: thirdList, name: 'Durable', listType: 'tasks' }] });
   await createLink(h, { durationHours: null }, thirdList);        // illimité : gardé
   h.app.clock.now += 29 * 24 * HOUR;
   assert.equal(h.app.ctx.shares.purgeOld(), 0);

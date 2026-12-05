@@ -4,7 +4,7 @@
 // charges). RÈGLE CRITIQUE vérifiée ici : le bénéficiaire ne doit jamais
 // savoir qu'un souhait est réservé, ni par qui, ni combien.
 //
-// Foyer : Guillaume (Admin, propriétaire des listes), Léa (bénéficiaire de
+// Foyer : Gabriel (Admin, propriétaire des listes), Léa (bénéficiaire de
 // « Noël de Léa »), Marie (proche, « Peut modifier »), Paul (proche,
 // « Lecture seule »), Zoé (sans accès).
 
@@ -32,8 +32,8 @@ const fixed = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
 async function household(t, options = {}) {
   const app = await startTestApp(t, options);
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume, guillaumeId: 1 };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel, gabrielId: 1 };
   for (const name of ['lea', 'marie', 'paul', 'zoe']) {
     people[`${name}Id`] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name[0].toUpperCase() + name.slice(1), people[`${name}Id`]);
@@ -43,7 +43,7 @@ async function household(t, options = {}) {
   const ops = async (client, list) => (await client.post('/api/ops', { ops: list.map((op) => ({ id: uuid(), ...op })) })).body.results;
   const one = async (client, op) => (await ops(client, [op]))[0];
   const ids = { lea: fixed(1), moi: fixed(2), lucas: fixed(3), velo: fixed(4), livre: fixed(5), jeu: fixed(6), lampe: fixed(7), doudou: fixed(8) };
-  const res = await ops(guillaume, [
+  const res = await ops(gabriel, [
     { type: 'list.create', listId: ids.lea, name: 'Noël de Léa', listType: 'wishes', forUserId: people.leaId, priorityEnabled: true },
     { type: 'item.create', listId: ids.lea, itemId: ids.velo, name: 'Vélo', link: 'https://exemple.fr/velo', priceCents: 24990, note: 'Rouge' },
     { type: 'item.create', listId: ids.lea, itemId: ids.livre, name: 'Livre' },
@@ -54,7 +54,7 @@ async function household(t, options = {}) {
     { type: 'item.create', listId: ids.lucas, itemId: ids.doudou, name: 'Doudou' },
   ]);
   assert.deepEqual(res.map((r) => r.status), res.map(() => 200), JSON.stringify(res));
-  const share = (listId, access) => guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: Object.keys(access).map(Number), access });
+  const share = (listId, access) => gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: Object.keys(access).map(Number), access });
   assert.equal((await share(ids.lea, { [people.leaId]: 'modification', [people.marieId]: 'modification', [people.paulId]: 'lecture' })).status, 200);
   assert.equal((await share(ids.moi, { [people.marieId]: 'modification', [people.paulId]: 'lecture' })).status, 200);
   assert.equal((await share(ids.lucas, { [people.marieId]: 'lecture' })).status, 200);
@@ -122,7 +122,7 @@ test('création : bénéficiaire membre d\'office en « Peut modifier », « Moi
   assert.equal(leaList.type, 'wishes');
   assert.equal(leaList.canEdit, true, 'Léa ouvre sa liste et y ajoute ses souhaits');
   assert.deepEqual([leaList.forUserId, leaList.forName, leaList.forDisplayName, leaList.isBeneficiary], [h.leaId, null, 'Lea', true]);
-  const asOwner = (await h.guillaume.get('/api/lists')).body.lists;
+  const asOwner = (await h.gabriel.get('/api/lists')).body.lists;
   assert.equal(asOwner.find((l) => l.id === h.ids.lea).isBeneficiary, false);
   assert.equal(asOwner.find((l) => l.id === h.ids.moi).isBeneficiary, true, '« Moi »');
   assert.deepEqual([asOwner.find((l) => l.id === h.ids.lucas).forName, asOwner.find((l) => l.id === h.ids.lucas).isBeneficiary], ['Lucas', false]);
@@ -143,7 +143,7 @@ test('création : bénéficiaire membre d\'office en « Peut modifier », « Moi
     [{ listType: 'shopping', forUserId: h.marieId }, '« Pour qui ? » ne se choisit que pour une liste d\'envies.'],
   ];
   for (const [fields, error] of cases) {
-    const res = await h.one(h.guillaume, { type: 'list.create', listId: uuid(), name: 'X', ...fields });
+    const res = await h.one(h.gabriel, { type: 'list.create', listId: uuid(), name: 'X', ...fields });
     assert.deepEqual([res.status, res.error], [400, error], JSON.stringify(fields));
   }
   assert.equal(h.app.db.prepare("SELECT for_name FROM lists WHERE name = 'X'").pluck().all().length, 0);
@@ -172,8 +172,8 @@ test('souhaits : lien http/https seulement (jamais appelé), prix en centimes, p
   assert.equal((await h.one(h.lea, { type: 'item.update', itemId: ok.item.id, dueDate: '2026-12-24' })).error, 'L\'échéance ne se choisit que dans une liste de tâches.');
   // Hors envies
   const tasks = uuid();
-  await h.one(h.guillaume, { type: 'list.create', listId: tasks, name: 'Maison', listType: 'tasks' });
-  assert.equal((await h.one(h.guillaume, { type: 'item.create', listId: tasks, itemId: uuid(), name: 'X', link: 'https://exemple.fr' })).error, 'Le lien et le prix ne se choisissent que dans une liste d\'envies.');
+  await h.one(h.gabriel, { type: 'list.create', listId: tasks, name: 'Maison', listType: 'tasks' });
+  assert.equal((await h.one(h.gabriel, { type: 'item.create', listId: tasks, itemId: uuid(), name: 'X', link: 'https://exemple.fr' })).error, 'Le lien et le prix ne se choisissent que dans une liste d\'envies.');
   // Règles partagées avec le téléphone
   assert.equal(cleanLink('HTTPS://Exemple.fr'), 'https://exemple.fr/');
   assert.deepEqual(['25', '25,5', '25,50', '1 234,90 €', '12.99', '', ' '].map(parsePrice), [2500, 2550, 2550, 123490, 1299, null, null]);
@@ -184,19 +184,19 @@ test('souhaits : lien http/https seulement (jamais appelé), prix en centimes, p
 test('figés : ni changement de type (dans les deux sens), ni de bénéficiaire, ni duplication ; lien public permis', async (t) => {
   const h = await household(t);
   const tasks = uuid();
-  await h.one(h.guillaume, { type: 'list.create', listId: tasks, name: 'Maison', listType: 'tasks' });
-  assert.equal((await h.one(h.guillaume, { type: 'list.update', listId: h.ids.lea, listType: 'tasks' })).error, 'Une liste d\'envies ne change pas de type.');
-  assert.equal((await h.one(h.guillaume, { type: 'list.update', listId: tasks, listType: 'wishes' })).error, 'Une liste devient une liste d\'envies seulement depuis « Modifier la liste », avec du réseau.');
+  await h.one(h.gabriel, { type: 'list.create', listId: tasks, name: 'Maison', listType: 'tasks' });
+  assert.equal((await h.one(h.gabriel, { type: 'list.update', listId: h.ids.lea, listType: 'tasks' })).error, 'Une liste d\'envies ne change pas de type.');
+  assert.equal((await h.one(h.gabriel, { type: 'list.update', listId: tasks, listType: 'wishes' })).error, 'Une liste devient une liste d\'envies seulement depuis « Modifier la liste », avec du réseau.');
   for (const fields of [{ forUserId: h.marieId }, { forName: 'Paul' }, { forUserId: null }]) {
-    assert.equal((await h.one(h.guillaume, { type: 'list.update', listId: h.ids.lea, ...fields })).error, 'La personne à qui la liste est destinée ne change pas.');
+    assert.equal((await h.one(h.gabriel, { type: 'list.update', listId: h.ids.lea, ...fields })).error, 'La personne à qui la liste est destinée ne change pas.');
   }
   // Ancien téléphone : il envoie toujours un identifiant de catégorie ; ignoré
-  assert.equal((await h.one(h.guillaume, { type: 'list.update', listId: h.ids.lea, name: 'Noël 2026', categoryId: 2, storeId: null })).status, 200);
+  assert.equal((await h.one(h.gabriel, { type: 'list.update', listId: h.ids.lea, name: 'Noël 2026', categoryId: 2, storeId: null })).status, 200);
   assert.deepEqual(h.app.db.prepare('SELECT type, for_user_id FROM lists WHERE id = ?').get(h.ids.lea), { type: 'wishes', for_user_id: h.leaId });
-  const dup = await h.guillaume.post(`/api/lists/${h.ids.lea}/duplicate`, { name: 'Copie' });
+  const dup = await h.gabriel.post(`/api/lists/${h.ids.lea}/duplicate`, { name: 'Copie' });
   assert.deepEqual([dup.status, dup.body.error], [400, 'Une liste d\'envies ne se duplique pas.']);
   // Lien public : permis depuis la décision du 3 novembre 2026 (voir test/wishes-public.test.js)
-  const link = await h.guillaume.request('PUT', `/api/lists/${h.ids.lea}/share`, {});
+  const link = await h.gabriel.request('PUT', `/api/lists/${h.ids.lea}/share`, {});
   assert.equal(link.status, 201);
   const visitor = h.app.client({ ip: '203.0.113.5' });
   assert.equal((await visitor.get(`/api/public/${link.body.share.url.split('/p/')[1]}`)).status, 200);
@@ -209,22 +209,22 @@ test('qui voit les réservations : proches et gestionnaire oui ; bénéficiaire 
   assert.equal((await h.reserve(h.paul, h.ids.jeu)).status, 200);
   assert.equal((await h.reserve(h.marie, h.ids.doudou)).status, 200);
   const velo = [{ itemId: h.ids.velo, open: true, participants: [{ userId: h.marieId, displayName: 'Marie' }, { userId: h.paulId, displayName: 'Paul' }] }];
-  for (const client of [h.marie, h.paul, h.guillaume]) {
+  for (const client of [h.marie, h.paul, h.gabriel]) {
     assert.deepEqual(await h.reservedIn(client, h.ids.lea), velo);
     assert.deepEqual((await client.get(`/api/lists/${h.ids.lea}`)).body.reservations, velo);
   }
   // Léa : rien, nulle part
   assert.deepEqual((await h.lea.get('/api/sync')).body.reservations, {});
   assert.equal('reservations' in (await h.lea.get(`/api/lists/${h.ids.lea}`)).body, false);
-  // « Mes envies » (Guillaume bénéficiaire) : Marie et Paul voient, Guillaume non
+  // « Mes envies » (Gabriel bénéficiaire) : Marie et Paul voient, Gabriel non
   assert.deepEqual(h.names(await h.stateOf(h.marie, h.ids.moi, h.ids.jeu)), ['Paul']);
-  assert.equal(await h.reservedIn(h.guillaume, h.ids.moi), undefined);
-  assert.equal('reservations' in (await h.guillaume.get(`/api/lists/${h.ids.moi}`)).body, false);
-  // « Lucas » (sans compte) : tout membre voit, Guillaume compris
-  assert.equal((await h.reservedIn(h.guillaume, h.ids.lucas)).length, 1);
+  assert.equal(await h.reservedIn(h.gabriel, h.ids.moi), undefined);
+  assert.equal('reservations' in (await h.gabriel.get(`/api/lists/${h.ids.moi}`)).body, false);
+  // « Lucas » (sans compte) : tout membre voit, Gabriel compris
+  assert.equal((await h.reservedIn(h.gabriel, h.ids.lucas)).length, 1);
   assert.equal((await h.reservedIn(h.marie, h.ids.lucas)).length, 1);
   // Aucune trace dans les éléments eux-mêmes
-  for (const client of [h.marie, h.guillaume, h.lea]) {
+  for (const client of [h.marie, h.gabriel, h.lea]) {
     assert.equal(/reserv|Réserv|participant|open/i.test(JSON.stringify((await client.get('/api/sync')).body.items)), false);
   }
 });
@@ -245,12 +245,12 @@ test('cotisation : réserver fermé ou ouvert, participer, refus sur une réserv
   // Tout participant ouvre ou ferme (Paul ferme, puis rouvre) ; un non-participant non
   assert.equal((await h.setOpen(h.paul, h.ids.livre, false)).body.reservation.open, false);
   assert.equal((await h.setOpen(h.paul, h.ids.livre, true)).body.reservation.open, true);
-  await h.one(h.guillaume, { type: 'list.update', listId: h.ids.lea, name: 'Noël de Léa' });
+  await h.one(h.gabriel, { type: 'list.update', listId: h.ids.lea, name: 'Noël de Léa' });
   const other = h.app.client();
   await login(other, 'zoe', 'MotDePasse-zoe');
-  await h.guillaume.request('PUT', `/api/lists/${h.ids.lea}/members`, { userIds: [h.leaId, h.marieId, h.paulId, h.zoeId], access: { [h.leaId]: 'modification', [h.marieId]: 'modification', [h.paulId]: 'lecture', [h.zoeId]: 'lecture' } });
+  await h.gabriel.request('PUT', `/api/lists/${h.ids.lea}/members`, { userIds: [h.leaId, h.marieId, h.paulId, h.zoeId], access: { [h.leaId]: 'modification', [h.marieId]: 'modification', [h.paulId]: 'lecture', [h.zoeId]: 'lecture' } });
   assert.deepEqual([(await h.setOpen(h.zoe, h.ids.livre, false)).status, (await h.setOpen(h.zoe, h.ids.livre, false)).body.error], [403, PARTICIPANTS_ONLY]);
-  assert.equal((await h.setOpen(h.guillaume, h.ids.livre, false)).status, 200, 'le gestionnaire aussi');
+  assert.equal((await h.setOpen(h.gabriel, h.ids.livre, false)).status, 200, 'le gestionnaire aussi');
   assert.equal((await h.setOpen(h.marie, h.ids.livre, 'oui')).status, 400);
   assert.equal((await h.setOpen(h.marie, h.ids.velo, true)).status, 404, 'souhait libre : rien à ouvrir');
   // Ouverte dès la réservation
@@ -263,11 +263,11 @@ test('cotisation : réserver fermé ou ouvert, participer, refus sur une réserv
   await h.one(h.lea, { type: 'item.check', itemId: h.ids.velo, checked: true });
   assert.equal((await h.reserve(h.zoe, h.ids.velo)).body.error, RECEIVED);
   // Non-membre, autre type de liste
-  assert.equal((await h.reserve(h.guillaume, uuid())).status, 404);
+  assert.equal((await h.reserve(h.gabriel, uuid())).status, 404);
   const tasks = uuid();
   const item = uuid();
-  await h.ops(h.guillaume, [{ type: 'list.create', listId: tasks, name: 'Maison', listType: 'tasks' }, { type: 'item.create', listId: tasks, itemId: item, name: 'Ampoule' }]);
-  assert.equal((await h.reserve(h.guillaume, item)).status, 400);
+  await h.ops(h.gabriel, [{ type: 'list.create', listId: tasks, name: 'Maison', listType: 'tasks' }, { type: 'item.create', listId: tasks, itemId: item, name: 'Ampoule' }]);
+  assert.equal((await h.reserve(h.gabriel, item)).status, 400);
 });
 
 test('cotisation : quitter (le dernier libère le souhait ; le premier part, les autres restent et ouvrent ou ferment) ; le gestionnaire retire et libère', async (t) => {
@@ -289,26 +289,26 @@ test('cotisation : quitter (le dernier libère le souhait ; le premier part, les
   const notManager = await h.removeOne(h.marie, h.ids.velo, h.paulId);
   assert.deepEqual([notManager.status, notManager.body.error], [403, MANAGER_ONLY]);
   assert.equal((await h.releaseAll(h.paul, h.ids.velo)).body.error, MANAGER_ONLY);
-  assert.equal((await h.removeOne(h.guillaume, h.ids.velo, h.paulId)).status, 200);
+  assert.equal((await h.removeOne(h.gabriel, h.ids.velo, h.paulId)).status, 200);
   assert.deepEqual(h.names(await h.stateOf(h.marie, h.ids.lea, h.ids.velo)), ['Marie']);
-  assert.equal((await h.removeOne(h.guillaume, h.ids.velo, h.paulId)).status, 404, 'déjà retiré');
-  assert.equal((await h.removeOne(h.guillaume, h.ids.velo, 'abc')).status, 404);
-  assert.equal((await h.releaseAll(h.guillaume, h.ids.velo)).status, 200);
+  assert.equal((await h.removeOne(h.gabriel, h.ids.velo, h.paulId)).status, 404, 'déjà retiré');
+  assert.equal((await h.removeOne(h.gabriel, h.ids.velo, 'abc')).status, 404);
+  assert.equal((await h.releaseAll(h.gabriel, h.ids.velo)).status, 200);
   assert.equal(await h.stateOf(h.marie, h.ids.lea, h.ids.velo), null);
-  assert.equal((await h.releaseAll(h.guillaume, h.ids.velo)).status, 404, 'déjà libre');
+  assert.equal((await h.releaseAll(h.gabriel, h.ids.velo)).status, 404, 'déjà libre');
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM reservation_states').pluck().get(), 0, 'aucun état orphelin');
 });
 
 test('course : deux premières réservations simultanées ; fermées, une seule gagne ; ouvertes, la seconde devient participante', async (t) => {
   const h = await household(t);
-  const closed = await Promise.all([h.reserve(h.marie, h.ids.livre), h.reserve(h.paul, h.ids.livre), h.reserve(h.guillaume, h.ids.livre)]);
+  const closed = await Promise.all([h.reserve(h.marie, h.ids.livre), h.reserve(h.paul, h.ids.livre), h.reserve(h.gabriel, h.ids.livre)]);
   assert.deepEqual(closed.map((r) => r.status).sort(), [200, 409, 409]);
   assert.ok(closed.filter((r) => r.status === 409).every((r) => r.body.error === ALREADY));
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM reservations WHERE item_id = ?').pluck().get(h.ids.livre), 1);
   const open = await Promise.all([h.reserve(h.marie, h.ids.velo, { open: true }), h.reserve(h.paul, h.ids.velo, { open: true })]);
   assert.deepEqual(open.map((r) => r.status), [200, 200]);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM reservations WHERE item_id = ?').pluck().get(h.ids.velo), 2);
-  assert.equal((await h.stateOf(h.guillaume, h.ids.lea, h.ids.velo)).open, true);
+  assert.equal((await h.stateOf(h.gabriel, h.ids.lea, h.ids.velo)).open, true);
 });
 
 test('bénéficiaire : toujours la même réponse, quelles que soient l\'action et l\'état du souhait (statut, texte, en-têtes)', async (t) => {
@@ -330,8 +330,8 @@ test('bénéficiaire : toujours la même réponse, quelles que soient l\'action 
   assert.deepEqual(await all(), free, 'réservé ouvert, deux participants : identique');
   // « Moi » : le propriétaire est le bénéficiaire, même réponse
   await h.reserve(h.marie, h.ids.jeu);
-  assert.deepEqual(await answer(await h.releaseAll(h.guillaume, h.ids.jeu)), free[0]);
-  assert.deepEqual(await answer(await h.removeOne(h.guillaume, h.ids.jeu, h.marieId)), free[0]);
+  assert.deepEqual(await answer(await h.releaseAll(h.gabriel, h.ids.jeu)), free[0]);
+  assert.deepEqual(await answer(await h.removeOne(h.gabriel, h.ids.jeu, h.marieId)), free[0]);
   // Non-membre : comme partout, « introuvable »
   assert.equal((await h.reserve(h.zoe, h.ids.velo)).status, 404);
 });
@@ -347,11 +347,11 @@ const ALL_ACTIONS = (h) => [
   ['marquer « Acheté » (2)', () => h.one(h.paul, { type: 'gift.bought', itemId: h.ids.velo, bought: true })],
   ['retirer « Acheté »', () => h.one(h.paul, { type: 'gift.bought', itemId: h.ids.velo, bought: false })],
   ['fermer', () => h.setOpen(h.paul, h.ids.velo, false)],
-  ['réserver ouvert', () => h.reserve(h.guillaume, h.ids.livre, { open: true })],
+  ['réserver ouvert', () => h.reserve(h.gabriel, h.ids.livre, { open: true })],
   ['participer (2)', () => h.reserve(h.marie, h.ids.livre)],
   ['quitter', () => h.leave(h.marie, h.ids.livre)],
-  ['retirer un participant', () => h.removeOne(h.guillaume, h.ids.velo, h.paulId)],
-  ['libérer tout', () => h.releaseAll(h.guillaume, h.ids.livre)],
+  ['retirer un participant', () => h.removeOne(h.gabriel, h.ids.velo, h.paulId)],
+  ['libérer tout', () => h.releaseAll(h.gabriel, h.ids.livre)],
   ['réserver de nouveau', () => h.reserve(h.paul, h.ids.livre)],
   ['marquer « Acheté » (3)', () => h.one(h.paul, { type: 'gift.bought', itemId: h.ids.livre, bought: true })],
 ];
@@ -368,7 +368,7 @@ test('TEST FORT : tout ce que reçoit le bénéficiaire est strictement identiqu
   const stamps = updatedAt();
   const events = h.app.db.prepare('SELECT COUNT(*) FROM list_events').pluck().get();
   const logs = h.app.logs.length;
-  const othersNews = async () => JSON.stringify([(await h.marie.get('/api/sync')).body.news, (await h.paul.get('/api/sync')).body.news, (await h.guillaume.get('/api/sync')).body.news]);
+  const othersNews = async () => JSON.stringify([(await h.marie.get('/api/sync')).body.news, (await h.paul.get('/api/sync')).body.news, (await h.gabriel.get('/api/sync')).body.news]);
   const news = await othersNews();
 
   for (const [label, action] of ALL_ACTIONS(h)) {
@@ -397,10 +397,10 @@ test('TEST FORT, souhait réservé modifié, supprimé puis rétabli, marqué «
   await Promise.all(streams.map((s) => s.ready));
   await withBookings.reserve(withBookings.marie, withBookings.ids.velo, { open: true });
   await withBookings.reserve(withBookings.paul, withBookings.ids.velo);
-  await withBookings.reserve(withBookings.guillaume, withBookings.ids.livre);
+  await withBookings.reserve(withBookings.gabriel, withBookings.ids.livre);
   // « Acheté » (« À offrir ») : marques privées de deux proches
   assert.equal((await withBookings.one(withBookings.marie, { type: 'gift.bought', itemId: withBookings.ids.velo, bought: true })).status, 200);
-  assert.equal((await withBookings.one(withBookings.guillaume, { type: 'gift.bought', itemId: withBookings.ids.livre, bought: true })).status, 200);
+  assert.equal((await withBookings.one(withBookings.gabriel, { type: 'gift.bought', itemId: withBookings.ids.livre, bought: true })).status, 200);
   const steps = [
     ['modifier le souhait réservé (nom, lien, prix, priorité)', (h) => h.one(h.marie, { type: 'item.update', itemId: h.ids.velo, name: 'Vélo bleu', link: 'https://exemple.fr/velo-bleu', priceCents: 19990, priority: 'high' })],
     ['supprimer le souhait réservé', (h) => h.one(h.lea, { type: 'item.delete', itemId: h.ids.livre })],
@@ -419,7 +419,7 @@ test('TEST FORT, souhait réservé modifié, supprimé puis rétabli, marqué «
   }
   // Les réservations n'ont pas été libérées par la modification, ni par la suppression puis « Annuler »
   assert.deepEqual(withBookings.names(await withBookings.stateOf(withBookings.marie, withBookings.ids.lea, withBookings.ids.velo)), ['Marie', 'Paul']);
-  assert.deepEqual(withBookings.names(await withBookings.stateOf(withBookings.marie, withBookings.ids.lea, withBookings.ids.livre)), ['Guillaume']);
+  assert.deepEqual(withBookings.names(await withBookings.stateOf(withBookings.marie, withBookings.ids.lea, withBookings.ids.livre)), ['Gabriel']);
 });
 
 test('TEST FORT, liste d\'envies supprimée puis restaurée (corbeille) : le bénéficiaire reçoit exactement ce qu\'il recevrait sans aucune réservation ; les réservations reviennent pour les proches', async (t) => {
@@ -433,11 +433,11 @@ test('TEST FORT, liste d\'envies supprimée puis restaurée (corbeille) : le bé
   await Promise.all(streams.map((s) => s.ready));
   await withBookings.reserve(withBookings.marie, withBookings.ids.velo, { open: true });
   await withBookings.reserve(withBookings.paul, withBookings.ids.velo);
-  await withBookings.reserve(withBookings.guillaume, withBookings.ids.livre);
+  await withBookings.reserve(withBookings.gabriel, withBookings.ids.livre);
   withBookings.app.ctx.reservations.visitorReserve(withBookings.ids.lea, 'a'.repeat(64), withBookings.ids.velo, 'Tante Jo');
   const steps = [
-    ['supprimer la liste', (h) => h.one(h.guillaume, { type: 'list.delete', listId: h.ids.lea })],
-    ['restaurer la liste', (h) => h.guillaume.post(`/api/lists/${h.ids.lea}/restore`, {})],
+    ['supprimer la liste', (h) => h.one(h.gabriel, { type: 'list.delete', listId: h.ids.lea })],
+    ['restaurer la liste', (h) => h.gabriel.post(`/api/lists/${h.ids.lea}/restore`, {})],
   ];
   for (const [index, [label, step]] of steps.entries()) {
     for (const world of [withBookings, without]) {
@@ -452,14 +452,14 @@ test('TEST FORT, liste d\'envies supprimée puis restaurée (corbeille) : le bé
   // Restaurée : Léa la retrouve ; les réservations et la participation du visiteur sont revenues pour les proches
   assert.equal((await withBookings.lea.get(`/api/lists/${withBookings.ids.lea}`)).status, 200);
   assert.deepEqual(withBookings.names(await withBookings.stateOf(withBookings.marie, withBookings.ids.lea, withBookings.ids.velo)), ['Marie', 'Paul', 'Tante Jo']);
-  assert.deepEqual(withBookings.names(await withBookings.stateOf(withBookings.marie, withBookings.ids.lea, withBookings.ids.livre)), ['Guillaume']);
+  assert.deepEqual(withBookings.names(await withBookings.stateOf(withBookings.marie, withBookings.ids.lea, withBookings.ids.livre)), ['Gabriel']);
 });
 
 test('bénéficiaire qui quitte la liste puis y revient : toujours exclu (identité du compte, pas appartenance) ; rajouté en « Peut modifier »', async (t) => {
   const h = await household(t);
   await h.reserve(h.marie, h.ids.velo);
   // Le propriétaire ne peut ni retirer Léa, ni la mettre en lecture seule
-  const members = (access) => h.guillaume.request('PUT', `/api/lists/${h.ids.lea}/members`, { userIds: Object.keys(access).map(Number), access });
+  const members = (access) => h.gabriel.request('PUT', `/api/lists/${h.ids.lea}/members`, { userIds: Object.keys(access).map(Number), access });
   assert.equal((await members({ [h.marieId]: 'modification', [h.paulId]: 'lecture' })).body.error, 'La personne à qui la liste est destinée ne peut pas en être retirée.');
   assert.equal((await members({ [h.leaId]: 'lecture', [h.marieId]: 'modification', [h.paulId]: 'lecture' })).body.error, 'La personne à qui la liste est destinée garde le droit « Peut modifier ».');
   // Elle part d'elle-même ; elle n'a plus accès à rien
@@ -467,7 +467,7 @@ test('bénéficiaire qui quitte la liste puis y revient : toujours exclu (identi
   assert.equal((await h.lea.get(`/api/lists/${h.ids.lea}`)).status, 404);
   assert.equal((await h.reserve(h.lea, h.ids.velo)).status, 404);
   // Rajoutée (sans droit précisé) : « Peut modifier » d'office, et toujours sans réservations
-  assert.equal((await h.guillaume.request('PUT', `/api/lists/${h.ids.lea}/members`, { userIds: [h.leaId, h.marieId, h.paulId], access: { [h.marieId]: 'modification', [h.paulId]: 'lecture' } })).status, 200);
+  assert.equal((await h.gabriel.request('PUT', `/api/lists/${h.ids.lea}/members`, { userIds: [h.leaId, h.marieId, h.paulId], access: { [h.marieId]: 'modification', [h.paulId]: 'lecture' } })).status, 200);
   const back = (await h.lea.get(`/api/lists/${h.ids.lea}`)).body;
   assert.equal(back.list.canEdit, true);
   assert.equal('reservations' in back, false);
@@ -481,30 +481,30 @@ test('participant parti ou désactivé : il reste participant ; le gestionnaire 
   await h.reserve(h.paul, h.ids.velo);
   // Marie quitte la liste ; Paul est désactivé par l'Admin
   assert.equal((await h.marie.post(`/api/lists/${h.ids.lea}/leave`, {})).status, 200);
-  assert.equal((await h.guillaume.request('PATCH', `/api/admin/users/${h.paulId}`, { active: false })).status, 200);
-  assert.deepEqual(h.names(await h.stateOf(h.guillaume, h.ids.lea, h.ids.velo)), ['Marie', 'Paul']);
-  assert.equal((await h.removeOne(h.guillaume, h.ids.velo, h.marieId)).status, 200);
-  assert.equal((await h.removeOne(h.guillaume, h.ids.velo, h.paulId)).status, 200);
-  assert.equal(await h.stateOf(h.guillaume, h.ids.lea, h.ids.velo), null);
-  // « Mes envies » (pour Guillaume) : Marie et Paul participent, Marie part
+  assert.equal((await h.gabriel.request('PATCH', `/api/admin/users/${h.paulId}`, { active: false })).status, 200);
+  assert.deepEqual(h.names(await h.stateOf(h.gabriel, h.ids.lea, h.ids.velo)), ['Marie', 'Paul']);
+  assert.equal((await h.removeOne(h.gabriel, h.ids.velo, h.marieId)).status, 200);
+  assert.equal((await h.removeOne(h.gabriel, h.ids.velo, h.paulId)).status, 200);
+  assert.equal(await h.stateOf(h.gabriel, h.ids.lea, h.ids.velo), null);
+  // « Mes envies » (pour Gabriel) : Marie et Paul participent, Marie part
   await h.reserve(h.marie, h.ids.jeu, { open: true });
-  await h.guillaume.request('PATCH', `/api/admin/users/${h.paulId}`, { active: true });
+  await h.gabriel.request('PATCH', `/api/admin/users/${h.paulId}`, { active: true });
   await login(h.paul, 'paul', 'MotDePasse-paul'); // désactivé : ses sessions étaient fermées
   assert.equal((await h.reserve(h.paul, h.ids.jeu)).status, 200);
   assert.equal((await h.marie.post(`/api/lists/${h.ids.moi}/leave`, {})).status, 200);
-  assert.equal((await h.removeOne(h.guillaume, h.ids.jeu, h.marieId)).body.error, BENEFICIARY, 'personne ne retire Marie');
+  assert.equal((await h.removeOne(h.gabriel, h.ids.jeu, h.marieId)).body.error, BENEFICIARY, 'personne ne retire Marie');
   assert.equal((await h.removeOne(h.paul, h.ids.jeu, h.marieId)).body.error, MANAGER_ONLY);
   assert.equal((await h.setOpen(h.paul, h.ids.jeu, false)).status, 200, 'Paul ferme la réservation');
   assert.deepEqual(h.names(await h.stateOf(h.paul, h.ids.moi, h.ids.jeu)), ['Marie', 'Paul'], 'Marie reste participante (limite connue)');
   // Une participation ne rend pas un compte « utilisé » (l'administration ne
   // doit rien laisser deviner) : Zoé participe, quitte la liste, son compte
   // jamais utilisé par ailleurs se supprime, et sa participation avec lui
-  await h.guillaume.request('PUT', `/api/lists/${h.ids.lucas}/members`, { userIds: [h.marieId, h.zoeId], access: { [h.marieId]: 'lecture', [h.zoeId]: 'lecture' } });
+  await h.gabriel.request('PUT', `/api/lists/${h.ids.lucas}/members`, { userIds: [h.marieId, h.zoeId], access: { [h.marieId]: 'lecture', [h.zoeId]: 'lecture' } });
   assert.equal((await h.reserve(h.zoe, h.ids.doudou)).status, 200);
   assert.equal((await h.zoe.post(`/api/lists/${h.ids.lucas}/leave`, {})).status, 200);
-  const zoe = (await h.guillaume.get('/api/admin/users')).body.users.find((u) => u.id === h.zoeId);
+  const zoe = (await h.gabriel.get('/api/admin/users')).body.users.find((u) => u.id === h.zoeId);
   assert.equal(zoe.inUse, false, 'la réservation ne se voit pas dans l\'administration');
-  assert.equal((await h.guillaume.del(`/api/admin/users/${h.zoeId}`)).status, 204);
+  assert.equal((await h.gabriel.del(`/api/admin/users/${h.zoeId}`)).status, 204);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM reservations WHERE item_id = ?').pluck().get(h.ids.doudou), 0);
 });
 
@@ -522,8 +522,8 @@ test('souhait supprimé : ses réservations disparaissent de la vue, et revienne
   assert.equal((await h.one(h.marie, { type: 'list.uncheckAll', listId: h.ids.lea })).error, forbidden);
   assert.equal((await h.one(h.paul, { type: 'item.check', itemId: h.ids.livre, checked: true })).status, 403);
   assert.equal((await h.one(h.lea, { type: 'item.check', itemId: h.ids.livre, checked: true })).status, 200);
-  assert.equal((await h.one(h.guillaume, { type: 'item.check', itemId: h.ids.livre, checked: false })).status, 200);
-  assert.equal((await h.one(h.guillaume, { type: 'item.check', itemId: h.ids.jeu, checked: true })).status, 200);
+  assert.equal((await h.one(h.gabriel, { type: 'item.check', itemId: h.ids.livre, checked: false })).status, 200);
+  assert.equal((await h.one(h.gabriel, { type: 'item.check', itemId: h.ids.jeu, checked: true })).status, 200);
   assert.equal((await h.one(h.marie, { type: 'item.check', itemId: h.ids.lampe, checked: true })).status, 403);
   // Reçu sans lien avec la réservation : les données restent (l'écran ne les montre plus)
   assert.equal((await h.one(h.lea, { type: 'item.check', itemId: h.ids.velo, checked: true })).status, 200);
@@ -534,7 +534,7 @@ test('priorité sur une liste d\'envies : désactivée par défaut (comme les t�
   const h = await household(t);
   // Créée sans rien demander : désactivée (Mes envies, Lucas) ; demandée : activée (Noël de Léa)
   for (const id of [h.ids.moi, h.ids.lucas]) assert.equal(h.app.db.prepare('SELECT priority_enabled FROM lists WHERE id = ?').pluck().get(id), 0, id);
-  assert.equal((await h.one(h.guillaume, { type: 'item.update', itemId: h.ids.jeu, priority: 'high' })).error, 'La priorité est désactivée pour cette liste.');
+  assert.equal((await h.one(h.gabriel, { type: 'item.update', itemId: h.ids.jeu, priority: 'high' })).error, 'La priorité est désactivée pour cette liste.');
   const leaList = (await h.lea.get('/api/lists')).body.lists.find((l) => l.id === h.ids.lea);
   assert.equal(leaList.priorityEnabled, true, 'activée à la création, sur demande');
   assert.equal(leaList.dueEnabled, false);
@@ -542,23 +542,23 @@ test('priorité sur une liste d\'envies : désactivée par défaut (comme les t�
   assert.equal((await h.lea.get('/api/sync')).body.items.find((i) => i.id === h.ids.velo).priority, 'high', 'visible du bénéficiaire');
   assert.equal((await h.one(h.lea, { type: 'item.update', itemId: h.ids.velo, dueDate: '2026-12-24' })).error, 'L\'échéance ne se choisit que dans une liste de tâches.');
   // Désactivée par le propriétaire : plus de priorité à choisir (valeur gardée)
-  assert.equal((await h.one(h.guillaume, { type: 'list.update', listId: h.ids.lea, priorityEnabled: false })).status, 200);
+  assert.equal((await h.one(h.gabriel, { type: 'list.update', listId: h.ids.lea, priorityEnabled: false })).status, 200);
   assert.equal((await h.one(h.lea, { type: 'item.update', itemId: h.ids.velo, priority: 'low' })).error, 'La priorité est désactivée pour cette liste.');
   // Activée ensuite par le propriétaire : la priorité se choisit
-  assert.equal((await h.one(h.guillaume, { type: 'list.update', listId: h.ids.moi, priorityEnabled: true })).status, 200);
-  assert.equal((await h.one(h.guillaume, { type: 'item.update', itemId: h.ids.jeu, priority: 'high' })).status, 200);
+  assert.equal((await h.one(h.gabriel, { type: 'list.update', listId: h.ids.moi, priorityEnabled: true })).status, 200);
+  assert.equal((await h.one(h.gabriel, { type: 'item.update', itemId: h.ids.jeu, priority: 'high' })).status, 200);
 });
 
 test('administration : aucune route ne montre une liste d\'envies ni une réservation, même à l\'Admin bénéficiaire', async (t) => {
   const h = await household(t);
-  await h.reserve(h.marie, h.ids.jeu); // « Mes envies » : Guillaume (Admin) en est le bénéficiaire
+  await h.reserve(h.marie, h.ids.jeu); // « Mes envies » : Gabriel (Admin) en est le bénéficiaire
   await h.reserve(h.marie, h.ids.velo, { open: true });
   for (const url of ['/api/admin/users', '/api/admin/stores', '/api/admin/aisles', '/api/admin/names', '/api/admin/names?q=jeu']) {
-    const res = await h.guillaume.get(url);
+    const res = await h.gabriel.get(url);
     assert.equal(res.status, 200, url);
     for (const secret of ['Jeu de société', 'Vélo', 'Noël', 'Mes envies', 'reserv', 'Réserv', 'particip']) assert.equal(res.text.includes(secret), false, `${url} : ${secret}`);
   }
-  assert.equal((await h.guillaume.get('/api/admin/reservations')).status, 404);
+  assert.equal((await h.gabriel.get('/api/admin/reservations')).status, 404);
   // Le journal de sécurité ne parle d'aucune réservation
   assert.equal(h.app.logs.some((l) => /reserv|réserv|particip/i.test(l)), false);
 });

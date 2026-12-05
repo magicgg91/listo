@@ -22,7 +22,7 @@ const block = (marker, payload) => Buffer.concat([Buffer.from([0xff, marker]), u
 const SOI = Buffer.from([0xff, 0xd8]);
 const EOI = Buffer.from([0xff, 0xd9]);
 const JFIF = block(0xe0, Buffer.from('JFIF\0\x01\x01\0\0\x01\0\x01\0\0', 'latin1'));
-const GPS_TEXT = 'GPSLatitude=48.8566N;GPSLongitude=2.3522E;Model=Telephone-de-Guillaume';
+const GPS_TEXT = 'GPSLatitude=48.8566N;GPSLongitude=2.3522E;Model=Telephone-de-Gabriel';
 const EXIF = block(0xe1, Buffer.from(`Exif\0\0MM\0*${GPS_TEXT}`, 'latin1'));
 const XMP = block(0xe1, Buffer.from('http://ns.adobe.com/xap/1.0/\0<x:xmpmeta>Lieu secret</x:xmpmeta>', 'latin1'));
 const IPTC = block(0xed, Buffer.from('Photoshop 3.0\0Auteur secret', 'latin1'));
@@ -87,12 +87,12 @@ test('fichiers refusés : pas un JPEG, tronqué, données après la fin, trop gr
 
 // --- Routes ---
 
-// Prépare : Admin « guillaume » (propriétaire), « marie » (invitée), « paul »
+// Prépare : Admin « gabriel » (propriétaire), « marie » (invitée), « paul »
 // (ni l'un ni l'autre), une liste partagée avec Marie et un article.
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
-  const clients = { guillaume };
+  const gabriel = await setupAdmin(app);
+  const clients = { gabriel };
   const ids = {};
   for (const name of ['marie', 'paul']) {
     ids[name] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
@@ -101,9 +101,9 @@ async function household(t) {
   }
   const listId = uuid();
   const itemId = uuid();
-  await run(guillaume, { type: 'list.create', listId, name: 'Courses', listType: 'shopping' });
-  await run(guillaume, { type: 'item.create', listId, itemId, name: 'Café en grains' });
-  await guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.marie], access: { [ids.marie]: 'modification' } });
+  await run(gabriel, { type: 'list.create', listId, name: 'Courses', listType: 'shopping' });
+  await run(gabriel, { type: 'item.create', listId, itemId, name: 'Café en grains' });
+  await gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.marie], access: { [ids.marie]: 'modification' } });
   const file = path.join(app.photosDir, `${itemId}.jpg`);
   return { app, ...clients, ids, listId, itemId, file };
 }
@@ -132,7 +132,7 @@ async function download(client, itemId) {
 
 test('envoi par un membre : photo nettoyée, enregistrée, lisible par les membres seulement', async (t) => {
   const h = await household(t);
-  for (const c of [h.guillaume, h.marie, h.paul]) c.base = h.app.base;
+  for (const c of [h.gabriel, h.marie, h.paul]) c.base = h.app.base;
 
   const res = await upload(h.marie, h.itemId, jpeg());
   assert.equal(res.status, 200, JSON.stringify(res.body));
@@ -142,7 +142,7 @@ test('envoi par un membre : photo nettoyée, enregistrée, lisible par les membr
   assert.equal(has(stored, 'Exif'), false);
   assert.equal((fs.statSync(h.file).mode & 0o777).toString(8), '600');
 
-  for (const member of [h.guillaume, h.marie]) {
+  for (const member of [h.gabriel, h.marie]) {
     const photo = await download(member, h.itemId);
     assert.equal(photo.status, 200);
     assert.equal(photo.headers.get('content-type'), 'image/jpeg');
@@ -172,29 +172,29 @@ test('envoi par un membre : photo nettoyée, enregistrée, lisible par les membr
 
 test('le contenu compte, pas le type annoncé ; trop lourd ou invalide : refusé sans rien écrire', async (t) => {
   const h = await household(t);
-  h.guillaume.base = h.app.base;
+  h.gabriel.base = h.app.base;
   // Un PNG annoncé comme JPEG : refusé
-  assert.equal((await upload(h.guillaume, h.itemId, PNG)).status, 400);
+  assert.equal((await upload(h.gabriel, h.itemId, PNG)).status, 400);
   // Un fichier tronqué, ou avec des données après la fin : refusé
   const good = jpeg();
-  assert.equal((await upload(h.guillaume, h.itemId, good.subarray(0, good.length - 10))).status, 400);
-  assert.equal((await upload(h.guillaume, h.itemId, Buffer.concat([good, Buffer.from('suite')]))).status, 400);
-  assert.equal((await upload(h.guillaume, h.itemId, jpeg({ width: 8000, height: 6000 }))).status, 400);
+  assert.equal((await upload(h.gabriel, h.itemId, good.subarray(0, good.length - 10))).status, 400);
+  assert.equal((await upload(h.gabriel, h.itemId, Buffer.concat([good, Buffer.from('suite')]))).status, 400);
+  assert.equal((await upload(h.gabriel, h.itemId, jpeg({ width: 8000, height: 6000 }))).status, 400);
   // Plus de 2 Mo : 413
   const heavy = Buffer.concat([SOI, JFIF, block(0xfe, Buffer.alloc(60000))]);
   const tooBig = Buffer.concat([heavy, Buffer.alloc(MAX_PHOTO_BYTES)]);
-  assert.equal((await upload(h.guillaume, h.itemId, tooBig)).status, 413);
+  assert.equal((await upload(h.gabriel, h.itemId, tooBig)).status, 413);
   assert.equal(fs.existsSync(h.file), false, 'aucun fichier écrit');
   assert.equal(h.app.db.prepare('SELECT photo_at FROM items').pluck().get(), null);
   // Un vrai JPEG annoncé avec un autre type est accepté (le contenu est vérifié)
-  assert.equal((await upload(h.guillaume, h.itemId, good, { type: 'application/octet-stream' })).status, 200);
+  assert.equal((await upload(h.gabriel, h.itemId, good, { type: 'application/octet-stream' })).status, 200);
 });
 
 test('remplacer ou retirer la photo efface l\'ancien fichier', async (t) => {
   const h = await household(t);
-  h.guillaume.base = h.app.base;
+  h.gabriel.base = h.app.base;
   h.marie.base = h.app.base;
-  const first = await upload(h.guillaume, h.itemId, jpeg({ width: 100, height: 100 }));
+  const first = await upload(h.gabriel, h.itemId, jpeg({ width: 100, height: 100 }));
   const firstFile = fs.readFileSync(h.file);
   h.app.clock.now += 60 * 1000;
   const second = await upload(h.marie, h.itemId, jpeg({ width: 200, height: 150 }));
@@ -208,34 +208,34 @@ test('remplacer ou retirer la photo efface l\'ancien fichier', async (t) => {
   assert.equal(removed.status, 200);
   assert.equal(removed.body.item.photoAt, null);
   assert.equal(fs.existsSync(h.file), false);
-  assert.equal((await download(h.guillaume, h.itemId)).status, 404);
+  assert.equal((await download(h.gabriel, h.itemId)).status, 404);
 });
 
 test('plafond : 60 envois par compte et par heure', async (t) => {
   const h = await household(t);
-  h.guillaume.base = h.app.base;
+  h.gabriel.base = h.app.base;
   h.marie.base = h.app.base;
   const small = jpeg({ width: 8, height: 8, metadata: [] });
-  for (let i = 0; i < 60; i++) assert.equal((await upload(h.guillaume, h.itemId, small)).status, 200, `envoi ${i + 1}`);
-  assert.equal((await upload(h.guillaume, h.itemId, small)).status, 429);
+  for (let i = 0; i < 60; i++) assert.equal((await upload(h.gabriel, h.itemId, small)).status, 200, `envoi ${i + 1}`);
+  assert.equal((await upload(h.gabriel, h.itemId, small)).status, 429);
   // Les envois refusés comptent aussi (le plafond protège le serveur)
-  assert.equal((await upload(h.guillaume, h.itemId, PNG)).status, 429);
+  assert.equal((await upload(h.gabriel, h.itemId, PNG)).status, 429);
   // Marie a son propre compteur
   assert.equal((await upload(h.marie, h.itemId, small)).status, 200);
   assert.ok(h.app.logs.some((line) => line.includes('photo_limit_reached')));
   // Une heure plus tard, c'est reparti
   h.app.clock.now += 60 * 60 * 1000;
-  assert.equal((await upload(h.guillaume, h.itemId, small)).status, 200);
+  assert.equal((await upload(h.gabriel, h.itemId, small)).status, 200);
 });
 
 test('article supprimé : photo invisible, « Annuler » la retrouve ; la purge efface le fichier', async (t) => {
   const h = await household(t);
-  for (const c of [h.guillaume, h.marie, h.paul]) c.base = h.app.base;
-  await upload(h.guillaume, h.itemId, jpeg());
+  for (const c of [h.gabriel, h.marie, h.paul]) c.base = h.app.base;
+  await upload(h.gabriel, h.itemId, jpeg());
 
   assert.equal((await run(h.marie, { type: 'item.delete', itemId: h.itemId })).status, 200);
-  assert.equal((await download(h.guillaume, h.itemId)).status, 404, 'article supprimé : photo invisible');
-  assert.equal((await upload(h.guillaume, h.itemId, jpeg())).status, 404, 'la suppression l\'emporte sur un envoi');
+  assert.equal((await download(h.gabriel, h.itemId)).status, 404, 'article supprimé : photo invisible');
+  assert.equal((await upload(h.gabriel, h.itemId, jpeg())).status, 404, 'la suppression l\'emporte sur un envoi');
   assert.equal(fs.existsSync(h.file), true, 'fichier gardé jusqu\'au nettoyage');
 
   // Paul (non membre) ne peut pas restaurer ; Marie (membre) oui
@@ -244,7 +244,7 @@ test('article supprimé : photo invisible, « Annuler » la retrouve ; la purge 
   assert.equal(restored.status, 200);
   assert.equal(restored.item.deletedAt, null);
   assert.ok(restored.item.photoAt);
-  assert.equal((await download(h.guillaume, h.itemId)).status, 200, 'la photo revient');
+  assert.equal((await download(h.gabriel, h.itemId)).status, 200, 'la photo revient');
   // Restaurer un article qui n'est pas supprimé : 404
   assert.equal((await run(h.marie, { type: 'item.restore', itemId: h.itemId })).status, 404);
 
@@ -260,19 +260,19 @@ test('article supprimé : photo invisible, « Annuler » la retrouve ; la purge 
 
 test('purge : les photos des articles d\'une liste supprimée et les fichiers orphelins sont effacés', async (t) => {
   const h = await household(t);
-  h.guillaume.base = h.app.base;
-  await upload(h.guillaume, h.itemId, jpeg());
+  h.gabriel.base = h.app.base;
+  await upload(h.gabriel, h.itemId, jpeg());
   // Un fichier dont l'article n'existe pas (coupure pendant un envoi…)
   const orphan = path.join(h.app.photosDir, `${uuid()}.jpg`);
   fs.writeFileSync(orphan, jpeg());
   // Un autre article, vivant, avec sa photo : il reste
   const otherList = uuid();
   const otherItem = uuid();
-  await run(h.guillaume, { type: 'list.create', listId: otherList, name: 'Autre', listType: 'shopping' });
-  await run(h.guillaume, { type: 'item.create', listId: otherList, itemId: otherItem, name: 'Lait' });
-  await upload(h.guillaume, otherItem, jpeg());
+  await run(h.gabriel, { type: 'list.create', listId: otherList, name: 'Autre', listType: 'shopping' });
+  await run(h.gabriel, { type: 'item.create', listId: otherList, itemId: otherItem, name: 'Lait' });
+  await upload(h.gabriel, otherItem, jpeg());
 
-  await run(h.guillaume, { type: 'list.delete', listId: h.listId });
+  await run(h.gabriel, { type: 'list.delete', listId: h.listId });
   h.app.ctx.lists.purgeDeleted();
   assert.equal(fs.existsSync(h.file), true, 'liste supprimée depuis moins de 30 jours : rien n\'est effacé');
   assert.equal(fs.existsSync(orphan), false, 'fichier orphelin effacé');
@@ -287,7 +287,7 @@ test('synchronisation : photoAt fait partie de l\'article ; une liste de tâches
   const h = await household(t);
   h.marie.base = h.app.base;
   const res = await upload(h.marie, h.itemId, jpeg());
-  const sync = (await h.guillaume.get('/api/sync')).body;
+  const sync = (await h.gabriel.get('/api/sync')).body;
   assert.equal(sync.items.find((i) => i.id === h.itemId).photoAt, res.body.item.photoAt);
 
   const tasks = uuid();
@@ -310,7 +310,7 @@ test("migration : une base de l'étape 6 reçoit photo_at sans rien perdre", (t)
     else old.exec(migration);
   }
   old.pragma('user_version = 5');
-  old.prepare("INSERT INTO users (id, username, display_name, password_hash) VALUES (1, 'guillaume', 'Guillaume', 'x')").run();
+  old.prepare("INSERT INTO users (id, username, display_name, password_hash) VALUES (1, 'gabriel', 'Gabriel', 'x')").run();
   const courses = old.prepare("SELECT id FROM categories WHERE name = 'Courses'").pluck().get();
   old.prepare("INSERT INTO stores (id, name, is_multi) VALUES (50, 'Centre-ville', 1), (51, 'Fromagerie', 0)").run();
   old.prepare('INSERT INTO store_members (multi_store_id, store_id) VALUES (50, 51)').run();

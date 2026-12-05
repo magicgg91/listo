@@ -25,7 +25,7 @@
 //   changée entre-temps : la carte passe « À vérifier » (mon texte gardé sur
 //   ce téléphone) et la feuille du choix s'ouvre : « Garder la mienne »,
 //   « Prendre la leur », « Garder les deux » (la mienne ajoutée sous la
-//   leur, après « Version de Guillaume, 25 nov. 21:04 »), « Décider plus
+//   leur, après « Version de Gabriel, 25 nov. 21:04 »), « Décider plus
 //   tard ».
 // - Qui ne peut pas modifier la carte : le texte seulement (liens
 //   cliquables, cases montrées sans être cochables).
@@ -42,7 +42,7 @@ import { noteToolbar, openLinkSheet, offsetAt, chosenRange } from './note-toolba
 const SAVE_DELAY_MS = 1000;
 const KEEP_CHOSEN_MS = 1000;
 
-// « Version de Guillaume, 25 nov. 21:04 » : la ligne écrite avant ma
+// « Version de Gabriel, 25 nov. 21:04 » : la ligne écrite avant ma
 // version quand je garde les deux
 function versionHeading(name, at) {
   const date = new Date(at);

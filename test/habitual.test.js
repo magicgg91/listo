@@ -136,7 +136,7 @@ test('copie locale : l\'opération retire l\'article dans le magasin de la liste
 
 test('serveur : retirer demande le droit de modifier une liste de courses ; pour la famille, dans ce magasin ; revient si racheté ; synchronisé', async (t) => {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const leaId = await addUser(app.db, { username: 'lea', password: 'MotDePasse-lea' });
   const lea = app.client();
   await login(lea, 'lea', 'MotDePasse-lea');
@@ -145,10 +145,10 @@ test('serveur : retirer demande le droit de modifier une liste de courses ; pour
   const courses = uuid();
   const taches = uuid();
   const chips = uuid();
-  await send(guillaume, { type: 'list.create', listId: courses, name: 'Courses', listType: 'shopping', storeId: 1 });
-  await send(guillaume, { type: 'list.create', listId: taches, name: 'Maison', listType: 'tasks' });
-  await send(guillaume, { type: 'item.create', listId: courses, itemId: chips, name: 'Chips', aisleId: 1 });
-  await guillaume.request('PUT', `/api/lists/${courses}/members`, { userIds: [leaId], access: { [leaId]: 'lecture' } });
+  await send(gabriel, { type: 'list.create', listId: courses, name: 'Courses', listType: 'shopping', storeId: 1 });
+  await send(gabriel, { type: 'list.create', listId: taches, name: 'Maison', listType: 'tasks' });
+  await send(gabriel, { type: 'item.create', listId: courses, itemId: chips, name: 'Chips', aisleId: 1 });
+  await gabriel.request('PUT', `/api/lists/${courses}/members`, { userIds: [leaId], access: { [leaId]: 'lecture' } });
   const hidden = () => app.db.prepare('SELECT store_id, hidden_at IS NOT NULL AS hidden FROM item_history WHERE name_normalized = ? ORDER BY store_id').all('chips');
   // Horloge du serveur de test : on avance d'une minute, puis on retient ce moment
   app.clock.now += 60000;
@@ -156,17 +156,17 @@ test('serveur : retirer demande le droit de modifier une liste de courses ; pour
   app.clock.now += 60000;
   // Lecture seule, liste de tâches, nom vide : refusé, rien d'écrit
   assert.equal((await send(lea, { type: 'habitual.hide', listId: courses, name: 'Chips' })).status, 403);
-  assert.equal((await send(guillaume, { type: 'habitual.hide', listId: taches, name: 'Chips' })).status, 400);
-  assert.equal((await send(guillaume, { type: 'habitual.hide', listId: courses, name: '' })).status, 400);
+  assert.equal((await send(gabriel, { type: 'habitual.hide', listId: taches, name: 'Chips' })).status, 400);
+  assert.equal((await send(gabriel, { type: 'habitual.hide', listId: courses, name: '' })).status, 400);
   assert.deepEqual(hidden(), [{ store_id: null, hidden: 0 }, { store_id: 1, hidden: 0 }]);
   // Le propriétaire retire : ligne du magasin seulement
-  assert.equal((await send(guillaume, { type: 'habitual.hide', listId: courses, name: 'chips' })).status, 200);
+  assert.equal((await send(gabriel, { type: 'habitual.hide', listId: courses, name: 'chips' })).status, 200);
   assert.deepEqual(hidden(), [{ store_id: null, hidden: 0 }, { store_id: 1, hidden: 1 }]);
   // Les autres téléphones l'apprennent à leur synchronisation (même sans nouvel achat)
   const synced = (await lea.get(`/api/sync?since=${encodeURIComponent(since)}`)).body.history;
   assert.deepEqual(synced.filter((h) => h.nameNormalized === 'chips').map((h) => [h.storeId, Boolean(h.hiddenAt)]), [[1, true]]);
   // Racheté (nouvel ajout) : revient
-  await send(guillaume, { type: 'item.create', listId: courses, itemId: uuid(), name: 'Chips' });
+  await send(gabriel, { type: 'item.create', listId: courses, itemId: uuid(), name: 'Chips' });
   assert.deepEqual(hidden(), [{ store_id: null, hidden: 0 }, { store_id: 1, hidden: 0 }]);
 });
 

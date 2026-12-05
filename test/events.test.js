@@ -71,20 +71,20 @@ async function run(client, op) {
   return res.body.results[0];
 }
 
-// Guillaume (Admin), Marie et Paul connectés ; une liste de Guillaume partagée avec Marie
+// Gabriel (Admin), Marie et Paul connectés ; une liste de Gabriel partagée avec Marie
 async function household(t, options) {
   const app = await startTestApp(t, options);
-  const guillaume = await setupAdmin(app);
-  const ids = { guillaume: app.db.prepare("SELECT id FROM users WHERE username = 'guillaume'").pluck().get() };
-  const clients = { guillaume };
+  const gabriel = await setupAdmin(app);
+  const ids = { gabriel: app.db.prepare("SELECT id FROM users WHERE username = 'gabriel'").pluck().get() };
+  const clients = { gabriel };
   for (const name of ['marie', 'paul']) {
     ids[name] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
     clients[name] = app.client();
     await login(clients[name], name, `MotDePasse-${name}`);
   }
   const listId = uuid();
-  await run(guillaume, { type: 'list.create', listId, name: 'Courses secrètes', listType: 'shopping' });
-  await guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.marie], access: { [ids.marie]: 'modification' } });
+  await run(gabriel, { type: 'list.create', listId, name: 'Courses secrètes', listType: 'shopping' });
+  await gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.marie], access: { [ids.marie]: 'modification' } });
   return { app, ...clients, ids, listId };
 }
 
@@ -95,7 +95,7 @@ test('flux : réservé aux comptes connectés, refusé depuis un autre site', as
   const crossSite = await openStream(h.app, h.marie, { origin: 'https://pirate.example' });
   assert.equal(crossSite.status, 403);
   // Mot de passe provisoire pas encore changé : refusé aussi
-  await h.guillaume.post('/api/admin/users', { username: 'lea', password: 'mot de passe provisoire', role: 'user' });
+  await h.gabriel.post('/api/admin/users', { username: 'lea', password: 'mot de passe provisoire', role: 'user' });
   const lea = h.app.client();
   await login(lea, 'lea', 'mot de passe provisoire');
   assert.equal((await openStream(h.app, lea)).status, 403);
@@ -115,15 +115,15 @@ test('un changement arrive chez l\'autre en moins de 3 s ; message sans aucune d
   const paul = await openStream(h.app, h.paul);
   const itemId = uuid();
   const start = Date.now();
-  await run(h.guillaume, { type: 'item.create', listId: h.listId, itemId, name: 'Champagne millésimé', note: 'cadeau surprise' });
+  await run(h.gabriel, { type: 'item.create', listId: h.listId, itemId, name: 'Champagne millésimé', note: 'cadeau surprise' });
   const message = await marie.waitFor((e) => e.event === 'list', 3000);
   assert.ok(message.at - start < 3000, `reçu en ${message.at - start} ms`);
   assert.deepEqual(message.data, { listId: h.listId });
   assert.deepEqual(Object.keys(message.data), ['listId'], 'seulement l\'identifiant de la liste');
-  for (const secret of ['Champagne', 'cadeau', 'Courses secrètes', itemId, 'guillaume', 'marie']) {
+  for (const secret of ['Champagne', 'cadeau', 'Courses secrètes', itemId, 'gabriel', 'marie']) {
     assert.equal(marie.raw.includes(secret), false, `« ${secret} » ne doit pas apparaître dans le flux`);
   }
-  await run(h.guillaume, { type: 'item.check', itemId, checked: true });
+  await run(h.gabriel, { type: 'item.check', itemId, checked: true });
   await marie.waitFor((e, i) => i > 0 && e.event === 'list' && marie.lists().length >= 2);
   await pause(200);
   assert.deepEqual(paul.lists(), [], 'Paul n\'est pas membre : aucun message');
@@ -141,39 +141,39 @@ test('déclencheurs : opérations, photo, partage, suppression ; rien pour une o
     await marie.waitFor(() => count() > before, 3000).catch(() => assert.fail(`aucun message pour : ${label}`));
   };
   const itemId = uuid();
-  await expectOne(() => run(h.guillaume, { type: 'item.create', listId: h.listId, itemId, name: 'Lait' }), 'ajout');
-  await expectOne(() => run(h.guillaume, { type: 'item.update', itemId, quantity: '2' }), 'modification');
-  await expectOne(() => run(h.guillaume, { type: 'list.update', listId: h.listId, name: 'Renommée' }), 'renommage');
+  await expectOne(() => run(h.gabriel, { type: 'item.create', listId: h.listId, itemId, name: 'Lait' }), 'ajout');
+  await expectOne(() => run(h.gabriel, { type: 'item.update', itemId, quantity: '2' }), 'modification');
+  await expectOne(() => run(h.gabriel, { type: 'list.update', listId: h.listId, name: 'Renommée' }), 'renommage');
   const jpeg = Buffer.from('ffd8ffdb0043' + '01'.repeat(65) + 'ffc0000b080008000801011100ffda0008010100003f00' + '1234' + 'ffd9', 'hex');
   await expectOne(async () => {
-    const cookie = [...h.guillaume.jar].map(([n, v]) => `${n}=${v}`).join('; ');
+    const cookie = [...h.gabriel.jar].map(([n, v]) => `${n}=${v}`).join('; ');
     const res = await fetch(`${h.app.base}/api/items/${itemId}/photo`, { method: 'PUT', headers: { cookie, origin: ORIGIN, 'content-type': 'image/jpeg' }, body: jpeg });
     assert.equal(res.status, 200, await res.text());
   }, 'photo');
-  await expectOne(() => run(h.guillaume, { type: 'item.delete', itemId }), 'suppression d\'article');
+  await expectOne(() => run(h.gabriel, { type: 'item.delete', itemId }), 'suppression d\'article');
 
   // Opération refusée (article inconnu) : aucun message
   const before = count();
-  const refused = await run(h.guillaume, { type: 'item.update', itemId: uuid(), quantity: '3' });
+  const refused = await run(h.gabriel, { type: 'item.update', itemId: uuid(), quantity: '3' });
   assert.equal(refused.status, 404);
   await pause(200);
   assert.equal(count(), before);
 
-  await expectOne(() => run(h.guillaume, { type: 'list.delete', listId: h.listId }), 'suppression de la liste');
+  await expectOne(() => run(h.gabriel, { type: 'list.delete', listId: h.listId }), 'suppression de la liste');
   marie.close();
 });
 
 test('invitée retirée de la liste : un dernier message, puis plus rien', async (t) => {
   const h = await household(t);
   const marie = await openStream(h.app, h.marie);
-  await h.guillaume.request('PUT', `/api/lists/${h.listId}/members`, { userIds: [] });
+  await h.gabriel.request('PUT', `/api/lists/${h.listId}/members`, { userIds: [] });
   await marie.waitFor((e) => e.event === 'list');
   const after = marie.lists().length;
-  await run(h.guillaume, { type: 'item.create', listId: h.listId, itemId: uuid(), name: 'Pain' });
+  await run(h.gabriel, { type: 'item.create', listId: h.listId, itemId: uuid(), name: 'Pain' });
   await pause(300);
   assert.equal(marie.lists().length, after, 'plus aucun message après son retrait');
   // Ajoutée de nouveau : les messages reviennent
-  await h.guillaume.request('PUT', `/api/lists/${h.listId}/members`, { userIds: [h.ids.marie], access: { [h.ids.marie]: 'modification' } });
+  await h.gabriel.request('PUT', `/api/lists/${h.listId}/members`, { userIds: [h.ids.marie], access: { [h.ids.marie]: 'modification' } });
   await marie.waitFor(() => marie.lists().length > after);
   marie.close();
 });
@@ -182,11 +182,11 @@ test('compte désactivé ou déconnecté : son flux est coupé, et il ne peut pl
   const h = await household(t);
   const marie = await openStream(h.app, h.marie);
   const paul = await openStream(h.app, h.paul);
-  await h.guillaume.request('PATCH', `/api/admin/users/${h.ids.marie}`, { active: false });
+  await h.gabriel.request('PATCH', `/api/admin/users/${h.ids.marie}`, { active: false });
   await marie.done;
   assert.equal(marie.ended, true, 'flux de Marie coupé tout de suite');
   assert.equal(h.app.ctx.events.count(h.ids.marie), 0);
-  await run(h.guillaume, { type: 'item.create', listId: h.listId, itemId: uuid(), name: 'Pain' });
+  await run(h.gabriel, { type: 'item.create', listId: h.listId, itemId: uuid(), name: 'Pain' });
   assert.equal((await openStream(h.app, h.marie)).status, 401);
 
   // Déconnexion : le flux de cette session est coupé
@@ -222,7 +222,7 @@ test('connexions fermées libérées ; plafond de 5 par compte (la plus ancienne
   assert.equal(streams[0].ended, true, 'la plus ancienne est fermée');
   assert.equal(h.app.ctx.events.count(h.ids.marie), 5);
   // Les 5 autres reçoivent toujours les messages
-  await run(h.guillaume, { type: 'item.create', listId: h.listId, itemId: uuid(), name: 'Pain' });
+  await run(h.gabriel, { type: 'item.create', listId: h.listId, itemId: uuid(), name: 'Pain' });
   for (const stream of streams.slice(1)) await stream.waitFor((e) => e.event === 'list');
   for (const stream of streams) stream.close();
   for (let i = 0; i < 50 && h.app.ctx.events.count() > 0; i++) await pause(10);
@@ -235,7 +235,7 @@ test('reconnexion : après une coupure, un nouveau flux reçoit de nouveau les m
   h.app.ctx.events.disconnectUser(h.ids.marie); // coupure côté serveur (redémarrage, proxy…)
   await first.done;
   const second = await openStream(h.app, h.marie);
-  await run(h.guillaume, { type: 'item.create', listId: h.listId, itemId: uuid(), name: 'Pain' });
+  await run(h.gabriel, { type: 'item.create', listId: h.listId, itemId: uuid(), name: 'Pain' });
   await second.waitFor((e) => e.event === 'list');
   second.close();
 });

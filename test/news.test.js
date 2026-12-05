@@ -22,13 +22,13 @@ const uuid = () => crypto.randomUUID();
 const DAY = 24 * 60 * 60 * 1000;
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
-// Guillaume (propriétaire), Marie (« Peut modifier »), Paul (« Lecture
+// Gabriel (propriétaire), Marie (« Peut modifier »), Paul (« Lecture
 // seule »), Zoé (pas membre). Une liste de courses partagée.
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
-  const ids = { guillaume: 1 };
-  const clients = { guillaume };
+  const gabriel = await setupAdmin(app);
+  const ids = { gabriel: 1 };
+  const clients = { gabriel };
   for (const name of ['marie', 'paul', 'zoe']) {
     ids[name] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name[0].toUpperCase() + name.slice(1), ids[name]);
@@ -36,8 +36,8 @@ async function household(t) {
     await login(clients[name], name, `MotDePasse-${name}`);
   }
   const listId = uuid();
-  await run(guillaume, { type: 'list.create', listId, name: 'Courses', listType: 'shopping' });
-  await guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.marie, ids.paul], access: { [ids.marie]: 'modification', [ids.paul]: 'lecture' } });
+  await run(gabriel, { type: 'list.create', listId, name: 'Courses', listType: 'shopping' });
+  await gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.marie, ids.paul], access: { [ids.marie]: 'modification', [ids.paul]: 'lecture' } });
   const newsOf = async (client) => (await client.get('/api/sync')).body.news;
   const listNewsOf = async (client) => (await newsOf(client)).lists[listId];
   const add = (client, name) => {
@@ -55,44 +55,44 @@ async function run(client, op) {
 
 test('calcul : jamais ses propres actions ; ajouté puis modifié = 1 ; ajouté puis supprimé = 0 ; suppressions ignorées', async (t) => {
   const h = await household(t);
-  assert.equal((await h.listNewsOf(h.guillaume)).count, 0, 'repère posé à l\'arrivée : rien de nouveau');
+  assert.equal((await h.listNewsOf(h.gabriel)).count, 0, 'repère posé à l\'arrivée : rien de nouveau');
   const lait = await h.add(h.marie, 'Lait');
   await run(h.marie, { type: 'item.update', itemId: lait, quantity: '2 L' });
   const pain = await h.add(h.marie, 'Pain');
   await run(h.marie, { type: 'item.delete', itemId: pain });
-  const own = await h.add(h.guillaume, 'Riz');
-  let news = await h.listNewsOf(h.guillaume);
+  const own = await h.add(h.gabriel, 'Riz');
+  let news = await h.listNewsOf(h.gabriel);
   assert.equal(news.count, 1);
   assert.deepEqual(news.items, [{ itemId: lait, kind: 'added', by: 'Marie' }], 'ajouté puis modifié : une fois, « Ajouté »');
-  // Marie : le Riz de Guillaume, jamais ses propres actions
-  assert.deepEqual((await h.listNewsOf(h.marie)).items, [{ itemId: own, kind: 'added', by: 'Guillaume' }]);
+  // Marie : le Riz de Gabriel, jamais ses propres actions
+  assert.deepEqual((await h.listNewsOf(h.marie)).items, [{ itemId: own, kind: 'added', by: 'Gabriel' }]);
   // Une modification seule : « Modifié » par son dernier auteur
-  await run(h.guillaume, { type: 'list.seen', listId: h.listId, upTo: news.lastEventId });
+  await run(h.gabriel, { type: 'list.seen', listId: h.listId, upTo: news.lastEventId });
   await run(h.paul, { type: 'list.seen', listId: h.listId, upTo: news.lastEventId }); // (Paul, lecture seule)
   await run(h.marie, { type: 'item.update', itemId: own, note: 'basmati' });
-  news = await h.listNewsOf(h.guillaume);
+  news = await h.listNewsOf(h.gabriel);
   assert.deepEqual(news.items, [{ itemId: own, kind: 'updated', by: 'Marie' }]);
   // Une suppression n'est jamais une nouveauté, et « Annuler » non plus
-  await run(h.guillaume, { type: 'list.seen', listId: h.listId, upTo: news.lastEventId });
+  await run(h.gabriel, { type: 'list.seen', listId: h.listId, upTo: news.lastEventId });
   await run(h.marie, { type: 'item.delete', itemId: lait });
   await run(h.marie, { type: 'item.restore', itemId: lait });
-  assert.equal((await h.listNewsOf(h.guillaume)).count, 0);
+  assert.equal((await h.listNewsOf(h.gabriel)).count, 0);
 });
 
 test('cochés : exclus par défaut, signalés avec « Signaler les éléments cochés » (« checked » / « unchecked »)', async (t) => {
   const h = await household(t);
-  const lait = await h.add(h.guillaume, 'Lait');
+  const lait = await h.add(h.gabriel, 'Lait');
   const end = async (client) => (await h.listNewsOf(client)).lastEventId;
   await run(h.marie, { type: 'list.seen', listId: h.listId, upTo: await end(h.marie) });
-  await run(h.guillaume, { type: 'item.check', itemId: lait, checked: true });
+  await run(h.gabriel, { type: 'item.check', itemId: lait, checked: true });
   assert.equal((await h.listNewsOf(h.marie)).count, 0, 'cochés exclus par défaut');
   assert.deepEqual(await run(h.marie, { type: 'account.news', checks: true }), { status: 200 });
-  assert.deepEqual((await h.listNewsOf(h.marie)).items, [{ itemId: lait, kind: 'checked', by: 'Guillaume' }]);
-  await run(h.guillaume, { type: 'item.check', itemId: lait, checked: false });
-  assert.deepEqual((await h.listNewsOf(h.marie)).items, [{ itemId: lait, kind: 'unchecked', by: 'Guillaume' }]);
+  assert.deepEqual((await h.listNewsOf(h.marie)).items, [{ itemId: lait, kind: 'checked', by: 'Gabriel' }]);
+  await run(h.gabriel, { type: 'item.check', itemId: lait, checked: false });
+  assert.deepEqual((await h.listNewsOf(h.marie)).items, [{ itemId: lait, kind: 'unchecked', by: 'Gabriel' }]);
   // « Tout décocher » et « Retirer du panier » : un événement par élément
-  await run(h.guillaume, { type: 'item.check', itemId: lait, checked: true });
-  await run(h.guillaume, { type: 'list.uncheckAll', listId: h.listId });
+  await run(h.gabriel, { type: 'item.check', itemId: lait, checked: true });
+  await run(h.gabriel, { type: 'list.uncheckAll', listId: h.listId });
   const types = h.app.db.prepare('SELECT type FROM list_events WHERE item_id = ? ORDER BY id').pluck().all(lait);
   assert.deepEqual(types, ['add', 'check', 'uncheck', 'check', 'uncheck']);
   // Aucun texte d'élément dans le journal
@@ -103,49 +103,49 @@ test('cochés : exclus par défaut, signalés avec « Signaler les éléments co
 test('trois membres, trois repères indépendants ; « vu » idempotent et monotone (rejouable hors ligne)', async (t) => {
   const h = await household(t);
   await h.add(h.marie, 'Lait');
-  const g = await h.listNewsOf(h.guillaume);
+  const g = await h.listNewsOf(h.gabriel);
   assert.equal(g.count, 1);
   assert.equal((await h.listNewsOf(h.paul)).count, 1);
-  // Guillaume a vu : lui seul
+  // Gabriel a vu : lui seul
   const seen = { id: uuid(), type: 'list.seen', listId: h.listId, upTo: g.lastEventId };
-  assert.equal((await h.guillaume.post('/api/ops', { ops: [seen] })).body.results[0].status, 200);
-  assert.equal((await h.listNewsOf(h.guillaume)).count, 0);
+  assert.equal((await h.gabriel.post('/api/ops', { ops: [seen] })).body.results[0].status, 200);
+  assert.equal((await h.listNewsOf(h.gabriel)).count, 0);
   assert.equal((await h.listNewsOf(h.paul)).count, 1, 'Paul garde la sienne');
   // La même opération renvoyée (file d'attente après une coupure) : rien de plus
-  assert.equal((await h.guillaume.post('/api/ops', { ops: [seen] })).body.results[0].duplicate, true);
+  assert.equal((await h.gabriel.post('/api/ops', { ops: [seen] })).body.results[0].duplicate, true);
   // Un repère plus ancien ne fait jamais redescendre
-  assert.deepEqual(await run(h.guillaume, { type: 'list.seen', listId: h.listId, upTo: 0 }), { status: 200 });
-  assert.equal((await h.listNewsOf(h.guillaume)).seen, g.lastEventId);
+  assert.deepEqual(await run(h.gabriel, { type: 'list.seen', listId: h.listId, upTo: 0 }), { status: 200 });
+  assert.equal((await h.listNewsOf(h.gabriel)).seen, g.lastEventId);
   // Au-delà de la fin du journal : ramené à la fin (rien d'inventé)
-  await run(h.guillaume, { type: 'list.seen', listId: h.listId, upTo: 999999 });
+  await run(h.gabriel, { type: 'list.seen', listId: h.listId, upTo: 999999 });
   await h.add(h.marie, 'Pain');
-  assert.equal((await h.listNewsOf(h.guillaume)).count, 1, 'le prochain ajout de Marie compte');
+  assert.equal((await h.listNewsOf(h.gabriel)).count, 1, 'le prochain ajout de Marie compte');
   // Hors ligne : « vu » envoyé plus tard avec l'ancien repère connu du téléphone
   // ne cache pas ce qui est arrivé entre-temps
   await run(h.paul, { type: 'list.seen', listId: h.listId, upTo: g.lastEventId });
   assert.equal((await h.listNewsOf(h.paul)).count, 1, 'Pain, arrivé après, reste nouveau pour Paul');
   // Valeurs refusées
   for (const bad of [-1, 1.5, '3', null, undefined]) {
-    assert.deepEqual(await run(h.guillaume, { type: 'list.seen', listId: h.listId, upTo: bad }), { status: 400, error: 'Repère de lecture invalide.' }, String(bad));
+    assert.deepEqual(await run(h.gabriel, { type: 'list.seen', listId: h.listId, upTo: bad }), { status: 400, error: 'Repère de lecture invalide.' }, String(bad));
   }
 });
 
 test('nouveau membre : sans historique ; membre retiré : perd son repère ; liste supprimée : journal effacé', async (t) => {
   const h = await household(t);
   await h.add(h.marie, 'Lait');
-  await h.guillaume.request('PUT', `/api/lists/${h.listId}/members`, { userIds: [h.ids.marie, h.ids.paul, h.ids.zoe] });
+  await h.gabriel.request('PUT', `/api/lists/${h.listId}/members`, { userIds: [h.ids.marie, h.ids.paul, h.ids.zoe] });
   assert.equal((await h.listNewsOf(h.zoe)).count, 0, 'Zoé arrive : l\'historique n\'est pas nouveau');
   await h.add(h.marie, 'Pain');
   assert.equal((await h.listNewsOf(h.zoe)).count, 1, 'ce qui suit son arrivée compte');
   // Retirée : plus de repère, plus de nouveautés de cette liste
-  await h.guillaume.request('PUT', `/api/lists/${h.listId}/members`, { userIds: [h.ids.marie, h.ids.paul] });
+  await h.gabriel.request('PUT', `/api/lists/${h.listId}/members`, { userIds: [h.ids.marie, h.ids.paul] });
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM list_reads WHERE list_id = ? AND user_id = ?').pluck().get(h.listId, h.ids.zoe), 0);
   assert.equal((await h.newsOf(h.zoe)).lists[h.listId], undefined);
   // Quitter la liste : pareil
   assert.equal((await h.paul.post(`/api/lists/${h.listId}/leave`)).status, 200);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM list_reads WHERE list_id = ? AND user_id = ?').pluck().get(h.listId, h.ids.paul), 0);
   // Liste supprimée : journal et repères effacés
-  await run(h.guillaume, { type: 'list.delete', listId: h.listId });
+  await run(h.gabriel, { type: 'list.delete', listId: h.listId });
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM list_events WHERE list_id = ?').pluck().get(h.listId), 0);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM list_reads WHERE list_id = ?').pluck().get(h.listId), 0);
 });
@@ -159,19 +159,19 @@ test('nettoyage : 30 jours et 500 événements par liste ; repère plus ancien q
   await h.add(h.marie, 'Pain');
   const removed = h.app.ctx.news.purgeOld();
   assert.equal(removed, 1);
-  const news = await h.listNewsOf(h.guillaume);
+  const news = await h.listNewsOf(h.gabriel);
   assert.equal(news.behind, true, 'mon repère est plus ancien que le journal gardé');
   assert.equal(news.count, 1, 'seul le Pain est encore connu (l\'ajout du Lait a été effacé) : d\'où « 30+ »');
   // Marie (à jour grâce à ses propres actions) : pas « behind »
   assert.equal((await h.listNewsOf(h.marie)).behind, false);
   // « vu » jusqu'au bout : « behind » retombe
-  await run(h.guillaume, { type: 'list.seen', listId: h.listId, upTo: news.lastEventId });
-  assert.equal((await h.listNewsOf(h.guillaume)).behind, false);
+  await run(h.gabriel, { type: 'list.seen', listId: h.listId, upTo: news.lastEventId });
+  assert.equal((await h.listNewsOf(h.gabriel)).behind, false);
   // Plafond : 500 événements par liste au plus
-  const itemId = await h.add(h.guillaume, 'Riz');
+  const itemId = await h.add(h.gabriel, 'Riz');
   h.app.ctx.news.log(h.listId, h.ids.marie, 'update', Array.from({ length: MAX_EVENTS_PER_LIST + 20 }, () => itemId));
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM list_events WHERE list_id = ?').pluck().get(h.listId), MAX_EVENTS_PER_LIST);
-  assert.equal((await h.listNewsOf(h.guillaume)).behind, true, 'des événements non vus ont été effacés : « 30+ »');
+  assert.equal((await h.listNewsOf(h.gabriel)).behind, true, 'des événements non vus ont été effacés : « 30+ »');
   // À l'écran : « 30+ », lu « plus de 30 nouveautés »
   const state = emptyState();
   state.listIds.add('x');
@@ -212,15 +212,15 @@ test('droits : non-membre « Liste introuvable » ; invité en lecture seule peu
   const zoe = await h.newsOf(h.zoe);
   assert.equal(zoe.lists[h.listId], undefined);
   assert.doesNotMatch(JSON.stringify(zoe), /Marie|"by"/, 'aucun nom d\'auteur pour un non-membre');
-  // L'Admin (Guillaume l'est) n'a rien de plus : seulement ses listes
-  assert.deepEqual(Object.keys((await h.newsOf(h.guillaume)).lists), [h.listId]);
+  // L'Admin (Gabriel l'est) n'a rien de plus : seulement ses listes
+  assert.deepEqual(Object.keys((await h.newsOf(h.gabriel)).lists), [h.listId]);
   // Paul, lecture seule : vu et sourdine permis (ce n'est pas une modification)
   const paul = await h.listNewsOf(h.paul);
   assert.deepEqual(await run(h.paul, { type: 'list.seen', listId: h.listId, upTo: paul.lastEventId }), { status: 200 });
   assert.deepEqual(await run(h.paul, { type: 'list.mute', listId: h.listId, muted: true }), { status: 200 });
   assert.deepEqual(await run(h.paul, { type: 'item.create', listId: h.listId, itemId: uuid(), name: 'X' }), { status: 403, error: 'Vous avez un accès en lecture seule à cette liste.' });
   // Lien public : ni journal, ni nouveautés, ni nom
-  const share = await h.guillaume.request('PUT', `/api/lists/${h.listId}/share`, {});
+  const share = await h.gabriel.request('PUT', `/api/lists/${h.listId}/share`, {});
   const token = share.body.share.url.split('/p/')[1];
   const pub = await createClient(h.app.base, { ip: '203.0.113.50' }).get(`/api/public/${token}`);
   assert.equal(pub.status, 200);
@@ -231,19 +231,19 @@ test('droits : non-membre « Liste introuvable » ; invité en lecture seule peu
 test('sourdine et réglage « Nouveautés » : plus rien à signaler ; valeurs invalides refusées', async (t) => {
   const h = await household(t);
   await h.add(h.marie, 'Lait');
-  await run(h.guillaume, { type: 'list.mute', listId: h.listId, muted: true });
-  let news = await h.listNewsOf(h.guillaume);
+  await run(h.gabriel, { type: 'list.mute', listId: h.listId, muted: true });
+  let news = await h.listNewsOf(h.gabriel);
   assert.deepEqual([news.muted, news.count, news.items], [true, 0, []]);
-  await run(h.guillaume, { type: 'list.mute', listId: h.listId, muted: false });
-  assert.equal((await h.listNewsOf(h.guillaume)).count, 1, 'sortie de sourdine : la nouveauté revient (repère inchangé)');
-  await run(h.guillaume, { type: 'account.news', enabled: false });
-  news = await h.newsOf(h.guillaume);
+  await run(h.gabriel, { type: 'list.mute', listId: h.listId, muted: false });
+  assert.equal((await h.listNewsOf(h.gabriel)).count, 1, 'sortie de sourdine : la nouveauté revient (repère inchangé)');
+  await run(h.gabriel, { type: 'account.news', enabled: false });
+  news = await h.newsOf(h.gabriel);
   assert.equal(news.enabled, false);
   assert.equal(news.lists[h.listId].count, 0);
-  assert.deepEqual(await run(h.guillaume, { type: 'account.news', enabled: 'non' }), { status: 400, error: 'Réglage « Nouveautés » invalide.' });
-  assert.deepEqual(await run(h.guillaume, { type: 'account.news', checks: 1 }), { status: 400, error: 'Réglage « Signaler les éléments cochés » invalide.' });
-  assert.deepEqual(await run(h.guillaume, { type: 'account.news' }), { status: 400, error: 'Rien à modifier.' });
-  assert.deepEqual(await run(h.guillaume, { type: 'list.mute', listId: h.listId, muted: 'oui' }), { status: 400, error: 'Réglage « Masquer les nouveautés de cette liste » invalide.' });
+  assert.deepEqual(await run(h.gabriel, { type: 'account.news', enabled: 'non' }), { status: 400, error: 'Réglage « Nouveautés » invalide.' });
+  assert.deepEqual(await run(h.gabriel, { type: 'account.news', checks: 1 }), { status: 400, error: 'Réglage « Signaler les éléments cochés » invalide.' });
+  assert.deepEqual(await run(h.gabriel, { type: 'account.news' }), { status: 400, error: 'Rien à modifier.' });
+  assert.deepEqual(await run(h.gabriel, { type: 'list.mute', listId: h.listId, muted: 'oui' }), { status: 400, error: 'Réglage « Masquer les nouveautés de cette liste » invalide.' });
 });
 
 test('temps réel : « vu », sourdine et réglages préviennent mes autres appareils (moi seul) ; un ajout prévient les membres', async (t) => {
@@ -263,25 +263,25 @@ test('temps réel : « vu », sourdine et réglages préviennent mes autres appa
   await h.add(h.marie, 'Lait');
   assert.deepEqual(members, [h.listId], 'membres prévenus de l\'ajout (synchronisation : nouveautés recalculées)');
   sent.length = 0;
-  const news = await h.listNewsOf(h.guillaume);
-  await run(h.guillaume, { type: 'list.seen', listId: h.listId, upTo: news.lastEventId });
-  assert.deepEqual(sent, [[[h.ids.guillaume], h.listId]]);
+  const news = await h.listNewsOf(h.gabriel);
+  await run(h.gabriel, { type: 'list.seen', listId: h.listId, upTo: news.lastEventId });
+  assert.deepEqual(sent, [[[h.ids.gabriel], h.listId]]);
   sent.length = 0;
-  await run(h.guillaume, { type: 'list.seen', listId: h.listId, upTo: news.lastEventId });
+  await run(h.gabriel, { type: 'list.seen', listId: h.listId, upTo: news.lastEventId });
   assert.deepEqual(sent, [], 'rien n\'a changé : personne n\'est prévenu');
-  await run(h.guillaume, { type: 'list.mute', listId: h.listId, muted: true });
-  await run(h.guillaume, { type: 'account.news', checks: true });
-  assert.deepEqual(sent, [[[h.ids.guillaume], h.listId], [[h.ids.guillaume], null]]);
+  await run(h.gabriel, { type: 'list.mute', listId: h.listId, muted: true });
+  await run(h.gabriel, { type: 'account.news', checks: true });
+  assert.deepEqual(sent, [[[h.ids.gabriel], h.listId], [[h.ids.gabriel], null]]);
 });
 
 test('auteur désactivé : « un ancien membre » ; photo ajoutée : une modification', async (t) => {
   const h = await household(t);
   const lait = await h.add(h.marie, 'Lait');
   h.app.db.prepare('UPDATE users SET active = 0 WHERE id = ?').run(h.ids.marie);
-  assert.deepEqual((await h.listNewsOf(h.guillaume)).items, [{ itemId: lait, kind: 'added', by: 'un ancien membre' }]);
+  assert.deepEqual((await h.listNewsOf(h.gabriel)).items, [{ itemId: lait, kind: 'added', by: 'un ancien membre' }]);
   assert.equal(fr[FORMER_MEMBER], 'un ancien membre');
   // Photo : passe par setPhotoDate avec la personne qui l'envoie
-  const riz = await h.add(h.guillaume, 'Riz');
+  const riz = await h.add(h.gabriel, 'Riz');
   h.app.ctx.lists.setPhotoDate(riz, new Date(h.app.clock.now).toISOString(), { id: h.ids.paul });
   assert.equal(h.app.db.prepare("SELECT type FROM list_events WHERE item_id = ? AND user_id = ? ORDER BY id DESC").pluck().get(riz, h.ids.paul), 'update');
   assert.match(read('server/routes/photos.js'), /service\.setPhotoDate\(req\.item\.id, service\.nowIso\(\), req\.user\)/);

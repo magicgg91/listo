@@ -274,7 +274,7 @@ async function family(t) {
   const push = fakePushService();
   const app = await startTestApp(t, { config: { push: true }, pushRequest: push });
   push.clock = app.clock;
-  const people = { guillaume: { client: await setupAdmin(app), id: 1 } };
+  const people = { gabriel: { client: await setupAdmin(app), id: 1 } };
   for (const [key, name] of [['lea', 'Léa'], ['marc', 'Marc'], ['zoe', 'Zoé']]) {
     const id = await addUser(app.db, { username: key, password: `MotDePasse-${key}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, id);

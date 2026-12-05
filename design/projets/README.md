@@ -2,7 +2,7 @@
 
 Maquettes du 25 novembre 2026 pour le cadrage [`docs/cadrage-projets.md`](../../docs/cadrage-projets.md). Rien n'est construit : ces fichiers servent à décider. Point de départ : les brouillons faits avec le propriétaire le 24 novembre (à partir de son usage de Planka), repris dans le style de Listo. Mises à jour le 25 novembre avec ses réponses (bandeau à six boutons retenu, pas de colonne de fin, quatre rôles et choix du droit à trois options). **Les projets, colonnes et cartes montrés sont des exemples, pas des données** : une installation neuve n'a aucun projet.
 
-**Un seul tableau par projet** (décision du propriétaire du 25 novembre 2026) : projet › colonnes › cartes. Ni onglets de tableaux, ni bouton « + Tableau », ni choix du tableau sur le téléphone ; « DomoPi Articles », « DomoPi Liens Tech » et « DomoPi Test produits » sont trois projets.
+**Un seul tableau par projet** (décision du propriétaire du 25 novembre 2026) : projet › colonnes › cartes. Ni onglets de tableaux, ni bouton « + Tableau », ni choix du tableau sur le téléphone ; « Bricolab Articles », « Bricolab Liens Tech » et « Bricolab Test produits » sont trois projets.
 
 | Fichier | Rôle |
 |---|---|
@@ -34,7 +34,7 @@ Ordinateur :
 
 - `pc-projets-1` : « Projets » dans le menu de gauche (après Notes), les projets dessous ; au centre, les cartes des projets ; « Nouveau projet » (N) en bas du menu.
 - `pc-projet-1` : un projet sur toute la largeur : en-tête (À jour, Partager et personnes, recherche, ⋮), filtres Personnes et Étiquettes, colonnes côte à côte (liseré de couleur, nombre, ⋮, « Ajouter une carte », « + Colonne » au bout, défilement de côté) ; une carte tenue (glisser-déposer) et la place où elle tombera.
-- `pc-carte-1` : une carte ouverte dans une fenêtre (remarques du propriétaire du 25 novembre 2026) : à gauche le titre et « dans … », Description, Liens (« Ajouter un lien »), Commentaires · Historique (un commentaire importé de Planka, en pointillés : « importé de Planka par Guillaume ») ; à droite, dans l'ordre, Colonne, Personnes, Étiquettes, Échéance (case « Fait » puis la date, sur une ligne ; « Rappel 15 min avant » dessous), puis Actions (« Déplacer vers… » M, Dupliquer, Ne plus suivre, Supprimer). Chaque champ a sa valeur et son « + » : plus de boutons « Ajouter » en double.
+- `pc-carte-1` : une carte ouverte dans une fenêtre (remarques du propriétaire du 25 novembre 2026) : à gauche le titre et « dans … », Description, Liens (« Ajouter un lien »), Commentaires · Historique (un commentaire importé de Planka, en pointillés : « importé de Planka par Gabriel ») ; à droite, dans l'ordre, Colonne, Personnes, Étiquettes, Échéance (case « Fait » puis la date, sur une ligne ; « Rappel 15 min avant » dessous), puis Actions (« Déplacer vers… » M, Dupliquer, Ne plus suivre, Supprimer). Chaque champ a sa valeur et son « + » : plus de boutons « Ajouter » en double.
 - `pc-reglages-projet-1` : réglages du projet sur deux colonnes.
 
 ## Nouveaux composants
@@ -48,7 +48,7 @@ Ordinateur :
 - Carte ouverte sur le téléphone : un écran entier, comme une note (et non une feuille) : la description, les liens et les commentaires demandent de la place. Les champs sont posés l'un sous l'autre (nom au-dessus de la valeur) : sur 390 px, un nom à gauche ne laissait pas la place aux personnes.
 - Échéance faite : pastille verte pleine avec une coche ET « fait » écrit ; en retard : fond rouge doux, icône d'alerte ET le mot dans le nom lu ; aujourd'hui : liseré vert et « Aujourd'hui ».
 - Ordinateur : la carte ouverte est une fenêtre au centre (comme le brouillon), pas une zone à droite : les colonnes ont besoin de toute la largeur.
-- Commentaire importé : bulle en pointillés et « importé de Planka par Guillaume » : on ne fait jamais croire qu'une personne de Listo l'a écrit.
+- Commentaire importé : bulle en pointillés et « importé de Planka par Gabriel » : on ne fait jamais croire qu'une personne de Listo l'a écrit.
 - Les maquettes ne montrent pas la priorité (option coupée au départ, voir le cadrage), ni le menu ⋮ du projet, ni les écrans d'un Contributeur ou d'une personne en lecture seule (les mêmes, sans les boutons que le rôle ne permet pas).
 - Choix du droit : « Modifier | Lire » tient au bout de la ligne pour une liste ou une note ; trois options n'y tiennent pas sur 390 px avec le prénom : elles passent sous la personne, sur toute la largeur.
 

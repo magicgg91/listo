@@ -1,6 +1,6 @@
 # Listo : Agenda (maquettes)
 
-Maquettes validées par le propriétaire le **1er décembre 2026** pour le cadrage [`docs/cadrage-agenda.md`](../../docs/cadrage-agenda.md). L'écran « Échéances » devient « Agenda » : deux vues, « Liste » (l'écran d'avant, avec les rendez-vous mêlés aux tâches et aux cartes, rangés par heure) et « Calendrier » (le mois, des repères sous les jours, l'agenda du jour choisi dessous) ; des rendez-vous liés à aucune liste, qui ne se cochent pas ; la tuile « Agenda » de l'Accueil sur toute la largeur. **Les prénoms, listes, cartes et rendez-vous montrés sont des exemples** (Guillaume, Léa, Zoé, Hugo ; lundi 23 novembre 2026, 10:30).
+Maquettes validées par le propriétaire le **1er décembre 2026** pour le cadrage [`docs/cadrage-agenda.md`](../../docs/cadrage-agenda.md). L'écran « Échéances » devient « Agenda » : deux vues, « Liste » (l'écran d'avant, avec les rendez-vous mêlés aux tâches et aux cartes, rangés par heure) et « Calendrier » (le mois, des repères sous les jours, l'agenda du jour choisi dessous) ; des rendez-vous liés à aucune liste, qui ne se cochent pas ; la tuile « Agenda » de l'Accueil sur toute la largeur. **Les prénoms, listes, cartes et rendez-vous montrés sont des exemples** (Gabriel, Léa, Zoé, Hugo ; lundi 23 novembre 2026, 10:30).
 
 **Deux changements du propriétaire après les captures** (ils comptent plus que les images) :
 

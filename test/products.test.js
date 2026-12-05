@@ -334,45 +334,45 @@ async function shoppingSetup(t, options = {}) {
       return { notFound: true };
     },
   });
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const shop = uuid();
   const tasks = uuid();
-  await guillaume.post('/api/ops', { ops: [
+  await gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId: shop, name: 'Courses', listType: 'shopping' },
     { id: uuid(), type: 'list.create', listId: tasks, name: 'Maison', listType: 'tasks' },
   ] });
-  return { app, guillaume, shop, tasks, asked };
+  return { app, gabriel, shop, tasks, asked };
 }
 
 test('route : produit trouvé, réponse champ par champ, jamais gardée en cache', async (t) => {
-  const { guillaume, shop, asked } = await shoppingSetup(t);
-  const res = await guillaume.post(`/api/lists/${shop}/products`, { code: '3017620422003' });
+  const { gabriel, shop, asked } = await shoppingSetup(t);
+  const res = await gabriel.post(`/api/lists/${shop}/products`, { code: '3017620422003' });
   assert.equal(res.status, 200);
   assert.deepEqual(res.body, { status: 'found', name: 'Pâte à tartiner aux noisettes et au cacao', brand: 'Ferrero', quantity: '400 g' });
   assert.equal(res.headers.get('cache-control'), 'no-store');
   // UPC-A : normalisé avant la recherche et le cache (une seule demande)
-  await guillaume.post(`/api/lists/${shop}/products`, { code: '012345678905' });
-  await guillaume.post(`/api/lists/${shop}/products`, { code: '0012345678905' });
+  await gabriel.post(`/api/lists/${shop}/products`, { code: '012345678905' });
+  await gabriel.post(`/api/lists/${shop}/products`, { code: '0012345678905' });
   assert.deepEqual(asked, ['3017620422003', '0012345678905']);
   // Inconnu, panne : jamais d'erreur
-  assert.deepEqual((await guillaume.post(`/api/lists/${shop}/products`, { code: '5449000000996' })).body, { status: 'unknown' });
-  assert.deepEqual((await guillaume.post(`/api/lists/${shop}/products`, { code: '4006381333931' })).body, { status: 'unavailable' });
-  assert.deepEqual((await guillaume.post(`/api/lists/${shop}/products`, { code: '2001234567893' })).body, { status: 'unknown' });
+  assert.deepEqual((await gabriel.post(`/api/lists/${shop}/products`, { code: '5449000000996' })).body, { status: 'unknown' });
+  assert.deepEqual((await gabriel.post(`/api/lists/${shop}/products`, { code: '4006381333931' })).body, { status: 'unavailable' });
+  assert.deepEqual((await gabriel.post(`/api/lists/${shop}/products`, { code: '2001234567893' })).body, { status: 'unknown' });
 });
 
 test('route : code invalide refusé sans demande sortante', async (t) => {
-  const { guillaume, shop, asked } = await shoppingSetup(t);
+  const { gabriel, shop, asked } = await shoppingSetup(t);
   for (const code of ['3017620422004', '1234567', 'abc', '', 3017620422003, null, ['3017620422003'], ' 3017620422003']) {
-    const res = await guillaume.post(`/api/lists/${shop}/products`, { code });
+    const res = await gabriel.post(`/api/lists/${shop}/products`, { code });
     assert.equal(res.status, 400, JSON.stringify(code));
     assert.equal(res.body.error, 'Code-barres invalide.');
   }
-  assert.equal((await guillaume.post(`/api/lists/${shop}/products`, {})).status, 400);
+  assert.equal((await gabriel.post(`/api/lists/${shop}/products`, {})).status, 400);
   assert.deepEqual(asked, []);
 });
 
 test('route : droits (401 sans compte, 404 non-membre, 404 liste autre que les courses)', async (t) => {
-  const { app, guillaume, shop, tasks, asked } = await shoppingSetup(t);
+  const { app, gabriel, shop, tasks, asked } = await shoppingSetup(t);
   // Visiteur sans compte (y compris un visiteur du lien public)
   const anonymous = app.client();
   assert.equal((await anonymous.post(`/api/lists/${shop}/products`, { code: '3017620422003' })).status, 401);
@@ -384,45 +384,45 @@ test('route : droits (401 sans compte, 404 non-membre, 404 liste autre que les c
   assert.equal(notMember.status, 404);
   assert.equal((await marie.post(`/api/lists/${uuid()}/products`, { code: '3017620422003' })).status, 404);
   // Liste de tâches : pas de scan
-  const taskList = await guillaume.post(`/api/lists/${tasks}/products`, { code: '3017620422003' });
+  const taskList = await gabriel.post(`/api/lists/${tasks}/products`, { code: '3017620422003' });
   assert.equal(taskList.status, 404);
   assert.equal(taskList.body.error, 'Le scan existe seulement dans les listes de courses.');
   assert.deepEqual(asked, []);
   // Membre invité : peut scanner
   const marieId = app.db.prepare("SELECT id FROM users WHERE username = 'marie'").pluck().get();
-  await guillaume.request('PUT', `/api/lists/${shop}/members`, { userIds: [marieId], access: { [marieId]: 'modification' } });
+  await gabriel.request('PUT', `/api/lists/${shop}/members`, { userIds: [marieId], access: { [marieId]: 'modification' } });
   assert.equal((await marie.post(`/api/lists/${shop}/products`, { code: '3017620422003' })).body.status, 'found');
   // Aucune route publique pour le scan
   assert.equal((await anonymous.post('/api/public/products', { code: '3017620422003' })).status, 404);
 });
 
 test('route : 30 recherches par minute et par compte', async (t) => {
-  const { app, guillaume, shop } = await shoppingSetup(t);
-  for (let i = 0; i < 30; i += 1) assert.equal((await guillaume.post(`/api/lists/${shop}/products`, { code: '3017620422003' })).status, 200);
-  const blocked = await guillaume.post(`/api/lists/${shop}/products`, { code: '3017620422003' });
+  const { app, gabriel, shop } = await shoppingSetup(t);
+  for (let i = 0; i < 30; i += 1) assert.equal((await gabriel.post(`/api/lists/${shop}/products`, { code: '3017620422003' })).status, 200);
+  const blocked = await gabriel.post(`/api/lists/${shop}/products`, { code: '3017620422003' });
   assert.equal(blocked.status, 429);
   assert.equal(blocked.body.error, 'Trop de recherches. Réessayez dans une minute.');
   app.clock.now += 61 * 1000;
-  assert.equal((await guillaume.post(`/api/lists/${shop}/products`, { code: '3017620422003' })).status, 200);
+  assert.equal((await gabriel.post(`/api/lists/${shop}/products`, { code: '3017620422003' })).status, 200);
 });
 
 test('route : interrupteur LISTO_PRODUCT_LOOKUP=off (aucune demande, bouton masqué)', async (t) => {
-  const { guillaume, shop, asked } = await shoppingSetup(t, { config: { productLookup: false } });
-  assert.deepEqual((await guillaume.post(`/api/lists/${shop}/products`, { code: '3017620422003' })).body, { status: 'disabled' });
+  const { gabriel, shop, asked } = await shoppingSetup(t, { config: { productLookup: false } });
+  assert.deepEqual((await gabriel.post(`/api/lists/${shop}/products`, { code: '3017620422003' })).body, { status: 'disabled' });
   assert.deepEqual(asked, []);
   // Le téléphone l'apprend avec son compte
-  assert.equal((await guillaume.get('/api/me')).body.user.productLookup, false);
+  assert.equal((await gabriel.get('/api/me')).body.user.productLookup, false);
 });
 
 test('route : ni le code ni le nom dans les journaux', async (t) => {
   const lines = [];
   for (const method of ['log', 'warn', 'error', 'info']) t.mock.method(console, method, (...args) => lines.push(args.join(' ')));
-  const { app, guillaume, shop } = await shoppingSetup(t);
-  await guillaume.post(`/api/lists/${shop}/products`, { code: '3017620422003' });
-  await guillaume.post(`/api/lists/${shop}/products`, { code: '4006381333931' });
+  const { app, gabriel, shop } = await shoppingSetup(t);
+  await gabriel.post(`/api/lists/${shop}/products`, { code: '3017620422003' });
+  await gabriel.post(`/api/lists/${shop}/products`, { code: '4006381333931' });
   const all = [...lines, ...app.logs].join('\n');
   assert.doesNotMatch(all, /3017620422003|4006381333931|tartiner|Ferrero/);
   assert.match(all, /Recherche de produit impossible : délai dépassé/);
   // Le compte connaît l'interrupteur (activé par défaut)
-  assert.equal((await guillaume.get('/api/me')).body.user.productLookup, true);
+  assert.equal((await gabriel.get('/api/me')).body.user.productLookup, true);
 });

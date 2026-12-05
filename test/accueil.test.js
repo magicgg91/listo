@@ -230,8 +230,8 @@ test('date du jour en toutes lettres, dans la langue du compte', () => {
   const day = new Date(2026, 10, 23, 9, 0);
   assert.equal(longToday(day, { locale: 'fr' }), 'Lundi 23 novembre');
   assert.equal(longToday(day, { locale: 'en' }), 'Monday, November 23');
-  assert.equal(translate('fr', 'accueil.bonjour', { name: 'Guillaume' }), 'Bonjour Guillaume');
-  assert.equal(translate('en', 'accueil.bonjour', { name: 'Guillaume' }), 'Hello Guillaume');
+  assert.equal(translate('fr', 'accueil.bonjour', { name: 'Gabriel' }), 'Bonjour Gabriel');
+  assert.equal(translate('en', 'accueil.bonjour', { name: 'Gabriel' }), 'Hello Gabriel');
 });
 
 test('« Listes » partout, jamais « Mes listes » (interface en français et en anglais)', () => {

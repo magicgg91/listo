@@ -251,7 +251,7 @@ const projectsHalf = () => tile('Projets', 'kanban', rowsOf([
 
 const homeScreen = (tiles) => h('div', { class: 'screen' },
   h('header', { class: 'home-head' },
-    h('h1', { class: 'home-head__hello' }, 'Bonjour Guillaume'),
+    h('h1', { class: 'home-head__hello' }, 'Bonjour Gabriel'),
     h('div', { class: 'home-head__line' },
       h('p', { class: 'home-head__date' }, 'Lundi 23 novembre'),
       h('div', { class: 'home-head__tools' },

@@ -368,7 +368,7 @@ export default {
   'projets.commentaire.supprimer.texte': 'Il disparaît pour tous les membres du projet.',
   'projets.commentaire.supprimer.autre': 'Le commentaire de {name} disparaît pour tous les membres du projet.',
   'projets.commentaire.supprime': 'Commentaire supprimé',
-  // Commentaire importé par un assistant IA : « 9 nov. · importé par Guillaume »
+  // Commentaire importé par un assistant IA : « 9 nov. · importé par Gabriel »
   'projets.commentaire.importe': '{date} · importé par {name}',
   // Dates des commentaires et de l'historique : « hier, 21:14 », « lun. 23 nov., 22:40 »
   'projets.quand.hier': 'hier, {time}',

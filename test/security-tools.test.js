@@ -57,7 +57,7 @@ test("TOTP : tolérance d'une période, refus d'un code déjà utilisé", () => 
 test('limitation : bloqué au 5e échec, débloqué 15 minutes plus tard', () => {
   const clock = { now: 0 };
   const limiter = createLimiter({ now: () => clock.now });
-  const keys = ['u:guillaume'];
+  const keys = ['u:gabriel'];
   for (let i = 0; i < 4; i++) limiter.fail(keys);
   assert.equal(limiter.isBlocked(keys), false);
   limiter.fail(keys); // 5e échec

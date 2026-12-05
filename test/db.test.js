@@ -39,7 +39,7 @@ const TABLES = [
 // Base en mémoire avec un compte et une liste, pour les tests
 function sampleDb() {
   const db = openDatabase(':memory:');
-  db.prepare("INSERT INTO users (id, username, display_name, password_hash) VALUES (1, 'guillaume', 'Guillaume', 'x')").run();
+  db.prepare("INSERT INTO users (id, username, display_name, password_hash) VALUES (1, 'gabriel', 'Gabriel', 'x')").run();
   db.prepare("INSERT INTO lists (id, name, type, owner_id) VALUES ('liste-1', 'Courses', 'shopping', 1)").run();
   return db;
 }
@@ -79,7 +79,7 @@ test('les index demandés existent', () => {
 test("l'identifiant est unique, sans tenir compte des majuscules", () => {
   const db = sampleDb();
   assert.throws(
-    () => db.prepare("INSERT INTO users (username, display_name, password_hash) VALUES ('Guillaume', 'G', 'x')").run(),
+    () => db.prepare("INSERT INTO users (username, display_name, password_hash) VALUES ('Gabriel', 'G', 'x')").run(),
     /UNIQUE/
   );
 });
@@ -177,11 +177,11 @@ test("une base de l'étape 2 reçoit les données de départ lors de sa mise à 
   old.exec(MIGRATIONS[0]);
   old.exec(MIGRATIONS[1]);
   old.pragma('user_version = 2');
-  old.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('guillaume', 'G', 'x', 'admin')").run();
+  old.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('gabriel', 'G', 'x', 'admin')").run();
   old.close();
 
   const db = openDatabase(file);
   assert.deepEqual(seedCounts(db), [3, 12]);
-  assert.deepEqual(db.prepare('SELECT username, must_change_password FROM users').get(), { username: 'guillaume', must_change_password: 0 });
+  assert.deepEqual(db.prepare('SELECT username, must_change_password FROM users').get(), { username: 'gabriel', must_change_password: 0 });
   db.close();
 });

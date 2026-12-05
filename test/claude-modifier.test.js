@@ -22,13 +22,13 @@ const myConnection = async (client) => (await client.get('/api/me/claude')).body
 test('restreindre sans rien redemander, élargir avec le mot de passe ; l\'assistant voit le changement à l\'appel suivant', async (t) => {
   const h = await household(t);
   const { courses, maison } = h.ids;
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write', lists: [courses, maison] })).access_token);
-  const { id } = await myConnection(h.guillaume);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write', lists: [courses, maison] })).access_token);
+  const { id } = await myConnection(h.gabriel);
   assert.equal(grantRow(h, id).asked_write, 1, 'l\'application avait demandé l\'écriture');
   assert.equal(toolError(await c.tool('read_list', { list_id: maison })), null);
 
   // Ce que montre l'écran : niveau, listes choisies, jamais de jeton
-  const shown = await h.guillaume.get(`/api/me/claude/${id}`);
+  const shown = await h.gabriel.get(`/api/me/claude/${id}`);
   assert.equal(shown.status, 200);
   assert.equal(shown.body.connection.access, 'write');
   assert.equal(shown.body.connection.askedWrite, true);
@@ -37,7 +37,7 @@ test('restreindre sans rien redemander, élargir avec le mot de passe ; l\'assis
   assert.doesNotMatch(JSON.stringify(shown.body), /token|hash|client_id|app_key/i);
 
   // Restreindre : lecture seule et une seule liste, sans mot de passe
-  const narrow = await h.guillaume.request('PATCH', `/api/me/claude/${id}`, { scope: 'read', lists: [courses] });
+  const narrow = await h.gabriel.request('PATCH', `/api/me/claude/${id}`, { scope: 'read', lists: [courses] });
   assert.equal(narrow.status, 200, narrow.text);
   assert.deepEqual(grantRow(h, id), { scope: 'lists:read', all_lists: 0, asked_write: 1, revoked_at: null });
   assert.deepEqual(grantLists(h, id), [courses]);
@@ -48,13 +48,13 @@ test('restreindre sans rien redemander, élargir avec le mot de passe ; l\'assis
 
   // Élargir : passer en écriture, ajouter une liste, ou passer à « Toutes » : mot de passe exigé
   for (const change of [{ scope: 'write', lists: [courses] }, { scope: 'read', lists: [courses, maison] }, { scope: 'read', lists: 'all' }]) {
-    const refused = await h.guillaume.request('PATCH', `/api/me/claude/${id}`, change);
+    const refused = await h.gabriel.request('PATCH', `/api/me/claude/${id}`, change);
     assert.equal(refused.status, 400, JSON.stringify(change));
     assert.deepEqual(grantRow(h, id), { scope: 'lists:read', all_lists: 0, asked_write: 1, revoked_at: null });
   }
-  assert.equal((await h.guillaume.request('PATCH', `/api/me/claude/${id}`, { scope: 'write', lists: [courses], password: 'mauvais' })).status, 403);
+  assert.equal((await h.gabriel.request('PATCH', `/api/me/claude/${id}`, { scope: 'write', lists: [courses], password: 'mauvais' })).status, 403);
   assert.equal(grantRow(h, id).scope, 'lists:read');
-  const widened = await h.guillaume.request('PATCH', `/api/me/claude/${id}`, { scope: 'write', lists: [courses, maison], password: PASSWORD });
+  const widened = await h.gabriel.request('PATCH', `/api/me/claude/${id}`, { scope: 'write', lists: [courses, maison], password: PASSWORD });
   assert.equal(widened.status, 200, widened.text);
   assert.equal(widened.body.connection.access, 'write');
   assert.equal(data(await c.tool('add_items', { list_id: courses, items: [{ name: 'Thé' }] })).created, 1, 'écriture permise de nouveau, même jeton');
@@ -73,8 +73,8 @@ test('restreindre sans rien redemander, élargir avec le mot de passe ; l\'assis
 test('jamais la connexion d\'un autre compte, jamais une liste dont on n\'est pas membre, l\'écriture seulement si demandée', async (t) => {
   const h = await household(t);
   const { courses, perso } = h.ids;
-  await connect(h, h.guillaume, PASSWORD, { scope: 'write', lists: [courses] });
-  const { id } = await myConnection(h.guillaume);
+  await connect(h, h.gabriel, PASSWORD, { scope: 'write', lists: [courses] });
+  const { id } = await myConnection(h.gabriel);
   const before = grantRow(h, id);
 
   // Marie : même réponse qu'une connexion inconnue
@@ -84,25 +84,25 @@ test('jamais la connexion d\'un autre compte, jamais une liste dont on n\'est pa
     assert.deepEqual(res.body, unknown.body);
   }
   // La liste « Perso » de Marie : refusée, rien d'écrit
-  const foreign = await h.guillaume.request('PATCH', `/api/me/claude/${id}`, { scope: 'write', lists: [courses, perso], password: PASSWORD });
+  const foreign = await h.gabriel.request('PATCH', `/api/me/claude/${id}`, { scope: 'write', lists: [courses, perso], password: PASSWORD });
   assert.equal(foreign.status, 400);
   assert.deepEqual(grantLists(h, id), [courses]);
   // Valeurs invalides
-  assert.equal((await h.guillaume.request('PATCH', `/api/me/claude/${id}`, { scope: 'tout', lists: 'all' })).status, 400);
-  assert.equal((await h.guillaume.request('PATCH', `/api/me/claude/${id}`, { scope: 'read', lists: [] })).status, 400);
-  assert.equal((await h.guillaume.request('PATCH', '/api/me/claude/abc', { scope: 'read', lists: 'all' })).status, 404);
+  assert.equal((await h.gabriel.request('PATCH', `/api/me/claude/${id}`, { scope: 'tout', lists: 'all' })).status, 400);
+  assert.equal((await h.gabriel.request('PATCH', `/api/me/claude/${id}`, { scope: 'read', lists: [] })).status, 400);
+  assert.equal((await h.gabriel.request('PATCH', '/api/me/claude/abc', { scope: 'read', lists: 'all' })).status, 404);
   assert.deepEqual(grantRow(h, id), before);
 
   // Application qui n'avait demandé que la lecture : jamais l'écriture, même avec le mot de passe
   h.app.db.prepare("UPDATE oauth_grants SET scope = 'lists:read', asked_write = 0 WHERE id = ?").run(id);
-  assert.equal((await h.guillaume.get(`/api/me/claude/${id}`)).body.connection.askedWrite, false);
-  assert.equal((await h.guillaume.request('PATCH', `/api/me/claude/${id}`, { scope: 'write', lists: [courses], password: PASSWORD })).status, 400);
+  assert.equal((await h.gabriel.get(`/api/me/claude/${id}`)).body.connection.askedWrite, false);
+  assert.equal((await h.gabriel.request('PATCH', `/api/me/claude/${id}`, { scope: 'write', lists: [courses], password: PASSWORD })).status, 400);
   assert.equal(grantRow(h, id).scope, 'lists:read');
 
   // Connexion déconnectée : introuvable
-  assert.equal((await h.guillaume.request('DELETE', `/api/me/claude/${id}`)).status, 200);
-  assert.equal((await h.guillaume.request('PATCH', `/api/me/claude/${id}`, { scope: 'read', lists: [courses] })).status, 404);
-  assert.equal((await h.guillaume.get(`/api/me/claude/${id}`)).status, 404);
+  assert.equal((await h.gabriel.request('DELETE', `/api/me/claude/${id}`)).status, 200);
+  assert.equal((await h.gabriel.request('PATCH', `/api/me/claude/${id}`, { scope: 'read', lists: [courses] })).status, 404);
+  assert.equal((await h.gabriel.get(`/api/me/claude/${id}`)).status, 404);
 });
 
 test('compte sans « Assistants IA » (case de l\'Admin) : modification refusée', async (t) => {
@@ -110,7 +110,7 @@ test('compte sans « Assistants IA » (case de l\'Admin) : modification refusée
   // Une connexion de Marie, puis l'Admin décoche « Assistants IA » : ses connexions sont révoquées
   await connect(h, h.marie, 'MotDePasse-marie', { scope: 'read', lists: 'all' });
   const { id } = await myConnection(h.marie);
-  assert.equal((await h.guillaume.request('PATCH', `/api/admin/users/${h.marieId}`, { allowed: { mcp: false } })).status, 200);
+  assert.equal((await h.gabriel.request('PATCH', `/api/admin/users/${h.marieId}`, { allowed: { mcp: false } })).status, 200);
   assert.equal((await h.marie.request('PATCH', `/api/me/claude/${id}`, { scope: 'read', lists: [h.ids.perso] })).status, 403);
   assert.equal((await h.marie.get(`/api/me/claude/${id}`)).status, 403);
 });

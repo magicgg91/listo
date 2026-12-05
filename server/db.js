@@ -31,7 +31,7 @@ export const MIGRATIONS = [
   // --- Migration 1 : schéma initial (étape 1) ---
   `
   -- Comptes. Un compte désactivé (active = 0) ne peut plus se connecter.
-  -- « COLLATE NOCASE » : « Guillaume » et « guillaume » sont le même identifiant.
+  -- « COLLATE NOCASE » : « Gabriel » et « gabriel » sont le même identifiant.
   CREATE TABLE users (
     id            INTEGER PRIMARY KEY,
     username      TEXT    NOT NULL UNIQUE COLLATE NOCASE CHECK (length(username) BETWEEN 1 AND 50),

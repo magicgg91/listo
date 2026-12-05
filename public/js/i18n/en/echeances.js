@@ -59,7 +59,7 @@ export default {
   'echeances.groupe.nombre.cartes': { one: '{count} task or card', other: '{count} tasks or cards' },
   'echeances.recherche.aucun.texte.cartes': 'No task or card matches “{query}”.',
   'echeances.pc.sousTitre.cartes': 'Open tasks from all your lists and cards from your projects',
-  // Ligne d'une carte : « DomoPi Articles · Relecture »
+  // Ligne d'une carte : « Bricolab Articles · Relecture »
   'echeances.carte.dans': '{project} · {column}',
   'echeances.carte.lu.dans': 'project {project}, column {column}',
   'echeances.carte.lu.projet': 'project {project}',

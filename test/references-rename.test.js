@@ -24,7 +24,7 @@ import { emptyState, loadSync, mergeSync, toSnapshot, fromSnapshot, computeListV
 const uuid = () => crypto.randomUUID();
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Guillaume (Admin), Léa invitée ; une liste de courses au magasin « Leclerc »
+// Gabriel (Admin), Léa invitée ; une liste de courses au magasin « Leclerc »
 // avec un article au rayon « Crèmerie »
 async function household(t) {
   const app = await startTestApp(t);

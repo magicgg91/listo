@@ -39,9 +39,9 @@ export const DOC = {
   title: 'Listo: the guide',
   description: 'The complete manual for Listo, an app for shared lists (shopping, tasks, wishes) that you install on your own server.',
   // docs/guide.en.md : sous le titre
-  intro: 'The complete Listo manual, the same as the app\'s “Help” page (Settings › “Help”) and the online page [{site}]({site}). Parts marked “{server}” only concern installing the server; its upkeep (restoring, updates, logs) is described in the operations guide, [docs/exploitation.md](exploitation.md) (in French). French version: [docs/guide.md](guide.md).',
+  intro: 'The complete Listo manual, the same as the app\'s “Help” page (Settings › “Help”) and the online page [{site}]({site}). Parts marked “{server}” only concern installing the server; its upkeep (restoring, updates, logs) is described in the operations guide, [docs/exploitation.md](exploitation.md) (in French). French version: [docs/guide.md](guide.md). The first names, lists, notes and projects in the examples and screenshots are made up.',
   // Page publique : sous le titre
-  siteIntro: 'The complete Listo manual, the same as the app\'s “Help” page (Settings › “Help”). Parts marked “{server}” only concern installing the server.',
+  siteIntro: 'The complete Listo manual, the same as the app\'s “Help” page (Settings › “Help”). Parts marked “{server}” only concern installing the server. The first names, lists, notes and projects in the examples and screenshots are made up.',
   footer: 'Listo is free software (Apache-2.0 license). Source code: [github.com/magicgg91/listo](https://github.com/magicgg91/listo).',
   // Tableau « Qui peut quoi » en Markdown : en-tête de la première colonne, puis oui / non
   action: 'Action',

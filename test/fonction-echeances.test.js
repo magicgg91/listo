@@ -267,12 +267,12 @@ test('migration 52 : colonne deadlines_enabled, 1 pour tous (Admin, Utilisateur,
   assert.doesNotMatch(read('server/inbox.js'), /featuresFor\([^)]*\)\.deadlines/);
 });
 
-// Guillaume (Admin), Léa et Zoé (Utilisateurs), chacun avec un appareil abonné
+// Gabriel (Admin), Léa et Zoé (Utilisateurs), chacun avec un appareil abonné
 async function family(t) {
   const push = fakePushService();
   const app = await startTestApp(t, { config: { push: true }, pushRequest: push });
   push.clock = app.clock;
-  const people = { guillaume: { client: await setupAdmin(app), id: 1 } };
+  const people = { gabriel: { client: await setupAdmin(app), id: 1 } };
   for (const [key, name] of [['lea', 'Léa'], ['zoe', 'Zoé']]) {
     const id = await addUser(app.db, { username: key, password: pass(key), displayName: name });
     const client = app.client();
@@ -293,7 +293,7 @@ async function family(t) {
 
 test('opération : chacun son seul réglage ; /api/me et la synchronisation le donnent ; l\'Admin ne le voit pas ; invité selon la règle', async (t) => {
   const f = await family(t);
-  const { lea, zoe, guillaume } = f.people;
+  const { lea, zoe, gabriel } = f.people;
   assert.equal((await lea.client.get('/api/me')).body.user.features.deadlines, true);
   assert.equal((await f.app.client().post('/api/ops', { ops: [{ id: uuid(), type: 'account.features', deadlines: false }] })).status, 401);
   assert.deepEqual(await f.run('lea', { type: 'account.features', deadlines: false }), { status: 200 });
@@ -305,7 +305,7 @@ test('opération : chacun son seul réglage ; /api/me et la synchronisation le d
   assert.equal((await f.run('lea', { type: 'account.features', deadlines: true, userId: zoe.id })).status, 400);
   assert.equal((await f.run('lea', { type: 'account.features', deadlines: 'non' })).status, 400);
   // L'Admin : la page du compte ne montre pas ce choix personnel
-  const page = await guillaume.client.get('/api/admin/users');
+  const page = await gabriel.client.get('/api/admin/users');
   assert.equal(page.status, 200, page.text);
   const described = page.body.users.find((user) => user.id === lea.id);
   assert.equal(described.used.deadlines, undefined);
@@ -320,7 +320,7 @@ test('opération : chacun son seul réglage ; /api/me et la synchronisation le d
   // Invité : activée au départ ; changeable avec les Listes ou les Projets,
   // refusé (403) sans l'un ni l'autre
   for (const [name, allowed, status] of [['max', { notes: true }, 403], ['ines', { projects: true }, 200], ['noe', { lists: true }, 200]]) {
-    const res = await guillaume.client.post('/api/admin/users', { username: `${name}.login`, displayName: name, role: 'guest', password: pass(name), allowed });
+    const res = await gabriel.client.post('/api/admin/users', { username: `${name}.login`, displayName: name, role: 'guest', password: pass(name), allowed });
     assert.equal(res.status, 201, res.text);
     f.app.db.prepare('UPDATE users SET must_change_password = 0 WHERE id = ?').run(res.body.user.id);
     assert.equal(f.app.db.prepare('SELECT deadlines_enabled FROM users WHERE id = ?').pluck().get(res.body.user.id), 1, name);
@@ -343,8 +343,8 @@ test('notifications inchangées (réponse A) : rappel et résumé du matin remis
     { type: 'list.create', listId, name: 'Maison', listType: 'tasks', dueEnabled: true },
     { type: 'item.create', listId, itemId: uuid(), name: 'Payer', dueDate: day },
     { type: 'item.create', listId, itemId: uuid(), name: 'Dentiste', dueDate: day, dueTime: '09:00', remindBefore: 15 },
-  ]) assert.equal((await f.run('guillaume', op)).status, 200, op.type);
-  const members = await f.people.guillaume.client.request('PUT', `/api/lists/${listId}/members`, { userIds: [f.people.lea.id, f.people.zoe.id], access: { [f.people.lea.id]: 'modification', [f.people.zoe.id]: 'modification' } });
+  ]) assert.equal((await f.run('gabriel', op)).status, 200, op.type);
+  const members = await f.people.gabriel.client.request('PUT', `/api/lists/${listId}/members`, { userIds: [f.people.lea.id, f.people.zoe.id], access: { [f.people.lea.id]: 'modification', [f.people.zoe.id]: 'modification' } });
   assert.equal(members.status, 200, members.text);
   // Zoé désactive « Échéances » ; Léa la garde
   assert.equal((await f.run('zoe', { type: 'account.features', deadlines: false })).status, 200);

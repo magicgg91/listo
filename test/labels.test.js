@@ -8,7 +8,7 @@
 // étiquettes, recherche par nom d'étiquette.
 //
 // Foyer : Léa (propriétaire de la note), Marc (« Peut modifier »), Zoé
-// (« Lecture seule »), Paul (n'a rien), Guillaume (Admin, n'a rien).
+// (« Lecture seule »), Paul (n'a rien), Gabriel (Admin, n'a rien).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,8 +26,8 @@ const uuid = () => crypto.randomUUID();
 
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume: { client: guillaume, id: 1 } };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel: { client: gabriel, id: 1 } };
   for (const [key, name] of [['lea', 'Léa'], ['marc', 'Marc'], ['zoe', 'Zoé'], ['paul', 'Paul']]) {
     const id = await addUser(app.db, { username: key, password: `MotDePasse-${key}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, id);
@@ -145,7 +145,7 @@ test('créer : tout compte connecté ; le même nom (majuscules, accents) renvoi
   const created = await h.create('lea', { name: '  Été  ', color: 'jaune' });
   assert.equal(created.status, 201, created.text);
   assert.deepEqual(created.body, { label: { id: 1, name: 'Été', color: 'jaune' }, existing: false });
-  for (const [who, name] of [['marc', 'ete'], ['paul', 'ÉTÉ'], ['guillaume', 'ÉTÉ']]) {
+  for (const [who, name] of [['marc', 'ete'], ['paul', 'ÉTÉ'], ['gabriel', 'ÉTÉ']]) {
     const again = await h.create(who, { name, color: 'vert' });
     assert.equal(again.status, 200, name);
     assert.deepEqual(again.body, { label: { id: 1, name: 'Été', color: 'jaune' }, existing: true }, 'rien de créé, rien de changé');
@@ -202,7 +202,7 @@ test('droits : propriétaire et « Peut modifier » posent les étiquettes ; « 
   const zoe = await set('zoe', [maison.id]);
   assert.equal(zoe.status, 403);
   assert.equal(zoe.code, 'ops.noteLectureSeule');
-  for (const who of ['paul', 'guillaume']) {
+  for (const who of ['paul', 'gabriel']) {
     const res = await set(who, []);
     assert.equal(res.status, 404, who);
     assert.equal(res.code, 'ops.noteIntrouvable', 'même réponse qu\'une note inconnue');
@@ -272,7 +272,7 @@ test('synchronisation : toute la réserve (numéro, nom, couleur) pour chacun ; 
   const since = (await h.sync('marc')).serverTime;
   h.app.clock.now += 1000;
   await h.one('lea', { type: 'note.labels', noteId, labelIds: [famille.id] });
-  for (const who of ['lea', 'marc', 'zoe', 'paul', 'guillaume']) {
+  for (const who of ['lea', 'marc', 'zoe', 'paul', 'gabriel']) {
     const data = await h.sync(who);
     assert.deepEqual(data.labels, [
       { id: famille.id, name: 'Famille', color: 'rose' },
@@ -316,7 +316,7 @@ test('administration : Admin seulement ; liste avec le nombre de notes, jamais l
     assert.equal((await client.del(`/api/admin/labels/${h.maison.id}`)).status, 403, who);
   }
   assert.equal((await h.app.client().get('/api/admin/labels')).status, 401);
-  const list = await h.people.guillaume.client.get('/api/admin/labels');
+  const list = await h.people.gabriel.client.get('/api/admin/labels');
   assert.equal(list.status, 200);
   assert.deepEqual(list.body.items, [
     { id: h.famille.id, name: 'Famille', color: 'rose', notes: 1 },
@@ -327,7 +327,7 @@ test('administration : Admin seulement ; liste avec le nombre de notes, jamais l
 
 test('administration : renommer (un nom pris par une autre étiquette est refusé), changer la couleur ; journal en anglais', async (t) => {
   const h = await sharedNote(t);
-  const admin = h.people.guillaume.client;
+  const admin = h.people.gabriel.client;
   const patch = (id, body) => admin.request('PATCH', `/api/admin/labels/${id}`, body);
   const clash = await patch(h.famille.id, { name: 'MAISON' });
   assert.equal(clash.status, 409);
@@ -344,8 +344,8 @@ test('administration : renommer (un nom pris par une autre étiquette est refus�
   for (const id of ['999', 'abc', '0', '-1']) assert.equal((await patch(id, { name: 'X' })).status, 404, id);
   assert.deepEqual((await h.sync('paul')).labels.find((l) => l.id === h.famille.id), { id: h.famille.id, name: 'Les nôtres', color: 'violet' });
   const journal = h.app.logs.join('\n');
-  assert.match(journal, /\[journal\] admin_label_renamed admin="guillaume" label="Les nôtres" ip="[^"]+" old="Famille"/);
-  assert.match(journal, /\[journal\] admin_label_recolored admin="guillaume" label="Les nôtres" ip="[^"]+" color="violet" old="rose"/);
+  assert.match(journal, /\[journal\] admin_label_renamed admin="gabriel" label="Les nôtres" ip="[^"]+" old="Famille"/);
+  assert.match(journal, /\[journal\] admin_label_recolored admin="gabriel" label="Les nôtres" ip="[^"]+" color="violet" old="rose"/);
   assert.ok(!/Erquy|4711|Vacances/.test(journal), 'jamais le texte d\'une note');
 });
 
@@ -355,17 +355,17 @@ test('administration : supprimer retire l\'étiquette de ses notes sans toucher 
   const before = h.app.db.prepare('SELECT title, body, version, updated_at FROM notes WHERE id = ?').get(h.noteId);
   const since = (await h.sync('zoe')).serverTime;
   h.app.clock.now += 1000;
-  const res = await h.people.guillaume.client.del(`/api/admin/labels/${h.maison.id}`);
+  const res = await h.people.gabriel.client.del(`/api/admin/labels/${h.maison.id}`);
   assert.equal(res.status, 200);
   assert.deepEqual(res.body, { notes: 1 });
   assert.deepEqual(h.app.db.prepare('SELECT title, body, version, updated_at FROM notes WHERE id = ?').get(h.noteId), before, 'la note ne change pas');
   const delta = await h.sync('zoe', since);
   assert.deepEqual(delta.notes.map((n) => n.labelIds), [[h.famille.id]]);
   assert.deepEqual(delta.labels.map((l) => l.id), [h.famille.id]);
-  assert.equal((await h.people.guillaume.client.del(`/api/admin/labels/${h.maison.id}`)).status, 404, 'déjà supprimée');
+  assert.equal((await h.people.gabriel.client.del(`/api/admin/labels/${h.maison.id}`)).status, 404, 'déjà supprimée');
   // Une opération encore en file avec l'étiquette supprimée : refusée
   assert.equal((await h.one('marc', { type: 'note.labels', noteId: h.noteId, labelIds: [h.maison.id] })).code, 'ops.etiquetteIntrouvable');
-  assert.match(h.app.logs.join('\n'), /\[journal\] admin_label_deleted admin="guillaume" label="Maison" notes=1 ip="[^"]+"/);
+  assert.match(h.app.logs.join('\n'), /\[journal\] admin_label_deleted admin="gabriel" label="Maison" notes=1 ip="[^"]+"/);
 });
 
 // --- Lien public, file d'attente hors ligne ---
@@ -405,7 +405,7 @@ test('copie locale : l\'opération hors ligne a le même effet que le serveur ; 
   mergeSync(state, await h.sync('marc', since));
   assert.deepEqual(state.notes.get(h.noteId).labelIds, [h.famille.id, h.maison.id]);
   // Étiquette supprimée par l'Admin : elle disparaît de la réserve, et de la note
-  await h.people.guillaume.client.del(`/api/admin/labels/${h.famille.id}`);
+  await h.people.gabriel.client.del(`/api/admin/labels/${h.famille.id}`);
   mergeSync(state, await h.sync('marc', state.serverTime));
   assert.deepEqual(state.labels.map((l) => l.id), [h.maison.id]);
   assert.deepEqual(state.notes.get(h.noteId).labelIds, [h.maison.id]);

@@ -146,19 +146,19 @@ test('suggestions, produit connu et rayon habituel retrouvés à partir du nom s
 
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const marieId = await addUser(app.db, { username: 'marie', password: 'MotDePasse-marie' });
   const marie = app.client();
   await login(marie, 'marie', 'MotDePasse-marie');
   const ids = { courses: uuid(), envies: uuid() };
-  const res = await guillaume.post('/api/ops', { ops: [
+  const res = await gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId: ids.courses, name: 'Courses', listType: 'shopping' },
     { id: uuid(), type: 'list.create', listId: ids.envies, name: 'Envies', listType: 'wishes' },
     // L'historique apprend le rayon des oeufs
     { id: uuid(), type: 'item.create', listId: ids.courses, itemId: uuid(), name: 'Oeufs', aisleId: 4 },
   ] });
   assert.ok(res.body.results.every((r) => r.status === 200));
-  return { app, guillaume, marie, marieId, ids };
+  return { app, gabriel, marie, marieId, ids };
 }
 
 // Opérations comme le téléphone les met en file : une par élément, avec la quantité lue
@@ -170,9 +170,9 @@ const rows = (app, listId) => app.db.prepare('SELECT name, quantity, aisle_id AS
 test('serveur : quantité enregistrée, rayon habituel retrouvé par le nom seul ; renvoi hors ligne sans doublon', async (t) => {
   const h = await household(t);
   const ops = opsFor(h.ids.courses, '6 oeufs, 2 kg de pommes ; 1,5 L lait');
-  const first = await h.guillaume.post('/api/ops', { ops });
+  const first = await h.gabriel.post('/api/ops', { ops });
   assert.ok(first.body.results.every((r) => r.status === 200));
-  const again = await h.guillaume.post('/api/ops', { ops }); // réponse perdue : même lot renvoyé
+  const again = await h.gabriel.post('/api/ops', { ops }); // réponse perdue : même lot renvoyé
   assert.ok(again.body.results.every((r) => r.duplicate === true));
   const items = rows(h.app, h.ids.courses).filter((r) => r.quantity);
   assert.deepEqual(items.map((r) => [r.name, r.quantity]).sort(), [['lait', '1,5 L'], ['oeufs', '6'], ['pommes', '2 kg']]);
@@ -182,7 +182,7 @@ test('serveur : quantité enregistrée, rayon habituel retrouvé par le nom seul
 
 test('droits inchangés : lecture seule refusée, même avec une quantité', async (t) => {
   const h = await household(t);
-  await h.guillaume.request('PUT', `/api/lists/${h.ids.courses}/members`, { userIds: [h.marieId], access: { [h.marieId]: 'lecture' } });
+  await h.gabriel.request('PUT', `/api/lists/${h.ids.courses}/members`, { userIds: [h.marieId], access: { [h.marieId]: 'lecture' } });
   const res = await h.marie.post('/api/ops', { ops: opsFor(h.ids.courses, '6 oeufs') });
   assert.equal(res.body.results[0].status, 403);
   assert.equal(rows(h.app, h.ids.courses).length, 1);

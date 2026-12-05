@@ -4,7 +4,7 @@
 // /api/lists/:id/purge, POST /api/lists/deleted/purge pour « Vider la
 // corbeille », 23 novembre 2026). Confirmation de suppression plus claire.
 //
-// Foyer : Guillaume (Admin), Marie (« Peut modifier »), Paul (« Lecture
+// Foyer : Gabriel (Admin), Marie (« Peut modifier »), Paul (« Lecture
 // seule »), Zoé (sans accès).
 
 import { test } from 'node:test';
@@ -39,8 +39,8 @@ const cookieOf = (client) => [...client.jar].map(([n, v]) => `${n}=${v}`).join('
 
 async function household(t, options = {}) {
   const app = await startTestApp(t, options);
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume, guillaumeId: 1 };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel, gabrielId: 1 };
   for (const name of ['marie', 'paul', 'zoe']) {
     people[`${name}Id`] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name[0].toUpperCase() + name.slice(1), people[`${name}Id`]);
@@ -50,7 +50,7 @@ async function household(t, options = {}) {
   const ops = async (client, list) => (await client.post('/api/ops', { ops: list.map((op) => ({ id: uuid(), ...op })) })).body.results;
   const one = async (client, op) => (await ops(client, [op]))[0];
   const ids = { maison: uuid(), courses: uuid(), ampoule: uuid(), vis: uuid(), peinture: uuid(), lait: uuid(), perso: uuid() };
-  const res = await ops(guillaume, [
+  const res = await ops(gabriel, [
     { type: 'list.create', listId: ids.maison, name: 'Maison', listType: 'tasks', priorityEnabled: true, dueEnabled: true, icon: 'home', addMode: 'quick' },
     { type: 'item.create', listId: ids.maison, itemId: ids.ampoule, name: 'Ampoule', quantity: '3', note: 'E27' },
     { type: 'item.update', itemId: ids.ampoule, priority: 'high', dueDate: '2026-11-20' },
@@ -63,7 +63,7 @@ async function household(t, options = {}) {
   ]);
   assert.ok(res.every((r) => r.status === 200), JSON.stringify(res));
   const access = { [people.marieId]: 'modification', [people.paulId]: 'lecture' };
-  assert.equal((await guillaume.request('PUT', `/api/lists/${ids.maison}/members`, { userIds: Object.keys(access).map(Number), access })).status, 200);
+  assert.equal((await gabriel.request('PUT', `/api/lists/${ids.maison}/members`, { userIds: Object.keys(access).map(Number), access })).status, 200);
   await ops(people.marie, [{ type: 'list.create', listId: ids.perso, name: 'Perso de Marie', listType: 'tasks' }]);
   const trash = async (client) => (await client.get('/api/lists/deleted')).body.lists;
   const restore = (client, listId) => client.post(`/api/lists/${listId}/restore`, {});
@@ -128,12 +128,12 @@ test('confirmation : nombre d\'éléments, partage, restauration possible 30 jou
 
 test('corbeille : seul le propriétaire voit et restaure ses listes supprimées ; membres, Admin et autres comptes : rien, et 404', async (t) => {
   const h = await household(t);
-  assert.deepEqual(await h.trash(h.guillaume), []);
+  assert.deepEqual(await h.trash(h.gabriel), []);
   h.app.clock.now = Date.UTC(2026, 10, 3, 10, 0);
-  assert.equal((await h.remove(h.guillaume, h.ids.maison)).status, 200);
+  assert.equal((await h.remove(h.gabriel, h.ids.maison)).status, 200);
   assert.equal((await h.remove(h.marie, h.ids.perso)).status, 200);
   // Champs exacts, rien d'interne
-  assert.deepEqual(await h.trash(h.guillaume), [{
+  assert.deepEqual(await h.trash(h.gabriel), [{
     id: h.ids.maison, name: 'Maison', type: 'tasks', icon: 'home', itemCount: 2,
     deletedAt: '2026-11-03T10:00:00.000Z', purgeAt: '2026-12-03T10:00:00.000Z', daysLeft: 30,
   }]);
@@ -142,80 +142,80 @@ test('corbeille : seul le propriétaire voit et restaure ses listes supprimées 
   assert.deepEqual(await h.trash(h.paul), []);
   assert.deepEqual(await h.trash(h.zoe), []);
   // Restaurer la liste d'un autre : la même réponse qu'une liste inconnue
-  const unknown = await h.restore(h.guillaume, uuid());
+  const unknown = await h.restore(h.gabriel, uuid());
   assert.deepEqual([unknown.status, unknown.body], [404, { error: 'Liste introuvable.' }]);
-  for (const [client, listId] of [[h.marie, h.ids.maison], [h.paul, h.ids.maison], [h.zoe, h.ids.maison], [h.guillaume, h.ids.perso]]) {
+  for (const [client, listId] of [[h.marie, h.ids.maison], [h.paul, h.ids.maison], [h.zoe, h.ids.maison], [h.gabriel, h.ids.perso]]) {
     const res = await h.restore(client, listId);
     assert.deepEqual([res.status, res.text], [unknown.status, unknown.text], listId);
   }
-  assert.equal((await h.restore(h.guillaume, 'pas-un-uuid')).status, 404);
+  assert.equal((await h.restore(h.gabriel, 'pas-un-uuid')).status, 404);
   // Sans session ou depuis un autre site : refusé
   assert.equal((await h.app.client().post(`/api/lists/${h.ids.maison}/restore`, {})).status, 401);
   assert.equal((await h.app.client().get('/api/lists/deleted')).status, 401);
   const foreign = h.app.client({ origin: 'https://evil.example' });
-  foreign.jar.set(...[...h.guillaume.jar][0]);
+  foreign.jar.set(...[...h.gabriel.jar][0]);
   assert.equal((await foreign.post(`/api/lists/${h.ids.maison}/restore`, {})).status, 403);
   // Rien n'a été restauré par ces essais
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM lists WHERE deleted_at IS NOT NULL').pluck().get(), 2);
   // Le propriétaire restaure ; le journal le note (identifiants seulement)
-  const ok = await h.restore(h.guillaume, h.ids.maison);
+  const ok = await h.restore(h.gabriel, h.ids.maison);
   assert.equal(ok.status, 200, ok.text);
   assert.equal(ok.body.list.id, h.ids.maison);
-  assert.deepEqual(await h.trash(h.guillaume), []);
+  assert.deepEqual(await h.trash(h.gabriel), []);
   assert.ok(h.app.logs.some((l) => /list_restored/.test(l) && l.includes(h.ids.maison) && !l.includes('Maison')), h.app.logs.join('\n'));
   // Double restauration : refusée proprement, rien ne change
-  const again = await h.restore(h.guillaume, h.ids.maison);
+  const again = await h.restore(h.gabriel, h.ids.maison);
   assert.deepEqual([again.status, again.text], [unknown.status, unknown.text]);
   // Supprimer de nouveau puis restaurer : permis
-  await h.remove(h.guillaume, h.ids.maison);
-  assert.equal((await h.restore(h.guillaume, h.ids.maison)).status, 200);
+  await h.remove(h.gabriel, h.ids.maison);
+  assert.equal((await h.restore(h.gabriel, h.ids.maison)).status, 200);
 });
 
 test('30 jours : même limite que le nettoyage (29 jours : restaurable ; 31 jours : effacée, 404) ; l\'écran et le nettoyage toujours d\'accord', async (t) => {
   const h = await household(t);
   const start = Date.UTC(2026, 10, 3, 10, 0);
   h.app.clock.now = start;
-  await h.remove(h.guillaume, h.ids.maison);
+  await h.remove(h.gabriel, h.ids.maison);
   h.app.clock.now = start + 1000; // Courses supprimée une seconde après
-  await h.remove(h.guillaume, h.ids.courses);
+  await h.remove(h.gabriel, h.ids.courses);
   // 29 jours : visible, 1 jour restant, et le nettoyage n'y touche pas
   h.app.clock.now = start + 29 * DAY;
   h.app.ctx.lists.purgeDeleted();
-  assert.deepEqual((await h.trash(h.guillaume)).map((l) => [l.name, l.daysLeft]), [['Courses', 2], ['Maison', 1]], 'la plus récente d\'abord ; jours arrondis au-dessus (1 jour et 1 seconde : 2)');
-  assert.equal((await h.restore(h.guillaume, h.ids.courses)).status, 200);
+  assert.deepEqual((await h.trash(h.gabriel)).map((l) => [l.name, l.daysLeft]), [['Courses', 2], ['Maison', 1]], 'la plus récente d\'abord ; jours arrondis au-dessus (1 jour et 1 seconde : 2)');
+  assert.equal((await h.restore(h.gabriel, h.ids.courses)).status, 200);
   // Une milliseconde avant les 30 jours : encore là, des deux côtés
   h.app.clock.now = start + PURGE_AFTER_DAYS * DAY;
   h.app.ctx.lists.purgeDeleted();
-  assert.deepEqual((await h.trash(h.guillaume)).map((l) => l.name), ['Maison']);
+  assert.deepEqual((await h.trash(h.gabriel)).map((l) => l.name), ['Maison']);
   // Au-delà : ni dans la corbeille, ni restaurable, même avant le passage du nettoyage
   h.app.clock.now = start + PURGE_AFTER_DAYS * DAY + 1;
-  assert.deepEqual(await h.trash(h.guillaume), []);
-  assert.equal((await h.restore(h.guillaume, h.ids.maison)).status, 404);
+  assert.deepEqual(await h.trash(h.gabriel), []);
+  assert.equal((await h.restore(h.gabriel, h.ids.maison)).status, 404);
   // 31 jours : le nettoyage l'a effacée pour de bon (éléments compris)
   h.app.clock.now = start + 31 * DAY;
   h.app.ctx.lists.purgeDeleted();
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM lists WHERE id = ?').pluck().get(h.ids.maison), 0);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM items WHERE list_id = ?').pluck().get(h.ids.maison), 0);
-  assert.equal((await h.restore(h.guillaume, h.ids.maison)).status, 404);
+  assert.equal((await h.restore(h.gabriel, h.ids.maison)).status, 404);
   // La liste restaurée à 29 jours, elle, est restée
-  assert.equal((await h.guillaume.get(`/api/lists/${h.ids.courses}`)).status, 200);
+  assert.equal((await h.gabriel.get(`/api/lists/${h.ids.courses}`)).status, 200);
 });
 
 test('restauration complète : éléments (cochés, supprimés), membres et droits, réglages, photo ; le lien public reste arrêté ; nouveautés à « tout vu »', async (t) => {
   const h = await h_withPhoto(t);
-  const share = await h.guillaume.request('PUT', `/api/lists/${h.ids.maison}/share`, {});
+  const share = await h.gabriel.request('PUT', `/api/lists/${h.ids.maison}/share`, {});
   const token = share.body.share.url.split('/p/')[1];
   const listRow = () => h.app.db.prepare('SELECT name, type, priority_enabled, due_enabled, icon, add_mode, store_id, owner_id FROM lists WHERE id = ?').get(h.ids.maison);
   const items = () => h.app.db.prepare('SELECT id, name, quantity, note, checked, priority, due_date, deleted_at, photo_at FROM items WHERE list_id = ? ORDER BY name').all(h.ids.maison);
   const members = () => h.app.db.prepare('SELECT user_id, access FROM list_members WHERE list_id = ? ORDER BY user_id').all(h.ids.maison);
   const before = { list: listRow(), items: items(), members: members() };
   const marieView = (await h.marie.get(`/api/lists/${h.ids.maison}`)).body;
-  assert.equal((await h.remove(h.guillaume, h.ids.maison)).status, 200);
+  assert.equal((await h.remove(h.gabriel, h.ids.maison)).status, 200);
   // Supprimée : plus rien pour personne, lien public arrêté, nouveautés effacées
   assert.equal((await h.marie.get(`/api/lists/${h.ids.maison}`)).status, 404);
   assert.equal((await h.app.client().get(`/api/public/${token}`)).status, 404);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM list_reads WHERE list_id = ?').pluck().get(h.ids.maison), 0);
-  assert.equal((await h.restore(h.guillaume, h.ids.maison)).status, 200);
+  assert.equal((await h.restore(h.gabriel, h.ids.maison)).status, 200);
   // Tout revient tel quel (l'élément supprimé avant reste supprimé)
   assert.deepEqual(listRow(), before.list);
   assert.deepEqual(items(), before.items);
@@ -231,14 +231,14 @@ test('restauration complète : éléments (cochés, supprimés), membres et droi
   assert.equal(photo.headers.get('content-type'), 'image/jpeg');
   // Le lien public reste arrêté (l'ancien jeton ne marche pas ; le propriétaire en recrée un)
   assert.equal((await h.app.client().get(`/api/public/${token}`)).status, 404);
-  assert.deepEqual((await h.guillaume.get(`/api/lists/${h.ids.maison}/share`)).body, { share: null });
+  assert.deepEqual((await h.gabriel.get(`/api/lists/${h.ids.maison}/share`)).body, { share: null });
   // Nouveautés : chaque membre repart de « tout vu » (repère recréé, journal vide)
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM list_reads WHERE list_id = ?').pluck().get(h.ids.maison), 3);
 });
 
 async function h_withPhoto(t) {
   const h = await household(t);
-  const res = await fetch(`${h.app.base}/api/items/${h.ids.ampoule}/photo`, { method: 'PUT', headers: { 'content-type': 'image/jpeg', origin: ORIGIN, cookie: cookieOf(h.guillaume) }, body: JPEG });
+  const res = await fetch(`${h.app.base}/api/items/${h.ids.ampoule}/photo`, { method: 'PUT', headers: { 'content-type': 'image/jpeg', origin: ORIGIN, cookie: cookieOf(h.gabriel) }, body: JPEG });
   assert.equal(res.status, 200, await res.text());
   return h;
 }
@@ -255,7 +255,7 @@ test('synchronisation : un téléphone resté ouvert (temps réel) et un télép
   // Une seconde plus tard sur l'horloge du test (jamais la date réelle : les
   // sessions du test, ouvertes le 16 octobre 2026, expireraient)
   h.app.clock.now += 1000;
-  await h.remove(h.guillaume, h.ids.maison);
+  await h.remove(h.gabriel, h.ids.maison);
   await pause(80);
   assert.match(stream.raw, new RegExp(`"listId":"${h.ids.maison}"`), 'suppression signalée');
   open = mergeSync(open, await sync(h.marie, open.serverTime));
@@ -263,7 +263,7 @@ test('synchronisation : un téléphone resté ouvert (temps réel) et un télép
   assert.equal([...open.items.values()].some((i) => i.listId === h.ids.maison), false, 'ses éléments partent aussi');
   const before = stream.raw.length;
   h.app.clock.now += 1000;
-  assert.equal((await h.restore(h.guillaume, h.ids.maison)).status, 200);
+  assert.equal((await h.restore(h.gabriel, h.ids.maison)).status, 200);
   await pause(80);
   assert.match(stream.raw.slice(before), new RegExp(`event: list\\ndata: \\{"listId":"${h.ids.maison}"\\}`), 'restauration signalée en temps réel');
   open = mergeSync(open, await sync(h.marie, open.serverTime));
@@ -367,11 +367,11 @@ test('les deux onglets de la Corbeille : le même contenu compact (morceaux comm
 test('compte désactivé : ses listes supprimées restent (personne d\'autre ne les restaure), il les retrouve s\'il est réactivé ; un compte avec une liste dans la corbeille ne se supprime pas', async (t) => {
   const h = await household(t);
   await h.remove(h.marie, h.ids.perso);
-  assert.equal((await h.guillaume.request('PATCH', `/api/admin/users/${h.marieId}`, { active: false })).status, 200);
+  assert.equal((await h.gabriel.request('PATCH', `/api/admin/users/${h.marieId}`, { active: false })).status, 200);
   assert.equal((await h.marie.get('/api/lists/deleted')).status, 401, 'déconnectée');
-  assert.equal((await h.restore(h.guillaume, h.ids.perso)).status, 404, 'l\'Admin ne restaure pas la liste d\'un autre');
-  assert.equal((await h.guillaume.del(`/api/admin/users/${h.marieId}`)).status, 409, 'compte « déjà servi » : seulement désactivable');
-  assert.equal((await h.guillaume.request('PATCH', `/api/admin/users/${h.marieId}`, { active: true })).status, 200);
+  assert.equal((await h.restore(h.gabriel, h.ids.perso)).status, 404, 'l\'Admin ne restaure pas la liste d\'un autre');
+  assert.equal((await h.gabriel.del(`/api/admin/users/${h.marieId}`)).status, 409, 'compte « déjà servi » : seulement désactivable');
+  assert.equal((await h.gabriel.request('PATCH', `/api/admin/users/${h.marieId}`, { active: true })).status, 200);
   const marie = h.app.client();
   await login(marie, 'marie', 'MotDePasse-marie');
   assert.deepEqual((await marie.get('/api/lists/deleted')).body.lists.map((l) => l.name), ['Perso de Marie']);
@@ -380,17 +380,17 @@ test('compte désactivé : ses listes supprimées restent (personne d\'autre ne 
 
 test('Claude : une liste supprimée est invisible, et redevient visible une fois restaurée ; aucun outil de restauration', async (t) => {
   const h = await mcpHousehold(t);
-  const token = (await connect(h, h.guillaume, PASSWORD)).access_token;
+  const token = (await connect(h, h.gabriel, PASSWORD)).access_token;
   const c = claude(h, token);
   const names = async () => data(await c.tool('list_lists')).lists.map((l) => l.name).sort();
   assert.deepEqual(await names(), ['Courses', 'Maison', 'Secret']);
-  const remove = await h.guillaume.post('/api/ops', { ops: [{ id: mcpUuid(), type: 'list.delete', listId: h.ids.maison }] });
+  const remove = await h.gabriel.post('/api/ops', { ops: [{ id: mcpUuid(), type: 'list.delete', listId: h.ids.maison }] });
   assert.equal(remove.body.results[0].status, 200);
   assert.deepEqual(await names(), ['Courses', 'Secret']);
   const hidden = await c.tool('read_list', { list_id: h.ids.maison });
   assert.equal(hidden.body.result.isError, true);
   assert.match(JSON.stringify(hidden.body.result.content), /Liste introuvable\./);
-  assert.equal((await h.guillaume.post(`/api/lists/${h.ids.maison}/restore`, {})).status, 200);
+  assert.equal((await h.gabriel.post(`/api/lists/${h.ids.maison}/restore`, {})).status, 200);
   assert.deepEqual(await names(), ['Courses', 'Maison', 'Secret']);
   assert.equal(data(await c.tool('read_list', { list_id: h.ids.maison })).items.length, 1);
   // Aucun outil pour restaurer, effacer pour de bon ni vider la corbeille.
@@ -410,42 +410,42 @@ test('Claude : une liste supprimée est invisible, et redevient visible une fois
 
 test('supprimer définitivement une liste : propriétaire seulement ; membres, Admin, autres comptes, liste vivante, trop vieille ou déjà effacée : 404 identique', async (t) => {
   const h = await h_withPhoto(t);
-  const share = await h.guillaume.request('PUT', `/api/lists/${h.ids.maison}/share`, {});
+  const share = await h.gabriel.request('PUT', `/api/lists/${h.ids.maison}/share`, {});
   assert.equal(share.status, 201, share.text);
   const photoFile = path.join(h.app.photosDir, `${h.ids.ampoule}.jpg`);
   assert.equal(fs.existsSync(photoFile), true);
   h.app.clock.now = Date.UTC(2026, 10, 3, 10, 0);
-  await h.remove(h.guillaume, h.ids.maison);
+  await h.remove(h.gabriel, h.ids.maison);
   await h.remove(h.marie, h.ids.perso);
-  const unknown = await h.purge(h.guillaume, uuid());
+  const unknown = await h.purge(h.gabriel, uuid());
   assert.deepEqual([unknown.status, unknown.body], [404, { error: 'Liste introuvable.' }]);
   // Membres (Peut modifier, Lecture seule), autre compte, l'Admin sur la liste d'un autre, liste vivante, identifiant invalide
-  for (const [client, listId] of [[h.marie, h.ids.maison], [h.paul, h.ids.maison], [h.zoe, h.ids.maison], [h.guillaume, h.ids.perso], [h.guillaume, h.ids.courses], [h.guillaume, 'pas-un-uuid']]) {
+  for (const [client, listId] of [[h.marie, h.ids.maison], [h.paul, h.ids.maison], [h.zoe, h.ids.maison], [h.gabriel, h.ids.perso], [h.gabriel, h.ids.courses], [h.gabriel, 'pas-un-uuid']]) {
     const res = await h.purge(client, listId);
     assert.deepEqual([res.status, res.text], [unknown.status, unknown.text], listId);
   }
   // Sans session ou depuis un autre site : refusé
   assert.equal((await h.app.client().post(`/api/lists/${h.ids.maison}/purge`, {})).status, 401);
   const foreign = h.app.client({ origin: 'https://evil.example' });
-  foreign.jar.set(...[...h.guillaume.jar][0]);
+  foreign.jar.set(...[...h.gabriel.jar][0]);
   assert.equal((await foreign.post(`/api/lists/${h.ids.maison}/purge`, {})).status, 403);
   // Rien n'a été effacé par ces essais
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM lists').pluck().get(), 3);
   assert.equal(fs.existsSync(photoFile), true);
   assert.equal(h.app.logs.some((l) => /list_purged/.test(l)), false);
   // Le propriétaire supprime définitivement : la liste et tout ce qui va avec, photo comprise
-  const ok = await h.purge(h.guillaume, h.ids.maison);
+  const ok = await h.purge(h.gabriel, h.ids.maison);
   assert.deepEqual([ok.status, ok.body], [200, { purged: 1 }]);
   const left = (table, column = 'list_id') => h.app.db.prepare(`SELECT COUNT(*) FROM ${table} WHERE ${column} = ?`).pluck().get(h.ids.maison);
   assert.equal(left('lists', 'id'), 0);
   for (const table of ['items', 'list_members', 'list_reads', 'list_events', 'public_shares', 'push_list_mutes']) assert.equal(left(table), 0, table);
   assert.equal(fs.existsSync(photoFile), false, 'photo effacée du disque, comme par le nettoyage');
-  assert.deepEqual(await h.trash(h.guillaume), []);
+  assert.deepEqual(await h.trash(h.gabriel), []);
   // Journal en anglais, identifiants seulement (jamais le nom)
   const line = h.app.logs.find((l) => /list_purged/.test(l));
-  assert.ok(line && line.includes(h.ids.maison) && line.includes('guillaume') && !line.includes('Maison'), h.app.logs.join('\n'));
+  assert.ok(line && line.includes(h.ids.maison) && line.includes('gabriel') && !line.includes('Maison'), h.app.logs.join('\n'));
   // Ni restauration, ni seconde suppression ; la liste de Marie n'a pas bougé
-  for (const res of [await h.restore(h.guillaume, h.ids.maison), await h.purge(h.guillaume, h.ids.maison)]) {
+  for (const res of [await h.restore(h.gabriel, h.ids.maison), await h.purge(h.gabriel, h.ids.maison)]) {
     assert.deepEqual([res.status, res.text], [unknown.status, unknown.text]);
   }
   assert.deepEqual((await h.trash(h.marie)).map((l) => l.name), ['Perso de Marie']);
@@ -463,45 +463,45 @@ test('supprimer définitivement une liste : propriétaire seulement ; membres, A
 
 test('vider la corbeille : seulement mes listes de la corbeille parmi celles envoyées ; demande mal formée : 400 ; l\'Admin ne vide pas celle d\'un autre', async (t) => {
   const h = await household(t);
-  await h.remove(h.guillaume, h.ids.maison);
-  await h.remove(h.guillaume, h.ids.courses);
+  await h.remove(h.gabriel, h.ids.maison);
+  await h.remove(h.gabriel, h.ids.courses);
   await h.remove(h.marie, h.ids.perso);
   // Mauvaises demandes : rien n'est effacé
   for (const body of [{}, { ids: 'x' }, { ids: ['pas-un-uuid'] }, { ids: Array.from({ length: MAX_TRASH_PURGE + 1 }, () => uuid()) }]) {
-    const res = await h.guillaume.post('/api/lists/deleted/purge', body);
+    const res = await h.gabriel.post('/api/lists/deleted/purge', body);
     assert.equal(res.status, 400, JSON.stringify(body).slice(0, 60));
     assert.deepEqual(res.body, { error: 'Liste des listes à effacer invalide.' });
   }
   assert.equal((await h.app.client().post('/api/lists/deleted/purge', { ids: [h.ids.maison] })).status, 401);
   // L'Admin envoie la liste de Marie : ignorée (comme une inconnue)
-  const admin = await h.purgeAll(h.guillaume, [h.ids.perso, uuid()]);
+  const admin = await h.purgeAll(h.gabriel, [h.ids.perso, uuid()]);
   assert.deepEqual([admin.status, admin.body], [200, { purged: 0 }]);
   assert.deepEqual((await h.trash(h.marie)).map((l) => l.name), ['Perso de Marie']);
   // Une liste mise à la corbeille après l'affichage (non envoyée) reste
-  const shown = (await h.trash(h.guillaume)).map((l) => l.id);
+  const shown = (await h.trash(h.gabriel)).map((l) => l.id);
   const later = uuid();
-  await h.ops(h.guillaume, [{ type: 'list.create', listId: later, name: 'Plus tard', listType: 'tasks' }]);
-  await h.remove(h.guillaume, later);
-  const res = await h.purgeAll(h.guillaume, [...shown, h.ids.perso, shown[0].toUpperCase()]);
+  await h.ops(h.gabriel, [{ type: 'list.create', listId: later, name: 'Plus tard', listType: 'tasks' }]);
+  await h.remove(h.gabriel, later);
+  const res = await h.purgeAll(h.gabriel, [...shown, h.ids.perso, shown[0].toUpperCase()]);
   assert.deepEqual([res.status, res.body], [200, { purged: 2 }]);
-  assert.deepEqual((await h.trash(h.guillaume)).map((l) => l.name), ['Plus tard']);
+  assert.deepEqual((await h.trash(h.gabriel)).map((l) => l.name), ['Plus tard']);
   assert.equal(h.app.logs.filter((l) => /list_purged/.test(l)).length, 2, 'une ligne par liste');
-  for (const id of shown) assert.equal((await h.restore(h.guillaume, id)).status, 404);
+  for (const id of shown) assert.equal((await h.restore(h.gabriel, id)).status, 404);
   // Recommencer : plus rien à effacer
-  assert.deepEqual((await h.purgeAll(h.guillaume, shown)).body, { purged: 0 });
+  assert.deepEqual((await h.purgeAll(h.gabriel, shown)).body, { purged: 0 });
 });
 
 test('liste d\'envies : la supprimer définitivement ne transmet rien au bénéficiaire (synchronisation, Notifications, temps réel), réservation ou pas', async (t) => {
   const h = await household(t, { eventOptions: { keepaliveMs: 60 * 60 * 1000 } });
   const noel = uuid();
   const velo = uuid();
-  await h.ops(h.guillaume, [
+  await h.ops(h.gabriel, [
     { type: 'list.create', listId: noel, name: 'Noël de Marie', listType: 'wishes', forUserId: h.marieId },
     { type: 'item.create', listId: noel, itemId: velo, name: 'Vélo' },
   ]);
-  assert.equal((await h.guillaume.request('PUT', `/api/lists/${noel}/members`, { userIds: [h.marieId, h.paulId], access: { [h.marieId]: 'modification', [h.paulId]: 'modification' } })).status, 200);
+  assert.equal((await h.gabriel.request('PUT', `/api/lists/${noel}/members`, { userIds: [h.marieId, h.paulId], access: { [h.marieId]: 'modification', [h.paulId]: 'modification' } })).status, 200);
   assert.equal((await h.paul.post(`/api/items/${velo}/reservation`, {})).status, 200);
-  await h.remove(h.guillaume, noel);
+  await h.remove(h.gabriel, noel);
   // Ce que reçoit Marie (bénéficiaire). La copie complète contient encore la
   // liste supprimée et ses souhaits (sans réservation), que son téléphone
   // écarte (absente de listIds) : après l'effacement, seuls ceux-là manquent.
@@ -522,7 +522,7 @@ test('liste d\'envies : la supprimer définitivement ne transmet rien au bénéf
   await pause(50);
   const start = stream.raw.length;
   h.app.clock.now += 1000;
-  assert.equal((await h.purge(h.guillaume, noel)).status, 200);
+  assert.equal((await h.purge(h.gabriel, noel)).status, 200);
   await pause(80);
   assert.equal(stream.raw.slice(start).replace(/^:.*\n\n/gm, ''), '', 'rien en temps réel');
   const after = await seen();

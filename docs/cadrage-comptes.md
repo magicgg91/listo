@@ -4,7 +4,7 @@ Document de conception rédigé le 25 novembre 2026, à partir de la demande du 
 
 **La demande du propriétaire (25 novembre 2026)**
 
-> « J'ai intégré dans Listo la gestion projet que je faisais avant dans Planka, j'aimerais donc créer des comptes pour mes camarades qui m'aident dans la gestion de DomoPi et je leur donnerais accès uniquement au projet en question. Par contre, je n'ai pas envie que leurs noms soient vus des autres utilisateurs, ni que eux puissent voir les autres utilisateurs. Serait-il possible que je puisse gérer des permissions utilisateurs plus fines, par exemple pour ne laisser à un copain l'accès uniquement aux projets, et une option pour moi aussi dans la gestion de son compte pour que son compte soit invisible des autres (et vice-versa). Discussion, propose-moi un plan de faisabilité et maquette. »
+> « J'ai intégré dans Listo la gestion projet que je faisais avant dans Planka, j'aimerais donc créer des comptes pour mes camarades qui m'aident dans la gestion de mon blog et je leur donnerais accès uniquement au projet en question. Par contre, je n'ai pas envie que leurs noms soient vus des autres utilisateurs, ni que eux puissent voir les autres utilisateurs. Serait-il possible que je puisse gérer des permissions utilisateurs plus fines, par exemple pour ne laisser à un copain l'accès uniquement aux projets, et une option pour moi aussi dans la gestion de son compte pour que son compte soit invisible des autres (et vice-versa). Discussion, propose-moi un plan de faisabilité et maquette. »
 
 **Ses décisions, après le premier cadrage (25 novembre 2026)**
 
@@ -17,10 +17,10 @@ Document de conception rédigé le 25 novembre 2026, à partir de la demande du 
 - **C'est faisable**, sans nouvelle dépendance, en **trois étapes**, dont la plus grosse est la dernière (« pas de listes », pour les invités) ; **une seule PR**, à la fin des trois étapes (décision finale, section 19).
 - **Trois rôles** : **Admin** (tout, rien à régler), **Utilisateur** (la famille, comme aujourd'hui : les **Listes toujours là**, les autres fonctions autorisées au départ, l'Admin peut en retirer) et **Invité** (nouveau : l'Admin coche ce qu'il **peut** utiliser ; **rien de coché à la création**). **Un invité est toujours discret**, par son rôle, sans autre réglage : **seuls les Admin** le voient dans leur liste de personnes, et lui ne voit personne (section 19).
 - **La case de l'Admin autorise, la personne active** (Utilisateur) : une fonction cochée apparaît dans Réglages › Fonctions de la personne, qui l'active ou non (Notes activées au départ, Projets désactivés, comme aujourd'hui) ; une fonction décochée disparaît de sa page Fonctions et le serveur la refuse. **Pour un invité** (décision finale, section 19) : quand l'Admin coche Listes, Notes ou Projets, la fonction **s'active aussitôt** pour lui ; il peut l'désactiver lui-même ensuite dans ses Fonctions. « Peut créer ses propres projets » et « Assistants IA » sont des permissions, sans interrupteur.
-- **Une limite à dire clairement** : « discret » cache un compte **de l'annuaire** (les listes de personnes où l'on choisit avec qui partager, ou pour qui est une liste d'envies). Il ne peut pas le cacher **à l'intérieur d'une chose partagée** : si Hugo est membre de « DomoPi Articles » avec Max, Hugo voit Max dans ce projet (personnes, cartes attribuées, commentaires, historique), et Max voit Hugo. Sans cela, on ne pourrait ni attribuer une carte ni savoir qui a écrit un commentaire. C'est normal : **pas d'avertissement** dans « Partager » (décision finale, section 19).
+- **Une limite à dire clairement** : « discret » cache un compte **de l'annuaire** (les listes de personnes où l'on choisit avec qui partager, ou pour qui est une liste d'envies). Il ne peut pas le cacher **à l'intérieur d'une chose partagée** : si Hugo est membre de « Bricolab Articles » avec Max, Hugo voit Max dans ce projet (personnes, cartes attribuées, commentaires, historique), et Max voit Hugo. Sans cela, on ne pourrait ni attribuer une carte ni savoir qui a écrit un commentaire. C'est normal : **pas d'avertissement** dans « Partager » (décision finale, section 19).
 - **Le risque principal** : un nom qui fuit par un chemin oublié. L'inventaire de la section 3 en compte **une trentaine** ; la plupart sont déjà sûrs (ils ne montrent que les membres d'une chose partagée). Le vrai travail est concentré en **un seul endroit**, l'annuaire (aujourd'hui `activeUsers()`, envoyé tel quel à tous les comptes), plus quatre contrôles du serveur (partage, destinataire d'envies), et protégé par un test « annuaire identique avec ou sans invités », comme le test des réservations.
 - **En base** : recommandé, une **colonne `users.guest`** (0 ou 1) à côté du rôle, ajoutée sans recréer la table des comptes, avec une contrainte qui interdit « invité et Admin » ; le rôle « Invité » est calculé à partir d'elle pour l'API et les écrans (8.1). L'autre voie (une troisième valeur `'guest'` dans `users.role`) oblige à recréer la table des comptes, que 43 tables référencent : risquée.
-- **Recommandation** : le faire dans Listo (sections 13 et 15), en commençant par l'étape 1 (rôle Invité et annuaire), utile seule ; l'alternative « une deuxième installation de Listo pour DomoPi » est sûre et gratuite tout de suite, mais double tout (comptes, applications, sauvegardes) et sépare DomoPi du reste de la journée du propriétaire.
+- **Recommandation** : le faire dans Listo (sections 13 et 15), en commençant par l'étape 1 (rôle Invité et annuaire), utile seule ; l'alternative « une deuxième installation de Listo pour Bricolab » est sûre et gratuite tout de suite, mais double tout (comptes, applications, sauvegardes) et sépare Bricolab du reste de la journée du propriétaire.
 
 Deux constats faits en passant, corrigés à l'étape 1 (3.3) : **l'identifiant de connexion de chaque compte est envoyé à tous les comptes** (inutile à l'écran, et utile à qui voudrait deviner un mot de passe), et **un compte qui n'a servi qu'aux projets peut être supprimé par l'Admin**, ce qui effacerait ses projets avec lui.
 
@@ -48,7 +48,7 @@ Deux constats faits en passant, corrigés à l'étape 1 (3.3) : **l'identifiant 
 
 ## 1. Contexte et objectifs
 
-Listo sert à une famille de six ou sept personnes ; le propriétaire (Guillaume) est l'Admin. Depuis le 25 novembre 2026, les **projets** ont remplacé Planka pour son blog DomoPi (« DomoPi Articles », « DomoPi Liens Tech », « DomoPi Test produits »). Deux ou trois personnes l'aident (dans les maquettes : **Max** et **Inès**). Aujourd'hui, pour les faire entrer dans ces projets, il faudrait leur créer un compte ordinaire, et :
+Listo sert à une famille de six ou sept personnes ; le propriétaire est l'Admin (Gabriel dans les exemples). Depuis le 25 novembre 2026, les **projets** ont remplacé Planka pour son blog (« Bricolab Articles », « Bricolab Liens Tech », « Bricolab Test produits »). Deux ou trois personnes l'aident (dans les maquettes : **Max** et **Inès**). Aujourd'hui, pour les faire entrer dans ces projets, il faudrait leur créer un compte ordinaire, et :
 
 - leurs noms apparaîtraient à **toute la famille** (choix des personnes dans « Partager », « Pour qui ? » d'une liste d'envies), et **toute la famille** leur apparaîtrait ;
 - ils auraient **tout Listo** : listes (avec la mémoire commune des articles déjà saisis par la famille), notes (avec les étiquettes communes du foyer), « À offrir », Échéances…
@@ -102,7 +102,7 @@ Relevé dans le code du 25 novembre 2026 (branche `dev`). Pour chaque endroit : 
 | 12 | Commentaires des cartes, commentaires importés | `server/projects.js`, `card-activity.js` | auteur (nom relu à l'affichage) | rien (le nom d'un ancien membre reste lisible : question 7) |
 | 13 | Historique des cartes | `server/projects.js` (`cardHistory`, `allNames`) | noms relus à l'affichage, par id | rien ; un compte supprimé reste « Un ancien compte » |
 | 14 | Nouveautés des listes (« Léa a ajouté… ») | `server/news.js` | auteur, ou « Un ancien membre » | rien |
-| 15 | Page Notifications et notifications push | `server/inbox.js`, `server/notify.js` | prénom de l'auteur (« Guillaume a partagé… », « Léa vous a attribué… ») ; jamais à quelqu'un d'extérieur | rien ; une fonction **non autorisée** : rien n'est remis ; **autorisée mais désactivée** : comme une fonction désactivée aujourd'hui (seul « Partage » est remis, avec « Activez … dans Réglages › Fonctions ») |
+| 15 | Page Notifications et notifications push | `server/inbox.js`, `server/notify.js` | prénom de l'auteur (« Gabriel a partagé… », « Léa vous a attribué… ») ; jamais à quelqu'un d'extérieur | rien ; une fonction **non autorisée** : rien n'est remis ; **autorisée mais désactivée** : comme une fonction désactivée aujourd'hui (seul « Partage » est remis, avec « Activez … dans Réglages › Fonctions ») |
 | 16 | Réservations d'une liste d'envies (participants) | `server/reservations.js` | prénoms des membres qui réservent, aux autres membres (jamais au destinataire) | rien ; un compte sans Listes n'est jamais membre d'une liste |
 | 17 | « À offrir » | `public/js/gifts.js`, `server/reservations.js` | mes réservations seulement | absent sans Listes |
 | 18 | Écran Échéances (« à Léa ») | `public/js/screens/deadlines.js` | personnes attribuées des tâches de mes listes | absent sans Listes (4.3) |
@@ -182,7 +182,7 @@ Maquettes `invite-accueil-1`, `invite-projets-1`, `invite-reglages-1`, `pc-invit
 
 Maquettes `invite-accueil-vide-1`, `invite-fonctions-1`.
 
-1. Max se connecte (mot de passe provisoire à changer, comme aujourd'hui). L'Admin a coché « Projets » pour lui : les projets sont **déjà activés** (décision finale, section 19) ; il voit « DomoPi Articles » tout de suite. Si l'Admin n'a encore rien coché, l'**Accueil** ne montre que la tuile Compte et, en haut, sur toute la largeur, une **invitation** : « Bienvenue, Max. Votre compte est prêt. … », avec le bouton « **Ouvrir Réglages › Fonctions** » (maquette `invite-accueil-vide-1`).
+1. Max se connecte (mot de passe provisoire à changer, comme aujourd'hui). L'Admin a coché « Projets » pour lui : les projets sont **déjà activés** (décision finale, section 19) ; il voit « Bricolab Articles » tout de suite. Si l'Admin n'a encore rien coché, l'**Accueil** ne montre que la tuile Compte et, en haut, sur toute la largeur, une **invitation** : « Bienvenue, Max. Votre compte est prêt. … », avec le bouton « **Ouvrir Réglages › Fonctions** » (maquette `invite-accueil-vide-1`).
 2. **Réglages › Fonctions** ne propose que ce que l'Admin a autorisé, chaque fonction avec son interrupteur (activé au départ), et la phrase « Seules les fonctions que l'Admin a autorisées pour votre compte sont proposées. ».
 3. S'il désactivé Projets, il les réactive lui-même au même endroit.
 
@@ -244,11 +244,11 @@ Champs envoyés, construits champ par champ : `id`, `displayName`, et pour l'Adm
 
 **Ce qui ne peut pas être caché** : dans un projet (ou une liste, une note) partagé, chaque membre voit les autres membres. C'est nécessaire pour attribuer une carte, filtrer « Personnes », lire un commentaire ou l'historique.
 
-Exemple, « DomoPi Articles » (propriétaire Guillaume), membres Hugo (Utilisateur), Max et Inès (Invités) :
+Exemple, « Bricolab Articles » (propriétaire Gabriel), membres Hugo (Utilisateur), Max et Inès (Invités) :
 
-| | voit Guillaume | voit Hugo | voit Max | voit Inès | voit Léa, Zoé |
+| | voit Gabriel | voit Hugo | voit Max | voit Inès | voit Léa, Zoé |
 | --- | --- | --- | --- | --- | --- |
-| Guillaume (Admin) | — | oui | oui (annuaire et projet) | oui | oui |
+| Gabriel (Admin) | — | oui | oui (annuaire et projet) | oui | oui |
 | Hugo (Utilisateur) | oui | — | **dans ce projet seulement** | **dans ce projet seulement** | oui (annuaire) |
 | Max (Invité) | dans ce projet (« Propriétaire ») | dans ce projet | — | dans ce projet | **jamais** |
 | Léa (Utilisateur, pas membre) | oui | oui | **jamais** | **jamais** | oui |
@@ -257,15 +257,15 @@ Options étudiées pour le cas de Hugo :
 
 - **A (retenue, sans avertissement)** (décision finale, section 19) : on l'accepte ; c'est normal, la feuille « Partager » **n'affiche pas d'avertissement** (la maquette `partage-admin-1` en montrait un : abandonné). Pour un projet vraiment à part, le propriétaire ne met pas de proche dedans.
 - **B** : montrer aux invités les autres membres sous un nom neutre (« Membre 1 ») : illisible pour attribuer ou commenter ; et Hugo verrait quand même Max. Non.
-- **C** : interdire de mélanger proches et invités dans un projet : trop rigide (Hugo aide aussi DomoPi). Non.
+- **C** : interdire de mélanger proches et invités dans un projet : trop rigide (Hugo aide aussi Bricolab). Non.
 
 Le menu « Personnes » d'un projet et les pastilles ne montrent jamais le rôle du compte (Admin, Invité), seulement le prénom et le rôle dans le projet (déjà le cas).
 
-### 5.4 Comment l'Admin partage DomoPi avec Max
+### 5.4 Comment l'Admin partage Bricolab avec Max
 
 1. Administration › Comptes › « Nouveau compte » (maquette `nouveau-compte-1`) : rôle **Invité** ; les fonctions autorisées apparaissent, **rien de coché** au départ (décision finale, section 19) ; l'Admin coche « Projets » (activés aussitôt pour Max) ; identifiant `max`, nom affiché « Max », mot de passe provisoire (ou compte relié par le fournisseur d'identité).
-2. Dans « DomoPi Articles » › Partager : Max et Inès sont dans la liste de **Guillaume** (il est Admin), avec « Invité · discret » sous leur prénom ; il les coche et choisit « Contribuer » (maquette `partage-admin-1`).
-3. Max se connecte : il voit « DomoPi Articles » et ses membres, rien d'autre.
+2. Dans « Bricolab Articles » › Partager : Max et Inès sont dans la liste de **Gabriel** (il est Admin), avec « Invité · discret » sous leur prénom ; il les coche et choisit « Contribuer » (maquette `partage-admin-1`).
+3. Max se connecte : il voit « Bricolab Articles » et ses membres, rien d'autre.
 
 **Seul l'Admin peut ajouter un invité** à quelque chose (il est le seul à le voir). Si un proche veut Max dans son propre projet, c'est l'Admin qui lui partage… un projet à lui : un projet de Léa ne peut pas recevoir Max (question 1, option « Visible aussi par… »).
 
@@ -308,7 +308,7 @@ Décision du propriétaire du 25 novembre 2026 : **le rôle donne le réglage**,
 | --- | --- | --- | --- | --- |
 | **Admin** | le propriétaire (et tout autre Admin) | toutes autorisées, aucune case ; il active Notes et Projets lui-même, comme aujourd'hui | oui | oui (tous les comptes, invités compris) |
 | **Utilisateur** | la famille (comme aujourd'hui) | **Listes toujours** ; Notes, Projets, création de projets, Assistants IA autorisés au départ, l'Admin peut les retirer ; la personne active Notes et Projets | oui | oui |
-| **Invité** | les personnes qui aident (DomoPi) | autorisées par l'Admin (**rien de coché au départ**) ; une fonction cochée s'active aussitôt, il peut l'désactiver (décision finale, section 19) | **non** (sauf des Admin) | **non** |
+| **Invité** | les personnes qui aident (Bricolab) | autorisées par l'Admin (**rien de coché au départ**) ; une fonction cochée s'active aussitôt, il peut l'désactiver (décision finale, section 19) | **non** (sauf des Admin) | **non** |
 
 ### 6.1 Changer de rôle
 
@@ -342,8 +342,8 @@ Maquette `nouveau-compte-1` : feuille « Nouveau compte » : **le rôle d'abord*
 
 ### 7.3 Partager (Admin, famille)
 
-- **Guillaume** partage « DomoPi Articles » (maquette `partage-admin-1`) : Max et Inès dans la liste, avec « Invité · discret » sous leur prénom ; **pas d'avertissement** (décision finale, section 19).
-- **Léa** partage sa liste « Courses » (maquette `partage-famille-1`) : Guillaume, Hugo, Zoé ; **ni Max ni Inès** : rien à l'écran ne laisse deviner qu'ils existent (pas de « 2 comptes masqués »).
+- **Gabriel** partage « Bricolab Articles » (maquette `partage-admin-1`) : Max et Inès dans la liste, avec « Invité · discret » sous leur prénom ; **pas d'avertissement** (décision finale, section 19).
+- **Léa** partage sa liste « Courses » (maquette `partage-famille-1`) : Gabriel, Hugo, Zoé ; **ni Max ni Inès** : rien à l'écran ne laisse deviner qu'ils existent (pas de « 2 comptes masqués »).
 - Dans le partage d'une **note** ou d'un **projet**, un Utilisateur à qui l'Admin a retiré cette fonction apparaît grisé, avec « N'utilise pas les notes » (ou « … les projets ») : ce n'est pas secret pour un compte visible. Une personne qui l'a **autorisée mais désactivée** n'est pas grisée (règle d'aujourd'hui : elle reçoit « Partage » avec l'invitation à l'activer).
 
 ### 7.4 Invité à sa première connexion
@@ -423,7 +423,7 @@ Sur les points sensibles, à chaque étape, en plus des tests existants :
 - **Ajout par numéro** : Léa ajoute Max (invité) par son numéro à une liste, une note, un projet : même statut et même corps de réponse qu'avec un numéro qui n'existe pas ; aucune écriture.
 - **Destinataire d'envies** : `list.create` (file d'attente) et la conversion avec Max refusés, pour Léa comme pour l'Admin ; passer en Invité un destinataire refusé.
 - **Changements de rôle** : chaque ligne de 6.1 (permis, refusés : Invité ↔ Admin directement, soi-même, dernier Admin), cases et interrupteurs inchangés, journal.
-- **Contexte partagé** : Hugo, membre de « DomoPi Articles » avec Max, voit Max dans les membres du projet et dans l'historique, **pas** dans son annuaire ; Max voit Guillaume et Hugo dans le projet, pas Léa nulle part.
+- **Contexte partagé** : Hugo, membre de « Bricolab Articles » avec Max, voit Max dans les membres du projet et dans l'historique, **pas** dans son annuaire ; Max voit Gabriel et Hugo dans le projet, pas Léa nulle part.
 - **Autorisé et activé** : pour chaque fonction, les quatre cas (autorisée ou non × activée ou non) ; une fonction non autorisée ne peut pas être activée (`account.features` refusé) ; autorisée mais désactivée : comme une fonction désactivée aujourd'hui (rien d'envoyé, « Partage » remis avec l'invitation à l'activer) ; décocher puis recocher garde l'interrupteur ; Listes toujours là pour un Utilisateur et un Admin, quelles que soient les colonnes.
 - **Invité sans Listes** : chaque route et chaque type d'opération des listes refusés (403), rien des listes dans la synchronisation (ni magasins, rayons, mémoire des articles), aucun événement temps réel, aucune notification ni rappel des listes, outils MCP des listes refusés ; « Peut créer ses propres projets » (création, duplication, MCP) ; Assistants IA (autorisation refusée, connexions révoquées).
 - **Nouvel invité** : tout désactivé au départ ; l'Accueil montre l'invitation (4.4) ; Réglages › Fonctions ne propose que les fonctions autorisées.
@@ -479,14 +479,14 @@ L'aide, le guide, le site et le cahier des charges suivent à chaque étape (12)
 | **La case de l'Admin active la fonction** (premier cadrage) | un invité voit ses projets dès la première connexion | deux sens pour une même case ; contraire au choix du propriétaire (« ne lui active pas forcément la fonction ») | non (décision du 25 novembre 2026) |
 | **Préréglages + interrupteur « Compte discret »** (premier cadrage) | un invité visible était possible | un réglage de plus, et un sélecteur qui ne sert qu'à la création | remplacé par le rôle (décision du 25 novembre 2026) |
 | **Troisième valeur `'guest'` dans `users.role`** | une seule colonne pour le rôle | recréation de la table des comptes et risque de cascades (8.1) | non : colonne `guest` recommandée |
-| **Une deuxième installation de Listo** (« DomoPi », autre adresse, autre conteneur) | isolation totale, **zéro ligne de code**, possible dès aujourd'hui ; aucun risque pour la famille | deux comptes et deux applications pour Guillaume ; DomoPi absent de son Accueil et de ses Échéances ; sauvegardes, mises à jour et secrets en double ; projets à déplacer (l'assistant IA peut le faire) | **bonne solution de secours**, ou d'attente pendant la construction |
+| **Une deuxième installation de Listo** (« Bricolab », autre adresse, autre conteneur) | isolation totale, **zéro ligne de code**, possible dès aujourd'hui ; aucun risque pour la famille | deux comptes et deux applications pour Gabriel ; Bricolab absent de son Accueil et de ses Échéances ; sauvegardes, mises à jour et secrets en double ; projets à déplacer (l'assistant IA peut le faire) | **bonne solution de secours**, ou d'attente pendant la construction |
 | **Groupes du fournisseur d'identité** (Authelia, Pocket ID : groupe « listo-invites » → rôle Invité) | gestion centrale pour qui a un fournisseur | seulement avec LISTO_OIDC=on ; lecture d'une nouvelle donnée du jeton ; deux endroits pour la même décision | **plus tard**, en plus : proposer le rôle à l'acceptation d'une demande de compte selon son groupe |
 | **Discret par projet** (« ce projet est à part ») au lieu de par compte | un seul réglage sur le projet | la demande porte sur les **personnes** (« que leurs noms ne soient pas vus ») : un compte serait visible par un autre chemin (son annuaire, une liste) | non |
 | **Plus d'annuaire du tout** (on partage en tapant un identifiant) | aucun nom ne circule | change les habitudes de toute la famille ; l'identifiant de connexion deviendrait connu de tous | non |
 
 ## 16. Maquettes
 
-Dans [`design/comptes/`](../design/comptes/README.md), en clair et en sombre (téléphone 390 px, ordinateur 1 440 px). Prénoms d'exemple : Guillaume (Admin), Léa, Zoé, Hugo (Utilisateurs) ; Max et Inès (Invités, ils aident pour DomoPi).
+Dans [`design/comptes/`](../design/comptes/README.md), en clair et en sombre (téléphone 390 px, ordinateur 1 440 px). Prénoms d'exemple : Gabriel (Admin), Léa, Zoé, Hugo (Utilisateurs) ; Max et Inès (Invités, ils aident pour Bricolab).
 
 | Fichier | Écran |
 | --- | --- |
@@ -497,11 +497,11 @@ Dans [`design/comptes/`](../design/comptes/README.md), en clair et en sombre (t�
 | invite-accueil-vide-1 | **Nouveau** : Accueil de Max à sa première connexion, rien d'activé : l'invitation « Activez les projets dans Réglages › Fonctions » et la tuile Compte |
 | invite-fonctions-1 | **Nouveau** : Réglages › Fonctions de Max : la seule ligne « Projets » (désactivée), « Seules les fonctions que l'Admin a autorisées… » |
 | invite-accueil-1 | Accueil de Max, projets activés : tuiles Projets et Compte, chacune sur toute la largeur |
-| invite-projets-1 | Projets de Max (activés) : seulement « DomoPi Articles », sans « + » ; bandeau à trois boutons |
+| invite-projets-1 | Projets de Max (activés) : seulement « Bricolab Articles », sans « + » ; bandeau à trois boutons |
 | invite-reglages-1 | Réglages de Max : réduits (Fonctions « Projets », pas d'Administration) ; pastille et encadré « Compte invité » |
-| partage-admin-1 | Guillaume partage « DomoPi Articles » : Max et Inès (« Invité · discret »), l'avertissement « Hugo verra Max et Inès… » |
-| partage-famille-1 | Léa partage sa liste « Courses » : Guillaume, Hugo, Zoé ; ni Max ni Inès |
-| pc-invite-1 | Max sur ordinateur (projets activés) : menu de gauche réduit (Accueil, Projets, ses projets), « DomoPi Articles » ouvert en Contributeur |
+| partage-admin-1 | Gabriel partage « Bricolab Articles » : Max et Inès (« Invité · discret »), l'avertissement « Hugo verra Max et Inès… » |
+| partage-famille-1 | Léa partage sa liste « Courses » : Gabriel, Hugo, Zoé ; ni Max ni Inès |
+| pc-invite-1 | Max sur ordinateur (projets activés) : menu de gauche réduit (Accueil, Projets, ses projets), « Bricolab Articles » ouvert en Contributeur |
 | pc-admin-comptes-1 | Administration › Comptes sur ordinateur : la liste à gauche, la page de Max à droite (rôle, fonctions autorisées ; sécurité) |
 
 Les nouveaux composants sont dans `design/comptes/listo-comptes.css` (sections 16.48 à 16.51, variables du kit seulement). Aucune nouvelle icône (`#i-eye-off`, `#i-user`, `#i-users`, `#i-shield`, `#i-layers` existent).
@@ -519,7 +519,7 @@ Les nouveaux composants sont dans `design/comptes/listo-comptes.css` (sections 1
 **Répondues ensuite (décisions finales, section 19)** : toutes les questions ci-dessous ; la réponse retenue est indiquée après chacune (« → »).
 
 1. **Qui voit un invité dans son annuaire ?** Seulement l'Admin, ou aussi des personnes choisies (« Visible aussi par : Hugo ») pour qu'un proche puisse lui partager son propre projet ? — *Recommandé : seulement l'Admin pour commencer ; « Visible aussi par… » plus tard si le besoin vient (une petite table, une ligne dans la page du compte).* → **Seulement les Admin.**
-2. **Dans un projet partagé, les membres se voient** (Hugo voit Max dans « DomoPi Articles », et inversement), avec un avertissement dans « Partager » ? — *Recommandé : oui (option A de 5.3) ; pour un projet vraiment à part, ne pas y mettre de proche.* Un invité peut-il partager ses propres choses ? Son annuaire est vide : *non, c'est l'Admin qui partage avec lui.* → **Oui, les membres se voient, sans avertissement** ; un invité ne partage **jamais** ce qu'il possède.
+2. **Dans un projet partagé, les membres se voient** (Hugo voit Max dans « Bricolab Articles », et inversement), avec un avertissement dans « Partager » ? — *Recommandé : oui (option A de 5.3) ; pour un projet vraiment à part, ne pas y mettre de proche.* Un invité peut-il partager ses propres choses ? Son annuaire est vide : *non, c'est l'Admin qui partage avec lui.* → **Oui, les membres se voient, sans avertissement** ; un invité ne partage **jamais** ce qu'il possède.
 3. **Invité « projets seulement » : l'écran Échéances ?** Sans (trois boutons : Accueil, Projets, Réglages ; les cartes urgentes sont dans la tuile Projets) ou avec, pour les seules cartes datées (quatre boutons) ? — *Recommandé : sans.* → **L'écran Échéances existe pour un invité quand les Listes sont activées pour lui, ou quand un projet qu'il voit a l'option « Échéances » activée.**
 4. **Autorisations de départ d'un nouvel invité** : Projets seul, sans création de projet ni assistant IA ? — *Recommandé : oui (« accès uniquement au projet en question ») ; l'Admin coche le reste au besoin.* → **Rien de coché** à la création ; une fonction cochée s'active aussitôt pour l'invité.
 5. **Notes autorisées pour un invité : les étiquettes communes** (il verrait « Anniversaire Zoé » et la famille verrait les siennes) ? — *Recommandé : l'accepter et le dire sous la case (pas de nom de personne).* → Recommandation retenue (l'accepter et le dire).
@@ -530,7 +530,7 @@ Les nouveaux composants sont dans `design/comptes/listo-comptes.css` (sections 1
 10. **Utilisateur → Invité : les autorisations** restent telles quelles (l'Admin décoche ensuite), ou reviennent à « Projets seul » ? — *Recommandé : telles quelles, montrées dans la confirmation (rien n'est retiré en silence).* → Telles quelles, montrées dans la confirmation.
 11. **Admin → Invité directement** : interdit comme Invité → Admin (passer par Utilisateur) ? — *Recommandé : oui, interdit dans les deux sens.* → Interdit dans les deux sens.
 12. **Le rôle Invité en base** : une colonne `guest` à côté du rôle, ou une troisième valeur de `role` (recréation de la table des comptes) ? — *Recommandé : la colonne `guest` (8.1).* → Colonne `guest`.
-13. **Ordre** : commencer par l'étape 1 seule, essayer avec Max et Inès, puis les étapes 2 et 3 ? Ou, en attendant, une seconde installation pour DomoPi ? — *Recommandé : étape 1, puis 2 et 3 ; la seconde installation seulement si c'est urgent.* → Les trois étapes à la suite, sans attendre de validation entre elles ; **une seule PR à la fin** ; le propriétaire essaie le tout à la fin.
+13. **Ordre** : commencer par l'étape 1 seule, essayer avec Max et Inès, puis les étapes 2 et 3 ? Ou, en attendant, une seconde installation pour Bricolab ? — *Recommandé : étape 1, puis 2 et 3 ; la seconde installation seulement si c'est urgent.* → Les trois étapes à la suite, sans attendre de validation entre elles ; **une seule PR à la fin** ; le propriétaire essaie le tout à la fin.
 
 ## 18. Décisions du propriétaire (25 novembre 2026)
 

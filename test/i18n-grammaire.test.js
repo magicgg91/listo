@@ -45,9 +45,9 @@ test('formatList : utilisé pour les jours, les prénoms et les notifications (p
   assert.equal(repeatSentence('2week:5'), 'Toutes les 2 semaines, le vendredi');
   assert.equal(repeatSentence('3week:1,4'), 'Toutes les 3 semaines, le lundi et le jeudi');
   assert.equal(repeatSentence('3week:1,4', { locale: 'en' }), 'Every 3 weeks, on Monday and Thursday');
-  assert.equal(namesList(['Guillaume', 'Léa', 'Marie']), 'Guillaume, Léa et Marie');
-  assert.equal(namesList(['Guillaume', 'Léa']), 'Guillaume et Léa');
-  assert.equal(namesList(['Guillaume']), 'Guillaume');
+  assert.equal(namesList(['Gabriel', 'Léa', 'Marie']), 'Gabriel, Léa et Marie');
+  assert.equal(namesList(['Gabriel', 'Léa']), 'Gabriel et Léa');
+  assert.equal(namesList(['Gabriel']), 'Gabriel');
   assert.equal(namesList([]), '');
   assert.match(read('public/js/repeat.js'), /const andList = \(words, locale = getLocale\(\)\) => formatList\(words, \{ locale \}\);/);
   const notify = read('server/notify.js');

@@ -49,7 +49,7 @@ test('entrée des menus selon le rôle : « Partager » (propriétaire), « Pers
 });
 
 test('choix : la ligne des personnes dit avec qui c\'est partagé', () => {
-  const me = { id: 1, displayName: 'Guillaume', isOwner: true, active: true };
+  const me = { id: 1, displayName: 'Gabriel', isOwner: true, active: true };
   assert.equal(peopleSummary([me], 1), 'Seulement vous');
   assert.equal(peopleSummary([me, { id: 2, displayName: 'Léa', active: true }], 1), 'Léa');
   assert.equal(peopleSummary([me, { id: 3, displayName: 'Zoé', active: true }, { id: 2, displayName: 'Léa', active: true }], 1), 'Léa et Zoé');
@@ -119,8 +119,8 @@ test('formulaires « Nouvelle liste » et « Modifier la liste » : plus de part
 
 test('copie locale : une nouvelle liste d\'envies pour Zoé a Zoé comme membre « Peut modifier », comme sur le serveur', () => {
   const state = emptyState();
-  state.users = [{ id: 1, displayName: 'Guillaume' }, { id: 7, displayName: 'Zoé' }];
-  const user = { id: 1, username: 'guillaume', displayName: 'Guillaume' };
+  state.users = [{ id: 1, displayName: 'Gabriel' }, { id: 7, displayName: 'Zoé' }];
+  const user = { id: 1, username: 'gabriel', displayName: 'Gabriel' };
   applyOp(state, { id: 'o1', type: 'list.create', listId: 'l1', name: 'Envies de Zoé', listType: 'wishes', forUserId: 7 }, { user, now: 'x' });
   assert.deepEqual(state.lists.get('l1').members.map((m) => [m.id, m.isOwner, m.access]), [[1, true, 'modification'], [7, false, 'modification']]);
   // Pour moi, ou une liste d'un autre type : moi seul

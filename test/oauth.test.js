@@ -42,17 +42,17 @@ function fakeMetadata() {
   return { calls, request };
 }
 
-// Listo avec LISTO_MCP=on, Guillaume (Admin) connecté, deux listes
+// Listo avec LISTO_MCP=on, Gabriel (Admin) connecté, deux listes
 async function setup(t, { mcp = true } = {}) {
   const metadata = fakeMetadata();
   const app = await startTestApp(t, { config: { mcp }, clientMetadataRequest: metadata.request });
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const lists = { courses: uuid(), maison: uuid() };
-  await guillaume.post('/api/ops', { ops: [
+  await gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId: lists.courses, name: 'Courses', listType: 'shopping' },
     { id: uuid(), type: 'list.create', listId: lists.maison, name: 'Maison', listType: 'tasks' },
   ] });
-  return { app, guillaume, lists, metadata };
+  return { app, gabriel, lists, metadata };
 }
 
 // Requête sans cookie ni Origin, comme les serveurs de Claude
@@ -104,7 +104,7 @@ async function fakeClaude(h, { clientId, redirect = CALLBACK, ip } = {}) {
       return user.post(`/api/oauth/demandes/${requestId}/accord`, { password: PASSWORD, scope: 'read', lists: 'all', ...body });
     },
     // Tout le flux : autorisation, accord, échange du code
-    async connect(user = h.guillaume, choice = {}) {
+    async connect(user = h.gabriel, choice = {}) {
       const start = await claude.authorize();
       assert.equal(start.status, 303, start.text);
       const ok = await claude.consent(user, start.requestId, choice);
@@ -151,17 +151,17 @@ test('flux complet (DCR) : autorisation, écran, accord avec mot de passe, code,
   assert.equal(start.status, 303);
   assert.ok(start.requestId, start.location);
   assert.equal(start.headers.get('cache-control'), 'no-store');
-  const shown = await h.guillaume.get(`/api/oauth/demandes/${start.requestId}`);
+  const shown = await h.gabriel.get(`/api/oauth/demandes/${start.requestId}`);
   assert.equal(shown.status, 200);
   assert.deepEqual(shown.body.request.app, { host: 'claude.ai', name: 'Claude', nameFromApp: true });
   assert.deepEqual(shown.body.request.redirect, { host: 'claude.ai', local: false });
   assert.equal(shown.body.request.write, true);
-  assert.deepEqual(shown.body.account, { username: 'guillaume', displayName: 'Guillaume' });
+  assert.deepEqual(shown.body.account, { username: 'gabriel', displayName: 'Gabriel' });
   assert.equal(shown.body.twoFactor, false);
   assert.deepEqual(shown.body.lists.map((l) => l.name).sort(), ['Courses', 'Maison']);
   assert.deepEqual(Object.keys(shown.body.lists[0]).sort(), ['icon', 'id', 'name', 'type'], 'listes : identifiant, nom, icône et type seulement');
 
-  const ok = await claude.consent(h.guillaume, start.requestId, { scope: 'write' });
+  const ok = await claude.consent(h.gabriel, start.requestId, { scope: 'write' });
   assert.equal(ok.status, 200);
   const back = new URL(ok.body.redirect);
   assert.equal(`${back.origin}${back.pathname}`, CALLBACK);
@@ -178,11 +178,11 @@ test('flux complet (DCR) : autorisation, écran, accord avec mot de passe, code,
   assert.equal(tokens.body.expires_in, 3600);
   assert.equal(tokens.body.scope, 'lists:read lists:write');
   const granted = access(h, tokens.body.access_token);
-  assert.equal(granted.user.username, 'guillaume');
+  assert.equal(granted.user.username, 'gabriel');
   assert.deepEqual(granted.grant.scope, ['lists:read', 'lists:write']);
   assert.equal(granted.grant.allLists, true);
   assert.ok(h.app.logs.some((l) => /claude\.connected/.test(l) && /client="claude\.ai"/.test(l) && /scopes="lists:read lists:write"/.test(l) && /lists="all"/.test(l)));
-  assert.equal((await h.guillaume.get(`/api/oauth/demandes/${start.requestId}`)).status, 404, 'demande à usage unique');
+  assert.equal((await h.gabriel.get(`/api/oauth/demandes/${start.requestId}`)).status, 404, 'demande à usage unique');
 });
 
 test('Claude Code (CIMD) : retour local sur un port quelconque accepté, document lu une fois par heure ; claude.ai accepté', async (t) => {
@@ -195,10 +195,10 @@ test('Claude Code (CIMD) : retour local sur un port quelconque accepté, documen
   h.app.clock.now += 61 * 60 * SECOND;
   assert.equal((await cc.authorize()).status, 303);
   assert.equal(h.metadata.calls.length, 2, 'relu après une heure');
-  const shown = await h.guillaume.get(`/api/oauth/demandes/${first.requestId}`);
+  const shown = await h.gabriel.get(`/api/oauth/demandes/${first.requestId}`);
   assert.equal(shown.status, 404, 'demande de plus de 10 minutes : expirée');
   const fresh = await cc.authorize();
-  const view = (await h.guillaume.get(`/api/oauth/demandes/${fresh.requestId}`)).body.request;
+  const view = (await h.gabriel.get(`/api/oauth/demandes/${fresh.requestId}`)).body.request;
   assert.deepEqual(view.app, { host: 'claude.ai', name: 'Claude Code', nameFromApp: false });
   assert.deepEqual(view.redirect, { host: 'localhost', local: true });
   // Claude Code n'a pas déclaré la redirection de claude.ai
@@ -281,7 +281,7 @@ test('échange du code : PKCE erroné, code expiré, autre adresse ou autre clie
   const h = await setup(t);
   const claude = await fakeClaude(h);
   const start = await claude.authorize();
-  const code = new URL((await claude.consent(h.guillaume, start.requestId)).body.redirect).searchParams.get('code');
+  const code = new URL((await claude.consent(h.gabriel, start.requestId)).body.redirect).searchParams.get('code');
   const base = { grant_type: 'authorization_code', code, redirect_uri: CALLBACK, client_id: claude.clientId, code_verifier: start.pkce.verifier };
   assert.equal((await claude.token({ ...base, code_verifier: pkce().verifier })).body.error, 'invalid_grant', 'PKCE erroné');
   assert.equal((await claude.token({ ...base, code_verifier: 'court' })).body.error, 'invalid_grant');
@@ -314,7 +314,7 @@ test('code rejoué : refusé, et les jetons nés de ce code sont révoqués', as
 test('portée accordée respectée : lecture seule par défaut, écriture seulement si demandée ; sélection de listes', async (t) => {
   const h = await setup(t);
   const claude = await fakeClaude(h);
-  const read = await claude.connect(h.guillaume, { scope: 'read', lists: [h.lists.maison] });
+  const read = await claude.connect(h.gabriel, { scope: 'read', lists: [h.lists.maison] });
   assert.equal(read.scope, 'lists:read');
   const grant = access(h, read.access_token).grant;
   assert.deepEqual(grant.scope, ['lists:read']);
@@ -324,12 +324,12 @@ test('portée accordée respectée : lecture seule par défaut, écriture seulem
   assert.equal((await claude.refresh(read.refresh_token, { scope: 'lists:read lists:write' })).body.error, 'invalid_scope');
   // Application qui n'a demandé que la lecture : « Lecture et écriture » refusé
   const start = await claude.authorize({ scope: 'lists:read' });
-  assert.equal((await h.guillaume.get(`/api/oauth/demandes/${start.requestId}`)).body.request.write, false);
-  assert.equal((await claude.consent(h.guillaume, start.requestId, { scope: 'write' })).status, 400);
+  assert.equal((await h.gabriel.get(`/api/oauth/demandes/${start.requestId}`)).body.request.write, false);
+  assert.equal((await claude.consent(h.gabriel, start.requestId, { scope: 'write' })).status, 400);
   // Choix invalides
   const again = await claude.authorize();
   for (const body of [{ scope: 'tout' }, { lists: [] }, { lists: [uuid()] }, { lists: 'certaines' }]) {
-    assert.equal((await claude.consent(h.guillaume, again.requestId, body)).status, 400, JSON.stringify(body));
+    assert.equal((await claude.consent(h.gabriel, again.requestId, body)).status, 400, JSON.stringify(body));
   }
   // Liste d'un autre compte : refusée
   const marieId = await addUser(h.app.db, { username: 'marie', password: 'MotDePasse-marie' });
@@ -338,7 +338,7 @@ test('portée accordée respectée : lecture seule par défaut, écriture seulem
   const theirs = uuid();
   await marie.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId: theirs, name: 'Secret', listType: 'tasks' }] });
   assert.ok(marieId);
-  assert.equal((await claude.consent(h.guillaume, again.requestId, { lists: [theirs] })).body.error, 'Liste introuvable.');
+  assert.equal((await claude.consent(h.gabriel, again.requestId, { lists: [theirs] })).body.error, 'Liste introuvable.');
 });
 
 test('jetons : accès expiré après 1 h ; renouvellement avec rotation ; 30 jours glissants', async (t) => {
@@ -358,8 +358,8 @@ test('jetons : accès expiré après 1 h ; renouvellement avec rotation ; 30 jou
   h.app.clock.now += 29 * DAY;
   assert.equal((await claude.refresh(third.body.refresh_token)).status, 200, 'glissant');
   // Plus de 30 jours sans usage : expiré (la session de l'application a
-  // expiré elle aussi : Guillaume se reconnecte)
-  await login(h.guillaume, 'guillaume', PASSWORD);
+  // expiré elle aussi : Gabriel se reconnecte)
+  await login(h.gabriel, 'gabriel', PASSWORD);
   const fourth = await claude.connect();
   h.app.clock.now += 31 * DAY;
   assert.equal((await claude.refresh(fourth.refresh_token)).body.error, 'invalid_grant');
@@ -395,7 +395,7 @@ test(`${MAX_GRANTS} connexions au plus ; réautoriser la même application rempl
   const tokens = [];
   for (const app of apps.slice(0, MAX_GRANTS)) tokens.push(await app.connect());
   const sixth = await apps[MAX_GRANTS].authorize();
-  const refused = await apps[MAX_GRANTS].consent(h.guillaume, sixth.requestId);
+  const refused = await apps[MAX_GRANTS].consent(h.gabriel, sixth.requestId);
   assert.equal(refused.status, 409);
   assert.match(refused.body.error, /5 connexions d'assistants IA actives/);
   // La même application, réautorisée : remplace (la première tombe)
@@ -406,7 +406,7 @@ test(`${MAX_GRANTS} connexions au plus ; réautoriser la même application rempl
   assert.ok(h.app.logs.some((l) => /claude\.revoked/.test(l) && /replaced by a new authorization/.test(l)));
   // Une connexion inutilisée 30 jours se libère d'elle-même
   h.app.clock.now += 31 * DAY;
-  await login(h.guillaume, 'guillaume', PASSWORD);
+  await login(h.gabriel, 'gabriel', PASSWORD);
   assert.equal((await apps[MAX_GRANTS].connect()).token_type, 'Bearer');
 });
 
@@ -431,26 +431,26 @@ test('mot de passe erroné au consentement : refusé, limitation des tentatives 
   const h = await setup(t);
   const claude = await fakeClaude(h);
   const start = await claude.authorize();
-  const wrong = await claude.consent(h.guillaume, start.requestId, { password: 'pas le bon' });
+  const wrong = await claude.consent(h.gabriel, start.requestId, { password: 'pas le bon' });
   assert.equal(wrong.status, 403);
   assert.equal(wrong.body.error, 'Mot de passe incorrect.');
   assert.ok(h.app.logs.some((l) => /password_refused/.test(l) && /step="ai assistant authorization"/.test(l)));
-  for (let i = 0; i < 4; i++) await claude.consent(h.guillaume, start.requestId, { password: 'pas le bon' });
-  const blocked = await claude.consent(h.guillaume, start.requestId);
+  for (let i = 0; i < 4; i++) await claude.consent(h.gabriel, start.requestId, { password: 'pas le bon' });
+  const blocked = await claude.consent(h.gabriel, start.requestId);
   assert.equal(blocked.status, 429, 'bloqué même avec le bon mot de passe');
-  assert.equal((await claude.consent(h.guillaume, start.requestId, { password: '' })).status, 400);
+  assert.equal((await claude.consent(h.gabriel, start.requestId, { password: '' })).status, 400);
 
   // Compte avec 2FA : mot de passe ET code
   h.app.clock.now += 16 * 60 * SECOND;
-  await h.guillaume.post('/api/me/2fa/enable');
+  await h.gabriel.post('/api/me/2fa/enable');
   const user = () => h.app.db.prepare('SELECT * FROM users WHERE id = 1').get();
-  await h.guillaume.post('/api/me/2fa/verify', { code: totpCode(openTotpSecret(h.app.ctx, user()), totpStep(h.app.clock.now)) });
+  await h.gabriel.post('/api/me/2fa/verify', { code: totpCode(openTotpSecret(h.app.ctx, user()), totpStep(h.app.clock.now)) });
   h.app.clock.now += 30 * SECOND;
   const twoFa = await claude.authorize();
-  assert.equal((await h.guillaume.get(`/api/oauth/demandes/${twoFa.requestId}`)).body.twoFactor, true);
-  assert.equal((await claude.consent(h.guillaume, twoFa.requestId)).status, 400, 'code manquant');
-  assert.equal((await claude.consent(h.guillaume, twoFa.requestId, { code: '000000' })).status, 403, 'code faux');
-  const good = await claude.consent(h.guillaume, twoFa.requestId, { code: totpCode(openTotpSecret(h.app.ctx, user()), totpStep(h.app.clock.now)) });
+  assert.equal((await h.gabriel.get(`/api/oauth/demandes/${twoFa.requestId}`)).body.twoFactor, true);
+  assert.equal((await claude.consent(h.gabriel, twoFa.requestId)).status, 400, 'code manquant');
+  assert.equal((await claude.consent(h.gabriel, twoFa.requestId, { code: '000000' })).status, 403, 'code faux');
+  const good = await claude.consent(h.gabriel, twoFa.requestId, { code: totpCode(openTotpSecret(h.app.ctx, user()), totpStep(h.app.clock.now)) });
   assert.equal(good.status, 200);
 });
 
@@ -458,7 +458,7 @@ test('mot de passe changé, compte désactivé, mot de passe réinitialisé par 
   const h = await setup(t);
   const claude = await fakeClaude(h);
   const mine = await claude.connect();
-  await h.guillaume.post('/api/me/password', { currentPassword: PASSWORD, newPassword: 'NouveauMotDePasse!' });
+  await h.gabriel.post('/api/me/password', { currentPassword: PASSWORD, newPassword: 'NouveauMotDePasse!' });
   assert.equal(access(h, mine.access_token), null);
   assert.equal((await claude.refresh(mine.refresh_token)).body.error, 'invalid_grant');
   assert.ok(h.app.logs.some((l) => /claude\.revoked/.test(l) && /reason="password changed"/.test(l)));
@@ -467,16 +467,16 @@ test('mot de passe changé, compte désactivé, mot de passe réinitialisé par 
   const marie = h.app.client();
   await login(marie, 'marie', PASSWORD);
   const hers = await claude.connect(marie);
-  await h.guillaume.request('PATCH', `/api/admin/users/${marieId}`, { active: false });
+  await h.gabriel.request('PATCH', `/api/admin/users/${marieId}`, { active: false });
   assert.equal(access(h, hers.access_token), null, 'compte désactivé');
   assert.ok(h.app.logs.some((l) => /claude\.revoked/.test(l) && /reason="account disabled"/.test(l)));
   // Réactivée : l'ancienne connexion reste révoquée
-  await h.guillaume.request('PATCH', `/api/admin/users/${marieId}`, { active: true });
+  await h.gabriel.request('PATCH', `/api/admin/users/${marieId}`, { active: true });
   assert.equal(access(h, hers.access_token), null);
 
   await login(marie, 'marie', PASSWORD);
   const again = await claude.connect(marie);
-  const reset = await h.guillaume.post(`/api/admin/users/${marieId}/password`, { password: 'MotDePasseProvisoire!' });
+  const reset = await h.gabriel.post(`/api/admin/users/${marieId}/password`, { password: 'MotDePasseProvisoire!' });
   assert.equal(reset.status, 200, reset.text);
   assert.equal(access(h, again.access_token), null, 'réinitialisé par l\'Admin');
 });
@@ -499,27 +499,27 @@ test('refus : retour à Claude avec access_denied, state et iss ; journal claude
   const h = await setup(t);
   const claude = await fakeClaude(h);
   const start = await claude.authorize();
-  const res = await h.guillaume.post(`/api/oauth/demandes/${start.requestId}/refus`);
+  const res = await h.gabriel.post(`/api/oauth/demandes/${start.requestId}/refus`);
   const back = new URL(res.body.redirect);
   assert.equal(back.searchParams.get('error'), 'access_denied');
   assert.equal(back.searchParams.get('state'), start.state);
   assert.equal(back.searchParams.get('iss'), ORIGIN);
   assert.equal(back.searchParams.get('code'), null);
   assert.ok(h.app.logs.some((l) => /claude\.refused/.test(l) && /client="claude\.ai"/.test(l)));
-  assert.equal((await h.guillaume.post(`/api/oauth/demandes/${start.requestId}/refus`)).status, 404);
+  assert.equal((await h.gabriel.post(`/api/oauth/demandes/${start.requestId}/refus`)).status, 404);
 });
 
 test('accord : jamais par GET, jamais sans la même origine, jamais sans session ; demande expirée après 10 minutes', async (t) => {
   const h = await setup(t);
   const claude = await fakeClaude(h);
   const start = await claude.authorize();
-  assert.equal((await h.guillaume.get(`/api/oauth/demandes/${start.requestId}/accord`)).status, 404, 'pas d\'accord par GET');
+  assert.equal((await h.gabriel.get(`/api/oauth/demandes/${start.requestId}/accord`)).status, 404, 'pas d\'accord par GET');
   const elsewhere = createClient(h.app.base, { origin: 'https://pirate.example' });
-  for (const [name, value] of h.guillaume.jar) elsewhere.jar.set(name, value);
+  for (const [name, value] of h.gabriel.jar) elsewhere.jar.set(name, value);
   assert.equal((await claude.consent(elsewhere, start.requestId)).status, 403, 'autre origine (CSRF)');
   assert.equal((await claude.consent(h.app.client(), start.requestId)).status, 401, 'sans session');
   h.app.clock.now += 10 * 60 * SECOND + 1;
-  assert.equal((await claude.consent(h.guillaume, start.requestId)).status, 404, 'expirée');
+  assert.equal((await claude.consent(h.gabriel, start.requestId)).status, 404, 'expirée');
 });
 
 test('révocation par l\'application (RFC 7009) : toujours 200 ; le jeton présenté fait tomber sa connexion', async (t) => {
@@ -544,9 +544,9 @@ test('point d\'échange : formulaire seulement, paramètre répété refusé, ty
   assert.equal(json.body.error, 'invalid_request', 'JSON refusé : formulaire attendu');
   const repeated = await fetch(`${h.app.base}/oauth/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: `grant_type=refresh_token&refresh_token=${tokens.refresh_token}&refresh_token=x&client_id=${claude.clientId}` });
   assert.equal((await repeated.json()).error, 'invalid_request');
-  assert.equal((await claude.token({ grant_type: 'password', username: 'guillaume', password: PASSWORD })).body.error, 'unsupported_grant_type');
+  assert.equal((await claude.token({ grant_type: 'password', username: 'gabriel', password: PASSWORD })).body.error, 'unsupported_grant_type');
   // Le cookie de session ne donne rien sur /oauth/token
-  const withCookie = await h.guillaume.request('POST', '/oauth/token', undefined, { 'content-type': 'application/x-www-form-urlencoded' });
+  const withCookie = await h.gabriel.request('POST', '/oauth/token', undefined, { 'content-type': 'application/x-www-form-urlencoded' });
   assert.equal(withCookie.status, 400);
   assert.equal(withCookie.body.error, 'invalid_request');
   // Et un jeton Claude n'ouvre pas l'API de l'application
@@ -603,8 +603,8 @@ test('LISTO_MCP désactivé (par défaut) : toutes les adresses répondent 404',
   ]) {
     assert.equal((await raw(h.app, method, url, method === 'POST' ? { form: { a: 'b' } } : {})).status, 404, url);
   }
-  assert.equal((await h.guillaume.get('/api/oauth/demandes/AAAAAAAAAAAAAAAAAAAAAA')).status, 404);
-  assert.equal((await h.guillaume.post('/api/oauth/demandes/AAAAAAAAAAAAAAAAAAAAAA/accord', {})).status, 404);
+  assert.equal((await h.gabriel.get('/api/oauth/demandes/AAAAAAAAAAAAAAAAAAAAAA')).status, 404);
+  assert.equal((await h.gabriel.post('/api/oauth/demandes/AAAAAAAAAAAAAAAAAAAAAA/accord', {})).status, 404);
   assert.equal(h.metadata.calls.length, 0);
 });
 

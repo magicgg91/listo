@@ -5,7 +5,7 @@
 // réservation ; lien dangereux jamais rendu ; et la réponse publique est
 // strictement identique avant et après chaque action de réservation.
 //
-// Foyer : Guillaume (Admin, propriétaire), Léa (destinataire, « Peut
+// Foyer : Gabriel (Admin, propriétaire), Léa (destinataire, « Peut
 // modifier »), Marie (« Peut modifier »), Paul (« Lecture seule »), Zoé (sans accès).
 
 import { test } from 'node:test';
@@ -24,8 +24,8 @@ const code = (file) => read(file).split('\n').map((line) => line.replace(/\/\/.*
 
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel };
   for (const name of ['lea', 'marie', 'paul', 'zoe']) {
     people[`${name}Id`] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name[0].toUpperCase() + name.slice(1), people[`${name}Id`]);
@@ -34,7 +34,7 @@ async function household(t) {
   }
   const ids = { noel: uuid(), moi: uuid(), lucas: uuid(), tasks: uuid(), velo: uuid(), livre: uuid(), lampe: uuid(), vis: uuid() };
   const ops = (client, list) => client.post('/api/ops', { ops: list.map((op) => ({ id: uuid(), ...op })) });
-  const res = await ops(guillaume, [
+  const res = await ops(gabriel, [
     { type: 'list.create', listId: ids.noel, name: 'Noël de Léa', listType: 'wishes', forUserId: people.leaId, priorityEnabled: true },
     { type: 'item.create', listId: ids.noel, itemId: ids.velo, name: 'Vélo', link: 'https://exemple.fr/velo', priceCents: 24990, note: 'Rouge' },
     { type: 'item.update', itemId: ids.velo, priority: 'high' },
@@ -48,9 +48,9 @@ async function household(t) {
   ]);
   assert.ok(res.body.results.every((r) => r.status === 200), JSON.stringify(res.body));
   const access = { [people.leaId]: 'modification', [people.marieId]: 'modification', [people.paulId]: 'lecture' };
-  assert.equal((await guillaume.request('PUT', `/api/lists/${ids.noel}/members`, { userIds: Object.keys(access).map(Number), access })).status, 200);
+  assert.equal((await gabriel.request('PUT', `/api/lists/${ids.noel}/members`, { userIds: Object.keys(access).map(Number), access })).status, 200);
   const link = async (listId, body = {}) => {
-    const r = await guillaume.request('PUT', `/api/lists/${listId}/share`, body);
+    const r = await gabriel.request('PUT', `/api/lists/${listId}/share`, body);
     assert.equal(r.status, 201, r.text);
     return { share: r.body.share, token: r.body.share.url.split('/p/')[1] };
   };
@@ -75,15 +75,15 @@ test('droits : seul le propriétaire crée, lit, modifie et arrête le lien ; co
   }
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM public_shares').pluck().get(), 0);
   const { token } = await h.link(h.ids.noel);
-  assert.equal((await h.guillaume.get(url)).body.share.url.split('/p/')[1], token);
-  assert.equal((await h.guillaume.request('PUT', url, { durationHours: 48 })).status, 200);
-  assert.equal((await h.guillaume.del(url)).status, 200);
+  assert.equal((await h.gabriel.get(url)).body.share.url.split('/p/')[1], token);
+  assert.equal((await h.gabriel.request('PUT', url, { durationHours: 48 })).status, 200);
+  assert.equal((await h.gabriel.del(url)).status, 200);
   // Journal : création et arrêt comme pour les autres listes, sans contenu
   assert.ok(h.app.logs.some((l) => l.includes('public_link_created')));
   assert.ok(h.app.logs.some((l) => l.includes('public_link_stopped')));
   assert.ok(!h.app.logs.some((l) => /Vélo|Noël de Léa|exemple\.fr/.test(l)), 'aucun contenu dans le journal');
   // Duplication : toujours refusée
-  assert.equal((await h.guillaume.post(`/api/lists/${h.ids.noel}/duplicate`, { name: 'Copie' })).status, 400);
+  assert.equal((await h.gabriel.post(`/api/lists/${h.ids.noel}/duplicate`, { name: 'Copie' })).status, 400);
 });
 
 test('page publique d\'une liste d\'envies : champs exacts d\'un souhait, « Pour Léa », reçus à part ; le bénéficiaire connecté n\'a aucune réservation ; un visiteur, seulement un état', async (t) => {
@@ -114,11 +114,11 @@ test('page publique d\'une liste d\'envies : champs exacts d\'un souhait, « Pou
   const withPhoto = (await h.visitor().get(`/api/public/${token}`)).body.groups[0].items.find((i) => i.name === 'Lampe');
   assert.equal(withPhoto.photo, `/api/public/${token}/photos/${h.ids.lampe}`);
   // Priorité désactivée : plus donnée
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'list.update', listId: h.ids.noel, priorityEnabled: false }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'list.update', listId: h.ids.noel, priorityEnabled: false }] });
   assert.ok((await h.visitor().get(`/api/public/${token}`)).body.groups[0].items.every((i) => !('priority' in i)));
   // « Pour qui » : personne sans compte ; « Moi » : le prénom du propriétaire
   assert.equal((await h.visitor().get(`/api/public/${(await h.link(h.ids.lucas)).token}`)).body.list.forName, 'Lucas');
-  assert.equal((await h.visitor().get(`/api/public/${(await h.link(h.ids.moi)).token}`)).body.list.forName, 'Guillaume');
+  assert.equal((await h.visitor().get(`/api/public/${(await h.link(h.ids.moi)).token}`)).body.list.forName, 'Gabriel');
 });
 
 test('lien dangereux (javascript:, data:, identifiants) jamais rendu, même s\'il était en base', async (t) => {
@@ -154,15 +154,15 @@ test('mêmes règles que les autres listes : mot de passe, expiration, lien arr�
   const expired = await v.get(`/api/public/${token}`);
   assert.deepEqual([expired.status, expired.text], [unknown.status, unknown.text]);
   // Lien arrêté
-  await h.guillaume.del(`/api/lists/${h.ids.noel}/share`);
+  await h.gabriel.del(`/api/lists/${h.ids.noel}/share`);
   const { token: second } = await h.link(h.ids.noel);
   assert.equal((await h.visitor().get(`/api/public/${second}`)).status, 200);
-  await h.guillaume.del(`/api/lists/${h.ids.noel}/share`);
+  await h.gabriel.del(`/api/lists/${h.ids.noel}/share`);
   const stopped = await h.visitor().get(`/api/public/${second}`);
   assert.deepEqual([stopped.status, stopped.text], [unknown.status, unknown.text]);
   // Liste supprimée : le lien s'arrête avec elle
   const { token: third } = await h.link(h.ids.noel);
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'list.delete', listId: h.ids.noel }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'list.delete', listId: h.ids.noel }] });
   const gone = await h.visitor().get(`/api/public/${third}`);
   assert.deepEqual([gone.status, gone.text], [unknown.status, unknown.text]);
   assert.equal((await h.visitor().get(`/p/${third}`)).status, 404);
@@ -181,11 +181,11 @@ test('TEST FORT : pour le bénéficiaire connecté, la réponse publique d\'une 
     ['réserver ouvert', () => reserve(h.marie, h.ids.velo, { open: true })],
     ['participer', () => reserve(h.paul, h.ids.velo)],
     ['fermer', () => h.marie.request('PATCH', `/api/items/${h.ids.velo}/reservation`, { open: false })],
-    ['réserver fermé', () => reserve(h.guillaume, h.ids.lampe)],
-    ['ouvrir', () => h.guillaume.request('PATCH', `/api/items/${h.ids.lampe}/reservation`, { open: true })],
+    ['réserver fermé', () => reserve(h.gabriel, h.ids.lampe)],
+    ['ouvrir', () => h.gabriel.request('PATCH', `/api/items/${h.ids.lampe}/reservation`, { open: true })],
     ['quitter', () => h.paul.del(`/api/items/${h.ids.velo}/reservation`)],
-    ['retirer un participant', () => h.guillaume.del(`/api/items/${h.ids.velo}/reservation/participants/${h.marieId}`)],
-    ['libérer tout', () => h.guillaume.del(`/api/items/${h.ids.lampe}/reservation/all`)],
+    ['retirer un participant', () => h.gabriel.del(`/api/items/${h.ids.velo}/reservation/participants/${h.marieId}`)],
+    ['libérer tout', () => h.gabriel.del(`/api/items/${h.ids.lampe}/reservation/all`)],
   ];
   for (const [label, action] of actions) {
     assert.equal((await action()).status, 200, label);

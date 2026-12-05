@@ -34,8 +34,8 @@ async function setup(t, { sites } = {}) {
   const metadata = fakeMetadata();
   const config = { mcp: true, ...(sites ? { mcpSites: sites } : {}) };
   const app = await startTestApp(t, { config, clientMetadataRequest: metadata.request });
-  const guillaume = await setupAdmin(app);
-  return { app, guillaume, metadata };
+  const gabriel = await setupAdmin(app);
+  return { app, gabriel, metadata };
 }
 
 const pkce = () => {
@@ -69,10 +69,10 @@ test('assistant IA inconnu (DCR, retour https://chat.example) : enregistré, aut
   const start = await authorize(h, reg.body.client_id, CHAT, { scope: 'lists:read', resource: RESOURCE });
   assert.equal(start.status, 303, start.text);
   // L'écran montre le site qui recevra la réponse, et que le nom n'est pas vérifié
-  const shown = (await h.guillaume.get(`/api/oauth/demandes/${start.requestId}`)).body.request;
+  const shown = (await h.gabriel.get(`/api/oauth/demandes/${start.requestId}`)).body.request;
   assert.deepEqual(shown.app, { host: 'chat.example', name: 'Chat', nameFromApp: true });
   assert.deepEqual(shown.redirect, { host: 'chat.example', local: false });
-  const ok = await h.guillaume.post(`/api/oauth/demandes/${start.requestId}/accord`, { password: PASSWORD, scope: 'read', lists: 'all' });
+  const ok = await h.gabriel.post(`/api/oauth/demandes/${start.requestId}/accord`, { password: PASSWORD, scope: 'read', lists: 'all' });
   assert.equal(ok.status, 200, ok.text);
   const back = new URL(ok.body.redirect);
   assert.equal(`${back.origin}${back.pathname}`, CHAT);
@@ -90,7 +90,7 @@ test('assistant IA inconnu (DCR, retour https://chat.example) : enregistré, aut
   assert.ok(call.body.result.structuredContent, call.text);
   assert.ok(h.app.logs.some((l) => /claude\.connected/.test(l) && /client="chat\.example"/.test(l)));
   // Connexion visible dans « Assistants IA »
-  const mine = (await h.guillaume.get('/api/me/claude')).body.connections;
+  const mine = (await h.gabriel.get('/api/me/claude')).body.connections;
   assert.deepEqual(mine.map((c) => c.app.host), ['chat.example']);
 });
 
@@ -220,7 +220,7 @@ test('/mcp, en-tête Origin avec LISTO_MCP_SITES : appel réel refusé (403) hor
   const h = await setup(t, { sites: ['chat.example'] });
   const reg = await register(h, [CHAT]);
   const start = await authorize(h, reg.body.client_id, CHAT);
-  const ok = await h.guillaume.post(`/api/oauth/demandes/${start.requestId}/accord`, { password: PASSWORD, scope: 'read', lists: 'all' });
+  const ok = await h.gabriel.post(`/api/oauth/demandes/${start.requestId}/accord`, { password: PASSWORD, scope: 'read', lists: 'all' });
   const code = new URL(ok.body.redirect).searchParams.get('code');
   const tokens = await fetch(`${h.app.base}/oauth/token`, {
     method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -254,7 +254,7 @@ test('LISTO_MCP_SITES resserrée après l\'accord : la connexion d\'un site reti
   const h = await setup(t);
   const reg = await register(h, [CHAT]);
   const start = await authorize(h, reg.body.client_id, CHAT);
-  const ok = await h.guillaume.post(`/api/oauth/demandes/${start.requestId}/accord`, { password: PASSWORD, scope: 'read', lists: 'all' });
+  const ok = await h.gabriel.post(`/api/oauth/demandes/${start.requestId}/accord`, { password: PASSWORD, scope: 'read', lists: 'all' });
   const code = new URL(ok.body.redirect).searchParams.get('code');
   const tokens = await fetch(`${h.app.base}/oauth/token`, {
     method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -272,7 +272,7 @@ test('LISTO_MCP_SITES resserrée après l\'accord : la connexion d\'un site reti
   assert.equal(refresh.error, 'invalid_grant');
   assert.equal((await authorize(h, reg.body.client_id, CHAT)).status, 400, 'nouvelle autorisation refusée');
   // Toujours visible (et déconnectable) dans « Assistants IA »
-  assert.equal((await h.guillaume.get('/api/me/claude')).body.connections.length, 1);
+  assert.equal((await h.gabriel.get('/api/me/claude')).body.connections.length, 1);
   // Site remis : la connexion revient
   h.app.ctx.config.mcpSites = ['claude.ai', 'chat.example'];
   assert.equal((await ping()).status, 200);

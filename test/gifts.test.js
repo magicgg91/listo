@@ -3,7 +3,7 @@
 // « Acheté » (privée, migration 39), la carte de Listes, la tuile de
 // l'Accueil (sans bandeau du bas, sans défilement quand tout tient).
 //
-// Foyer : Guillaume (Admin, propriétaire), Léa (bénéficiaire de « Noël de
+// Foyer : Gabriel (Admin, propriétaire), Léa (bénéficiaire de « Noël de
 // Léa »), Marie et Paul (proches), Zoé (sans accès à la liste).
 
 import { test } from 'node:test';
@@ -27,8 +27,8 @@ const code = (file) => read(file).split('\n').filter((line) => !line.trim().star
 
 async function household(t, options = {}) {
   const app = await startTestApp(t, options);
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume, guillaumeId: 1 };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel, gabrielId: 1 };
   for (const name of ['lea', 'marie', 'paul', 'zoe']) {
     people[`${name}Id`] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name[0].toUpperCase() + name.slice(1), people[`${name}Id`]);
@@ -38,7 +38,7 @@ async function household(t, options = {}) {
   const ops = async (client, list) => (await client.post('/api/ops', { ops: list.map((op) => ({ id: uuid(), ...op })) })).body.results;
   const one = async (client, op) => (await ops(client, [op]))[0];
   const ids = { lea: uuid(), velo: uuid(), livre: uuid(), lampe: uuid(), courses: uuid(), lait: uuid(), lucas: uuid(), doudou: uuid() };
-  const res = await ops(guillaume, [
+  const res = await ops(gabriel, [
     { type: 'list.create', listId: ids.lea, name: 'Noël de Léa', listType: 'wishes', forUserId: people.leaId },
     { type: 'item.create', listId: ids.lea, itemId: ids.velo, name: 'Vélo', priceCents: 24990 },
     { type: 'item.create', listId: ids.lea, itemId: ids.livre, name: 'Livre' },
@@ -49,7 +49,7 @@ async function household(t, options = {}) {
     { type: 'item.create', listId: ids.courses, itemId: ids.lait, name: 'Lait' },
   ]);
   assert.ok(res.every((r) => r.status === 200), JSON.stringify(res));
-  const share = (listId, access) => guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: Object.keys(access).map(Number), access });
+  const share = (listId, access) => gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: Object.keys(access).map(Number), access });
   assert.equal((await share(ids.lea, { [people.leaId]: 'modification', [people.marieId]: 'modification', [people.paulId]: 'lecture' })).status, 200);
   assert.equal((await share(ids.lucas, { [people.marieId]: 'lecture' })).status, 200);
   assert.equal((await share(ids.courses, { [people.marieId]: 'modification' })).status, 200);
@@ -106,7 +106,7 @@ test('« Acheté » : seulement sur MA réservation ou participation en cours ; 
   for (const [label, client, itemId] of [
     ['bénéficiaire, souhait réservé', h.lea, h.ids.velo],
     ['bénéficiaire, souhait libre', h.lea, h.ids.livre],
-    ['gestionnaire qui ne participe pas', h.guillaume, h.ids.velo],
+    ['gestionnaire qui ne participe pas', h.gabriel, h.ids.velo],
     ['proche, souhait libre', h.marie, h.ids.livre],
     ['non-membre', h.zoe, h.ids.velo],
     ['souhait inconnu', h.marie, uuid()],
@@ -120,16 +120,16 @@ test('« Acheté » : seulement sur MA réservation ou participation en cours ; 
   assert.deepEqual(refusal(await h.one(h.lea, { type: 'gift.bought', itemId: h.ids.velo, bought: 'oui' })), unknown);
   // Valeur invalide pour un participant
   assert.deepEqual(refusal(await h.one(h.marie, { type: 'gift.bought', itemId: h.ids.velo, bought: 'oui' })), { status: 400, code: 'ops.valeurAcheteInvalide' });
-  // Admin (Guillaume, propriétaire et gestionnaire) : rien de plus qu'un
+  // Admin (Gabriel, propriétaire et gestionnaire) : rien de plus qu'un
   // autre compte tant qu'il ne participe pas
-  assert.deepEqual(refusal(await h.bought(h.guillaume, h.ids.doudou)), unknown);
+  assert.deepEqual(refusal(await h.bought(h.gabriel, h.ids.doudou)), unknown);
   // Réservation terminée : refus, et la marque est effacée
   assert.equal((await h.marie.del(`/api/items/${h.ids.velo}/reservation`)).status, 200);
   assert.deepEqual(refusal(await h.bought(h.marie, h.ids.velo)), unknown);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM gift_bought WHERE user_id = ?').pluck().get(h.marieId), 0);
   // Souhait supprimé : refus
   assert.equal((await h.reserve(h.marie, h.ids.lampe)).status, 200);
-  assert.equal((await h.one(h.guillaume, { type: 'item.delete', itemId: h.ids.lampe })).status, 200);
+  assert.equal((await h.one(h.gabriel, { type: 'item.delete', itemId: h.ids.lampe })).status, 200);
   assert.deepEqual(refusal(await h.bought(h.marie, h.ids.lampe)), unknown);
 });
 
@@ -164,26 +164,26 @@ test('synchronisation : seulement MES dates de réservation et MES marques « Ac
   await h.reserve(h.paul, h.ids.velo);
   h.app.clock.now = start + 3 * 3600 * 1000;
   await h.reserve(h.marie, h.ids.livre);
-  await h.reserve(h.guillaume, h.ids.lampe);
+  await h.reserve(h.gabriel, h.ids.lampe);
   await h.reserve(h.marie, h.ids.doudou);
   assert.equal((await h.bought(h.marie, h.ids.velo)).status, 200);
   assert.equal((await h.bought(h.paul, h.ids.velo)).status, 200);
-  assert.equal((await h.bought(h.guillaume, h.ids.lampe)).status, 200);
+  assert.equal((await h.bought(h.gabriel, h.ids.lampe)).status, 200);
   const marie = (await h.sync(h.marie)).gifts;
   assert.deepEqual(Object.keys(marie.reservedAt).sort(), [h.ids.velo, h.ids.livre, h.ids.doudou].sort());
   assert.equal(marie.reservedAt[h.ids.velo], at(1));
   assert.deepEqual(marie.bought, [h.ids.velo]);
   const paul = (await h.sync(h.paul)).gifts;
   assert.deepEqual(paul, { reservedAt: { [h.ids.velo]: at(2) }, bought: [h.ids.velo] });
-  const guillaume = (await h.sync(h.guillaume)).gifts;
-  assert.deepEqual(guillaume, { reservedAt: { [h.ids.lampe]: at(3) }, bought: [h.ids.lampe] });
+  const gabriel = (await h.sync(h.gabriel)).gifts;
+  assert.deepEqual(gabriel, { reservedAt: { [h.ids.lampe]: at(3) }, bought: [h.ids.lampe] });
   // Bénéficiaire et personne sans réservation : rien
   assert.deepEqual((await h.sync(h.lea)).gifts, { reservedAt: {}, bought: [] });
   assert.deepEqual((await h.sync(h.zoe)).gifts, { reservedAt: {}, bought: [] });
   // Synchronisation « depuis » : les mêmes, en entier
   assert.deepEqual((await h.marie.get(`/api/sync?since=${encodeURIComponent(at(4))}`)).body.gifts, marie);
   // Les réservations des proches restent comme avant (sans date ni marque)
-  const velo = (await h.sync(h.guillaume)).reservations[h.ids.lea].find((r) => r.itemId === h.ids.velo);
+  const velo = (await h.sync(h.gabriel)).reservations[h.ids.lea].find((r) => r.itemId === h.ids.velo);
   assert.deepEqual(velo.participants.map((p) => Object.keys(p).sort()), [['displayName', 'userId'], ['displayName', 'userId']]);
 });
 
@@ -210,8 +210,8 @@ test('copie locale : la liste « À offrir » sort d\'elle-même (réservation t
   // Réservation terminée (je quitte), « Reçu », souhait supprimé, liste supprimée
   await h.marie.del(`/api/items/${h.ids.livre}/reservation`);
   assert.equal((await h.one(h.lea, { type: 'item.check', itemId: h.ids.velo, checked: true })).status, 200);
-  assert.equal((await h.one(h.guillaume, { type: 'item.delete', itemId: h.ids.lampe })).status, 200);
-  assert.equal((await h.one(h.guillaume, { type: 'list.delete', listId: h.ids.lucas })).status, 200);
+  assert.equal((await h.one(h.gabriel, { type: 'item.delete', itemId: h.ids.lampe })).status, 200);
+  assert.equal((await h.one(h.gabriel, { type: 'list.delete', listId: h.ids.lucas })).status, 200);
   state = mergeSync(state, await h.sync(h.marie));
   assert.deepEqual(names(), []);
   assert.equal(hasGifts(state, me), false);
@@ -225,7 +225,7 @@ test('copie locale : la liste « À offrir » sort d\'elle-même (réservation t
 
 function fixture() {
   const state = emptyState();
-  const list = (id, name, extra) => state.lists.set(id, { id, name, type: 'wishes', ownerId: 1, forUserId: null, forName: null, isBeneficiary: false, members: [{ id: 1, displayName: 'Guillaume', isOwner: true }], ...extra });
+  const list = (id, name, extra) => state.lists.set(id, { id, name, type: 'wishes', ownerId: 1, forUserId: null, forName: null, isBeneficiary: false, members: [{ id: 1, displayName: 'Gabriel', isOwner: true }], ...extra });
   list('zoe', 'Noël de Zoé', { forUserId: 4, forDisplayName: 'Zoé' });
   list('lea', 'Anniversaire de Léa', { forUserId: 2, forDisplayName: 'Léa' });
   list('papa', 'Idées cadeaux papa', { forName: 'Papa' });
@@ -240,7 +240,7 @@ function fixture() {
   item('recu', 'lea', 'Parfum', { checked: true });
   item('casque', 'papa', 'Casque audio', { priceCents: 12900 });
   item('montre', 'mien', 'Montre');
-  const me = { userId: 9, displayName: 'Guillaume' };
+  const me = { userId: 9, displayName: 'Gabriel' };
   const other = { userId: 3, displayName: 'Marie' };
   const visitor = { visitorId: 'v1', displayName: 'Tante Jo', viaLink: true };
   state.reservations = {
@@ -274,7 +274,7 @@ test('calculs : un groupe par personne (par prénom), à acheter puis achetés, 
   assert.equal(groups[1].gifts[0].alone, true);
   // À qui : compte (son nom), personne sans compte, « Moi » d'un autre (le propriétaire)
   assert.deepEqual(recipientOf(state.lists.get('papa')), { key: 'n:papa', name: 'Papa' });
-  assert.deepEqual(recipientOf({ ownerId: 1, forUserId: null, forName: null, members: [{ id: 1, displayName: 'Guillaume' }] }), { key: 'u:1', name: 'Guillaume' });
+  assert.deepEqual(recipientOf({ ownerId: 1, forUserId: null, forName: null, members: [{ id: 1, displayName: 'Gabriel' }] }), { key: 'u:1', name: 'Gabriel' });
   // Rien sans réservation
   assert.deepEqual(computeGifts(emptyState(), me), { groups: [], total: 0, toBuy: 0 });
   assert.equal(hasGifts(emptyState(), me), false);

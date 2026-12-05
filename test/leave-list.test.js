@@ -21,25 +21,25 @@ const OWNER_CANNOT_LEAVE = fr[OWNER_CANNOT_LEAVE_KEY];
 const uuid = () => crypto.randomUUID();
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
-// Guillaume (propriétaire) ; Léa « Peut modifier » ; Paul « Lecture seule » ;
+// Gabriel (propriétaire) ; Léa « Peut modifier » ; Paul « Lecture seule » ;
 // Zoé, non-membre. Deux listes partagées avec Léa et Paul.
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const ids = {};
-  const clients = { guillaume };
+  const clients = { gabriel };
   for (const name of ['lea', 'paul', 'zoe']) {
     ids[name] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
     clients[name] = app.client();
     await login(clients[name], name, `MotDePasse-${name}`);
   }
   const [shop, tasks, milk] = [uuid(), uuid(), uuid()];
-  await guillaume.post('/api/ops', { ops: [
+  await gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId: shop, name: 'Courses', listType: 'shopping' },
     { id: uuid(), type: 'list.create', listId: tasks, name: 'Maison', listType: 'tasks' },
   ] });
   for (const listId of [shop, tasks]) {
-    await guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
+    await gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
   }
   // Un article ajouté par Léa
   await clients.lea.post('/api/ops', { ops: [{ id: uuid(), type: 'item.create', listId: shop, itemId: milk, name: 'Lait', aisleId: 4 }] });
@@ -67,7 +67,7 @@ test('un invité quitte : il ne voit plus la liste ; ses articles restent ; les 
   assert.equal((await h.lea.get(`/api/lists/${h.shop}`)).status, 404);
   assert.equal(h.app.db.prepare('SELECT name FROM items WHERE id = ?').pluck().get(h.milk), 'Lait', 'ses articles appartiennent à la liste');
   // Le propriétaire voit la liste des personnes à jour
-  const owner = (await h.guillaume.get('/api/sync')).body.lists.find((l) => l.id === h.shop);
+  const owner = (await h.gabriel.get('/api/sync')).body.lists.find((l) => l.id === h.shop);
   assert.deepEqual(owner.members.map((m) => m.id).sort(), [1, h.ids.paul]);
   // Journal : identifiants seulement
   const entry = h.app.logs.find((l) => l.includes('list_left'));
@@ -83,7 +83,7 @@ test('un invité ne retire jamais quelqu\'un d\'autre ; le propriétaire est ref
   // Un identifiant envoyé dans le corps est ignoré : seule sa propre appartenance
   assert.equal((await leave(h.paul, h.shop, { userId: h.ids.lea, userIds: [h.ids.lea] })).status, 200);
   assert.deepEqual(h.members(h.shop), before.filter(([id]) => id !== h.ids.paul), 'Léa est toujours là');
-  const owner = await leave(h.guillaume, h.shop);
+  const owner = await leave(h.gabriel, h.shop);
   assert.deepEqual([owner.status, owner.body.error], [403, OWNER_CANNOT_LEAVE]);
   assert.equal(OWNER_CANNOT_LEAVE, 'Le propriétaire ne peut pas quitter sa liste. Supprimez-la à la place.');
   const stranger = await leave(h.zoe, h.shop);
@@ -107,7 +107,7 @@ test('temps réel : les membres restants et les téléphones de la personne qui 
   assert.ok(phone.lists.has(h.shop));
   h.app.clock.now += 60 * 1000;
   await leave(h.lea, h.shop);
-  // Membres actifs restants (Guillaume, Paul) + la personne qui part (Léa)
+  // Membres actifs restants (Gabriel, Paul) + la personne qui part (Léa)
   assert.deepEqual(h.notified, [{ listId: h.shop, alsoUsers: [h.ids.lea] }]);
   assert.match(read('server/events.js'), /function notifyList\(listId, \{ alsoUsers = \[\] \} = \{\}\) \{\s*notifyUsers\(\[\.\.\.activeMembers\.all\(listId\), \.\.\.alsoUsers\], listId\);/);
   mergeSync(phone, (await h.lea.get(`/api/sync?since=${encodeURIComponent(first.serverTime)}`)).body);

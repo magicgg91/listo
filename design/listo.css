@@ -1021,7 +1021,7 @@
 /* 16.19 Accueil (#/accueil, premier écran ; décision du 23 novembre 2026,
    maquettes design/accueil-notes/accueil-1, accueil-2, pc-accueil-1)
    - .home-head : en-tête fixe (seule la zone en dessous défile). Ligne 1,
-     « Bonjour Guillaume » en grand, sur toute la largeur (un prénom long
+     « Bonjour Gabriel » en grand, sur toute la largeur (un prénom long
      passe à la ligne, jamais coupé) ; ligne 2, la date du jour à gauche, la
      pastille d'état .sync à droite (la cloche viendra après elle).
    - .tiles : grille de tuiles .card.tile, deux colonnes de même hauteur
@@ -1102,7 +1102,7 @@
      nouveautés (.news-badge--dot). Le type de la liste ouverte est mis en
      avant comme le type choisi (aria-current="true" : même aspect que
      aria-current="page", jamais la couleur seule : fond ET texte en gras).
-   - Accueil : en-tête .pc-head (« Bonjour Guillaume », date ; pastille
+   - Accueil : en-tête .pc-head (« Bonjour Gabriel », date ; pastille
      d'état à droite, .pc-head__tools) ; tuiles sur trois colonnes (à
      toutes les largeurs depuis le 1er décembre 2026 ; une ou deux colonnes
      par tuile, 16.58). */

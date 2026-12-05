@@ -76,13 +76,13 @@ test('migration 58 : chaque valeur convertie (« Toute la journée » 1440 → l
   assert.deepEqual(db.pragma('foreign_key_check'), []);
 });
 
-// --- Un foyer : Guillaume (Admin) et Léa ---
+// --- Un foyer : Gabriel (Admin) et Léa ---
 
 async function household(t) {
   const push = fakePushService();
   const app = await startTestApp(t, { config: { push: true }, pushRequest: push });
   push.clock = app.clock;
-  const people = { guillaume: { client: await setupAdmin(app), id: 1 } };
+  const people = { gabriel: { client: await setupAdmin(app), id: 1 } };
   const id = await addUser(app.db, { username: 'lea', password: 'MotDePasse-lea' });
   app.db.prepare("UPDATE users SET display_name = 'Léa' WHERE id = ?").run(id);
   const client = app.client();
@@ -103,7 +103,7 @@ async function household(t) {
   // Lignes « rappel » de la page Notifications d'une personne, pour une cible
   const reminders = (who, targetId) => app.db.prepare("SELECT COUNT(*) FROM inbox WHERE user_id = ? AND category = 'due' AND target_id = ? AND text_key IN ('reminder', 'card.reminder', 'appointment.reminder')")
     .pluck().get(people[who].id, targetId);
-  const both = (targetId) => [reminders('guillaume', targetId), reminders('lea', targetId)];
+  const both = (targetId) => [reminders('gabriel', targetId), reminders('lea', targetId)];
   const run = async (ms) => {
     app.clock.now = ms;
     await app.ctx.notify.runReminders();
@@ -111,11 +111,11 @@ async function household(t) {
   };
   // Liste de tâches partagée avec Léa (« Peut modifier »)
   const maison = uuid();
-  await ok('guillaume', { type: 'list.create', listId: maison, name: 'Maison', listType: 'tasks', dueEnabled: true });
-  assert.equal((await people.guillaume.client.request('PUT', `/api/lists/${maison}/members`, { userIds: [id], access: { [id]: 'modification' } })).status, 200);
+  await ok('gabriel', { type: 'list.create', listId: maison, name: 'Maison', listType: 'tasks', dueEnabled: true });
+  assert.equal((await people.gabriel.client.request('PUT', `/api/lists/${maison}/members`, { userIds: [id], access: { [id]: 'modification' } })).status, 200);
   const task = async (fields) => {
     const itemId = uuid();
-    await ok('guillaume', { type: 'item.create', listId: maison, itemId, name: 'Tâche', ...fields });
+    await ok('gabriel', { type: 'item.create', listId: maison, itemId, name: 'Tâche', ...fields });
     return itemId;
   };
   return { app, push, people, ops, one, ok, reminders, both, run, maison, task };
@@ -134,8 +134,8 @@ test('tâches : deux rappels partent chacun une fois ; même moment = une seule 
   assert.deepEqual(h.both(a), [1, 1], 'une seule fois');
   // Modification sans changer les rappels, puis rappels changés : le moment
   // déjà remis ne repart pas
-  await h.ok('guillaume', { type: 'item.update', itemId: a, note: 'Clé sous le paillasson' });
-  await h.ok('guillaume', { type: 'item.update', itemId: a, reminders: ['b1440', 'b30'] });
+  await h.ok('gabriel', { type: 'item.update', itemId: a, note: 'Clé sous le paillasson' });
+  await h.ok('gabriel', { type: 'item.update', itemId: a, reminders: ['b1440', 'b30'] });
   await h.run(at(17, '18:10'));
   assert.deepEqual(h.both(a), [1, 1], 'rien de renvoyé');
   await h.run(at(18, '17:30'));
@@ -144,7 +144,7 @@ test('tâches : deux rappels partent chacun une fois ; même moment = une seule 
   // Deux règles qui tombent ensemble après un changement d'heure : une seule
   h.app.clock.now = at(18, '09:00');
   const b = await h.task({ dueDate: '2026-10-18', dueTime: '18:00', reminders: ['b120', 'd0@17:00'] });
-  await h.ok('guillaume', { type: 'item.update', itemId: b, dueTime: '19:00' });
+  await h.ok('gabriel', { type: 'item.update', itemId: b, dueTime: '19:00' });
   assert.equal(h.app.db.prepare('SELECT reminders FROM items WHERE id = ?').pluck().get(b), 'b120,d0@17:00', 'la fiche garde les deux');
   await h.run(at(18, '17:00'));
   assert.deepEqual(h.both(b), [1, 1], 'même moment : une notification');
@@ -158,10 +158,10 @@ test('tâches : heure déplacée, moment déjà passé à la modification, redé
   // Moment déjà passé au moment de la modification : rien ; nouveau moment à venir : une fois
   const c = await h.task({ dueDate: '2026-10-17', dueTime: '20:00', reminders: ['b60'] });
   h.app.clock.now = at(17, '19:10');
-  await h.ok('guillaume', { type: 'item.update', itemId: c, dueTime: '20:05' });
+  await h.ok('gabriel', { type: 'item.update', itemId: c, dueTime: '20:05' });
   await h.run(at(17, '19:11'));
   assert.deepEqual(h.both(c), [0, 0], '19:05 était déjà passé à la modification');
-  await h.ok('guillaume', { type: 'item.update', itemId: c, dueTime: '21:00' });
+  await h.ok('gabriel', { type: 'item.update', itemId: c, dueTime: '21:00' });
   await h.run(at(17, '20:00'));
   assert.deepEqual(h.both(c), [1, 1], 'nouvelle heure : le nouveau moment part');
   await h.run(at(17, '20:01'));
@@ -180,7 +180,7 @@ test('tâches : heure déplacée, moment déjà passé à la modification, redé
   h.app.clock.now = at(19, '12:00');
   const f = await h.task({ dueDate: '2026-10-21', dueTime: '18:00', repeat: 'week:3', reminders: ['b1440'] });
   h.app.clock.now = at(20, '10:00');
-  await h.ok('guillaume', { type: 'item.update', itemId: f, dueDate: '2026-10-28' });
+  await h.ok('gabriel', { type: 'item.update', itemId: f, dueDate: '2026-10-28' });
   await h.run(at(20, '18:00'));
   assert.deepEqual(h.both(f), [0, 0], 'fois passée : plus rien');
   await h.run(at(27, '18:00'));
@@ -192,7 +192,7 @@ test('tâches : heure déplacée, moment déjà passé à la modification, redé
   const g = await h.task({ dueDate: '2026-10-21', dueTime: '09:00', repeat: 'day', reminders: ['d2@09:00'] });
   await h.run(at(21, '08:30'));
   h.app.clock.now = at(21, '10:00');
-  await h.ok('guillaume', { type: 'item.check', itemId: g, checked: true });
+  await h.ok('gabriel', { type: 'item.check', itemId: g, checked: true });
   assert.equal(h.app.db.prepare('SELECT due_date FROM items WHERE id = ?').pluck().get(g), '2026-10-22');
   for (const ms of [at(21, '10:01'), at(22, '08:00'), at(22, '09:00')]) await h.run(ms);
   assert.deepEqual(h.both(g), [0, 0]);
@@ -205,15 +205,15 @@ test('tâches : rien pour une tâche cochée, une liste à l\'échéance désact
   await h.ok('lea', { type: 'item.check', itemId: checked, checked: true });
   const muted = await h.task({ dueDate: '2026-10-17', dueTime: '18:00', reminders: ['d0@09:00'] });
   assert.equal((await h.people.lea.client.request('PUT', `/api/push/mutes/${h.maison}`, { muted: true })).status, 200);
-  assert.equal((await h.people.guillaume.client.request('PUT', '/api/push/settings', { due: false })).status, 200);
+  assert.equal((await h.people.gabriel.client.request('PUT', '/api/push/settings', { due: false })).status, 200);
   await h.run(at(17, '09:00'));
   await h.run(at(17, '18:00'));
   assert.deepEqual(h.both(checked), [0, 0], 'cochée');
-  assert.deepEqual(h.both(muted), [0, 0], 'Léa : liste silencée ; Guillaume : catégorie coupée');
+  assert.deepEqual(h.both(muted), [0, 0], 'Léa : liste silencée ; Gabriel : catégorie coupée');
   // Échéance désactivée dans la liste : rien, rien d'effacé
   assert.equal((await h.people.lea.client.request('PUT', `/api/push/mutes/${h.maison}`, { muted: false })).status, 200);
   const off = await h.task({ dueDate: '2026-10-18', dueTime: '18:00', reminders: ['b0'] });
-  await h.ok('guillaume', { type: 'list.update', listId: h.maison, dueEnabled: false });
+  await h.ok('gabriel', { type: 'list.update', listId: h.maison, dueEnabled: false });
   await h.run(at(18, '18:00'));
   assert.deepEqual(h.both(off), [0, 0]);
   assert.equal(h.app.db.prepare('SELECT reminders FROM items WHERE id = ?').pluck().get(off), 'b0');
@@ -232,7 +232,7 @@ test('opérations : refus 400 sans rien écrire ; ancien champ remindBefore d\'u
     [{ dueTime: null, reminders: ['b60'] }, 'ops.rappelSansHeure'],
     [{ remindBefore: 45.5 }, 'ops.rappelInvalide'],
   ]) {
-    const res = await h.one('guillaume', { type: 'item.update', itemId: plain, ...fields });
+    const res = await h.one('gabriel', { type: 'item.update', itemId: plain, ...fields });
     assert.deepEqual([res.status, res.code], [400, code], JSON.stringify(fields));
   }
   assert.equal(h.app.db.prepare('SELECT reminders FROM items WHERE id = ?').pluck().get(plain), null, 'rien d\'écrit');
@@ -242,8 +242,8 @@ test('opérations : refus 400 sans rien écrire ; ancien champ remindBefore d\'u
   const synced = (await h.people.lea.client.get('/api/sync')).body.items.find((i) => i.id === plain);
   assert.deepEqual(synced.reminders, ['b30']);
   // Lien public : jamais les rappels (ni le champ, ni sa valeur)
-  await h.ok('guillaume', { type: 'item.update', itemId: plain, reminders: ['d1@18:00', 'b30'] });
-  const share = await h.people.guillaume.client.request('PUT', `/api/lists/${h.maison}/share`, {});
+  await h.ok('gabriel', { type: 'item.update', itemId: plain, reminders: ['d1@18:00', 'b30'] });
+  const share = await h.people.gabriel.client.request('PUT', `/api/lists/${h.maison}/share`, {});
   const token = share.body.share.url.split('/p/')[1];
   const page = (await createClient(h.app.base, { ip: '203.0.113.9' }).get(`/api/public/${token}`)).body;
   assert.equal(page.groups.flatMap((g) => g.items).find((i) => i.id === plain || i.name === 'Tâche').dueTime, '18:00');
@@ -254,13 +254,13 @@ test('cartes : deux rappels chacun une fois, à tous les membres sans personne a
   const h = await household(t);
   h.app.clock.now = at(16, '14:00');
   const projectId = uuid();
-  await h.ok('guillaume', { type: 'project.create', projectId, name: 'Maison' });
-  assert.equal((await h.people.guillaume.client.request('PUT', `/api/projects/${projectId}/members`, { userIds: [h.people.lea.id], access: { [h.people.lea.id]: 'modification' } })).status, 200);
+  await h.ok('gabriel', { type: 'project.create', projectId, name: 'Maison' });
+  assert.equal((await h.people.gabriel.client.request('PUT', `/api/projects/${projectId}/members`, { userIds: [h.people.lea.id], access: { [h.people.lea.id]: 'modification' } })).status, 200);
   const columnId = h.app.db.prepare('SELECT id FROM project_columns WHERE project_id = ? ORDER BY position').pluck().get(projectId);
   const card = async (due) => {
     const cardId = uuid();
-    await h.ok('guillaume', { type: 'card.create', projectId, cardId, columnId, title: 'Carte' });
-    await h.ok('guillaume', { type: 'card.update', cardId, due });
+    await h.ok('gabriel', { type: 'card.create', projectId, cardId, columnId, title: 'Carte' });
+    await h.ok('gabriel', { type: 'card.update', cardId, due });
     return cardId;
   };
   const two = await card({ date: '2026-10-18', time: '18:00', reminders: ['b0', 'b1440'] });
@@ -278,7 +278,7 @@ test('cartes : deux rappels chacun une fois, à tous les membres sans personne a
   assert.deepEqual(h.both(two), [2, 2], 'une fois chacun');
   // Option « Échéances » du projet désactivée : rien, rien d'effacé
   const later = await card({ date: '2026-10-20', time: '18:00', reminders: ['b0'] });
-  await h.ok('guillaume', { type: 'project.update', projectId, deadlinesEnabled: false });
+  await h.ok('gabriel', { type: 'project.update', projectId, deadlinesEnabled: false });
   await h.run(at(20, '18:00'));
   assert.deepEqual(h.both(later), [0, 0]);
   assert.equal(h.app.db.prepare('SELECT reminders FROM cards WHERE id = ?').pluck().get(later), 'b0');
@@ -288,9 +288,9 @@ test('rendez-vous : chaque fois, chaque personne, une fois déplacée (règles d
   const h = await household(t);
   h.app.clock.now = at(16, '14:00');
   const judo = uuid();
-  await h.ok('guillaume', { type: 'appointment.create', appointmentId: judo, fields: { title: 'Judo', date: '2026-10-19', allDay: false, start: '18:30', end: '19:30', repeat: 'week', reminders: ['b30', 'd1@18:00'] } });
+  await h.ok('gabriel', { type: 'appointment.create', appointmentId: judo, fields: { title: 'Judo', date: '2026-10-19', allDay: false, start: '18:30', end: '19:30', repeat: 'week', reminders: ['b30', 'd1@18:00'] } });
   assert.equal(h.app.db.prepare('SELECT reminders FROM appointments WHERE id = ?').pluck().get(judo), 'd1@18:00,b30');
-  assert.equal((await h.people.guillaume.client.request('PUT', `/api/appointments/${judo}/members`, { userIds: [h.people.lea.id], access: { [h.people.lea.id]: 'modification' } })).status, 200);
+  assert.equal((await h.people.gabriel.client.request('PUT', `/api/appointments/${judo}/members`, { userIds: [h.people.lea.id], access: { [h.people.lea.id]: 'modification' } })).status, 200);
   await h.run(at(18, '18:00'));
   assert.deepEqual(h.both(judo), [1, 1], 'la veille à 18:00');
   await h.run(at(19, '18:00'));
@@ -298,7 +298,7 @@ test('rendez-vous : chaque fois, chaque personne, une fois déplacée (règles d
   await h.run(at(19, '18:05'));
   assert.deepEqual(h.both(judo), [2, 2], 'une fois');
   // La fois du 26 déplacée au 27 : la veille du 27, et 30 min avant 18:30 le 27
-  await h.ok('guillaume', { type: 'appointment.update', appointmentId: judo, scope: 'this', occurrence: '2026-10-26', fields: { date: '2026-10-27' } });
+  await h.ok('gabriel', { type: 'appointment.update', appointmentId: judo, scope: 'this', occurrence: '2026-10-26', fields: { date: '2026-10-27' } });
   await h.run(at(25, '18:00'));
   assert.deepEqual(h.both(judo), [2, 2], 'plus rien la veille du 26');
   await h.run(at(26, '18:00'));
@@ -308,7 +308,7 @@ test('rendez-vous : chaque fois, chaque personne, une fois déplacée (règles d
   await h.run(at(27, '18:00'));
   assert.deepEqual(h.both(judo), [4, 3]);
   // « Ce rendez-vous seulement » ne change pas les rappels
-  const res = await h.one('guillaume', { type: 'appointment.update', appointmentId: judo, scope: 'this', occurrence: '2026-11-02', fields: { reminders: [] } });
+  const res = await h.one('gabriel', { type: 'appointment.update', appointmentId: judo, scope: 'this', occurrence: '2026-11-02', fields: { reminders: [] } });
   assert.equal(res.status, 400);
 });
 

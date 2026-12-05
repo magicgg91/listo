@@ -151,8 +151,9 @@ export default {
   // « Déplacer vers… »
   'projets.deplacer.titre': 'Déplacer vers…',
   'projets.deplacer.carte': '« {name} »',
-  'projets.deplacer.actuelle': '(actuelle)',
+  'projets.deplacer.actuelle': 'actuelle',
   'projets.deplacer.place': 'Place dans la colonne',
+  'projets.deplacer.placer': 'Placer',
   'projets.deplacer.haut': 'En haut',
   'projets.deplacer.bas': 'En bas',
   'projets.deplacer.bouton': 'Déplacer',

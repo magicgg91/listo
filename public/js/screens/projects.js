@@ -241,10 +241,21 @@ function projectCard(project) {
       }, project.name)),
       h('span', { class: 'proj-card__time' }, relativeTime(lastActivity(app.data, project))),
       menuButton),
-    // Colonnes : point de couleur, nom (toujours écrit), nombre de cartes
-    cols.length ? h('ul', { class: 'proj-card__cols', 'aria-label': t('projets.carte.colonnes') },
-      cols.map(({ column, count }) => h('li', { class: `colchip c-${column.color}` },
-        h('span', { class: 'coldot', 'aria-hidden': 'true' }), column.name, ' ', h('b', {}, String(count))))) : null,
+    // Colonnes : point de couleur, nom (toujours écrit), nombre de cartes.
+    // Chaque pastille est un bouton (5 décembre 2026, comme la tuile « Un
+    // projet » de l'Accueil) : le projet s'ouvre sur CETTE colonne (relais
+    // à usage unique app.openProjectColumn, lu par screens/project.js),
+    // nom lu « Ouvrir la colonne À faire de Travaux maison (2 cartes) ».
+    cols.length ? h('div', { class: 'proj-card__cols', role: 'group', 'aria-label': t('projets.carte.colonnes') },
+      cols.map(({ column, count }) => h('button', {
+        class: `colchip c-${column.color}`, type: 'button',
+        'aria-label': t('accueil.projets.colonne.ouvrir', { column: column.name, name: project.name, count }),
+        onClick: () => {
+          app.openProjectColumn = { projectId: project.id, columnId: column.id };
+          navigate('project', { id: project.id });
+        },
+      },
+      h('span', { class: 'coldot', 'aria-hidden': 'true' }), column.name, ' ', h('b', {}, String(count))))) : null,
     roleChip || shared || mine.count ? h('div', { class: 'proj-card__foot' },
       h('span', { class: 'proj-card__mine' }, roleChip,
         mine.count ? [roleChip ? ' ' : null, t('projets.pourVous', { count: mine.count }),

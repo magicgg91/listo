@@ -2602,14 +2602,15 @@ span.nf-task__box::after { display: none; }
    cachée aux lecteurs d'écran. */
 .label__count { display: inline-grid; place-items: center; flex: none; min-width: 20px; height: 18px; padding: 0 5px; border-radius: 9px; background: color-mix(in srgb, currentColor 18%, transparent); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
 
-/* 16.66 « Déplacer vers… » sur le téléphone : grille de deux colonnes
-   (choix B du propriétaire du 5 décembre 2026). Les colonnes du projet en
+/* 16.66 « Déplacer vers… » : grille de deux colonnes (choix B du
+   propriétaire du 5 décembre 2026 ; sur l'ordinateur aussi, même jour,
+   dans sa fenêtre au centre). Les colonnes du projet en
    cases (.move__grid > .radio-row) de 52 px, deux par ligne : point de
    couleur, nom (et « actuelle » dessous, .move__current), nombre de
    cartes à droite ; rond de choix caché, la case choisie a un contour
    bleu épais, un fond accentué et un nom en gras (jamais la couleur
    seule). « Placer » et « En haut | En bas » sur une seule ligne
-   (.move__where--line). L'ordinateur garde la liste de .radio-row. */
+   (.move__where--line). */
 .move__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .move__grid .radio-row { min-height: 52px; gap: 8px; padding: 6px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
 .move__grid .radio-row:last-child { border-bottom: 1px solid var(--color-border); }
@@ -2621,3 +2622,26 @@ span.nf-task__box::after { display: none; }
 .move__where--line { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0; }
 .move__where--line .field__label { white-space: nowrap; }
 .move__where--line .segmented { flex: none; width: 200px; }
+
+/* 16.67 Colonnes cliquables dans l'écran « Projets » (décision du
+   propriétaire du 5 décembre 2026, comme la tuile « Un projet », 16.60).
+   Chaque pastille .colchip de .proj-card__cols est un bouton : elle ouvre
+   le projet sur sa colonne. Au repos, rien ne change (même aspect, au
+   pixel près).
+   - Par-dessus le lien du nom qui couvre toute la carte (z-index 1) ; le
+     menu ⋮ reste au-dessus des pastilles (z-index 2).
+   - Zone touchée de 44 px de haut sur le téléphone (::after : 9 px
+     au-dessus et au-dessous de la pastille de 26 px ; 3 px de côté, la
+     moitié de l'écart entre deux pastilles) ; avec une souris
+     (ordinateur), pas de zone en plus.
+   - Appuyée (et survolée sur ordinateur) : fond plus soutenu
+     (--color-border) ; le nom lu dit ce que fait le bouton, jamais la
+     couleur seule. */
+.proj-card__cols > .colchip { position: relative; z-index: 1; margin: 0; border: 0; }
+.proj-card__cols > .colchip::after { content: ""; position: absolute; inset: -9px -3px; }
+.proj-card__cols > .colchip:active { background: var(--color-border); }
+.app--pc .proj-card__cols > .colchip:hover { background: var(--color-border); }
+.proj-card__head .icon-btn { z-index: 2; }
+@media (hover: hover) and (pointer: fine) {
+  .app--pc .proj-card__cols > .colchip::after { inset: 0 -3px; }
+}

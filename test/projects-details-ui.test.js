@@ -296,19 +296,18 @@ test('carte ouverte sur ordinateur (.kdialog) : la ligne de la grille est borné
   }
 });
 
-test('« Déplacer vers… » sur le téléphone (kit 16.66, choix B du 5 décembre 2026) : grille de deux cases, « actuelle » sous le nom, « Placer » sur une ligne ; ordinateur inchangé', () => {
+test('« Déplacer vers… » (kit 16.66, choix B du 5 décembre 2026, téléphone et ordinateur) : grille de deux cases, « actuelle » sous le nom, « Placer » sur une ligne', () => {
   const code = read('public/js/screens/project.js');
-  // Une seule règle : la grille hors ordinateur, la liste d'avant sur l'ordinateur
-  assert.match(code, /const grid = !onPc\(\);/);
-  assert.match(code, /class: grid \? 'move__grid' : 'group', role: 'radiogroup'/);
-  assert.match(code, /grid \? 'move__where move__where--line' : 'move__where'/);
-  assert.match(code, /t\(grid \? 'projets\.deplacer\.placer' : 'projets\.deplacer\.place'\)/);
+  assert.match(code, /h\('div', \{ class: 'move__grid', role: 'radiogroup', 'aria-label': t\('projets\.colonnes'\) \}, rows\)/);
+  assert.match(code, /h\('div', \{ class: 'move__where move__where--line' \}/);
+  assert.match(code, /t\('projets\.deplacer\.placer'\)/);
+  assert.doesNotMatch(code, /const grid = !onPc\(\)/);
   // Le choix « En haut | En bas » garde son nom complet pour les lecteurs d'écran
   assert.match(code, /role: 'radiogroup', 'aria-label': t\('projets\.deplacer\.place'\)/);
   assert.equal(translate('fr', 'projets.deplacer.placer'), 'Placer');
   assert.equal(translate('en', 'projets.deplacer.placer'), 'Position');
-  assert.equal(translate('fr', 'projets.deplacer.actuelleCourt'), 'actuelle');
-  assert.equal(translate('en', 'projets.deplacer.actuelleCourt'), 'current');
+  assert.equal(translate('fr', 'projets.deplacer.actuelle'), 'actuelle');
+  assert.equal(translate('en', 'projets.deplacer.actuelle'), 'current');
   for (const file of ['public/css/listo.css', 'design/listo.css']) {
     const css = read(file);
     assert.match(css, /\.move__grid \{ display: grid; grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);/, file);
@@ -317,5 +316,23 @@ test('« Déplacer vers… » sur le téléphone (kit 16.66, choix B du 5 décem
     assert.match(css, /\.move__grid \.radio-row\.is-on \{ border-color: var\(--color-accent\); box-shadow: inset 0 0 0 1px var\(--color-accent\);/, file);
     assert.match(css, /\.radio-row\.is-on \{[^}]*font-weight: 700;/, file);
     assert.match(css, /\.move__where--line \{ flex-direction: row;/, file);
+  }
+});
+
+test('écran « Projets » (kit 16.67, 5 décembre 2026) : chaque pastille de colonne est un bouton qui ouvre le projet sur cette colonne, comme la tuile « Un projet »', () => {
+  const code = read('public/js/screens/projects.js');
+  assert.match(code, /h\('div', \{ class: 'proj-card__cols', role: 'group', 'aria-label': t\('projets\.carte\.colonnes'\) \}/);
+  assert.match(code, /'aria-label': t\('accueil\.projets\.colonne\.ouvrir', \{ column: column\.name, name: project\.name, count \}\)/);
+  // Même relais à usage unique que la tuile de l'Accueil, lu par screens/project.js
+  assert.match(code, /app\.openProjectColumn = \{ projectId: project\.id, columnId: column\.id \};\s*navigate\('project', \{ id: project\.id \}\);/);
+  assert.match(read('public/js/screens/project.js'), /function takeColumnHandOff\(projectId\)/);
+  assert.equal(translate('fr', 'accueil.projets.colonne.ouvrir', { column: 'À faire', name: 'Travaux maison', count: 2 }), 'Ouvrir la colonne À faire de Travaux maison (2 cartes)');
+  for (const file of ['public/css/listo.css', 'design/listo.css']) {
+    const css = read(file);
+    // Au-dessus du lien qui couvre la carte ; le menu ⋮ au-dessus des pastilles
+    assert.match(css, /\.proj-card__cols > \.colchip \{ position: relative; z-index: 1; margin: 0; border: 0; \}/, file);
+    assert.match(css, /\.proj-card__head \.icon-btn \{ z-index: 2; \}/, file);
+    // Zone touchée de 44 px sur le téléphone (26 + 9 + 9)
+    assert.match(css, /\.proj-card__cols > \.colchip::after \{ content: ""; position: absolute; inset: -9px -3px; \}/, file);
   }
 });

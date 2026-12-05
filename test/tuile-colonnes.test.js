@@ -71,13 +71,14 @@ test('relais app.openProjectColumn : lu une seule fois, pour CE projet seulement
   assert.equal(take('p1'), null, 'une valeur abîmée est ignorée');
   // Lu au démarrage de l'écran, sur le téléphone et sur l'ordinateur
   assert.equal((screen.match(/let columnAsked = takeColumnHandOff\(projectId\);/g) ?? []).length, 2);
-  // Déclaré avec les autres relais ; posé seulement par la tuile ; effacé par l'Accueil
+  // Déclaré avec les autres relais ; posé seulement par la tuile et par
+  // l'écran « Projets » (5 décembre 2026) ; effacé par l'Accueil
   assert.match(code('public/js/app.js'), /openProjectColumn: null,/);
   const home = code('public/js/screens/home.js');
   assert.match(home, /app\.openProjectAdd = null;\s*app\.openProjectColumn = null;/);
   const writers = fs.readdirSync(new URL('../public/js/screens/', import.meta.url))
     .filter((file) => /app\.openProjectColumn = \{/.test(code(`public/js/screens/${file}`)));
-  assert.deepEqual(writers, ['home.js']);
+  assert.deepEqual(writers, ['home.js', 'projects.js']);
 });
 
 test('téléphone : la colonne demandée est montrée (et retenue) ; ordinateur : amenée en vue ; aucun curseur', () => {

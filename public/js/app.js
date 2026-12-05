@@ -80,7 +80,7 @@ export const app = {
   openItem: null,        // { listId, itemId } : fiche à ouvrir en arrivant dans la liste (Agenda)
   openDeadlines: null,   // section de l'Agenda à montrer en arrivant (ligne de la tuile de l'Accueil)
   openProjectAdd: null,  // projet à ouvrir sur sa première colonne, champ d'ajout prêt (« + » de la tuile « Un projet »)
-  openProjectColumn: null, // { projectId, columnId } : projet à ouvrir sur cette colonne (pastille de la tuile « Un projet »)
+  openProjectColumn: null, // { projectId, columnId } : projet à ouvrir sur cette colonne (pastille de la tuile « Un projet » ou de l'écran « Projets »)
 };
 
 // Premier écran de Listo : l'Accueil, ou l'écran choisi par la personne

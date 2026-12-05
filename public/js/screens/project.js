@@ -162,10 +162,9 @@ export function openMoveSheet(cardId) {
   let top = true;
   const columns = byPosition(project.columns ?? []);
   const counts = new Map(columns.map((column) => [column.id, columnCards(app.data, column.id).length]));
-  // Téléphone (kit 16.66, choix B du 5 décembre 2026) : les colonnes en
-  // grille de deux cases, « actuelle » sous le nom, « Placer » et
-  // « En haut | En bas » sur une ligne. Ordinateur : la liste d'avant.
-  const grid = !onPc();
+  // Kit 16.66 (choix B du 5 décembre 2026, téléphone et ordinateur) : les
+  // colonnes en grille de deux cases, « actuelle » sous le nom, « Placer »
+  // et « En haut | En bas » sur une ligne.
   const rows = columns.map((column) => {
     const current = column.id === card.columnId;
     const row = h('button', { class: `radio-row c-${column.color}`, type: 'button', role: 'radio', 'data-column': column.id, onClick: () => {
@@ -174,10 +173,8 @@ export function openMoveSheet(cardId) {
     } },
     h('span', { class: 'radio', 'aria-hidden': 'true' }),
     h('span', { class: 'coldot', 'aria-hidden': 'true' }),
-    grid
-      ? h('span', { class: 'move__body' }, h('span', { class: 'move__name' }, column.name),
-        current ? h('span', { class: 'move__current' }, t('projets.deplacer.actuelleCourt')) : null)
-      : [h('span', {}, column.name), current ? h('span', { class: 'move__current' }, t('projets.deplacer.actuelle')) : null],
+    h('span', { class: 'move__body' }, h('span', { class: 'move__name' }, column.name),
+      current ? h('span', { class: 'move__current' }, t('projets.deplacer.actuelle')) : null),
     h('span', { class: 'move__count', 'aria-label': t('projets.nombreCartes', { count: counts.get(column.id) }) }, String(counts.get(column.id))));
     return row;
   });
@@ -207,9 +204,9 @@ export function openMoveSheet(cardId) {
     title: t('projets.deplacer.titre'),
     sub: t('projets.deplacer.carte', { name: card.title }),
     content: [
-      h('div', { class: grid ? 'move__grid' : 'group', role: 'radiogroup', 'aria-label': t('projets.colonnes') }, rows),
-      h('div', { class: grid ? 'move__where move__where--line' : 'move__where' },
-        h('span', { class: 'field__label', 'aria-hidden': grid ? 'true' : null }, t(grid ? 'projets.deplacer.placer' : 'projets.deplacer.place')), place),
+      h('div', { class: 'move__grid', role: 'radiogroup', 'aria-label': t('projets.colonnes') }, rows),
+      h('div', { class: 'move__where move__where--line' },
+        h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('projets.deplacer.placer')), place),
       h('div', { class: 'dialog__actions' },
         h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => sheet.close() }, t('projets.annuler')),
         h('button', { class: 'btn btn--primary', type: 'button', 'data-initial-focus': 'true', onClick: move }, t('projets.deplacer.bouton'))),

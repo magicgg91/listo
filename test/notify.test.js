@@ -258,6 +258,48 @@ async function withWishes(t) {
   return { ...f, ids, reserve, link };
 }
 
+test('lien public d\'envies : 10 notifications de visiteurs au plus par liste et par heure, une seule par visiteur et par souhait ; les comptes jamais limités ainsi (5 décembre 2026)', async (t) => {
+  const f = await withWishes(t);
+  const extra = Array.from({ length: 12 }, (_, i) => fixed(300 + i));
+  await f.ops('guillaume', extra.map((itemId, i) => ({ type: 'item.create', listId: f.ids.noel, itemId, name: `Souhait ${i}` })));
+  await f.tick(GROUP_MS);
+  await f.settle();
+  f.push.calls.length = 0;
+  const visitorRows = () => f.app.db.prepare("SELECT COUNT(*) FROM inbox WHERE user_id = ? AND text_key = 'wish.reserve'").pluck().get(f.people.guillaume.id);
+  const token = await f.link();
+  const visitor = createClient(f.app.base, { ip: '203.0.113.20' });
+  // Réserver, annuler, recommencer : une seule notification
+  for (let i = 0; i < 3; i++) {
+    assert.equal((await visitor.post(`/api/public/${token}/souhaits/${f.ids.livre}`, { firstName: 'Tante Jo' })).status, 200);
+    await f.settle();
+    assert.equal((await visitor.del(`/api/public/${token}/souhaits/${f.ids.livre}`)).status, 200);
+  }
+  await f.settle();
+  assert.equal(f.inbox('guillaume').length, 1);
+  assert.equal(visitorRows(), 1, 'page Notifications : une ligne');
+  // Douze souhaits réservés par des visiteurs (adresses différentes) : 10 notifications en tout
+  for (const [i, itemId] of extra.entries()) {
+    const other = createClient(f.app.base, { ip: `203.0.113.${40 + i}` });
+    assert.equal((await other.post(`/api/public/${token}/souhaits/${itemId}`, { firstName: `Visiteur ${i}` })).status, 200);
+  }
+  await f.settle();
+  assert.equal(f.inbox('guillaume').length, 10);
+  assert.equal(f.inbox('marc').length, 10);
+  assert.equal(visitorRows(), 10);
+  assert.equal(f.inbox('lea').length, 0, 'jamais le bénéficiaire');
+  // La réservation est bien faite, même sans notification
+  assert.equal(f.app.db.prepare('SELECT COUNT(*) FROM visitor_reservations WHERE item_id = ?').pluck().get(extra[11]), 1);
+  // Un compte qui réserve : notifié comme avant
+  assert.equal((await f.reserve('marc', f.ids.lampe)).status, 200);
+  await f.settle();
+  assert.equal(f.inbox('guillaume').at(-1).title, 'Marc a réservé un souhait');
+  // Une heure plus tard : de nouveau possible
+  f.app.clock.now += 60 * 60 * 1000;
+  assert.equal((await visitor.post(`/api/public/${token}/souhaits/${f.ids.livre}`, { firstName: 'Tante Jo' })).status, 200);
+  await f.settle();
+  assert.equal(f.inbox('guillaume').at(-1).title, 'Tante Jo (lien public) a réservé un souhait');
+});
+
 test('envies : réservation et participation notifiées aux seuls membres qui voient les réservations (jamais le bénéficiaire, ni l\'auteur)', async (t) => {
   const f = await withWishes(t);
   assert.equal((await f.reserve('marc', f.ids.velo, { open: true })).status, 200);

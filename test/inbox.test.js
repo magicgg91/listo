@@ -10,6 +10,7 @@
 // pour la page et le téléphone (ni résumé ni rappel en double).
 
 import test from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { setTimeout as pause } from 'node:timers/promises';
 import { startTestApp, setupAdmin, addUser, login } from './helpers.js';
@@ -170,6 +171,26 @@ test('sans LISTO_PUSH ni appareil : modifications regroupées en une ligne, jama
   await f.tick(GROUP_MS);
   assert.deepEqual(await f.texts('guillaume'), ['Léa a ajouté 1 article dans « Courses »', 'Léa a fait 3 changements dans « Courses »']);
   assert.equal((await f.page('lea')).rows.length, 1, 'jamais ses propres changements');
+});
+
+test('arrêt de Listo (flushAll) : les modifications regroupées partent tout de suite, sans attendre la minute ; jamais deux fois (5 décembre 2026)', async (t) => {
+  const f = await withCourses(t);
+  await f.ops('lea', [{ type: 'item.create', listId: f.courses, itemId: fixed(2), name: 'Lait' }]);
+  await f.tick(1000);
+  assert.deepEqual(await f.texts('guillaume'), [], 'rien avant la fin de la minute');
+  assert.ok(f.app.ctx.notify.pending() > 0, 'un groupe en mémoire');
+  // docker stop / mise à jour : le groupe est remis avant la fermeture de la base
+  await f.app.ctx.notify.flushAll();
+  assert.equal(f.app.ctx.notify.pending(), 0);
+  assert.equal((await f.texts('guillaume')).length, 1);
+  assert.equal((await f.texts('marc')).length, 2, 'Marc : le partage et la modification');
+  assert.equal((await f.texts('lea')).length, 1, 'jamais l\'auteur (seulement son partage)');
+  // Plus rien d'autre ensuite : la minute passée ne le renvoie pas
+  await f.tick(GROUP_MS);
+  assert.equal((await f.texts('guillaume')).length, 1);
+  // server/index.js : à l'arrêt, flushAll est attendu AVANT la fermeture de la base
+  const index = fs.readFileSync(new URL('../server/index.js', import.meta.url), 'utf8');
+  assert.match(index, /await ctx\.notify\?\.flushAll\(3000\);\s*db\.close\(\);/);
 });
 
 test('sans LISTO_PUSH : chacun son tour, note partagée puis modifiée (titre relu, jamais le texte)', async (t) => {

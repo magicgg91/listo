@@ -36,6 +36,7 @@ import {
 } from './webpush.js';
 import { translate, intlTag, DEFAULT_LOCALE } from '../public/js/i18n.js';
 import { consoleLocale } from './config.js';
+import { cutText } from './text.js';
 
 // --- Services de push autorisés ---
 // Sources (documentation officielle, relevée le 10 novembre 2026) :
@@ -136,13 +137,14 @@ export function loadOrCreateVapidKeys(file, { locale = DEFAULT_LOCALE } = {}) {
 // - locale : langue du destinataire (server/locale.js, userLocale), qui
 //   donne la balise « lang » (« fr-FR »).
 // Le texte est raccourci au besoin : le message reste sous 4 ko chiffré.
+// La coupe ne tombe jamais au milieu d'un emoji (server/text.js).
 export function buildMessage({ title, body = '', navigate, tag = null, locale = DEFAULT_LOCALE }) {
-  const notification = { title: String(title).slice(0, 120), lang: intlTag(locale), dir: 'ltr', navigate };
+  const notification = { title: cutText(title, 120), lang: intlTag(locale), dir: 'ltr', navigate };
   if (body) notification.body = String(body);
   if (tag) notification.tag = String(tag);
   let text = JSON.stringify({ web_push: 8030, notification });
   while (Buffer.byteLength(text) > MAX_PLAINTEXT_BYTES && notification.body) {
-    notification.body = `${notification.body.slice(0, Math.max(0, notification.body.length - 50))}…`;
+    notification.body = `${cutText(notification.body, Math.max(0, notification.body.length - 50))}…`;
     if (notification.body.length <= 1) delete notification.body;
     text = JSON.stringify({ web_push: 8030, notification });
   }

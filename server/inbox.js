@@ -54,6 +54,7 @@ import { timeLabel } from '../public/js/due-time.js';
 import { noteTitle } from '../public/js/notes.js';
 import { wishListOf, beneficiaryId } from '../public/js/wishes.js';
 import { userLocale } from './locale.js';
+import { cutText } from './text.js';
 import { noteAccess } from './notes.js';
 import { projectAccess } from './projects.js';
 import { createFeatures, LISTS_NOT_ALLOWED } from './features.js';
@@ -79,9 +80,9 @@ const CATEGORY_LABELS = {
   sharing: 'notifications.sujet.partage',
 };
 
-// Texte court (valeur gardée en base) : chaîne, coupée
-const text = (value, max = 200) => (typeof value === 'string' ? value.slice(0, max) : '');
-const names = (value) => (Array.isArray(value) ? value.filter((v) => typeof v === 'string').map((v) => v.slice(0, 120)) : []);
+// Texte court (valeur gardée en base) : chaîne, coupée sans casser un emoji
+const text = (value, max = 200) => (typeof value === 'string' ? cutText(value, max) : '');
+const names = (value) => (Array.isArray(value) ? value.filter((v) => typeof v === 'string').map((v) => cutText(v, 120)) : []);
 const count = (value) => (Number.isSafeInteger(value) && value > 0 ? value : 0);
 
 // « Lait, Pain et 3 autres »

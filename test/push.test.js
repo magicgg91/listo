@@ -13,6 +13,7 @@ import { startTestApp, setupAdmin, addUser, login, tempDir, ORIGIN } from './hel
 import { checkEndpoint, checkKeys, fetchPush, preparePushKeys, loadOrCreateVapidKeys, buildMessage, MAX_DEVICES } from '../server/push.js';
 import { decryptMessage, verifyVapid, toB64url, generateVapidKeys, MAX_PLAINTEXT_BYTES } from '../server/webpush.js';
 import { loadConfig } from '../server/config.js';
+import { cutText } from '../server/text.js';
 
 // Faux appareil : une paire de clés et un secret, comme un navigateur
 function fakeDevice(endpoint = `https://fcm.googleapis.com/fcm/send/${crypto.randomBytes(12).toString('hex')}`) {
@@ -301,6 +302,33 @@ test('message : format Declarative Web Push, 4 ko au plus une fois chiffré (tex
   assert.equal(message.notification.title, 'Léa a modifié « Courses »');
   assert.equal(message.notification.navigate, 'https://listo.exemple.fr/#/listes/1');
   assert.ok(message.notification.body.endsWith('…'));
+});
+
+test('message : jamais coupé au milieu d\'un emoji (titre et texte ; 5 décembre 2026)', () => {
+  // Un emoji (2 unités), un emoji composé (famille, drapeau, peau) à cheval sur chaque coupe possible
+  const lone = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+  for (const emoji of ['😀', '👨‍👩‍👧', '🇫🇷', '👍🏽']) {
+    for (let pad = 0; pad < 12; pad++) {
+      const title = 'a'.repeat(119 - pad) + emoji.repeat(4);
+      const body = 'b'.repeat(pad) + emoji.repeat(3000);
+      const message = JSON.parse(buildMessage({ title, body, navigate: 'https://listo.exemple.fr/#/listes/1' }));
+      const { title: t2, body: b2 } = message.notification;
+      assert.ok(t2.length <= 120 && !lone.test(t2), `titre ${emoji} ${pad}`);
+      assert.ok(!lone.test(b2) && b2.endsWith('…'), `texte ${emoji} ${pad}`);
+      // Rien que des emoji entiers après les lettres
+      assert.equal(t2.replace(/^a*/, '').replaceAll(emoji, ''), '', `titre ${emoji} ${pad}`);
+      assert.equal(b2.replace(/^b*/, '').slice(0, -1).replaceAll(emoji, ''), '', `texte ${emoji} ${pad}`);
+    }
+  }
+});
+
+test('cutText : coupe entre deux caractères entiers, garde un texte court tel quel', () => {
+  assert.equal(cutText('Café', 10), 'Café');
+  assert.equal(cutText('ab😀', 3), 'ab');
+  assert.equal(cutText('ab😀c', 4), 'ab😀');
+  assert.equal(cutText('👨‍👩‍👧x', 5), '');
+  assert.equal(cutText('e\u0301e', 1), '', 'lettre et accent combinant restent ensemble');
+  assert.equal(cutText(42, 5), '42');
 });
 
 // --- Fonction coupée ---

@@ -141,6 +141,27 @@ test('description (card.describe) et case cochée (card.task) : mêmes droits qu
   await matrix(h, (cardId) => ({ type: 'card.task', cardId, index: 0, text: 'Relire', checked: true }), { setup: { description: '- [ ] Relire' } });
 });
 
+test('card.create avec description (5 décembre 2026) : texte en version 1, une seule ligne d\'historique ; description invalide : rien d\'écrit ; lecteur : refusé', async (t) => {
+  const h = await household(t);
+  const p = await h.project();
+  const cardId = uuid();
+  assert.equal((await h.one('hugo', { type: 'card.create', projectId: p.projectId, cardId, columnId: p.col, title: 'Article', description: '- [ ] Relire' })).status, 200);
+  const row = h.cardRow(cardId);
+  assert.deepEqual([row.description, row.description_version, row.description_by], ['- [ ] Relire', 1, h.people.hugo.id]);
+  assert.deepEqual(h.app.db.prepare('SELECT type FROM card_events WHERE card_id = ?').pluck().all(cardId), ['create']);
+  // La version 1 se modifie ensuite comme d'habitude
+  assert.equal((await h.one('hugo', { type: 'card.describe', cardId, description: 'Autre', baseVersion: 1 })).status, 200);
+  assert.equal(h.cardRow(cardId).description_version, 2);
+  // Description trop longue ou pas un texte : refus, aucune carte
+  for (const description of ['x'.repeat(20001), 42]) {
+    const bad = uuid();
+    assert.equal((await h.one('lea', { type: 'card.create', projectId: p.projectId, cardId: bad, columnId: p.col, title: 'Article', description })).status, 400);
+    assert.equal(h.cardRow(bad), undefined);
+  }
+  // « Lecture seule » : ne crée pas de carte, avec ou sans description
+  assert.equal((await h.one('marc', { type: 'card.create', projectId: p.projectId, cardId: uuid(), columnId: p.col, title: 'Article', description: 'Texte' })).status, 403);
+});
+
 test('liens (link.create, link.update, link.delete) : mêmes droits que modifier la carte', async (t) => {
   const h = await household(t);
   await matrix(h, (cardId) => ({ type: 'link.create', cardId, linkId: uuid(), title: 'Dépôt', url: 'https://github.com/Bubka/2FAuth' }));

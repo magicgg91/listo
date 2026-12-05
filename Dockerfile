@@ -15,7 +15,7 @@
 # exactement de la même base, vérifiée. Dependabot propose chaque semaine une
 # pull request quand une nouvelle version de node:24-slim sort (correctifs) ;
 # le passage à une nouvelle version majeure se fait à la main (voir le README).
-FROM node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+FROM node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
 
 ENV NODE_ENV=production
 WORKDIR /app

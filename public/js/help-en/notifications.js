@@ -75,6 +75,7 @@ export default {
       title: 'Limits and wish lists',
       blocks: [{ ul: [
         "At most 30 phone notifications per person per hour (the due-date summary doesn't count); the Notifications page has no such cap.",
+        "Public link of a wish list: at most 10 notifications per hour for reservations by visitors without an account, and only one for the same visitor and the same wish; beyond that, the reservation still shows in the list.",
         "If you already have the list open on screen when someone changes it, you're not notified: you've seen it.",
         "Wish list: the person it's for never gets anything, neither on their devices nor on their Notifications page, about a reservation or a contribution, nor what others add to their list. The surprise is kept. A visitor using the public link, without an account, never gets notifications.",
       ] }],

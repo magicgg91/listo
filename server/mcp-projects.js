@@ -1346,8 +1346,13 @@ export function createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
       const base = { projectId: project.id, cardId: plan.cardId };
       const afterId = plan.top ? (lastTop.get(plan.column.id) ?? null) : undefined;
       if (plan.top) lastTop.set(plan.column.id, plan.cardId);
-      ops.push({ type: 'card.create', ...base, columnId: plan.column.id, title: plan.title, ...(plan.labelIds ? { labelIds: plan.labelIds } : {}), ...(afterId !== undefined ? { afterId } : {}) });
-      if (plan.description) ops.push({ type: 'card.describe', ...base, baseVersion: 1, description: plan.description });
+      // La description part avec la carte : une seule ligne d'historique,
+      // description en version 1 (comme une carte créée dans l'application)
+      ops.push({
+        type: 'card.create', ...base, columnId: plan.column.id, title: plan.title,
+        ...(plan.description ? { description: plan.description } : {}),
+        ...(plan.labelIds ? { labelIds: plan.labelIds } : {}), ...(afterId !== undefined ? { afterId } : {}),
+      });
       if (plan.due || plan.priority) {
         ops.push({ type: 'card.update', ...base, ...(plan.due ? { due: { date: plan.due.date, time: plan.due.time, reminders: plan.due.reminders } } : {}), ...(plan.priority ? { priority: plan.priority } : {}) });
       }

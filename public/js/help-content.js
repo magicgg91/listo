@@ -1148,6 +1148,7 @@ export const GUIDE = [
         title: 'Limites et listes d\'envies',
         blocks: [{ ul: [
           'Au plus 30 notifications du téléphone par personne et par heure (le résumé des échéances ne compte pas) ; la page Notifications n\'a pas ce plafond.',
+          'Lien public d\'une liste d\'envies : au plus 10 notifications par heure pour les réservations des visiteurs sans compte, et une seule pour le même visiteur et le même souhait ; au-delà, la réservation reste visible dans la liste.',
           'Si vous avez déjà la liste ouverte à l\'écran quand quelqu\'un la modifie, vous n\'êtes pas prévenu : vous l\'avez vu.',
           'Liste d\'envies : la personne à qui elle est destinée ne reçoit jamais rien, ni sur ses appareils ni dans sa page Notifications, qui parle d\'une réservation ou d\'une participation, ni ce que les autres ajoutent dans sa liste. La surprise est préservée. Un visiteur du lien public, sans compte, ne reçoit jamais de notification.',
         ] }],

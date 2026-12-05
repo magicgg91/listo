@@ -480,7 +480,8 @@ test('create_cards : rôles ; étiquettes, personnes, échéance, « Fait », li
   assert.deepEqual(out.cards.map((c) => [c.title, c.column]), [['Proxmox 9', 'Relecture'], ['Premier', 'Relecture'], ['Deuxième', 'Relecture']]);
   const first = f.card(out.cards[0].id);
   assert.equal(first.created_by, f.people.hugo.id, 'au nom du compte');
-  assert.deepEqual([first.due_date, first.due_time, first.reminders, first.due_done, first.description_version], ['2026-12-01', '18:00', 'b60', 1, 2], 'ancien champ remind_before accepté');
+  assert.deepEqual([first.due_date, first.due_time, first.reminders, first.due_done, first.description_version], ['2026-12-01', '18:00', 'b60', 1, 1], 'ancien champ remind_before accepté ; description en version 1');
+  assert.equal(first.description, '- [ ] relire\n- [ ] publier');
   assert.deepEqual(f.app.db.prepare('SELECT user_id FROM card_assignees WHERE card_id = ? ORDER BY position').pluck().all(first.id), [f.people.lea.id, f.people.hugo.id]);
   assert.deepEqual(f.app.db.prepare('SELECT url, title FROM card_links WHERE card_id = ?').all(first.id), [{ url: 'https://example.org/a', title: 'Source' }]);
   const order = data(await hugo.tool('read_project', { project_id: f.projectId, column: 'Relecture' })).cards.map((c) => c.title);
@@ -489,6 +490,12 @@ test('create_cards : rôles ; étiquettes, personnes, échéance, « Fait », li
   const events = f.app.db.prepare('SELECT type, source, params FROM card_events WHERE card_id = ? ORDER BY id').all(first.id);
   assert.ok(events.length >= 5 && events.every((e) => e.source === 'mcp'));
   assert.ok(events.every((e) => !e.params.includes('Proxmox 9')));
+  // La description part avec la carte : pas de ligne « a modifié la description » (5 décembre 2026)
+  assert.equal(events.filter((e) => e.type === 'describe').length, 0, JSON.stringify(events));
+  assert.equal(events[0].type, 'create');
+  const plainCard = data(await hugo.tool('create_cards', { project_id: f.projectId, cards: [{ column: 'Relecture', title: 'Avec texte', description: 'Un texte' }] })).cards[0];
+  assert.deepEqual(f.app.db.prepare('SELECT type FROM card_events WHERE card_id = ? ORDER BY id').pluck().all(plainCard.id), ['create'], 'une seule ligne d\'historique');
+  assert.equal(f.card(plainCard.id).description_version, 1);
   const history = data(await hugo.tool('read_card', { card_id: first.id, history: true })).card.history;
   assert.ok(history.some((line) => /^Hugo a créé la carte dans « Relecture » \(assistant IA\)$/u.test(plain(line.text))), JSON.stringify(history));
 });

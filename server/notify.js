@@ -114,6 +114,7 @@
 // Les visiteurs du lien public n'ont pas de compte : ils ne reçoivent rien.
 
 import { buildMessage } from './push.js';
+import { cutText } from './text.js';
 import { wishListOf, beneficiaryId, seesReservations } from '../public/js/wishes.js';
 import { timeLabel } from '../public/js/due-time.js';
 import { reminderMoments, momentKey, readReminders } from '../public/js/reminders.js';
@@ -138,6 +139,14 @@ export const DIGEST_LATEST_HOUR = 12;   // …et jusqu'à midi (serveur arrêté
 export const DIGEST_EVERY_MS = 60 * 1000;
 export const REMIND_LATE_MS = 30 * 60 * 1000; // rappel encore envoyé jusqu'à 30 min après son moment
 export const NOTE_QUIET_MS = 15 * 60 * 1000;  // notes : une notification par note et par personne par quart d'heure
+// Lien public d'une liste d'envies : un visiteur sans compte ne peut pas
+// noyer les membres sous les notifications (réserver, annuler, recommencer ;
+// changer d'adresse ou de navigateur). Au plus 10 notifications venues des
+// visiteurs par liste et par heure, et une seule par heure pour le même
+// visiteur et le même souhait. Au-delà, la réservation reste visible dans
+// la liste, mais rien n'est ajouté à la page Notifications ni envoyé au
+// téléphone (5 décembre 2026).
+export const VISITOR_WISH_NOTIFY_MAX = 10;
 const NOTE_EXCERPT_MAX = 100;                  // début du texte d'une note (détail)
 
 // Jour local (heure du serveur, variable TZ) : « 2026-11-12 »
@@ -326,6 +335,8 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
 
   // --- Plafond : 30 par personne et par heure (en mémoire) ---
   const sentAt = new Map(); // compte -> dates des derniers envois
+  const visitorWishAt = new Map(); // liste -> dates des notifications venues des visiteurs
+  const visitorWishSeen = new Map(); // `${empreinte du jeton}:${souhait}` -> date (jamais le jeton)
   function underCap(userId) {
     const recent = (sentAt.get(userId) ?? []).filter((time) => time > ctx.now() - HOUR);
     sentAt.set(userId, recent);
@@ -535,12 +546,15 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
   }
 
   // Envoie les groupes dont la fenêtre de 60 s est passée (listes), puis
-  // ceux des notes qui sont mûrs
-  async function flushDue() {
-    await Promise.all([flushLists(), flushNotes(), flushProjects(), flushAppointments()]);
+  // ceux des notes qui sont mûrs.
+  // wait : la fenêtre de regroupement ; 0 à l'arrêt de Listo (flushAll),
+  // pour qu'un groupe gardé en mémoire ne soit pas perdu par un redémarrage
+  // (mise à jour). La règle « une fois par quart d'heure » reste vraie.
+  async function flushDue(wait = GROUP_MS) {
+    await Promise.all([flushLists(wait), flushNotes(wait), flushProjects(wait), flushAppointments(wait)]);
   }
-  async function flushLists() {
-    const due = [...groups.values()].filter((group) => ctx.now() - group.firstAt >= GROUP_MS);
+  async function flushLists(wait) {
+    const due = [...groups.values()].filter((group) => ctx.now() - group.firstAt >= wait);
     const work = [];
     for (const group of due) {
       groups.delete(`${group.userId}:${group.listId}`);
@@ -593,11 +607,11 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
   // Envoie les groupes de notes mûrs : une minute après la première
   // modification, et jamais deux fois en un quart d'heure pour la même
   // note et la même personne (le groupe attend la fin du quart d'heure)
-  async function flushNotes() {
+  async function flushNotes(wait) {
     const now = ctx.now();
     const work = [];
     for (const [key, group] of [...noteGroups]) {
-      if (now - group.firstAt < GROUP_MS) continue;
+      if (now - group.firstAt < wait) continue;
       if (now - (noteSentAt.get(key) ?? -Infinity) < NOTE_QUIET_MS) continue;
       noteGroups.delete(key);
       const note = allowedNote(group.userId, group.noteId, 'changes');
@@ -710,13 +724,13 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
   const people = (ids, locale) => peopleList(locale, ids.map((id) => q.name.get(id) ?? translate(locale, 'alertes.ancienMembre')));
   // Mûr ? une minute après la première action, et jamais deux fois en un
   // quart d'heure pour le même groupe et la même personne
-  const ripe = (group, sentKey, now) => now - group.firstAt >= GROUP_MS && now - (projectSentAt.get(sentKey) ?? -Infinity) >= NOTE_QUIET_MS;
+  const ripe = (group, sentKey, now, wait) => now - group.firstAt >= wait && now - (projectSentAt.get(sentKey) ?? -Infinity) >= NOTE_QUIET_MS;
 
-  async function flushProjects() {
+  async function flushProjects(wait) {
     const now = ctx.now();
     const work = [];
     for (const [key, group] of [...projectGroups]) {
-      if (!ripe(group, `p:${key}`, now)) continue;
+      if (!ripe(group, `p:${key}`, now, wait)) continue;
       projectGroups.delete(key);
       const project = allowedProject(group.userId, group.projectId, 'changes');
       if (!project || project.seen >= group.lastEventId) continue; // déjà vu
@@ -763,7 +777,7 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
       }
     }
     for (const [key, group] of [...cardGroups]) {
-      if (!ripe(group, `c:${key}`, now)) continue;
+      if (!ripe(group, `c:${key}`, now, wait)) continue;
       cardGroups.delete(key);
       const project = allowedProject(group.userId, group.projectId, 'changes');
       if (!project || project.seen >= group.lastEventId) continue;
@@ -894,11 +908,11 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
       COALESCE((SELECT muted_push FROM appointment_user_state s WHERE s.appointment_id = appointments.id AND s.user_id = :userId), 0) AS muted_push
     FROM appointments WHERE appointments.id = :id`);
 
-  async function flushAppointments() {
+  async function flushAppointments(wait) {
     const now = ctx.now();
     const work = [];
     for (const [key, group] of [...appointmentGroups]) {
-      if (now - group.firstAt < GROUP_MS) continue;
+      if (now - group.firstAt < wait) continue;
       if (now - (appointmentSentAt.get(key) ?? -Infinity) < NOTE_QUIET_MS) continue;
       appointmentGroups.delete(key);
       if (!settingsOf(group.userId).changes || !features.agendaOn(group.userId)) continue;
@@ -1003,7 +1017,25 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
   // --- c) Envies : réservation ou participation ---
   // recipients : membres qui voient les réservations (calculés par
   // server/reservations.js) ; actor : { userId } ou { visitorName }
+  // Une notification venue d'un visiteur du lien public peut-elle partir ?
+  // (VISITOR_WISH_NOTIFY_MAX ; tokenHash : l'empreinte de son jeton, déjà
+  // calculée par server/routes/public.js, gardée en mémoire une heure)
+  function visitorWishAllowed(listId, itemId, tokenHash) {
+    const now = ctx.now();
+    const seenKey = `${tokenHash ?? ''}:${itemId}`;
+    if ((visitorWishSeen.get(seenKey) ?? -Infinity) > now - HOUR) return false;
+    const times = (visitorWishAt.get(listId) ?? []).filter((t) => t > now - HOUR);
+    if (times.length >= VISITOR_WISH_NOTIFY_MAX) {
+      visitorWishAt.set(listId, times);
+      return false;
+    }
+    visitorWishAt.set(listId, [...times, now]);
+    visitorWishSeen.set(seenKey, now);
+    return true;
+  }
+
   function wish({ listId, itemId, kind, actor, recipients }) {
+    if (!actor.userId && !visitorWishAllowed(listId, itemId, actor.tokenHash)) return;
     for (const userId of new Set(recipients)) {
       const list = allowed(userId, listId, 'wishes', actor.userId ?? null);
       if (!list) continue;
@@ -1020,7 +1052,8 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
         textKey: kind === 'join' ? 'wish.join' : 'wish.reserve',
         params: actor.userId
           ? { actor: q.name.get(actor.userId) ?? null, visitor: false, item: fullName, list: list.name }
-          : { actor: String(actor.visitorName ?? '').slice(0, 40), visitor: true, item: fullName, list: list.name },
+          : { actor: cutText(actor.visitorName ?? '', 80), visitor: true, // 40 caractères au plus (reservations.js), soit 80 unités : jamais coupé en pratique
+            item: fullName, list: list.name },
         targetType: 'item',
         targetId: itemId,
       };
@@ -1259,6 +1292,20 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
   // résumé des échéances chaque minute, et une première fois peu après le
   // démarrage (serveur redémarré après 8 h)
   const timer = setInterval(() => { flushDue().catch(() => {}); }, FLUSH_EVERY_MS);
+  // À l'arrêt de Listo (server/index.js) : les groupes en attente partent
+  // tout de suite, sans attendre leur minute ; au plus `limitMs` (Docker
+  // laisse 10 s avant de forcer l'arrêt), puis l'arrêt continue quoi qu'il
+  // arrive. Les notifications déjà écrites dans la page Notifications le
+  // restent ; seul l'envoi au téléphone peut être interrompu.
+  async function flushAll(limitMs = 4000) {
+    let timeout;
+    const late = new Promise((resolve) => { timeout = setTimeout(resolve, limitMs); timeout.unref?.(); });
+    try {
+      await Promise.race([flushDue(0).catch(() => {}), late]);
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
   timer.unref?.();
   const digestTimer = setInterval(() => {
     runDigest().catch(() => {});
@@ -1272,7 +1319,7 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
   firstDigest.unref?.();
 
   return {
-    activity, assigned, wish, sharing, flushDue, runDigest, runReminders, settingsOf, setSettings, mutedLists, setMuted, isMember,
+    activity, assigned, wish, sharing, flushDue, flushAll, runDigest, runReminders, settingsOf, setSettings, mutedLists, setMuted, isMember,
     noteChanged, noteShared, mutedNotes, setNoteMuted, seesNote, projectActivity, projectShared, appointmentChanged, appointmentShared,
     pending: () => groups.size + noteGroups.size + projectGroups.size + cardGroups.size + appointmentGroups.size,
     prune: () => {
@@ -1280,6 +1327,8 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
       for (const [key, at] of noteSentAt) if (ctx.now() - at >= NOTE_QUIET_MS) noteSentAt.delete(key);
       for (const [key, at] of projectSentAt) if (ctx.now() - at >= NOTE_QUIET_MS) projectSentAt.delete(key);
       for (const [key, at] of appointmentSentAt) if (ctx.now() - at >= NOTE_QUIET_MS) appointmentSentAt.delete(key);
+      for (const [key, at] of visitorWishSeen) if (ctx.now() - at >= HOUR) visitorWishSeen.delete(key);
+      for (const [key, times] of visitorWishAt) if (!times.some((t) => t > ctx.now() - HOUR)) visitorWishAt.delete(key);
     },
     stop: () => {
       clearInterval(timer);

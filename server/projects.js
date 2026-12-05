@@ -214,6 +214,8 @@ export function createProjectService(ctx, { OpError }) {
     projectCardIds: db.prepare('SELECT id FROM cards WHERE project_id = ?').pluck(),
     insertCard: db.prepare(`INSERT INTO cards (id, project_id, column_id, position, title, created_by, created_at, updated_at, updated_by)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`),
+    // Description donnée à la création : version 1, sans ligne d'historique de plus
+    firstDescription: db.prepare('UPDATE cards SET description = ?, description_by = ?, description_at = ? WHERE id = ?'),
     renameCard: db.prepare('UPDATE cards SET title = ?, updated_at = ?, updated_by = ? WHERE id = ?'),
     placeCard: db.prepare('UPDATE cards SET column_id = ?, position = ?, updated_at = ?, updated_by = ? WHERE id = ?'),
     // Renumérotation d'une colonne : la date change aussi (les autres
@@ -1049,12 +1051,18 @@ export function createProjectService(ctx, { OpError }) {
       const title = cardTitleOf(op.title);
       const column = targetColumn(project, op.columnId);
       const labels = op.labelIds === undefined ? [] : cardLabelsOf(project, op.labelIds);
+      // Description facultative (un assistant IA crée une carte avec son
+      // texte) : écrite avec la carte, en version 1, sous la seule ligne
+      // « a créé la carte » de l'historique, comme une carte de l'application
+      const description = op.description === undefined ? '' : cleanDescription(op.description);
+      if (description === null) throw new OpError(400, 'ops.descriptionInvalide', { max: CARD_DESCRIPTION_MAX });
       requireCardRoom(project);
       const after = afterCardOf(project, op.afterId);
       const now = nowIso();
       const place = placeFor(q.columnCards.all(column.id), id, after);
       for (const row of place.renumber ?? []) q.renumberCard.run(row.position, now, row.id);
       q.insertCard.run(id, project.id, column.id, place.position, title, user.id, now, now, user.id);
+      if (description) q.firstDescription.run(description, user.id, now, id);
       const card = q.card.get(id);
       const eventId = logEvent(card, user, 'create', { column: column.id, columnName: column.name }, meta.source);
       for (const labelId of labels) q.addCardLabel.run(id, labelId);

@@ -122,7 +122,8 @@ console.log(translate(lang, 'demarrage.sauvegardes', { path: ctx.backups.dir }))
 
 // Arrêt propre (docker stop, mise à jour par « docker compose up -d »,
 // Ctrl+C) : plus de nouvelle connexion, flux temps réel fermés, requêtes en
-// cours terminées, puis la base est fermée avant de quitter. Rien n'est coupé
+// cours terminées, notifications en attente envoyées, puis la base est
+// fermée avant de quitter. Rien n'est coupé
 // au milieu d'une écriture.
 let stopping = false;
 function shutdown(signal) {
@@ -130,7 +131,10 @@ function shutdown(signal) {
   stopping = true;
   console.log(translate(lang, 'demarrage.signal', { signal }));
   ctx.stop();                    // ménage, sauvegarde programmée, flux temps réel
-  server.close(() => {
+  server.close(async () => {
+    // Notifications regroupées encore en mémoire : envoyées avant de fermer
+    // la base (3 s au plus), sinon une mise à jour les ferait perdre
+    await ctx.notify?.flushAll(3000);
     db.close();
     console.log(translate(lang, 'demarrage.arret'));
     process.exit(0);

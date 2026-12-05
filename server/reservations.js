@@ -390,7 +390,8 @@ export function createReservationService(ctx) {
       return taken ? 'join' : 'reserve';
     })();
     notifyViewers(listId);
-    pushToViewers(listId, item.id, kind, { visitorName: name });
+    // tokenHash : pour ne pas notifier deux fois le même visiteur pour le même souhait (server/notify.js)
+    pushToViewers(listId, item.id, kind, { visitorName: name, tokenHash });
   }
 
   // Quitter SA participation (le jeton prouve qu'elle est la sienne)

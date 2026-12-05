@@ -5,7 +5,7 @@
 // rien d'effacé, cochés devenus « Reçus », et confidentialité intacte : après
 // la conversion, le destinataire ne reçoit aucune réservation, par aucun canal.
 //
-// Foyer : Guillaume (Admin, propriétaire), Léa (lecture seule sur « Maison »),
+// Foyer : Gabriel (Admin, propriétaire), Léa (lecture seule sur « Maison »),
 // Marie (« Peut modifier »), Paul (lecture seule), Zoé (compte désactivé).
 
 import { test } from 'node:test';
@@ -23,8 +23,8 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function household(t, options = {}) {
   const app = await startTestApp(t, options);
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume, guillaumeId: 1 };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel, gabrielId: 1 };
   for (const name of ['lea', 'marie', 'paul', 'zoe']) {
     people[`${name}Id`] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name[0].toUpperCase() + name.slice(1), people[`${name}Id`]);
@@ -34,7 +34,7 @@ async function household(t, options = {}) {
   const ops = async (client, list) => (await client.post('/api/ops', { ops: list.map((op) => ({ id: uuid(), ...op })) })).body.results;
   const one = async (client, op) => (await ops(client, [op]))[0];
   const ids = { maison: uuid(), courses: uuid(), ampoule: uuid(), peinture: uuid(), lait: uuid() };
-  const res = await ops(guillaume, [
+  const res = await ops(gabriel, [
     { type: 'list.create', listId: ids.maison, name: 'Maison', listType: 'tasks', priorityEnabled: false, dueEnabled: true },
     { type: 'item.create', listId: ids.maison, itemId: ids.ampoule, name: 'Ampoule', quantity: '3', note: 'E27' },
     { type: 'item.update', itemId: ids.ampoule, dueDate: '2026-11-05' },
@@ -45,7 +45,7 @@ async function household(t, options = {}) {
   ]);
   assert.deepEqual(res.map((r) => r.status), res.map(() => 200), JSON.stringify(res));
   const access = { [people.leaId]: 'lecture', [people.marieId]: 'modification', [people.paulId]: 'lecture' };
-  assert.equal((await guillaume.request('PUT', `/api/lists/${ids.maison}/members`, { userIds: Object.keys(access).map(Number), access })).status, 200);
+  assert.equal((await gabriel.request('PUT', `/api/lists/${ids.maison}/members`, { userIds: Object.keys(access).map(Number), access })).status, 200);
   // Zoé : compte désactivé
   app.db.prepare('UPDATE users SET active = 0 WHERE id = ?').run(people.zoeId);
   const convert = (client, listId, body = {}) => client.post(`/api/lists/${listId}/wishes`, body);
@@ -69,34 +69,34 @@ test('droits : seul le propriétaire convertit ; contributeur, invité et non-me
   assert.equal((await h.convert(h.zoe, h.ids.courses)).status, 401, 'compte désactivé : plus de session');
   const outsider = await h.convert(h.lea, h.ids.courses);
   assert.deepEqual([outsider.status, outsider.body.error], [404, 'Liste introuvable.'], 'non-membre : comme une liste inconnue');
-  assert.equal((await h.convert(h.guillaume, uuid())).status, 404);
+  assert.equal((await h.convert(h.gabriel, uuid())).status, 404);
   assert.equal(h.dbState(h.ids.maison), before, 'rien n\'a changé');
   // Par la file d'attente : toujours refusé (la conversion passe par sa route, en ligne)
-  assert.equal((await h.one(h.guillaume, { type: 'list.update', listId: h.ids.maison, listType: 'wishes' })).status, 400);
+  assert.equal((await h.one(h.gabriel, { type: 'list.update', listId: h.ids.maison, listType: 'wishes' })).status, 400);
   // Le propriétaire : accepté
-  const ok = await h.convert(h.guillaume, h.ids.maison);
+  const ok = await h.convert(h.gabriel, h.ids.maison);
   assert.equal(ok.status, 200, ok.text);
   assert.equal(ok.body.list.type, 'wishes');
   // Sens inverse : toujours refusé ; une seconde conversion aussi
   for (const listType of ['tasks', 'shopping']) {
-    const back = await h.one(h.guillaume, { type: 'list.update', listId: h.ids.maison, listType });
+    const back = await h.one(h.gabriel, { type: 'list.update', listId: h.ids.maison, listType });
     assert.deepEqual([back.status, back.error], [400, WISHES_FIXED], listType);
   }
-  assert.equal((await h.one(h.guillaume, { type: 'list.update', listId: h.ids.maison, forUserId: h.leaId })).status, 400, 'destinataire figé');
-  assert.deepEqual([(await h.convert(h.guillaume, h.ids.maison, { forUserId: h.leaId })).status], [400]);
+  assert.equal((await h.one(h.gabriel, { type: 'list.update', listId: h.ids.maison, forUserId: h.leaId })).status, 400, 'destinataire figé');
+  assert.deepEqual([(await h.convert(h.gabriel, h.ids.maison, { forUserId: h.leaId })).status], [400]);
   assert.equal(h.app.db.prepare('SELECT for_user_id FROM lists WHERE id = ?').pluck().get(h.ids.maison), null, '« Moi » : toujours sans destinataire');
 });
 
 test('destinataire : compte inactif, moi-même, prénom vide ou trop long, les deux à la fois : refusés, et rien ne change', async (t) => {
   const h = await household(t);
-  const share = await h.guillaume.request('PUT', `/api/lists/${h.ids.maison}/share`, {});
+  const share = await h.gabriel.request('PUT', `/api/lists/${h.ids.maison}/share`, {});
   assert.equal(share.status, 201);
   const before = h.dbState(h.ids.maison);
   const cases = [
     [{ forUserId: h.zoeId }, 'Utilisateur inconnu ou désactivé.'],
     [{ forUserId: 999 }, 'Utilisateur inconnu ou désactivé.'],
     [{ forUserId: 'abc' }, 'Utilisateur inconnu ou désactivé.'],
-    [{ forUserId: h.guillaumeId }, 'Pour vous-même, choisissez « Moi ».'],
+    [{ forUserId: h.gabrielId }, 'Pour vous-même, choisissez « Moi ».'],
     [{ forName: '' }, 'Prénom invalide (1 à 80 caractères).'],
     [{ forName: '   ' }, 'Prénom invalide (1 à 80 caractères).'],
     [{ forName: 'x'.repeat(81) }, 'Prénom invalide (1 à 80 caractères).'],
@@ -105,38 +105,38 @@ test('destinataire : compte inactif, moi-même, prénom vide ou trop long, les d
     [{ priorityEnabled: 'oui' }, 'Réglage « Priorité » invalide.'],
   ];
   for (const [body, error] of cases) {
-    const res = await h.convert(h.guillaume, h.ids.maison, body);
+    const res = await h.convert(h.gabriel, h.ids.maison, body);
     assert.deepEqual([res.status, res.body.error], [400, error], JSON.stringify(body));
     assert.equal(h.dbState(h.ids.maison), before, `${JSON.stringify(body)} : rien n'a changé (type, destinataire, membres, lien public)`);
   }
   // Prénom de 80 caractères : accepté
-  assert.equal((await h.convert(h.guillaume, h.ids.maison, { forName: 'é'.repeat(80) })).status, 200);
+  assert.equal((await h.convert(h.gabriel, h.ids.maison, { forName: 'é'.repeat(80) })).status, 200);
   assert.equal(h.app.db.prepare('SELECT for_name FROM lists WHERE id = ?').pluck().get(h.ids.maison), 'é'.repeat(80));
 });
 
 test('atomicité : une panne au milieu de la conversion ne laisse rien de changé (ni type, ni destinataire, ni membre, ni lien)', async (t) => {
   const h = await household(t);
-  assert.equal((await h.guillaume.request('PUT', `/api/lists/${h.ids.maison}/share`, {})).status, 201);
+  assert.equal((await h.gabriel.request('PUT', `/api/lists/${h.ids.maison}/share`, {})).status, 201);
   const before = h.dbState(h.ids.maison);
   // Dernière étape de la transaction (arrêt du lien public) qui tombe en panne
   const real = h.app.ctx.shares.stopForList;
   h.app.ctx.shares.stopForList = () => { throw new Error('panne simulée'); };
-  const res = await h.convert(h.guillaume, h.ids.maison, { forUserId: h.leaId });
+  const res = await h.convert(h.gabriel, h.ids.maison, { forUserId: h.leaId });
   h.app.ctx.shares.stopForList = real;
   assert.equal(res.status, 500);
   assert.equal(h.dbState(h.ids.maison), before, 'tout est revenu en arrière');
-  assert.equal((await h.listOf(h.guillaume, h.ids.maison)).type, 'tasks');
+  assert.equal((await h.listOf(h.gabriel, h.ids.maison)).type, 'tasks');
 });
 
 test('conversion vers un compte : type et destinataire ensemble, destinataire passé de lecture seule à « Peut modifier », lecteur de la liste, lien public arrêté', async (t) => {
   const h = await household(t);
-  const share = await h.guillaume.request('PUT', `/api/lists/${h.ids.maison}/share`, {});
+  const share = await h.gabriel.request('PUT', `/api/lists/${h.ids.maison}/share`, {});
   const token = share.body.share.url.split('/p/')[1];
   assert.equal((await h.app.client().get(`/api/public/${token}`)).status, 200);
-  assert.ok((await h.listOf(h.guillaume, h.ids.maison)).publicLink, 'lien en cours avant');
+  assert.ok((await h.listOf(h.gabriel, h.ids.maison)).publicLink, 'lien en cours avant');
   h.app.db.prepare('DELETE FROM list_reads WHERE list_id = ? AND user_id = ?').run(h.ids.maison, h.leaId);
 
-  const res = await h.convert(h.guillaume, h.ids.maison, { forUserId: h.leaId });
+  const res = await h.convert(h.gabriel, h.ids.maison, { forUserId: h.leaId });
   assert.equal(res.status, 200, res.text);
   const row = h.app.db.prepare('SELECT type, for_user_id, for_name, priority_enabled, due_enabled FROM lists WHERE id = ?').get(h.ids.maison);
   assert.deepEqual(row, { type: 'wishes', for_user_id: h.leaId, for_name: null, priority_enabled: 0, due_enabled: 1 }, 'priorité : réglage d\'avant gardé (désactivée) ; échéance gardée en base, ignorée');
@@ -146,10 +146,10 @@ test('conversion vers un compte : type et destinataire ensemble, destinataire pa
   assert.equal(h.app.db.prepare('SELECT access FROM list_members WHERE list_id = ? AND user_id = ?').pluck().get(h.ids.maison, h.paulId), 'lecture');
   // Lien public arrêté, et plus jamais possible
   assert.equal((await h.app.client().get(`/api/public/${token}`)).status, 404);
-  assert.equal((await h.listOf(h.guillaume, h.ids.maison)).publicLink ?? null, null);
+  assert.equal((await h.listOf(h.gabriel, h.ids.maison)).publicLink ?? null, null);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM public_shares WHERE list_id = ? AND revoked_at IS NULL').pluck().get(h.ids.maison), 0);
   // L'ancien lien est arrêté ; un nouveau lien peut être créé ensuite (lecture seule, sans réservations)
-  const fresh = await h.guillaume.request('PUT', `/api/lists/${h.ids.maison}/share`, {});
+  const fresh = await h.gabriel.request('PUT', `/api/lists/${h.ids.maison}/share`, {});
   assert.equal(fresh.status, 201);
   assert.notEqual(fresh.body.share.url.split('/p/')[1], token);
   // Vue de Léa : sa liste, « Pour vous », en « Peut modifier »
@@ -161,41 +161,41 @@ test('conversion vers un compte : type et destinataire ensemble, destinataire pa
   assert.ok(h.app.logs.some((l) => l.includes('list_type_changed') && l.includes('wishes')));
   assert.ok(h.app.logs.some((l) => l.includes('public_link_stopped')));
   // Le partage se modifie ensuite comme pour toute liste d'envies : Léa reste, en « Peut modifier »
-  assert.equal((await h.guillaume.request('PUT', `/api/lists/${h.ids.maison}/members`, { userIds: [h.marieId, h.paulId], access: {} })).status, 400);
-  assert.equal((await h.guillaume.request('PUT', `/api/lists/${h.ids.maison}/members`, { userIds: [h.leaId, h.marieId], access: { [h.leaId]: 'modification' } })).status, 200);
+  assert.equal((await h.gabriel.request('PUT', `/api/lists/${h.ids.maison}/members`, { userIds: [h.marieId, h.paulId], access: {} })).status, 400);
+  assert.equal((await h.gabriel.request('PUT', `/api/lists/${h.ids.maison}/members`, { userIds: [h.leaId, h.marieId], access: { [h.leaId]: 'modification' } })).status, 200);
 });
 
 test('destinataire qui n\'était pas membre : ajouté d\'office en « Peut modifier » ; « Moi » et personne sans compte : aucun membre ajouté', async (t) => {
   const h = await household(t);
-  assert.equal((await h.convert(h.guillaume, h.ids.courses, { forUserId: h.marieId, priorityEnabled: false })).status, 200);
+  assert.equal((await h.convert(h.gabriel, h.ids.courses, { forUserId: h.marieId, priorityEnabled: false })).status, 200);
   assert.equal(h.app.db.prepare('SELECT access FROM list_members WHERE list_id = ? AND user_id = ?').pluck().get(h.ids.courses, h.marieId), 'modification');
   assert.equal(h.app.db.prepare('SELECT priority_enabled FROM lists WHERE id = ?').pluck().get(h.ids.courses), 0, 'priorité désactivée sur demande');
   const marie = await h.listOf(h.marie, h.ids.courses);
   assert.deepEqual([marie.type, marie.isBeneficiary], ['wishes', true]);
 
   const other = { me: uuid(), lucas: uuid() };
-  await h.ops(h.guillaume, [
+  await h.ops(h.gabriel, [
     { type: 'list.create', listId: other.me, name: 'Pour moi', listType: 'tasks' },
     { type: 'list.create', listId: other.lucas, name: 'Pour Lucas', listType: 'tasks' },
   ]);
-  assert.equal((await h.convert(h.guillaume, other.me)).status, 200);
-  assert.equal((await h.convert(h.guillaume, other.lucas, { forName: '  Lucas  ' })).status, 200);
+  assert.equal((await h.convert(h.gabriel, other.me)).status, 200);
+  assert.equal((await h.convert(h.gabriel, other.lucas, { forName: '  Lucas  ' })).status, 200);
   const rows = h.app.db.prepare('SELECT id, for_user_id, for_name FROM lists WHERE id IN (?, ?) ORDER BY name').all(other.me, other.lucas);
   assert.deepEqual(rows.map((r) => [r.for_user_id, r.for_name]), [[null, 'Lucas'], [null, null]]);
   for (const id of Object.values(other)) assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM list_members WHERE list_id = ?').pluck().get(id), 1);
-  assert.equal((await h.listOf(h.guillaume, other.me)).isBeneficiary, true, '« Moi » : le propriétaire est le bénéficiaire');
+  assert.equal((await h.listOf(h.gabriel, other.me)).isBeneficiary, true, '« Moi » : le propriétaire est le bénéficiaire');
 });
 
 test('rien n\'est effacé : quantité, note, échéance, rayon, code-barres et magasin gardés ; coché devenu « Reçu » ; magasin caché (keptStore au propriétaire)', async (t) => {
   const h = await household(t);
   const items = (listId) => h.app.db.prepare('SELECT id, name, quantity, note, due_date, aisle_id, ean, checked, priority FROM items WHERE list_id = ? ORDER BY id').all(listId);
   const before = { maison: items(h.ids.maison), courses: items(h.ids.courses) };
-  assert.equal((await h.convert(h.guillaume, h.ids.maison, { forUserId: h.leaId })).status, 200);
-  assert.equal((await h.convert(h.guillaume, h.ids.courses)).status, 200);
+  assert.equal((await h.convert(h.gabriel, h.ids.maison, { forUserId: h.leaId })).status, 200);
+  assert.equal((await h.convert(h.gabriel, h.ids.courses)).status, 200);
   assert.deepEqual(items(h.ids.maison), before.maison);
   assert.deepEqual(items(h.ids.courses), before.courses);
   assert.equal(h.app.db.prepare('SELECT store_id FROM lists WHERE id = ?').pluck().get(h.ids.courses), 1, 'magasin gardé en base');
-  const courses = await h.listOf(h.guillaume, h.ids.courses);
+  const courses = await h.listOf(h.gabriel, h.ids.courses);
   assert.equal(courses.store, null);
   assert.equal(courses.keptStore.id, 1, 'le propriétaire seul garde la trace du magasin');
   // Coché : « Reçu » (zone « Reçus ») ; la bénéficiaire peut le décocher, Marie non
@@ -227,7 +227,7 @@ async function snapshotOf(client, listId) {
 
 test('confidentialité après conversion : la destinataire ne reçoit aucune réservation (lecture, synchronisation, temps réel, copie locale), strictement identique avant et après', async (t) => {
   const h = await household(t, { eventOptions: { keepaliveMs: 60 * 60 * 1000 } });
-  assert.equal((await h.convert(h.guillaume, h.ids.maison, { forUserId: h.leaId })).status, 200);
+  assert.equal((await h.convert(h.gabriel, h.ids.maison, { forUserId: h.leaId })).status, 200);
   // Flux temps réel brut de Léa et de Marie
   const streams = {};
   for (const name of ['lea', 'marie']) {
@@ -257,7 +257,7 @@ test('confidentialité après conversion : la destinataire ne reçoit aucune ré
   const reserve = (client, itemId, body = {}) => client.post(`/api/items/${itemId}/reservation`, body);
   assert.equal((await reserve(h.marie, h.ids.ampoule, { open: true })).status, 200);
   assert.equal((await reserve(h.paul, h.ids.ampoule)).status, 200);
-  assert.equal((await reserve(h.guillaume, h.ids.peinture)).status, 409, 'souhait déjà reçu : ne se réserve plus');
+  assert.equal((await reserve(h.gabriel, h.ids.peinture)).status, 409, 'souhait déjà reçu : ne se réserve plus');
   await pause(100);
   // Les proches voient la cotisation
   const marieSync = (await h.marie.get('/api/sync')).body;
@@ -285,7 +285,7 @@ test('ancien téléphone ou onglet resté ouvert : la synchronisation suivante l
   let state = fromSnapshot(JSON.parse(JSON.stringify(toSnapshot(loadSync(emptyState(), first), 'x'))));
   assert.equal(state.lists.get(h.ids.maison).type, 'tasks');
   h.app.clock.now += 60 * 1000;
-  assert.equal((await h.convert(h.guillaume, h.ids.maison, { forUserId: h.leaId })).status, 200);
+  assert.equal((await h.convert(h.gabriel, h.ids.maison, { forUserId: h.leaId })).status, 200);
   // Synchronisation partielle (depuis la dernière) : la liste revient avec son nouveau type
   const later = (await h.marie.get(`/api/sync?since=${encodeURIComponent(first.serverTime)}`)).body;
   state = mergeSync(state, later);

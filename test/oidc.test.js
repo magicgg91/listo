@@ -83,7 +83,7 @@ test('double authentification Listo activée et pas faite chez Authelia : le cod
   const fake = fakeAuthelia({ users: PEOPLE });
   const app = await oidcApp(t, fake);
   await setupAdmin(app);
-  app.db.prepare("UPDATE users SET totp_enabled = 1, totp_secret = 'x' WHERE username = 'guillaume'").run();
+  app.db.prepare("UPDATE users SET totp_enabled = 1, totp_secret = 'x' WHERE username = 'gabriel'").run();
   const browser = app.client();
   assert.equal(await signIn(browser, fake, 'admin2fa'), '/#/connexion?authelia=code');
   assert.equal((await browser.get('/api/me')).status, 401, 'pas de session avant le code');
@@ -254,7 +254,7 @@ test('Administration : l\'Admin voit la demande, l\'accepte (identifiant corrig�
   assert.deepEqual(Object.keys(request).sort(), ['createdAt', 'displayName', 'id', 'username'], 'jamais l\'identifiant interne d\'Authelia');
   // Identifiant invalide ou déjà pris : refusé
   assert.equal((await admin.post(`/api/admin/account-requests/${request.id}/accept`, { username: 'a b', displayName: 'X' })).status, 400);
-  assert.equal((await admin.post(`/api/admin/account-requests/${request.id}/accept`, { username: 'guillaume', displayName: 'X' })).status, 409);
+  assert.equal((await admin.post(`/api/admin/account-requests/${request.id}/accept`, { username: 'gabriel', displayName: 'X' })).status, 409);
   const accepted = await admin.post(`/api/admin/account-requests/${request.id}/accept`, { username: 'nouveau', displayName: 'Nouveau Venu' });
   assert.equal(accepted.status, 201);
   assert.equal(accepted.body.user.authelia, true);
@@ -355,7 +355,7 @@ test('double authentification Listo demandée après Authelia : la session reste
   const { generateTotpSecret, totpCode, totpStep } = await import('../server/totp.js');
   const { sealTotpSecret } = await import('../server/twofactor.js');
   const secret = generateTotpSecret();
-  app.db.prepare("UPDATE users SET totp_enabled = 1, totp_secret = ? WHERE username = 'guillaume'").run(sealTotpSecret(app.ctx, 1, secret));
+  app.db.prepare("UPDATE users SET totp_enabled = 1, totp_secret = ? WHERE username = 'gabriel'").run(sealTotpSecret(app.ctx, 1, secret));
   const browser = app.client();
   assert.equal(await signIn(browser, fake, 'admin2fa'), '/#/connexion?authelia=code');
   const code = totpCode(secret, totpStep(app.clock.now));
@@ -454,7 +454,7 @@ test('Claude depuis une session Authelia : reconfirmation par Authelia (même co
   assert.match(ok.body.redirect, /^https:\/\/claude\.ai\/api\/mcp\/auth_callback\?code=/);
   // Reconfirmation impossible depuis une session par mot de passe, ou sans session
   const local = app.client();
-  await login(local, 'guillaume', 'MotDePasseAdmin!');
+  await login(local, 'gabriel', 'MotDePasseAdmin!');
   assert.equal((await local.request('GET', `/oidc/connexion?confirmer=${requestId}`, undefined, {}, { redirect: 'manual' })).headers.get('location'), '/#/connexion?authelia=erreur');
   assert.equal((await app.client().request('GET', `/oidc/connexion?confirmer=${requestId}`, undefined, {}, { redirect: 'manual' })).headers.get('location'), '/#/connexion?authelia=erreur');
 });

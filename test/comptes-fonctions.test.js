@@ -48,12 +48,12 @@ async function ok(client, op) {
   return result;
 }
 
-// Guillaume (Admin), Léa et Zoé (Utilisateurs) ; mcp : assistants IA
+// Gabriel (Admin), Léa et Zoé (Utilisateurs) ; mcp : assistants IA
 async function family(t, { mcp = false } = {}) {
   const app = await startTestApp(t, { config: { mcp } });
-  const guillaume = await setupAdmin(app, { username: 'g.admin' });
-  const ids = { guillaume: app.db.prepare("SELECT id FROM users WHERE username = 'g.admin'").pluck().get() };
-  const h = { app, guillaume, ids };
+  const gabriel = await setupAdmin(app, { username: 'g.admin' });
+  const ids = { gabriel: app.db.prepare("SELECT id FROM users WHERE username = 'g.admin'").pluck().get() };
+  const h = { app, gabriel, ids };
   for (const [name, display] of [['lea', 'Léa'], ['zoe', 'Zoé']]) {
     ids[name] = await addUser(app.db, { username: `${name}.login`, password: pass(name), displayName: display });
     h[name] = app.client();
@@ -64,7 +64,7 @@ async function family(t, { mcp = false } = {}) {
 
 // Un invité créé par l'Admin, avec ses cases (allowed : facultatif)
 async function addGuest(h, name, display, allowed) {
-  const res = await h.guillaume.post('/api/admin/users', { username: `${name}.login`, displayName: display, role: 'guest', password: pass(name), ...(allowed ? { allowed } : {}) });
+  const res = await h.gabriel.post('/api/admin/users', { username: `${name}.login`, displayName: display, role: 'guest', password: pass(name), ...(allowed ? { allowed } : {}) });
   assert.equal(res.status, 201, res.text);
   h.app.db.prepare('UPDATE users SET must_change_password = 0 WHERE id = ?').run(res.body.user.id);
   h.ids[name] = res.body.user.id;
@@ -72,7 +72,7 @@ async function addGuest(h, name, display, allowed) {
   await login(h[name], `${name}.login`, pass(name));
   return res.body.user;
 }
-const setAllowed = (h, name, allowed, client = h.guillaume) => client.request('PATCH', `/api/admin/users/${h.ids[name]}`, { allowed });
+const setAllowed = (h, name, allowed, client = h.gabriel) => client.request('PATCH', `/api/admin/users/${h.ids[name]}`, { allowed });
 const row = (h, name) => h.app.db.prepare('SELECT notes_allowed, projects_allowed, projects_create, mcp_allowed, notes_enabled, projects_enabled FROM users WHERE id = ?').get(h.ids[name]);
 const listsRow = (h, name) => h.app.db.prepare('SELECT lists_allowed, lists_enabled FROM users WHERE id = ?').get(h.ids[name]);
 
@@ -215,7 +215,7 @@ test('migration 48 : quatre colonnes à 1 pour les comptes existants, 0 ou 1 seu
 
 test('nouveau compte : Utilisateur tout autorisé ; invité rien d\'autorisé ni d\'allumé ; cases choisies dans « Nouveau compte », allumées pour un invité ; journal', async (t) => {
   const h = await family(t);
-  const user = await h.guillaume.post('/api/admin/users', { username: 'paul.login', displayName: 'Paul', password: pass('paul') });
+  const user = await h.gabriel.post('/api/admin/users', { username: 'paul.login', displayName: 'Paul', password: pass('paul') });
   assert.equal(user.status, 201);
   assert.deepEqual(user.body.user.allowed, ALL);
   const max = await addGuest(h, 'max', 'Max');
@@ -229,7 +229,7 @@ test('nouveau compte : Utilisateur tout autorisé ; invité rien d\'autorisé ni
   assert.deepEqual((await h.ines.get('/api/sync')).body.features, { deadlines: true, lists: false, notes: false, projects: true, dictation: false }, 'cochés : allumés aussitôt');
   assert.deepEqual((await h.ines.get('/api/sync')).body.allowed, { ...NONE, projects: true });
   // Cases invalides : rien n'est créé
-  const bad = await h.guillaume.post('/api/admin/users', { username: 'x.login', role: 'user', password: pass('x'), allowed: { lists: false } });
+  const bad = await h.gabriel.post('/api/admin/users', { username: 'x.login', role: 'user', password: pass('x'), allowed: { lists: false } });
   assert.equal(bad.status, 400);
   assert.equal(h.app.db.prepare("SELECT COUNT(*) FROM users WHERE username = 'x.login'").pluck().get(), 0);
   const journal = h.app.logs.join('\n');
@@ -262,11 +262,11 @@ test('route des cases : Admin seulement ; invité allumé aussitôt, Utilisateur
   assert.equal((await setAllowed(h, 'zoe', { notes: true, projects: true })).status, 200);
   assert.deepEqual(row(h, 'zoe'), { notes_allowed: 1, projects_allowed: 1, projects_create: 1, mcp_allowed: 1, notes_enabled: 0, projects_enabled: 0 }, 'interrupteurs de Zoé inchangés');
   // Un Admin : pas de cases ; valeurs invalides : refusées, rien d'écrit
-  assert.equal((await h.guillaume.request('PATCH', `/api/admin/users/${h.ids.guillaume}`, { allowed: { notes: false } })).status, 400);
+  assert.equal((await h.gabriel.request('PATCH', `/api/admin/users/${h.ids.gabriel}`, { allowed: { notes: false } })).status, 400);
   assert.equal((await setAllowed(h, 'zoe', { notes: 'non' })).status, 400);
   assert.equal((await setAllowed(h, 'zoe', { lists: false })).status, 400);
   assert.equal((await setAllowed(h, 'zoe', {})).status, 400);
-  assert.equal((await h.guillaume.request('PATCH', '/api/admin/users/99999', { allowed: { notes: false } })).status, 404);
+  assert.equal((await h.gabriel.request('PATCH', '/api/admin/users/99999', { allowed: { notes: false } })).status, 404);
   const journal = h.app.logs.join('\n');
   assert.match(journal, /admin_access_changed admin="g\.admin" user="max\.login" ip="[^"]+" lists=0 agenda=0 notes=0 projects=1 create=0 mcp=0 previous="lists=0 agenda=0 notes=0 projects=0 create=0 mcp=0" turned_on="projects"/);
   assert.match(journal, /admin_access_changed admin="g\.admin" user="zoe\.login" ip="[^"]+" lists=1 agenda=1 notes=0 projects=0 create=1 mcp=1 previous="lists=1 agenda=1 notes=1 projects=1 create=1 mcp=1"/);
@@ -283,12 +283,12 @@ test('route des cases : Admin seulement ; invité allumé aussitôt, Utilisateur
 
 test('projets : autorisés × allumés (synchronisation, opérations, routes) ; non autorisés = refus nommé, rien d\'effacé', async (t) => {
   const h = await family(t);
-  await ok(h.guillaume, { type: 'account.features', projects: true });
+  await ok(h.gabriel, { type: 'account.features', projects: true });
   await addGuest(h, 'max', 'Max', { projects: true });
   const project = uuid();
   const cols = columns();
-  await ops(h.guillaume, [{ type: 'project.create', projectId: project, name: 'DomoPi', columns: cols }]);
-  assert.equal((await h.guillaume.request('PUT', `/api/projects/${project}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'contribution' } })).status, 200);
+  await ops(h.gabriel, [{ type: 'project.create', projectId: project, name: 'Bricolab', columns: cols }]);
+  assert.equal((await h.gabriel.request('PUT', `/api/projects/${project}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'contribution' } })).status, 200);
   const card = { type: 'card.create', projectId: project, columnId: cols[0].columnId, title: 'Carte' };
   const see = async () => (await h.max.get('/api/sync')).body.projectIds.includes(project);
   // Autorisés et allumés
@@ -315,7 +315,7 @@ test('projets : autorisés × allumés (synchronisation, opérations, routes) ; 
   assert.equal((await h.max.get('/api/sync')).body.cards.length, 1);
   // Famille : Zoé sans projets ne peut pas être ajoutée (nommée) ; son annuaire le dit
   assert.equal((await setAllowed(h, 'zoe', { projects: false })).status, 200);
-  const add = await h.guillaume.request('PUT', `/api/projects/${project}/members`, { userIds: [h.ids.max, h.ids.zoe] });
+  const add = await h.gabriel.request('PUT', `/api/projects/${project}/members`, { userIds: [h.ids.max, h.ids.zoe] });
   assert.deepEqual([add.status, add.body.error], [400, fr['ops.personneSansProjets'].replace('{name}', 'Zoé')]);
   const lea = (await h.lea.get('/api/users')).body.users;
   assert.deepEqual(lea.find((u) => u.id === h.ids.zoe).uses, { lists: true, notes: true, projects: false, agenda: true });
@@ -323,12 +323,12 @@ test('projets : autorisés × allumés (synchronisation, opérations, routes) ; 
 
 test('« Peut créer ses propres projets » : sans elle, ni créer, ni dupliquer (application et assistant IA) ; les projets partagés restent', async (t) => {
   const h = await family(t, { mcp: true });
-  await ok(h.guillaume, { type: 'account.features', projects: true });
+  await ok(h.gabriel, { type: 'account.features', projects: true });
   await addGuest(h, 'max', 'Max', { projects: true, mcp: true });
   const project = uuid();
   const cols = columns();
-  await ops(h.guillaume, [{ type: 'project.create', projectId: project, name: 'DomoPi', columns: cols }]);
-  await h.guillaume.request('PUT', `/api/projects/${project}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'contribution' } });
+  await ops(h.gabriel, [{ type: 'project.create', projectId: project, name: 'Bricolab', columns: cols }]);
+  await h.gabriel.request('PUT', `/api/projects/${project}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'contribution' } });
   const create = await one(h.max, { type: 'project.create', projectId: uuid(), name: 'À moi', columns: columns() });
   assert.deepEqual([create.status, create.error], [403, fr['ops.creationProjetInterdite']]);
   const duplicate = await one(h.max, { type: 'project.duplicate', projectId: project, newProjectId: uuid() });
@@ -358,12 +358,12 @@ test('« Peut créer ses propres projets » : sans elle, ni créer, ni dupliquer
 
 test('projets non autorisés : ni notification ni ligne de la page (même pas « Partage ») ; éteints : « Partage » seulement ; rappels de même', async (t) => {
   const h = await family(t);
-  await ok(h.guillaume, { type: 'account.features', projects: true });
+  await ok(h.gabriel, { type: 'account.features', projects: true });
   await addGuest(h, 'max', 'Max', { projects: true });
   const project = uuid();
   const cols = columns();
-  await ops(h.guillaume, [{ type: 'project.create', projectId: project, name: 'DomoPi', columns: cols }]);
-  await h.guillaume.request('PUT', `/api/projects/${project}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'contribution' } });
+  await ops(h.gabriel, [{ type: 'project.create', projectId: project, name: 'Bricolab', columns: cols }]);
+  await h.gabriel.request('PUT', `/api/projects/${project}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'contribution' } });
   const page = async () => (await h.max.get('/api/inbox')).body.rows;
   assert.deepEqual((await page()).map((r) => [r.kind, r.targetType]), [['sharing', 'project']]);
   // Éteints par lui : « Partage » reste (l'invitation à les allumer)
@@ -377,7 +377,7 @@ test('projets non autorisés : ni notification ni ligne de la page (même pas «
   const cardId = uuid();
   const today = new Date();
   const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-  await ok(h.guillaume, { type: 'card.create', projectId: project, cardId, columnId: cols[0].columnId, title: 'Rappel' });
+  await ok(h.gabriel, { type: 'card.create', projectId: project, cardId, columnId: cols[0].columnId, title: 'Rappel' });
   h.app.db.prepare("UPDATE cards SET due_date = ?, due_time = '23:59', reminders = 'b15' WHERE id = ?").run(day, cardId);
   h.app.db.prepare('INSERT OR IGNORE INTO card_assignees (card_id, user_id, position) VALUES (?, ?, 0)').run(cardId, h.ids.max);
   const late = Date.parse(`${day}T23:58:00`);
@@ -393,9 +393,9 @@ test('notes : non autorisées = rien d\'envoyé (ni notes, ni étiquettes), tout
   const h = await family(t);
   await addGuest(h, 'max', 'Max', { notes: true });
   const note = uuid();
-  await ops(h.guillaume, [{ type: 'note.create', noteId: note, title: 'Codes', body: 'Texte' }]);
-  assert.equal((await h.guillaume.request('PUT', `/api/notes/${note}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'modification' } })).status, 200);
-  await h.guillaume.post('/api/labels', { name: 'Anniversaire Zoé' });
+  await ops(h.gabriel, [{ type: 'note.create', noteId: note, title: 'Codes', body: 'Texte' }]);
+  assert.equal((await h.gabriel.request('PUT', `/api/notes/${note}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'modification' } })).status, 200);
+  await h.gabriel.post('/api/labels', { name: 'Anniversaire Zoé' });
   const sync = async () => (await h.max.get('/api/sync')).body;
   assert.deepEqual((await sync()).noteIds, [note]);
   assert.equal((await sync()).labels.length, 1);
@@ -416,11 +416,11 @@ test('notes : non autorisées = rien d\'envoyé (ni notes, ni étiquettes), tout
   assert.equal((await h.max.post('/api/labels', { name: 'Autre' })).status, 403);
   // Pas d'ajout à une note pour un compte sans notes (nommé pour l'Admin, qui le voit)
   const other = uuid();
-  await ops(h.guillaume, [{ type: 'note.create', noteId: other, title: 'Autre', body: '' }]);
-  const add = await h.guillaume.request('PUT', `/api/notes/${other}/members`, { userIds: [h.ids.max] });
+  await ops(h.gabriel, [{ type: 'note.create', noteId: other, title: 'Autre', body: '' }]);
+  const add = await h.gabriel.request('PUT', `/api/notes/${other}/members`, { userIds: [h.ids.max] });
   assert.deepEqual([add.status, add.body.error], [400, fr['ops.personneSansNotes'].replace('{name}', 'Max')]);
   // Ni notification : « Partage » d'une note déjà partagée (droit changé)
-  await h.guillaume.request('PUT', `/api/notes/${note}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'lecture' } });
+  await h.gabriel.request('PUT', `/api/notes/${note}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'lecture' } });
   assert.deepEqual((await h.max.get('/api/inbox')).body.rows.filter((r) => r.targetType === 'note'), []);
   // Rien d'effacé : autorisées de nouveau (allumées aussitôt), la note revient
   assert.equal((await setAllowed(h, 'max', { notes: true })).status, 200);

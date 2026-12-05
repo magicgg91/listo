@@ -337,7 +337,7 @@ Règles communes :
    - sans session : l'écran de connexion habituel s'affiche (mot de passe, puis code 2FA si elle est activée), puis on revient à la demande ;
    - un compte qui doit changer son mot de passe le fait d'abord.
 9. L'écran affiche :
-   - le compte (« Connecté en tant que Guillaume ») ;
+   - le compte (« Connecté en tant que Gabriel ») ;
    - **l'hôte de redirection** (« claude.ai »), ou pour un bouclage local : « une application sur cet ordinateur (localhost) », avec un avertissement ;
    - le nom de l'application : l'hôte du `client_id` pour le CIMD, sinon le nom déclaré avec la mention « nom fourni par l'application » ;
    - le choix « Lecture seule » ou « Lecture et ajout » ;

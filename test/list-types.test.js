@@ -95,7 +95,7 @@ test('restauration d\'une ancienne sauvegarde (avant les types) : migrée au dé
   // test) et ses listes
   {
     const db = databaseAt(backup, 17);
-    await addUser(db, { username: 'guillaume', password: PASSWORD, role: 'admin' });
+    await addUser(db, { username: 'gabriel', password: PASSWORD, role: 'admin' });
     oldContent(db);
     db.prepare("INSERT INTO list_members (list_id, user_id, access) SELECT id, 1, 'modification' FROM lists").run();
     db.close();
@@ -119,7 +119,7 @@ test('restauration d\'une ancienne sauvegarde (avant les types) : migrée au dé
     db.close();
   });
   const client = createClient(`http://127.0.0.1:${server.address().port}`);
-  assert.equal((await login(client, 'guillaume', PASSWORD)).status, 200);
+  assert.equal((await login(client, 'gabriel', PASSWORD)).status, 200);
   assert.equal(schemaVersion(db), 59);
   const lists = Object.fromEntries((await client.get('/api/lists')).body.lists.map((l) => [l.name, l]));
   assert.deepEqual(Object.keys(lists).sort(), ['Courses', 'Maison', 'Marché du samedi', 'Travaux']);
@@ -134,12 +134,12 @@ test('restauration d\'une ancienne sauvegarde (avant les types) : migrée au dé
   assert.deepEqual(items.find((i) => i.id === 'i-vis'), { ...items.find((i) => i.id === 'i-vis'), priority: 'high', dueDate: '2026-11-05' });
 });
 
-// --- Foyer de test : Guillaume propriétaire, Marie « Peut modifier », Paul
+// --- Foyer de test : Gabriel propriétaire, Marie « Peut modifier », Paul
 // en lecture seule, Zoé sans accès ---
 
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const people = {};
   for (const name of ['marie', 'paul', 'zoe']) {
     people[`${name}Id`] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
@@ -151,17 +151,17 @@ async function household(t) {
   const courses = uuid();
   const lait = uuid();
   const vis = uuid();
-  const res = await ops(guillaume, [
+  const res = await ops(gabriel, [
     { type: 'list.create', listId: courses, name: 'Courses', listType: 'shopping', storeId: 1 },
     { type: 'item.create', listId: courses, itemId: lait, name: 'Lait', aisleId: 4, ean: '3428272950019' },
     { type: 'item.create', listId: courses, itemId: vis, name: 'Vis' },
   ]);
   assert.deepEqual(res.map((r) => r.status), [200, 200, 200], JSON.stringify(res));
-  await guillaume.request('PUT', `/api/lists/${courses}/members`, { userIds: [people.marieId, people.paulId], access: { [people.marieId]: 'modification', [people.paulId]: 'lecture' } });
+  await gabriel.request('PUT', `/api/lists/${courses}/members`, { userIds: [people.marieId, people.paulId], access: { [people.marieId]: 'modification', [people.paulId]: 'lecture' } });
   const listOf = async (client, id = courses) => (await client.get('/api/lists')).body.lists.find((l) => l.id === id);
   const row = (id = courses) => app.db.prepare('SELECT * FROM lists WHERE id = ?').get(id);
   const item = (id) => app.db.prepare('SELECT aisle_id, store_id, ean, priority, due_date FROM items WHERE id = ?').get(id);
-  return { app, guillaume, ...people, ops, one, courses, lait, vis, listOf, row, item };
+  return { app, gabriel, ...people, ops, one, courses, lait, vis, listOf, row, item };
 }
 
 test('droits : seul le propriétaire change le type ; contributeur et lecture seule 403, non-membre 404 ; rien ne change', async (t) => {
@@ -173,19 +173,19 @@ test('droits : seul le propriétaire change le type ; contributeur et lecture se
     assert.equal((await h.one(client, { type: 'list.update', listId: h.courses, categoryId: 2 })).status, status);
   }
   assert.equal(h.row().type, 'shopping');
-  assert.equal((await h.one(h.guillaume, { type: 'list.update', listId: h.courses, listType: 'tasks' })).status, 200);
+  assert.equal((await h.one(h.gabriel, { type: 'list.update', listId: h.courses, listType: 'tasks' })).status, 200);
   assert.equal(h.row().type, 'tasks');
   assert.ok(h.app.logs.some((l) => /list_type_changed/.test(l) && /before="shopping"/.test(l) && /after="tasks"/.test(l)));
 });
 
 test('types : une liste existante ne devient pas une liste d\'envies ; type inconnu refusé', async (t) => {
   const h = await household(t);
-  const update = await h.one(h.guillaume, { type: 'list.update', listId: h.courses, listType: 'wishes' });
+  const update = await h.one(h.gabriel, { type: 'list.update', listId: h.courses, listType: 'wishes' });
   assert.deepEqual([update.status, update.error], [400, 'Une liste devient une liste d\'envies seulement depuis « Modifier la liste », avec du réseau.']);
   for (const listType of ['autre', 'Shopping', 1, null, '']) {
-    assert.equal((await h.one(h.guillaume, { type: 'list.create', listId: uuid(), name: 'X', listType })).status, 400, String(listType));
+    assert.equal((await h.one(h.gabriel, { type: 'list.create', listId: uuid(), name: 'X', listType })).status, 400, String(listType));
   }
-  assert.equal((await h.one(h.guillaume, { type: 'list.create', listId: uuid(), name: 'Sans type' })).error, 'Type de liste inconnu.');
+  assert.equal((await h.one(h.gabriel, { type: 'list.create', listId: uuid(), name: 'Sans type' })).error, 'Type de liste inconnu.');
   assert.equal(h.app.db.prepare("SELECT COUNT(*) FROM lists WHERE type = 'wishes' OR type IS NULL").pluck().get(), 0);
   assert.deepEqual(CREATABLE_TYPES, ['shopping', 'tasks', 'wishes']);
 });
@@ -193,9 +193,9 @@ test('types : une liste existante ne devient pas une liste d\'envies ; type inco
 test('aller-retour courses → tâches → courses : magasin, rayons, codes-barres, priorité et échéance conservés', async (t) => {
   const h = await household(t);
   // Courses → Tâches : le magasin est caché partout pour les membres, gardé en base
-  assert.equal((await h.one(h.guillaume, { type: 'list.update', listId: h.courses, listType: 'tasks', priorityEnabled: true, dueEnabled: true })).status, 200);
+  assert.equal((await h.one(h.gabriel, { type: 'list.update', listId: h.courses, listType: 'tasks', priorityEnabled: true, dueEnabled: true })).status, 200);
   assert.equal(h.row().store_id, 1, 'magasin gardé en base');
-  const owner = await h.listOf(h.guillaume);
+  const owner = await h.listOf(h.gabriel);
   assert.equal(owner.type, 'tasks');
   assert.equal(owner.store, null, 'magasin caché');
   assert.deepEqual(owner.keptStore, { id: 1, name: 'Carrefour', active: true, isMulti: false }, 'donné au seul propriétaire, pour le formulaire');
@@ -208,29 +208,29 @@ test('aller-retour courses → tâches → courses : magasin, rayons, codes-barr
   // Rayon et code-barres gardés en base
   assert.deepEqual(h.item(h.lait), { aisle_id: 4, store_id: null, ean: '3428272950019', priority: 'normal', due_date: null });
   // En tâches : le code-barres ne se choisit plus ; la priorité et l'échéance oui
-  assert.equal((await h.one(h.guillaume, { type: 'item.update', itemId: h.vis, ean: '96385074' })).status, 400);
-  assert.equal((await h.one(h.guillaume, { type: 'item.update', itemId: h.vis, priority: 'high', dueDate: '2026-11-05' })).status, 200);
+  assert.equal((await h.one(h.gabriel, { type: 'item.update', itemId: h.vis, ean: '96385074' })).status, 400);
+  assert.equal((await h.one(h.gabriel, { type: 'item.update', itemId: h.vis, priority: 'high', dueDate: '2026-11-05' })).status, 200);
   // Un ancien téléphone envoie « aucun magasin » avec la liste : ignoré, le magasin conservé reste
-  assert.equal((await h.one(h.guillaume, { type: 'list.update', listId: h.courses, name: 'Courses', storeId: null })).status, 200);
+  assert.equal((await h.one(h.gabriel, { type: 'list.update', listId: h.courses, name: 'Courses', storeId: null })).status, 200);
   assert.equal(h.row().store_id, 1);
   // Choisir un magasin pour une liste de tâches : refusé
-  assert.equal((await h.one(h.guillaume, { type: 'list.update', listId: h.courses, storeId: 2 })).status, 400);
+  assert.equal((await h.one(h.gabriel, { type: 'list.update', listId: h.courses, storeId: 2 })).status, 400);
 
   // Tâches → Courses : le magasin réapparaît, rayons et code-barres aussi
-  assert.equal((await h.one(h.guillaume, { type: 'list.update', listId: h.courses, listType: 'shopping' })).status, 200);
+  assert.equal((await h.one(h.gabriel, { type: 'list.update', listId: h.courses, listType: 'shopping' })).status, 200);
   const back = await h.listOf(h.marie);
   assert.equal(back.type, 'shopping');
   assert.deepEqual(back.store, { id: 1, name: 'Carrefour', active: true, isMulti: false });
-  assert.equal('keptStore' in (await h.listOf(h.guillaume)), false);
+  assert.equal('keptStore' in (await h.listOf(h.gabriel)), false);
   assert.deepEqual(h.item(h.lait), { aisle_id: 4, store_id: null, ean: '3428272950019', priority: 'normal', due_date: null });
   // Priorité et échéance gardées (ignorées en courses), réglages de la liste aussi
   assert.deepEqual(h.item(h.vis).priority, 'high');
   assert.deepEqual(h.item(h.vis).due_date, '2026-11-05');
   assert.equal(h.row().priority_enabled, 1);
-  assert.equal((await h.one(h.guillaume, { type: 'item.update', itemId: h.vis, priority: 'low' })).status, 400, 'pas de priorité en courses');
+  assert.equal((await h.one(h.gabriel, { type: 'item.update', itemId: h.vis, priority: 'low' })).status, 400, 'pas de priorité en courses');
   // Et de nouveau Tâches : tout est là
-  await h.one(h.guillaume, { type: 'list.update', listId: h.courses, listType: 'tasks' });
-  const sync = (await h.guillaume.get('/api/sync')).body;
+  await h.one(h.gabriel, { type: 'list.update', listId: h.courses, listType: 'tasks' });
+  const sync = (await h.gabriel.get('/api/sync')).body;
   const vis = sync.items.find((i) => i.id === h.vis);
   assert.deepEqual([vis.priority, vis.dueDate], ['high', '2026-11-05']);
   assert.equal(sync.lists.find((l) => l.id === h.courses).priorityEnabled, true);
@@ -242,7 +242,7 @@ test('ancien téléphone : un identifiant de catégorie n\'est plus compris (mé
   assert.equal((await h.one(h.marie, { type: 'list.create', listId: fromOld, name: 'Ancien téléphone', categoryId: 1 })).error, 'Type de liste inconnu.');
   assert.equal(h.row(fromOld), undefined, 'rien n\'est créé');
   // Modification qui ne donne qu'une catégorie : rien à modifier
-  assert.equal((await h.one(h.guillaume, { type: 'list.update', listId: h.courses, categoryId: 2 })).error, 'Rien à modifier.');
+  assert.equal((await h.one(h.gabriel, { type: 'list.update', listId: h.courses, categoryId: 2 })).error, 'Rien à modifier.');
   assert.equal(h.row().type, 'shopping');
   // Synchronisation : ni catégories, ni list.category
   const sync = (await h.marie.get('/api/sync')).body;

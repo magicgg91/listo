@@ -48,12 +48,12 @@ export function splitPrefix(name, typed) {
   return ['', name];
 }
 
-// Liste des prénoms pour les lecteurs d'écran : « Guillaume et Léa »,
-// « Guillaume, Léa et Marie » (dans la grammaire de la langue, formatList)
+// Liste des prénoms pour les lecteurs d'écran : « Gabriel et Léa »,
+// « Gabriel, Léa et Marie » (dans la grammaire de la langue, formatList)
 export const namesList = (names) => formatList(names);
 
 // Nom affiché proposé quand aucun n'est donné : l'identifiant avec une
-// majuscule au début (« guillaume » devient « Guillaume »).
+// majuscule au début (« gabriel » devient « Gabriel »).
 export function defaultDisplayName(username) {
   const name = String(username ?? '').trim();
   return name.charAt(0).toUpperCase() + name.slice(1);

@@ -20,14 +20,14 @@ const code = (file) => read(file).split('\n').map((line) => line.replace(/\/\/.*
 // Courses avec le magasin « Lidl » et un article au rayon Crèmerie ; un lien public
 async function setup(t) {
   const h = await household(t);
-  const op = async (operation) => (await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), ...operation }] })).body.results[0];
+  const op = async (operation) => (await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), ...operation }] })).body.results[0];
   const lidl = h.app.db.prepare("SELECT id FROM stores WHERE name = 'Lidl'").pluck().get();
   assert.equal((await op({ type: 'list.update', listId: h.ids.courses, storeId: lidl })).status, 200);
-  const share = await h.guillaume.request('PUT', `/api/lists/${h.ids.courses}/share`, {});
+  const share = await h.gabriel.request('PUT', `/api/lists/${h.ids.courses}/share`, {});
   assert.equal(share.status, 201, share.text);
   const token = share.body.share.url.split('/p/')[1];
   const visitor = createClient(h.app.base, { ip: '203.0.113.9' });
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   const pub = async () => (await visitor.get(`/api/public/${token}`)).body;
   const mcpList = async () => data(await c.tool('list_lists')).lists.find((l) => l.id === h.ids.courses);
   const mcpRead = async () => data(await c.tool('read_list', { list_id: h.ids.courses, include_checked: true }));

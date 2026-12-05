@@ -27,7 +27,7 @@
 
 /* 16.20 Accueil (#/accueil, premier écran)
    - .home-head : en-tête fixe (seule la zone en dessous défile). Ligne 1,
-     « Bonjour Guillaume » en grand, sur toute la largeur (un prénom long
+     « Bonjour Gabriel » en grand, sur toute la largeur (un prénom long
      passe à la ligne, jamais coupé) ; ligne 2, la date du jour à gauche, la
      pastille d'état .sync et la cloche (.icon-btn--badge) à droite.
    - .tiles : grille de tuiles .card.tile, deux colonnes de même hauteur
@@ -227,7 +227,7 @@
      note » en bas ; le centre, « Notes » (« 12 notes · 4 partagées »),
      montre toutes les notes, épinglées puis les autres ; ailleurs, les
      listes groupées par type et « Nouvelle liste », inchangés.
-   - Accueil : en-tête .pc-head (« Bonjour Guillaume », date ; pastille
+   - Accueil : en-tête .pc-head (« Bonjour Gabriel », date ; pastille
      d'état et cloche à droite) ; tuiles sur trois colonnes (quatre au-delà
      de 1 440 px), la tuile Notes montre jusqu'à quatre notes.
    - Notes : deux zones dans la partie principale : les cartes à gauche,

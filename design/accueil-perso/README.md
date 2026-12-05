@@ -1,6 +1,6 @@
 # Listo : Accueil à la carte (maquettes)
 
-Maquettes validées par le propriétaire le **1er décembre 2026** pour le cadrage [`docs/cadrage-accueil-perso.md`](../../docs/cadrage-accueil-perso.md) : chaque tuile de l'Accueil en « Moitié » ou en « Pleine largeur », et ce que montrent les tuiles Agenda, Listes, Notes et « À offrir », réglés dans Réglages › Accueil, une feuille « Tuile … » par tuile. **Les prénoms, listes, notes et rendez-vous montrés sont des exemples** (Guillaume, Léa, Zoé, Hugo ; lundi 23 novembre 2026).
+Maquettes validées par le propriétaire le **1er décembre 2026** pour le cadrage [`docs/cadrage-accueil-perso.md`](../../docs/cadrage-accueil-perso.md) : chaque tuile de l'Accueil en « Moitié » ou en « Pleine largeur », et ce que montrent les tuiles Agenda, Listes, Notes et « À offrir », réglés dans Réglages › Accueil, une feuille « Tuile … » par tuile. **Les prénoms, listes, notes et rendez-vous montrés sont des exemples** (Gabriel, Léa, Zoé, Hugo ; lundi 23 novembre 2026).
 
 | Fichier | Rôle |
 |---|---|

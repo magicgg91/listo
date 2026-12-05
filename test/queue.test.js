@@ -66,14 +66,14 @@ function fakeTimers() {
 
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const leaId = await addUser(app.db, { username: 'lea', password: 'MotDePasse-lea' });
   const lea = app.client();
   await login(lea, 'lea', 'MotDePasse-lea');
   const listId = uuid();
-  await guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId, name: 'Courses', listType: 'shopping' }] });
-  await guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: [leaId], access: { [leaId]: 'modification' } });
-  return { app, guillaume, lea, listId };
+  await gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId, name: 'Courses', listType: 'shopping' }] });
+  await gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: [leaId], access: { [leaId]: 'modification' } });
+  return { app, gabriel, lea, listId };
 }
 
 function makeQueue(app, client, events = {}) {
@@ -109,7 +109,7 @@ test('erreur passagère ou refus définitif', () => {
 
 test('mode avion : 3 ajouts, 2 cochages, 1 photo ; au retour du réseau, tout arrive chez l\'autre, sans doublon, dans l\'ordre', async (t) => {
   const h = await household(t);
-  const { queue, net, timers, log } = makeQueue(h.app, h.guillaume);
+  const { queue, net, timers, log } = makeQueue(h.app, h.gabriel);
   net.online = false; // mode avion
   const ids = [uuid(), uuid(), uuid()];
   await queue.add(op('item.create', { listId: h.listId, itemId: ids[0], name: 'Pain' }));
@@ -142,7 +142,7 @@ test('mode avion : 3 ajouts, 2 cochages, 1 photo ; au retour du réseau, tout ar
 
 test('coupure en plein envoi : le serveur a reçu, la réponse est perdue ; le renvoi n\'applique rien deux fois', async (t) => {
   const h = await household(t);
-  const { queue, net } = makeQueue(h.app, h.guillaume);
+  const { queue, net } = makeQueue(h.app, h.gabriel);
   const itemId = uuid();
   await queue.add(op('item.create', { listId: h.listId, itemId, name: 'Lait' }));
   await queue.add(op('item.check', { itemId, checked: true }));
@@ -167,7 +167,7 @@ test('opération refusée : sortie de la file, raison donnée, jamais renvoyée 
   assert.equal(log.refused.length, 1);
   assert.equal(log.refused[0].entry.op.type, 'list.update');
   assert.match(log.refused[0].message, /propriétaire/);
-  assert.equal((await itemsOf(h.guillaume, h.listId)).length, 1, 'l\'opération suivante est passée');
+  assert.equal((await itemsOf(h.gabriel, h.listId)).length, 1, 'l\'opération suivante est passée');
   net.calls.length = 0;
   assert.equal(await queue.flush(), 'done');
   assert.deepEqual(net.calls, [], 'rien n\'est renvoyé');
@@ -176,25 +176,25 @@ test('opération refusée : sortie de la file, raison donnée, jamais renvoyée 
 test('une suppression ailleurs l\'emporte sur ma modification (et sur ma photo)', async (t) => {
   const h = await household(t);
   const itemId = uuid();
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'item.create', listId: h.listId, itemId, name: 'Jambon' }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'item.create', listId: h.listId, itemId, name: 'Jambon' }] });
   const { queue, net, log } = makeQueue(h.app, h.lea);
   net.online = false;
   await queue.add(op('item.update', { itemId, quantity: '4 tranches' }));
   await queue.add({ kind: 'photo', itemId, blob: JPEG });
-  // Pendant ce temps, Guillaume supprime l'article
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'item.delete', itemId }] });
+  // Pendant ce temps, Gabriel supprime l'article
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'item.delete', itemId }] });
   net.online = true;
   assert.equal(await queue.flush(), 'done');
   assert.equal(queue.count(), 0);
   assert.equal(log.refused.length, 1, 'ma modification est refusée (article introuvable)');
   assert.equal(log.dropped.length, 1, 'ma photo est abandonnée');
-  assert.equal((await itemsOf(h.guillaume, h.listId)).length, 0, 'l\'article reste supprimé');
+  assert.equal((await itemsOf(h.gabriel, h.listId)).length, 0, 'l\'article reste supprimé');
   assert.equal(h.app.db.prepare('SELECT photo_at FROM items WHERE id = ?').pluck().get(itemId), null);
 });
 
 test('photo d\'un article supprimé plus loin dans la file : abandonnée sans être envoyée', async (t) => {
   const h = await household(t);
-  const { queue, net, log } = makeQueue(h.app, h.guillaume);
+  const { queue, net, log } = makeQueue(h.app, h.gabriel);
   const itemId = uuid();
   await queue.add(op('item.create', { listId: h.listId, itemId, name: 'Fleurs' }));
   await queue.add({ kind: 'photo', itemId, blob: JPEG });
@@ -206,17 +206,17 @@ test('photo d\'un article supprimé plus loin dans la file : abandonnée sans ê
 
 test('session expirée : la file est gardée, puis repart après la reconnexion', async (t) => {
   const h = await household(t);
-  const first = makeQueue(h.app, h.guillaume);
+  const first = makeQueue(h.app, h.gabriel);
   await first.queue.add(op('item.create', { listId: h.listId, itemId: uuid(), name: 'Café' }));
-  await h.guillaume.post('/api/logout'); // session terminée (expirée)
+  await h.gabriel.post('/api/logout'); // session terminée (expirée)
   assert.equal(await first.queue.flush(), 'unauthorized');
   assert.equal(first.log.unauthorized, 1);
   assert.equal(first.queue.count(), 1, 'la file est gardée');
   assert.equal(first.timers.pending.length, 0, 'pas de nouvel essai en boucle sans session');
 
   // Reconnexion : même téléphone (même stockage), nouvelle file chargée depuis lui
-  await login(h.guillaume, 'guillaume', 'MotDePasseAdmin!');
-  const { transport } = phoneTransport(h.app, h.guillaume);
+  await login(h.gabriel, 'gabriel', 'MotDePasseAdmin!');
+  const { transport } = phoneTransport(h.app, h.gabriel);
   const again = createQueue({ storage: first.storage, transport, timers: fakeTimers() });
   await again.load();
   assert.equal(again.count(), 1);

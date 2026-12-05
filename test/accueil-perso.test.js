@@ -135,7 +135,7 @@ test('notes et cadeaux : 2, 3 ou 5 ; au départ, trois notes (cinq sur ordinateu
 const appointment = (extra = {}) => ({
   id: uuid(), title: 'Dentiste Zoé', date: TODAY, allDay: false, start: '14:30', end: '15:00', place: 'Cabinet', note: '',
   repeat: null, repeatUntil: null, repeatCount: null, remindBefore: null, exceptions: [], version: 1, ownerId: 1, access: 'owner',
-  members: [{ id: 1, displayName: 'Guillaume', active: true, isOwner: true }], deletedAt: null, ...extra,
+  members: [{ id: 1, displayName: 'Gabriel', active: true, isOwner: true }], deletedAt: null, ...extra,
 });
 // Données : tâches (en retard, du jour, demain, plus tard), rendez-vous
 // (passé ce matin, cet après-midi, chaque semaine, jeudi, dans un mois)

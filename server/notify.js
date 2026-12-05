@@ -81,7 +81,7 @@
 //
 // - Projets (étape 3 du cadrage docs/cadrage-projets.md, section 9.3) :
 //   tout passe par deliver, comme le reste. 'changes' : nouvelles cartes
-//   (« Léa a ajouté 3 cartes dans « DomoPi Articles » », à tous les
+//   (« Léa a ajouté 3 cartes dans « Bricolab Articles » », à tous les
 //   membres), cartes qui me sont attribuées, commentaires et modifications
 //   (déplacée, échéance, « Fait », description) d'une carte que je SUIS
 //   (server/projects.js, followerIds) ; regroupés comme les notes : la

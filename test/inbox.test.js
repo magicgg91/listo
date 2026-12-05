@@ -24,14 +24,14 @@ let opCounter = 0;
 const opId = () => fixed(700000 + (opCounter += 1));
 const ROW_KEYS = ['at', 'category', 'count', 'createdAt', 'id', 'kind', 'read', 'sub', 'target', 'targetType', 'text'];
 
-// Un foyer : Guillaume (Admin), Léa, Marc ; SANS LISTO_PUSH par défaut
+// Un foyer : Gabriel (Admin), Léa, Marc ; SANS LISTO_PUSH par défaut
 async function family(t, { push = false } = {}) {
   const service = push ? fakePushService() : null;
   const app = await startTestApp(t, { config: { push }, ...(push ? { pushRequest: service } : {}) });
   t.after(() => app.ctx.notify.stop());
   if (service) service.clock = app.clock;
-  const people = { guillaume: { client: await setupAdmin(app), id: 1 } };
-  app.db.prepare("UPDATE users SET display_name = 'Guillaume' WHERE id = 1").run();
+  const people = { gabriel: { client: await setupAdmin(app), id: 1 } };
+  app.db.prepare("UPDATE users SET display_name = 'Gabriel' WHERE id = 1").run();
   for (const [key, name] of [['lea', 'Léa'], ['marc', 'Marc']]) {
     const id = await addUser(app.db, { username: key, password: `MotDePasse-${key}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, id);
@@ -44,7 +44,7 @@ async function family(t, { push = false } = {}) {
     assert.ok(res.body.results.every((r) => r.status === 200), JSON.stringify(res.body));
     return res.body.results;
   };
-  const share = (listId, access, who = 'guillaume') => people[who].client.request('PUT', `/api/lists/${listId}/members`, {
+  const share = (listId, access, who = 'gabriel') => people[who].client.request('PUT', `/api/lists/${listId}/members`, {
     userIds: Object.keys(access).map((k) => people[k].id),
     access: Object.fromEntries(Object.entries(access).map(([k, v]) => [people[k].id, v])),
   });
@@ -62,11 +62,11 @@ async function family(t, { push = false } = {}) {
   return { app, people, ops, share, page, texts, tick, service };
 }
 
-// Une liste de courses de Guillaume partagée avec Léa (modifier) et Marc (lecture)
+// Une liste de courses de Gabriel partagée avec Léa (modifier) et Marc (lecture)
 async function withCourses(t, options) {
   const f = await family(t, options);
   const courses = fixed(1);
-  await f.ops('guillaume', [{ type: 'list.create', listId: courses, name: 'Courses', listType: 'shopping' }]);
+  await f.ops('gabriel', [{ type: 'list.create', listId: courses, name: 'Courses', listType: 'shopping' }]);
   assert.equal((await f.share(courses, { lea: 'modification', marc: 'lecture' })).status, 200);
   return { ...f, courses };
 }
@@ -136,17 +136,17 @@ test('sans LISTO_PUSH ni appareil : modifications regroupées en une ligne, jama
   const f = await withCourses(t);
   assert.equal(f.app.ctx.push, null);
   // Partage : Léa et Marc ont chacun leur ligne
-  assert.deepEqual(await f.texts('lea'), ['Guillaume a partagé la liste « Courses » avec vous']);
-  assert.deepEqual(await f.texts('marc'), ['Guillaume a partagé la liste « Courses » avec vous']);
-  assert.deepEqual(await f.texts('guillaume'), [], 'jamais l\'auteur');
-  // Léa ajoute deux articles : une ligne chez Guillaume et Marc, une minute après
+  assert.deepEqual(await f.texts('lea'), ['Gabriel a partagé la liste « Courses » avec vous']);
+  assert.deepEqual(await f.texts('marc'), ['Gabriel a partagé la liste « Courses » avec vous']);
+  assert.deepEqual(await f.texts('gabriel'), [], 'jamais l\'auteur');
+  // Léa ajoute deux articles : une ligne chez Gabriel et Marc, une minute après
   await f.ops('lea', [
     { type: 'item.create', listId: f.courses, itemId: fixed(2), name: 'Lait' },
     { type: 'item.create', listId: f.courses, itemId: fixed(3), name: 'Pain' },
   ]);
-  assert.deepEqual(await f.texts('guillaume'), [], 'rien avant la fin de la minute');
+  assert.deepEqual(await f.texts('gabriel'), [], 'rien avant la fin de la minute');
   await f.tick(GROUP_MS);
-  const page = await f.page('guillaume');
+  const page = await f.page('gabriel');
   assert.equal(page.unread, 1);
   assert.equal(page.rows.length, 1);
   const [row] = page.rows;
@@ -155,21 +155,21 @@ test('sans LISTO_PUSH ni appareil : modifications regroupées en une ligne, jama
   assert.equal(row.sub, 'Modifications');
   assert.deepEqual([row.category, row.kind, row.read, row.count, row.targetType], ['changes', 'changes', false, 1, 'list']);
   assert.deepEqual(row.target, { type: 'list', listId: f.courses });
-  assert.equal(row.id, 1, 'numéro propre à Guillaume');
+  assert.equal(row.id, 1, 'numéro propre à Gabriel');
   assert.equal((await f.page('lea')).rows.length, 1, 'Léa : seulement son partage');
   // Une coche dans la demi-heure : la MÊME ligne, mise à jour, de nouveau non lue
-  assert.equal((await f.people.guillaume.client.post('/api/inbox/read', { ids: [1] })).status, 200);
+  assert.equal((await f.people.gabriel.client.post('/api/inbox/read', { ids: [1] })).status, 200);
   await f.tick(5 * 60 * 1000);
   await f.ops('lea', [{ type: 'item.check', itemId: fixed(2), checked: true }]);
   await f.tick(GROUP_MS);
-  const again = await f.page('guillaume');
+  const again = await f.page('gabriel');
   assert.equal(again.rows.length, 1, 'regroupée');
   assert.deepEqual([again.rows[0].text, again.rows[0].count, again.rows[0].read], ['Léa a fait 3 changements dans « Courses »', 2, false]);
   // Plus d'une demi-heure après : une nouvelle ligne
   await f.tick(INBOX_GROUP_MS + 1000);
   await f.ops('lea', [{ type: 'item.create', listId: f.courses, itemId: fixed(4), name: 'Œufs' }]);
   await f.tick(GROUP_MS);
-  assert.deepEqual(await f.texts('guillaume'), ['Léa a ajouté 1 article dans « Courses »', 'Léa a fait 3 changements dans « Courses »']);
+  assert.deepEqual(await f.texts('gabriel'), ['Léa a ajouté 1 article dans « Courses »', 'Léa a fait 3 changements dans « Courses »']);
   assert.equal((await f.page('lea')).rows.length, 1, 'jamais ses propres changements');
 });
 
@@ -177,17 +177,17 @@ test('arrêt de Listo (flushAll) : les modifications regroupées partent tout de
   const f = await withCourses(t);
   await f.ops('lea', [{ type: 'item.create', listId: f.courses, itemId: fixed(2), name: 'Lait' }]);
   await f.tick(1000);
-  assert.deepEqual(await f.texts('guillaume'), [], 'rien avant la fin de la minute');
+  assert.deepEqual(await f.texts('gabriel'), [], 'rien avant la fin de la minute');
   assert.ok(f.app.ctx.notify.pending() > 0, 'un groupe en mémoire');
   // docker stop / mise à jour : le groupe est remis avant la fermeture de la base
   await f.app.ctx.notify.flushAll();
   assert.equal(f.app.ctx.notify.pending(), 0);
-  assert.equal((await f.texts('guillaume')).length, 1);
+  assert.equal((await f.texts('gabriel')).length, 1);
   assert.equal((await f.texts('marc')).length, 2, 'Marc : le partage et la modification');
   assert.equal((await f.texts('lea')).length, 1, 'jamais l\'auteur (seulement son partage)');
   // Plus rien d'autre ensuite : la minute passée ne le renvoie pas
   await f.tick(GROUP_MS);
-  assert.equal((await f.texts('guillaume')).length, 1);
+  assert.equal((await f.texts('gabriel')).length, 1);
   // server/index.js : à l'arrêt, flushAll est attendu AVANT la fermeture de la base
   const index = fs.readFileSync(new URL('../server/index.js', import.meta.url), 'utf8');
   assert.match(index, /await ctx\.notify\?\.flushAll\(3000\);\s*db\.close\(\);/);
@@ -197,9 +197,9 @@ test('sans LISTO_PUSH : chacun son tour, note partagée puis modifiée (titre re
   const f = await family(t);
   const maison = fixed(10);
   const poubelles = fixed(11);
-  await f.ops('guillaume', [{ type: 'list.create', listId: maison, name: 'Maison', listType: 'tasks', dueEnabled: true, assignEnabled: true }]);
+  await f.ops('gabriel', [{ type: 'list.create', listId: maison, name: 'Maison', listType: 'tasks', dueEnabled: true, assignEnabled: true }]);
   await f.share(maison, { lea: 'modification', marc: 'modification' });
-  await f.ops('guillaume', [{ type: 'item.create', listId: maison, itemId: poubelles, name: 'Sortir les poubelles', dueDate: '2030-01-07', repeat: 'week:1', assignMode: 'turn', assignPeople: [f.people.lea.id, f.people.marc.id] }]);
+  await f.ops('gabriel', [{ type: 'item.create', listId: maison, itemId: poubelles, name: 'Sortir les poubelles', dueDate: '2030-01-07', repeat: 'week:1', assignMode: 'turn', assignPeople: [f.people.lea.id, f.people.marc.id] }]);
   await f.tick(GROUP_MS);
   await f.ops('lea', [{ type: 'item.check', itemId: poubelles, checked: true }]);
   await f.tick(GROUP_MS);
@@ -233,7 +233,7 @@ test('sans LISTO_PUSH : résumé du matin (une fois par jour) et rappel (une foi
   f.app.clock.now = at(f.app, 1, 6);
   const today = localDay(new Date(f.app.clock.now));
   const maison = fixed(20);
-  await f.ops('guillaume', [
+  await f.ops('gabriel', [
     { type: 'list.create', listId: maison, name: 'Maison', listType: 'tasks', dueEnabled: true },
     { type: 'item.create', listId: maison, itemId: fixed(21), name: 'Payer la cantine', dueDate: today },
     { type: 'item.create', listId: maison, itemId: fixed(22), name: 'Dentiste', dueDate: today, dueTime: '09:15', remindBefore: 15 },
@@ -243,7 +243,7 @@ test('sans LISTO_PUSH : résumé du matin (une fois par jour) et rappel (une foi
   f.app.clock.now = at(f.app, 0, 8);
   await f.app.ctx.notify.runDigest();
   await f.app.ctx.notify.runDigest();
-  for (const who of ['guillaume', 'lea']) {
+  for (const who of ['gabriel', 'lea']) {
     const digest = (await f.page(who)).rows.filter((r) => r.kind === 'digest');
     assert.equal(digest.length, 1, `${who} : une seule fois`);
     assert.deepEqual([digest[0].text, digest[0].sub, digest[0].target, digest[0].category], ['2 tâches à faire aujourd\'hui', 'Résumé du matin', { type: 'deadlines' }, 'due']);
@@ -252,7 +252,7 @@ test('sans LISTO_PUSH : résumé du matin (une fois par jour) et rappel (une foi
   f.app.clock.now = at(f.app, 0, 9);
   await f.app.ctx.notify.runReminders();
   await f.app.ctx.notify.runReminders();
-  for (const who of ['guillaume', 'lea']) {
+  for (const who of ['gabriel', 'lea']) {
     const reminders = (await f.page(who)).rows.filter((r) => r.kind === 'reminder');
     assert.equal(reminders.length, 1, `${who} : une seule fois`);
     assert.deepEqual([reminders[0].text, reminders[0].sub, reminders[0].target], ['Dentiste à 9:15', 'Rappel · Maison', { type: 'item', itemId: fixed(22), listId: maison }]);
@@ -267,26 +267,26 @@ test('mêmes filtres que le téléphone : catégorie coupée, liste ou note dont
   assert.deepEqual(settings.body, { settings: { changes: true, due: true, wishes: true, sharing: true, detail: false }, mutedLists: [], mutedNotes: [] });
   assert.equal((await f.people.marc.client.get('/api/push')).status, 404, 'cet appareil : seulement avec LISTO_PUSH');
   assert.equal((await f.people.marc.client.request('PUT', '/api/push/settings', { changes: false })).status, 200);
-  assert.equal((await f.people.guillaume.client.request('PUT', `/api/push/mutes/${f.courses}`, { muted: true })).status, 200);
+  assert.equal((await f.people.gabriel.client.request('PUT', `/api/push/mutes/${f.courses}`, { muted: true })).status, 200);
   await f.ops('lea', [{ type: 'item.create', listId: f.courses, itemId: fixed(2), name: 'Lait' }]);
   await f.tick(GROUP_MS);
-  assert.equal((await f.page('guillaume')).rows.length, 0, 'liste silencée');
+  assert.equal((await f.page('gabriel')).rows.length, 0, 'liste silencée');
   assert.equal((await f.page('marc')).rows.filter((r) => r.category === 'changes').length, 0, 'catégorie coupée');
   // Partage coupé
   assert.equal((await f.people.lea.client.request('PUT', '/api/push/settings', { sharing: false })).status, 200);
   const maison = fixed(5);
-  await f.ops('guillaume', [{ type: 'list.create', listId: maison, name: 'Maison', listType: 'tasks' }]);
+  await f.ops('gabriel', [{ type: 'list.create', listId: maison, name: 'Maison', listType: 'tasks' }]);
   await f.share(maison, { lea: 'lecture' });
   assert.equal((await f.page('lea')).rows.filter((r) => r.text.includes('Maison')).length, 0);
   // Note dont Marc a coupé les notifications
   const note = fixed(6);
   await f.ops('lea', [{ type: 'note.create', noteId: note, title: 'Idées', body: 'a' }]);
-  await f.people.lea.client.request('PUT', `/api/notes/${note}/members`, { userIds: [f.people.marc.id, f.people.guillaume.id], access: { [f.people.marc.id]: 'lecture', [f.people.guillaume.id]: 'lecture' } });
+  await f.people.lea.client.request('PUT', `/api/notes/${note}/members`, { userIds: [f.people.marc.id, f.people.gabriel.id], access: { [f.people.marc.id]: 'lecture', [f.people.gabriel.id]: 'lecture' } });
   assert.equal((await f.people.marc.client.request('PUT', `/api/push/note-mutes/${note}`, { muted: true })).status, 200);
   await f.ops('lea', [{ type: 'note.update', noteId: note, title: 'Idées', body: 'b', baseVersion: 1 }]);
   await f.tick(GROUP_MS);
   assert.ok(!(await f.texts('marc')).some((text) => text.includes('modifié la note')), 'note silencée');
-  assert.ok((await f.texts('guillaume')).includes('Léa a modifié la note « Idées »'), 'les autres, oui');
+  assert.ok((await f.texts('gabriel')).includes('Léa a modifié la note « Idées »'), 'les autres, oui');
 });
 
 test('lu sur un appareil = lu sur tous (temps réel) ; « Tout marquer comme lu » ne touche pas une ligne arrivée après ; file hors ligne', async (t) => {
@@ -299,7 +299,7 @@ test('lu sur un appareil = lu sur tous (temps réel) ; « Tout marquer comme lu 
   t.after(() => marcStream.close());
   const before = stream.count('inbox');
   const marcBefore = marcStream.count('inbox');
-  await f.ops('guillaume', [{ type: 'item.create', listId: f.courses, itemId: fixed(2), name: 'Lait' }]);
+  await f.ops('gabriel', [{ type: 'item.create', listId: f.courses, itemId: fixed(2), name: 'Lait' }]);
   await f.tick(GROUP_MS);
   await stream.waitFor('inbox', before + 1);
   const rows = (await f.page('lea')).rows;
@@ -314,7 +314,7 @@ test('lu sur un appareil = lu sur tous (temps réel) ; « Tout marquer comme lu 
   // « Tout marquer comme lu » jusqu'à la ligne vue ; une ligne arrivée après reste non lue
   const upTo = rows[0].at;
   f.app.clock.now += INBOX_GROUP_MS + 1000;
-  await f.ops('guillaume', [{ type: 'item.create', listId: f.courses, itemId: fixed(3), name: 'Pain' }]);
+  await f.ops('gabriel', [{ type: 'item.create', listId: f.courses, itemId: fixed(3), name: 'Pain' }]);
   await f.tick(GROUP_MS);
   await f.ops('lea', [{ type: 'inbox.read', all: true, upTo }]);
   assert.deepEqual((await f.page('lea')).rows.map((r) => r.read), [false, true, true]);
@@ -333,7 +333,7 @@ test('lu sur un appareil = lu sur tous (temps réel) ; « Tout marquer comme lu 
 
 test('effacer une ligne, tout effacer ; jamais les lignes d\'un autre (lire, effacer : 404 ou rien)', async (t) => {
   const f = await withCourses(t);
-  await f.ops('guillaume', [{ type: 'item.create', listId: f.courses, itemId: fixed(2), name: 'Lait' }]);
+  await f.ops('gabriel', [{ type: 'item.create', listId: f.courses, itemId: fixed(2), name: 'Lait' }]);
   await f.tick(GROUP_MS);
   const lea = (await f.page('lea')).rows;
   const marc = (await f.page('marc')).rows;
@@ -352,7 +352,7 @@ test('effacer une ligne, tout effacer ; jamais les lignes d\'un autre (lire, eff
   assert.equal((await f.people.lea.client.del('/api/inbox')).body.rows.length, 0);
   assert.equal((await f.people.lea.client.del('/api/inbox?upTo=hier')).status, 400);
   // Le numéro suivant ne reprend jamais un numéro effacé
-  await f.ops('guillaume', [{ type: 'item.create', listId: f.courses, itemId: fixed(3), name: 'Pain' }]);
+  await f.ops('gabriel', [{ type: 'item.create', listId: f.courses, itemId: fixed(3), name: 'Pain' }]);
   await f.tick(INBOX_GROUP_MS);
   assert.deepEqual((await f.page('lea')).rows.map((r) => r.id), [3]);
 });
@@ -379,9 +379,9 @@ test('langue du compte au moment de la lecture : changer de langue traduit aussi
   const f = await withCourses(t);
   await f.ops('lea', [{ type: 'item.create', listId: f.courses, itemId: fixed(2), name: 'Lait' }]);
   await f.tick(GROUP_MS);
-  assert.deepEqual((await f.page('guillaume')).rows.map((r) => [r.text, r.sub]), [['Léa a ajouté 1 article dans « Courses »', 'Modifications']]);
+  assert.deepEqual((await f.page('gabriel')).rows.map((r) => [r.text, r.sub]), [['Léa a ajouté 1 article dans « Courses »', 'Modifications']]);
   f.app.db.prepare("UPDATE users SET locale = 'en' WHERE id = 1").run();
-  assert.deepEqual((await f.page('guillaume')).rows.map((r) => [r.text, r.sub]), [['Léa added 1 item to “Courses”', 'Changes']]);
+  assert.deepEqual((await f.page('gabriel')).rows.map((r) => [r.text, r.sub]), [['Léa added 1 item to “Courses”', 'Changes']]);
   assert.deepEqual((await f.page('marc')).rows.map((r) => r.text)[0], 'Léa a ajouté 1 article dans « Courses »', 'chacun sa langue');
   // Rappel en anglais : heure sur 12 heures, date américaine
   assert.equal(renderRow('reminder', { name: 'Dentist', list: 'Home', time: '14:30', date: '2026-11-12', when: 'date' }, 'due', 'en').text, 'Dentist on 11/12/2026 at 2:30 PM');
@@ -397,7 +397,7 @@ test('cible revérifiée à chaque lecture : retiré de la liste, liste supprim�
   const rows = (await f.page('marc')).rows;
   assert.equal(rows.length, 2, 'l\'historique reste');
   assert.ok(rows.every((r) => r.target === null && r.targetType === 'list'), 'plus d\'identifiant de la liste');
-  await f.ops('guillaume', [{ type: 'list.delete', listId: f.courses }]);
+  await f.ops('gabriel', [{ type: 'list.delete', listId: f.courses }]);
   assert.ok((await f.page('lea')).rows.every((r) => r.target === null));
 });
 
@@ -418,14 +418,14 @@ test('avec LISTO_PUSH : une seule écriture pour la page et le téléphone ; ré
   f.app.clock.now = at(f.app, 1, 6);
   const today = localDay(new Date(f.app.clock.now));
   const maison = fixed(30);
-  await f.ops('guillaume', [
+  await f.ops('gabriel', [
     { type: 'list.create', listId: maison, name: 'Maison', listType: 'tasks', dueEnabled: true },
     { type: 'item.create', listId: maison, itemId: fixed(31), name: 'Dentiste', dueDate: today, dueTime: '09:15', remindBefore: 15 },
   ]);
   await f.share(maison, { lea: 'modification', marc: 'modification' });
   await f.tick(GROUP_MS);
   const pushes = () => f.service.calls.map((c) => lea.read(c.body).notification.title);
-  assert.deepEqual(pushes(), ['Guillaume vous a ajouté à « Maison »']);
+  assert.deepEqual(pushes(), ['Gabriel vous a ajouté à « Maison »']);
   f.app.clock.now = at(f.app, 0, 8);
   await f.app.ctx.notify.runDigest();
   await f.app.ctx.notify.runDigest();
@@ -433,8 +433,8 @@ test('avec LISTO_PUSH : une seule écriture pour la page et le téléphone ; ré
   await f.app.ctx.notify.runReminders();
   await f.app.ctx.notify.runReminders();
   await f.app.ctx.push.idle();
-  assert.deepEqual(pushes(), ['Guillaume vous a ajouté à « Maison »', '1 tâche à faire aujourd\'hui', 'Rappel : une tâche aujourd\'hui à 9:15'], 'téléphone : une fois chacun');
-  assert.deepEqual((await f.texts('lea')), ['Dentiste à 9:15', '1 tâche à faire aujourd\'hui', 'Guillaume a partagé la liste « Maison » avec vous'], 'page : les mêmes, une fois chacun');
+  assert.deepEqual(pushes(), ['Gabriel vous a ajouté à « Maison »', '1 tâche à faire aujourd\'hui', 'Rappel : une tâche aujourd\'hui à 9:15'], 'téléphone : une fois chacun');
+  assert.deepEqual((await f.texts('lea')), ['Dentiste à 9:15', '1 tâche à faire aujourd\'hui', 'Gabriel a partagé la liste « Maison » avec vous'], 'page : les mêmes, une fois chacun');
   // Marc n'a aucun appareil : sa page a tout, aucun envoi pour lui
   assert.deepEqual((await f.texts('marc')).length, 3);
   assert.equal(f.service.calls.length, 3);

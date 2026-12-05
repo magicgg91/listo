@@ -11,7 +11,7 @@
 // jamais montrées au bénéficiaire.
 // Jetons obtenus par le vrai flux OAuth, aucun réseau extérieur.
 //
-// Foyer : Guillaume (Admin), Léa (propriétaire de « Maison »), Zoé (« Peut
+// Foyer : Gabriel (Admin), Léa (propriétaire de « Maison »), Zoé (« Peut
 // modifier »), Marc (« Lecture seule »), Paul (rien), deux comptes « Alex »,
 // Max (invité, avec Listes).
 
@@ -34,8 +34,8 @@ const rpcError = (res) => res.body.error ?? null;
 
 async function family(t) {
   const app = await startTestApp(t, { config: { mcp: true } });
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume: { client: guillaume, id: 1, password: PASSWORD } };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel: { client: gabriel, id: 1, password: PASSWORD } };
   for (const [key, name] of [...PEOPLE, ['max', 'Max']]) {
     const id = await addUser(app.db, { username: key, password: `MotDePasse-${key}`, displayName: name, guest: key === 'max' ? 1 : 0 });
     const client = app.client();
@@ -188,8 +188,8 @@ test('create_list : ordre des contrôles (listes, « Certaines listes », porté
   assert.equal(toolError(await max.tool('create_list', args)), LISTS_NOT_ALLOWED);
   assert.equal(f.snapshot(), middle);
   // L'Admin crée sa propre liste
-  const admin = data(await (await f.as('guillaume')).tool('create_list', args));
-  assert.equal(f.list(admin.list_id).owner_id, f.people.guillaume.id);
+  const admin = data(await (await f.as('gabriel')).tool('create_list', args));
+  assert.equal(f.list(admin.list_id).owner_id, f.people.gabriel.id);
 });
 
 // --- Listes d'envies ---
@@ -227,7 +227,7 @@ test('create_list (envies) : pour moi, pour un compte visible (membre d\'office,
 test('create_list (envies) : invité caché, prénom inconnu, prénom porté par deux comptes : le même refus, octet pour octet (Utilisateur et Admin) ; jamais d\'invité bénéficiaire', async (t) => {
   const f = await family(t);
   const before = f.snapshot();
-  for (const who of ['lea', 'guillaume']) {
+  for (const who of ['lea', 'gabriel']) {
     const c = await f.as(who);
     const answer = async (name) => JSON.stringify((await c.tool('create_list', { name: 'Envies', type: 'wishes', for_account: name })).body.result);
     const unknown = await answer('Personne');
@@ -305,7 +305,7 @@ test('update_list : propriétaire seulement (nom, icône, options, magasin) ; «
   // Les autres
   assert.equal(toolError(await (await f.as('zoe')).tool('update_list', { list_id: f.maison, name: 'X' })), OWNER_ONLY);
   assert.equal(toolError(await (await f.as('marc')).tool('update_list', { list_id: f.maison, name: 'X' })), OWNER_ONLY);
-  for (const who of ['paul', 'guillaume', 'max']) {
+  for (const who of ['paul', 'gabriel', 'max']) {
     assert.equal(toolError(await (await f.as(who)).tool('update_list', { list_id: f.maison, name: 'X' })), LIST_NOT_FOUND, who);
   }
   assert.equal(toolError(await lea.tool('update_list', { list_id: uuid(), name: 'X' })), LIST_NOT_FOUND);
@@ -337,7 +337,7 @@ test('trash_list : propriétaire seulement, vers la corbeille (restaurable dans 
   const before = f.snapshot();
   assert.equal(toolError(await (await f.as('zoe')).tool('trash_list', { list_id: f.maison })), OWNER_ONLY);
   assert.equal(toolError(await (await f.as('marc')).tool('trash_list', { list_id: f.maison })), OWNER_ONLY);
-  for (const who of ['paul', 'guillaume', 'max']) assert.equal(toolError(await (await f.as(who)).tool('trash_list', { list_id: f.maison })), LIST_NOT_FOUND, who);
+  for (const who of ['paul', 'gabriel', 'max']) assert.equal(toolError(await (await f.as(who)).tool('trash_list', { list_id: f.maison })), LIST_NOT_FOUND, who);
   assert.equal(toolError(await (await f.as('lea', { lists: [f.maison] })).tool('trash_list', { list_id: f.courses })), LIST_NOT_FOUND);
   assert.equal(toolError(await (await f.as('lea', { scope: 'read' })).tool('trash_list', { list_id: f.maison })), READ_ONLY_GRANT);
   assert.equal(f.snapshot(), before);

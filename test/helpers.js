@@ -143,9 +143,9 @@ export async function addUser(db, { username, password, role = 'user', active = 
 }
 
 // Crée le premier Admin par la route /api/setup et renvoie son client connecté
-export async function setupAdmin(app, { username = 'guillaume', password = 'MotDePasseAdmin!' } = {}) {
+export async function setupAdmin(app, { username = 'gabriel', password = 'MotDePasseAdmin!' } = {}) {
   const client = app.client();
-  const res = await client.post('/api/setup', { code: SETUP_CODE, username, password, displayName: 'Guillaume' });
+  const res = await client.post('/api/setup', { code: SETUP_CODE, username, password, displayName: 'Gabriel' });
   if (res.status !== 201) throw new Error(`Création de l'Admin impossible : ${res.text}`);
   return client;
 }

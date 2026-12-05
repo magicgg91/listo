@@ -25,7 +25,7 @@ Version française : [README.fr.md](README.fr.md)
 | ![A note shared by Emma, open: “Saved” at the top, the people, text with a clickable link, “Edited by Emma · 5 min ago”](docs/images/en/note-partagee.png) | ![“Notifications” page: 4 unread today (a note changed, items added, a reminder, the morning summary), then yesterday](docs/images/en/notifications.png) | ![Public page of a list, read only, opened without an account](docs/images/en/page-publique.png) | ![“AI assistants” screen: address to enter and an authorized connection](docs/images/en/assistants-ia.png) | ![Settings screen: account, notifications, list trash, notes trash, administration, help](docs/images/en/reglages.png) |
 | Shared note | Notifications | Public link | “AI assistants” | Settings |
 
-*Demo instance, made-up data, account in English.*
+*Demo instance, account in English. The first names, lists, notes and projects are made up, here as in the help, the guide and the design mockups.*
 
 ## Installation in three commands
 

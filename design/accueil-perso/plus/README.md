@@ -1,6 +1,6 @@
 # Listo : « + » dans le titre des tuiles (maquettes)
 
-Maquettes validées par le propriétaire le **2 décembre 2026** (addendum du cadrage [`docs/cadrage-accueil-perso.md`](../../../docs/cadrage-accueil-perso.md), section 6 ; kit 16.59) : un petit « + » rond au bout du titre des tuiles Agenda (« Nouveau rendez-vous »), Listes (« Nouvelle liste »), Notes (« Nouvelle note ») et, en « Un projet » seulement, Projets (« Nouvelle carte dans … »). **Les prénoms, listes, notes, projets et rendez-vous montrés sont des exemples** (Guillaume, Léa, Zoé, Hugo ; lundi 23 novembre 2026).
+Maquettes validées par le propriétaire le **2 décembre 2026** (addendum du cadrage [`docs/cadrage-accueil-perso.md`](../../../docs/cadrage-accueil-perso.md), section 6 ; kit 16.59) : un petit « + » rond au bout du titre des tuiles Agenda (« Nouveau rendez-vous »), Listes (« Nouvelle liste »), Notes (« Nouvelle note ») et, en « Un projet » seulement, Projets (« Nouvelle carte dans … »). **Les prénoms, listes, notes, projets et rendez-vous montrés sont des exemples** (Gabriel, Léa, Zoé, Hugo ; lundi 23 novembre 2026).
 
 | Fichier | Rôle |
 |---|---|

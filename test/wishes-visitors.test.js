@@ -3,7 +3,7 @@
 // ouverte et annule SA participation. Première écriture sans compte de
 // Listo : sécurité d'abord.
 //
-// Foyer : Guillaume (Admin, propriétaire, gestionnaire), Léa (destinataire),
+// Foyer : Gabriel (Admin, propriétaire, gestionnaire), Léa (destinataire),
 // Marie (« Peut modifier »), Paul (« Lecture seule »).
 
 import { test } from 'node:test';
@@ -32,8 +32,8 @@ let ipCounter = 10;
 
 async function household(t, options = {}) {
   const app = await startTestApp(t, options);
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume, guillaumeId: 1 };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel, gabrielId: 1 };
   for (const name of ['lea', 'marie', 'paul']) {
     people[`${name}Id`] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name[0].toUpperCase() + name.slice(1), people[`${name}Id`]);
@@ -42,7 +42,7 @@ async function household(t, options = {}) {
   }
   const ids = { noel: uuid(), moi: uuid(), courses: uuid(), velo: uuid(), livre: uuid(), lampe: uuid(), jeu: uuid(), autre: uuid(), lait: uuid() };
   const ops = (client, list) => client.post('/api/ops', { ops: list.map((op) => ({ id: uuid(), ...op })) });
-  const res = await ops(guillaume, [
+  const res = await ops(gabriel, [
     { type: 'list.create', listId: ids.noel, name: 'Noël de Léa', listType: 'wishes', forUserId: people.leaId, priorityEnabled: true },
     { type: 'item.create', listId: ids.noel, itemId: ids.velo, name: 'Vélo', priceCents: 24990 },
     { type: 'item.create', listId: ids.noel, itemId: ids.livre, name: 'Livre' },
@@ -56,9 +56,9 @@ async function household(t, options = {}) {
   ]);
   assert.ok(res.body.results.every((r) => r.status === 200), JSON.stringify(res.body));
   const access = { [people.leaId]: 'modification', [people.marieId]: 'modification', [people.paulId]: 'lecture' };
-  assert.equal((await guillaume.request('PUT', `/api/lists/${ids.noel}/members`, { userIds: Object.keys(access).map(Number), access })).status, 200);
+  assert.equal((await gabriel.request('PUT', `/api/lists/${ids.noel}/members`, { userIds: Object.keys(access).map(Number), access })).status, 200);
   const link = async (listId = ids.noel, body = {}) => {
-    const r = await guillaume.request('PUT', `/api/lists/${listId}/share`, body);
+    const r = await gabriel.request('PUT', `/api/lists/${listId}/share`, body);
     assert.equal(r.status, 201, r.text);
     return { share: r.body.share, token: r.body.share.url.split('/p/')[1] };
   };
@@ -97,7 +97,7 @@ test('visiteur : réserver (toujours fermé), un autre ne peut pas ; le gestionn
   assert.deepEqual((await h.marie.post(`/api/items/${h.ids.velo}/reservation`, {})).body.error, ALREADY);
   // Les proches voient le visiteur, marqué « lien public » ; le gestionnaire ouvre (il n'y a que des visiteurs)
   assert.deepEqual(await h.stateOf(h.marie, h.ids.velo), { itemId: h.ids.velo, open: false, participants: [{ visitorId: 'v1', displayName: 'Tante Jo', viaLink: true }] });
-  assert.equal((await h.guillaume.request('PATCH', `/api/items/${h.ids.velo}/reservation`, { open: true })).status, 200);
+  assert.equal((await h.gabriel.request('PATCH', `/api/items/${h.ids.velo}/reservation`, { open: true })).status, 200);
   assert.equal((await h.wish(max, token, 'Vélo')).reservation, 'open');
   // Max puis Marie participent (dans l'ordre d'arrivée)
   h.app.clock.now += 1000;
@@ -143,28 +143,28 @@ test('visiteur : il n\'annule que ses participations ; il ne peut ni ouvrir, ni 
   }
   // Reçu : ni réserver, ni annuler sa participation (même la sienne)
   assert.equal((await h.act(max, token, h.ids.lampe, 'POST', 'Oncle Max')).status, 200);
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'item.check', itemId: h.ids.lampe, checked: true }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'item.check', itemId: h.ids.lampe, checked: true }] });
   assert.deepEqual([(await h.act(max, token, h.ids.lampe, 'DELETE')).status, (await h.act(max, token, h.ids.lampe, 'DELETE')).body.error], [409, RECEIVED]);
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'item.check', itemId: h.ids.lampe, checked: false }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'item.check', itemId: h.ids.lampe, checked: false }] });
   assert.equal((await h.act(max, token, h.ids.lampe, 'DELETE')).status, 200);
   // Reçu, supprimé, d'une autre liste, identifiant invalide
   assert.deepEqual([(await h.act(jo, token, h.ids.livre)).status, (await h.act(jo, token, h.ids.livre)).body.error], [409, RECEIVED]);
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'item.delete', itemId: h.ids.lampe }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'item.delete', itemId: h.ids.lampe }] });
   for (const id of [h.ids.lampe, h.ids.autre, h.ids.lait, uuid(), 'pas-un-uuid']) {
     const r = await h.act(jo, token, id);
     assert.deepEqual([r.status, r.body.error], [404, NOT_FOUND], id);
   }
   // Le gestionnaire retire un visiteur et libère (les deux tables)
   assert.equal((await h.act(max, token, h.ids.jeu, 'POST', 'Oncle Max')).status, 200);
-  const jeu = await h.stateOf(h.guillaume, h.ids.jeu);
+  const jeu = await h.stateOf(h.gabriel, h.ids.jeu);
   assert.equal((await h.marie.del(`/api/items/${h.ids.jeu}/reservation/visitors/${jeu.participants[0].visitorId}`)).status, 403, 'pas gestionnaire');
-  assert.equal((await h.guillaume.del(`/api/items/${h.ids.jeu}/reservation/visitors/${jeu.participants[0].visitorId}`)).status, 200);
-  assert.equal(await h.stateOf(h.guillaume, h.ids.jeu), null, 'plus personne : libre');
-  assert.equal((await h.guillaume.del(`/api/items/${h.ids.jeu}/reservation/visitors/v999`)).status, 404);
-  await h.guillaume.request('PATCH', `/api/items/${h.ids.velo}/reservation`, { open: true });
+  assert.equal((await h.gabriel.del(`/api/items/${h.ids.jeu}/reservation/visitors/${jeu.participants[0].visitorId}`)).status, 200);
+  assert.equal(await h.stateOf(h.gabriel, h.ids.jeu), null, 'plus personne : libre');
+  assert.equal((await h.gabriel.del(`/api/items/${h.ids.jeu}/reservation/visitors/v999`)).status, 404);
+  await h.gabriel.request('PATCH', `/api/items/${h.ids.velo}/reservation`, { open: true });
   await h.act(max, token, h.ids.velo, 'POST', 'Oncle Max');
   await h.marie.post(`/api/items/${h.ids.velo}/reservation`, {});
-  assert.equal((await h.guillaume.del(`/api/items/${h.ids.velo}/reservation/all`)).status, 200);
+  assert.equal((await h.gabriel.del(`/api/items/${h.ids.velo}/reservation/all`)).status, 200);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM visitor_reservations').pluck().get(), 0);
   assert.equal((await h.wish(jo, token, 'Vélo')).reservation, 'free');
 });
@@ -208,20 +208,20 @@ test('lien protégé, expiré, arrêté, liste supprimée : actions refusées co
   const expired = await h.act(jo, token, h.ids.velo, 'DELETE');
   assert.deepEqual([expired.status, expired.text], [unknown.status, unknown.text]);
   // La participation reste ; le gestionnaire la voit
-  assert.deepEqual((await h.stateOf(h.guillaume, h.ids.velo)).participants.map((p) => p.displayName), ['Tante Jo']);
+  assert.deepEqual((await h.stateOf(h.gabriel, h.ids.velo)).participants.map((p) => p.displayName), ['Tante Jo']);
   // Lien arrêté
-  await h.guillaume.del(`/api/lists/${h.ids.noel}/share`);
+  await h.gabriel.del(`/api/lists/${h.ids.noel}/share`);
   const { token: second } = await h.link();
   const max = h.visitor();
   assert.equal((await h.act(max, second, h.ids.lampe, 'POST', 'Max')).status, 200);
-  await h.guillaume.del(`/api/lists/${h.ids.noel}/share`);
+  await h.gabriel.del(`/api/lists/${h.ids.noel}/share`);
   const stopped = await h.act(max, second, h.ids.lampe, 'DELETE');
   assert.deepEqual([stopped.status, stopped.text], [unknown.status, unknown.text]);
   assert.equal((await h.stateOf(h.marie, h.ids.lampe)).participants[0].displayName, 'Max');
-  assert.equal((await h.guillaume.del(`/api/items/${h.ids.lampe}/reservation/all`)).status, 200, 'le gestionnaire libère');
+  assert.equal((await h.gabriel.del(`/api/items/${h.ids.lampe}/reservation/all`)).status, 200, 'le gestionnaire libère');
   // Liste supprimée
   const { token: third } = await h.link();
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'list.delete', listId: h.ids.noel }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'list.delete', listId: h.ids.noel }] });
   const gone = await h.act(h.visitor(), third, h.ids.jeu);
   assert.deepEqual([gone.status, gone.text], [unknown.status, unknown.text]);
   // Une autre liste qu'une liste d'envies : comme un lien inconnu
@@ -237,7 +237,7 @@ test('course entre un compte et un visiteur : le premier gagne ; le second parti
   // Les deux en même temps sur un souhait libre (fermé) : un seul gagne
   const [a, b] = await Promise.all([h.act(jo, token, h.ids.velo), h.marie.post(`/api/items/${h.ids.velo}/reservation`, {})]);
   assert.deepEqual([a.status, b.status].sort(), [200, 409]);
-  assert.equal((await h.stateOf(h.guillaume, h.ids.velo)).participants.length, 1);
+  assert.equal((await h.stateOf(h.gabriel, h.ids.velo)).participants.length, 1);
   // Le compte d'abord, ouvert : le visiteur participe
   assert.equal((await h.marie.post(`/api/items/${h.ids.lampe}/reservation`, { open: true })).status, 200);
   assert.equal((await h.act(jo, token, h.ids.lampe)).status, 200);
@@ -245,7 +245,7 @@ test('course entre un compte et un visiteur : le premier gagne ; le second parti
   assert.equal((await h.paul.post(`/api/items/${h.ids.jeu}/reservation`, {})).status, 200);
   assert.deepEqual((await h.act(jo, token, h.ids.jeu)).body.error, ALREADY);
   // Le visiteur d'abord : le compte reçoit « Déjà réservé. » ; une fois ouvert, il participe
-  await h.guillaume.request('PATCH', `/api/items/${h.ids.velo}/reservation`, { open: true });
+  await h.gabriel.request('PATCH', `/api/items/${h.ids.velo}/reservation`, { open: true });
   const late = await h.paul.post(`/api/items/${h.ids.velo}/reservation`, {});
   assert.equal(late.status, 200);
 });
@@ -262,7 +262,7 @@ test('limites : 30 actions en 15 minutes par adresse IP ; 20 participations par 
   assert.equal((await h.act(busy, token, h.ids.velo, 'DELETE')).status, 404, '15 minutes plus tard : de nouveau permis');
   // Par visiteur : 20 participations actives
   const many = Array.from({ length: 21 }, () => uuid());
-  await h.guillaume.post('/api/ops', { ops: many.map((itemId, i) => ({ id: uuid(), type: 'item.create', listId: h.ids.noel, itemId, name: `Idée ${i}` })) });
+  await h.gabriel.post('/api/ops', { ops: many.map((itemId, i) => ({ id: uuid(), type: 'item.create', listId: h.ids.noel, itemId, name: `Idée ${i}` })) });
   const greedy = h.visitor();
   for (const itemId of many.slice(0, 20)) assert.equal((await h.act(greedy, token, itemId)).status, 200);
   assert.deepEqual([(await h.act(greedy, token, many[20])).status, (await h.act(greedy, token, many[20])).body.error], [429, VISITOR_LIMIT]);
@@ -318,8 +318,8 @@ test('bénéficiaire reconnu par sa session (et propriétaire d\'une liste « Mo
   }
   // « Moi » : le propriétaire est le bénéficiaire
   const { token: mine } = await h.link(h.ids.moi);
-  assert.doesNotMatch((await h.guillaume.get(`/api/public/${mine}`)).text, /reservation|mine|canReserve/);
-  assert.equal((await h.act(h.guillaume, mine, h.ids.autre)).status, 404);
+  assert.doesNotMatch((await h.gabriel.get(`/api/public/${mine}`)).text, /reservation|mine|canReserve/);
+  assert.equal((await h.act(h.gabriel, mine, h.ids.autre)).status, 404);
   // Les autres comptes (Marie) agissent comme des visiteurs
   assert.equal((await h.view(h.marie, mine)).list.canReserve, true);
   // Limite (dite clairement) : le bénéficiaire sans session voit quels souhaits sont réservés, jamais par qui
@@ -388,15 +388,15 @@ test('TEST FORT : ce que reçoit la destinataire (lecture, synchronisation, temp
   let joId;
   const actions = [
     ['visiteur : réserver', () => h.act(jo, token, h.ids.velo)],
-    ['gestionnaire : ouvrir', () => h.guillaume.request('PATCH', `/api/items/${h.ids.velo}/reservation`, { open: true })],
+    ['gestionnaire : ouvrir', () => h.gabriel.request('PATCH', `/api/items/${h.ids.velo}/reservation`, { open: true })],
     ['visiteur : participer', () => h.act(max, token, h.ids.velo, 'POST', 'Oncle Max')],
     ['visiteur : quitter', () => h.act(max, token, h.ids.velo, 'DELETE')],
     ['gestionnaire : retirer un visiteur', async () => {
-      joId = (await h.stateOf(h.guillaume, h.ids.velo)).participants[0].visitorId;
-      return h.guillaume.del(`/api/items/${h.ids.velo}/reservation/visitors/${joId}`);
+      joId = (await h.stateOf(h.gabriel, h.ids.velo)).participants[0].visitorId;
+      return h.gabriel.del(`/api/items/${h.ids.velo}/reservation/visitors/${joId}`);
     }],
     ['visiteur : réserver de nouveau', () => h.act(jo, token, h.ids.lampe)],
-    ['gestionnaire : libérer', () => h.guillaume.del(`/api/items/${h.ids.lampe}/reservation/all`)],
+    ['gestionnaire : libérer', () => h.gabriel.del(`/api/items/${h.ids.lampe}/reservation/all`)],
     ['visiteur : réserver un troisième', () => h.act(max, token, h.ids.jeu, 'POST', 'Oncle Max')],
     // « À offrir » : un proche réserve, puis coche « Acheté » (privé, migration 39)
     ['proche : réserver', () => h.marie.post(`/api/items/${h.ids.lampe}/reservation`, {})],
@@ -460,7 +460,7 @@ test('compte participant supprimé (après avoir quitté la liste) : le souhait 
   assert.equal((await h.wish(h.visitor(), token, 'Vélo')).reservation, 'open', 'Paul parti : toujours réservé');
   assert.deepEqual((await h.stateOf(h.marie, h.ids.velo)).participants, [{ userId: h.paulId, displayName: 'Paul' }]);
   // L'Admin supprime le compte de Paul (il n'a plus servi à rien : permis)
-  assert.equal((await h.guillaume.del(`/api/admin/users/${h.paulId}`)).status, 204);
+  assert.equal((await h.gabriel.del(`/api/admin/users/${h.paulId}`)).status, 204);
   // Vélo : aucun participant, aucun état resté seul
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM reservation_states WHERE item_id = ?').pluck().get(h.ids.velo), 0);
   const visitor = h.visitor();
@@ -470,17 +470,17 @@ test('compte participant supprimé (après avoir quitté la liste) : le souhait 
   assert.deepEqual(await h.stateOf(h.marie, h.ids.lampe), { itemId: h.ids.lampe, open: true, participants: [{ visitorId: 'v1', displayName: 'Tante Jo', viaLink: true }] });
   // Synchronisation des membres cohérente : le vélo n'y est plus, rien pour Léa
   assert.equal(await h.stateOf(h.marie, h.ids.velo), null);
-  assert.equal(await h.stateOf(h.guillaume, h.ids.velo), null);
+  assert.equal(await h.stateOf(h.gabriel, h.ids.velo), null);
   assert.equal((await h.lea.get('/api/sync')).body.reservations?.[h.ids.noel], undefined);
   // Rien à libérer : la réponse de « pas réservé » est juste
-  assert.equal((await h.guillaume.del(`/api/items/${h.ids.velo}/reservation/all`)).status, 404);
+  assert.equal((await h.gabriel.del(`/api/items/${h.ids.velo}/reservation/all`)).status, 404);
   // Un visiteur peut le réserver ; la réservation est FERMÉE (l'ancien « ouvert » n'a pas survécu)
   assert.equal((await h.act(visitor, token, h.ids.velo, 'POST', 'Oncle Max')).status, 200);
   assert.deepEqual(await h.stateOf(h.marie, h.ids.velo), { itemId: h.ids.velo, open: false, participants: [{ visitorId: 'v2', displayName: 'Oncle Max', viaLink: true }] });
   assert.equal((await h.wish(h.visitor(), token, 'Vélo')).reservation, 'reserved');
   assert.deepEqual((await h.marie.post(`/api/items/${h.ids.velo}/reservation`, {})).body.error, ALREADY);
   // Le gestionnaire libère : plus rien, dans aucune table
-  assert.equal((await h.guillaume.del(`/api/items/${h.ids.velo}/reservation/all`)).status, 200);
+  assert.equal((await h.gabriel.del(`/api/items/${h.ids.velo}/reservation/all`)).status, 200);
   assert.equal((await h.wish(h.visitor(), token, 'Vélo')).reservation, 'free');
 });
 
@@ -496,8 +496,8 @@ test('état resté seul (base d\'avant la correction) : ignoré par tous les lec
   assert.equal((await h.wish(h.visitor(), token, 'Lampe')).reservation, 'free');
   assert.equal(await h.stateOf(h.marie, h.ids.velo), null);
   // Ouvrir ou libérer : « pas réservé »
-  assert.equal((await h.guillaume.request('PATCH', `/api/items/${h.ids.velo}/reservation`, { open: true })).status, 404);
-  assert.equal((await h.guillaume.del(`/api/items/${h.ids.velo}/reservation/all`)).status, 404);
+  assert.equal((await h.gabriel.request('PATCH', `/api/items/${h.ids.velo}/reservation`, { open: true })).status, 404);
+  assert.equal((await h.gabriel.del(`/api/items/${h.ids.velo}/reservation/all`)).status, 404);
   // Un compte réserve fermé : l'ancien état « ouvert » est remplacé
   assert.equal((await h.marie.post(`/api/items/${h.ids.velo}/reservation`, {})).status, 200);
   assert.equal((await h.stateOf(h.paul, h.ids.velo)).open, false);
@@ -538,19 +538,19 @@ test('compte désactivé ou qui quitte la liste : ses participations restent, le
   await h.marie.post(`/api/items/${h.ids.lampe}/reservation`, { open: true });
   // Paul quitte la liste ; Marie est désactivée par l'Admin
   assert.equal((await h.paul.post(`/api/lists/${h.ids.noel}/leave`)).status, 200);
-  assert.equal((await h.guillaume.request('PATCH', `/api/admin/users/${h.marieId}`, { active: false })).status, 200);
+  assert.equal((await h.gabriel.request('PATCH', `/api/admin/users/${h.marieId}`, { active: false })).status, 200);
   const visitor = h.visitor();
   assert.equal((await h.wish(visitor, token, 'Vélo')).reservation, 'reserved');
   assert.equal((await h.wish(visitor, token, 'Lampe')).reservation, 'open');
-  assert.deepEqual((await h.stateOf(h.guillaume, h.ids.velo)).participants, [{ userId: h.paulId, displayName: 'Paul' }]);
-  assert.deepEqual((await h.stateOf(h.guillaume, h.ids.lampe)).participants, [{ userId: h.marieId, displayName: 'Marie' }]);
+  assert.deepEqual((await h.stateOf(h.gabriel, h.ids.velo)).participants, [{ userId: h.paulId, displayName: 'Paul' }]);
+  assert.deepEqual((await h.stateOf(h.gabriel, h.ids.lampe)).participants, [{ userId: h.marieId, displayName: 'Marie' }]);
   assert.equal(statesCount(h), 2);
   // Fermé : un visiteur ne peut pas ; ouvert : il participe
   assert.deepEqual((await h.act(visitor, token, h.ids.velo)).body.error, ALREADY);
   assert.equal((await h.act(visitor, token, h.ids.lampe)).status, 200);
   // Le gestionnaire libère (comptes partis ou désactivés compris)
-  assert.equal((await h.guillaume.del(`/api/items/${h.ids.velo}/reservation/all`)).status, 200);
-  assert.equal((await h.guillaume.del(`/api/items/${h.ids.lampe}/reservation/all`)).status, 200);
+  assert.equal((await h.gabriel.del(`/api/items/${h.ids.velo}/reservation/all`)).status, 200);
+  assert.equal((await h.gabriel.del(`/api/items/${h.ids.lampe}/reservation/all`)).status, 200);
   assert.equal((await h.wish(visitor, token, 'Vélo')).reservation, 'free');
   assert.equal((await h.wish(visitor, token, 'Lampe')).reservation, 'free');
   assert.equal(statesCount(h), 0);

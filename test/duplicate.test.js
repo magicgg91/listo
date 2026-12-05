@@ -30,14 +30,14 @@ const JPEG = Buffer.concat([
   Buffer.from([0xff, 0xd9]),
 ]);
 
-// Guillaume (propriétaire) ; Léa « Peut modifier » ; Paul « Lecture seule » ;
+// Gabriel (propriétaire) ; Léa « Peut modifier » ; Paul « Lecture seule » ;
 // Zoé, non-membre. Une liste de tâches (priorité et échéance activées) avec
 // trois éléments (un coché, un avec photo, un supprimé), un lien public.
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const ids = {};
-  const clients = { guillaume };
+  const clients = { gabriel };
   for (const name of ['lea', 'paul', 'zoe']) {
     ids[name] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
     clients[name] = app.client();
@@ -45,7 +45,7 @@ async function household(t) {
   }
   const listId = uuid();
   const [bulb, paint, old] = [uuid(), uuid(), uuid()];
-  await guillaume.post('/api/ops', { ops: [
+  await gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId, name: 'Maison', listType: 'tasks', priorityEnabled: true, dueEnabled: true },
     { id: uuid(), type: 'item.create', listId, itemId: bulb, name: 'Ampoule', quantity: '2', note: 'couloir' },
     { id: uuid(), type: 'item.update', itemId: bulb, priority: 'high', dueDate: '2026-10-30' },
@@ -54,11 +54,11 @@ async function household(t) {
     { id: uuid(), type: 'item.create', listId, itemId: old, name: 'Vieux truc' },
     { id: uuid(), type: 'item.delete', itemId: old },
   ] });
-  const cookie = [...guillaume.jar].map(([n, v]) => `${n}=${v}`).join('; ');
+  const cookie = [...gabriel.jar].map(([n, v]) => `${n}=${v}`).join('; ');
   const photo = await fetch(`${app.base}/api/items/${bulb}/photo`, { method: 'PUT', headers: { cookie, origin: ORIGIN, 'content-type': 'image/jpeg' }, body: JPEG });
   assert.equal(photo.status, 200);
-  await guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
-  assert.equal((await guillaume.request('PUT', `/api/lists/${listId}/share`, {})).status, 201);
+  await gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
+  assert.equal((await gabriel.request('PUT', `/api/lists/${listId}/share`, {})).status, 201);
   const dump = () => JSON.stringify({
     lists: app.db.prepare('SELECT * FROM lists ORDER BY id').all(),
     items: app.db.prepare('SELECT * FROM items ORDER BY id').all(),
@@ -71,7 +71,7 @@ const duplicate = (client, listId, body) => client.post(`/api/lists/${listId}/du
 
 test('propriétaire : copie privée, éléments non supprimés tous décochés, champs copiés, ni invités ni lien ni photo', async (t) => {
   const h = await household(t);
-  const res = await duplicate(h.guillaume, h.listId, { name: 'Maison (copie)', withItems: true });
+  const res = await duplicate(h.gabriel, h.listId, { name: 'Maison (copie)', withItems: true });
   assert.equal(res.status, 201, JSON.stringify(res.body));
   const copy = res.body.list;
   assert.equal(res.body.copied, 2);
@@ -95,7 +95,7 @@ test('propriétaire : copie privée, éléments non supprimés tous décochés, 
   // L'original n'a pas bougé
   assert.equal(h.app.db.prepare('SELECT checked FROM items WHERE id = ?').pluck().get(h.paint), 1);
   // La copie apparaît chez le propriétaire, jamais chez les invités de l'original
-  assert.ok((await h.guillaume.get('/api/sync')).body.listIds.includes(copy.id));
+  assert.ok((await h.gabriel.get('/api/sync')).body.listIds.includes(copy.id));
   assert.ok(!(await h.lea.get('/api/sync')).body.listIds.includes(copy.id));
   // Journal : identifiants seulement
   const entry = h.app.logs.find((l) => l.includes('list_duplicated'));
@@ -107,13 +107,13 @@ test('copie de liste de courses : magasin, rayons, code-barres ; la mémoire des
   const h = await household(t);
   const shop = uuid();
   const milk = uuid();
-  const storeId = (await h.guillaume.post('/api/admin/stores', { name: 'Leclerc' })).body.item.id;
-  await h.guillaume.post('/api/ops', { ops: [
+  const storeId = (await h.gabriel.post('/api/admin/stores', { name: 'Leclerc' })).body.item.id;
+  await h.gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId: shop, name: 'Courses', listType: 'shopping', storeId },
     { id: uuid(), type: 'item.create', listId: shop, itemId: milk, name: 'Lait', aisleId: 4, ean: '3428272950019' },
   ] });
   const before = h.app.db.prepare("SELECT SUM(use_count) FROM item_history WHERE name_normalized = 'lait'").pluck().get();
-  const res = await duplicate(h.guillaume, shop, { name: 'Courses 2' });
+  const res = await duplicate(h.gabriel, shop, { name: 'Courses 2' });
   assert.equal(res.status, 201);
   const copy = h.app.db.prepare('SELECT * FROM lists WHERE id = ?').get(res.body.list.id);
   assert.equal(copy.store_id, storeId);
@@ -125,14 +125,14 @@ test('copie de liste de courses : magasin, rayons, code-barres ; la mémoire des
 
 test('sans « Copier les éléments » : liste vide ; titre obligatoire ; réglage invalide refusé', async (t) => {
   const h = await household(t);
-  const res = await duplicate(h.guillaume, h.listId, { name: 'Vide', withItems: false });
+  const res = await duplicate(h.gabriel, h.listId, { name: 'Vide', withItems: false });
   assert.equal(res.status, 201);
   assert.equal(res.body.copied, 0);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM items WHERE list_id = ?').pluck().get(res.body.list.id), 0);
   const before = h.dump();
-  assert.equal((await duplicate(h.guillaume, h.listId, { name: '   ' })).status, 400);
-  assert.equal((await duplicate(h.guillaume, h.listId, { name: 'x'.repeat(101) })).status, 400);
-  assert.equal((await duplicate(h.guillaume, h.listId, { name: 'X', withItems: 'oui' })).status, 400);
+  assert.equal((await duplicate(h.gabriel, h.listId, { name: '   ' })).status, 400);
+  assert.equal((await duplicate(h.gabriel, h.listId, { name: 'x'.repeat(101) })).status, 400);
+  assert.equal((await duplicate(h.gabriel, h.listId, { name: 'X', withItems: 'oui' })).status, 400);
   assert.equal(h.dump(), before);
 });
 
@@ -142,7 +142,7 @@ test('invité « Peut modifier » : accepté, il devient propriétaire de la cop
   assert.equal(res.status, 201);
   assert.equal(res.body.list.isOwner, true);
   assert.equal(h.app.db.prepare('SELECT owner_id FROM lists WHERE id = ?').pluck().get(res.body.list.id), h.ids.lea);
-  assert.ok(!(await h.guillaume.get('/api/sync')).body.listIds.includes(res.body.list.id), 'privée');
+  assert.ok(!(await h.gabriel.get('/api/sync')).body.listIds.includes(res.body.list.id), 'privée');
 });
 
 test('lecture seule : 403, base inchangée ; non-membre : « Liste introuvable »', async (t) => {
@@ -161,7 +161,7 @@ test('tout ou rien : une erreur pendant la copie n\'écrit rien', async (t) => {
   const before = h.dump();
   // Panne simulée au milieu de la copie (après la liste et le premier élément)
   h.app.db.exec("CREATE TRIGGER panne BEFORE INSERT ON items WHEN NEW.name = 'Peinture' BEGIN SELECT RAISE(ABORT, 'panne'); END;");
-  const res = await duplicate(h.guillaume, h.listId, { name: 'Panne' });
+  const res = await duplicate(h.gabriel, h.listId, { name: 'Panne' });
   assert.equal(res.status, 500);
   h.app.db.exec('DROP TRIGGER panne');
   assert.equal(h.dump(), before);
@@ -174,7 +174,7 @@ test('plafond : 20 duplications par heure et par compte', async (t) => {
   assert.equal(res.status, 429);
   assert.equal(h.app.db.prepare("SELECT COUNT(*) FROM lists WHERE name = 'Une de trop'").pluck().get(), 0);
   // Un autre compte n'est pas concerné
-  assert.equal((await duplicate(h.guillaume, h.listId, { name: 'Ok', withItems: false })).status, 201);
+  assert.equal((await duplicate(h.gabriel, h.listId, { name: 'Ok', withItems: false })).status, 201);
 });
 
 test('téléphone : feuille, nom proposé, hors ligne, aucun focus', () => {

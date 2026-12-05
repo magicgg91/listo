@@ -20,12 +20,12 @@ const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), '
 // Rayons de départ (migration 2) : on prend les deux premiers par identifiant
 async function shoppingList(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const [a, b] = app.db.prepare('SELECT id, name FROM aisles ORDER BY id LIMIT 2').all();
   const listId = uuid();
   const id = {};
   for (const name of ['lait', 'beurre', 'yaourt', 'creme', 'vieux', 'sel', 'pain']) id[name] = uuid();
-  const res = await guillaume.post('/api/ops', { ops: [
+  const res = await gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId, name: 'Courses', listType: 'shopping' },
     // Rayon A : trois à acheter, un coché, un supprimé
     { id: uuid(), type: 'item.create', listId, itemId: id.lait, name: 'Lait', aisleId: a.id },
@@ -42,8 +42,8 @@ async function shoppingList(t) {
     { id: uuid(), type: 'item.check', itemId: id.pain, checked: true },
   ] });
   assert.ok(res.body.results.every((r) => r.status === 200), JSON.stringify(res.body));
-  const state = loadSync(emptyState(), (await guillaume.get('/api/sync')).body);
-  return { app, guillaume, state, listId, a, b };
+  const state = loadSync(emptyState(), (await gabriel.get('/api/sync')).body);
+  return { app, gabriel, state, listId, a, b };
 }
 
 test('carte : X = restants, Y = non supprimés cochés compris ; liste vide ; tout coché', async (t) => {
@@ -54,13 +54,13 @@ test('carte : X = restants, Y = non supprimés cochés compris ; liste vide ; to
   assert.equal(progressLabel(card.remaining, card.total, card), '4 articles restants sur 6');
   // Tout coché : « 0/Y »
   const empty = uuid();
-  await h.guillaume.post('/api/ops', { ops: [
+  await h.gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId: empty, name: 'Vide', listType: 'tasks' },
   ] });
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'list.uncheckAll', listId: h.listId }] });
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'list.uncheckAll', listId: h.listId }] });
   const all = h.app.db.prepare('SELECT id FROM items WHERE list_id = ? AND deleted_at IS NULL').pluck().all(h.listId);
-  await h.guillaume.post('/api/ops', { ops: all.map((itemId) => ({ id: uuid(), type: 'item.check', itemId, checked: true })) });
-  const state = loadSync(emptyState(), (await h.guillaume.get('/api/sync')).body);
+  await h.gabriel.post('/api/ops', { ops: all.map((itemId) => ({ id: uuid(), type: 'item.check', itemId, checked: true })) });
+  const state = loadSync(emptyState(), (await h.gabriel.get('/api/sync')).body);
   const done = computeSummaries(state).find((l) => l.id === h.listId);
   assert.deepEqual([done.remaining, done.total], [0, 6]);
   assert.equal(progressText(0, 6), '0/6');

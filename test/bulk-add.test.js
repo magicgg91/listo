@@ -60,14 +60,14 @@ test('tout ou rien : un morceau trop long est nommé, et rien n\'est ajouté', (
 
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const marieId = await addUser(app.db, { username: 'marie', password: 'MotDePasse-marie' });
   const marie = app.client();
   await login(marie, 'marie', 'MotDePasse-marie');
   const listId = uuid();
-  const res = await guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId, name: 'Courses', listType: 'shopping' }] });
+  const res = await gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId, name: 'Courses', listType: 'shopping' }] });
   assert.equal(res.body.results[0].status, 200);
-  return { app, guillaume, marie, marieId, listId };
+  return { app, gabriel, marie, marieId, listId };
 }
 
 // Les opérations telles que le téléphone les met en file : une par élément,
@@ -79,23 +79,23 @@ test('file d\'attente : 20 éléments en un envoi ; le même envoi rejoué (rés
   const h = await household(t);
   const ops = bulkOps(h.listId, Array.from({ length: 20 }, (_, i) => `article ${i + 1}`).join('\n'));
   assert.equal(ops.length, 20);
-  const first = await h.guillaume.post('/api/ops', { ops });
+  const first = await h.gabriel.post('/api/ops', { ops });
   assert.deepEqual(first.body.results.map((r) => r.status), ops.map(() => 200));
   assert.equal(countItems(h.app, h.listId), 20);
   // Renvoi du même lot (réponse perdue), puis de la moitié du lot
-  const again = await h.guillaume.post('/api/ops', { ops });
+  const again = await h.gabriel.post('/api/ops', { ops });
   assert.ok(again.body.results.every((r) => r.status === 200 && r.duplicate === true));
-  await h.guillaume.post('/api/ops', { ops: ops.slice(5, 15) });
+  await h.gabriel.post('/api/ops', { ops: ops.slice(5, 15) });
   assert.equal(countItems(h.app, h.listId), 20, 'aucun doublon');
   // Aucune limite de débit ne gêne : un deuxième lot de 20 passe aussi
-  const second = await h.guillaume.post('/api/ops', { ops: bulkOps(h.listId, 'a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t') });
+  const second = await h.gabriel.post('/api/ops', { ops: bulkOps(h.listId, 'a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t') });
   assert.ok(second.body.results.every((r) => r.status === 200));
   assert.equal(countItems(h.app, h.listId), 40);
 });
 
 test('droits inchangés : une personne en lecture seule ne peut rien ajouter, même plusieurs éléments d\'un coup', async (t) => {
   const h = await household(t);
-  assert.equal((await h.guillaume.request('PUT', `/api/lists/${h.listId}/members`, { userIds: [h.marieId], access: { [h.marieId]: 'lecture' } })).status, 200);
+  assert.equal((await h.gabriel.request('PUT', `/api/lists/${h.listId}/members`, { userIds: [h.marieId], access: { [h.marieId]: 'lecture' } })).status, 200);
   const res = await h.marie.post('/api/ops', { ops: bulkOps(h.listId, 'lait, pain, beurre') });
   assert.deepEqual(res.body.results.map((r) => r.status), [403, 403, 403]);
   assert.equal(countItems(h.app, h.listId), 0);

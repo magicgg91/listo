@@ -24,7 +24,7 @@
 //
 // Projets (docs/cadrage-projets.md, 4.6) : un projet n'a pas de lien
 // public ; « Partager » ouvre donc directement la feuille des personnes,
-// « Partager « DomoPi Articles » », avec la phrase « Avec des personnes de
+// « Partager « Bricolab Articles » », avec la phrase « Avec des personnes de
 // Listo seulement… » et le choix du droit à trois options sous chaque
 // personne cochée (share-picker.js), puis une phrase par droit. « OK »
 // envoie tout d'un coup (PUT /api/projects/:id/members), en ligne

@@ -19,8 +19,8 @@ async function household(t) {
   const app = await startTestApp(t);
   // Lundi 19 octobre 2026, 9:00, heure locale du serveur
   app.clock.now = new Date(2026, 9, 19, 9, 0).getTime();
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume: { client: guillaume, id: 1 } };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel: { client: gabriel, id: 1 } };
   for (const [key, name] of [['lea', 'Léa'], ['marc', 'Marc'], ['zoe', 'Zoé']]) {
     const id = await addUser(app.db, { username: key, password: `MotDePasse-${key}`, displayName: name });
     const client = app.client();
@@ -51,7 +51,7 @@ test('« Partage » : la personne ajoutée est prévenue (titre relu à l\'affic
   assert.equal(zoe[0].text, 'Léa a partagé le rendez-vous « Judo de Hugo » avec vous');
   assert.deepEqual(zoe[0].target, { type: 'appointment', appointmentId: h.id });
   assert.deepEqual(await h.inbox('lea'), []);
-  assert.deepEqual(await h.inbox('guillaume'), []);
+  assert.deepEqual(await h.inbox('gabriel'), []);
   // Zoé quitte : la ligne reste (historique), sans titre, et n'ouvre plus rien
   await h.one('zoe', { type: 'appointment.leave', appointmentId: h.id });
   const after = await h.inbox('zoe');
@@ -120,7 +120,7 @@ test('rappels : à tous ceux qui le voient, une fois par fois et par signature ;
     assert.equal(rows[0].text, 'Judo de Hugo à 18:30', who);
     assert.deepEqual(rows[0].target, { type: 'appointment', appointmentId: h.id });
   }
-  assert.deepEqual(await reminders('guillaume'), []);
+  assert.deepEqual(await reminders('gabriel'), []);
   await h.app.ctx.notify.runReminders();
   assert.equal((await reminders('lea')).length, 1, 'une seule fois');
   // Heure changée pour cette fois seulement : nouvelle signature, un rappel de plus
@@ -157,7 +157,7 @@ test('résumé du matin : les rendez-vous du jour comptent (« 1 rendez-vous auj
     const digest = (await h.inbox(who)).find((r) => r.kind === 'digest');
     assert.equal(digest?.text, '1 rendez-vous aujourd\'hui', who);
   }
-  assert.equal((await h.inbox('guillaume')).find((r) => r.kind === 'digest'), undefined, 'rien pour qui n\'a rien');
+  assert.equal((await h.inbox('gabriel')).find((r) => r.kind === 'digest'), undefined, 'rien pour qui n\'a rien');
   assert.equal(h.app.ctx.appointments.countToday(h.people.lea.id, '2026-10-19'), 1);
   assert.equal(h.app.ctx.appointments.countToday(h.people.lea.id, '2026-10-20'), 0);
 });
@@ -166,7 +166,7 @@ test('résumé du matin : les rendez-vous du jour comptent (« 1 rendez-vous auj
 
 test('annulation de tout le rendez-vous : jamais à un membre devenu invité (choisi au moment de la suppression, relu à l\'envoi)', async (t) => {
   const h = await household(t);
-  const admin = h.people.guillaume.client;
+  const admin = h.people.gabriel.client;
   // Marc devient invité (Agenda autorisé) : Léa met son rendez-vous à la corbeille
   assert.equal((await admin.request('PATCH', `/api/admin/users/${h.people.marc.id}`, { role: 'guest', allowed: { agenda: true } })).status, 200);
   assert.equal((await h.one('lea', { type: 'appointment.delete', appointmentId: h.id, scope: 'all' })).status, 200);
@@ -189,7 +189,7 @@ test('annulation de tout le rendez-vous : jamais à un membre devenu invité (ch
 
 test('propriétaire devenu invité : ses anciens membres ne reçoivent plus rien (modifications, annulations, rappels, résumé du matin) ; les lignes d\'avant n\'ouvrent plus rien', async (t) => {
   const h = await household(t);
-  const admin = h.people.guillaume.client;
+  const admin = h.people.gabriel.client;
   const id = uuid();
   assert.equal((await h.one('marc', { type: 'appointment.create', appointmentId: id, fields: { title: 'Dentiste', date: '2026-10-19', allDay: false, start: '20:00', end: '20:30', repeat: 'week', remindBefore: 60 } })).status, 200);
   assert.equal((await h.people.marc.client.request('PUT', `/api/appointments/${id}/members`, { userIds: [h.people.lea.id], access: { [h.people.lea.id]: 'modification' } })).status, 200);

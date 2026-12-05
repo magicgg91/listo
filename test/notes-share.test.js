@@ -6,7 +6,7 @@
 // seule, construite champ par champ).
 //
 // Foyer : Léa (propriétaire des notes), Marc (« Peut modifier »), Zoé
-// (« Lecture seule »), Paul (n'a rien), Guillaume (Admin, n'a rien non plus).
+// (« Lecture seule »), Paul (n'a rien), Gabriel (Admin, n'a rien non plus).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,8 +22,8 @@ const HOUR = 60 * 60 * 1000;
 
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume: { client: guillaume, id: 1 } };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel: { client: gabriel, id: 1 } };
   for (const [key, name] of [['lea', 'Léa'], ['marc', 'Marc'], ['zoe', 'Zoé'], ['paul', 'Paul']]) {
     const id = await addUser(app.db, { username: key, password: `MotDePasse-${key}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, id);
@@ -99,7 +99,7 @@ test('droits : propriétaire, « Peut modifier », « Lecture seule », non-memb
   const read = await h.one('zoe', { type: 'note.update', noteId, body: 'Piraté', baseVersion: version() });
   assert.deepEqual([read.status, read.code], [403, 'ops.noteLectureSeule']);
   // Non-membre et Admin : 404, exactement comme une note inconnue
-  for (const who of ['paul', 'guillaume']) {
+  for (const who of ['paul', 'gabriel']) {
     for (const op of [
       { type: 'note.update', noteId, body: 'Piraté', baseVersion: version() },
       { type: 'note.pin', noteId, pinned: true },
@@ -232,7 +232,7 @@ test('partage : retirer, changer le droit, quitter ; la personne perd la note et
   assert.match(journal, /note_member_added user="lea" note="[0-9a-f-]+" member="marc" access="edit"/);
   assert.ok(!/Erquy|Vacances|4711/.test(journal));
   // Un compte membre d'une note n'est plus « jamais utilisé » : pas de suppression
-  const removal = await h.people.guillaume.client.del(`/api/admin/users/${h.people.zoe.id}`);
+  const removal = await h.people.gabriel.client.del(`/api/admin/users/${h.people.zoe.id}`);
   assert.notEqual(removal.status, 200);
 });
 

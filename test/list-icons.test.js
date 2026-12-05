@@ -26,21 +26,21 @@ async function run(client, op) {
   return result;
 }
 
-// Guillaume (propriétaire) ; Léa « Peut modifier » ; Paul « Lecture seule ».
+// Gabriel (propriétaire) ; Léa « Peut modifier » ; Paul « Lecture seule ».
 // Une liste de tâches sans icône choisie.
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const ids = {};
-  const clients = { guillaume };
+  const clients = { gabriel };
   for (const name of ['lea', 'paul']) {
     ids[name] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
     clients[name] = app.client();
     await login(clients[name], name, `MotDePasse-${name}`);
   }
   const listId = uuid();
-  assert.equal((await run(guillaume, { type: 'list.create', listId, name: 'Maison', listType: 'tasks' })).status, 200);
-  await guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
+  assert.equal((await run(gabriel, { type: 'list.create', listId, name: 'Maison', listType: 'tasks' })).status, 200);
+  await gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
   const iconOf = (id = listId) => app.db.prepare('SELECT icon FROM lists WHERE id = ?').pluck().get(id);
   return { app, ...clients, ids, listId, iconOf };
 }
@@ -78,26 +78,26 @@ test('icône hors liste blanche refusée (400) à la création comme à la modif
   const h = await household(t);
   for (const bad of ['inconnue', 'CART', 'i-cart', 'cart"><script>', '../../etc', 42, true, null, ['cart'], { id: 'cart' }]) {
     const listId = uuid();
-    assert.deepEqual(await run(h.guillaume, { type: 'list.create', listId, name: 'X', listType: 'tasks', icon: bad }), { status: 400, error: 'Icône inconnue.' }, JSON.stringify(bad));
+    assert.deepEqual(await run(h.gabriel, { type: 'list.create', listId, name: 'X', listType: 'tasks', icon: bad }), { status: 400, error: 'Icône inconnue.' }, JSON.stringify(bad));
     assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM lists WHERE id = ?').pluck().get(listId), 0);
-    assert.deepEqual(await run(h.guillaume, { type: 'list.update', listId: h.listId, icon: bad }), { status: 400, error: 'Icône inconnue.' }, JSON.stringify(bad));
+    assert.deepEqual(await run(h.gabriel, { type: 'list.update', listId: h.listId, icon: bad }), { status: 400, error: 'Icône inconnue.' }, JSON.stringify(bad));
     assert.equal(h.iconOf(), '');
   }
   // Acceptées : une icône de la liste, puis « » (retour à l'icône de la catégorie)
-  assert.deepEqual(await run(h.guillaume, { type: 'list.update', listId: h.listId, icon: 'hammer' }), { status: 200 });
+  assert.deepEqual(await run(h.gabriel, { type: 'list.update', listId: h.listId, icon: 'hammer' }), { status: 200 });
   assert.equal(h.iconOf(), 'hammer');
-  assert.deepEqual(await run(h.guillaume, { type: 'list.update', listId: h.listId, name: 'Maison 2' }), { status: 200 });
+  assert.deepEqual(await run(h.gabriel, { type: 'list.update', listId: h.listId, name: 'Maison 2' }), { status: 200 });
   assert.equal(h.iconOf(), 'hammer', 'non envoyée : rien ne change');
-  assert.deepEqual(await run(h.guillaume, { type: 'list.update', listId: h.listId, icon: '' }), { status: 200 });
+  assert.deepEqual(await run(h.gabriel, { type: 'list.update', listId: h.listId, icon: '' }), { status: 200 });
   assert.equal(h.iconOf(), '');
   const created = uuid();
-  const res = await run(h.guillaume, { type: 'list.create', listId: created, name: 'Voyage', listType: 'tasks', icon: 'plane' });
+  const res = await run(h.gabriel, { type: 'list.create', listId: created, name: 'Voyage', listType: 'tasks', icon: 'plane' });
   assert.equal(res.status, 200);
   assert.equal(res.list.icon, 'plane');
   assert.equal(h.iconOf(created), 'plane');
   // Sans icône : vide (icône de la catégorie)
   const plain = uuid();
-  assert.equal((await run(h.guillaume, { type: 'list.create', listId: plain, name: 'Simple', listType: 'shopping' })).list.icon, '');
+  assert.equal((await run(h.gabriel, { type: 'list.create', listId: plain, name: 'Simple', listType: 'shopping' })).list.icon, '');
   // Requête paramétrée, et contrôle à chaque écriture
   const source = read('server/lists.js');
   assert.match(source, /function listIconOf\(value\) \{\s*if \(value === undefined\) return undefined;\s*if \(value === '' \|\| isListIcon\(value\)\) return value;\s*throw new OpError\(400, 'ops\.iconeInconnue'\);/);
@@ -113,7 +113,7 @@ test('seul le propriétaire change l\'icône : invités refusés (403), quel que
     assert.deepEqual(await run(client, { type: 'list.update', listId: h.listId, icon: 'gift' }), { status: 403, error: OWNER_ONLY });
   }
   assert.equal(h.iconOf(), '');
-  assert.deepEqual(await run(h.guillaume, { type: 'list.update', listId: h.listId, icon: 'gift' }), { status: 200 });
+  assert.deepEqual(await run(h.gabriel, { type: 'list.update', listId: h.listId, icon: 'gift' }), { status: 200 });
   // Lue par les invités (synchronisation), en lecture seule comme en modification
   for (const client of [h.lea, h.paul]) {
     const list = (await client.get('/api/sync')).body.lists.find((l) => l.id === h.listId);
@@ -133,7 +133,7 @@ test('temps réel : un changement d\'icône prévient les téléphones des membr
     notified.push(listId);
     return notify(listId, options);
   };
-  assert.deepEqual(await run(h.guillaume, { type: 'list.update', listId: h.listId, icon: 'paw' }), { status: 200 });
+  assert.deepEqual(await run(h.gabriel, { type: 'list.update', listId: h.listId, icon: 'paw' }), { status: 200 });
   assert.deepEqual(notified, [h.listId]);
   // Les changements « depuis » contiennent la liste avec sa nouvelle icône
   const changes = (await h.lea.get(`/api/sync?since=${encodeURIComponent(since)}`)).body;
@@ -142,8 +142,8 @@ test('temps réel : un changement d\'icône prévient les téléphones des membr
 
 test('duplication : l\'icône est copiée', async (t) => {
   const h = await household(t);
-  await run(h.guillaume, { type: 'list.update', listId: h.listId, icon: 'suitcase' });
-  for (const client of [h.guillaume, h.lea]) {
+  await run(h.gabriel, { type: 'list.update', listId: h.listId, icon: 'suitcase' });
+  for (const client of [h.gabriel, h.lea]) {
     const res = await client.post(`/api/lists/${h.listId}/duplicate`, { name: 'Copie' });
     assert.equal(res.status, 201);
     assert.equal(res.body.list.icon, 'suitcase');
@@ -153,8 +153,8 @@ test('duplication : l\'icône est copiée', async (t) => {
 
 test('la page du lien public ne change pas : aucune icône de liste envoyée', async (t) => {
   const h = await household(t);
-  await run(h.guillaume, { type: 'list.update', listId: h.listId, icon: 'balloon' });
-  const share = await h.guillaume.request('PUT', `/api/lists/${h.listId}/share`, {});
+  await run(h.gabriel, { type: 'list.update', listId: h.listId, icon: 'balloon' });
+  const share = await h.gabriel.request('PUT', `/api/lists/${h.listId}/share`, {});
   assert.equal(share.status, 201);
   const token = share.body.share.url.split('/p/')[1];
   const visitor = h.app.client();

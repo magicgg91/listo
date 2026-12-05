@@ -16,7 +16,7 @@ test('le fichier du journal est créé avec les droits 600', async (t) => {
   await setupAdmin(app);
   assert.equal(mode(file), 0o600);
   const content = fs.readFileSync(file, 'utf8');
-  assert.match(content, /\[journal\] first_admin_created user="guillaume"/);
+  assert.match(content, /\[journal\] first_admin_created user="gabriel"/);
   // Les mêmes lignes partent aussi vers docker logs
   assert.equal(content, app.logs.map((line) => `${line}\n`).join(''));
 });

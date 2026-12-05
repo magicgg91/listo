@@ -14,7 +14,7 @@
 // (copie locale, file d'attente rejouée sans doublon).
 //
 // Foyer : Léa (propriétaire), Zoé (« Peut modifier »), Hugo (Contributeur),
-// Marc (« Lecture seule »), Paul (n'a rien), Guillaume (Admin, n'a rien).
+// Marc (« Lecture seule »), Paul (n'a rien), Gabriel (Admin, n'a rien).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -36,8 +36,8 @@ async function household(t, { push = false } = {}) {
   const service = push ? fakePushService() : null;
   const app = await startTestApp(t, push ? { config: { push: true }, pushRequest: service } : {});
   if (service) service.clock = app.clock;
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume: { client: guillaume, id: 1 } };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel: { client: gabriel, id: 1 } };
   for (const [key, name] of PEOPLE) {
     const id = await addUser(app.db, { username: key, password: `MotDePasse-${key}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, id);
@@ -72,7 +72,7 @@ async function household(t, { push = false } = {}) {
     userIds: Object.keys(access).map((k) => people[k].id),
     access: Object.fromEntries(Object.entries(access).map(([k, v]) => [people[k].id, v])),
   });
-  async function project(name = 'DomoPi Articles') {
+  async function project(name = 'Bricolab Articles') {
     const projectId = uuid();
     assert.equal((await one('lea', { type: 'project.create', projectId, name })).status, 200);
     assert.equal((await share(projectId, { zoe: 'modification', hugo: 'contribution', marc: 'lecture' })).status, 200);
@@ -106,7 +106,7 @@ const ids = (groups) => groups.map((g) => [g.key, g.entries.map((e) => (e.card ?
 const total = (groups) => groups.reduce((sum, g) => sum + g.entries.length, 0);
 
 // Le jeu de Zoé : une tâche à elle (sans attribution) en retard, et dans
-// « DomoPi Articles » (option allumée par Zoé) des cartes en retard, du
+// « Bricolab Articles » (option allumée par Zoé) des cartes en retard, du
 // jour, de demain, de plus tard ; à elle, à personne, à Hugo ; plus une
 // faite, une sans date, une supprimée ; et « Travaux maison » (option
 // coupée) avec une carte du jour
@@ -144,9 +144,9 @@ test('Échéances : cartes datées et pas faites des projets où j\'ai allumé l
     ['tomorrow', ['Carte de demain (personne)']],
     ['later', ['Carte plus tard (Hugo)']],
   ]);
-  // La pastille de la ligne : « DomoPi Articles · À faire »
+  // La pastille de la ligne : « Bricolab Articles · À faire »
   const entry = groups[0].entries[0];
-  assert.deepEqual([entry.project.name, entry.column.name], ['DomoPi Articles', 'À faire']);
+  assert.deepEqual([entry.project.name, entry.column.name], ['Bricolab Articles', 'À faire']);
   // Recherche : sur le titre de la carte aussi
   assert.deepEqual(ids(computeDeadlines(state, { today: h.today, me, now: '08:30', query: 'demain' })), [['tomorrow', ['Carte de demain (personne)']]]);
   // « Toutes / Les miennes » est proposé dès qu'un projet est montré
@@ -232,14 +232,14 @@ test('résumé du matin avec des cartes : texte « échéances », détail avec 
   await h.app.ctx.notify.runDigest();
   rows = (await zoe.get('/api/inbox')).body.rows.filter((r) => r.kind === 'digest');
   assert.equal(rows[0].text, '1 tâche en retard');
-  // Hugo (Contributeur), seulement des cartes d'un seul projet : « Dans « DomoPi Articles » »
+  // Hugo (Contributeur), seulement des cartes d'un seul projet : « Dans « Bricolab Articles » »
   h.app.clock.now += DAY;
   assert.equal((await h.inDeadlines('hugo', p)).status, 200);
   h.service.calls.length = 0;
   await h.app.ctx.notify.runDigest();
   await h.app.ctx.push.idle();
   const hugo = h.pushes('hugo').at(-1);
-  assert.equal(hugo.body, 'Dans « DomoPi Articles »');
+  assert.equal(hugo.body, 'Dans « Bricolab Articles »');
   assert.match(hugo.title, /échéance/);
 });
 
@@ -310,7 +310,7 @@ test('case « Fait » de la ligne : seulement pour qui peut modifier la carte (q
     }
   }
   const cardId = await h.card(p, { title: 'Carte de Léa', due });
-  for (const who of ['paul', 'guillaume']) {
+  for (const who of ['paul', 'gabriel']) {
     assert.deepEqual([(await h.one(who, { type: 'card.done', cardId, done: true })).status], [404], who);
     const res = await h.one(who, { type: 'project.state', projectId: p.projectId, inDeadlines: true });
     assert.deepEqual([res.status, res.code], [404, 'ops.projetIntrouvable'], who);
@@ -377,7 +377,7 @@ test('règles de la copie locale : projet dans la corbeille ou que je ne vois pl
   s.lists.set('maison', { id: 'maison', name: 'Maison', type: 'tasks', dueEnabled: true, priorityEnabled: false });
   s.items.set('t1', { id: 't1', listId: 'maison', name: 'Arroser', dueDate: '2026-11-25', priority: 'normal', checked: false });
   const columns = [{ id: 'c1', name: 'Relecture', color: 'bleu', position: 1 }];
-  s.projects.set('p1', { id: 'p1', name: 'DomoPi Articles', role: 'reader', priorityEnabled: true, columns, members: [] });
+  s.projects.set('p1', { id: 'p1', name: 'Bricolab Articles', role: 'reader', priorityEnabled: true, columns, members: [] });
   s.projects.set('p2', { id: 'p2', name: 'Corbeille', role: 'owner', deletedAt: '2026-11-20T10:00:00.000Z' });
   s.projects.set('p3', { id: 'p3', name: 'Quitté', role: 'editor', columns, members: [] });
   s.projectIds = new Set(['p1', 'p2']);

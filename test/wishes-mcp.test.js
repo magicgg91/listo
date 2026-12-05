@@ -10,7 +10,7 @@ import { uuid, PASSWORD, MARIE_PASSWORD, household, connect, claude, data, PROJE
 import { TOOLS, LIST_TOOLS } from '../server/mcp-tools.js';
 import { LIST_ADMIN_TOOLS } from '../server/mcp-lists.js';
 
-// « Noël de Marie » : Guillaume (propriétaire, gestionnaire) l'a créée pour
+// « Noël de Marie » : Gabriel (propriétaire, gestionnaire) l'a créée pour
 // Marie ; Paul, un proche, y réserve
 async function setup(t) {
   const h = await household(t);
@@ -18,13 +18,13 @@ async function setup(t) {
   const paul = h.app.client();
   await login(paul, 'paul', 'MotDePasse-paul');
   const ids = { noel: uuid(), velo: uuid(), livre: uuid() };
-  const res = (await h.guillaume.post('/api/ops', { ops: [
+  const res = (await h.gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId: ids.noel, name: 'Noël de Marie', listType: 'wishes', forUserId: h.marieId, priorityEnabled: true },
     { id: uuid(), type: 'item.create', listId: ids.noel, itemId: ids.velo, name: 'Vélo', link: 'https://exemple.fr/velo', priceCents: 24990, note: 'Rouge' },
     { id: uuid(), type: 'item.create', listId: ids.noel, itemId: ids.livre, name: 'Livre' },
   ] })).body.results;
   assert.deepEqual(res.map((r) => r.status), [200, 200, 200]);
-  await h.guillaume.request('PUT', `/api/lists/${ids.noel}/members`, { userIds: [h.marieId, paulId], access: { [h.marieId]: 'modification', [paulId]: 'lecture' } });
+  await h.gabriel.request('PUT', `/api/lists/${ids.noel}/members`, { userIds: [h.marieId, paulId], access: { [h.marieId]: 'modification', [paulId]: 'lecture' } });
   return { h, paul, ids };
 }
 
@@ -44,9 +44,9 @@ test('Claude du bénéficiaire : list_lists et read_list strictement identiques 
   assert.equal(read.items.some((i) => 'due_date' in i), false, 'pas d\'échéance');
   // Réserver (fermé, ouvert), participer, ouvrir, quitter, libérer
   assert.equal((await paul.post(`/api/items/${ids.velo}/reservation`, { open: true })).status, 200);
-  assert.equal((await h.guillaume.post(`/api/items/${ids.velo}/reservation`, {})).status, 200);
-  assert.equal((await h.guillaume.post(`/api/items/${ids.livre}/reservation`, {})).status, 200);
-  assert.equal((await h.guillaume.request('PATCH', `/api/items/${ids.livre}/reservation`, { open: true })).status, 200);
+  assert.equal((await h.gabriel.post(`/api/items/${ids.velo}/reservation`, {})).status, 200);
+  assert.equal((await h.gabriel.post(`/api/items/${ids.livre}/reservation`, {})).status, 200);
+  assert.equal((await h.gabriel.request('PATCH', `/api/items/${ids.livre}/reservation`, { open: true })).status, 200);
   assert.equal((await paul.del(`/api/items/${ids.velo}/reservation`)).status, 200);
   assert.equal(await outputs(), before, 'rien de changé pour Claude au nom du bénéficiaire');
 });
@@ -54,7 +54,7 @@ test('Claude du bénéficiaire : list_lists et read_list strictement identiques 
 test('Claude du gestionnaire et d\'un proche : jamais de réservation non plus ; aucun outil de réservation', async (t) => {
   const { h, paul, ids } = await setup(t);
   await paul.post(`/api/items/${ids.velo}/reservation`, {});
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD)).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD)).access_token);
   const text = JSON.stringify((await c.tool('read_list', { list_id: ids.noel, include_checked: true })).body) + JSON.stringify((await c.tool('list_lists')).body);
   assert.equal(/reserv|réserv|Paul|paul/i.test(text), false);
   // Les outils des notes (24 novembre 2026) et des projets (25 novembre 2026) n'ont rien des réservations non plus
@@ -93,15 +93,15 @@ test('add_items sur une liste d\'envies : lien et prix acceptés, quantité refu
 
 test('liste de courses devenue liste d\'envies : list_lists donne le nouveau type, read_list cache la quantité, add_items accepte alors lien et prix ; aucune réservation', async (t) => {
   const h = await household(t);
-  // Claude de Guillaume (propriétaire, lecture et ajout) et de Marie (destinataire, lecture seule avant)
-  const owner = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  // Claude de Gabriel (propriétaire, lecture et ajout) et de Marie (destinataire, lecture seule avant)
+  const owner = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   const marie = claude(h, (await connect(h, h.marie, MARIE_PASSWORD)).access_token);
   const typeOfCourses = async (c) => data(await c.tool('list_lists')).lists.find((l) => l.id === h.ids.courses).type;
   assert.equal(await typeOfCourses(owner), 'shopping');
   const before = data(await owner.tool('add_items', { list_id: h.ids.courses, items: [{ name: 'Bougie', link: 'https://exemple.fr/bougie' }] }));
   assert.equal(before.results[0].reason, 'Le lien et le prix ne se choisissent que dans une liste d\'envies.');
 
-  assert.equal((await h.guillaume.post(`/api/lists/${h.ids.courses}/wishes`, { forUserId: h.marieId })).status, 200);
+  assert.equal((await h.gabriel.post(`/api/lists/${h.ids.courses}/wishes`, { forUserId: h.marieId })).status, 200);
   assert.equal(await typeOfCourses(owner), 'wishes');
   assert.equal(await typeOfCourses(marie), 'wishes');
   const read = data(await marie.tool('read_list', { list_id: h.ids.courses, include_checked: true }));
@@ -113,7 +113,7 @@ test('liste de courses devenue liste d\'envies : list_lists donne le nouveau typ
   assert.deepEqual(h.app.db.prepare("SELECT link, price_cents FROM items WHERE name = 'Bougie'").get(), { link: 'https://exemple.fr/bougie', price_cents: 1250 });
   // Une réservation ensuite : rien chez Claude, ni pour Marie ni pour le propriétaire
   const paulId = await addUser(h.app.db, { username: 'paul', password: 'MotDePasse-paul' });
-  await h.guillaume.request('PUT', `/api/lists/${h.ids.courses}/members`, { userIds: [h.marieId, paulId], access: { [h.marieId]: 'modification', [paulId]: 'lecture' } });
+  await h.gabriel.request('PUT', `/api/lists/${h.ids.courses}/members`, { userIds: [h.marieId, paulId], access: { [h.marieId]: 'modification', [paulId]: 'lecture' } });
   const paul = h.app.client();
   await login(paul, 'paul', 'MotDePasse-paul');
   assert.equal((await paul.post(`/api/items/${h.ids.lait}/reservation`, {})).status, 200);

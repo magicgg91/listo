@@ -25,12 +25,12 @@ const OWNER_ONLY = 'Seul le propriétaire de la liste peut faire cela.';
 // Refus : noms des textes ; l'application et Claude les donnent en français
 const [PRIORITY_OFF, DUE_OFF] = [PRIORITY_OFF_KEY, DUE_OFF_KEY].map((key) => fr[key]);
 
-// Guillaume (propriétaire) ; Léa « Peut modifier » ; Paul « Lecture seule ».
+// Gabriel (propriétaire) ; Léa « Peut modifier » ; Paul « Lecture seule ».
 // Une liste de tâches toute neuve (réglages désactivés par défaut) avec un
 // élément, une liste de courses.
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const ids = {};
   const clients = {};
   for (const name of ['lea', 'paul']) {
@@ -42,14 +42,14 @@ async function household(t) {
   const shopping = uuid();
   const bulb = uuid();
   const milk = uuid();
-  await guillaume.post('/api/ops', { ops: [
+  await gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId: tasks, name: 'Maison', listType: 'tasks' },
     { id: uuid(), type: 'item.create', listId: tasks, itemId: bulb, name: 'Ampoule' },
     { id: uuid(), type: 'list.create', listId: shopping, name: 'Courses', listType: 'shopping' },
     { id: uuid(), type: 'item.create', listId: shopping, itemId: milk, name: 'Lait', aisleId: 4 },
   ] });
   for (const listId of [tasks, shopping]) {
-    await guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
+    await gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
   }
   const notified = [];
   const notify = app.ctx.events.notifyList.bind(app.ctx.events);
@@ -59,7 +59,7 @@ async function household(t) {
   };
   const settings = (listId) => ({ ...app.db.prepare('SELECT priority_enabled, due_enabled FROM lists WHERE id = ?').get(listId) });
   const values = (itemId) => ({ ...app.db.prepare('SELECT priority, due_date FROM items WHERE id = ?').get(itemId) });
-  return { app, guillaume, ...clients, ids, tasks, shopping, bulb, milk, notified, settings, values };
+  return { app, gabriel, ...clients, ids, tasks, shopping, bulb, milk, notified, settings, values };
 }
 
 // Résultat d'une opération, sans son identifiant ni le nom du texte de refus (code)
@@ -99,13 +99,13 @@ test('création : désactivées par défaut (serveur), activées si demandé ; r
   const h = await household(t);
   assert.deepEqual(h.settings(h.tasks), { priority_enabled: 0, due_enabled: 0 });
   const other = uuid();
-  assert.equal((await run(h.guillaume, { type: 'list.create', listId: other, name: 'Travaux', listType: 'tasks', priorityEnabled: true, dueEnabled: false })).status, 200);
+  assert.equal((await run(h.gabriel, { type: 'list.create', listId: other, name: 'Travaux', listType: 'tasks', priorityEnabled: true, dueEnabled: false })).status, 200);
   assert.deepEqual(h.settings(other), { priority_enabled: 1, due_enabled: 0 });
   for (const bad of ['oui', 1, null]) {
-    const result = await run(h.guillaume, { type: 'list.create', listId: uuid(), name: 'X', listType: 'tasks', priorityEnabled: bad });
+    const result = await run(h.gabriel, { type: 'list.create', listId: uuid(), name: 'X', listType: 'tasks', priorityEnabled: bad });
     assert.deepEqual(result, { status: 400, error: 'Réglage « Priorité » invalide.' }, JSON.stringify(bad));
   }
-  const sync = (await h.guillaume.get('/api/sync')).body;
+  const sync = (await h.gabriel.get('/api/sync')).body;
   const list = sync.lists.find((l) => l.id === other);
   assert.equal(list.priorityEnabled, true);
   assert.equal(list.dueEnabled, false);
@@ -113,9 +113,9 @@ test('création : désactivées par défaut (serveur), activées si demandé ; r
 
 test('réglages : le propriétaire les change ; un invité (même « Peut modifier ») reçoit 403, rien n\'est écrit', async (t) => {
   const h = await household(t);
-  assert.deepEqual(await run(h.guillaume, { type: 'list.update', listId: h.tasks, priorityEnabled: true }), { status: 200 });
+  assert.deepEqual(await run(h.gabriel, { type: 'list.update', listId: h.tasks, priorityEnabled: true }), { status: 200 });
   assert.deepEqual(h.settings(h.tasks), { priority_enabled: 1, due_enabled: 0 }, 'l\'autre réglage ne bouge pas');
-  assert.deepEqual(await run(h.guillaume, { type: 'list.update', listId: h.tasks, dueEnabled: true }), { status: 200 });
+  assert.deepEqual(await run(h.gabriel, { type: 'list.update', listId: h.tasks, dueEnabled: true }), { status: 200 });
   assert.deepEqual(h.settings(h.tasks), { priority_enabled: 1, due_enabled: 1 });
   h.notified.length = 0;
   for (const client of [h.lea, h.paul]) {
@@ -124,7 +124,7 @@ test('réglages : le propriétaire les change ; un invité (même « Peut modifi
   }
   assert.deepEqual(h.settings(h.tasks), { priority_enabled: 1, due_enabled: 1 });
   assert.deepEqual(h.notified, []);
-  assert.deepEqual(await run(h.guillaume, { type: 'list.update', listId: h.tasks, dueEnabled: 'non' }), { status: 400, error: 'Réglage « Échéance » invalide.' });
+  assert.deepEqual(await run(h.gabriel, { type: 'list.update', listId: h.tasks, dueEnabled: 'non' }), { status: 400, error: 'Réglage « Échéance » invalide.' });
   assert.deepEqual(h.settings(h.tasks), { priority_enabled: 1, due_enabled: 1 });
 });
 
@@ -143,10 +143,10 @@ test('écriture refusée quand le réglage est désactivé (rien d\'écrit), acc
   assert.equal((await run(h.lea, { type: 'item.update', itemId: h.bulb, note: 'couloir' })).status, 200);
   assert.equal((await run(h.lea, { type: 'item.check', itemId: h.bulb, checked: true })).status, 200);
   // Priorité seule activée
-  await run(h.guillaume, { type: 'list.update', listId: h.tasks, priorityEnabled: true });
+  await run(h.gabriel, { type: 'list.update', listId: h.tasks, priorityEnabled: true });
   assert.equal((await run(h.lea, { type: 'item.update', itemId: h.bulb, priority: 'high' })).status, 200);
   assert.deepEqual(await run(h.lea, { type: 'item.update', itemId: h.bulb, dueDate: '2026-10-30' }), { status: 400, error: DUE_OFF });
-  await run(h.guillaume, { type: 'list.update', listId: h.tasks, dueEnabled: true });
+  await run(h.gabriel, { type: 'list.update', listId: h.tasks, dueEnabled: true });
   assert.equal((await run(h.lea, { type: 'item.update', itemId: h.bulb, dueDate: '2026-10-30' })).status, 200);
   assert.deepEqual(h.values(h.bulb), { priority: 'high', due_date: '2026-10-30' });
   // Invité en lecture seule : toujours refusé (droit vérifié d'abord)
@@ -157,27 +157,27 @@ test('écriture refusée quand le réglage est désactivé (rien d\'écrit), acc
 
 test('valeurs conservées : désactiver puis réactiver les fait revenir ; changer de catégorie ne perd rien', async (t) => {
   const h = await household(t);
-  await run(h.guillaume, { type: 'list.update', listId: h.tasks, priorityEnabled: true, dueEnabled: true });
+  await run(h.gabriel, { type: 'list.update', listId: h.tasks, priorityEnabled: true, dueEnabled: true });
   await run(h.lea, { type: 'item.update', itemId: h.bulb, priority: 'high', dueDate: '2026-10-30' });
-  await run(h.guillaume, { type: 'list.update', listId: h.tasks, priorityEnabled: false, dueEnabled: false });
+  await run(h.gabriel, { type: 'list.update', listId: h.tasks, priorityEnabled: false, dueEnabled: false });
   assert.deepEqual(h.values(h.bulb), { priority: 'high', due_date: '2026-10-30' }, 'rien d\'effacé');
   // Le téléphone ne montre rien de ce qui est désactivé
   const phone = loadSync(emptyState(), (await h.lea.get('/api/sync')).body);
   assert.deepEqual(listOptions(phone.lists.get(h.tasks)), { priority: false, due: false, assign: false, subtasks: false });
-  await run(h.guillaume, { type: 'list.update', listId: h.tasks, priorityEnabled: true, dueEnabled: true });
+  await run(h.gabriel, { type: 'list.update', listId: h.tasks, priorityEnabled: true, dueEnabled: true });
   const item = (await h.lea.get('/api/sync')).body.items.find((i) => i.id === h.bulb);
   assert.deepEqual([item.priority, item.dueDate], ['high', '2026-10-30'], 'réapparaissent');
   // Liste de tâches → courses → tâches : réglages et valeurs gardés
-  await run(h.guillaume, { type: 'list.update', listId: h.tasks, listType: 'shopping' });
+  await run(h.gabriel, { type: 'list.update', listId: h.tasks, listType: 'shopping' });
   assert.deepEqual(h.settings(h.tasks), { priority_enabled: 1, due_enabled: 1 });
   assert.deepEqual(h.values(h.bulb), { priority: 'high', due_date: '2026-10-30' });
   const asShopping = loadSync(emptyState(), (await h.lea.get('/api/sync')).body);
   assert.deepEqual(listOptions(asShopping.lists.get(h.tasks)), { priority: false, due: false, assign: false, subtasks: false }, 'courses : ignorés');
-  await run(h.guillaume, { type: 'list.update', listId: h.tasks, listType: 'tasks' });
+  await run(h.gabriel, { type: 'list.update', listId: h.tasks, listType: 'tasks' });
   assert.deepEqual(h.settings(h.tasks), { priority_enabled: 1, due_enabled: 1 });
   assert.deepEqual(h.values(h.bulb), { priority: 'high', due_date: '2026-10-30' });
   // Courses → tâches : les réglages enregistrés de la liste de courses (désactivés)
-  await run(h.guillaume, { type: 'list.update', listId: h.shopping, listType: 'tasks' });
+  await run(h.gabriel, { type: 'list.update', listId: h.shopping, listType: 'tasks' });
   assert.deepEqual(h.settings(h.shopping), { priority_enabled: 0, due_enabled: 0 });
 });
 
@@ -188,7 +188,7 @@ test('synchronisation : un changement de réglage prévient les téléphones et 
   assert.deepEqual(listOptions(phone.lists.get(h.tasks)), { priority: false, due: false, assign: false, subtasks: false });
   h.app.clock.now += 60 * 1000;
   h.notified.length = 0;
-  await run(h.guillaume, { type: 'list.update', listId: h.tasks, dueEnabled: true });
+  await run(h.gabriel, { type: 'list.update', listId: h.tasks, dueEnabled: true });
   assert.deepEqual(h.notified, [h.tasks], 'temps réel');
   mergeSync(phone, (await h.lea.get(`/api/sync?since=${encodeURIComponent(first.serverTime)}`)).body);
   assert.deepEqual(listOptions(phone.lists.get(h.tasks)), { priority: false, due: true, assign: false, subtasks: false });
@@ -197,16 +197,16 @@ test('synchronisation : un changement de réglage prévient les téléphones et 
 
 test('page publique : priorité et échéance seulement si activées (champ par champ)', async (t) => {
   const h = await household(t);
-  await run(h.guillaume, { type: 'list.update', listId: h.tasks, priorityEnabled: true, dueEnabled: true });
-  await run(h.guillaume, { type: 'item.update', itemId: h.bulb, priority: 'high', dueDate: '2026-10-30' });
-  const res = await h.guillaume.request('PUT', `/api/lists/${h.tasks}/share`, {});
+  await run(h.gabriel, { type: 'list.update', listId: h.tasks, priorityEnabled: true, dueEnabled: true });
+  await run(h.gabriel, { type: 'item.update', itemId: h.bulb, priority: 'high', dueDate: '2026-10-30' });
+  const res = await h.gabriel.request('PUT', `/api/lists/${h.tasks}/share`, {});
   const token = res.body.share.url.split('/p/')[1];
   const visitor = createClient(h.app.base, { ip: '203.0.113.9' });
   const item = async () => (await visitor.get(`/api/public/${token}`)).body.groups.flatMap((g) => g.items)[0];
   assert.deepEqual(Object.keys(await item()).sort(), ['checked', 'dueDate', 'name', 'note', 'photo', 'priority', 'quantity']);
-  await run(h.guillaume, { type: 'list.update', listId: h.tasks, priorityEnabled: false });
+  await run(h.gabriel, { type: 'list.update', listId: h.tasks, priorityEnabled: false });
   assert.deepEqual(Object.keys(await item()).sort(), ['checked', 'dueDate', 'name', 'note', 'photo', 'quantity']);
-  await run(h.guillaume, { type: 'list.update', listId: h.tasks, dueEnabled: false });
+  await run(h.gabriel, { type: 'list.update', listId: h.tasks, dueEnabled: false });
   const none = await item();
   assert.deepEqual(Object.keys(none).sort(), ['checked', 'name', 'note', 'photo', 'quantity']);
   assert.ok(!JSON.stringify(none).includes('2026-10-30') && !JSON.stringify(none).includes('high'));
@@ -216,7 +216,7 @@ test('page publique : priorité et échéance seulement si activées (champ par 
 
 test('hors ligne : une modification refusée (option désactivée) sort de la file sans bloquer les autres ; message court', async (t) => {
   const h = await household(t);
-  await run(h.guillaume, { type: 'list.update', listId: h.tasks, priorityEnabled: true, dueEnabled: true });
+  await run(h.gabriel, { type: 'list.update', listId: h.tasks, priorityEnabled: true, dueEnabled: true });
   const calls = [];
   const cookie = () => [...h.lea.jar].map(([n, v]) => `${n}=${v}`).join('; ');
   const refused = [];
@@ -239,7 +239,7 @@ test('hors ligne : une modification refusée (option désactivée) sort de la fi
   await queue.add({ kind: 'op', op: { id: uuid(), type: 'item.update', itemId: h.bulb, note: 'couloir' } });
   await queue.add({ kind: 'op', op: { id: uuid(), type: 'item.update', itemId: h.bulb, dueDate: '2026-10-30' } });
   // Pendant ce temps, le propriétaire désactive la priorité
-  await run(h.guillaume, { type: 'list.update', listId: h.tasks, priorityEnabled: false });
+  await run(h.gabriel, { type: 'list.update', listId: h.tasks, priorityEnabled: false });
   assert.equal(await queue.flush(), 'done');
   assert.equal(queue.count(), 0);
   assert.deepEqual(refused, [[PRIORITY_OFF, PRIORITY_OFF_KEY]], 'le message, et le nom de son texte (reconnu par app.js)');

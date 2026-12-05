@@ -2,7 +2,7 @@
 // au hasard).
 //
 // Règle : 5 échecs en 15 minutes pour une même « clé » bloquent cette clé
-// pendant 15 minutes. Une clé est soit un identifiant (« u:guillaume »), soit
+// pendant 15 minutes. Une clé est soit un identifiant (« u:gabriel »), soit
 // une adresse IP (« ip:1.2.3.4 ») : il suffit que l'une des deux soit bloquée
 // pour refuser la tentative, même avec le bon mot de passe.
 //

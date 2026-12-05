@@ -25,19 +25,19 @@ const ITEM = ['checked', 'name', 'note', 'photo', 'quantity'];
 // rayon ou magasin (article coché), priorité et échéance (si activées)
 const OPTIONAL = { ean: true, aisle: true, store: true, priority: true, dueDate: true };
 
-// Guillaume (propriétaire) ; Léa, membre ; une liste de courses (magasin
+// Gabriel (propriétaire) ; Léa, membre ; une liste de courses (magasin
 // simple), une liste « multi », une liste de tâches avec ses options
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const leaId = await addUser(app.db, { username: 'lea', password: 'MotDePasse-lea' });
   const lea = app.client();
   await login(lea, 'lea', 'MotDePasse-lea');
-  const addStore = async (name, isMulti = false) => (await guillaume.post('/api/admin/stores', { name, isMulti })).body.item.id;
+  const addStore = async (name, isMulti = false) => (await gabriel.post('/api/admin/stores', { name, isMulti })).body.item.id;
   const fromagerie = await addStore('Fromagerie');
   const boucherie = await addStore('Boucherie');
   const centre = await addStore('Centre-ville', true);
-  await guillaume.request('PATCH', `/api/admin/stores/${centre}`, { storeIds: [fromagerie, boucherie] });
+  await gabriel.request('PATCH', `/api/admin/stores/${centre}`, { storeIds: [fromagerie, boucherie] });
   const L = { shop: uuid(), multi: uuid(), tasks: uuid() };
   const I = { lait: uuid(), pain: uuid(), sel: uuid(), comte: uuid(), steak: uuid(), vis: uuid(), ampoule: uuid() };
   const longNote = 'Bio, en bouteille de verre si possible. '.repeat(8).trim();
@@ -59,17 +59,17 @@ async function household(t) {
     { type: 'item.create', listId: L.tasks, itemId: I.ampoule, name: 'Ampoule' },
     { type: 'item.check', itemId: I.ampoule, checked: true },
   ];
-  const res = await guillaume.post('/api/ops', { ops: ops.map((op) => ({ id: uuid(), ...op })) });
+  const res = await gabriel.post('/api/ops', { ops: ops.map((op) => ({ id: uuid(), ...op })) });
   assert.ok(res.body.results.every((r) => r.status === 200), JSON.stringify(res.body));
   // Un code-barres resté en base sur une liste de tâches (liste qui a cessé
   // d'être de courses) : jamais affiché, ni dans l'application ni ici
   app.db.prepare('UPDATE items SET ean = ? WHERE id = ?').run('3017620422003', I.vis);
-  for (const id of Object.values(L)) await guillaume.request('PUT', `/api/lists/${id}/members`, { userIds: [leaId] });
-  return { app, guillaume, lea, leaId, L, I, longNote, stores: { fromagerie, boucherie, centre } };
+  for (const id of Object.values(L)) await gabriel.request('PUT', `/api/lists/${id}/members`, { userIds: [leaId] });
+  return { app, gabriel, lea, leaId, L, I, longNote, stores: { fromagerie, boucherie, centre } };
 }
 
 async function linkTo(h, listId, body = {}) {
-  const res = await h.guillaume.request('PUT', `/api/lists/${listId}/share`, body);
+  const res = await h.gabriel.request('PUT', `/api/lists/${listId}/share`, body);
   assert.equal(res.status, 201, res.text);
   return { share: res.body.share, token: res.body.share.url.split('/p/')[1] };
 }
@@ -120,7 +120,7 @@ test('aucun nom de personne, aucun identifiant de compte ou de liste, aucune dat
     const { token } = await linkTo(h, listId);
     const res = await visitor(h, `203.0.113.${30 + Object.values(h.L).indexOf(listId)}`).get(`/api/public/${token}`);
     const text = res.text.replaceAll(token, '');
-    for (const forbidden of ['guillaume', 'Guillaume', 'lea', 'Léa', 'admin', ...Object.values(h.L), 'createdBy', 'created_by', 'createdAt', 'created_at', 'addedBy', 'updatedAt', 'checkedAt', 'checked_at', 'members', 'owner', 'userId', 'initials']) {
+    for (const forbidden of ['gabriel', 'Gabriel', 'lea', 'Léa', 'admin', ...Object.values(h.L), 'createdBy', 'created_by', 'createdAt', 'created_at', 'addedBy', 'updatedAt', 'checkedAt', 'checked_at', 'members', 'owner', 'userId', 'initials']) {
       assert.equal(text.includes(String(forbidden)), false, `« ${forbidden} » dans la réponse de ${listId}`);
     }
     // Aucune clé d'identifiant, à aucun niveau (l'identifiant d'un article

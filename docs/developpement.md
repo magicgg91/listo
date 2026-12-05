@@ -550,7 +550,7 @@ docker logs listo-dev
 
 # 2. Créer le compte Admin (remplacer XXXX-XXXX-XXXX par le code)
 curl -c cookies.txt -b cookies.txt -H "$O" -H "$J" \
-  -d '{"code":"XXXX-XXXX-XXXX","username":"guillaume","displayName":"Guillaume","password":"un mot de passe long"}' \
+  -d '{"code":"XXXX-XXXX-XXXX","username":"gabriel","displayName":"Gabriel","password":"un mot de passe long"}' \
   $U/api/setup
 
 # 3. Qui suis-je ?
@@ -562,13 +562,13 @@ curl -b cookies.txt -X POST $U/api/logout
 # 5. Déconnexion, puis 6 essais avec un mauvais mot de passe : le 6e est bloqué
 curl -b cookies.txt -c cookies.txt -H "$O" -X POST $U/api/logout
 for i in 1 2 3 4 5 6; do
-  curl -H "$O" -H "$J" -d '{"username":"guillaume","password":"mauvais mot de passe"}' $U/api/login; echo
+  curl -H "$O" -H "$J" -d '{"username":"gabriel","password":"mauvais mot de passe"}' $U/api/login; echo
 done
 # (attendre 15 minutes, ou redémarrer le conteneur, pour être débloqué)
 
 # 7. Se reconnecter
 curl -c cookies.txt -b cookies.txt -H "$O" -H "$J" \
-  -d '{"username":"guillaume","password":"un mot de passe long"}' $U/api/login
+  -d '{"username":"gabriel","password":"un mot de passe long"}' $U/api/login
 
 # 8. Activer la 2FA : la réponse contient « secret » (à saisir à la main dans
 #    l'application d'authentification du téléphone, compte « Listo »). Le QR
@@ -583,7 +583,7 @@ curl -b cookies.txt -H "$O" -H "$J" -d '{"code":"123456"}' $U/api/me/2fa/verify
 # 10. Déconnexion puis reconnexion : après le mot de passe, le code est demandé
 curl -b cookies.txt -c cookies.txt -H "$O" -X POST $U/api/logout
 curl -c cookies.txt -b cookies.txt -H "$O" -H "$J" \
-  -d '{"username":"guillaume","password":"un mot de passe long"}' $U/api/login
+  -d '{"username":"gabriel","password":"un mot de passe long"}' $U/api/login
 curl -b cookies.txt $U/api/me                      # refusé : pas encore de session
 curl -c cookies.txt -b cookies.txt -H "$O" -H "$J" -d '{"code":"654321"}' $U/api/login/2fa
 curl -b cookies.txt $U/api/me                      # connecté
@@ -602,7 +602,7 @@ cat data/journal.log
 Les connexions (réussies, échouées, bloquées), les changements de mot de passe, la double authentification et les actions d'administration sont notés, une ligne par événement, toujours en anglais (noms des événements, des détails et raisons ; liste dans [exploitation.md](exploitation.md#journaux)) :
 
 ```text
-2026-10-16T22:17:03.952Z [journal] login_failure user="guillaume" ip="203.0.113.7"
+2026-10-16T22:17:03.952Z [journal] login_failure user="gabriel" ip="203.0.113.7"
 ```
 
 - **Où** : dans `docker logs listo` et dans le fichier `data/journal.log` (droits 600, lisible par Listo seul). Le fichier est dans le dossier `data`, donc conservé lors des mises à jour et sauvegardé avec la base.

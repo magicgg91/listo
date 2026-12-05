@@ -13,7 +13,7 @@
 // Jetons obtenus par le vrai flux OAuth, aucun réseau extérieur.
 //
 // Foyer : Léa (propriétaire), Marc (« Peut modifier »), Zoé (« Lecture
-// seule »), Paul (rien), Guillaume (Admin, rien), Max (invité, cases
+// seule »), Paul (rien), Gabriel (Admin, rien), Max (invité, cases
 // « Agenda » et « Assistants IA » cochées).
 
 import { test } from 'node:test';
@@ -44,8 +44,8 @@ const rpcError = (res) => res.body.error ?? null;
 
 async function family(t) {
   const app = await startTestApp(t, { config: { mcp: true } });
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume: { client: guillaume, id: 1, password: PASSWORD } };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel: { client: gabriel, id: 1, password: PASSWORD } };
   for (const [key, name, login_] of PEOPLE) {
     const id = await addUser(app.db, { username: login_, password: `MotDePasse-${key}`, displayName: name });
     const client = app.client();
@@ -53,7 +53,7 @@ async function family(t) {
     people[key] = { client, id, password: `MotDePasse-${key}` };
   }
   // Max : invité, « Agenda » et « Assistants IA » cochées par l'Admin
-  const created = await guillaume.post('/api/admin/users', { username: 'login-max', displayName: 'Max', role: 'guest', password: 'MotDePasse-max', allowed: { agenda: true, mcp: true } });
+  const created = await gabriel.post('/api/admin/users', { username: 'login-max', displayName: 'Max', role: 'guest', password: 'MotDePasse-max', allowed: { agenda: true, mcp: true } });
   assert.equal(created.status, 201, created.text);
   app.db.prepare('UPDATE users SET must_change_password = 0 WHERE id = ?').run(created.body.user.id);
   const max = app.client();
@@ -173,9 +173,9 @@ test('ordre des contrôles : Agenda désactivé (tous les outils, aux deux nivea
   // pour ses propres rendez-vous) ; recochée, tout revient
   const max = await f.as('max');
   assert.equal(toolError(await max.tool('create_event', { title: 'Piscine', date: '2026-10-20', all_day: true })), null);
-  assert.equal((await f.people.guillaume.client.request('PATCH', `/api/admin/users/${f.people.max.id}`, { allowed: { agenda: false } })).status, 200);
+  assert.equal((await f.people.gabriel.client.request('PATCH', `/api/admin/users/${f.people.max.id}`, { allowed: { agenda: false } })).status, 200);
   for (const name of AGENDA_TOOL_NAMES) assert.equal(toolError(await max.tool(name, args[name])), AGENDA_NOT_ALLOWED, name);
-  assert.equal((await f.people.guillaume.client.request('PATCH', `/api/admin/users/${f.people.max.id}`, { allowed: { agenda: true } })).status, 200);
+  assert.equal((await f.people.gabriel.client.request('PATCH', `/api/admin/users/${f.people.max.id}`, { allowed: { agenda: true } })).status, 200);
   assert.equal(data(await max.tool('list_events', { from: '2026-10-01', to: '2026-10-31' })).occurrences.length, 1);
 
   // Argument inconnu, mauvaise forme : -32602, rien d'écrit
@@ -235,7 +235,7 @@ test('list_events et read_event : propriétaire, « Peut modifier », « Lecture
 
   // Non-membre, Admin non membre, invité : rien dans la liste, « introuvable » ;
   // identifiant mal formé ou inconnu : la même réponse
-  for (const who of ['paul', 'guillaume', 'max']) {
+  for (const who of ['paul', 'gabriel', 'max']) {
     const c = await f.as(who, { scope: 'read' });
     assert.deepEqual(data(await c.tool('list_events', { from: '2026-10-16', to: '2026-10-31' })).occurrences, [], who);
     assert.equal(toolError(await c.tool('read_event', { event_id: f.judo })), EVENT_NOT_FOUND, who);
@@ -271,7 +271,7 @@ test('invité : ses rendez-vous seulement, jamais partagés ; il ne voit ni ceux
 test('écritures : create_event pour chacun (propriétaire, partagé avec personne) ; update_event propriétaire et « Peut modifier » ; delete_event propriétaire seulement ; les autres : refus, rien d\'écrit', async (t) => {
   const f = await family(t);
   // Créer : chacun a son propre rendez-vous, jamais de personnes
-  for (const who of ['lea', 'marc', 'zoe', 'paul', 'guillaume', 'max']) {
+  for (const who of ['lea', 'marc', 'zoe', 'paul', 'gabriel', 'max']) {
     const c = await f.as(who);
     const res = await c.tool('create_event', { title: `Rendez-vous de ${who}`, date: '2026-10-21', all_day: true, place: 'Mairie', note: 'Ligne 1\nLigne 2', repeat: { every: 'month', count: 3 }, reminder: 'day_before' });
     assert.equal(toolError(res), null, who);
@@ -288,11 +288,11 @@ test('écritures : create_event pour chacun (propriétaire, partagé avec person
   // Modifier
   const before = f.snapshot();
   assert.equal(toolError(await (await f.as('zoe')).tool('update_event', { event_id: f.judo, title: 'X' })), 'Vous avez un accès en lecture seule à ce rendez-vous. Rien n\'a été écrit.');
-  for (const who of ['paul', 'guillaume', 'max']) assert.equal(toolError(await (await f.as(who)).tool('update_event', { event_id: f.judo, title: 'X' })), EVENT_NOT_FOUND, who);
+  for (const who of ['paul', 'gabriel', 'max']) assert.equal(toolError(await (await f.as(who)).tool('update_event', { event_id: f.judo, title: 'X' })), EVENT_NOT_FOUND, who);
   // Supprimer
   assert.equal(toolError(await (await f.as('marc')).tool('delete_event', { event_id: f.judo })), 'Seul le propriétaire du rendez-vous peut faire cela. Rien n\'a été écrit.');
   assert.equal(toolError(await (await f.as('zoe')).tool('delete_event', { event_id: f.judo })), 'Vous avez un accès en lecture seule à ce rendez-vous. Rien n\'a été écrit.');
-  for (const who of ['paul', 'guillaume', 'max']) assert.equal(toolError(await (await f.as(who)).tool('delete_event', { event_id: f.judo })), EVENT_NOT_FOUND, who);
+  for (const who of ['paul', 'gabriel', 'max']) assert.equal(toolError(await (await f.as(who)).tool('delete_event', { event_id: f.judo })), EVENT_NOT_FOUND, who);
   assert.equal(f.snapshot(), before, 'refus : rien d\'écrit');
   // Marc (« Peut modifier ») modifie tous ; Léa aussi
   const marc = data(await (await f.as('marc')).tool('update_event', { event_id: f.judo, place: 'Dojo', end: null }));
@@ -472,7 +472,7 @@ test('notifications d\'une écriture de l\'assistant : les autres personnes du r
     assert.equal(rows.length, 1, who);
     assert.equal(rows[0].text, 'Marc a modifié « Judo de Hugo »');
   }
-  for (const who of ['paul', 'guillaume', 'max']) assert.deepEqual(await changes(who), [], who);
+  for (const who of ['paul', 'gabriel', 'max']) assert.deepEqual(await changes(who), [], who);
   // Nouveauté pour les autres (pas pour l'auteur)
   const mine = async (who) => (await f.people[who].client.get('/api/sync')).body.appointmentMine[f.judo];
   assert.equal((await mine('lea')).unread, true);
@@ -582,7 +582,7 @@ test('propriétaire devenu invité : son rendez-vous partagé disparaît pour la
   assert.equal((await f.share(id, { lea: 'modification' }, 'paul')).status, 200);
   const lea = await f.as('lea');
   assert.ok(data(await lea.tool('list_events', { from: '2026-10-16', to: '2026-10-31' })).occurrences.some((o) => o.event_id === id));
-  assert.equal((await f.people.guillaume.client.request('PATCH', `/api/admin/users/${f.people.paul.id}`, { role: 'guest', allowed: { agenda: true, mcp: true } })).status, 200);
+  assert.equal((await f.people.gabriel.client.request('PATCH', `/api/admin/users/${f.people.paul.id}`, { role: 'guest', allowed: { agenda: true, mcp: true } })).status, 200);
   const out = data(await lea.tool('list_events', { from: '2026-10-16', to: '2026-10-31' }));
   assert.ok(!out.occurrences.some((o) => o.event_id === id));
   assert.doesNotMatch(JSON.stringify(out), /Garage|Paul/);

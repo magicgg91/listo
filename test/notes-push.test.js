@@ -22,7 +22,7 @@ async function family(t) {
   const push = fakePushService();
   const app = await startTestApp(t, { config: { push: true }, pushRequest: push });
   push.clock = app.clock;
-  const people = { guillaume: { client: await setupAdmin(app), id: 1 } };
+  const people = { gabriel: { client: await setupAdmin(app), id: 1 } };
   for (const [key, name] of [['lea', 'Léa'], ['marc', 'Marc'], ['zoe', 'Zoé'], ['paul', 'Paul']]) {
     const id = await addUser(app.db, { username: key, password: `MotDePasse-${key}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, id);
@@ -119,7 +119,7 @@ test('modifications : rien si la note est déjà lue, en sourdine, dans la corbe
   assert.deepEqual(mute.body, { mutedNotes: [NOTE] });
   assert.deepEqual((await f.people.zoe.client.get('/api/push')).body.mutedNotes, [NOTE]);
   assert.deepEqual((await f.people.lea.client.get('/api/push')).body.mutedNotes, [], 'la sourdine de Zoé n\'est pas celle de Léa');
-  assert.equal((await f.people.guillaume.client.request('PUT', `/api/push/note-mutes/${NOTE}`, { muted: true })).status, 404, 'Admin : comme une note inconnue');
+  assert.equal((await f.people.gabriel.client.request('PUT', `/api/push/note-mutes/${NOTE}`, { muted: true })).status, 404, 'Admin : comme une note inconnue');
   assert.equal((await f.people.zoe.client.request('PUT', `/api/push/note-mutes/${NOTE}`, { muted: 'oui' })).status, 400);
   assert.equal((await f.people.paul.client.post(`/api/notes/${NOTE}/leave`)).status, 200);
   await f.edit('marc', 'Nouveau code : 9000');

@@ -90,16 +90,16 @@ test('migration 35 : rayons existants communs, mêmes identifiants, liens intact
 
 // --- Foyer de test ---
 //
-// Guillaume (Admin) ; Léa « Peut modifier » ; Paul « Lecture seule ».
+// Gabriel (Admin) ; Léa « Peut modifier » ; Paul « Lecture seule ».
 // Magasins de la migration 3 : Carrefour, E.Leclerc, Lidl ; rayons communs
 // (Boissons, Boucherie, Crèmerie…). « Drive » chez Carrefour et chez Lidl,
 // « Promo » chez Carrefour seulement. Listes : « Carrefour » (magasin
 // Carrefour), « Sans magasin », « Lidl ».
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const ids = {};
-  const clients = { guillaume };
+  const clients = { gabriel };
   for (const name of ['lea', 'paul']) {
     ids[name] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
     clients[name] = app.client();
@@ -109,7 +109,7 @@ async function household(t) {
   const aisle = (name, storeId = null) => app.db.prepare('SELECT id FROM aisles WHERE name = ? AND store_id IS ?').pluck().get(name, storeId);
   const stores = { carrefour: store('Carrefour'), leclerc: store('E.Leclerc'), lidl: store('Lidl') };
   const add = async (name, storeId) => {
-    const res = await guillaume.post('/api/admin/aisles', { name, storeId });
+    const res = await gabriel.post('/api/admin/aisles', { name, storeId });
     assert.equal(res.status, 201, JSON.stringify(res.body));
     return res.body.item.id;
   };
@@ -121,13 +121,13 @@ async function household(t) {
   };
   const lists = { carrefour: uuid(), none: uuid(), lidl: uuid() };
   const ops = (client, list) => client.post('/api/ops', { ops: list.map((op) => ({ id: uuid(), ...op })) });
-  await ops(guillaume, [
+  await ops(gabriel, [
     { type: 'list.create', listId: lists.carrefour, name: 'Carrefour', listType: 'shopping', storeId: stores.carrefour },
     { type: 'list.create', listId: lists.none, name: 'Sans magasin', listType: 'shopping' },
     { type: 'list.create', listId: lists.lidl, name: 'Lidl', listType: 'shopping', storeId: stores.lidl },
   ]);
   for (const listId of Object.values(lists)) {
-    await guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
+    await gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
   }
   return { app, ...clients, ids, stores, a, lists, ops, aisle };
 }
@@ -136,15 +136,15 @@ async function household(t) {
 
 test('Administration : rayons avec leur magasin, magasins simples ; règle des noms ; magasin invalide ; réservé à l\'Admin', async (t) => {
   const h = await household(t);
-  const list = (await h.guillaume.get('/api/admin/aisles')).body;
+  const list = (await h.gabriel.get('/api/admin/aisles')).body;
   assert.equal(list.items.find((i) => i.id === h.a.driveCarrefour).storeId, h.stores.carrefour);
   assert.equal(list.items.find((i) => i.id === h.a.cremerie).storeId, null);
   assert.deepEqual(list.stores.map((s) => s.name), ['Carrefour', 'E.Leclerc', 'Lidl'], 'magasins simples, ordre alphabétique');
   // Magasin « multi » : jamais de rayon
-  const multi = (await h.guillaume.post('/api/admin/stores', { name: 'Tournée', isMulti: true })).body.item.id;
-  assert.ok(!(await h.guillaume.get('/api/admin/aisles')).body.stores.some((s) => s.id === multi));
+  const multi = (await h.gabriel.post('/api/admin/stores', { name: 'Tournée', isMulti: true })).body.item.id;
+  assert.ok(!(await h.gabriel.get('/api/admin/aisles')).body.stores.some((s) => s.id === multi));
   for (const storeId of [multi, 9999, 'abc', 0]) {
-    const res = await h.guillaume.post('/api/admin/aisles', { name: 'Essai', storeId });
+    const res = await h.gabriel.post('/api/admin/aisles', { name: 'Essai', storeId });
     assert.equal(res.status, 400, String(storeId));
     assert.match(res.body.error, /Magasin invalide/);
   }
@@ -156,13 +156,13 @@ test('Administration : rayons avec leur magasin, magasins simples ; règle des n
     [{ name: 'Crèmerie', storeId: null }, 'Un rayon de « Tous les magasins » porte déjà ce nom.'],
   ];
   for (const [body, error] of refused) {
-    const res = await h.guillaume.post('/api/admin/aisles', body);
+    const res = await h.gabriel.post('/api/admin/aisles', body);
     assert.equal(res.status, 409, JSON.stringify(body));
     assert.equal(res.body.error, error);
   }
-  assert.equal((await h.guillaume.post('/api/admin/aisles', { name: 'Promo', storeId: h.stores.lidl })).status, 201, 'même nom, autre magasin');
+  assert.equal((await h.gabriel.post('/api/admin/aisles', { name: 'Promo', storeId: h.stores.lidl })).status, 201, 'même nom, autre magasin');
   // Renommer dans le même magasin vers un nom pris : refusé
-  const rename = await h.guillaume.request('PATCH', `/api/admin/aisles/${h.a.promo}`, { name: 'Drive' });
+  const rename = await h.gabriel.request('PATCH', `/api/admin/aisles/${h.a.promo}`, { name: 'Drive' });
   assert.equal(rename.status, 409);
   // Réservé à l'Admin (Léa, même « Peut modifier » sur des listes)
   assert.equal((await h.lea.get('/api/admin/aisles')).status, 403);
@@ -170,17 +170,17 @@ test('Administration : rayons avec leur magasin, magasins simples ; règle des n
   assert.equal((await h.lea.request('PATCH', `/api/admin/aisles/${h.a.promo}`, { storeId: null })).status, 403);
   assert.equal(h.app.db.prepare('SELECT store_id FROM aisles WHERE id = ?').pluck().get(h.a.promo), h.stores.carrefour);
   // Un magasin qui a des rayons est « utilisé » : il ne se supprime pas
-  const leclercAisle = (await h.guillaume.post('/api/admin/aisles', { name: 'Cave', storeId: h.stores.leclerc })).body.item.id;
-  assert.ok((await h.guillaume.get('/api/admin/stores')).body.items.find((s) => s.id === h.stores.leclerc).inUse);
-  assert.equal((await h.guillaume.del(`/api/admin/stores/${h.stores.leclerc}`)).status, 409);
-  assert.equal((await h.guillaume.del(`/api/admin/aisles/${leclercAisle}`)).status, 204);
+  const leclercAisle = (await h.gabriel.post('/api/admin/aisles', { name: 'Cave', storeId: h.stores.leclerc })).body.item.id;
+  assert.ok((await h.gabriel.get('/api/admin/stores')).body.items.find((s) => s.id === h.stores.leclerc).inUse);
+  assert.equal((await h.gabriel.del(`/api/admin/stores/${h.stores.leclerc}`)).status, 409);
+  assert.equal((await h.gabriel.del(`/api/admin/aisles/${leclercAisle}`)).status, 204);
 });
 
 test('Administration : changer un rayon de magasin ; refusé avec le nombre de listes qui s\'en servent ailleurs ; vers « Tous les magasins » toujours', async (t) => {
   const h = await household(t);
-  const move = (id, storeId) => h.guillaume.request('PATCH', `/api/admin/aisles/${id}`, { storeId });
+  const move = (id, storeId) => h.gabriel.request('PATCH', `/api/admin/aisles/${id}`, { storeId });
   // Crèmerie (commune) utilisée dans la liste sans magasin et dans la liste Lidl
-  await h.ops(h.guillaume, [
+  await h.ops(h.gabriel, [
     { type: 'item.create', listId: h.lists.none, itemId: uuid(), name: 'Lait', aisleId: h.a.cremerie },
     { type: 'item.create', listId: h.lists.lidl, itemId: uuid(), name: 'Beurre', aisleId: h.a.cremerie },
     { type: 'item.create', listId: h.lists.carrefour, itemId: uuid(), name: 'Crème', aisleId: h.a.cremerie },
@@ -190,12 +190,12 @@ test('Administration : changer un rayon de magasin ; refusé avec le nombre de l
   assert.equal(refused.body.error, 'Ce rayon sert dans 2 listes d\'autres magasins ou sans magasin : il ne peut pas aller dans Carrefour. Choisissez « Tous les magasins », ou changez d\'abord le rayon de ces articles.');
   assert.equal(h.app.db.prepare('SELECT store_id FROM aisles WHERE id = ?').pluck().get(h.a.cremerie), null, 'rien n\'a changé');
   // En anglais, même règle
-  h.app.db.prepare("UPDATE users SET locale = 'en' WHERE username = 'guillaume'").run();
+  h.app.db.prepare("UPDATE users SET locale = 'en' WHERE username = 'gabriel'").run();
   assert.match((await move(h.a.cremerie, h.stores.carrefour)).body.error, /^This aisle is used in 2 lists from other stores or without a store: it can't go to Carrefour\./);
-  h.app.db.prepare("UPDATE users SET locale = NULL WHERE username = 'guillaume'").run();
+  h.app.db.prepare("UPDATE users SET locale = NULL WHERE username = 'gabriel'").run();
   // Une seule liste ailleurs : le singulier
   const promoItem = uuid();
-  await h.ops(h.guillaume, [{ type: 'item.create', listId: h.lists.carrefour, itemId: promoItem, name: 'Chips', aisleId: h.a.promo }]);
+  await h.ops(h.gabriel, [{ type: 'item.create', listId: h.lists.carrefour, itemId: promoItem, name: 'Chips', aisleId: h.a.promo }]);
   assert.equal((await move(h.a.promo, h.stores.lidl)).body.error, 'Ce rayon sert dans 1 liste d\'un autre magasin ou sans magasin : il ne peut pas aller dans Lidl. Choisissez « Tous les magasins », ou changez d\'abord le rayon de ces articles.');
   // Vers « Tous les magasins » : permis (le nom est libre), l'article garde son rayon
   const toCommon = await move(h.a.promo, null);
@@ -210,13 +210,13 @@ test('Administration : changer un rayon de magasin ; refusé avec le nombre de l
   assert.equal(refusedName.status, 409);
   assert.match(refusedName.body.error, /Le magasin Lidl a déjà un rayon de ce nom/);
   // Un rayon jamais utilisé va où l'on veut ; magasin « multi » refusé
-  const free = (await h.guillaume.post('/api/admin/aisles', { name: 'Fleurs' })).body.item.id;
+  const free = (await h.gabriel.post('/api/admin/aisles', { name: 'Fleurs' })).body.item.id;
   assert.equal((await move(free, h.stores.lidl)).status, 200);
-  const multi = (await h.guillaume.post('/api/admin/stores', { name: 'Tournée', isMulti: true })).body.item.id;
+  const multi = (await h.gabriel.post('/api/admin/stores', { name: 'Tournée', isMulti: true })).body.item.id;
   assert.equal((await move(free, multi)).status, 400);
   // Une liste supprimée, ou « multi », ne bloque pas
-  await h.ops(h.guillaume, [{ type: 'list.delete', listId: h.lists.none }]);
-  await h.ops(h.guillaume, [{ type: 'list.update', listId: h.lists.lidl, storeId: multi }]);
+  await h.ops(h.gabriel, [{ type: 'list.delete', listId: h.lists.none }]);
+  await h.ops(h.gabriel, [{ type: 'list.update', listId: h.lists.lidl, storeId: multi }]);
   assert.equal((await move(h.a.cremerie, h.stores.carrefour)).status, 200);
 });
 
@@ -302,17 +302,17 @@ test('serveur : seul un rayon proposé à la liste est accepté (ajout et modifi
 test('changement de magasin : même nom retrouvé, sinon « Sans rayon » ; « multi » sans effet sur les rayons ; même résultat dans applyOp', async (t) => {
   const h = await household(t);
   const it = { commun: uuid(), drive: uuid(), promo: uuid(), vide: uuid() };
-  await h.ops(h.guillaume, [
+  await h.ops(h.gabriel, [
     { type: 'item.create', listId: h.lists.carrefour, itemId: it.commun, name: 'Lait', aisleId: h.a.cremerie },
     { type: 'item.create', listId: h.lists.carrefour, itemId: it.drive, name: 'Retrait', aisleId: h.a.driveCarrefour },
     { type: 'item.create', listId: h.lists.carrefour, itemId: it.promo, name: 'Chips', aisleId: h.a.promo },
     { type: 'item.create', listId: h.lists.carrefour, itemId: it.vide, name: 'Inconnu', aisleId: null },
   ]);
-  const user = { id: h.app.db.prepare("SELECT id FROM users WHERE username = 'guillaume'").pluck().get(), username: 'guillaume', displayName: 'Guillaume' };
+  const user = { id: h.app.db.prepare("SELECT id FROM users WHERE username = 'gabriel'").pluck().get(), username: 'gabriel', displayName: 'Gabriel' };
   const server = () => Object.fromEntries(Object.entries(it).map(([k, id]) => [k, h.app.db.prepare('SELECT aisle_id FROM items WHERE id = ?').pluck().get(id)]));
   // Téléphone : copie prise avant le changement, opération appliquée localement
   const phone = async (op) => {
-    const state = loadSync(emptyState(), (await h.guillaume.get('/api/sync')).body);
+    const state = loadSync(emptyState(), (await h.gabriel.get('/api/sync')).body);
     state.history = state.history ?? [];
     const before = aislesOfItems(state, op.listId);
     applyOp(state, op, { user, now: new Date().toISOString() });
@@ -323,7 +323,7 @@ test('changement de magasin : même nom retrouvé, sinon « Sans rayon » ; « m
   const change = async (storeId) => {
     const op = { type: 'list.update', listId: h.lists.carrefour, storeId };
     const mirror = await phone(op);
-    const [res] = (await h.ops(h.guillaume, [op])).body.results;
+    const [res] = (await h.ops(h.gabriel, [op])).body.results;
     assert.ok(!res.error, res.error);
     // Seuls les articles qui avaient un rayon sont comparés (un article déjà
     // sans rayon peut recevoir son rayon habituel du serveur, comme avant)
@@ -344,7 +344,7 @@ test('changement de magasin : même nom retrouvé, sinon « Sans rayon » ; « m
   assert.deepEqual([step.expected.commun, step.expected.drive], [h.a.cremerie, null]);
   assert.deepEqual(step.lost, ['Retrait']);
   // Aucun -> magasin « multi » : les rayons ne bougent pas (cachés)
-  const multi = (await h.guillaume.post('/api/admin/stores', { name: 'Tournée', isMulti: true })).body.item.id;
+  const multi = (await h.gabriel.post('/api/admin/stores', { name: 'Tournée', isMulti: true })).body.item.id;
   step = await change(multi);
   assert.equal(step.expected.commun, h.a.cremerie);
   assert.deepEqual(step.lost, []);
@@ -359,16 +359,16 @@ test('changement de magasin : même nom retrouvé, sinon « Sans rayon » ; « m
 test('retour au type « Courses » : les articles sont rangés de nouveau (même règle, serveur et téléphone)', async (t) => {
   const h = await household(t);
   const item = uuid();
-  await h.ops(h.guillaume, [
+  await h.ops(h.gabriel, [
     { type: 'item.create', listId: h.lists.carrefour, itemId: item, name: 'Chips', aisleId: h.a.promo },
     { type: 'list.update', listId: h.lists.carrefour, listType: 'tasks' },
   ]);
   // Pendant que la liste est une liste de tâches, Promo devient un rayon de Lidl
-  assert.equal((await h.guillaume.request('PATCH', `/api/admin/aisles/${h.a.promo}`, { storeId: h.stores.lidl })).status, 200);
-  const state = loadSync(emptyState(), (await h.guillaume.get('/api/sync')).body);
+  assert.equal((await h.gabriel.request('PATCH', `/api/admin/aisles/${h.a.promo}`, { storeId: h.stores.lidl })).status, 200);
+  const state = loadSync(emptyState(), (await h.gabriel.get('/api/sync')).body);
   const op = { type: 'list.update', listId: h.lists.carrefour, listType: 'shopping' };
   applyOp(state, op, { user: { id: 1 }, now: new Date().toISOString() });
-  await h.ops(h.guillaume, [op]);
+  await h.ops(h.gabriel, [op]);
   assert.equal(h.app.db.prepare('SELECT aisle_id FROM items WHERE id = ?').pluck().get(item), null);
   assert.equal(state.items.get(item).aisleId, null);
 });
@@ -442,13 +442,13 @@ test('« Ranger les articles » : proposition reprise une seule fois, oubliée a
 
 test('Claude : list.aisles ne donne que les rayons proposés ; un rayon d\'un autre magasin refuse tout l\'appel', async (t) => {
   const h = await mcpHousehold(t);
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   const carrefour = h.app.db.prepare("SELECT id FROM stores WHERE name = 'Carrefour'").pluck().get();
   const lidl = h.app.db.prepare("SELECT id FROM stores WHERE name = 'Lidl'").pluck().get();
   for (const [name, storeId] of [['Drive', carrefour], ['Vrac', lidl]]) {
-    assert.equal((await h.guillaume.post('/api/admin/aisles', { name, storeId })).status, 201);
+    assert.equal((await h.gabriel.post('/api/admin/aisles', { name, storeId })).status, 201);
   }
-  const ops = (list) => h.guillaume.post('/api/ops', { ops: list.map((op) => ({ id: mcpUuid(), ...op })) });
+  const ops = (list) => h.gabriel.post('/api/ops', { ops: list.map((op) => ({ id: mcpUuid(), ...op })) });
   await ops([{ type: 'list.update', listId: h.ids.courses, storeId: carrefour }]);
   const aisles = data(await c.tool('read_list', { list_id: h.ids.courses })).list.aisles;
   assert.ok(aisles.includes('Drive') && aisles.includes('Crèmerie'));
@@ -470,13 +470,13 @@ test('Claude : list.aisles ne donne que les rayons proposés ; un rayon d\'un au
 
 test('Administration › Articles : un rayon de magasin ne change que la ligne de ce magasin ; un rayon commun, toutes', async (t) => {
   const h = await household(t);
-  await h.ops(h.guillaume, [
+  await h.ops(h.gabriel, [
     { type: 'item.create', listId: h.lists.lidl, itemId: uuid(), name: 'Pain', aisleId: h.a.driveLidl },
   ]);
   const lines = () => h.app.db.prepare("SELECT store_id, aisle_id FROM item_history WHERE name_normalized = 'pain' ORDER BY IFNULL(store_id, 0)").all();
   assert.deepEqual(lines(), [{ store_id: null, aisle_id: h.a.driveLidl }, { store_id: h.stores.lidl, aisle_id: h.a.driveLidl }]);
   // Rayon de Carrefour : une ligne Carrefour est créée, les autres gardent le leur
-  const store = await h.guillaume.post('/api/admin/names/aisle', { from: 'pain', aisleId: h.a.driveCarrefour });
+  const store = await h.gabriel.post('/api/admin/names/aisle', { from: 'pain', aisleId: h.a.driveCarrefour });
   assert.equal(store.status, 200, JSON.stringify(store.body));
   assert.deepEqual(lines(), [
     { store_id: null, aisle_id: h.a.driveLidl },
@@ -489,6 +489,6 @@ test('Administration › Articles : un rayon de magasin ne change que la ligne d
   await h.ops(h.lea, [{ type: 'item.create', listId: h.lists.carrefour, itemId: item, name: 'pain' }]);
   assert.equal(h.app.db.prepare('SELECT aisle_id FROM items WHERE id = ?').pluck().get(item), h.a.driveCarrefour);
   // Rayon commun : toutes les lignes, comme avant
-  await h.guillaume.post('/api/admin/names/aisle', { from: 'pain', aisleId: h.a.cremerie });
+  await h.gabriel.post('/api/admin/names/aisle', { from: 'pain', aisleId: h.a.cremerie });
   assert.ok(lines().every((line) => line.aisle_id === h.a.cremerie));
 });

@@ -9,7 +9,7 @@
 // journal de sécurité sans contenu.
 //
 // Foyer : Léa (propriétaire), Marc (« Peut modifier »), Zoé (« Lecture
-// seule »), Paul (n'a rien), Guillaume (Admin, n'a rien non plus), Max
+// seule »), Paul (n'a rien), Gabriel (Admin, n'a rien non plus), Max
 // (invité, case « Agenda » cochée).
 
 import { test } from 'node:test';
@@ -27,8 +27,8 @@ const FIELDS = { title: 'Judo de Hugo', date: '2026-10-19', allDay: false, start
 
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume: { client: guillaume, id: 1 } };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel: { client: gabriel, id: 1 } };
   for (const [key, name] of [['lea', 'Léa'], ['marc', 'Marc'], ['zoe', 'Zoé'], ['paul', 'Paul']]) {
     const id = await addUser(app.db, { username: key, password: `MotDePasse-${key}`, displayName: name });
     const client = app.client();
@@ -36,7 +36,7 @@ async function household(t) {
     people[key] = { client, id };
   }
   // Max : un invité, case « Agenda » cochée par l'Admin (allumée aussitôt)
-  const created = await guillaume.post('/api/admin/users', { username: 'max', displayName: 'Max', role: 'guest', password: 'MotDePasse-max', allowed: { agenda: true } });
+  const created = await gabriel.post('/api/admin/users', { username: 'max', displayName: 'Max', role: 'guest', password: 'MotDePasse-max', allowed: { agenda: true } });
   assert.equal(created.status, 201, created.text);
   app.db.prepare('UPDATE users SET must_change_password = 0 WHERE id = ?').run(created.body.user.id);
   const max = app.client();
@@ -63,7 +63,7 @@ async function shared(t, fields = FIELDS) {
   return { ...h, id };
 }
 
-const OUTSIDERS = ['paul', 'guillaume', 'max'];
+const OUTSIDERS = ['paul', 'gabriel', 'max'];
 
 // --- Migration 55 ---
 
@@ -171,15 +171,15 @@ test('partage (route) : propriétaire seulement ; jamais avec un invité ; un co
   const put = (who, userIds, id = h.id) => h.people[who].client.request('PUT', `/api/appointments/${id}/members`, { userIds, access: {} });
   assert.equal((await put('marc', [h.people.paul.id])).status, 403);
   assert.equal((await put('zoe', [h.people.paul.id])).status, 403);
-  for (const who of ['paul', 'guillaume']) assert.equal((await put(who, [h.people.paul.id])).status, 404, who);
+  for (const who of ['paul', 'gabriel']) assert.equal((await put(who, [h.people.paul.id])).status, 404, who);
   // Famille → invité : exactement la réponse d'un compte qui n'existe pas
   const guest = await put('lea', [h.people.marc.id, h.people.zoe.id, h.people.max.id]);
   const ghost = await put('lea', [h.people.marc.id, h.people.zoe.id, 999]);
   assert.deepEqual([guest.status, guest.body], [ghost.status, ghost.body]);
   // L'Admin le voit dans son annuaire : refus nommé
   const gid = uuid();
-  await h.one('guillaume', { type: 'appointment.create', appointmentId: gid, fields: FIELDS });
-  const named = await put('guillaume', [h.people.max.id], gid);
+  await h.one('gabriel', { type: 'appointment.create', appointmentId: gid, fields: FIELDS });
+  const named = await put('gabriel', [h.people.max.id], gid);
   assert.equal(named.status, 400);
   assert.match(named.body.error, /Max/);
   // Un invité ne partage jamais ce qu'il possède
@@ -317,11 +317,11 @@ test('synchronisation : champs un par un, droit de chacun, nouveautés (point bl
   await h.one('marc', { type: 'account.features', deadlines: true });
   assert.ok((await h.sync('marc')).appointmentIds.includes(h.id), 'revenu');
   // Un invité sans la case « Agenda » : rien, tout refusé (même son interrupteur allumé)
-  assert.equal((await h.people.guillaume.client.request('PATCH', `/api/admin/users/${h.people.max.id}`, { allowed: { agenda: false } })).status, 200);
+  assert.equal((await h.people.gabriel.client.request('PATCH', `/api/admin/users/${h.people.max.id}`, { allowed: { agenda: false } })).status, 200);
   assert.deepEqual((await h.sync('max')).appointmentIds, []);
   assert.equal((await h.one('max', { type: 'appointment.create', appointmentId: uuid(), fields: FIELDS })).code, 'ops.agendaNonAutorise');
   // Un Utilisateur n'a pas de case « Agenda »
-  assert.equal((await h.people.guillaume.client.request('PATCH', `/api/admin/users/${h.people.marc.id}`, { allowed: { agenda: false } })).status, 400);
+  assert.equal((await h.people.gabriel.client.request('PATCH', `/api/admin/users/${h.people.marc.id}`, { allowed: { agenda: false } })).status, 400);
 });
 
 test('file d\'attente : une opération renvoyée deux fois (coupure réseau) n\'est appliquée qu\'une fois ; champs invalides refusés sans rien écrire', async (t) => {
@@ -364,7 +364,7 @@ test('temps réel : « event: appointment » aux seules personnes du rendez-vous
   assert.deepEqual([...new Set(seen)].sort(), [h.people.lea.id, h.people.marc.id, h.people.zoe.id].sort());
   seen.length = 0;
   await h.one('lea', { type: 'appointment.update', appointmentId: h.id, fields: { title: 'y' }, scope: 'all', occurrence: 'x' });
-  assert.ok(!seen.includes(h.people.paul.id) && !seen.includes(h.people.guillaume.id));
+  assert.ok(!seen.includes(h.people.paul.id) && !seen.includes(h.people.gabriel.id));
   // Refus : personne n'est prévenu
   seen.length = 0;
   await h.one('zoe', { type: 'appointment.update', appointmentId: h.id, fields: { title: 'z' } });
@@ -383,7 +383,7 @@ test('propriétaire devenu invité : ses anciens membres n\'y ont plus accès (s
   assert.equal((await h.share(id, { lea: 'modification', zoe: 'lecture' }, 'marc')).status, 200);
   assert.equal((await h.one('lea', { type: 'appointment.update', appointmentId: id, fields: { note: 'Par Léa' } })).status, 200);
   assert.equal((await h.one('zoe', { type: 'appointment.state', appointmentId: id, mutedNews: true })).status, 200);
-  const admin = h.people.guillaume.client;
+  const admin = h.people.gabriel.client;
   assert.equal((await admin.request('PATCH', `/api/admin/users/${h.people.marc.id}`, { role: 'guest' })).status, 200);
 
   // Léa et Zoé : plus rien, tout refusé comme un rendez-vous inconnu
@@ -441,7 +441,7 @@ test('propriétaire devenu invité : ses anciens membres n\'y ont plus accès (s
 
 test('membre devenu invité : plus rien du rendez-vous (synchronisation, opérations), ni « event: appointment »', async (t) => {
   const h = await shared(t);
-  assert.equal((await h.people.guillaume.client.request('PATCH', `/api/admin/users/${h.people.zoe.id}`, { role: 'guest', allowed: { agenda: true } })).status, 200);
+  assert.equal((await h.people.gabriel.client.request('PATCH', `/api/admin/users/${h.people.zoe.id}`, { role: 'guest', allowed: { agenda: true } })).status, 200);
   assert.ok(!(await h.sync('zoe')).appointmentIds.includes(h.id));
   assert.equal((await h.one('zoe', { type: 'appointment.state', appointmentId: h.id, mutedPush: true })).code, 'ops.rdvIntrouvable');
   const seen = [];

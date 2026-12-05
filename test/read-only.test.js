@@ -39,7 +39,7 @@ async function raw(client, method, url, body, type) {
   return { status: res.status, body: text && res.headers.get('content-type')?.includes('json') ? JSON.parse(text) : text };
 }
 
-// Guillaume (Admin, propriétaire) ; Léa : partage sans droit précisé, donc
+// Gabriel (Admin, propriétaire) ; Léa : partage sans droit précisé, donc
 // « Lecture seule » (invité) ; Marie : « Peut modifier » (contributeur) ;
 // Paul : aucun partage.
 // Une liste de courses (lait avec photo, pain coché, beurre supprimé) et une
@@ -47,9 +47,9 @@ async function raw(client, method, url, body, type) {
 async function household(t) {
   const asked = [];
   const app = await startTestApp(t, { productRequest: async (code) => { asked.push(code); return { notFound: true }; } });
-  const guillaume = await setupAdmin(app);
-  guillaume.base = app.base;
-  const clients = { guillaume };
+  const gabriel = await setupAdmin(app);
+  gabriel.base = app.base;
+  const clients = { gabriel };
   const ids = {};
   for (const name of ['lea', 'marie', 'paul']) {
     ids[name] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
@@ -63,7 +63,7 @@ async function household(t) {
   const bread = uuid();
   const butter = uuid();
   const bulb = uuid();
-  await guillaume.post('/api/ops', { ops: [
+  await gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId: shop, name: 'Courses', listType: 'shopping' },
     { id: uuid(), type: 'item.create', listId: shop, itemId: milk, name: 'Lait', aisleId: 4 },
     { id: uuid(), type: 'item.create', listId: shop, itemId: bread, name: 'Pain' },
@@ -73,10 +73,10 @@ async function household(t) {
     { id: uuid(), type: 'list.create', listId: tasks, name: 'Maison', listType: 'tasks', priorityEnabled: true, dueEnabled: true },
     { id: uuid(), type: 'item.create', listId: tasks, itemId: bulb, name: 'Ampoule' },
   ] });
-  assert.equal((await raw(guillaume, 'PUT', `/api/items/${milk}/photo`, JPEG, 'image/jpeg')).status, 200);
+  assert.equal((await raw(gabriel, 'PUT', `/api/items/${milk}/photo`, JPEG, 'image/jpeg')).status, 200);
   for (const listId of [shop, tasks]) {
     // Léa : aucun droit précisé ; Marie : « Peut modifier »
-    const res = await guillaume.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.lea, ids.marie], access: { [ids.marie]: 'modification' } });
+    const res = await gabriel.request('PUT', `/api/lists/${listId}/members`, { userIds: [ids.lea, ids.marie], access: { [ids.marie]: 'modification' } });
     assert.equal(res.status, 200, res.text);
   }
   const notified = [];
@@ -169,7 +169,7 @@ test('lecture seule : lire, synchroniser, voir les photos, recevoir le temps ré
   assert.equal(photo.status, 200);
   assert.equal((await h.lea.get(`/api/suggestions?q=La&listId=${h.shop}`)).status, 200);
   // Le propriétaire et Marie ont le droit d'écrire
-  assert.equal((await h.guillaume.get('/api/sync')).body.lists.find((l) => l.id === h.shop).canEdit, true);
+  assert.equal((await h.gabriel.get('/api/sync')).body.lists.find((l) => l.id === h.shop).canEdit, true);
   assert.equal((await h.marie.get('/api/sync')).body.lists.find((l) => l.id === h.shop).canEdit, true);
 });
 
@@ -189,15 +189,15 @@ test('partage : sans droit précisé, lecture seule ; le propriétaire garde tou
   assert.equal(access(h.shop, 1), 'modification', 'propriétaire');
   // Liste créée puis partagée par l'ancienne forme de l'API (userIds seuls)
   const other = uuid();
-  await run(h.guillaume, { type: 'list.create', listId: other, name: 'Brico', listType: 'tasks' });
-  await h.guillaume.request('PUT', `/api/lists/${other}/members`, { userIds: [h.ids.paul] });
+  await run(h.gabriel, { type: 'list.create', listId: other, name: 'Brico', listType: 'tasks' });
+  await h.gabriel.request('PUT', `/api/lists/${other}/members`, { userIds: [h.ids.paul] });
   assert.equal(access(other, h.ids.paul), 'lecture');
   // Une appartenance écrite sans droit, directement dans la base : lecture seule
   h.app.db.prepare('INSERT INTO list_members (list_id, user_id) VALUES (?, ?)').run(other, h.ids.lea);
   assert.equal(access(other, h.ids.lea), 'lecture');
   assert.throws(() => h.app.db.prepare("UPDATE list_members SET access = 'admin' WHERE list_id = ?").run(other), /CHECK/);
   // Un invité déjà présent, sans droit précisé, garde le sien
-  await h.guillaume.request('PUT', `/api/lists/${h.shop}/members`, { userIds: [h.ids.lea, h.ids.marie] });
+  await h.gabriel.request('PUT', `/api/lists/${h.shop}/members`, { userIds: [h.ids.lea, h.ids.marie] });
   assert.equal(access(h.shop, h.ids.marie), 'modification');
   // Refus, rien d'écrit
   const before = h.dump();
@@ -207,7 +207,7 @@ test('partage : sans droit précisé, lecture seule ; le propriétaire garde tou
     [{ userIds: [h.ids.lea], access: { [h.ids.paul]: 'modification' } }, 'Droit donné à une personne avec qui la liste n\'est pas partagée.'],
     [{ userIds: [h.ids.lea], access: [] }, 'Droits des personnes invalides.'],
   ]) {
-    const res = await h.guillaume.request('PUT', `/api/lists/${h.shop}/members`, body);
+    const res = await h.gabriel.request('PUT', `/api/lists/${h.shop}/members`, body);
     assert.equal(res.status, 400, JSON.stringify(body));
     assert.equal(res.body.error, message);
   }
@@ -218,13 +218,13 @@ test('changer le droit : arrive par la synchronisation et le temps réel ; journ
   const h = await household(t);
   const first = (await h.lea.get('/api/sync')).body;
   h.app.clock.now += 60 * 1000;
-  await h.guillaume.request('PUT', `/api/lists/${h.shop}/members`, { userIds: [h.ids.lea, h.ids.marie], access: { [h.ids.lea]: 'modification' } });
+  await h.gabriel.request('PUT', `/api/lists/${h.shop}/members`, { userIds: [h.ids.lea, h.ids.marie], access: { [h.ids.lea]: 'modification' } });
   assert.ok(h.notified.includes(h.shop), 'message temps réel aux membres');
   const since = (await h.lea.get(`/api/sync?since=${encodeURIComponent(first.serverTime)}`)).body;
   assert.equal(since.lists.find((l) => l.id === h.shop)?.canEdit, true, 'la liste revient avec le nouveau droit');
   assert.equal((await run(h.lea, { type: 'item.check', itemId: h.milk, checked: true })).status, 200);
   // Et de nouveau en lecture seule : la prochaine écriture est refusée
-  await h.guillaume.request('PUT', `/api/lists/${h.shop}/members`, { userIds: [h.ids.lea, h.ids.marie], access: { [h.ids.lea]: 'lecture' } });
+  await h.gabriel.request('PUT', `/api/lists/${h.shop}/members`, { userIds: [h.ids.lea, h.ids.marie], access: { [h.ids.lea]: 'lecture' } });
   assert.equal((await run(h.lea, { type: 'item.check', itemId: h.milk, checked: false })).status, 403);
   const log = h.app.logs.join('\n');
   assert.match(log, /list_access_changed/);

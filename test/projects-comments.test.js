@@ -12,7 +12,7 @@
 // Notifications (base) ni dans un journal.
 //
 // Foyer : Léa (propriétaire), Zoé (« Peut modifier »), Hugo (Contributeur),
-// Marc (« Lecture seule »), Paul (n'a rien), Guillaume (Admin, n'a rien).
+// Marc (« Lecture seule »), Paul (n'a rien), Gabriel (Admin, n'a rien).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -33,8 +33,8 @@ async function household(t, { push = false } = {}) {
   const service = push ? fakePushService() : null;
   const app = await startTestApp(t, push ? { config: { push: true }, pushRequest: service } : {});
   if (service) service.clock = app.clock;
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume: { client: guillaume, id: 1 } };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel: { client: gabriel, id: 1 } };
   for (const [key, name] of PEOPLE) {
     const id = await addUser(app.db, { username: key, password: `MotDePasse-${key}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, id);
@@ -60,7 +60,7 @@ async function household(t, { push = false } = {}) {
     userIds: Object.keys(access).map((k) => people[k].id),
     access: Object.fromEntries(Object.entries(access).map(([k, v]) => [people[k].id, v])),
   });
-  async function project(name = 'DomoPi Articles') {
+  async function project(name = 'Bricolab Articles') {
     const projectId = uuid();
     assert.equal((await one('lea', { type: 'project.create', projectId, name })).status, 200);
     assert.equal((await share(projectId, { zoe: 'modification', hugo: 'contribution', marc: 'lecture' })).status, 200);
@@ -158,7 +158,7 @@ test('écrire un commentaire : propriétaire, « Peut modifier », Contributeur 
   const other = await h.card(p, 'lea');
   for (const [who, cardId, status, code] of [
     ['lea', other, 200], ['zoe', other, 200], ['hugo', own, 200], ['hugo', assigned, 200], ['hugo', other, 200],
-    ['marc', other, 403, 'ops.projetLectureSeule'], ['paul', other, 404, 'ops.carteIntrouvable'], ['guillaume', other, 404, 'ops.carteIntrouvable'],
+    ['marc', other, 403, 'ops.projetLectureSeule'], ['paul', other, 404, 'ops.carteIntrouvable'], ['gabriel', other, 404, 'ops.carteIntrouvable'],
   ]) {
     const { res } = await h.comment(who, cardId);
     assert.equal(res.status, status, `${who} : ${JSON.stringify(res)}`);
@@ -195,7 +195,7 @@ test('modifier : seulement le sien (le propriétaire ne modifie jamais celui d\'
   const hugo = (await h.comment('hugo', cardId)).commentId;
   for (const [who, status, code] of [
     ['lea', 403, 'ops.commentaireSiensSeulement'], ['zoe', 403, 'ops.commentaireSiensSeulement'], ['marc', 403, 'ops.projetLectureSeule'],
-    ['paul', 404, 'ops.carteIntrouvable'], ['guillaume', 404, 'ops.carteIntrouvable'],
+    ['paul', 404, 'ops.carteIntrouvable'], ['gabriel', 404, 'ops.carteIntrouvable'],
   ]) {
     const res = await edit(who, hugo);
     assert.deepEqual([res.status, res.code], [status, code], `modifier, ${who}`);
@@ -203,7 +203,7 @@ test('modifier : seulement le sien (le propriétaire ne modifie jamais celui d\'
   assert.equal((await edit('hugo', hugo)).status, 200);
   assert.deepEqual(h.app.db.prepare('SELECT body, edited FROM card_comments WHERE id = ?').get(hugo), { body: 'Corrigé', edited: 1 });
   for (const [who, status, code] of [
-    ['zoe', 403, 'ops.commentaireSiensSeulement'], ['marc', 403, 'ops.projetLectureSeule'], ['paul', 404, 'ops.carteIntrouvable'], ['guillaume', 404, 'ops.carteIntrouvable'],
+    ['zoe', 403, 'ops.commentaireSiensSeulement'], ['marc', 403, 'ops.projetLectureSeule'], ['paul', 404, 'ops.carteIntrouvable'], ['gabriel', 404, 'ops.carteIntrouvable'],
   ]) {
     const res = await remove(who, hugo);
     assert.deepEqual([res.status, res.code], [status, code], `supprimer, ${who}`);
@@ -265,7 +265,7 @@ test('suivre : tous les rôles (Lecture seule compris) ; non-membre et Admin 404
   const h = await household(t);
   const p = await h.project();
   const cardId = await h.card(p, 'lea');
-  for (const [who, status] of [['lea', 200], ['zoe', 200], ['hugo', 200], ['marc', 200], ['paul', 404], ['guillaume', 404]]) {
+  for (const [who, status] of [['lea', 200], ['zoe', 200], ['hugo', 200], ['marc', 200], ['paul', 404], ['gabriel', 404]]) {
     const res = await h.one(who, { type: 'card.follow', cardId, following: who !== 'lea' });
     assert.equal(res.status, status, who);
   }
@@ -300,7 +300,7 @@ test('historique (en ligne) : tous les membres, Lecture seule compris ; non-memb
   await h.one('hugo', { type: 'card.task', cardId, index: 0, text: 'Relire', checked: true });
   await h.comment('zoe', cardId);
   const url = `/api/projects/${p.projectId}/cards/${cardId}/history`;
-  for (const [who, status] of [['lea', 200], ['zoe', 200], ['hugo', 200], ['marc', 200], ['paul', 404], ['guillaume', 404]]) {
+  for (const [who, status] of [['lea', 200], ['zoe', 200], ['hugo', 200], ['marc', 200], ['paul', 404], ['gabriel', 404]]) {
     const res = await h.people[who].client.get(url);
     assert.equal(res.status, status, who);
   }
@@ -365,13 +365,13 @@ test('nouvelles cartes : une ligne par projet et par personne, regroupée (« L�
   for (let i = 0; i < 3; i += 1) await h.card(p, 'lea');
   await h.tick();
   const rows = await h.inbox('hugo');
-  assert.deepEqual(rows.map((r) => [r.text, r.sub, r.targetType]), [['Léa a ajouté 3 cartes dans « DomoPi Articles »', 'Modifications', 'project']]);
+  assert.deepEqual(rows.map((r) => [r.text, r.sub, r.targetType]), [['Léa a ajouté 3 cartes dans « Bricolab Articles »', 'Modifications', 'project']]);
   assert.deepEqual(rows[0].target, { type: 'project', projectId: p.projectId });
-  for (const who of ['lea', 'zoe', 'marc', 'paul', 'guillaume']) assert.deepEqual(await h.inbox(who), [], who);
+  for (const who of ['lea', 'zoe', 'marc', 'paul', 'gabriel']) assert.deepEqual(await h.inbox(who), [], who);
   // Une autre carte dans le quart d'heure : la même ligne se met à jour
   await h.card(p, 'lea');
   await h.tick(NOTE_QUIET_MS);
-  assert.deepEqual((await h.inbox('hugo')).map((r) => [r.text, r.count]), [['Léa a ajouté 4 cartes dans « DomoPi Articles »', 2]]);
+  assert.deepEqual((await h.inbox('hugo')).map((r) => [r.text, r.count]), [['Léa a ajouté 4 cartes dans « Bricolab Articles »', 2]]);
   // Déjà vu (projet ouvert) : rien
   await h.card(p, 'lea');
   await h.one('hugo', { type: 'project.seen', projectId: p.projectId, upTo: 1e9 });
@@ -400,7 +400,7 @@ test('attribution, commentaires et modifications d\'une carte suivie ; « Ne plu
   // Zoé suit la carte ; Marc ne la suit pas
   await h.one('zoe', { type: 'card.follow', cardId, following: true });
   await h.tick(NOTE_QUIET_MS);
-  assert.deepEqual((await h.inbox('lea')).map((r) => [r.text, r.sub, r.kind]), [[`Hugo a ajouté 2 commentaires sur « ${TITLE} »`, 'Modifications · DomoPi Articles', 'comment']]);
+  assert.deepEqual((await h.inbox('lea')).map((r) => [r.text, r.sub, r.kind]), [[`Hugo a ajouté 2 commentaires sur « ${TITLE} »`, 'Modifications · Bricolab Articles', 'comment']]);
   assert.deepEqual(await h.inbox('marc'), [], 'Marc ne suit pas la carte');
   assert.equal((await h.inbox('hugo')).length, 1, 'jamais l\'auteur');
   assert.equal((await h.inbox('zoe')).length, 0, 'Zoé s\'est mise à suivre après les commentaires');
@@ -432,8 +432,8 @@ test('partage : remis même projets coupés, avec l\'invitation à les allumer (
   await h.share(p.projectId, { zoe: 'modification', hugo: 'contribution', marc: 'lecture', paul: 'contribution' });
   await h.app.ctx.push.idle();
   const rows = await h.inbox('paul', { all: true });
-  assert.deepEqual(rows.map((r) => [r.text, r.sub, r.target]), [['Léa a partagé le projet « DomoPi Articles » avec vous', 'Activez « Projets » dans Réglages › Fonctions pour le voir.', { type: 'features' }]]);
-  assert.deepEqual(h.pushes('paul').map((n) => [n.title, n.body]), [['Léa a partagé le projet « DomoPi Articles » avec vous', 'Activez « Projets » dans Réglages › Fonctions pour le voir.']]);
+  assert.deepEqual(rows.map((r) => [r.text, r.sub, r.target]), [['Léa a partagé le projet « Bricolab Articles » avec vous', 'Activez « Projets » dans Réglages › Fonctions pour le voir.', { type: 'features' }]]);
+  assert.deepEqual(h.pushes('paul').map((n) => [n.title, n.body]), [['Léa a partagé le projet « Bricolab Articles » avec vous', 'Activez « Projets » dans Réglages › Fonctions pour le voir.']]);
   assert.ok(h.pushes('paul')[0].navigate.endsWith('/#/reglages/fonctions'));
   // Zoé, Hugo et Marc ont été prévenus à leur ajout (droit écrit)
   assert.deepEqual(h.pushes('hugo').map((n) => n.body), ['Vous pouvez ajouter des cartes et commenter.']);
@@ -458,7 +458,7 @@ test('partage : remis même projets coupés, avec l\'invitation à les allumer (
   assert.deepEqual((await h.inbox('paul', { all: true })).at(-1).target, { type: 'project', projectId: p.projectId });
   // Téléphone : nouvelles cartes, sans nommer la carte (pas de détail)
   const push = h.pushes('hugo').at(-1);
-  assert.deepEqual([push.title, push.body ?? ''], ['Léa a ajouté 1 carte dans « DomoPi Articles »', '']);
+  assert.deepEqual([push.title, push.body ?? ''], ['Léa a ajouté 1 carte dans « Bricolab Articles »', '']);
 });
 
 test('rappels : remis une fois par signature par deliver (page et téléphone), aux personnes attribuées ; jamais pour une carte faite ; catégorie « Échéances » coupée ; sourdine', async (t) => {
@@ -481,8 +481,8 @@ test('rappels : remis une fois par signature par deliver (page et téléphone), 
   await h.app.ctx.notify.runReminders();
   await h.app.ctx.push.idle();
   const reminders = (await h.inbox('hugo')).filter((r) => r.kind === 'reminder');
-  assert.deepEqual(reminders.map((r) => [r.text, r.sub, r.target?.cardId]), [[`${TITLE} à ${at.time}`, 'Rappel · DomoPi Articles', assigned]]);
-  assert.deepEqual(h.pushes('hugo').filter((n) => n.title.startsWith('Rappel')).map((n) => [n.title, n.body]), [[`Rappel : une carte aujourd'hui à ${at.time}`, 'Dans « DomoPi Articles »']]);
+  assert.deepEqual(reminders.map((r) => [r.text, r.sub, r.target?.cardId]), [[`${TITLE} à ${at.time}`, 'Rappel · Bricolab Articles', assigned]]);
+  assert.deepEqual(h.pushes('hugo').filter((n) => n.title.startsWith('Rappel')).map((n) => [n.title, n.body]), [[`Rappel : une carte aujourd'hui à ${at.time}`, 'Dans « Bricolab Articles »']]);
   assert.equal((await h.inbox('zoe')).filter((r) => r.kind === 'reminder').length, 0, '« Échéances » coupée');
   assert.equal((await h.inbox('lea')).filter((r) => r.kind === 'reminder').length, 0, 'attribuée à d\'autres');
   // Une seule fois par signature

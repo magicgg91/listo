@@ -126,12 +126,12 @@ test('textes : phrase de la fiche et pastille de la ligne', () => {
 
 // --- Serveur ---
 
-// Foyer de test : Guillaume (propriétaire), Léa (modification), Paul
+// Foyer de test : Gabriel (propriétaire), Léa (modification), Paul
 // (lecture seule) ; une liste de tâches avec échéance, une sans, une liste
 // de courses
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const leaId = await addUser(app.db, { username: 'lea', password: 'MotDePasse-lea' });
   const paulId = await addUser(app.db, { username: 'paul', password: 'MotDePasse-paul' });
   const lea = app.client();
@@ -139,7 +139,7 @@ async function household(t) {
   const paul = app.client();
   await login(paul, 'paul', 'MotDePasse-paul');
   const ids = { tasks: uuid(), plain: uuid(), shopping: uuid(), bins: uuid(), other: uuid(), milk: uuid() };
-  const res = await guillaume.post('/api/ops', { ops: [
+  const res = await gabriel.post('/api/ops', { ops: [
     { type: 'list.create', listId: ids.tasks, name: 'Maison', listType: 'tasks', priorityEnabled: true, dueEnabled: true },
     { type: 'item.create', listId: ids.tasks, itemId: ids.bins, name: 'Sortir les poubelles', dueDate: '2030-01-07', repeat: 'week:1,3' },
     { type: 'item.create', listId: ids.tasks, itemId: ids.other, name: 'Changer l\'ampoule' },
@@ -148,9 +148,9 @@ async function household(t) {
     { type: 'item.create', listId: ids.shopping, itemId: ids.milk, name: 'Lait', aisleId: 4 },
   ].map((o) => ({ id: uuid(), ...o })) });
   assert.deepEqual(res.body.results.map((r) => r.status), [200, 200, 200, 200, 200, 200], res.text);
-  await guillaume.request('PUT', `/api/lists/${ids.tasks}/members`, { userIds: [leaId, paulId], access: { [leaId]: 'modification', [paulId]: 'lecture' } });
+  await gabriel.request('PUT', `/api/lists/${ids.tasks}/members`, { userIds: [leaId, paulId], access: { [leaId]: 'modification', [paulId]: 'lecture' } });
   const row = (id) => app.db.prepare('SELECT name, checked, checked_at, due_date, repeat, updated_at FROM items WHERE id = ?').get(id);
-  return { app, guillaume, lea, paul, ids, row };
+  return { app, gabriel, lea, paul, ids, row };
 }
 
 const op = async (client, operation) => {
@@ -174,7 +174,7 @@ test('création et modification : règle enregistrée, refus sans rien écrire (
   const count = () => h.app.db.prepare('SELECT COUNT(*) FROM items').pluck().get();
   const before = count();
   for (const [fields, message] of refused) {
-    const res = await op(h.guillaume, { type: 'item.create', itemId: uuid(), name: 'Essai', ...fields });
+    const res = await op(h.gabriel, { type: 'item.create', itemId: uuid(), name: 'Essai', ...fields });
     assert.equal(res.status, 400, JSON.stringify(fields));
     assert.equal(res.error, message);
   }
@@ -186,12 +186,12 @@ test('création et modification : règle enregistrée, refus sans rien écrire (
     [{ repeat: 'week:1', dueDate: null }, REPEAT_NEEDS_DUE],
     [{ repeat: 'tous les jours', dueDate: '2030-01-07' }, BAD_REPEAT],
   ]) {
-    const res = await op(h.guillaume, { type: 'item.update', itemId: h.ids.other, name: 'Ne doit pas être écrit', ...fields });
+    const res = await op(h.gabriel, { type: 'item.update', itemId: h.ids.other, name: 'Ne doit pas être écrit', ...fields });
     assert.equal(res.status, 400, JSON.stringify(fields));
     assert.equal(res.error, message);
   }
   assert.deepEqual(h.row(h.ids.other), other, 'rien n\'est écrit');
-  const milk = await op(h.guillaume, { type: 'item.update', itemId: h.ids.milk, repeat: null });
+  const milk = await op(h.gabriel, { type: 'item.update', itemId: h.ids.milk, repeat: null });
   assert.equal(milk.error, REPEAT_NOT_HERE);
   // Léa (modification) pose une règle et une échéance ; Paul (lecture seule) ne peut rien
   assert.equal((await op(h.lea, { type: 'item.update', itemId: h.ids.other, dueDate: '2030-02-05', repeat: 'month:5' })).status, 200);
@@ -199,12 +199,12 @@ test('création et modification : règle enregistrée, refus sans rien écrire (
   assert.equal((await op(h.paul, { type: 'item.update', itemId: h.ids.other, repeat: null })).status, 403);
   assert.equal(h.row(h.ids.other).repeat, 'month:5');
   // Changer seulement l'échéance garde la règle ; l'effacer arrête la répétition
-  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.ids.other, dueDate: '2030-03-05' })).status, 200);
+  assert.equal((await op(h.gabriel, { type: 'item.update', itemId: h.ids.other, dueDate: '2030-03-05' })).status, 200);
   assert.equal(h.row(h.ids.other).repeat, 'month:5');
-  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.ids.other, dueDate: null })).status, 200);
+  assert.equal((await op(h.gabriel, { type: 'item.update', itemId: h.ids.other, dueDate: null })).status, 200);
   assert.deepEqual([h.row(h.ids.other).due_date, h.row(h.ids.other).repeat], [null, null]);
   // « Jamais » : null
-  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.ids.bins, repeat: null })).status, 200);
+  assert.equal((await op(h.gabriel, { type: 'item.update', itemId: h.ids.bins, repeat: null })).status, 200);
   assert.deepEqual([h.row(h.ids.bins).due_date, h.row(h.ids.bins).repeat], ['2030-01-07', null]);
   // La base refuse aussi une règle trop longue écrite directement
   assert.throws(() => h.app.db.prepare('UPDATE items SET repeat = ? WHERE id = ?').run('x'.repeat(21), h.ids.bins), /CHECK/);
@@ -222,7 +222,7 @@ test('cocher une tâche qui se répète : elle revient décochée à la date pro
   assert.equal(first.item.repeat, 'week:1,3');
   // Sans date (Claude, ancienne version) : le serveur la calcule (échéance
   // dans le futur : la suivante après elle, quelle que soit sa date du jour)
-  const second = await op(h.guillaume, { type: 'item.check', itemId: h.ids.bins, checked: true });
+  const second = await op(h.gabriel, { type: 'item.check', itemId: h.ids.bins, checked: true });
   assert.equal(second.repeated, '2030-01-14');
   // Date qui ne tombe pas sur la règle (changée entre-temps), ou pas après
   // l'échéance : le serveur calcule, le coché n'est pas perdu
@@ -242,17 +242,17 @@ test('cocher une tâche qui se répète : elle revient décochée à la date pro
   assert.deepEqual(h.row(h.ids.bins), before);
   // Échéance en retard : la suivante après aujourd'hui (date du serveur,
   // ici son horloge de test : vendredi 16 octobre 2026)
-  await op(h.guillaume, { type: 'item.update', itemId: h.ids.bins, dueDate: '2020-01-06', repeat: 'week:1' });
-  const late = await op(h.guillaume, { type: 'item.check', itemId: h.ids.bins, checked: true });
+  await op(h.gabriel, { type: 'item.update', itemId: h.ids.bins, dueDate: '2020-01-06', repeat: 'week:1' });
+  const late = await op(h.gabriel, { type: 'item.check', itemId: h.ids.bins, checked: true });
   assert.equal(serverToday(new Date(h.app.clock.now)), '2026-10-16');
   assert.equal(late.repeated, '2026-10-19', 'le lundi qui suit, jamais déjà en retard');
   // Option « Échéance » désactivée ensuite : la tâche se coche normalement
-  await op(h.guillaume, { type: 'list.update', listId: h.ids.tasks, dueEnabled: false });
-  const off = await op(h.guillaume, { type: 'item.check', itemId: h.ids.bins, checked: true, nextDue: '2099-01-05' });
+  await op(h.gabriel, { type: 'list.update', listId: h.ids.tasks, dueEnabled: false });
+  const off = await op(h.gabriel, { type: 'item.check', itemId: h.ids.bins, checked: true, nextDue: '2099-01-05' });
   assert.equal(off.repeated, undefined);
   assert.equal(h.row(h.ids.bins).checked, 1);
   // Une tâche sans règle : cochée normalement, la date proposée est ignorée
-  const plain = await op(h.guillaume, { type: 'item.check', itemId: h.ids.other, checked: true, nextDue: '2030-01-09' });
+  const plain = await op(h.gabriel, { type: 'item.check', itemId: h.ids.other, checked: true, nextDue: '2030-01-09' });
   assert.deepEqual([plain.repeated, h.row(h.ids.other).checked, h.row(h.ids.other).due_date], [undefined, 1, null]);
 });
 
@@ -290,11 +290,11 @@ test('file d\'attente rejouée : la même opération ne fait avancer la date qu\
 
 test('dupliquer la liste : la règle est copiée ; page publique : la règle, en lecture seule, seulement avec l\'échéance', async (t) => {
   const h = await household(t);
-  const copy = await h.guillaume.post(`/api/lists/${h.ids.tasks}/duplicate`, { name: 'Maison (copie)', withItems: true });
+  const copy = await h.gabriel.post(`/api/lists/${h.ids.tasks}/duplicate`, { name: 'Maison (copie)', withItems: true });
   assert.equal(copy.status, 201, copy.text);
   const copied = h.app.db.prepare("SELECT due_date, repeat FROM items WHERE list_id = ? AND name = 'Sortir les poubelles'").get(copy.body.list.id);
   assert.deepEqual(copied, { due_date: '2030-01-07', repeat: 'week:1,3' });
-  const share = await h.guillaume.request('PUT', `/api/lists/${h.ids.tasks}/share`, {});
+  const share = await h.gabriel.request('PUT', `/api/lists/${h.ids.tasks}/share`, {});
   const token = share.body.share.url.split('/p/')[1];
   const visitor = createClient(h.app.base, { ip: '203.0.113.9' });
   const items = async () => (await visitor.get(`/api/public/${token}`)).body.groups.flatMap((group) => group.items);
@@ -304,7 +304,7 @@ test('dupliquer la liste : la règle est copiée ; page publique : la règle, en
   assert.deepEqual(Object.keys((await items()).find((item) => item.name === 'Changer l\'ampoule')).sort(), ['checked', 'dueDate', 'name', 'note', 'photo', 'priority', 'quantity'], 'pas de règle : pas de champ');
   assert.deepEqual(publicItemDetails(bins, { grouping: 'none', today: '2030-01-01' }).map((r) => [r.label, r.text]).slice(-2), [['Échéance', 'lun. 7 janv.'], ['Se répète', 'Chaque lundi et mercredi']]);
   // Option « Échéance » désactivée : ni échéance ni règle
-  await op(h.guillaume, { type: 'list.update', listId: h.ids.tasks, dueEnabled: false });
+  await op(h.gabriel, { type: 'list.update', listId: h.ids.tasks, dueEnabled: false });
   assert.ok((await items()).every((item) => !('repeat' in item) && !('dueDate' in item)));
 });
 
@@ -312,8 +312,8 @@ test('dupliquer la liste : la règle est copiée ; page publique : la règle, en
 
 test('Claude : read_list donne la répétition en clair ; set_checked fait revenir la tâche et dit la date suivante', async (t) => {
   const h = await mcpHousehold(t);
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'item.update', itemId: h.ids.ampoule, dueDate: '2030-01-07', repeat: '2week:1' }] });
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'item.update', itemId: h.ids.ampoule, dueDate: '2030-01-07', repeat: '2week:1' }] });
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   const list = data(await c.tool('read_list', { list_id: h.ids.maison }));
   const item = list.items.find((i) => i.id === h.ids.ampoule);
   assert.equal(item.repeat, 'Toutes les 2 semaines, le lundi');
@@ -370,7 +370,7 @@ test('écran : « Se répète » seulement avec l\'échéance, règle avec la da
 
 test('Claude : add_items crée une tâche qui se répète (échéance posée comme dans la fiche) ; refus de tout l\'appel sinon', async (t) => {
   const h = await mcpHousehold(t); // horloge du serveur de test : vendredi 16 octobre 2026
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   const rowOf = (name) => h.app.db.prepare('SELECT due_date, repeat FROM items WHERE name = ? AND deleted_at IS NULL').get(name);
   const count = () => h.app.db.prepare('SELECT COUNT(*) FROM items').pluck().get();
   const res = data(await c.tool('add_items', { list_id: h.ids.maison, items: [
@@ -412,7 +412,7 @@ test('Claude : add_items crée une tâche qui se répète (échéance posée com
 
 test('Claude : update_items pose, change ou arrête la répétition ; échéance gardée, donnée ou posée ; jamais sans échéance', async (t) => {
   const h = await mcpHousehold(t); // vendredi 16 octobre 2026 ; Ampoule : échéance jeudi 5 novembre
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   const row = () => h.app.db.prepare('SELECT due_date, repeat FROM items WHERE id = ?').get(h.ids.ampoule);
   const update = async (fields) => data(await c.tool('update_items', { list_id: h.ids.maison, items: [{ id: h.ids.ampoule, ...fields }] }));
   // Chaque semaine, sans jours : le jour de l'échéance, gardée
@@ -447,7 +447,7 @@ test('Claude : update_items pose, change ou arrête la répétition ; échéance
   // Liste de courses : refusé
   assert.equal(toolError(await c.tool('update_items', { list_id: h.ids.courses, items: [{ id: h.ids.lait, repeat: null }] })), REPEAT_NOT_HERE);
   // Connexion « Lecture seule » : refusé
-  const reader = claude(h, (await connect(h, h.guillaume, PASSWORD)).access_token);
+  const reader = claude(h, (await connect(h, h.gabriel, PASSWORD)).access_token);
   assert.ok(toolError(await reader.tool('update_items', { list_id: h.ids.maison, items: [{ id: h.ids.ampoule, repeat: { every: 'day' } }] })));
   assert.equal(row().repeat, null);
 });

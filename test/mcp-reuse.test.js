@@ -13,7 +13,7 @@ const countItems = (h, listId) => h.app.db.prepare('SELECT COUNT(*) FROM items W
 
 test('reuse_checked : l\'article coché est décoché et repris avec la quantité donnée, sans doublon', async (t) => {
   const h = await household(t);
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   assert.equal(row(h, h.ids.pain).checked, 1, 'le « Pain » de la liste est coché');
   const before = countItems(h, h.ids.courses);
   const out = data(await c.tool('add_items', { list_id: h.ids.courses, reuse_checked: true, items: [{ name: 'PAIN', quantity: '3' }, { name: 'Lait' }, { name: 'Farine', quantity: '1 kg' }] }));
@@ -35,7 +35,7 @@ test('reuse_checked : l\'article coché est décoché et repris avec la quantit�
 
 test('sans reuse_checked : comportement d\'avant (une nouvelle ligne à côté de l\'article coché)', async (t) => {
   const h = await household(t);
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   const out = data(await c.tool('add_items', { list_id: h.ids.courses, items: [{ name: 'Pain' }] }));
   assert.equal(out.results[0].status, 'created');
   assert.notEqual(out.results[0].id, h.ids.pain);
@@ -45,7 +45,7 @@ test('sans reuse_checked : comportement d\'avant (une nouvelle ligne à côté d
 
 test('reuse_checked : refusé hors liste de courses, et type vérifié (-32602), rien d\'écrit', async (t) => {
   const h = await household(t);
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   const before = countItems(h, h.ids.maison);
   const refused = await c.tool('add_items', { list_id: h.ids.maison, reuse_checked: true, items: [{ name: 'Ampoule' }] });
   assert.match(toolError(refused), /seulement pour une liste de courses/);

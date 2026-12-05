@@ -40,12 +40,12 @@ test('listProgress : restants / total ; tout coché ; liste vide ; une autre lis
 
 test('mêmes nombres que la carte de « Listes » : sous-tâches comprises, supprimés exclus, envies', async (t) => {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const tasks = uuid();
   const wishes = uuid();
   const empty = uuid();
   const id = Object.fromEntries(['main', 'sub1', 'sub2', 'other', 'gone', 'w1', 'w2'].map((name) => [name, uuid()]));
-  const res = await guillaume.post('/api/ops', { ops: [
+  const res = await gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId: tasks, name: 'Maison', listType: 'tasks', subtasksEnabled: true },
     { id: uuid(), type: 'item.create', listId: tasks, itemId: id.main, name: 'Peindre' },
     { id: uuid(), type: 'item.create', listId: tasks, itemId: id.sub1, name: 'Poncer', parentId: id.main },
@@ -61,7 +61,7 @@ test('mêmes nombres que la carte de « Listes » : sous-tâches comprises, supp
     { id: uuid(), type: 'list.create', listId: empty, name: 'Vide', listType: 'tasks' },
   ] });
   assert.ok(res.body.results.every((r) => r.status === 200), JSON.stringify(res.body));
-  const state = loadSync(emptyState(), (await guillaume.get('/api/sync')).body);
+  const state = loadSync(emptyState(), (await gabriel.get('/api/sync')).body);
   // Une principale, deux sous-tâches (une cochée), une autre tâche ; le supprimé exclu
   assert.deepEqual(listProgress(state, tasks), { remaining: 3, total: 4 });
   assert.deepEqual(listProgress(state, wishes), { remaining: 1, total: 2 });

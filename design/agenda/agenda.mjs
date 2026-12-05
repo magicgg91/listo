@@ -19,7 +19,7 @@ const SYMBOLS = `<symbol id="i-calendar-clock" viewBox="0 0 24 24"><path d="M20 
 // --- Dans la page ---
 const PAGE = () => {
   const TODAY = '2026-11-23';
-  const ME = 'Guillaume';
+  const ME = 'Gabriel';
   // Rendez-vous de la démonstration (people : qui le voit ; owner : qui l'a
   // créé ; right : mon droit quand je ne suis pas le propriétaire)
   const RDV = [

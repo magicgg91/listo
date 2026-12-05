@@ -144,7 +144,7 @@ test('abonnement : lié au compte et à la session ; la notification test est ch
 
   // Un autre appareil (autre session) du même compte n'est pas « cet appareil »
   const other = app.client();
-  await login(other, 'guillaume', 'MotDePasseAdmin!');
+  await login(other, 'gabriel', 'MotDePasseAdmin!');
   assert.equal((await other.get('/api/push')).body.device.subscribed, false);
   assert.equal((await other.post('/api/push/test')).status, 409);
   assert.equal(push.calls.length, 0);
@@ -213,7 +213,7 @@ test('nettoyage : déconnexion de l\'appareil, réponse 404 ou 410 du service, c
   // 410 (et 404) : abonnement effacé, une ligne sans adresse dans les journaux
   for (const status of [410, 404]) {
     const client = app.client();
-    await login(client, 'guillaume', 'MotDePasseAdmin!');
+    await login(client, 'gabriel', 'MotDePasseAdmin!');
     const device = fakeDevice();
     await put(client, '/api/push/subscription', device.subscription);
     push.status = status;
@@ -264,7 +264,7 @@ test(`au plus ${MAX_DEVICES} appareils par compte : le plus ancien laisse sa pla
   const devices = [];
   for (let i = 0; i <= MAX_DEVICES; i++) {
     const client = app.client();
-    await login(client, 'guillaume', 'MotDePasseAdmin!');
+    await login(client, 'gabriel', 'MotDePasseAdmin!');
     const device = fakeDevice();
     app.clock.now += 1000;
     assert.equal((await put(client, '/api/push/subscription', device.subscription)).status, 200);
@@ -388,12 +388,12 @@ test('adresse déjà connue d\'un AUTRE compte connecté : refusée (409), il ga
   await addUser(app.db, { username: 'lea', password: 'MotDePasseLea!!' });
   const lea = app.client();
   await login(lea, 'lea', 'MotDePasseLea!!');
-  // Léa envoie l'adresse de Guillaume (par erreur ou exprès)
+  // Léa envoie l'adresse de Gabriel (par erreur ou exprès)
   const res = await put(lea, '/api/push/subscription', device.subscription);
   assert.equal(res.status, 409);
   assert.match(res.body.error, /autre compte/);
   assert.equal((await lea.get('/api/push')).body.device.subscribed, false);
-  // Guillaume est toujours abonné et reçoit toujours ses notifications
+  // Gabriel est toujours abonné et reçoit toujours ses notifications
   assert.equal((await admin.get('/api/push')).body.device.subscribed, true);
   assert.equal((await admin.post('/api/push/test')).status, 200);
   assert.equal(push.calls.length, 1);
@@ -403,7 +403,7 @@ test('adresse déjà connue d\'un AUTRE compte connecté : refusée (409), il ga
   assert.equal((await put(lea, '/api/push/subscription', { ...fakeDevice(device.subscription.endpoint).subscription })).status, 409);
   assert.equal((await admin.post('/api/push/test')).status, 200);
   assert.equal(push.calls.length, 2);
-  // Session de Guillaume terminée (expirée) : l'adresse peut changer de compte
+  // Session de Gabriel terminée (expirée) : l'adresse peut changer de compte
   app.db.prepare('UPDATE sessions SET expires_at = ? WHERE user_id = 1').run(new Date(app.clock.now - 1000).toISOString());
   assert.equal((await put(lea, '/api/push/subscription', device.subscription)).status, 200);
   assert.deepEqual(app.db.prepare('SELECT COUNT(*) FROM push_subscriptions WHERE endpoint = ?').pluck().get(device.subscription.endpoint), 1);

@@ -3,7 +3,7 @@
 // voir d'un coup d'œil ce qui attend, sans arriver directement sur les
 // listes.
 //
-// - En-tête : « Bonjour Guillaume », la date du jour dans la langue du
+// - En-tête : « Bonjour Gabriel », la date du jour dans la langue du
 //   compte, la pastille d'état (un appui synchronise), puis la cloche
 //   (étape 4 du cadrage) : elle ouvre la page Notifications, avec le nombre
 //   de non lues en pastille (« 9+ » au-delà de 9 ; le nombre est dans son

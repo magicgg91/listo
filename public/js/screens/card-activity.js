@@ -10,7 +10,7 @@
 //   siens ont « Modifier » et « Supprimer » ; le propriétaire du projet a
 //   « Supprimer » sur ceux des autres (modération, avec confirmation). Un
 //   commentaire importé par un assistant IA (étape 5) : bulle en
-//   pointillés, « importé par Guillaume », jamais relié à un compte.
+//   pointillés, « importé par Gabriel », jamais relié à un compte.
 // - Écrire (propriétaire, « Peut modifier », Contributeur ; jamais en
 //   « Lecture seule ») : téléphone, dans la barre en verre en bas de
 //   l'écran ; ordinateur, sous les commentaires. Jamais de curseur mis

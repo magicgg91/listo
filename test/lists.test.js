@@ -9,12 +9,12 @@ import { startTestApp, setupAdmin, addUser, login } from './helpers.js';
 const DAY = 24 * 60 * 60 * 1000;
 const uuid = () => crypto.randomUUID();
 
-// Prépare : Admin « guillaume » + Utilisateurs « marie » et « paul », tous connectés
+// Prépare : Admin « gabriel » + Utilisateurs « marie » et « paul », tous connectés
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
-  const ids = { guillaume: app.db.prepare("SELECT id FROM users WHERE username = 'guillaume'").pluck().get() };
-  const clients = { guillaume };
+  const gabriel = await setupAdmin(app);
+  const ids = { gabriel: app.db.prepare("SELECT id FROM users WHERE username = 'gabriel'").pluck().get() };
+  const clients = { gabriel };
   for (const name of ['marie', 'paul']) {
     ids[name] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
     clients[name] = app.client();
@@ -59,25 +59,25 @@ const listNames = async (client) => (await client.get('/api/lists')).body.lists.
 
 test('un invité voit uniquement les listes partagées avec lui', async (t) => {
   const h = await household(t);
-  const shared = await createList(h, h.guillaume, { name: 'Partagée avec Marie' });
-  await createList(h, h.guillaume, { name: 'Privée de Guillaume' });
+  const shared = await createList(h, h.gabriel, { name: 'Partagée avec Marie' });
+  await createList(h, h.gabriel, { name: 'Privée de Gabriel' });
   await createList(h, h.marie, { name: 'Liste de Marie' });
-  assert.equal((await share(h.guillaume, shared, [h.ids.marie])).status, 200);
+  assert.equal((await share(h.gabriel, shared, [h.ids.marie])).status, 200);
 
   assert.deepEqual(await listNames(h.marie), ['Liste de Marie', 'Partagée avec Marie']);
   assert.deepEqual(await listNames(h.paul), []);
-  assert.deepEqual(await listNames(h.guillaume), ['Partagée avec Marie', 'Privée de Guillaume']);
+  assert.deepEqual(await listNames(h.gabriel), ['Partagée avec Marie', 'Privée de Gabriel']);
   const sharedForMarie = (await h.marie.get('/api/lists')).body.lists.find((l) => l.id === shared);
   assert.equal(sharedForMarie.isOwner, false);
-  assert.deepEqual(sharedForMarie.members.map((m) => m.id).sort(), [h.ids.guillaume, h.ids.marie].sort());
+  assert.deepEqual(sharedForMarie.members.map((m) => m.id).sort(), [h.ids.gabriel, h.ids.marie].sort());
   // Jamais l'identifiant de connexion d'un autre compte (docs/cadrage-comptes.md, 3.3)
   assert.ok(sharedForMarie.members.every((m) => !('username' in m)));
 });
 
 test('un non-membre reçoit 404 sur la liste et sur tous ses articles, en lecture comme en modification', async (t) => {
   const h = await household(t);
-  const listId = await createList(h, h.guillaume);
-  const { itemId } = await addItem(h.guillaume, listId, { checked: false });
+  const listId = await createList(h, h.gabriel);
+  const { itemId } = await addItem(h.gabriel, listId, { checked: false });
   const before = JSON.stringify(h.app.db.prepare('SELECT * FROM items').all()) + JSON.stringify(h.app.db.prepare('SELECT * FROM lists').all());
 
   // Lecture : même réponse que pour une liste qui n'existe pas
@@ -113,14 +113,14 @@ test('un non-membre reçoit 404 sur la liste et sur tous ses articles, en lectur
 test("un Admin ne voit pas les listes des autres et n'y a aucun droit", async (t) => {
   const h = await household(t);
   const listId = await createList(h, h.marie, { name: 'Secret de Marie' });
-  const { itemId } = await addItem(h.marie, listId, { name: 'Cadeau pour Guillaume' });
+  const { itemId } = await addItem(h.marie, listId, { name: 'Cadeau pour Gabriel' });
 
-  assert.deepEqual(await listNames(h.guillaume), []);
-  assert.equal((await h.guillaume.get(`/api/lists/${listId}`)).status, 404);
-  const results = await run(h.guillaume, { type: 'list.delete', listId }, { type: 'item.check', itemId, checked: true });
+  assert.deepEqual(await listNames(h.gabriel), []);
+  assert.equal((await h.gabriel.get(`/api/lists/${listId}`)).status, 404);
+  const results = await run(h.gabriel, { type: 'list.delete', listId }, { type: 'item.check', itemId, checked: true });
   assert.deepEqual(results.map((r) => r.status), [404, 404]);
-  assert.equal((await share(h.guillaume, listId, [h.ids.guillaume])).status, 404);
-  const sync = (await h.guillaume.get('/api/sync')).body;
+  assert.equal((await share(h.gabriel, listId, [h.ids.gabriel])).status, 404);
+  const sync = (await h.gabriel.get('/api/sync')).body;
   assert.deepEqual([sync.lists, sync.items, sync.listIds], [[], [], []]);
   assert.ok(!JSON.stringify(sync).includes('Secret de Marie'));
   // Seul l'historique d'autocomplétion est commun à tous (cahier des charges) :
@@ -130,8 +130,8 @@ test("un Admin ne voit pas les listes des autres et n'y a aucun droit", async (t
 
 test('un invité ne peut ni renommer, ni changer le partage, ni supprimer la liste', async (t) => {
   const h = await household(t);
-  const listId = await createList(h, h.guillaume);
-  await share(h.guillaume, listId, [h.ids.marie]);
+  const listId = await createList(h, h.gabriel);
+  await share(h.gabriel, listId, [h.ids.marie]);
 
   const results = await run(h.marie,
     { type: 'list.update', listId, name: 'Renommée par Marie' },
@@ -148,9 +148,9 @@ test('un invité ne peut ni renommer, ni changer le partage, ni supprimer la lis
 
 test('un invité peut ajouter, modifier, cocher, supprimer des articles, tout décocher et retirer les cochés', async (t) => {
   const h = await household(t);
-  const listId = await createList(h, h.guillaume);
-  await share(h.guillaume, listId, [h.ids.marie]);
-  const { itemId } = await addItem(h.guillaume, listId, { name: 'Pain' });
+  const listId = await createList(h, h.gabriel);
+  await share(h.gabriel, listId, [h.ids.marie]);
+  const { itemId } = await addItem(h.gabriel, listId, { name: 'Pain' });
 
   const created = await addItem(h.marie, listId, { name: 'Beurre', quantity: '250 g', note: 'doux' });
   assert.equal(created.item.createdBy, h.ids.marie);
@@ -161,27 +161,27 @@ test('un invité peut ajouter, modifier, cocher, supprimer des articles, tout d�
   assert.equal((await ok(h.marie, { type: 'list.removeChecked', listId })).removed, 1);
   await ok(h.marie, { type: 'item.delete', itemId: created.itemId });
 
-  const { groups } = (await h.guillaume.get(`/api/lists/${listId}`)).body;
+  const { groups } = (await h.gabriel.get(`/api/lists/${listId}`)).body;
   assert.deepEqual(groups, []);
 });
 
 test("un invité retiré, ou un compte désactivé, perd l'accès tout de suite", async (t) => {
   const h = await household(t);
-  const listId = await createList(h, h.guillaume);
-  const { itemId } = await addItem(h.guillaume, listId);
-  await share(h.guillaume, listId, [h.ids.marie, h.ids.paul]);
+  const listId = await createList(h, h.gabriel);
+  const { itemId } = await addItem(h.gabriel, listId);
+  await share(h.gabriel, listId, [h.ids.marie, h.ids.paul]);
   assert.equal((await h.marie.get(`/api/lists/${listId}`)).status, 200);
 
   // Marie est retirée : plus rien, dès la requête suivante
-  assert.equal((await share(h.guillaume, listId, [h.ids.paul])).status, 200);
+  assert.equal((await share(h.gabriel, listId, [h.ids.paul])).status, 200);
   assert.equal((await h.marie.get(`/api/lists/${listId}`)).status, 404);
   assert.equal((await run(h.marie, { type: 'item.check', itemId, checked: true }))[0].status, 404);
   assert.ok(!(await h.marie.get('/api/sync')).body.listIds.includes(listId));
 
   // Paul est désactivé : refusé partout ; réactivé, il retrouve la liste
-  await h.guillaume.request('PATCH', `/api/admin/users/${h.ids.paul}`, { active: false });
+  await h.gabriel.request('PATCH', `/api/admin/users/${h.ids.paul}`, { active: false });
   assert.equal((await h.paul.get(`/api/lists/${listId}`)).status, 401);
-  await h.guillaume.request('PATCH', `/api/admin/users/${h.ids.paul}`, { active: true });
+  await h.gabriel.request('PATCH', `/api/admin/users/${h.ids.paul}`, { active: true });
   const paul = h.app.client();
   await login(paul, 'paul', 'MotDePasse-paul');
   assert.equal((await paul.get(`/api/lists/${listId}`)).status, 200);
@@ -191,30 +191,30 @@ test("un invité retiré, ou un compte désactivé, perd l'accès tout de suite"
 
 test("partage : propriétaire toujours membre, comptes désactivés ou inconnus refusés", async (t) => {
   const h = await household(t);
-  const listId = await createList(h, h.guillaume);
+  const listId = await createList(h, h.gabriel);
 
   // Retirer tout le monde laisse le propriétaire
-  const res = await share(h.guillaume, listId, []);
-  assert.deepEqual(res.body.list.members.map((m) => m.id), [h.ids.guillaume]);
+  const res = await share(h.gabriel, listId, []);
+  assert.deepEqual(res.body.list.members.map((m) => m.id), [h.ids.gabriel]);
 
   for (const bad of [[999], ['abc'], 'marie', [h.ids.marie, -1]]) {
-    assert.equal((await share(h.guillaume, listId, bad)).status, 400, JSON.stringify(bad));
+    assert.equal((await share(h.gabriel, listId, bad)).status, 400, JSON.stringify(bad));
   }
-  await h.guillaume.request('PATCH', `/api/admin/users/${h.ids.paul}`, { active: false });
-  const refused = await share(h.guillaume, listId, [h.ids.paul]);
+  await h.gabriel.request('PATCH', `/api/admin/users/${h.ids.paul}`, { active: false });
+  const refused = await share(h.gabriel, listId, [h.ids.paul]);
   assert.equal(refused.status, 400);
   assert.match(refused.body.error, /désactivé/);
 
   // Un invité déjà présent puis désactivé peut rester sur la liste
-  await share(h.guillaume, listId, [h.ids.marie]);
-  await h.guillaume.request('PATCH', `/api/admin/users/${h.ids.marie}`, { active: false });
-  const kept = await share(h.guillaume, listId, [h.ids.marie]);
+  await share(h.gabriel, listId, [h.ids.marie]);
+  await h.gabriel.request('PATCH', `/api/admin/users/${h.ids.marie}`, { active: false });
+  const kept = await share(h.gabriel, listId, [h.ids.marie]);
   assert.equal(kept.status, 200);
   assert.equal(kept.body.list.members.find((m) => m.id === h.ids.marie).active, false);
 
   // Les comptes actifs proposés au partage
-  const users = (await h.guillaume.get('/api/users')).body.users.map((u) => u.id);
-  assert.deepEqual(users, [h.ids.guillaume]);
+  const users = (await h.gabriel.get('/api/users')).body.users.map((u) => u.id);
+  assert.deepEqual(users, [h.ids.gabriel]);
 });
 
 // --- Articles, historique et rayon automatique ---
@@ -268,7 +268,7 @@ test("un rayon désactivé n'est plus proposé, mais reste sur les articles qui 
   const listId = await createList(h, h.marie);
   const fromages = h.ref('aisles', 'Fromages');
   const { itemId } = await addItem(h.marie, listId, { name: 'Comté', aisleId: fromages });
-  await h.guillaume.request('PATCH', `/api/admin/aisles/${fromages}`, { active: false });
+  await h.gabriel.request('PATCH', `/api/admin/aisles/${fromages}`, { active: false });
 
   // L'article existant garde son rayon, même quand on le modifie
   const updated = await ok(h.marie, { type: 'item.update', itemId, quantity: '200 g', aisleId: fromages });
@@ -378,7 +378,7 @@ test('entrées invalides refusées', async (t) => {
   const { itemId } = await addItem(h.marie, listId);
   const lidl = h.ref('stores', 'Lidl');
   const carrefour = h.ref('stores', 'Carrefour');
-  await h.guillaume.request('PATCH', `/api/admin/stores/${carrefour}`, { active: false });
+  await h.gabriel.request('PATCH', `/api/admin/stores/${carrefour}`, { active: false });
 
   const cases = [
     [{ type: 'list.create', listId: 'pas-un-uuid', name: 'X', listType: 'shopping' }, 400],
@@ -433,7 +433,7 @@ test('type, magasin et changement de type d\'une liste', async (t) => {
   assert.equal((await get()).store.name, 'Lidl');
 
   // Magasin désactivé : la liste le garde, même en la renommant
-  await h.guillaume.request('PATCH', `/api/admin/stores/${lidl}`, { active: false });
+  await h.gabriel.request('PATCH', `/api/admin/stores/${lidl}`, { active: false });
   await ok(h.marie, { type: 'list.update', listId, name: 'Courses du samedi', storeId: lidl });
   assert.deepEqual([(await get()).name, (await get()).store.name], ['Courses du samedi', 'Lidl']);
   // …mais on ne peut pas le choisir pour une autre liste

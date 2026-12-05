@@ -70,13 +70,13 @@ test('dates relatives comme dans les maquettes', () => {
 });
 
 test('liste de prénoms', () => {
-  assert.equal(namesList(['Guillaume']), 'Guillaume');
-  assert.equal(namesList(['Guillaume', 'Léa']), 'Guillaume et Léa');
+  assert.equal(namesList(['Gabriel']), 'Gabriel');
+  assert.equal(namesList(['Gabriel', 'Léa']), 'Gabriel et Léa');
   assert.equal(namesList(['A', 'B', 'C']), 'A, B et C');
 });
 
 test('nom affiché par défaut : identifiant avec une majuscule au début', () => {
-  assert.equal(defaultDisplayName('guillaume'), 'Guillaume');
+  assert.equal(defaultDisplayName('gabriel'), 'Gabriel');
   assert.equal(defaultDisplayName(' lea.martin '), 'Lea.martin');
   assert.equal(defaultDisplayName(''), '');
 });
@@ -361,7 +361,7 @@ test('application locale des opérations : même effet que le serveur', async ()
   const { applyOp } = await import('../public/js/store.js');
   const state = sample();
   state.stores = [{ id: 7, name: 'Lidl', active: true, isMulti: false, storeIds: [] }];
-  const ctx = { user: { id: 1, username: 'guillaume', displayName: 'Guillaume' }, now: '2026-10-17T10:00:00.000Z' };
+  const ctx = { user: { id: 1, username: 'gabriel', displayName: 'Gabriel' }, now: '2026-10-17T10:00:00.000Z' };
 
   applyOp(state, { type: 'list.create', listId: 'N', name: 'Nouvelle', listType: 'shopping', storeId: 7 }, ctx);
   const list = state.lists.get('N');

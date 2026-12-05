@@ -378,7 +378,7 @@ export const PRIORITY_TEXTS = { low: 'projets.priorite.basse', normal: 'projets.
 // « 2/3 » (cases), nombre de liens, et les pastilles des personnes à
 // droite. Toute la carte ouvre la carte (lien) ; ses repères sont lus avec
 // son titre (« 2FAuth…, échéance samedi 28 nov. à 18:00, 2 cases cochées
-// sur 3, 2 liens, attribuée à Guillaume et Hugo »). ---
+// sur 3, 2 liens, attribuée à Gabriel et Hugo »). ---
 export function cardFace(card, project) {
   const can = rightsOn(card, project);
   const due = cardDue(card, project);

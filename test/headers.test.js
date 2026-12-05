@@ -106,16 +106,16 @@ test('Permissions-Policy envoyée : micro pour Listo dans l\'application, interd
 
 test('en-têtes de sécurité sur toutes les routes principales, y compris les erreurs', async (t) => {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
-  const cookie = [...guillaume.jar].map(([n, v]) => `${n}=${v}`).join('; ');
+  const gabriel = await setupAdmin(app);
+  const cookie = [...gabriel.jar].map(([n, v]) => `${n}=${v}`).join('; ');
   const listId = uuid();
   const itemId = uuid();
-  await guillaume.post('/api/ops', { ops: [
+  await gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId, name: 'Courses', listType: 'shopping' },
     { id: uuid(), type: 'item.create', listId, itemId, name: 'Lait' },
   ] });
   await fetch(`${app.base}/api/items/${itemId}/photo`, { method: 'PUT', body: JPEG, headers: { origin: ORIGIN, cookie, 'content-type': 'image/jpeg' } });
-  const share = await guillaume.request('PUT', `/api/lists/${listId}/share`, {});
+  const share = await gabriel.request('PUT', `/api/lists/${listId}/share`, {});
   const token = share.body.share.url.split('/p/')[1];
 
   const routes = [
@@ -175,12 +175,12 @@ test('en-têtes de sécurité sur toutes les routes principales, y compris les e
 
 test('erreur inattendue (500) : message neutre, sans trace ni chemin, en-têtes présents', async (t) => {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const errors = [];
   t.mock.method(console, 'error', (...args) => errors.push(args.join(' ')));
   // Panne simulée au cœur d'une route de l'API
   t.mock.method(app.ctx.lists, 'myLists', () => { throw new Error('panne simulée dans /srv/listo/server/lists.js'); });
-  const res = await guillaume.get('/api/lists');
+  const res = await gabriel.get('/api/lists');
   assert.equal(res.status, 500);
   assert.deepEqual(res.body, { error: 'Erreur interne du serveur.' });
   checkHeaders(res, '500');
@@ -200,7 +200,7 @@ const send = (app, method, url, cookie, body) => fetch(`${app.base}${url}`, {
 
 test('production : cookie de session __Host-listo_session (HttpOnly, Secure, SameSite=Lax, Path=/), effacé à la déconnexion', async (t) => {
   const app = await startTestApp(t, { config: { production: true } });
-  const res = await send(app, 'POST', '/api/setup', null, { code: SETUP_CODE, username: 'guillaume', password: 'MotDePasseAdmin!', displayName: 'Guillaume' });
+  const res = await send(app, 'POST', '/api/setup', null, { code: SETUP_CODE, username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' });
   assert.equal(res.status, 201);
   assert.equal(setCookie(res, 'listo_session'), undefined, 'plus de cookie sans préfixe');
   const cookie = setCookie(res, '__Host-listo_session');
@@ -227,7 +227,7 @@ test('production : cookie de session __Host-listo_session (HttpOnly, Secure, Sam
 
 test('production : cookie 2FA en attente __Host-listo_2fa (HttpOnly, Secure, SameSite=Strict, Path=/), effacé après le code', async (t) => {
   const app = await startTestApp(t, { config: { production: true } });
-  const setup = await send(app, 'POST', '/api/setup', null, { code: SETUP_CODE, username: 'guillaume', password: 'MotDePasseAdmin!', displayName: 'Guillaume' });
+  const setup = await send(app, 'POST', '/api/setup', null, { code: SETUP_CODE, username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' });
   const session = setCookie(setup, '__Host-listo_session').split(';')[0];
   await send(app, 'POST', '/api/me/2fa/enable', session);
   const user = app.db.prepare('SELECT * FROM users').get();
@@ -258,7 +258,7 @@ test('production : cookie 2FA en attente __Host-listo_2fa (HttpOnly, Secure, Sam
 
 test('développement (http) : noms de cookies inchangés, sans préfixe', async (t) => {
   const app = await startTestApp(t);
-  const res = await send(app, 'POST', '/api/setup', null, { code: SETUP_CODE, username: 'guillaume', password: 'MotDePasseAdmin!', displayName: 'Guillaume' });
+  const res = await send(app, 'POST', '/api/setup', null, { code: SETUP_CODE, username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' });
   assert.ok(setCookie(res, 'listo_session'));
   assert.equal(setCookie(res, '__Host-listo_session'), undefined);
   assert.doesNotMatch(setCookie(res, 'listo_session'), /; Secure/i, 'pas de Secure en http');

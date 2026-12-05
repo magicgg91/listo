@@ -35,7 +35,7 @@ const TODAY = '2026-11-25';
 // --- Une copie locale d'exemple (forme de project-store.js) ---
 // Cinq projets : A (propriétaire, échéances activées), B (« Lecture
 // seule »), C (option « Échéances » désactivée), D, E ; un projet dans la
-// corbeille (T). Guillaume (1) a des cartes dans A et C.
+// corbeille (T). Gabriel (1) a des cartes dans A et C.
 const id = (n) => `00000000-0000-4000-8000-00000000000${n}`;
 function sample() {
   const base = (n, name, at, extra = {}) => ({
@@ -44,7 +44,7 @@ function sample() {
     ...extra,
   });
   const projects = [
-    base(1, 'DomoPi Articles', '2026-11-24T10:00:00.000Z'),
+    base(1, 'Bricolab Articles', '2026-11-24T10:00:00.000Z'),
     base(2, 'Test produits', '2026-11-23T10:00:00.000Z', { role: 'reader' }),
     base(3, 'Travaux maison', '2026-11-22T10:00:00.000Z', { deadlinesEnabled: false }),
     base(4, 'Liens Tech', '2026-11-21T10:00:00.000Z'),
@@ -121,7 +121,7 @@ test('« Mes projets » : trois lignes au plus (trois projets, ou deux et « Tou
   assert.equal(TILE_ROWS, 3);
   const { rows, more } = projectRows(state, 1, TODAY, '10:30');
   assert.equal(more, true, 'cinq projets visibles : « Tous les projets »');
-  assert.deepEqual(rows.map((row) => row.project.name), ['DomoPi Articles', 'Test produits']);
+  assert.deepEqual(rows.map((row) => row.project.name), ['Bricolab Articles', 'Test produits']);
   // « 6 cartes · 3 pour vous · 1 en retard » ; supprimée et faite comptées à part
   assert.deepEqual({ ...rows[0], project: undefined }, { project: undefined, cards: 5, mine: 3, late: 1, readOnly: false, unread: true });
   // Lecture seule : « 1 carte · lecture seule »
@@ -130,7 +130,7 @@ test('« Mes projets » : trois lignes au plus (trois projets, ou deux et « Tou
   for (const n of [4, 5]) state.projectIds.delete(id(n));
   const three = projectRows(state, 1, TODAY, '10:30');
   assert.equal(three.more, false);
-  assert.deepEqual(three.rows.map((row) => row.project.name), ['DomoPi Articles', 'Test produits', 'Travaux maison']);
+  assert.deepEqual(three.rows.map((row) => row.project.name), ['Bricolab Articles', 'Test produits', 'Travaux maison']);
   // Option « Échéances » désactivée : jamais « en retard »
   assert.deepEqual([three.rows[2].mine, three.rows[2].late], [1, 0]);
   // Aucun projet : aucune ligne
@@ -199,18 +199,18 @@ test('migration 50 : deux colonnes, « Mes cartes » au départ, contrôles ; un
   assert.deepEqual(home.hidden, ['gifts']);
 });
 
-// Foyer : Guillaume (Admin), Léa et Zoé ; projets activés pour Guillaume et Léa
+// Foyer : Gabriel (Admin), Léa et Zoé ; projets activés pour Gabriel et Léa
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume: { client: guillaume, id: 1 } };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel: { client: gabriel, id: 1 } };
   for (const key of ['lea', 'zoe']) {
     const userId = await addUser(app.db, { username: key, password: `MotDePasse-${key}` });
     const client = app.client();
     await login(client, key, `MotDePasse-${key}`);
     people[key] = { client, id: userId };
   }
-  app.db.prepare("UPDATE users SET projects_enabled = 1 WHERE username IN ('guillaume', 'lea')").run();
+  app.db.prepare("UPDATE users SET projects_enabled = 1 WHERE username IN ('gabriel', 'lea')").run();
   const run = async (who, op) => {
     const { id: opId, ...result } = (await people[who].client.post('/api/ops', { ops: [{ id: uuid(), ...op }] })).body.results[0];
     return result;
@@ -227,41 +227,41 @@ async function household(t) {
 
 test('serveur : chacun choisit pour lui ; « Un projet » seulement pour un projet qu\'il voit ; /api/me et la synchronisation le donnent', async (t) => {
   const h = await household(t);
-  const mine = await h.project('guillaume', 'DomoPi Articles');
+  const mine = await h.project('gabriel', 'Bricolab Articles');
   const hers = await h.project('lea', 'Travaux maison');
-  assert.deepEqual((await h.sync('guillaume')).home.projectsTile, CARDS);
-  assert.deepEqual(await h.run('guillaume', { type: 'account.home', projectsTile: { mode: 'projects' } }), { status: 200 });
-  assert.deepEqual((await h.sync('guillaume')).home.projectsTile, { mode: 'projects', projectId: null });
-  assert.deepEqual(await h.run('guillaume', { type: 'account.home', projectsTile: { mode: 'project', projectId: mine } }), { status: 200 });
-  assert.deepEqual(h.stored('guillaume'), { home_projects: 'project', home_project_id: mine });
+  assert.deepEqual((await h.sync('gabriel')).home.projectsTile, CARDS);
+  assert.deepEqual(await h.run('gabriel', { type: 'account.home', projectsTile: { mode: 'projects' } }), { status: 200 });
+  assert.deepEqual((await h.sync('gabriel')).home.projectsTile, { mode: 'projects', projectId: null });
+  assert.deepEqual(await h.run('gabriel', { type: 'account.home', projectsTile: { mode: 'project', projectId: mine } }), { status: 200 });
+  assert.deepEqual(h.stored('gabriel'), { home_projects: 'project', home_project_id: mine });
   // Identifiant envoyé en majuscules : enregistré en minuscules (sinon la
   // tuile ne reconnaîtrait pas le projet)
-  assert.deepEqual(await h.run('guillaume', { type: 'account.home', projectsTile: { mode: 'project', projectId: mine.toUpperCase() } }), { status: 200 });
-  assert.deepEqual(h.stored('guillaume'), { home_projects: 'project', home_project_id: mine });
-  assert.deepEqual((await h.people.guillaume.client.get('/api/me')).body.user.home.projectsTile, { mode: 'project', projectId: mine });
-  // Le projet de Léa, que Guillaume ne voit pas (même l'Admin) : la réponse
+  assert.deepEqual(await h.run('gabriel', { type: 'account.home', projectsTile: { mode: 'project', projectId: mine.toUpperCase() } }), { status: 200 });
+  assert.deepEqual(h.stored('gabriel'), { home_projects: 'project', home_project_id: mine });
+  assert.deepEqual((await h.people.gabriel.client.get('/api/me')).body.user.home.projectsTile, { mode: 'project', projectId: mine });
+  // Le projet de Léa, que Gabriel ne voit pas (même l'Admin) : la réponse
   // d'un projet inconnu, rien n'est écrit
-  const unknown = await h.run('guillaume', { type: 'account.home', projectsTile: { mode: 'project', projectId: uuid() } });
-  const other = await h.run('guillaume', { type: 'account.home', projectsTile: { mode: 'project', projectId: hers } });
+  const unknown = await h.run('gabriel', { type: 'account.home', projectsTile: { mode: 'project', projectId: uuid() } });
+  const other = await h.run('gabriel', { type: 'account.home', projectsTile: { mode: 'project', projectId: hers } });
   assert.deepEqual(other, unknown);
   assert.deepEqual([other.status, other.code], [404, 'ops.projetIntrouvable']);
-  assert.deepEqual(h.stored('guillaume'), { home_projects: 'project', home_project_id: mine });
+  assert.deepEqual(h.stored('gabriel'), { home_projects: 'project', home_project_id: mine });
   // Partagé avec lui : accepté
   assert.equal((await h.people.lea.client.request('PUT', `/api/projects/${hers}/members`, { userIds: [1], access: { 1: 'lecture' } })).status, 200);
-  assert.deepEqual(await h.run('guillaume', { type: 'account.home', projectsTile: { mode: 'project', projectId: hers } }), { status: 200 });
+  assert.deepEqual(await h.run('gabriel', { type: 'account.home', projectsTile: { mode: 'project', projectId: hers } }), { status: 200 });
   // Projet dans la corbeille : refusé comme inconnu
-  assert.equal((await h.run('guillaume', { type: 'project.delete', projectId: mine })).status, 200);
-  assert.deepEqual((await h.run('guillaume', { type: 'account.home', projectsTile: { mode: 'project', projectId: mine } })).status, 404);
+  assert.equal((await h.run('gabriel', { type: 'project.delete', projectId: mine })).status, 200);
+  assert.deepEqual((await h.run('gabriel', { type: 'account.home', projectsTile: { mode: 'project', projectId: mine } })).status, 404);
   // Forme invalide : 400, rien n'est écrit
   for (const bad of [{ mode: 'meteo' }, { mode: 'project' }, { mode: 'cards', projectId: hers }, 'projects']) {
-    const result = await h.run('guillaume', { type: 'account.home', projectsTile: bad });
+    const result = await h.run('gabriel', { type: 'account.home', projectsTile: bad });
     assert.deepEqual([result.status, result.code], [400, 'ops.accueilTuileProjetsInvalide'], JSON.stringify(bad));
     assert.equal(result.error, translate('fr', 'ops.accueilTuileProjetsInvalide'));
   }
-  assert.deepEqual(h.stored('guillaume'), { home_projects: 'project', home_project_id: hers });
+  assert.deepEqual(h.stored('gabriel'), { home_projects: 'project', home_project_id: hers });
   // Retour à « Mes cartes » : le projet n'est plus gardé
-  assert.deepEqual(await h.run('guillaume', { type: 'account.home', projectsTile: { mode: 'cards' } }), { status: 200 });
-  assert.deepEqual(h.stored('guillaume'), { home_projects: 'cards', home_project_id: null });
+  assert.deepEqual(await h.run('gabriel', { type: 'account.home', projectsTile: { mode: 'cards' } }), { status: 200 });
+  assert.deepEqual(h.stored('gabriel'), { home_projects: 'cards', home_project_id: null });
 });
 
 test('serveur : projets non autorisés ou désactivés, « Un projet » refusé ; « Mes cartes » et « Mes projets » restent possibles', async (t) => {
@@ -283,7 +283,7 @@ test('serveur : le choix d\'une personne n\'est jamais envoyé à une autre (syn
   const shared = await h.project('lea', 'Travaux maison');
   assert.equal((await h.people.lea.client.request('PUT', `/api/projects/${shared}/members`, { userIds: [1], access: { 1: 'modification' } })).status, 200);
   const before = { lea: await h.sync('lea'), me: (await h.people.lea.client.get('/api/me')).body };
-  assert.deepEqual(await h.run('guillaume', { type: 'account.home', projectsTile: { mode: 'project', projectId: shared } }), { status: 200 });
+  assert.deepEqual(await h.run('gabriel', { type: 'account.home', projectsTile: { mode: 'project', projectId: shared } }), { status: 200 });
   const after = { lea: await h.sync('lea'), me: (await h.people.lea.client.get('/api/me')).body };
   // Rien ne change dans ce que reçoit Léa (son réglage, projets, membres,
   // nouveautés…), à l'heure du serveur près
@@ -293,7 +293,7 @@ test('serveur : le choix d\'une personne n\'est jamais envoyé à une autre (syn
   assert.deepEqual(after.lea.home.projectsTile, CARDS);
   // Un champ « userId » dans l'opération ne change rien : toujours le compte de la session
   assert.deepEqual(await h.run('lea', { type: 'account.home', projectsTile: { mode: 'projects' }, userId: 1 }), { status: 200 });
-  assert.deepEqual(h.stored('guillaume'), { home_projects: 'project', home_project_id: shared });
+  assert.deepEqual(h.stored('gabriel'), { home_projects: 'project', home_project_id: shared });
   assert.deepEqual(h.stored('lea'), { home_projects: 'projects', home_project_id: null });
 });
 
@@ -337,8 +337,8 @@ test('Accueil : les trois contenus de la tuile, textes posés sans HTML, rien de
   assert.equal(translate('fr', 'accueil.projets.ligne.cartes', { count: 1 }), '1 carte');
   assert.equal(translate('fr', 'accueil.projets.ligne.cartes', { count: 55 }), '55 cartes');
   assert.equal(translate('en', 'accueil.projets.ligne.pourVous', { count: 3 }), '3 for you');
-  assert.equal(translate('fr', 'accueil.projets.projet.lu.nouveautes', { name: 'DomoPi', count: 3 }), 'DomoPi, 3 cartes pour vous, nouveautés');
-  assert.equal(translate('en', 'accueil.projets.projet.lu', { name: 'DomoPi', count: 1 }), 'DomoPi, 1 card for you');
+  assert.equal(translate('fr', 'accueil.projets.projet.lu.nouveautes', { name: 'Bricolab', count: 3 }), 'Bricolab, 3 cartes pour vous, nouveautés');
+  assert.equal(translate('en', 'accueil.projets.projet.lu', { name: 'Bricolab', count: 1 }), 'Bricolab, 1 card for you');
   assert.equal(fr['accueil.projets.tous'], 'Tous les projets');
   assert.equal(en['accueil.projets.tous'], 'All projects');
 });
@@ -369,7 +369,7 @@ test('Réglages › Accueil : ligne « Projets » à deux zones, feuille « Tuil
   for (const key of ['reglages.accueil.projets.cartes', 'reglages.accueil.projets.projets', 'reglages.accueil.projets.projet', 'reglages.accueil.projets.titre', 'reglages.accueil.projets.section', 'reglages.accueil.projets.aucun']) {
     assert.ok(fr[key] && en[key], key);
   }
-  assert.equal(translate('fr', 'reglages.accueil.projets.projetNomme', { name: 'DomoPi' }), 'Un projet : DomoPi');
+  assert.equal(translate('fr', 'reglages.accueil.projets.projetNomme', { name: 'Bricolab' }), 'Un projet : Bricolab');
   assert.equal(translate('en', 'reglages.accueil.tuile.ouvrir', { name: 'Projects', summary: 'Full width · My cards' }), 'Projects, tile settings: Full width · My cards');
 });
 

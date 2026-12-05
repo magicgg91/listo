@@ -10,11 +10,11 @@ import { startTestApp, setupAdmin, addUser, login } from './helpers.js';
 const PASSWORD = 'MotDePasseMarie!';
 const ADMIN_PASSWORD = 'MotDePasseAdmin!';
 
-// Prépare : Admin « guillaume » connecté + Utilisateur « marie »
+// Prépare : Admin « gabriel » connecté + Utilisateur « marie »
 async function withAdmin(t) {
   const app = await startTestApp(t);
   const admin = await setupAdmin(app, { password: ADMIN_PASSWORD });
-  const adminId = app.db.prepare("SELECT id FROM users WHERE username = 'guillaume'").pluck().get();
+  const adminId = app.db.prepare("SELECT id FROM users WHERE username = 'gabriel'").pluck().get();
   const marieId = await addUser(app.db, { username: 'marie', password: PASSWORD });
   return { app, admin, adminId, marieId };
 }
@@ -190,8 +190,8 @@ test('modifier le nom affiché et le rôle', async (t) => {
   assert.equal((await admin.request('PATCH', '/api/admin/users/999', { displayName: 'X' })).status, 404);
   assert.equal((await admin.request('PATCH', '/api/admin/users/abc', { displayName: 'X' })).status, 404);
   // Un Admin peut changer son propre nom affiché
-  const self = app.db.prepare("SELECT id FROM users WHERE username = 'guillaume'").pluck().get();
-  assert.equal((await admin.request('PATCH', `/api/admin/users/${self}`, { displayName: 'Guillaume B.' })).status, 200);
+  const self = app.db.prepare("SELECT id FROM users WHERE username = 'gabriel'").pluck().get();
+  assert.equal((await admin.request('PATCH', `/api/admin/users/${self}`, { displayName: 'Gabriel B.' })).status, 200);
 });
 
 test('le dernier Admin actif ne peut être ni désactivé, ni rétrogradé, ni supprimé', async (t) => {
@@ -229,7 +229,7 @@ test('un compte désactivé perd ses sessions tout de suite et ne peut plus se c
 
   // Même réponse que pour un mauvais mot de passe
   const disabled = await login(app.client({ ip: '10.1.0.1' }), 'marie', PASSWORD);
-  const wrong = await login(app.client({ ip: '10.1.0.2' }), 'guillaume', 'MauvaisMotDePasse');
+  const wrong = await login(app.client({ ip: '10.1.0.2' }), 'gabriel', 'MauvaisMotDePasse');
   assert.equal(disabled.status, 401);
   assert.deepEqual([disabled.status, disabled.text], [wrong.status, wrong.text]);
 
@@ -262,7 +262,7 @@ test("réinitialiser un mot de passe : l'ancien est refusé, les anciennes sessi
 
 test('les identifiants en double (majuscules différentes) sont refusés', async (t) => {
   const { admin } = await withAdmin(t);
-  for (const username of ['marie', 'Marie', 'MARIE', 'Guillaume']) {
+  for (const username of ['marie', 'Marie', 'MARIE', 'Gabriel']) {
     const res = await admin.post('/api/admin/users', { username, password: 'MotDePasseDouble' });
     assert.equal(res.status, 409, username);
     assert.match(res.body.error, /existe déjà/);
@@ -432,21 +432,21 @@ test("le journal contient les actions d'administration et aucun secret", async (
 
   const journal = app.logs.join('\n');
   const expected = [
-    'admin_account_created admin="guillaume" user="bob" role="user"',
-    'admin_account_renamed admin="guillaume" user="bob"',
-    'admin_role_changed admin="guillaume" user="bob" ip="127.0.0.1" role="admin"',
-    'admin_account_disabled admin="guillaume" user="bob"',
-    'admin_account_reactivated admin="guillaume" user="bob"',
-    'admin_password_reset admin="guillaume" user="marie"',
-    'admin_2fa_disabled admin="guillaume" user="marie"',
-    'admin_account_deleted admin="guillaume" user="bob"',
-    'admin_store_added admin="guillaume" name="Biocoop"',
-    'admin_store_renamed admin="guillaume" name="Biocoop Centre"',
-    'admin_store_disabled admin="guillaume" name="Biocoop Centre"',
-    'admin_store_deleted admin="guillaume" name="Biocoop Centre"',
-    'admin_aisle_added admin="guillaume" name="Jardin"',
-    'admin_aisle_disabled admin="guillaume" name="Jardin"',
-    'admin_aisle_reactivated admin="guillaume" name="Jardin"',
+    'admin_account_created admin="gabriel" user="bob" role="user"',
+    'admin_account_renamed admin="gabriel" user="bob"',
+    'admin_role_changed admin="gabriel" user="bob" ip="127.0.0.1" role="admin"',
+    'admin_account_disabled admin="gabriel" user="bob"',
+    'admin_account_reactivated admin="gabriel" user="bob"',
+    'admin_password_reset admin="gabriel" user="marie"',
+    'admin_2fa_disabled admin="gabriel" user="marie"',
+    'admin_account_deleted admin="gabriel" user="bob"',
+    'admin_store_added admin="gabriel" name="Biocoop"',
+    'admin_store_renamed admin="gabriel" name="Biocoop Centre"',
+    'admin_store_disabled admin="gabriel" name="Biocoop Centre"',
+    'admin_store_deleted admin="gabriel" name="Biocoop Centre"',
+    'admin_aisle_added admin="gabriel" name="Jardin"',
+    'admin_aisle_disabled admin="gabriel" name="Jardin"',
+    'admin_aisle_reactivated admin="gabriel" name="Jardin"',
   ];
   for (const line of expected) assert.ok(journal.includes(line), `absent du journal : ${line}`);
   for (const secret of secrets) assert.ok(secret && !journal.includes(secret), `secret dans le journal : ${secret}`);

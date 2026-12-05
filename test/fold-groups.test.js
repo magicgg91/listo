@@ -208,6 +208,6 @@ test('état gardé au redessin : temps réel, changement de tri, coche', () => {
   // Le même dessin, avec un article de plus (temps réel) : mêmes groupes
   const state = household();
   const before = computeListView(state, 'courses').groups.map(groupKey);
-  applyOp(state, { type: 'item.create', listId: 'courses', itemId: 'Fraises', name: 'Fraises', aisleId: 1 }, { user: { id: 1, username: 'guillaume' }, now: '2026-10-18T10:00:00.000Z' });
+  applyOp(state, { type: 'item.create', listId: 'courses', itemId: 'Fraises', name: 'Fraises', aisleId: 1 }, { user: { id: 1, username: 'gabriel' }, now: '2026-10-18T10:00:00.000Z' });
   assert.deepEqual(computeListView(state, 'courses').groups.map(groupKey), before);
 });

@@ -18,7 +18,7 @@
 //   et dans le projet, pour chaque rôle (seule différence : « Ouvrir »).
 //
 // Foyer : Léa (propriétaire), Zoé (« Peut modifier »), Hugo (Contributeur),
-// Marc (« Lecture seule »), Paul (n'a rien), Guillaume (Admin, n'a rien).
+// Marc (« Lecture seule »), Paul (n'a rien), Gabriel (Admin, n'a rien).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -42,8 +42,8 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume: { client: guillaume, id: 1 } };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel: { client: gabriel, id: 1 } };
   for (const [key, name] of PEOPLE) {
     const id = await addUser(app.db, { username: key, password: `MotDePasse-${key}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, id);
@@ -71,7 +71,7 @@ async function household(t) {
     userIds: Object.keys(access).map((k) => people[k].id),
     access: Object.fromEntries(Object.entries(access).map(([k, v]) => [people[k].id, v])),
   });
-  async function project(name = 'DomoPi Articles') {
+  async function project(name = 'Bricolab Articles') {
     const projectId = uuid();
     assert.equal((await one('lea', { type: 'project.create', projectId, name })).status, 200);
     assert.equal((await share(projectId, { zoe: 'modification', hugo: 'contribution', marc: 'lecture' })).status, 200);
@@ -125,7 +125,7 @@ test('option « Échéances » : propriétaire et « Peut modifier » ; Contribu
   assert.equal(h.option(p), 1, 'allumée au départ');
   for (const [who, status, code] of [
     ['hugo', 403, 'ops.echeancesProjetModifierSeulement'], ['marc', 403, 'ops.projetLectureSeule'],
-    ['paul', 404, 'ops.projetIntrouvable'], ['guillaume', 404, 'ops.projetIntrouvable'],
+    ['paul', 404, 'ops.projetIntrouvable'], ['gabriel', 404, 'ops.projetIntrouvable'],
   ]) {
     const res = await h.one(who, { type: 'project.update', projectId: p.projectId, deadlinesEnabled: false });
     assert.deepEqual([res.status, res.code], [status, code], who);
@@ -142,7 +142,7 @@ test('option « Échéances » : propriétaire et « Peut modifier » ; Contribu
     assert.deepEqual([res.status, res.code], [403, 'ops.projetProprietaireSeulement'], JSON.stringify(op));
   }
   assert.deepEqual({ ...h.app.db.prepare('SELECT name, priority_enabled, deadlines_enabled FROM projects WHERE id = ?').get(p.projectId) },
-    { name: 'DomoPi Articles', priority_enabled: 0, deadlines_enabled: 1 }, 'rien d\'écrit');
+    { name: 'Bricolab Articles', priority_enabled: 0, deadlines_enabled: 1 }, 'rien d\'écrit');
   // Valeur invalide : 400 nommé
   const bad = await h.one('lea', { type: 'project.update', projectId: p.projectId, deadlinesEnabled: 'non' });
   assert.deepEqual([bad.status, bad.code], [400, 'ops.echeancesProjetInvalide']);
@@ -190,7 +190,7 @@ test('option coupée : échéance (card.update due) et « Fait » (card.done) re
     ['lea', 'lea', 400, 'ops.echeancesProjetCoupees'], ['zoe', 'other', 400, 'ops.echeancesProjetCoupees'],
     ['hugo', 'own', 400, 'ops.echeancesProjetCoupees'], ['hugo', 'assigned', 400, 'ops.echeancesProjetCoupees'],
     ['hugo', 'other', 403, 'ops.carteModifierSiennes'], ['marc', 'other', 403, 'ops.projetLectureSeule'],
-    ['paul', 'other', 404, 'ops.carteIntrouvable'], ['guillaume', 'other', 404, 'ops.carteIntrouvable'],
+    ['paul', 'other', 404, 'ops.carteIntrouvable'], ['gabriel', 'other', 404, 'ops.carteIntrouvable'],
   ]) {
     for (const op of [{ type: 'card.update', due: { date: '2026-12-01' } }, { type: 'card.update', due: null }, { type: 'card.done', done: false }, { type: 'card.done', done: true }]) {
       const res = await h.one(who, { ...op, projectId: p.projectId, cardId: cards[kind] });

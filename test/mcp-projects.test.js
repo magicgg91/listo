@@ -10,7 +10,7 @@
 // Jetons obtenus par le vrai flux OAuth, aucun réseau extérieur.
 //
 // Foyer : Léa (propriétaire des projets), Zoé (« Peut modifier »), Hugo
-// (Contributeur), Marc (« Lecture seule »), Paul (rien), Guillaume (Admin,
+// (Contributeur), Marc (« Lecture seule »), Paul (rien), Gabriel (Admin,
 // rien).
 
 import { test } from 'node:test';
@@ -41,8 +41,8 @@ const plain = (value) => (typeof value === 'string' ? value.replace(/ /g, ' ') 
 
 async function family(t) {
   const app = await startTestApp(t, { config: { mcp: true } });
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume: { client: guillaume, id: 1, password: PASSWORD } };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel: { client: gabriel, id: 1, password: PASSWORD } };
   for (const [key, name] of PEOPLE) {
     const id = await addUser(app.db, { username: key, password: `MotDePasse-${key}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, id);
@@ -63,7 +63,7 @@ async function family(t) {
   const projectId = uuid();
   const cols = { idees: uuid(), relecture: uuid(), publies: uuid() };
   assert.equal((await one('lea', {
-    type: 'project.create', projectId, name: 'DomoPi Articles',
+    type: 'project.create', projectId, name: 'Bricolab Articles',
     columns: [{ columnId: cols.idees, name: 'Idées', color: 'gris' }, { columnId: cols.relecture, name: 'Relecture', color: 'bleu' }, { columnId: cols.publies, name: 'Publiés', color: 'vert' }],
   })).status, 200);
   const share = await people.lea.client.request('PUT', `/api/projects/${projectId}/members`, {
@@ -130,7 +130,7 @@ test('outils des projets : les dix-sept de la section 12.2, annotations, schéma
   // Ni partage, ni restauration, ni effacement définitif, ni duplication
   for (const tool of tools) assert.doesNotMatch(tool.name, /share|restore|purge|leave|duplicate|empty|member/);
   const text = JSON.stringify(mine);
-  for (const secret of ['DomoPi', 'Léa', 'Hugo', 'Sécurité', '4711', 'Idées']) assert.equal(text.includes(secret), false, secret);
+  for (const secret of ['Bricolab', 'Léa', 'Hugo', 'Sécurité', '4711', 'Idées']) assert.equal(text.includes(secret), false, secret);
   assert.match(mine.find((tool) => tool.name === 'create_cards').description, /Demandez confirmation à la personne avant de créer plus de 20 cartes/);
   assert.match(mine.find((tool) => tool.name === 'trash_project').description, /Demandez toujours confirmation/);
 });
@@ -189,13 +189,13 @@ test('list_projects, read_project, read_card : quatre rôles, champ par champ, s
     const project = out.projects[0];
     assert.deepEqual(Object.keys(project).sort(), ['card_count', 'columns', 'deadlines_enabled', 'id', 'my_open_cards', 'name', 'owner', 'priority_enabled', 'role', 'updated_at']);
     assert.deepEqual({ ...project, updated_at: null }, {
-      id: f.projectId, name: 'DomoPi Articles', role, owner: 'Léa', priority_enabled: false, deadlines_enabled: true,
+      id: f.projectId, name: 'Bricolab Articles', role, owner: 'Léa', priority_enabled: false, deadlines_enabled: true,
       columns: [{ id: f.cols.idees, name: 'Idées', color: 'gray', card_count: 3 }, { id: f.cols.relecture, name: 'Relecture', color: 'blue', card_count: 0 }, { id: f.cols.publies, name: 'Publiés', color: 'green', card_count: 0 }],
       card_count: 3, my_open_cards: who === 'hugo' ? 1 : 0, updated_at: null,
     });
     const read = data(await c.tool('read_project', { project_id: f.projectId }));
     assert.deepEqual(Object.keys(read).sort(), ['cards', 'columns', 'labels', 'members', 'project', 'total', 'truncated']);
-    assert.deepEqual(read.project, { id: f.projectId, name: 'DomoPi Articles', role, owner: 'Léa', priority_enabled: false, deadlines_enabled: true });
+    assert.deepEqual(read.project, { id: f.projectId, name: 'Bricolab Articles', role, owner: 'Léa', priority_enabled: false, deadlines_enabled: true });
     assert.deepEqual(read.members, [{ name: 'Léa', role: 'owner' }, { name: 'Zoé', role: 'editor' }, { name: 'Hugo', role: 'contributor' }, { name: 'Marc', role: 'reader' }]);
     assert.deepEqual(read.labels, [{ id: f.securite, name: 'Sécurité', color: 'red' }]);
     assert.equal(read.total, 3);
@@ -225,7 +225,7 @@ test('list_projects, read_project, read_card : quatre rôles, champ par champ, s
     assert.doesNotMatch(all, /owner_id|created_by":\d|user_id|"userId|assigneeIds/);
   }
   // Non-membre et Admin non membre : comme un projet qui n'existe pas
-  for (const who of ['paul', 'guillaume']) {
+  for (const who of ['paul', 'gabriel']) {
     const c = await f.as(who, { scope: 'read' });
     assert.deepEqual(data(await c.tool('list_projects')).projects, []);
     assert.equal(toolError(await c.tool('read_project', { project_id: f.projectId })), PROJECT_NOT_FOUND, who);
@@ -284,16 +284,16 @@ test('create_project, update_project (nom), trash_project : au nom du compte ; r
   assert.equal(count(), n);
 
   // Renommer : propriétaire seulement
-  for (const [who, message] of [['zoe', 'Seul le propriétaire du projet peut faire cela.'], ['hugo', 'Seul le propriétaire du projet peut faire cela.'], ['marc', 'Vous avez un accès en lecture seule à ce projet.'], ['paul', PROJECT_NOT_FOUND], ['guillaume', PROJECT_NOT_FOUND]]) {
+  for (const [who, message] of [['zoe', 'Seul le propriétaire du projet peut faire cela.'], ['hugo', 'Seul le propriétaire du projet peut faire cela.'], ['marc', 'Vous avez un accès en lecture seule à ce projet.'], ['paul', PROJECT_NOT_FOUND], ['gabriel', PROJECT_NOT_FOUND]]) {
     const out = toolError(await (await f.as(who)).tool('update_project', { project_id: f.projectId, name: 'Piraté' }));
     assert.ok(out.startsWith(message), `${who} : ${out}`);
   }
   const lea = await f.as('lea');
-  assert.deepEqual(data(await lea.tool('update_project', { project_id: f.projectId, name: 'DomoPi Blog' })), { project_id: f.projectId, name: 'DomoPi Blog', priority_enabled: false, deadlines_enabled: true, status: 'updated' });
-  assert.equal(f.app.db.prepare('SELECT name FROM projects WHERE id = ?').pluck().get(f.projectId), 'DomoPi Blog');
+  assert.deepEqual(data(await lea.tool('update_project', { project_id: f.projectId, name: 'Bricolab Blog' })), { project_id: f.projectId, name: 'Bricolab Blog', priority_enabled: false, deadlines_enabled: true, status: 'updated' });
+  assert.equal(f.app.db.prepare('SELECT name FROM projects WHERE id = ?').pluck().get(f.projectId), 'Bricolab Blog');
 
   // Corbeille : propriétaire seulement
-  for (const who of ['zoe', 'hugo', 'marc', 'paul', 'guillaume']) {
+  for (const who of ['zoe', 'hugo', 'marc', 'paul', 'gabriel']) {
     assert.ok(toolError(await (await f.as(who)).tool('trash_project', { project_id: f.projectId })), who);
   }
   assert.equal(f.app.db.prepare('SELECT deleted_at FROM projects WHERE id = ?').pluck().get(f.projectId), null);
@@ -325,24 +325,24 @@ test('create_project, update_project (nom), trash_project : au nom du compte ; r
 test('update_project : options « Priorité » (propriétaire) et « Échéances » (propriétaire et « Peut modifier ») ; create_project avec ses options ; appel vérifié en entier', async (t) => {
   const f = await family(t);
   const options = () => ({ ...f.app.db.prepare('SELECT name, priority_enabled, deadlines_enabled FROM projects WHERE id = ?').get(f.projectId) });
-  assert.deepEqual(options(), { name: 'DomoPi Articles', priority_enabled: 0, deadlines_enabled: 1 }, 'au départ : « Priorité » coupée, « Échéances » allumée');
+  assert.deepEqual(options(), { name: 'Bricolab Articles', priority_enabled: 0, deadlines_enabled: 1 }, 'au départ : « Priorité » coupée, « Échéances » allumée');
   // « Échéances » : propriétaire et « Peut modifier » ; les autres refusés, rien d'écrit
-  for (const [who, message] of [['hugo', 'Seuls le propriétaire'], ['marc', 'Vous avez un accès en lecture seule à ce projet.'], ['paul', PROJECT_NOT_FOUND], ['guillaume', PROJECT_NOT_FOUND]]) {
+  for (const [who, message] of [['hugo', 'Seuls le propriétaire'], ['marc', 'Vous avez un accès en lecture seule à ce projet.'], ['paul', PROJECT_NOT_FOUND], ['gabriel', PROJECT_NOT_FOUND]]) {
     const out = toolError(await (await f.as(who)).tool('update_project', { project_id: f.projectId, deadlines: false }));
     assert.ok(out?.startsWith(message), `${who} : ${out}`);
   }
   assert.equal(options().deadlines_enabled, 1);
   const zoe = await f.as('zoe');
-  assert.deepEqual(data(await zoe.tool('update_project', { project_id: f.projectId, deadlines: false })), { project_id: f.projectId, name: 'DomoPi Articles', priority_enabled: false, deadlines_enabled: false, status: 'updated' });
+  assert.deepEqual(data(await zoe.tool('update_project', { project_id: f.projectId, deadlines: false })), { project_id: f.projectId, name: 'Bricolab Articles', priority_enabled: false, deadlines_enabled: false, status: 'updated' });
   assert.equal(options().deadlines_enabled, 0);
   assert.equal(data(await zoe.tool('update_project', { project_id: f.projectId, deadlines: false })).status, 'unchanged');
   // « Priorité » et le nom : propriétaire seulement ; un appel mêlé est refusé en entier
   assert.ok(toolError(await zoe.tool('update_project', { project_id: f.projectId, priority: true })).startsWith('Seul le propriétaire du projet peut faire cela.'));
   assert.ok(toolError(await zoe.tool('update_project', { project_id: f.projectId, deadlines: true, name: 'Autre' })).startsWith('Seul le propriétaire du projet peut faire cela.'));
-  assert.deepEqual(options(), { name: 'DomoPi Articles', priority_enabled: 0, deadlines_enabled: 0 }, 'rien d\'écrit');
+  assert.deepEqual(options(), { name: 'Bricolab Articles', priority_enabled: 0, deadlines_enabled: 0 }, 'rien d\'écrit');
   const lea = await f.as('lea');
-  assert.deepEqual(data(await lea.tool('update_project', { project_id: f.projectId, priority: true, deadlines: true })), { project_id: f.projectId, name: 'DomoPi Articles', priority_enabled: true, deadlines_enabled: true, status: 'updated' });
-  assert.deepEqual(options(), { name: 'DomoPi Articles', priority_enabled: 1, deadlines_enabled: 1 });
+  assert.deepEqual(data(await lea.tool('update_project', { project_id: f.projectId, priority: true, deadlines: true })), { project_id: f.projectId, name: 'Bricolab Articles', priority_enabled: true, deadlines_enabled: true, status: 'updated' });
+  assert.deepEqual(options(), { name: 'Bricolab Articles', priority_enabled: 1, deadlines_enabled: 1 });
   // Aucun champ, ou une valeur qui n'est pas vrai/faux : -32602
   assert.equal(rpcError(await lea.tool('update_project', { project_id: f.projectId })).code, -32602);
   assert.equal(rpcError(await lea.tool('update_project', { project_id: f.projectId, deadlines: 'non' })).code, -32602);
@@ -388,7 +388,7 @@ test('option « Échéances » coupée : read_project et read_card sans due ; cr
 
 test('colonnes : propriétaire et « Peut modifier » seulement ; noms ; ordre ; delete_column sans move_cards_to refusé, jamais une carte supprimée', async (t) => {
   const f = await family(t);
-  for (const [who, message] of [['hugo', /Seuls le propriétaire et les personnes qui peuvent modifier/], ['marc', /lecture seule/], ['paul', /^Projet introuvable\.$/], ['guillaume', /^Projet introuvable\.$/]]) {
+  for (const [who, message] of [['hugo', /Seuls le propriétaire et les personnes qui peuvent modifier/], ['marc', /lecture seule/], ['paul', /^Projet introuvable\.$/], ['gabriel', /^Projet introuvable\.$/]]) {
     const c = await f.as(who);
     assert.match(toolError(await c.tool('create_columns', { project_id: f.projectId, columns: [{ name: 'X' }] })), message, who);
     assert.match(toolError(await c.tool('update_columns', { project_id: f.projectId, columns: [{ column: 'Idées', name: 'X' }] })), message, who);
@@ -423,7 +423,7 @@ test('colonnes : propriétaire et « Peut modifier » seulement ; noms ; ordre ;
 test('étiquettes du projet : propriétaire et « Peut modifier » ; même nom rendu tel quel ; renommer, recolorer ; supprimer les retire des cartes', async (t) => {
   const f = await family(t);
   await f.one('lea', { type: 'card.labels', projectId: f.projectId, cardId: f.cards.lea, labelIds: [f.securite] });
-  for (const [who, message] of [['hugo', /Seuls le propriétaire/], ['marc', /lecture seule/], ['paul', /^Projet introuvable\.$/], ['guillaume', /^Projet introuvable\.$/]]) {
+  for (const [who, message] of [['hugo', /Seuls le propriétaire/], ['marc', /lecture seule/], ['paul', /^Projet introuvable\.$/], ['gabriel', /^Projet introuvable\.$/]]) {
     const c = await f.as(who);
     assert.match(toolError(await c.tool('create_labels', { project_id: f.projectId, labels: [{ name: 'X' }] })), message, who);
     assert.match(toolError(await c.tool('update_labels', { project_id: f.projectId, labels: [{ label: 'Sécurité', color: 'blue' }] })), message, who);
@@ -445,7 +445,7 @@ test('étiquettes du projet : propriétaire et « Peut modifier » ; même nom r
 
 test('create_cards : rôles ; étiquettes, personnes, échéance, « Fait », liens, description ; un nom inconnu ou une personne en lecture seule refuse tout l\'appel avant écriture', async (t) => {
   const f = await family(t);
-  for (const [who, message] of [['marc', /^Vous avez un accès en lecture seule à ce projet\./], ['paul', /^Projet introuvable\.$/], ['guillaume', /^Projet introuvable\.$/]]) {
+  for (const [who, message] of [['marc', /^Vous avez un accès en lecture seule à ce projet\./], ['paul', /^Projet introuvable\.$/], ['gabriel', /^Projet introuvable\.$/]]) {
     assert.match(toolError(await (await f.as(who)).tool('create_cards', { project_id: f.projectId, cards: [{ column: 'Idées', title: 'X' }] })), message, who);
   }
   const hugo = await f.as('hugo');
@@ -559,7 +559,7 @@ test('update_cards : quatre rôles ; Contributeur sur sa carte, sur celle qui lu
   for (const who of ['marc']) {
     assert.match(toolError(await (await f.as(who)).tool('update_cards', { cards: [{ card_id: f.cards.hugo, title: 'X' }] })), /lecture seule/);
   }
-  for (const who of ['paul', 'guillaume']) {
+  for (const who of ['paul', 'gabriel']) {
     assert.equal(toolError(await (await f.as(who)).tool('update_cards', { cards: [{ card_id: f.cards.hugo, title: 'X' }] })), CARD_NOT_FOUND);
   }
   assert.equal(f.snapshot(), before, 'rien n\'a changé');
@@ -594,7 +594,7 @@ test('move_cards : Contributeur sur ses cartes et celles qui lui sont attribuée
   assert.match(toolError(await hugo.tool('move_cards', { moves: [{ card_id: f.cards.hugo, column: 'Relecture' }, { card_id: f.cards.lea, column: 'Relecture' }] })), /Vous ne pouvez modifier que les cartes/);
   assert.match(toolError(await hugo.tool('move_cards', { moves: [{ card_id: f.cards.hugo, column: 'Brouillons' }] })), /Colonne inconnue/);
   assert.match(toolError(await (await f.as('marc')).tool('move_cards', { moves: [{ card_id: f.cards.hugo, column: 'Relecture' }] })), /lecture seule/);
-  for (const who of ['paul', 'guillaume']) assert.equal(toolError(await (await f.as(who)).tool('move_cards', { moves: [{ card_id: f.cards.hugo, column: 'Relecture' }] })), CARD_NOT_FOUND);
+  for (const who of ['paul', 'gabriel']) assert.equal(toolError(await (await f.as(who)).tool('move_cards', { moves: [{ card_id: f.cards.hugo, column: 'Relecture' }] })), CARD_NOT_FOUND);
   assert.equal(f.snapshot(), before);
   assert.deepEqual(data(await hugo.tool('move_cards', { moves: [{ card_id: f.cards.hugo, column: 'relecture' }, { card_id: f.cards.assigned, column: 'Relecture', after: 'top' }] })), { moved: 2 });
   const order = async () => data(await hugo.tool('read_project', { project_id: f.projectId, column: 'Relecture' })).cards.map((c) => c.id);
@@ -612,7 +612,7 @@ test('delete_cards : vers les « Cartes supprimées » seulement ; Contributeur 
   const hugo = await f.as('hugo');
   assert.equal(toolError(await hugo.tool('delete_cards', { card_ids: [f.cards.hugo, f.cards.assigned] })), `Carte ${f.cards.assigned} : Vous ne pouvez supprimer que les cartes que vous avez créées. Rien n'a été écrit.`);
   assert.match(toolError(await (await f.as('marc')).tool('delete_cards', { card_ids: [f.cards.hugo] })), /lecture seule/);
-  for (const who of ['paul', 'guillaume']) assert.equal(toolError(await (await f.as(who)).tool('delete_cards', { card_ids: [f.cards.hugo] })), CARD_NOT_FOUND);
+  for (const who of ['paul', 'gabriel']) assert.equal(toolError(await (await f.as(who)).tool('delete_cards', { card_ids: [f.cards.hugo] })), CARD_NOT_FOUND);
   assert.equal(f.card(f.cards.hugo).deleted_at, null);
   assert.deepEqual(data(await hugo.tool('delete_cards', { card_ids: [f.cards.hugo] })), { deleted: 1, restorable_days: 30 });
   assert.ok(f.card(f.cards.hugo).deleted_at, 'dans les cartes supprimées, jamais effacée');
@@ -628,7 +628,7 @@ test('delete_cards : vers les « Cartes supprimées » seulement ; Contributeur 
 test('add_comments : toutes les cartes sauf en lecture seule ; commentaires importés (auteur et date à part, jamais dans le texte, « importé par ») ; 300 par heure', async (t) => {
   const f = await family(t);
   assert.match(toolError(await (await f.as('marc')).tool('add_comments', { comments: [{ card_id: f.cards.lea, text: 'Non' }] })), /lecture seule/);
-  for (const who of ['paul', 'guillaume']) assert.equal(toolError(await (await f.as(who)).tool('add_comments', { comments: [{ card_id: f.cards.lea, text: 'Non' }] })), CARD_NOT_FOUND);
+  for (const who of ['paul', 'gabriel']) assert.equal(toolError(await (await f.as(who)).tool('add_comments', { comments: [{ card_id: f.cards.lea, text: 'Non' }] })), CARD_NOT_FOUND);
   const hugo = await f.as('hugo');
   // Contributeur : sur une carte qui n'est ni à lui ni attribuée à lui aussi
   const now = new Date(f.app.clock.now);
@@ -711,7 +711,7 @@ test('journal : claude.tool avec des nombres seulement, jamais un titre, un text
   await lea.tool('trash_project', { project_id: f.projectId });
   const journal = f.app.logs.join('\n');
   assert.match(journal, /claude\.tool.*create_cards/);
-  for (const secret of ['confidentiel', 'Confidentiel', '4711', 'DomoPi', 'Idées', 'Zoé', 'Sécurité']) assert.equal(journal.includes(secret), false, secret);
+  for (const secret of ['confidentiel', 'Confidentiel', '4711', 'Bricolab', 'Idées', 'Zoé', 'Sécurité']) assert.equal(journal.includes(secret), false, secret);
   // Jamais de partage ni d'effacement définitif
   assert.deepEqual(f.app.db.prepare('SELECT * FROM project_members ORDER BY 1, 2').all(), members);
   assert.doesNotMatch(journal, /project_shared.*via|project_purged|card_purged|project_trash_emptied|project_left/);

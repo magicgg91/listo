@@ -57,11 +57,11 @@ test('/api/setup est refusé sans le bon code de démarrage', async (t) => {
 
   // Le bon code est accepté (insensible aux tirets et aux minuscules)
   const ok = await client.post('/api/setup', {
-    code: SETUP_CODE.toLowerCase().replaceAll('-', ''), username: 'guillaume', password: 'MotDePasseAdmin!',
+    code: SETUP_CODE.toLowerCase().replaceAll('-', ''), username: 'gabriel', password: 'MotDePasseAdmin!',
   });
   assert.equal(ok.status, 201);
   assert.equal(ok.body.user.role, 'admin');
-  assert.equal((await client.get('/api/me')).body.user.username, 'guillaume'); // connecté d'office
+  assert.equal((await client.get('/api/me')).body.user.username, 'gabriel'); // connecté d'office
 });
 
 test('/api/setup est refusé dès qu\'un compte existe (même avec le bon code)', async (t) => {
@@ -77,7 +77,7 @@ test('/api/setup est refusé dès qu\'un compte existe (même avec le bon code)'
 test('/api/setup est refusé si un compte existe déjà au démarrage', async (t) => {
   // Cas d'un redémarrage : index.js ne crée pas de code s'il y a des comptes
   const app = await startTestApp(t, { setupCode: null });
-  await addUser(app.db, { username: 'guillaume', password: PASSWORD, role: 'admin' });
+  await addUser(app.db, { username: 'gabriel', password: PASSWORD, role: 'admin' });
   const res = await app.client().post('/api/setup', { code: '', username: 'x', password: 'MotDePassePirate' });
   assert.equal(res.status, 403);
 });
@@ -86,13 +86,13 @@ test('/api/setup : le code de démarrage est limité à 5 essais faux', async (t
   const app = await startTestApp(t);
   const client = app.client();
   for (let i = 0; i < 5; i++) await client.post('/api/setup', { code: 'FAUX', username: 'x', password: 'MotDePassePirate' });
-  const res = await client.post('/api/setup', { code: SETUP_CODE, username: 'guillaume', password: 'MotDePasseAdmin!' });
+  const res = await client.post('/api/setup', { code: SETUP_CODE, username: 'gabriel', password: 'MotDePasseAdmin!' });
   assert.equal(res.status, 429);
 });
 
 test('/api/setup : mot de passe de 10 caractères minimum', async (t) => {
   const app = await startTestApp(t);
-  const res = await app.client().post('/api/setup', { code: SETUP_CODE, username: 'guillaume', password: 'court' });
+  const res = await app.client().post('/api/setup', { code: SETUP_CODE, username: 'gabriel', password: 'court' });
   assert.equal(res.status, 400);
   assert.match(res.body.error, /10 caractères/);
 });
@@ -116,7 +116,7 @@ test('connexion réussie : identifiant insensible à la casse, cookie de session
 test('en production, le cookie de session est « Secure » (HTTPS seulement)', async (t) => {
   const app = await startTestApp(t, { config: { production: true } });
   const admin = app.client();
-  const res = await admin.post('/api/setup', { code: SETUP_CODE, username: 'guillaume', password: 'MotDePasseAdmin!' });
+  const res = await admin.post('/api/setup', { code: SETUP_CODE, username: 'gabriel', password: 'MotDePasseAdmin!' });
   assert.match(res.setCookies.find((c) => c.startsWith('__Host-listo_session=')), /Secure/);
 });
 

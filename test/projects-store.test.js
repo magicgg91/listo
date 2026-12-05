@@ -22,7 +22,7 @@ const ME = { id: 3, displayName: 'Hugo' };
 function sample(role = 'contributor') {
   const state = emptyState();
   const project = {
-    id: 'p1', name: 'DomoPi Articles', role, priorityEnabled: false, createdAt: NOW, updatedAt: NOW, deletedAt: null,
+    id: 'p1', name: 'Bricolab Articles', role, priorityEnabled: false, createdAt: NOW, updatedAt: NOW, deletedAt: null,
     members: [{ id: 2, displayName: 'Léa', active: true, role: 'owner' }, { id: 3, displayName: 'Hugo', active: true, role }, { id: 4, displayName: 'Marc', active: true, role: 'reader' }],
     columns: [{ id: 'c1', name: 'Idées', color: 'gris', position: 1024 }, { id: 'c2', name: 'Publiés', color: 'vert', position: 2048 }],
     labels: [{ id: 'l1', name: 'Sécurité', color: 'rouge' }],
@@ -98,7 +98,7 @@ test('Lecture seule : rien ne change, sauf ses réglages à soi ; dupliquer le p
   assert.equal(JSON.stringify([...state.cards.values()]), before);
   apply(state, { type: 'project.state', projectId: 'p1', mutedNews: true, inDeadlines: true });
   assert.deepEqual(state.projectMine.p1, { mutedNews: true, mutedPush: false, inDeadlines: true, lastEvent: 9, unread: false });
-  apply(state, { type: 'project.duplicate', projectId: 'p1', newProjectId: 'p2', name: 'DomoPi Articles (copie)', columnIds: { c1: 'n1', c2: 'n2' }, labelIds: { l1: 'm1' } });
+  apply(state, { type: 'project.duplicate', projectId: 'p1', newProjectId: 'p2', name: 'Bricolab Articles (copie)', columnIds: { c1: 'n1', c2: 'n2' }, labelIds: { l1: 'm1' } });
   const copy = state.projects.get('p2');
   assert.equal(copy.role, 'owner');
   assert.deepEqual(copy.columns.map((c) => [c.id, c.name]), [['n1', 'Idées'], ['n2', 'Publiés']]);
@@ -143,7 +143,7 @@ test('synchronisation « depuis » : projet retiré, cartes effacées pour de bo
   mergeSync(state, { ...base, projects: [{ ...state.projects.get('p1'), labels: [], cardIds: ['k1', 'k2'] }], projectIds: ['p1'], cards: [], projectMine: {} });
   assert.deepEqual([...state.cards.keys()].sort(), ['k1', 'k2'], 'k3 effacée pour de bon');
   assert.deepEqual(state.cards.get('k2').labelIds, [], 'étiquette supprimée retirée de la carte');
-  mergeSync(state, { ...base, projects: [{ id: 'p1', name: 'DomoPi Articles', role: 'owner', deletedAt: NOW, cardCount: 2, memberCount: 2 }], projectIds: ['p1'], cards: [], projectMine: {} });
+  mergeSync(state, { ...base, projects: [{ id: 'p1', name: 'Bricolab Articles', role: 'owner', deletedAt: NOW, cardCount: 2, memberCount: 2 }], projectIds: ['p1'], cards: [], projectMine: {} });
   assert.equal(state.cards.size, 0, 'dans la corbeille : aucune carte gardée');
   mergeSync(state, { ...base, projects: [], projectIds: [], cards: [], projectMine: {} });
   assert.equal(state.projects.size, 0);

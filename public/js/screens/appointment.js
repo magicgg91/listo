@@ -202,7 +202,7 @@ function reminderRow(appointment, occurrence) {
   return detailRow('bell', title, sub);
 }
 
-// Personnes : « Guillaume (vous), Léa » ; dessous, les droits
+// Personnes : « Gabriel (vous), Léa » ; dessous, les droits
 function peopleRow(appointment) {
   const people = (appointment.members ?? []).filter((m) => m.active !== false || m.isOwner)
     .sort((a, b) => Number(b.id === app.user?.id) - Number(a.id === app.user?.id) || Number(b.isOwner) - Number(a.isOwner));

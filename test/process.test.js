@@ -73,7 +73,7 @@ test('arrêt propre sur SIGTERM : flux temps réel fermés, base fermée intacte
   const setup = await fetch(`${base}/api/setup`, {
     method: 'POST',
     headers: { origin, 'content-type': 'application/json' },
-    body: JSON.stringify({ code, username: 'guillaume', password: 'MotDePasseAdmin!', displayName: 'Guillaume' }),
+    body: JSON.stringify({ code, username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' }),
   });
   assert.equal(setup.status, 201);
   const cookie = setup.headers.getSetCookie()[0].split(';')[0];

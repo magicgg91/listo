@@ -15,11 +15,11 @@ import { emptyState, applyOp, duplicateOf, duplicateText } from '../public/js/st
 
 const uuid = () => crypto.randomUUID();
 
-// Foyer de test : Guillaume (propriétaire), Léa (invitée), Paul (ni l'un ni
+// Foyer de test : Gabriel (propriétaire), Léa (invitée), Paul (ni l'un ni
 // l'autre) ; une liste de courses et une liste de tâches, partagées avec Léa
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const leaId = await addUser(app.db, { username: 'lea', password: 'MotDePasse-lea' });
   await addUser(app.db, { username: 'paul', password: 'MotDePasse-paul' });
   const lea = app.client();
@@ -30,13 +30,13 @@ async function household(t) {
   const tasks = uuid();
   const milk = uuid();
   const task = uuid();
-  await guillaume.post('/api/ops', { ops: [
+  await gabriel.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId: shopping, name: 'Courses', listType: 'shopping' },
     { id: uuid(), type: 'item.create', listId: shopping, itemId: milk, name: 'Lait', aisleId: 4 },
     { id: uuid(), type: 'list.create', listId: tasks, name: 'Maison', listType: 'tasks' },
     { id: uuid(), type: 'item.create', listId: tasks, itemId: task, name: 'Ampoule' },
   ] });
-  for (const id of [shopping, tasks]) await guillaume.request('PUT', `/api/lists/${id}/members`, { userIds: [leaId], access: { [leaId]: 'modification' } });
+  for (const id of [shopping, tasks]) await gabriel.request('PUT', `/api/lists/${id}/members`, { userIds: [leaId], access: { [leaId]: 'modification' } });
   const notified = [];
   const notify = app.ctx.events.notifyList.bind(app.ctx.events);
   app.ctx.events.notifyList = (listId) => {
@@ -44,7 +44,7 @@ async function household(t) {
     notify(listId);
   };
   const row = (id) => app.db.prepare('SELECT name, note, ean, updated_at FROM items WHERE id = ?').get(id);
-  return { app, guillaume, lea, paul, shopping, tasks, milk, task, notified, row };
+  return { app, gabriel, lea, paul, shopping, tasks, milk, task, notified, row };
 }
 
 const op = async (client, operation) => {
@@ -88,33 +88,33 @@ test('migration 11 : base existante (fichier), articles sans code, rien d\'autre
 test('code-barres : normalisé, clé de contrôle vérifiée, null efface, chaîne vide refusée', async (t) => {
   const h = await household(t);
   // EAN-13
-  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.milk, ean: '3428272950019' })).status, 200);
+  assert.equal((await op(h.gabriel, { type: 'item.update', itemId: h.milk, ean: '3428272950019' })).status, 200);
   assert.equal(h.row(h.milk).ean, '3428272950019');
   // EAN-8
-  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.milk, ean: '96385074' })).item.ean, '96385074');
+  assert.equal((await op(h.gabriel, { type: 'item.update', itemId: h.milk, ean: '96385074' })).item.ean, '96385074');
   // UPC-A : gardé en EAN-13 (un 0 devant)
-  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.milk, ean: '012345678905' })).item.ean, '0012345678905');
+  assert.equal((await op(h.gabriel, { type: 'item.update', itemId: h.milk, ean: '012345678905' })).item.ean, '0012345678905');
   assert.equal(h.row(h.milk).ean, '0012345678905');
   // Refusés, jamais enregistrés tels quels
   for (const bad of ['3428272950018', '301762042200A', 'abcdefgh', '1234567', '123456789', '30176204220031', '', ' 3428272950019',
     3428272950019, true, {}, ['3428272950019']]) {
-    const result = await op(h.guillaume, { type: 'item.update', itemId: h.milk, ean: bad });
+    const result = await op(h.gabriel, { type: 'item.update', itemId: h.milk, ean: bad });
     assert.equal(result.status, 400, JSON.stringify(bad));
     assert.equal(result.error, 'Code-barres invalide : vérifiez les chiffres (8, 12 ou 13 chiffres).');
   }
   assert.equal(h.row(h.milk).ean, '0012345678905');
   // null efface
-  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.milk, ean: null })).item.ean, null);
+  assert.equal((await op(h.gabriel, { type: 'item.update', itemId: h.milk, ean: null })).item.ean, null);
   assert.equal(h.row(h.milk).ean, null);
   // À la création
   const bread = uuid();
-  assert.equal((await op(h.guillaume, { type: 'item.create', listId: h.shopping, itemId: bread, name: 'Pain de mie', ean: '012345678905' })).item.ean, '0012345678905');
+  assert.equal((await op(h.gabriel, { type: 'item.create', listId: h.shopping, itemId: bread, name: 'Pain de mie', ean: '012345678905' })).item.ean, '0012345678905');
   const refused = uuid();
-  assert.equal((await op(h.guillaume, { type: 'item.create', listId: h.shopping, itemId: refused, name: 'Biscuits', ean: '12' })).status, 400);
+  assert.equal((await op(h.gabriel, { type: 'item.create', listId: h.shopping, itemId: refused, name: 'Biscuits', ean: '12' })).status, 400);
   assert.equal(h.row(refused), undefined, 'rien n\'est créé');
   // Sans code : null
   const eggs = uuid();
-  assert.equal((await op(h.guillaume, { type: 'item.create', listId: h.shopping, itemId: eggs, name: 'Œufs' })).item.ean, null);
+  assert.equal((await op(h.gabriel, { type: 'item.create', listId: h.shopping, itemId: eggs, name: 'Œufs' })).item.ean, null);
 });
 
 test('photo et code-barres facultatifs : un article s\'enregistre sans l\'un ni l\'autre', async (t) => {
@@ -122,11 +122,11 @@ test('photo et code-barres facultatifs : un article s\'enregistre sans l\'un ni 
   // Création avec le nom seul, puis modification de la note et de la
   // quantité : ni code-barres ni photo à aucun moment
   const butter = uuid();
-  const created = await op(h.guillaume, { type: 'item.create', listId: h.shopping, itemId: butter, name: 'Beurre' });
+  const created = await op(h.gabriel, { type: 'item.create', listId: h.shopping, itemId: butter, name: 'Beurre' });
   assert.equal(created.status, 200);
   assert.equal(created.item.ean, null);
   assert.equal(created.item.photoAt, null);
-  const updated = await op(h.guillaume, { type: 'item.update', itemId: butter, note: 'doux', quantity: '2' });
+  const updated = await op(h.gabriel, { type: 'item.update', itemId: butter, note: 'doux', quantity: '2' });
   assert.equal(updated.status, 200);
   assert.equal(updated.item.note, 'doux');
   assert.equal(updated.item.ean, null);
@@ -135,7 +135,7 @@ test('photo et code-barres facultatifs : un article s\'enregistre sans l\'un ni 
   assert.deepEqual({ ...stored }, { name: 'Beurre', ean: null, photo_at: null });
   // Liste de tâches : même chose
   const task = uuid();
-  assert.equal((await op(h.guillaume, { type: 'item.create', listId: h.tasks, itemId: task, name: 'Appeler le plombier' })).status, 200);
+  assert.equal((await op(h.gabriel, { type: 'item.create', listId: h.tasks, itemId: task, name: 'Appeler le plombier' })).status, 200);
   // Feuille de l'article : champ Code-barres vide = pas de code (null), pas
   // une erreur ; la photo n'est pas demandée à l'enregistrement
   const list = fs.readFileSync(new URL('../public/js/screens/list.js', import.meta.url), 'utf8');
@@ -146,8 +146,8 @@ test('photo et code-barres facultatifs : un article s\'enregistre sans l\'un ni 
 test('deux articles peuvent porter le même code (pas d\'interdiction)', async (t) => {
   const h = await household(t);
   const other = uuid();
-  await op(h.guillaume, { type: 'item.update', itemId: h.milk, ean: '3428272950019' });
-  assert.equal((await op(h.guillaume, { type: 'item.create', listId: h.shopping, itemId: other, name: 'Lait (pack)', ean: '3428272950019' })).status, 200);
+  await op(h.gabriel, { type: 'item.update', itemId: h.milk, ean: '3428272950019' });
+  assert.equal((await op(h.gabriel, { type: 'item.create', listId: h.shopping, itemId: other, name: 'Lait (pack)', ean: '3428272950019' })).status, 200);
   assert.equal(h.row(other).ean, '3428272950019');
 });
 
@@ -155,13 +155,13 @@ test('liste autre que les courses : code refusé, rien écrit, rien annoncé', a
   const h = await household(t);
   const before = h.row(h.task);
   h.notified.length = 0;
-  const update = await op(h.guillaume, { type: 'item.update', itemId: h.task, ean: '3017620422003', note: 'escalier' });
+  const update = await op(h.gabriel, { type: 'item.update', itemId: h.task, ean: '3017620422003', note: 'escalier' });
   assert.equal(update.status, 400);
   assert.equal(update.error, 'Le code-barres ne se choisit que dans une liste de courses.');
   // null aussi : le champ n'existe pas pour ces listes
-  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.task, ean: null })).status, 400);
+  assert.equal((await op(h.gabriel, { type: 'item.update', itemId: h.task, ean: null })).status, 400);
   const created = uuid();
-  assert.equal((await op(h.guillaume, { type: 'item.create', listId: h.tasks, itemId: created, name: 'Vis', ean: '3017620422003' })).status, 400);
+  assert.equal((await op(h.gabriel, { type: 'item.create', listId: h.tasks, itemId: created, name: 'Vis', ean: '3017620422003' })).status, 400);
   assert.deepEqual(h.row(h.task), before, 'rien n\'est écrit (pas même la note)');
   assert.equal(h.row(created), undefined);
   assert.deepEqual(h.notified, [], 'aucune annonce temps réel');
@@ -183,18 +183,18 @@ test('droits : membre invité oui ; non-membre 404 ; visiteur sans compte 401', 
 
 test('ancien téléphone (opération sans le champ) : code conservé ; conflits champ par champ', async (t) => {
   const h = await household(t);
-  await op(h.guillaume, { type: 'item.update', itemId: h.milk, ean: '3428272950019' });
+  await op(h.gabriel, { type: 'item.update', itemId: h.milk, ean: '3428272950019' });
   // Opération d'un téléphone qui ne connaît pas le code-barres (ou mise en
   // file d'attente avant la mise à jour)
   assert.equal((await op(h.lea, { type: 'item.update', itemId: h.milk, note: 'demi-écrémé' })).status, 200);
   assert.deepEqual([h.row(h.milk).note, h.row(h.milk).ean], ['demi-écrémé', '3428272950019']);
   assert.equal((await op(h.lea, { type: 'item.update', itemId: h.milk, name: 'Lait bio' })).item.ean, '3428272950019');
   // Deux téléphones changent le code : la dernière modification reçue gagne
-  await op(h.guillaume, { type: 'item.update', itemId: h.milk, ean: '96385074' });
+  await op(h.gabriel, { type: 'item.update', itemId: h.milk, ean: '96385074' });
   await op(h.lea, { type: 'item.update', itemId: h.milk, ean: '3017620422003' });
   assert.equal(h.row(h.milk).ean, '3017620422003');
   // L'un change le code, l'autre la note : les deux sont gardés
-  await op(h.guillaume, { type: 'item.update', itemId: h.milk, ean: null });
+  await op(h.gabriel, { type: 'item.update', itemId: h.milk, ean: null });
   await op(h.lea, { type: 'item.update', itemId: h.milk, note: 'entier' });
   assert.deepEqual([h.row(h.milk).note, h.row(h.milk).ean], ['entier', null]);
 });
@@ -203,7 +203,7 @@ test('synchronisation et temps réel : le code suit comme les autres champs', as
   const h = await household(t);
   const sync = await h.lea.get('/api/sync');
   h.notified.length = 0;
-  await op(h.guillaume, { type: 'item.update', itemId: h.milk, ean: '3428272950019' });
+  await op(h.gabriel, { type: 'item.update', itemId: h.milk, ean: '3428272950019' });
   assert.deepEqual(h.notified, [h.shopping], 'les membres sont prévenus');
   const changes = await h.lea.get(`/api/sync?since=${encodeURIComponent(sync.body.serverTime)}`);
   const milk = changes.body.items.find((item) => item.id === h.milk);
@@ -233,8 +233,8 @@ test('synchronisation et temps réel : le code suit comme les autres champs', as
 // lien expiré ou protégé : test/public-sheet.test.js.
 test('page publique : le code-barres seulement pour l\'article qui en a un, dans une liste de courses', async (t) => {
   const h = await household(t);
-  await op(h.guillaume, { type: 'item.update', itemId: h.milk, ean: '3428272950019' });
-  const share = await h.guillaume.request('PUT', `/api/lists/${h.shopping}/share`, {});
+  await op(h.gabriel, { type: 'item.update', itemId: h.milk, ean: '3428272950019' });
+  const share = await h.gabriel.request('PUT', `/api/lists/${h.shopping}/share`, {});
   const token = share.body.share.url.split('/p/')[1];
   const res = await fetch(`${h.app.base}/api/public/${token}`);
   assert.equal(res.status, 200);
@@ -247,10 +247,10 @@ test('journaux : le code-barres n\'y est jamais écrit', async (t) => {
   const lines = [];
   for (const method of ['log', 'warn', 'error', 'info']) t.mock.method(console, method, (...args) => lines.push(args.join(' ')));
   const h = await household(t);
-  await op(h.guillaume, { type: 'item.update', itemId: h.milk, ean: '3428272950019' });
-  await op(h.guillaume, { type: 'item.update', itemId: h.milk, ean: 'faux' });
-  await op(h.guillaume, { type: 'item.create', listId: h.shopping, itemId: uuid(), name: 'Pain', ean: '0012345678905' });
-  await op(h.guillaume, { type: 'item.update', itemId: h.task, ean: '3017620422003' });
+  await op(h.gabriel, { type: 'item.update', itemId: h.milk, ean: '3428272950019' });
+  await op(h.gabriel, { type: 'item.update', itemId: h.milk, ean: 'faux' });
+  await op(h.gabriel, { type: 'item.create', listId: h.shopping, itemId: uuid(), name: 'Pain', ean: '0012345678905' });
+  await op(h.gabriel, { type: 'item.update', itemId: h.task, ean: '3017620422003' });
   assert.doesNotMatch([...lines, ...h.app.logs].join('\n'), /3428272950019|0012345678905|3017620422003/);
 });
 

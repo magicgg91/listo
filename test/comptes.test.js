@@ -34,7 +34,7 @@ const pass = (name) => `MotDePasse-${name}`;
 
 // Identifiants de connexion différents des prénoms : on peut ainsi vérifier
 // qu'aucun identifiant d'un autre compte n'est envoyé
-const LOGINS = { guillaume: 'g.admin', lea: 'lea.login', zoe: 'zoe.login', hugo: 'hugo.login', max: 'max.login', ines: 'ines.login' };
+const LOGINS = { gabriel: 'g.admin', lea: 'lea.login', zoe: 'zoe.login', hugo: 'hugo.login', max: 'max.login', ines: 'ines.login' };
 
 async function ops(client, list) {
   const res = await client.post('/api/ops', { ops: list.map((op) => ({ id: uuid(), ...op })) });
@@ -47,12 +47,12 @@ async function ok(client, op) {
   return result;
 }
 
-// Le foyer : Guillaume (Admin), Léa, Zoé, Hugo (Utilisateurs)
+// Le foyer : Gabriel (Admin), Léa, Zoé, Hugo (Utilisateurs)
 async function family(t, { mcp = false } = {}) {
   const app = await startTestApp(t, { config: { mcp } });
-  const guillaume = await setupAdmin(app, { username: LOGINS.guillaume });
-  const ids = { guillaume: app.db.prepare('SELECT id FROM users WHERE username = ?').pluck().get(LOGINS.guillaume) };
-  const clients = { guillaume };
+  const gabriel = await setupAdmin(app, { username: LOGINS.gabriel });
+  const ids = { gabriel: app.db.prepare('SELECT id FROM users WHERE username = ?').pluck().get(LOGINS.gabriel) };
+  const clients = { gabriel };
   for (const [name, display] of [['lea', 'Léa'], ['zoe', 'Zoé'], ['hugo', 'Hugo']]) {
     ids[name] = await addUser(app.db, { username: LOGINS[name], password: pass(name), displayName: display });
     clients[name] = app.client();
@@ -67,7 +67,7 @@ async function family(t, { mcp = false } = {}) {
 // aussitôt pour lui, Listes comprises), pour essayer les règles de l'étape 1
 const ALL_ALLOWED = { lists: true, notes: true, projects: true, projectsCreate: true, mcp: true };
 async function addGuest(h, name, display, allowed = ALL_ALLOWED) {
-  const res = await h.guillaume.post('/api/admin/users', { username: LOGINS[name], displayName: display, role: 'guest', password: pass(name), allowed });
+  const res = await h.gabriel.post('/api/admin/users', { username: LOGINS[name], displayName: display, role: 'guest', password: pass(name), allowed });
   assert.equal(res.status, 201, res.text);
   assert.equal(res.body.user.role, 'guest');
   h.app.db.prepare('UPDATE users SET must_change_password = 0 WHERE id = ?').run(res.body.user.id);
@@ -185,15 +185,15 @@ test('annuaire : l\'Admin voit tout le monde avec le rôle, la famille ne voit p
   const users = async (client) => (await client.get('/api/users')).body.users;
   const sync = async (client) => (await client.get('/api/sync')).body.users;
 
-  const admin = await users(h.guillaume);
-  assert.deepEqual(admin.map((u) => u.displayName).sort(), ['Guillaume', 'Hugo', 'Inès', 'Léa', 'Max', 'Zoé']);
+  const admin = await users(h.gabriel);
+  assert.deepEqual(admin.map((u) => u.displayName).sort(), ['Gabriel', 'Hugo', 'Inès', 'Léa', 'Max', 'Zoé']);
   assert.equal(admin.find((u) => u.id === h.ids.max).role, 'guest');
-  assert.equal(admin.find((u) => u.id === h.ids.guillaume).role, 'admin');
+  assert.equal(admin.find((u) => u.id === h.ids.gabriel).role, 'admin');
   assert.equal(admin.find((u) => u.id === h.ids.lea).role, 'user');
-  assert.deepEqual(await sync(h.guillaume), admin);
+  assert.deepEqual(await sync(h.gabriel), admin);
 
   const lea = await users(h.lea);
-  assert.deepEqual(lea.map((u) => u.displayName).sort(), ['Guillaume', 'Hugo', 'Léa', 'Zoé']);
+  assert.deepEqual(lea.map((u) => u.displayName).sort(), ['Gabriel', 'Hugo', 'Léa', 'Zoé']);
   // Champ par champ : id, prénom et fonctions autorisées (étape 2 : notes,
   // projets), ni rôle ni identifiant
   for (const u of lea) assert.deepEqual(Object.keys(u).sort(), ['displayName', 'id', 'uses']);
@@ -204,8 +204,8 @@ test('annuaire : l\'Admin voit tout le monde avec le rôle, la famille ne voit p
   assert.deepEqual(await sync(h.max), []);
   for (const list of [admin, lea]) assert.ok(list.every((u) => !('username' in u)));
   // Un compte désactivé sort de tous les annuaires
-  await h.guillaume.request('PATCH', `/api/admin/users/${h.ids.ines}`, { active: false });
-  assert.ok(!(await users(h.guillaume)).some((u) => u.id === h.ids.ines));
+  await h.gabriel.request('PATCH', `/api/admin/users/${h.ids.ines}`, { active: false });
+  assert.ok(!(await users(h.gabriel)).some((u) => u.id === h.ids.ines));
 });
 
 // --- Le cœur : identique avec ou sans invités ---
@@ -269,33 +269,33 @@ async function openStream(app, client) {
 
 test('annuaire identique avec ou sans invités : Léa (famille) reçoit exactement la même chose, puis seulement Zoé en moins quand Zoé devient invitée', async (t) => {
   const h = await family(t, { mcp: true });
-  // Léa : une liste partagée avec Zoé et Guillaume, une note partagée avec
+  // Léa : une liste partagée avec Zoé et Gabriel, une note partagée avec
   // Zoé, un projet partagé avec Hugo ; projets allumés
   const L = { courses: uuid(), envies: uuid() };
   const note = uuid();
   const projet = uuid();
-  for (const who of [h.lea, h.guillaume, h.hugo, h.zoe]) await ok(who, { type: 'account.features', projects: true });
+  for (const who of [h.lea, h.gabriel, h.hugo, h.zoe]) await ok(who, { type: 'account.features', projects: true });
   await ops(h.lea, [
     { type: 'list.create', listId: L.courses, name: 'Courses', listType: 'tasks' },
     { type: 'item.create', listId: L.courses, itemId: uuid(), name: 'Pain' },
     { type: 'note.create', noteId: note, title: 'Vacances', body: 'Erquy' },
     { type: 'project.create', projectId: projet, name: 'Travaux', columns: columns() },
   ]);
-  await h.lea.request('PUT', `/api/lists/${L.courses}/members`, { userIds: [h.ids.zoe, h.ids.guillaume], access: { [h.ids.zoe]: 'modification', [h.ids.guillaume]: 'lecture' } });
+  await h.lea.request('PUT', `/api/lists/${L.courses}/members`, { userIds: [h.ids.zoe, h.ids.gabriel], access: { [h.ids.zoe]: 'modification', [h.ids.gabriel]: 'lecture' } });
   await h.lea.request('PUT', `/api/notes/${note}/members`, { userIds: [h.ids.zoe], access: { [h.ids.zoe]: 'lecture' } });
   await h.lea.request('PUT', `/api/projects/${projet}/members`, { userIds: [h.ids.hugo], access: { [h.ids.hugo]: 'contribution' } });
-  // Un rendez-vous de Léa qui se répète, partagé avec Zoé et Guillaume
+  // Un rendez-vous de Léa qui se répète, partagé avec Zoé et Gabriel
   // (Agenda, docs/cadrage-agenda.md, étape 2)
   const rdv = uuid();
   await ops(h.lea, [{ type: 'appointment.create', appointmentId: rdv, fields: { title: 'Judo', date: '2026-10-19', allDay: false, start: '18:30', end: '19:30', place: 'Gymnase', repeat: 'week', remindBefore: 60 } }]);
-  assert.equal((await h.lea.request('PUT', `/api/appointments/${rdv}/members`, { userIds: [h.ids.zoe, h.ids.guillaume], access: { [h.ids.zoe]: 'lecture', [h.ids.guillaume]: 'modification' } })).status, 200);
-  // Une liste d'envies de Guillaume pour Zoé, partagée avec Léa (réservation de Léa)
+  assert.equal((await h.lea.request('PUT', `/api/appointments/${rdv}/members`, { userIds: [h.ids.zoe, h.ids.gabriel], access: { [h.ids.zoe]: 'lecture', [h.ids.gabriel]: 'modification' } })).status, 200);
+  // Une liste d'envies de Gabriel pour Zoé, partagée avec Léa (réservation de Léa)
   const wish = uuid();
-  await ops(h.guillaume, [
+  await ops(h.gabriel, [
     { type: 'list.create', listId: L.envies, name: 'Envies de Zoé', listType: 'wishes', forUserId: h.ids.zoe },
     { type: 'item.create', listId: L.envies, itemId: wish, name: 'Vélo' },
   ]);
-  await h.guillaume.request('PUT', `/api/lists/${L.envies}/members`, { userIds: [h.ids.zoe, h.ids.lea], access: { [h.ids.lea]: 'modification' } });
+  await h.gabriel.request('PUT', `/api/lists/${L.envies}/members`, { userIds: [h.ids.zoe, h.ids.lea], access: { [h.ids.lea]: 'modification' } });
   await h.lea.post(`/api/items/${wish}/reservation`, {});
   const tokens = await connect(h, h.lea, pass('lea'), { scope: 'read', lists: 'all' });
 
@@ -305,45 +305,45 @@ test('annuaire identique avec ou sans invités : Léa (famille) reçoit exacteme
   const stream = await openStream(h.app, h.lea);
   await pause(50);
 
-  // Arrivée des invités, qui travaillent dans un projet de Guillaume dont
-  // Léa n'est pas membre (avec Hugo), une liste et une note de Guillaume
+  // Arrivée des invités, qui travaillent dans un projet de Gabriel dont
+  // Léa n'est pas membre (avec Hugo), une liste et une note de Gabriel
   await addGuest(h, 'max', 'Max');
   await addGuest(h, 'ines', 'Inès');
   for (const who of [h.max, h.ines]) await ok(who, { type: 'account.features', projects: true });
-  const domopi = uuid();
+  const bricolab = uuid();
   const cols = columns();
-  await ops(h.guillaume, [{ type: 'project.create', projectId: domopi, name: 'DomoPi Articles', columns: cols }]);
-  const put = await h.guillaume.request('PUT', `/api/projects/${domopi}/members`, { userIds: [h.ids.hugo, h.ids.max, h.ids.ines], access: { [h.ids.hugo]: 'modification', [h.ids.max]: 'contribution', [h.ids.ines]: 'contribution' } });
+  await ops(h.gabriel, [{ type: 'project.create', projectId: bricolab, name: 'Bricolab Articles', columns: cols }]);
+  const put = await h.gabriel.request('PUT', `/api/projects/${bricolab}/members`, { userIds: [h.ids.hugo, h.ids.max, h.ids.ines], access: { [h.ids.hugo]: 'modification', [h.ids.max]: 'contribution', [h.ids.ines]: 'contribution' } });
   assert.equal(put.status, 200, put.text);
   const card = uuid();
-  await ops(h.max, [{ type: 'card.create', projectId: domopi, cardId: card, columnId: cols[0].columnId, title: 'Article Wazuh' }]);
+  await ops(h.max, [{ type: 'card.create', projectId: bricolab, cardId: card, columnId: cols[0].columnId, title: 'Article Wazuh' }]);
   await ops(h.ines, [{ type: 'comment.create', cardId: card, commentId: uuid(), text: 'Relu.' }]);
   await ops(h.hugo, [{ type: 'comment.create', cardId: card, commentId: uuid(), text: 'Merci.' }]);
   const maison = uuid();
-  await ops(h.guillaume, [{ type: 'list.create', listId: maison, name: 'Atelier', listType: 'tasks' }]);
-  assert.equal((await h.guillaume.request('PUT', `/api/lists/${maison}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'modification' } })).status, 200);
+  await ops(h.gabriel, [{ type: 'list.create', listId: maison, name: 'Atelier', listType: 'tasks' }]);
+  assert.equal((await h.gabriel.request('PUT', `/api/lists/${maison}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'modification' } })).status, 200);
   await ops(h.max, [{ type: 'item.create', listId: maison, itemId: uuid(), name: 'Ranger' }]);
   const gnote = uuid();
-  await ops(h.guillaume, [{ type: 'note.create', noteId: gnote, title: 'Codes', body: '1234' }]);
-  assert.equal((await h.guillaume.request('PUT', `/api/notes/${gnote}/members`, { userIds: [h.ids.ines], access: { [h.ids.ines]: 'lecture' } })).status, 200);
+  await ops(h.gabriel, [{ type: 'note.create', noteId: gnote, title: 'Codes', body: '1234' }]);
+  assert.equal((await h.gabriel.request('PUT', `/api/notes/${gnote}/members`, { userIds: [h.ids.ines], access: { [h.ids.ines]: 'lecture' } })).status, 200);
   // Étape 2 (fonctions autorisées) : l'Admin change les cases d'un invité
   // (retire puis rend les notes, retire les assistants IA, la création de
   // projets) : rien n'en parvient à Léa, pas même un message temps réel
   // (étape 3 : de même pour ses Listes, retirées puis rendues)
   for (const allowed of [{ notes: false }, { notes: true }, { mcp: false, projectsCreate: false }, { lists: false }, { lists: true }, { agenda: true }]) {
-    const res = await h.guillaume.request('PATCH', `/api/admin/users/${h.ids.max}`, { allowed });
+    const res = await h.gabriel.request('PATCH', `/api/admin/users/${h.ids.max}`, { allowed });
     assert.equal(res.status, 200, res.text);
   }
   // Rendez-vous (étape 2 de l'Agenda) : Max (« Agenda » cochée) a les siens ;
   // l'Admin ne peut pas les partager avec lui (refus nommé), il partage un
-  // des siens avec Hugo, et Guillaume modifie celui de Léa
+  // des siens avec Hugo, et Gabriel modifie celui de Léa
   const maxRdv = uuid();
   await ops(h.max, [{ type: 'appointment.create', appointmentId: maxRdv, fields: { title: 'Dentiste Max', date: '2026-10-16', allDay: false, start: '14:00', remindBefore: 15 } }]);
   const gRdv = uuid();
-  await ops(h.guillaume, [{ type: 'appointment.create', appointmentId: gRdv, fields: { title: 'Réunion', date: '2026-10-20', allDay: true } }]);
-  const refused = await h.guillaume.request('PUT', `/api/appointments/${gRdv}/members`, { userIds: [h.ids.max], access: {} });
+  await ops(h.gabriel, [{ type: 'appointment.create', appointmentId: gRdv, fields: { title: 'Réunion', date: '2026-10-20', allDay: true } }]);
+  const refused = await h.gabriel.request('PUT', `/api/appointments/${gRdv}/members`, { userIds: [h.ids.max], access: {} });
   assert.equal(refused.status, 400, refused.text);
-  assert.equal((await h.guillaume.request('PUT', `/api/appointments/${gRdv}/members`, { userIds: [h.ids.hugo], access: {} })).status, 200);
+  assert.equal((await h.gabriel.request('PUT', `/api/appointments/${gRdv}/members`, { userIds: [h.ids.hugo], access: {} })).status, 200);
   await h.app.ctx.notify?.flushDue?.();
   await pause(150);
 
@@ -356,20 +356,20 @@ test('annuaire identique avec ou sans invités : Léa (famille) reçoit exacteme
 
   // Hugo, membre du projet avec eux, les voit DANS le projet, pas dans son annuaire
   const hugoSync = (await h.hugo.get('/api/sync')).body;
-  const members = hugoSync.projects.find((p) => p.id === domopi).members.map((m) => m.displayName).sort();
-  assert.deepEqual(members, ['Guillaume', 'Hugo', 'Inès', 'Max']);
+  const members = hugoSync.projects.find((p) => p.id === bricolab).members.map((m) => m.displayName).sort();
+  assert.deepEqual(members, ['Gabriel', 'Hugo', 'Inès', 'Max']);
   assert.ok(!hugoSync.users.some((u) => [h.ids.max, h.ids.ines].includes(u.id)));
-  // Max voit Guillaume et Hugo dans le projet, personne dans son annuaire, jamais Léa
+  // Max voit Gabriel et Hugo dans le projet, personne dans son annuaire, jamais Léa
   const maxSync = (await h.max.get('/api/sync')).body;
   assert.deepEqual(maxSync.users, []);
   assert.ok(!JSON.stringify(maxSync).includes('Léa'));
 
   // Zoé devient invitée : elle sort de l'annuaire de Léa, rien d'autre ne change
-  const wishFor = await h.guillaume.request('PATCH', `/api/admin/users/${h.ids.zoe}`, { role: 'guest' });
+  const wishFor = await h.gabriel.request('PATCH', `/api/admin/users/${h.ids.zoe}`, { role: 'guest' });
   assert.equal(wishFor.status, 409, 'une liste d\'envies lui est destinée');
   h.app.db.prepare('DELETE FROM lists WHERE id = ?').run(L.envies);
   const reference = await everything(h, h.lea, tokens.access_token);
-  const changed = await h.guillaume.request('PATCH', `/api/admin/users/${h.ids.zoe}`, { role: 'guest' });
+  const changed = await h.gabriel.request('PATCH', `/api/admin/users/${h.ids.zoe}`, { role: 'guest' });
   assert.equal(changed.status, 200, changed.text);
   assert.equal(changed.body.user.role, 'guest');
   const afterZoe = await everything(h, h.lea, tokens.access_token);
@@ -412,10 +412,10 @@ test('partage par numéro : un invité ajouté par la famille reçoit exactement
   // Un compte de la famille, lui, s'ajoute toujours
   assert.equal((await h.lea.request('PUT', `/api/lists/${list}/members`, { userIds: [h.ids.zoe] })).status, 200);
   // L'Admin, qui voit les invités, peut les ajouter
-  await ok(h.guillaume, { type: 'account.features', projects: true });
+  await ok(h.gabriel, { type: 'account.features', projects: true });
   const mine = uuid();
-  await ops(h.guillaume, [{ type: 'project.create', projectId: mine, name: 'DomoPi', columns: columns() }]);
-  assert.equal((await h.guillaume.request('PUT', `/api/projects/${mine}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'contribution' } })).status, 200);
+  await ops(h.gabriel, [{ type: 'project.create', projectId: mine, name: 'Bricolab', columns: columns() }]);
+  assert.equal((await h.gabriel.request('PUT', `/api/projects/${mine}/members`, { userIds: [h.ids.max], access: { [h.ids.max]: 'contribution' } })).status, 200);
   // Un membre déjà présent (Max, devenu inconnu pour Hugo) peut rester ou
   // être retiré par un propriétaire de la famille
   await ok(h.hugo, { type: 'account.features', projects: true });
@@ -441,7 +441,7 @@ test('un invité ne partage jamais ce qu\'il possède : ni personnes, ni lien pu
   ]);
   const refused = fr['ops.invitePartageInterdit'];
   for (const url of [`/api/lists/${list}/members`, `/api/notes/${note}/members`, `/api/projects/${project}/members`]) {
-    const res = await h.max.request('PUT', url, { userIds: [h.ids.guillaume] });
+    const res = await h.max.request('PUT', url, { userIds: [h.ids.gabriel] });
     assert.equal(res.status, 403, url);
     assert.equal(res.body.error, refused);
     // Même vide : rien à partager
@@ -473,13 +473,13 @@ test('liste d\'envies : jamais pour un invité (en ligne et par la file d\'atten
   assert.equal(guest.status, 400);
   assert.equal(guest.status, unknown.status);
   assert.equal(guest.error, unknown.error);
-  const admin = await create(h.guillaume, h.ids.max);
+  const admin = await create(h.gabriel, h.ids.max);
   assert.equal(admin.status, 400);
   assert.equal(admin.error, fr['ops.inviteDestinataire']);
   // Pour un proche : comme avant
   assert.equal((await create(h.lea, h.ids.zoe)).status, 200);
   // Conversion d'une liste existante
-  for (const [client, expected] of [[h.lea, fr['ops.utilisateurInconnu']], [h.guillaume, fr['ops.inviteDestinataire']]]) {
+  for (const [client, expected] of [[h.lea, fr['ops.utilisateurInconnu']], [h.gabriel, fr['ops.inviteDestinataire']]]) {
     const id = uuid();
     await ok(client, { type: 'list.create', listId: id, name: 'Idées', listType: 'tasks' });
     const res = await client.post(`/api/lists/${id}/wishes`, { forUserId: h.ids.max });
@@ -499,28 +499,28 @@ test('liste d\'envies : jamais pour un invité (en ligne et par la file d\'atten
 test('identifiant de connexion : jamais envoyé à un autre compte (annuaire, membres, synchronisation, Notifications, assistants IA)', async (t) => {
   const h = await family(t, { mcp: true });
   await addGuest(h, 'max', 'Max');
-  for (const who of [h.lea, h.guillaume, h.max]) await ok(who, { type: 'account.features', projects: true });
+  for (const who of [h.lea, h.gabriel, h.max]) await ok(who, { type: 'account.features', projects: true });
   const list = uuid();
   const note = uuid();
   const project = uuid();
-  await ops(h.guillaume, [
+  await ops(h.gabriel, [
     { type: 'list.create', listId: list, name: 'Maison', listType: 'tasks', assignEnabled: true },
     { type: 'note.create', noteId: note, title: 'Note', body: 'Texte' },
     { type: 'project.create', projectId: project, name: 'Projet', columns: columns() },
   ]);
-  await h.guillaume.request('PUT', `/api/lists/${list}/members`, { userIds: [h.ids.lea, h.ids.max], access: { [h.ids.lea]: 'modification', [h.ids.max]: 'modification' } });
-  await h.guillaume.request('PUT', `/api/notes/${note}/members`, { userIds: [h.ids.lea, h.ids.max] });
-  await h.guillaume.request('PUT', `/api/projects/${project}/members`, { userIds: [h.ids.lea, h.ids.max] });
-  for (const [name, client] of [['lea', h.lea], ['max', h.max], ['guillaume', h.guillaume]]) {
+  await h.gabriel.request('PUT', `/api/lists/${list}/members`, { userIds: [h.ids.lea, h.ids.max], access: { [h.ids.lea]: 'modification', [h.ids.max]: 'modification' } });
+  await h.gabriel.request('PUT', `/api/notes/${note}/members`, { userIds: [h.ids.lea, h.ids.max] });
+  await h.gabriel.request('PUT', `/api/projects/${project}/members`, { userIds: [h.ids.lea, h.ids.max] });
+  for (const [name, client] of [['lea', h.lea], ['max', h.max], ['gabriel', h.gabriel]]) {
     const others = Object.entries(LOGINS).filter(([who]) => who !== name).map(([, login]) => login);
-    const tokens = await connect(h, client, name === 'guillaume' ? ADMIN_PASSWORD : pass(name), { scope: 'read', lists: 'all' });
+    const tokens = await connect(h, client, name === 'gabriel' ? ADMIN_PASSWORD : pass(name), { scope: 'read', lists: 'all' });
     const all = await everything(h, client, tokens.access_token);
     for (const [key, text] of Object.entries(all)) {
       for (const login of others) assert.ok(!text.includes(login), `${name} : ${key} contient ${login}`);
     }
   }
   // L'Admin le voit dans Administration seulement
-  const admin = (await h.guillaume.get('/api/admin/users')).body.users;
+  const admin = (await h.gabriel.get('/api/admin/users')).body.users;
   assert.ok(admin.some((u) => u.username === LOGINS.max));
 });
 
@@ -530,33 +530,33 @@ test('suppression d\'un compte : impossible s\'il possède un projet, en est mem
   const h = await family(t);
   await addGuest(h, 'max', 'Max');
   await addGuest(h, 'ines', 'Inès');
-  const inUse = async (id) => (await h.guillaume.get('/api/admin/users')).body.users.find((u) => u.id === id).inUse;
+  const inUse = async (id) => (await h.gabriel.get('/api/admin/users')).body.users.find((u) => u.id === id).inUse;
   assert.equal(await inUse(h.ids.max), false);
   await ok(h.max, { type: 'account.features', projects: true });
   const project = uuid();
   await ops(h.max, [{ type: 'project.create', projectId: project, name: 'Projet de Max', columns: columns() }]);
   assert.equal(await inUse(h.ids.max), true);
-  const res = await h.guillaume.request('DELETE', `/api/admin/users/${h.ids.max}`);
+  const res = await h.gabriel.request('DELETE', `/api/admin/users/${h.ids.max}`);
   assert.equal(res.status, 409);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM projects WHERE id = ?').pluck().get(project), 1, 'le projet est toujours là');
   // Membre d'un projet seulement
-  await ok(h.guillaume, { type: 'account.features', projects: true });
-  const domopi = uuid();
-  await ops(h.guillaume, [{ type: 'project.create', projectId: domopi, name: 'DomoPi', columns: columns() }]);
-  await h.guillaume.request('PUT', `/api/projects/${domopi}/members`, { userIds: [h.ids.ines], access: { [h.ids.ines]: 'contribution' } });
+  await ok(h.gabriel, { type: 'account.features', projects: true });
+  const bricolab = uuid();
+  await ops(h.gabriel, [{ type: 'project.create', projectId: bricolab, name: 'Bricolab', columns: columns() }]);
+  await h.gabriel.request('PUT', `/api/projects/${bricolab}/members`, { userIds: [h.ids.ines], access: { [h.ids.ines]: 'contribution' } });
   assert.equal(await inUse(h.ids.ines), true);
-  assert.equal((await h.guillaume.request('DELETE', `/api/admin/users/${h.ids.ines}`)).status, 409);
+  assert.equal((await h.gabriel.request('DELETE', `/api/admin/users/${h.ids.ines}`)).status, 409);
   // Une carte créée, puis le projet quitté : toujours « utilisé »
-  const project2 = h.app.db.prepare('SELECT id FROM project_columns WHERE project_id = ? LIMIT 1').pluck().get(domopi);
+  const project2 = h.app.db.prepare('SELECT id FROM project_columns WHERE project_id = ? LIMIT 1').pluck().get(bricolab);
   await ok(h.ines, { type: 'account.features', projects: true });
-  await ok(h.ines, { type: 'card.create', projectId: domopi, cardId: uuid(), columnId: project2, title: 'Carte' });
-  assert.equal((await h.ines.post(`/api/projects/${domopi}/leave`)).status, 200);
+  await ok(h.ines, { type: 'card.create', projectId: bricolab, cardId: uuid(), columnId: project2, title: 'Carte' });
+  assert.equal((await h.ines.post(`/api/projects/${bricolab}/leave`)).status, 200);
   assert.equal(await inUse(h.ids.ines), true);
-  assert.equal((await h.guillaume.request('DELETE', `/api/admin/users/${h.ids.ines}`)).status, 409);
+  assert.equal((await h.gabriel.request('DELETE', `/api/admin/users/${h.ids.ines}`)).status, 409);
   // Un compte qui n'a rien fait se supprime toujours
-  const empty = await h.guillaume.post('/api/admin/users', { username: 'vide.login', displayName: 'Vide', role: 'guest', password: pass('vide') });
+  const empty = await h.gabriel.post('/api/admin/users', { username: 'vide.login', displayName: 'Vide', role: 'guest', password: pass('vide') });
   assert.equal(await inUse(empty.body.user.id), false);
-  assert.equal((await h.guillaume.request('DELETE', `/api/admin/users/${empty.body.user.id}`)).status, 204);
+  assert.equal((await h.gabriel.request('DELETE', `/api/admin/users/${empty.body.user.id}`)).status, 204);
 });
 
 // --- Changements de rôle ---
@@ -567,12 +567,12 @@ test('changements de rôle : Admin seulement ; Utilisateur ↔ Invité ; jamais 
   // Réservé à l'Admin
   assert.equal((await patch(h.lea, h.ids.zoe, { role: 'guest' })).status, 403);
   // Rôle inconnu
-  assert.equal((await patch(h.guillaume, h.ids.zoe, { role: 'chef' })).status, 400);
+  assert.equal((await patch(h.gabriel, h.ids.zoe, { role: 'chef' })).status, 400);
   // Zoé a un lien public : arrêté quand elle devient invitée
   const zlist = uuid();
   await ok(h.zoe, { type: 'list.create', listId: zlist, name: 'Zoé', listType: 'tasks' });
   assert.equal((await h.zoe.request('PUT', `/api/lists/${zlist}/share`, {})).status, 201);
-  const res = await patch(h.guillaume, h.ids.zoe, { role: 'guest' });
+  const res = await patch(h.gabriel, h.ids.zoe, { role: 'guest' });
   assert.equal(res.status, 200, res.text);
   assert.equal(res.body.user.role, 'guest');
   assert.equal(h.app.db.prepare('SELECT guest, role FROM users WHERE id = ?').get(h.ids.zoe).guest, 1);
@@ -582,26 +582,26 @@ test('changements de rôle : Admin seulement ; Utilisateur ↔ Invité ; jamais 
   assert.deepEqual(h.app.db.prepare('SELECT lists_allowed, lists_enabled FROM users WHERE id = ?').get(h.ids.zoe), { lists_allowed: 1, lists_enabled: 1 });
   assert.equal((await h.zoe.get('/api/me')).body.user.role, 'guest');
   // Invité → Admin : jamais directement (route et base)
-  const direct = await patch(h.guillaume, h.ids.zoe, { role: 'admin' });
+  const direct = await patch(h.gabriel, h.ids.zoe, { role: 'admin' });
   assert.equal(direct.status, 400);
   assert.equal(direct.body.error, fr['comptes.role.inviteVersAdmin']);
   // Invité → Utilisateur → Admin
-  assert.equal((await patch(h.guillaume, h.ids.zoe, { role: 'user' })).body.user.role, 'user');
-  assert.equal((await patch(h.guillaume, h.ids.zoe, { role: 'admin' })).body.user.role, 'admin');
+  assert.equal((await patch(h.gabriel, h.ids.zoe, { role: 'user' })).body.user.role, 'user');
+  assert.equal((await patch(h.gabriel, h.ids.zoe, { role: 'admin' })).body.user.role, 'admin');
   // Admin → Invité : jamais directement
-  const down = await patch(h.guillaume, h.ids.zoe, { role: 'guest' });
+  const down = await patch(h.gabriel, h.ids.zoe, { role: 'guest' });
   assert.equal(down.status, 400);
   assert.equal(down.body.error, fr['comptes.role.adminVersInvite']);
   // Son propre rôle : jamais (ni vers Utilisateur, ni vers Invité)
-  assert.equal((await patch(h.guillaume, h.ids.guillaume, { role: 'user' })).status, 400);
-  assert.equal((await patch(h.guillaume, h.ids.guillaume, { role: 'guest' })).status, 400);
-  // Zoé redescend : Guillaume reste seul Admin (les protections du dernier
+  assert.equal((await patch(h.gabriel, h.ids.gabriel, { role: 'user' })).status, 400);
+  assert.equal((await patch(h.gabriel, h.ids.gabriel, { role: 'guest' })).status, 400);
+  // Zoé redescend : Gabriel reste seul Admin (les protections du dernier
   // Admin sont celles d'avant, test/admin.test.js)
-  assert.equal((await patch(h.guillaume, h.ids.zoe, { role: 'user' })).status, 200);
+  assert.equal((await patch(h.gabriel, h.ids.zoe, { role: 'user' })).status, 200);
   // Destinataire d'une liste d'envies : refus nommé, avec le nombre
   await ok(h.lea, { type: 'list.create', listId: uuid(), name: 'Pour Hugo', listType: 'wishes', forUserId: h.ids.hugo });
   await ok(h.lea, { type: 'list.create', listId: uuid(), name: 'Encore pour Hugo', listType: 'wishes', forUserId: h.ids.hugo });
-  const wishes = await patch(h.guillaume, h.ids.hugo, { role: 'guest' });
+  const wishes = await patch(h.gabriel, h.ids.hugo, { role: 'guest' });
   assert.equal(wishes.status, 409);
   assert.match(wishes.body.error, /^2 listes d'envies sont destinées à Hugo/);
   assert.equal(h.app.db.prepare('SELECT guest FROM users WHERE id = ?').pluck().get(h.ids.hugo), 0);
@@ -614,12 +614,12 @@ test('changements de rôle : Admin seulement ; Utilisateur ↔ Invité ; jamais 
 
 test('nouveau compte : rôle Invité créé discret ; rôle de chacun dans /api/me ; un invité n\'a pas l\'administration', async (t) => {
   const h = await family(t);
-  const res = await h.guillaume.post('/api/admin/users', { username: 'max.login', displayName: 'Max', role: 'guest', password: pass('max') });
+  const res = await h.gabriel.post('/api/admin/users', { username: 'max.login', displayName: 'Max', role: 'guest', password: pass('max') });
   assert.equal(res.status, 201);
   assert.deepEqual(h.app.db.prepare('SELECT role, guest FROM users WHERE id = ?').get(res.body.user.id), { role: 'user', guest: 1 });
   assert.match(h.app.logs.join('\n'), /admin_account_created admin="g\.admin" user="max\.login" role="guest"/);
-  assert.equal((await h.guillaume.post('/api/admin/users', { username: 'x.login', role: 'chef', password: pass('x') })).status, 400);
-  assert.equal((await h.guillaume.get('/api/me')).body.user.role, 'admin');
+  assert.equal((await h.gabriel.post('/api/admin/users', { username: 'x.login', role: 'chef', password: pass('x') })).status, 400);
+  assert.equal((await h.gabriel.get('/api/me')).body.user.role, 'admin');
   assert.equal((await h.lea.get('/api/me')).body.user.role, 'user');
   // Un invité ne voit pas l'administration
   const max = h.app.client();

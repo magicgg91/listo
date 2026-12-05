@@ -10,7 +10,7 @@
 // renvoi d'une opération ; temps réel ; historique ; journal.
 //
 // Foyer : Léa (propriétaire des projets), Zoé (« Peut modifier »), Hugo
-// (Contributeur), Marc (« Lecture seule »), Paul (n'a rien), Guillaume
+// (Contributeur), Marc (« Lecture seule »), Paul (n'a rien), Gabriel
 // (Admin, n'a rien non plus).
 
 import { test } from 'node:test';
@@ -27,8 +27,8 @@ const PEOPLE = [['lea', 'Léa'], ['zoe', 'Zoé'], ['hugo', 'Hugo'], ['marc', 'Ma
 
 async function household(t, { projectsOn = true } = {}) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
-  const people = { guillaume: { client: guillaume, id: 1 } };
+  const gabriel = await setupAdmin(app);
+  const people = { gabriel: { client: gabriel, id: 1 } };
   for (const [key, name] of PEOPLE) {
     const id = await addUser(app.db, { username: key, password: `MotDePasse-${key}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, id);
@@ -52,7 +52,7 @@ async function household(t, { projectsOn = true } = {}) {
   const cardRow = (cardId) => app.db.prepare('SELECT * FROM cards WHERE id = ?').get(cardId);
   // Nouveau projet de Léa, partagé avec Zoé (modifier), Hugo (contribuer)
   // et Marc (lire), avec une étiquette
-  async function project({ owner = 'lea', name = 'DomoPi Articles', shared = true } = {}) {
+  async function project({ owner = 'lea', name = 'Bricolab Articles', shared = true } = {}) {
     const projectId = uuid();
     const created = await one(owner, { type: 'project.create', projectId, name });
     assert.equal(created.status, 200, JSON.stringify(created));
@@ -159,7 +159,7 @@ test('projets coupés (au départ) : rien d\'envoyé, opérations et routes refu
 // --- Matrice des droits : opérations du projet ---
 
 // Acteur de chaque rôle (le Contributeur est Hugo)
-const ACTORS = { owner: 'lea', editor: 'zoe', contributor: 'hugo', reader: 'marc', nonMember: 'paul', admin: 'guillaume' };
+const ACTORS = { owner: 'lea', editor: 'zoe', contributor: 'hugo', reader: 'marc', nonMember: 'paul', admin: 'gabriel' };
 const ORDER = ['admin', 'nonMember', 'reader', 'contributor', 'editor', 'owner'];
 
 test('droits sur le projet, ligne par ligne : propriétaire, Peut modifier, Contributeur, Lecture seule, non-membre, Admin non membre', async (t) => {
@@ -277,7 +277,7 @@ test('droits sur une carte, ligne par ligne : Contributeur sur sa carte, attribu
     contribOther: { who: 'hugo', by: 'lea', assignees: ['zoe'] },
     reader: { who: 'marc', by: 'lea' },
     nonMember: { who: 'paul', by: 'lea' },
-    admin: { who: 'guillaume', by: 'lea' },
+    admin: { who: 'gabriel', by: 'lea' },
   };
   const rows = [
     ['renommer', (c) => ({ type: 'card.update', cardId: c, title: 'Renommée' }), { owner: OK, editor: OK, contribOwn: OK, contribAssigned: OK, contribOther: EDIT, reader: RO }],
@@ -313,7 +313,7 @@ test('droits sur une carte, ligne par ligne : Contributeur sur sa carte, attribu
   }
   // Personne en lecture seule : jamais attribuée ; un non-membre non plus
   const cardId = await h.card(p);
-  for (const who of ['marc', 'paul', 'guillaume']) {
+  for (const who of ['marc', 'paul', 'gabriel']) {
     assert.deepEqual(statusOf(await h.one('lea', { type: 'card.assign', cardId, userIds: [h.people[who].id] })), [400, 'ops.personneNonAttribuableProjet'], who);
   }
   assert.deepEqual(statusOf(await h.one('lea', { type: 'card.assign', cardId, userIds: Array.from({ length: 11 }, (_, i) => i + 1) })), [400, 'ops.personnesCarteInvalides']);
@@ -395,10 +395,10 @@ test('nouveau projet : « À faire », « En cours », « Fait » dans la langue
   assert.deepEqual(h.columnsOf(en).map((c) => c.name), ['To do', 'In progress', 'Done']);
   const mine = uuid();
   const columns = [{ columnId: uuid(), name: 'Idées', color: 'jaune' }, { columnId: uuid(), name: 'Publiés' }];
-  assert.equal((await h.one('lea', { type: 'project.create', projectId: mine, name: '  DomoPi\nTests  ', columns })).status, 200);
+  assert.equal((await h.one('lea', { type: 'project.create', projectId: mine, name: '  Bricolab\nTests  ', columns })).status, 200);
   assert.deepEqual(statusOf(await h.one('lea', { type: 'project.create', projectId: mine, name: 'X' })), [409, 'ops.projetExisteDeja']);
   assert.deepEqual(h.columnsOf(mine).map((c) => [c.id, c.name, c.color]), [[columns[0].columnId, 'Idées', 'jaune'], [columns[1].columnId, 'Publiés', 'gris']]);
-  assert.equal(h.app.db.prepare('SELECT name FROM projects WHERE id = ?').pluck().get(mine), 'DomoPi Tests');
+  assert.equal(h.app.db.prepare('SELECT name FROM projects WHERE id = ?').pluck().get(mine), 'Bricolab Tests');
   for (const [op, code] of [
     [{ name: '' }, 'ops.nomProjetInvalide'],
     [{ name: 'x'.repeat(81) }, 'ops.nomProjetInvalide'],
@@ -420,10 +420,10 @@ test('dupliquer : colonnes, étiquettes et option copiées, aucune carte, à qui
   const copyId = uuid();
   const columnIds = Object.fromEntries(p.columns.map((c) => [c.id, uuid()]));
   const labelIds = { [p.labelId]: uuid() };
-  assert.equal((await h.one('marc', { type: 'project.duplicate', projectId: p.projectId, newProjectId: copyId, name: 'DomoPi Tutoriels', columnIds, labelIds })).status, 200);
+  assert.equal((await h.one('marc', { type: 'project.duplicate', projectId: p.projectId, newProjectId: copyId, name: 'Bricolab Tutoriels', columnIds, labelIds })).status, 200);
   const copy = h.app.db.prepare('SELECT * FROM projects WHERE id = ?').get(copyId);
   assert.equal(copy.owner_id, h.people.marc.id);
-  assert.equal(copy.name, 'DomoPi Tutoriels');
+  assert.equal(copy.name, 'Bricolab Tutoriels');
   assert.equal(copy.priority_enabled, 1);
   assert.equal(copy.duplicated_from, p.projectId);
   assert.deepEqual(h.columnsOf(copyId).map((c) => [c.id, c.name, c.color]), h.columnsOf(p.projectId).map((c) => [columnIds[c.id], c.name, c.color]));
@@ -436,7 +436,7 @@ test('dupliquer : colonnes, étiquettes et option copiées, aucune carte, à qui
   // Sans nom ni identifiants : « (copie) » dans la langue du compte, identifiants posés par le serveur
   const second = uuid();
   assert.equal((await h.one('zoe', { type: 'project.duplicate', projectId: p.projectId, newProjectId: second })).status, 200);
-  assert.equal(h.app.db.prepare('SELECT name FROM projects WHERE id = ?').pluck().get(second), 'DomoPi Articles (copie)');
+  assert.equal(h.app.db.prepare('SELECT name FROM projects WHERE id = ?').pluck().get(second), 'Bricolab Articles (copie)');
   assert.equal(h.columnsOf(second).length, 3);
   // Identifiant déjà pris : refus, rien de créé
   assert.deepEqual(statusOf(await h.one('zoe', { type: 'project.duplicate', projectId: p.projectId, newProjectId: uuid(), columnIds: { [p.col]: p.col } })), [409, 'ops.colonneExisteDeja']);
@@ -679,7 +679,7 @@ test('synchronisation : seulement mes projets, champ par champ ; mon rôle, crea
       assert.ok(!JSON.stringify(data).includes(other.labelId));
     }
   }
-  for (const who of ['paul', 'guillaume']) {
+  for (const who of ['paul', 'gabriel']) {
     const data = await h.sync(who);
     assert.deepEqual([data.projects, data.projectIds, data.cards], [[], [], []], who);
   }

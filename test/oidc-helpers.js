@@ -103,6 +103,6 @@ export const PEOPLE = {
   LEA: { sub: 'sub-lea', username: 'Lea', name: 'Léa' },
   imposteur: { sub: 'sub-autre', username: 'lea', name: 'Pas Léa' },
   nouveau: { sub: 'sub-nouveau', username: 'Nouveau.Venu', name: 'Nouveau Venu' },
-  admin2fa: { sub: 'sub-admin', username: 'guillaume', name: 'Guillaume', amr: ['pwd'] },
-  adminmfa: { sub: 'sub-admin', username: 'guillaume', name: 'Guillaume', amr: ['pwd', 'otp', 'mfa'] },
+  admin2fa: { sub: 'sub-admin', username: 'gabriel', name: 'Gabriel', amr: ['pwd'] },
+  adminmfa: { sub: 'sub-admin', username: 'gabriel', name: 'Gabriel', amr: ['pwd', 'otp', 'mfa'] },
 };

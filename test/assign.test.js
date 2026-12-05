@@ -27,12 +27,12 @@ const [ASSIGN_NOT_HERE, ASSIGN_OFF, BAD_ASSIGNEE] = [ASSIGN_NOT_HERE_KEY, ASSIGN
 const uuid = () => crypto.randomUUID();
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
-// Foyer : Guillaume (propriétaire), Léa (« Peut modifier »), Paul (lecture
+// Foyer : Gabriel (propriétaire), Léa (« Peut modifier »), Paul (lecture
 // seule), Zoé (pas membre) ; « Maison » (tâches, attribution activée),
 // « Perso » (tâches, attribution désactivée), « Courses »
 async function household(t) {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const ids = { lea: 0, paul: 0, zoe: 0 };
   for (const name of ['lea', 'paul', 'zoe']) ids[name] = await addUser(app.db, { username: name, password: `MotDePasse-${name}` });
   const client = async (name) => {
@@ -44,7 +44,7 @@ async function household(t) {
   const paul = await client('paul');
   const lists = { maison: uuid(), perso: uuid(), courses: uuid() };
   const items = { ampoule: uuid(), poubelles: uuid(), lait: uuid(), perso: uuid() };
-  const res = await guillaume.post('/api/ops', { ops: [
+  const res = await gabriel.post('/api/ops', { ops: [
     { type: 'list.create', listId: lists.maison, name: 'Maison', listType: 'tasks', dueEnabled: true, assignEnabled: true },
     { type: 'item.create', listId: lists.maison, itemId: items.ampoule, name: 'Ampoule' },
     { type: 'item.create', listId: lists.maison, itemId: items.poubelles, name: 'Poubelles', dueDate: '2030-01-07', repeat: 'week:1' },
@@ -55,11 +55,11 @@ async function household(t) {
   ].map((o) => ({ id: uuid(), ...o })) });
   assert.ok(res.body.results.every((r) => r.status === 200), res.text);
   for (const id of [lists.maison, lists.perso, lists.courses]) {
-    const shared = await guillaume.request('PUT', `/api/lists/${id}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
+    const shared = await gabriel.request('PUT', `/api/lists/${id}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.lea]: 'modification', [ids.paul]: 'lecture' } });
     assert.equal(shared.status, 200, shared.text);
   }
   const row = (id) => app.db.prepare('SELECT assigned_to, updated_at FROM items WHERE id = ?').get(id);
-  return { app, guillaume, lea, paul, ids, lists, items, row };
+  return { app, gabriel, lea, paul, ids, lists, items, row };
 }
 
 const op = async (client, operation) => {
@@ -84,10 +84,10 @@ test('migration 25 : option désactivée et personne au départ ; la synchronisa
 
 test('attribuer : propriétaire et « Peut modifier » seulement ; refus sans rien écrire ; null : à personne', async (t) => {
   const h = await household(t);
-  // À soi, à Léa, par Léa à Guillaume
-  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.items.ampoule, assignedTo: 1 })).status, 200);
+  // À soi, à Léa, par Léa à Gabriel
+  assert.equal((await op(h.gabriel, { type: 'item.update', itemId: h.items.ampoule, assignedTo: 1 })).status, 200);
   assert.equal(h.row(h.items.ampoule).assigned_to, 1);
-  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.items.ampoule, assignedTo: h.ids.lea })).status, 200);
+  assert.equal((await op(h.gabriel, { type: 'item.update', itemId: h.items.ampoule, assignedTo: h.ids.lea })).status, 200);
   assert.equal(h.row(h.items.ampoule).assigned_to, h.ids.lea);
   assert.equal((await op(h.lea, { type: 'item.update', itemId: h.items.ampoule, assignedTo: '1' })).status, 200, 'identifiant en texte accepté');
   assert.equal(h.row(h.items.ampoule).assigned_to, 1);
@@ -95,15 +95,15 @@ test('attribuer : propriétaire et « Peut modifier » seulement ; refus sans ri
   const before = h.row(h.items.ampoule);
   h.app.db.prepare('UPDATE users SET active = 0 WHERE id = ?').run(h.ids.zoe);
   for (const value of [h.ids.paul, h.ids.zoe, 9999, 0, -1, 1.5, '1 ', 'lea', true, {}, []]) {
-    const res = await op(h.guillaume, { type: 'item.update', itemId: h.items.ampoule, assignedTo: value, name: 'Ne doit pas être écrit' });
+    const res = await op(h.gabriel, { type: 'item.update', itemId: h.items.ampoule, assignedTo: value, name: 'Ne doit pas être écrit' });
     assert.equal(res.status, 400, JSON.stringify(value));
     assert.equal(res.error, BAD_ASSIGNEE);
   }
   assert.deepEqual(h.row(h.items.ampoule), before, 'rien n\'est écrit');
   // Liste sans l'option, liste de courses : refus
-  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.items.perso, assignedTo: 1 })).error, ASSIGN_OFF);
-  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.items.lait, assignedTo: null })).error, ASSIGN_NOT_HERE);
-  assert.equal((await op(h.guillaume, { type: 'item.create', listId: h.lists.courses, itemId: uuid(), name: 'Pain', assignedTo: 1 })).error, ASSIGN_NOT_HERE);
+  assert.equal((await op(h.gabriel, { type: 'item.update', itemId: h.items.perso, assignedTo: 1 })).error, ASSIGN_OFF);
+  assert.equal((await op(h.gabriel, { type: 'item.update', itemId: h.items.lait, assignedTo: null })).error, ASSIGN_NOT_HERE);
+  assert.equal((await op(h.gabriel, { type: 'item.create', listId: h.lists.courses, itemId: uuid(), name: 'Pain', assignedTo: 1 })).error, ASSIGN_NOT_HERE);
   // Paul (lecture seule) ne peut rien attribuer
   assert.equal((await op(h.paul, { type: 'item.update', itemId: h.items.ampoule, assignedTo: h.ids.paul })).status, 403);
   // Dès l'ajout, puis « Personne »
@@ -113,52 +113,52 @@ test('attribuer : propriétaire et « Peut modifier » seulement ; refus sans ri
   assert.equal((await op(h.lea, { type: 'item.update', itemId: fresh, assignedTo: null })).status, 200);
   assert.equal(h.row(fresh).assigned_to, null);
   // L'option désactivée ensuite : la valeur reste en base (cachée), et ne se change plus
-  await op(h.guillaume, { type: 'list.update', listId: h.lists.maison, assignEnabled: false });
+  await op(h.gabriel, { type: 'list.update', listId: h.lists.maison, assignEnabled: false });
   assert.equal(h.row(h.items.ampoule).assigned_to, 1);
-  assert.equal((await op(h.guillaume, { type: 'item.update', itemId: h.items.ampoule, assignedTo: null })).error, ASSIGN_OFF);
+  assert.equal((await op(h.gabriel, { type: 'item.update', itemId: h.items.ampoule, assignedTo: null })).error, ASSIGN_OFF);
   // Seul le propriétaire change l'option
   assert.equal((await op(h.lea, { type: 'list.update', listId: h.lists.maison, assignEnabled: true })).status, 403);
-  assert.equal((await op(h.guillaume, { type: 'list.update', listId: h.lists.maison, assignEnabled: 'oui' })).status, 400);
+  assert.equal((await op(h.gabriel, { type: 'list.update', listId: h.lists.maison, assignEnabled: 'oui' })).status, 400);
 });
 
 test('la personne quitte la liste, en est retirée ou passe en lecture seule : ses tâches reviennent à « Personne » (et la synchronisation l\'apprend)', async (t) => {
   const h = await household(t);
-  await op(h.guillaume, { type: 'item.update', itemId: h.items.ampoule, assignedTo: h.ids.lea });
-  await op(h.guillaume, { type: 'item.update', itemId: h.items.poubelles, assignedTo: h.ids.lea });
-  const since = (await h.guillaume.get('/api/sync')).body.serverTime;
+  await op(h.gabriel, { type: 'item.update', itemId: h.items.ampoule, assignedTo: h.ids.lea });
+  await op(h.gabriel, { type: 'item.update', itemId: h.items.poubelles, assignedTo: h.ids.lea });
+  const since = (await h.gabriel.get('/api/sync')).body.serverTime;
   h.app.clock.now += 1000;
   // Lecture seule
-  await h.guillaume.request('PUT', `/api/lists/${h.lists.maison}/members`, { userIds: [h.ids.lea, h.ids.paul], access: { [h.ids.lea]: 'lecture' } });
+  await h.gabriel.request('PUT', `/api/lists/${h.lists.maison}/members`, { userIds: [h.ids.lea, h.ids.paul], access: { [h.ids.lea]: 'lecture' } });
   assert.equal(h.row(h.items.ampoule).assigned_to, null);
   assert.equal(h.row(h.items.poubelles).assigned_to, null);
-  const changes = (await h.guillaume.get(`/api/sync?since=${encodeURIComponent(since)}`)).body;
+  const changes = (await h.gabriel.get(`/api/sync?since=${encodeURIComponent(since)}`)).body;
   assert.ok(changes.items.some((i) => i.id === h.items.ampoule && i.assignedTo === null), 'la remise à « Personne » est synchronisée');
   // De nouveau « Peut modifier », attribuée, puis retirée
-  await h.guillaume.request('PUT', `/api/lists/${h.lists.maison}/members`, { userIds: [h.ids.lea, h.ids.paul], access: { [h.ids.lea]: 'modification' } });
-  await op(h.guillaume, { type: 'item.update', itemId: h.items.ampoule, assignedTo: h.ids.lea });
-  await h.guillaume.request('PUT', `/api/lists/${h.lists.maison}/members`, { userIds: [h.ids.paul], access: {} });
+  await h.gabriel.request('PUT', `/api/lists/${h.lists.maison}/members`, { userIds: [h.ids.lea, h.ids.paul], access: { [h.ids.lea]: 'modification' } });
+  await op(h.gabriel, { type: 'item.update', itemId: h.items.ampoule, assignedTo: h.ids.lea });
+  await h.gabriel.request('PUT', `/api/lists/${h.lists.maison}/members`, { userIds: [h.ids.paul], access: {} });
   assert.equal(h.row(h.items.ampoule).assigned_to, null);
   // Rajoutée, attribuée, puis elle quitte la liste elle-même ; une tâche supprimée
   // entre-temps n'est pas « rendue » à une personne partie
-  await h.guillaume.request('PUT', `/api/lists/${h.lists.maison}/members`, { userIds: [h.ids.lea, h.ids.paul], access: { [h.ids.lea]: 'modification' } });
-  await op(h.guillaume, { type: 'item.update', itemId: h.items.ampoule, assignedTo: h.ids.lea });
-  await op(h.guillaume, { type: 'item.delete', itemId: h.items.ampoule });
+  await h.gabriel.request('PUT', `/api/lists/${h.lists.maison}/members`, { userIds: [h.ids.lea, h.ids.paul], access: { [h.ids.lea]: 'modification' } });
+  await op(h.gabriel, { type: 'item.update', itemId: h.items.ampoule, assignedTo: h.ids.lea });
+  await op(h.gabriel, { type: 'item.delete', itemId: h.items.ampoule });
   assert.equal((await h.lea.post(`/api/lists/${h.lists.maison}/leave`, {})).status, 200);
-  await op(h.guillaume, { type: 'item.restore', itemId: h.items.ampoule });
+  await op(h.gabriel, { type: 'item.restore', itemId: h.items.ampoule });
   assert.equal(h.row(h.items.ampoule).assigned_to, null);
 });
 
 test('tâche qui se répète : cochée, elle garde sa personne ; dupliquer la liste copie l\'option, pas les attributions ; page publique : jamais', async (t) => {
   const h = await household(t);
-  await op(h.guillaume, { type: 'item.update', itemId: h.items.poubelles, assignedTo: h.ids.lea });
+  await op(h.gabriel, { type: 'item.update', itemId: h.items.poubelles, assignedTo: h.ids.lea });
   const checked = await op(h.lea, { type: 'item.check', itemId: h.items.poubelles, checked: true });
   assert.equal(checked.repeated, '2030-01-14');
   assert.equal(h.row(h.items.poubelles).assigned_to, h.ids.lea);
-  const copy = await h.guillaume.post(`/api/lists/${h.lists.maison}/duplicate`, { name: 'Maison (copie)', withItems: true });
+  const copy = await h.gabriel.post(`/api/lists/${h.lists.maison}/duplicate`, { name: 'Maison (copie)', withItems: true });
   assert.equal(copy.status, 201, copy.text);
   assert.equal(h.app.db.prepare('SELECT assign_enabled FROM lists WHERE id = ?').pluck().get(copy.body.list.id), 1);
   assert.deepEqual(h.app.db.prepare('SELECT DISTINCT assigned_to FROM items WHERE list_id = ?').pluck().all(copy.body.list.id), [null], 'copie privée : personne');
-  const share = await h.guillaume.request('PUT', `/api/lists/${h.lists.maison}/share`, {});
+  const share = await h.gabriel.request('PUT', `/api/lists/${h.lists.maison}/share`, {});
   const token = share.body.share.url.split('/p/')[1];
   const page = await createClient(h.app.base, { ip: '203.0.113.9' }).get(`/api/public/${token}`);
   const text = JSON.stringify(page.body);
@@ -172,8 +172,8 @@ async function pushFamily(t) {
   const push = fakePushService();
   const app = await startTestApp(t, { config: { push: true }, pushRequest: push });
   push.clock = app.clock;
-  const people = { guillaume: { client: await setupAdmin(app), id: 1 } };
-  app.db.prepare("UPDATE users SET display_name = 'Guillaume' WHERE id = 1").run();
+  const people = { gabriel: { client: await setupAdmin(app), id: 1 } };
+  app.db.prepare("UPDATE users SET display_name = 'Gabriel' WHERE id = 1").run();
   for (const [key, name] of [['lea', 'Léa'], ['marc', 'Marc']]) {
     const id = await addUser(app.db, { username: key, password: `MotDePasse-${key}` });
     app.db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, id);
@@ -194,11 +194,11 @@ async function pushFamily(t) {
   return { app, push, people, inbox, tick };
 }
 
-test('notification « Modifications » : « Guillaume vous a attribué une tâche » (détail : son nom) ; jamais à soi ; les autres voient « a modifié »', async (t) => {
+test('notification « Modifications » : « Gabriel vous a attribué une tâche » (détail : son nom) ; jamais à soi ; les autres voient « a modifié »', async (t) => {
   const f = await pushFamily(t);
   const maison = uuid();
   const tasks = [uuid(), uuid()];
-  const g = f.people.guillaume.client;
+  const g = f.people.gabriel.client;
   await g.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId: maison, name: 'Maison', listType: 'tasks', assignEnabled: true },
     { id: uuid(), type: 'item.create', listId: maison, itemId: tasks[0], name: 'Tondre' },
@@ -207,15 +207,15 @@ test('notification « Modifications » : « Guillaume vous a attribué une tâch
   await g.request('PUT', `/api/lists/${maison}/members`, { userIds: [f.people.lea.id, f.people.marc.id], access: { [f.people.lea.id]: 'modification', [f.people.marc.id]: 'modification' } });
   await f.tick(GROUP_MS);
   f.push.calls.length = 0;
-  // Guillaume attribue « Tondre » à Léa, et se donne « Vitres »
+  // Gabriel attribue « Tondre » à Léa, et se donne « Vitres »
   await g.post('/api/ops', { ops: [
     { id: uuid(), type: 'item.update', itemId: tasks[0], assignedTo: f.people.lea.id },
     { id: uuid(), type: 'item.update', itemId: tasks[1], assignedTo: 1 },
   ] });
   await f.tick(GROUP_MS);
-  assert.deepEqual(f.inbox('lea').map((n) => [n.title, n.body]), [['Guillaume vous a attribué une tâche dans « Maison »', '2 changements']]);
-  assert.deepEqual(f.inbox('marc').map((n) => n.title), ['Guillaume a modifié « Maison »']);
-  assert.deepEqual(f.inbox('guillaume'), [], 'jamais à soi');
+  assert.deepEqual(f.inbox('lea').map((n) => [n.title, n.body]), [['Gabriel vous a attribué une tâche dans « Maison »', '2 changements']]);
+  assert.deepEqual(f.inbox('marc').map((n) => n.title), ['Gabriel a modifié « Maison »']);
+  assert.deepEqual(f.inbox('gabriel'), [], 'jamais à soi');
   // Avec le détail : le nom de la tâche
   await f.people.lea.client.request('PUT', '/api/push/settings', { detail: true });
   f.push.calls.length = 0;
@@ -227,7 +227,7 @@ test('notification « Modifications » : « Guillaume vous a attribué une tâch
   await g.post('/api/ops', { ops: [{ id: uuid(), type: 'item.update', itemId: tasks[0], assignedTo: null }, { id: uuid(), type: 'item.update', itemId: tasks[0], assignedTo: f.people.lea.id }] });
   await g.post('/api/ops', { ops: [{ id: uuid(), type: 'item.update', itemId: tasks[0], assignedTo: f.people.marc.id }] });
   await f.tick(GROUP_MS);
-  assert.match(f.inbox('lea')[0].title, /^Guillaume a modifié « Maison »$/);
+  assert.match(f.inbox('lea')[0].title, /^Gabriel a modifié « Maison »$/);
 });
 
 test('résumé de 8 h : mes tâches et celles de personne, jamais celles attribuées à quelqu\'un d\'autre (si l\'option est activée)', async (t) => {
@@ -242,7 +242,7 @@ test('résumé de 8 h : mes tâches et celles de personne, jamais celles attribu
   const today = localDay(new Date(at8()));
   const maison = uuid();
   const [moi, lea, personne] = [uuid(), uuid(), uuid()];
-  const g = f.people.guillaume.client;
+  const g = f.people.gabriel.client;
   await g.post('/api/ops', { ops: [
     { id: uuid(), type: 'list.create', listId: maison, name: 'Maison', listType: 'tasks', dueEnabled: true, assignEnabled: true },
     { id: uuid(), type: 'item.create', listId: maison, itemId: moi, name: 'Moi', dueDate: today },
@@ -259,7 +259,7 @@ test('résumé de 8 h : mes tâches et celles de personne, jamais celles attribu
   f.app.clock.now = at8();
   await f.app.ctx.notify.runDigest();
   await f.app.ctx.push.idle();
-  assert.equal(f.inbox('guillaume')[0].title, '2 tâches à faire aujourd\'hui', 'la sienne et celle de personne');
+  assert.equal(f.inbox('gabriel')[0].title, '2 tâches à faire aujourd\'hui', 'la sienne et celle de personne');
   assert.equal(f.inbox('lea')[0].title, '2 tâches à faire aujourd\'hui', 'la sienne et celle de personne');
 });
 
@@ -268,28 +268,28 @@ test('résumé de 8 h : mes tâches et celles de personne, jamais celles attribu
 test('Claude : read_list donne les personnes et à qui est chaque tâche ; add_items et update_items attribuent par le prénom, tout ou rien', async (t) => {
   const h = await mcpHousehold(t);
   const marieId = h.marieId;
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'list.update', listId: h.ids.maison, assignEnabled: true }] });
-  h.app.db.prepare("UPDATE users SET display_name = 'Guillaume' WHERE id = 1").run();
-  await h.guillaume.request('PUT', `/api/lists/${h.ids.maison}/members`, { userIds: [marieId], access: { [marieId]: 'modification' } });
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD, { scope: 'write' })).access_token);
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'list.update', listId: h.ids.maison, assignEnabled: true }] });
+  h.app.db.prepare("UPDATE users SET display_name = 'Gabriel' WHERE id = 1").run();
+  await h.gabriel.request('PUT', `/api/lists/${h.ids.maison}/members`, { userIds: [marieId], access: { [marieId]: 'modification' } });
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   const toolError = (r) => (r.body.result?.isError ? r.body.result.content[0].text : null);
   let list = data(await c.tool('read_list', { list_id: h.ids.maison }));
-  assert.deepEqual(list.list.people.sort(), ['Guillaume', 'Marie']);
-  assert.equal(list.list.you, 'Guillaume');
+  assert.deepEqual(list.list.people.sort(), ['Gabriel', 'Marie']);
+  assert.equal(list.list.you, 'Gabriel');
   // Attribuer par le prénom (accents et majuscules ignorés)
   const updated = data(await c.tool('update_items', { list_id: h.ids.maison, items: [{ id: h.ids.ampoule, assigned_to: 'marie' }] }));
   assert.equal(updated.results[0].assigned_to, 'Marie');
   list = data(await c.tool('read_list', { list_id: h.ids.maison }));
   assert.equal(list.items.find((i) => i.id === h.ids.ampoule).assigned_to, 'Marie');
-  const added = data(await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'Tondre', assigned_to: 'Guillaume' }] }));
-  assert.equal(added.results[0].assigned_to, 'Guillaume');
+  const added = data(await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'Tondre', assigned_to: 'Gabriel' }] }));
+  assert.equal(added.results[0].assigned_to, 'Gabriel');
   // Texte vide : à personne
   assert.equal(data(await c.tool('update_items', { list_id: h.ids.maison, items: [{ id: h.ids.ampoule, assigned_to: '' }] })).results[0].assigned_to, null);
   // Prénom inconnu : refus de tout l'appel, la liste des personnes donnée, rien n'est écrit
   const count = () => h.app.db.prepare('SELECT COUNT(*) FROM items').pluck().get();
   const before = count();
   const unknown = toolError(await c.tool('add_items', { list_id: h.ids.maison, items: [{ name: 'A' }, { name: 'B', assigned_to: 'Zoé' }] }));
-  assert.match(unknown, /^Personne inconnue dans cette liste : « Zoé »\. Personnes possibles : .*Guillaume.*Marie|^Personne inconnue dans cette liste : « Zoé »\. Personnes possibles : .*Marie.*Guillaume/);
+  assert.match(unknown, /^Personne inconnue dans cette liste : « Zoé »\. Personnes possibles : .*Gabriel.*Marie|^Personne inconnue dans cette liste : « Zoé »\. Personnes possibles : .*Marie.*Gabriel/);
   assert.equal(count(), before);
   // Liste sans l'option, liste de courses
   assert.equal(toolError(await c.tool('add_items', { list_id: h.ids.secret, items: [{ name: 'X', assigned_to: 'Marie' }] })), ASSIGN_OFF);
@@ -304,14 +304,14 @@ test('Claude : read_list donne les personnes et à qui est chaque tâche ; add_i
 
 test('copie locale : option, attribution, tri « Par personne » (Moi, les autres, Personne) ; « Les miennes » et pastille d\'« Échéances »', () => {
   const state = emptyState();
-  const user = { id: 1, username: 'g', displayName: 'Guillaume' };
+  const user = { id: 1, username: 'g', displayName: 'Gabriel' };
   const now = '2030-01-07T08:00:00.000Z';
   applyOp(state, { type: 'list.create', listId: 'l', name: 'Maison', listType: 'tasks', dueEnabled: true, assignEnabled: true }, { user, now });
   const list = state.lists.get('l');
   state.lists.set('l', { ...list, members: [...list.members, { id: 2, displayName: 'Léa', active: true, isOwner: false, access: 'modification' }, { id: 3, displayName: 'Paul', active: true, isOwner: false, access: 'lecture' }, { id: 4, displayName: 'Anne', active: true, isOwner: false, access: 'modification' }] });
   assert.deepEqual(listOptions(state.lists.get('l')), { priority: false, due: true, assign: true, subtasks: false });
   assert.deepEqual(availableSorts(state.lists.get('l')), ['alpha', 'due', 'person']);
-  assert.deepEqual(assignablePeople(state.lists.get('l')).map((p) => p.displayName), ['Anne', 'Guillaume', 'Léa'], 'pas Paul (lecture seule)');
+  assert.deepEqual(assignablePeople(state.lists.get('l')).map((p) => p.displayName), ['Anne', 'Gabriel', 'Léa'], 'pas Paul (lecture seule)');
   for (const [id, name, assignedTo] of [['a', 'Zinc', 2], ['b', 'Bois', 1], ['c', 'Clou', null], ['d', 'Ail', 4], ['e', 'Eau', 2]]) {
     applyOp(state, { type: 'item.create', listId: 'l', itemId: id, name, dueDate: '2030-01-07', ...(assignedTo ? { assignedTo } : {}) }, { user, now });
   }

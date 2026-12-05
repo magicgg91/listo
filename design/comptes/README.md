@@ -1,6 +1,6 @@
 # Listo : comptes invités et discrets (maquettes)
 
-Maquettes du 25 novembre 2026 pour le cadrage [`docs/cadrage-comptes.md`](../../docs/cadrage-comptes.md). Rien n'est construit : ces fichiers servent à décider. Demande du propriétaire : des comptes pour les personnes qui l'aident sur DomoPi, avec accès aux seuls projets, invisibles de la famille et qui ne voient pas la famille. Mises à jour le même jour avec ses décisions (section 18 du cadrage) : **pas de préréglage ni d'interrupteur « Compte discret » ; trois rôles, Admin, Utilisateur, Invité ; un invité est toujours discret ; la case de l'Admin autorise une fonction, la personne l'allume elle-même dans Réglages › Fonctions ; les Listes sont toujours là pour un Utilisateur**. **Les prénoms, projets et cartes montrés sont des exemples** : Guillaume (Admin), Hugo, Léa, Zoé (Utilisateurs, la famille), Max et Inès (Invités).
+Maquettes du 25 novembre 2026 pour le cadrage [`docs/cadrage-comptes.md`](../../docs/cadrage-comptes.md). Rien n'est construit : ces fichiers servent à décider. Demande du propriétaire : des comptes pour les personnes qui l'aident sur Bricolab, avec accès aux seuls projets, invisibles de la famille et qui ne voient pas la famille. Mises à jour le même jour avec ses décisions (section 18 du cadrage) : **pas de préréglage ni d'interrupteur « Compte discret » ; trois rôles, Admin, Utilisateur, Invité ; un invité est toujours discret ; la case de l'Admin autorise une fonction, la personne l'allume elle-même dans Réglages › Fonctions ; les Listes sont toujours là pour un Utilisateur**. **Les prénoms, projets et cartes montrés sont des exemples** : Gabriel (Admin), Hugo, Léa, Zoé (Utilisateurs, la famille), Max et Inès (Invités).
 
 | Fichier | Rôle |
 |---|---|
@@ -23,14 +23,14 @@ Téléphone :
 - `invite-accueil-vide-1` : l'Accueil de Max à sa **première connexion** : rien n'est allumé ; une invitation sur toute la largeur (« Bienvenue, Max. Votre compte est prêt. Allumez les projets dans Réglages › Fonctions… », bouton « Ouvrir Réglages › Fonctions ») et la tuile Compte ; la cloche a la notification « Partage ».
 - `invite-fonctions-1` : Réglages › Fonctions de Max : la seule fonction autorisée, « Projets », éteinte ; « Seules les fonctions que l'Admin a autorisées pour votre compte sont proposées. ».
 - `invite-accueil-1` : l'Accueil de Max, **projets allumés** (les écrans suivants aussi) : tuile Projets (ses trois cartes les plus urgentes) et tuile Compte ; ni Échéances, ni Listes, ni Notes. Deux tuiles seules : chacune sur toute la largeur.
-- `invite-projets-1` : l'écran Projets de Max : seulement « DomoPi Articles », pas de « + » (il ne peut pas créer de projet), membres G, H, I, M ; **bandeau à trois boutons** (Accueil, Projets, Réglages).
+- `invite-projets-1` : l'écran Projets de Max : seulement « Bricolab Articles », pas de « + » (il ne peut pas créer de projet), membres G, H, I, M ; **bandeau à trois boutons** (Accueil, Projets, Réglages).
 - `invite-reglages-1` : les Réglages de Max : Mon compte (pastille « Invité »), Accueil, Fonctions (« Projets »), Notifications, Corbeille, Aide, À propos ; pas d'Administration ; l'encadré « Compte invité ».
-- `partage-admin-1` : Guillaume (Admin) partage « DomoPi Articles » : Max et Inès sont dans sa liste avec « Invité · discret » sous leur prénom ; l'avertissement « Hugo verra Max et Inès dans ce projet, et ils le verront. » (feuille défilée jusqu'en bas).
-- `partage-famille-1` : Léa partage sa liste « Courses » : Guillaume, Hugo, Zoé ; **ni Max ni Inès**, et rien qui laisse deviner qu'ils existent.
+- `partage-admin-1` : Gabriel (Admin) partage « Bricolab Articles » : Max et Inès sont dans sa liste avec « Invité · discret » sous leur prénom ; l'avertissement « Hugo verra Max et Inès dans ce projet, et ils le verront. » (feuille défilée jusqu'en bas).
+- `partage-famille-1` : Léa partage sa liste « Courses » : Gabriel, Hugo, Zoé ; **ni Max ni Inès**, et rien qui laisse deviner qu'ils existent.
 
 Ordinateur :
 
-- `pc-invite-1` : Max sur ordinateur : menu de gauche réduit (Accueil, Projets, puis « DomoPi Articles ») ; le projet ouvert en Contributeur : « Personnes » au lieu de « Partager », filtres avec les seuls membres du projet, « Ajouter une carte » dans chaque colonne, ni « + Colonne » ni menu des colonnes ; « Nouvelle carte » (N) en bas du menu.
+- `pc-invite-1` : Max sur ordinateur : menu de gauche réduit (Accueil, Projets, puis « Bricolab Articles ») ; le projet ouvert en Contributeur : « Personnes » au lieu de « Partager », filtres avec les seuls membres du projet, « Ajouter une carte » dans chaque colonne, ni « + Colonne » ni menu des colonnes ; « Nouvelle carte » (N) en bas du menu.
 - `pc-admin-comptes-1` : Administration › Comptes sur ordinateur : la liste à gauche (Max choisi : fond doux ET barre), la page de Max à droite, sur deux colonnes (rôle et accès ; sécurité).
 
 ## Nouveaux composants

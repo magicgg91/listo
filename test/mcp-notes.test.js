@@ -7,7 +7,7 @@
 // journal, temps réel et notifications comme dans l'application.
 // Jetons obtenus par le vrai flux OAuth, aucun réseau extérieur.
 //
-// Foyer : Guillaume (Admin), Marie (propriétaire des notes), Paul (« Peut
+// Foyer : Gabriel (Admin), Marie (propriétaire des notes), Paul (« Peut
 // modifier »), Zoé (« Lecture seule »), Hugo (aucun accès).
 
 import { test } from 'node:test';
@@ -64,8 +64,8 @@ async function family(t) {
   const ete = (await h.marie.post('/api/labels', { name: 'Été', color: 'jaune' })).body.label;
   await ops(h.marie, [{ type: 'note.labels', noteId: notes.vacances, labelIds: [famille.id] }]);
   const as = async (who, choice = {}) => {
-    const user = who === 'marie' ? h.marie : who === 'guillaume' ? h.guillaume : people[who].client;
-    const password = who === 'marie' ? MARIE_PASSWORD : who === 'guillaume' ? PASSWORD : people[who].password;
+    const user = who === 'marie' ? h.marie : who === 'gabriel' ? h.gabriel : people[who].client;
+    const password = who === 'marie' ? MARIE_PASSWORD : who === 'gabriel' ? PASSWORD : people[who].password;
     return claude(h, (await connect(h, user, password, choice)).access_token);
   };
   const row = (id) => h.app.db.prepare('SELECT * FROM notes WHERE id = ?').get(id);
@@ -142,7 +142,7 @@ test('list_notes et read_note (lecture seule) : mes notes et celles qu\'on m\'a 
 test('droits : non-membre, Admin non membre, note inconnue, identifiant mal formé et corbeille : même réponse « Note introuvable. »', async (t) => {
   const f = await family(t);
   const hugo = await f.as('hugo', { scope: 'write' });
-  const admin = await f.as('guillaume', { scope: 'write' });
+  const admin = await f.as('gabriel', { scope: 'write' });
   for (const c of [hugo, admin]) {
     assert.deepEqual(data(await c.tool('list_notes')).notes, []);
     for (const [name, args] of [

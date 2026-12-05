@@ -1,6 +1,6 @@
 # Listo : barre de menu sur l'Accueil et flèche « < » vers l'écran parent (maquettes)
 
-Maquettes validées par le propriétaire le **3 décembre 2026** pour le cadrage [`docs/cadrage-barre-retour.md`](../../docs/cadrage-barre-retour.md) (six réponses « oui »), puis captures de ce qui a été construit le même jour. **Les prénoms, listes, notes, projets et rendez-vous montrés sont des exemples** (Guillaume, Léa, Zoé, Hugo ; lundi 23 novembre 2026). Les maquettes ont été faites avant le changement de nom : elles disent encore « Bandeau du bas sur l'Accueil » ; l'application dit « Barre de menu sur l'Accueil ».
+Maquettes validées par le propriétaire le **3 décembre 2026** pour le cadrage [`docs/cadrage-barre-retour.md`](../../docs/cadrage-barre-retour.md) (six réponses « oui »), puis captures de ce qui a été construit le même jour. **Les prénoms, listes, notes, projets et rendez-vous montrés sont des exemples** (Gabriel, Léa, Zoé, Hugo ; lundi 23 novembre 2026). Les maquettes ont été faites avant le changement de nom : elles disent encore « Bandeau du bas sur l'Accueil » ; l'application dit « Barre de menu sur l'Accueil ».
 
 | Fichier | Rôle |
 |---|---|

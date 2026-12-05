@@ -30,9 +30,9 @@ test('heure de la sauvegarde : la prochaine 3 h 00 (heure locale)', () => {
 
 test('sauvegarde : copie créée, contrôlée, droits 600, données présentes, journal', async (t) => {
   const app = await startTestApp(t);
-  const guillaume = await setupAdmin(app);
+  const gabriel = await setupAdmin(app);
   const listId = uuid();
-  await guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId, name: 'Courses sauvegardées', listType: 'shopping' }] });
+  await gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId, name: 'Courses sauvegardées', listType: 'shopping' }] });
 
   const result = app.ctx.backups.run();
   assert.equal(result.ok, true, result.error);
@@ -43,7 +43,7 @@ test('sauvegarde : copie créée, contrôlée, droits 600, données présentes, 
   t.after(() => copy.close());
   assert.equal(copy.pragma('integrity_check', { simple: true }), 'ok');
   assert.equal(copy.prepare('SELECT name FROM lists WHERE id = ?').pluck().get(listId), 'Courses sauvegardées');
-  assert.equal(copy.prepare('SELECT username FROM users').pluck().get(), 'guillaume');
+  assert.equal(copy.prepare('SELECT username FROM users').pluck().get(), 'gabriel');
   assert.ok(app.logs.some((line) => line.includes('backup_success') && line.includes(path.basename(result.file))));
 });
 
@@ -122,7 +122,7 @@ test('restauration réelle : arrêter, remplacer listo.db, remettre la clé, red
   // 1. Listo tourne : compte Admin (avec 2FA), une liste ; sauvegarde de la nuit
   let listo = await start();
   const admin = createClient(listo.base);
-  await admin.post('/api/setup', { code: SETUP_CODE, username: 'guillaume', password: 'MotDePasseAdmin!', displayName: 'Guillaume' });
+  await admin.post('/api/setup', { code: SETUP_CODE, username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' });
   const listId = uuid();
   await admin.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId, name: 'Liste à retrouver', listType: 'shopping' }] });
   const enable = await admin.post('/api/me/2fa/enable', { password: 'MotDePasseAdmin!' });
@@ -143,7 +143,7 @@ test('restauration réelle : arrêter, remplacer listo.db, remettre la clé, red
   listo = await start();
   t.after(() => listo.stop());
   const again = createClient(listo.base);
-  const res = await login(again, 'guillaume', 'MotDePasseAdmin!');
+  const res = await login(again, 'gabriel', 'MotDePasseAdmin!');
   assert.equal(res.status, 200, res.text);
   const lists = (await again.get('/api/lists')).body.lists;
   assert.deepEqual(lists.map((l) => l.name), ['Liste à retrouver']);

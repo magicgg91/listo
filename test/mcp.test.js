@@ -22,7 +22,7 @@ test('LISTO_MCP désactivé : /mcp répond 404 comme une adresse inexistante', a
 
 test('authentification : 401 avec WWW-Authenticate sans jeton, jeton inconnu, expiré, révoqué, autre ressource ; cookie seul refusé', async (t) => {
   const h = await household(t);
-  const tokens = await connect(h, h.guillaume, PASSWORD);
+  const tokens = await connect(h, h.gabriel, PASSWORD);
   const ok = await claude(h, tokens.access_token).rpc('ping');
   assert.equal(ok.status, 200);
   assert.deepEqual(ok.body, { jsonrpc: '2.0', id: 1, result: {} });
@@ -40,7 +40,7 @@ test('authentification : 401 avec WWW-Authenticate sans jeton, jeton inconnu, ex
 
   // Cookie de session seul : rien de plus
   const browser = createClient(h.app.base, { origin: null });
-  for (const [name, value] of h.guillaume.jar) browser.jar.set(name, value);
+  for (const [name, value] of h.gabriel.jar) browser.jar.set(name, value);
   const cookie = await browser.request('POST', '/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' });
   assert.equal(cookie.status, 401);
   // Jeton dans l'adresse : jamais lu
@@ -57,8 +57,8 @@ test('authentification : 401 avec WWW-Authenticate sans jeton, jeton inconnu, ex
   assert.equal((await claude(h, tokens.access_token).rpc('ping')).status, 401);
 
   // Révoqué
-  await login(h.guillaume, 'guillaume', PASSWORD);
-  const second = await connect(h, h.guillaume, PASSWORD);
+  await login(h.gabriel, 'gabriel', PASSWORD);
+  const second = await connect(h, h.gabriel, PASSWORD);
   await fetch(`${h.app.base}/oauth/revoke`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ token: second.refresh_token, client_id: second.clientId }) });
   assert.equal((await claude(h, second.access_token).rpc('ping')).status, 401);
 });
@@ -66,17 +66,17 @@ test('authentification : 401 avec WWW-Authenticate sans jeton, jeton inconnu, ex
 test('authentification : compte désactivé, mot de passe changé ensuite → 401', async (t) => {
   const h = await household(t);
   const marie = await connect(h, h.marie, MARIE_PASSWORD);
-  const mine = await connect(h, h.guillaume, PASSWORD);
+  const mine = await connect(h, h.gabriel, PASSWORD);
   assert.equal((await claude(h, marie.access_token).rpc('ping')).status, 200);
-  await h.guillaume.request('PATCH', `/api/admin/users/${h.marieId}`, { active: false });
+  await h.gabriel.request('PATCH', `/api/admin/users/${h.marieId}`, { active: false });
   assert.equal((await claude(h, marie.access_token).rpc('ping')).status, 401);
-  await h.guillaume.post('/api/me/password', { currentPassword: PASSWORD, newPassword: 'NouveauMotDePasse!' });
+  await h.gabriel.post('/api/me/password', { currentPassword: PASSWORD, newPassword: 'NouveauMotDePasse!' });
   assert.equal((await claude(h, mine.access_token).rpc('ping')).status, 401);
 });
 
 test('protocole : initialize avec les trois versions, version inconnue, en-tête inconnu ou absent, notification, méthode inconnue', async (t) => {
   const h = await household(t);
-  const { access_token: token } = await connect(h, h.guillaume, PASSWORD);
+  const { access_token: token } = await connect(h, h.gabriel, PASSWORD);
   for (const version of PROTOCOL_VERSIONS) {
     const res = await claude(h, token, { version: null }).rpc('initialize', { protocolVersion: version, capabilities: {}, clientInfo: { name: 'claude-ai', version: '1' } });
     assert.equal(res.status, 200);
@@ -102,7 +102,7 @@ test('protocole : initialize avec les trois versions, version inconnue, en-tête
 
 test('protocole : JSON invalide, corps trop gros, lot refusé, requête mal formée, GET et DELETE 405, Origin interdit', async (t) => {
   const h = await household(t);
-  const { access_token: token } = await connect(h, h.guillaume, PASSWORD);
+  const { access_token: token } = await connect(h, h.gabriel, PASSWORD);
   const auth = { authorization: `Bearer ${token}` };
   const bad = await raw(h.app, 'POST', '/mcp', { headers: auth, text: '{pas du json' });
   assert.equal(bad.status, 400);
@@ -135,7 +135,7 @@ test('protocole : JSON invalide, corps trop gros, lot refusé, requête mal form
 
 test('tools/list : huit outils des listes, huit des notes, dix-sept des projets puis cinq de l\'Agenda, annotations (lecture, ajout, cochage, modification), descriptions sans donnée d\'un compte', async (t) => {
   const h = await household(t);
-  const { access_token: token } = await connect(h, h.guillaume, PASSWORD);
+  const { access_token: token } = await connect(h, h.gabriel, PASSWORD);
   const { tools } = (await claude(h, token).rpc('tools/list')).body.result;
   assert.deepEqual(tools.map((tool) => tool.name), ['list_lists', 'read_list', 'add_items', 'set_checked', 'update_items', 'create_list', 'update_list', 'trash_list', 'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', ...PROJECT_TOOL_NAMES, ...AGENDA_TOOL_NAMES]);
   const hints = Object.fromEntries(tools.map((tool) => [tool.name, tool.annotations]));
@@ -156,12 +156,12 @@ test('tools/list : huit outils des listes, huit des notes, dix-sept des projets 
     assert.equal(tool.inputSchema.additionalProperties, false);
   }
   const text = JSON.stringify(tools);
-  for (const secret of ['Courses', 'Maison', 'Secret', 'Lait', 'Guillaume', 'Marie', 'guillaume']) assert.equal(text.includes(secret), false, secret);
+  for (const secret of ['Courses', 'Maison', 'Secret', 'Lait', 'Gabriel', 'Marie', 'gabriel']) assert.equal(text.includes(secret), false, secret);
 });
 
 test('droits : connexion limitée à 2 listes ; jamais la liste d\'un autre compte ; liste inconnue et interdite : même réponse', async (t) => {
   const h = await household(t);
-  const two = await connect(h, h.guillaume, PASSWORD, { lists: [h.ids.courses, h.ids.maison] });
+  const two = await connect(h, h.gabriel, PASSWORD, { lists: [h.ids.courses, h.ids.maison] });
   const c = claude(h, two.access_token);
   const lists = data(await c.tool('list_lists')).lists;
   assert.deepEqual(lists.map((l) => l.name).sort(), ['Courses', 'Maison']);
@@ -185,18 +185,18 @@ test('droits : un membre retiré d\'une liste ne la voit plus, tout de suite', a
   const h = await household(t);
   const marie = claude(h, (await connect(h, h.marie, MARIE_PASSWORD)).access_token);
   assert.equal(data(await marie.tool('read_list', { list_id: h.ids.courses })).list.name, 'Courses');
-  await h.guillaume.request('PUT', `/api/lists/${h.ids.courses}/members`, { userIds: [] });
+  await h.gabriel.request('PUT', `/api/lists/${h.ids.courses}/members`, { userIds: [] });
   assert.deepEqual(data(await marie.tool('list_lists')).lists.map((l) => l.name), ['Perso']);
   assert.equal((await marie.tool('read_list', { list_id: h.ids.courses })).body.result.isError, true);
   // Liste supprimée : introuvable aussi
-  const mine = claude(h, (await connect(h, h.guillaume, PASSWORD)).access_token);
-  await h.guillaume.post('/api/ops', { ops: [{ id: uuid(), type: 'list.delete', listId: h.ids.maison }] });
+  const mine = claude(h, (await connect(h, h.gabriel, PASSWORD)).access_token);
+  await h.gabriel.post('/api/ops', { ops: [{ id: uuid(), type: 'list.delete', listId: h.ids.maison }] });
   assert.equal((await mine.tool('read_list', { list_id: h.ids.maison })).body.result.isError, true);
 });
 
 test('sorties : seulement les champs prévus, aucun nom de personne, contenu présenté comme des données', async (t) => {
   const h = await household(t);
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD)).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD)).access_token);
   const listed = await c.tool('list_lists');
   for (const list of data(listed).lists) {
     assert.deepEqual(Object.keys(list).sort(), ['access', 'checked_count', 'id', 'item_count', 'name', 'type']);
@@ -225,7 +225,7 @@ test('sorties : seulement les champs prévus, aucun nom de personne, contenu pr�
   assert.deepEqual(JSON.parse(text.slice(DATA_NOTICE.length + 1)), out, 'texte = même JSON');
   // Aucun nom de personne, aucun champ interne
   const all = JSON.stringify(res.body) + JSON.stringify(listed.body);
-  for (const forbidden of ['Guillaume', 'Marie', 'guillaume', 'createdBy', 'created_by', 'photo', 'updatedAt', 'ownerId', 'members']) {
+  for (const forbidden of ['Gabriel', 'Marie', 'gabriel', 'createdBy', 'created_by', 'photo', 'updatedAt', 'ownerId', 'members']) {
     assert.equal(all.includes(forbidden), false, forbidden);
   }
   // Avec les cochés ; tâches avec priorité et échéance
@@ -237,9 +237,9 @@ test('sorties : seulement les champs prévus, aucun nom de personne, contenu pr�
 
 test('read_list : pagination par 200 avec curseur, limit, arguments invalides (-32602)', async (t) => {
   const h = await household(t);
-  const c = claude(h, (await connect(h, h.guillaume, PASSWORD)).access_token);
+  const c = claude(h, (await connect(h, h.gabriel, PASSWORD)).access_token);
   const ops = Array.from({ length: 203 }, (_, i) => ({ id: uuid(), type: 'item.create', listId: h.ids.secret, itemId: uuid(), name: `Tâche ${String(i).padStart(3, '0')}` }));
-  for (let i = 0; i < ops.length; i += 100) await h.guillaume.post('/api/ops', { ops: ops.slice(i, i + 100) });
+  for (let i = 0; i < ops.length; i += 100) await h.gabriel.post('/api/ops', { ops: ops.slice(i, i + 100) });
   const first = data(await c.tool('read_list', { list_id: h.ids.secret }));
   assert.equal(first.items.length, 200);
   assert.equal(first.total, 203);
@@ -257,7 +257,7 @@ test('read_list : pagination par 200 avec curseur, limit, arguments invalides (-
 
 test(`débit : ${CALLS_PER_MINUTE} appels par minute et par connexion, puis 429 ; journal sans contenu ni jeton ; dernière utilisation une fois par minute`, async (t) => {
   const h = await household(t);
-  const tokens = await connect(h, h.guillaume, PASSWORD);
+  const tokens = await connect(h, h.gabriel, PASSWORD);
   const c = claude(h, tokens.access_token);
   const lastUsed = () => h.app.db.prepare('SELECT last_used_at FROM oauth_grants ORDER BY id DESC LIMIT 1').pluck().get();
   h.app.clock.now += 5 * SECOND;

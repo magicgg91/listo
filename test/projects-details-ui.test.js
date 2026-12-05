@@ -361,6 +361,7 @@ test('ordinateur (kit 16.68, 5 décembre 2026) : changer une carte de colonne pa
   const ui = read('public/js/ui.js');
   assert.match(ui, /export function openMenu\(items, \{ label = t\('fenetres\.menu'\), onClose, anchor = null, at = null, pc = false \} = \{\}\)/);
   assert.match(ui, /panel\.classList\.add\('menu--pc', 'menu--drop'\);/);
+  assert.match(ui, /panel\.style\.minWidth = `\$\{Math\.max\(300, Math\.round\(spot\.width\)\)\}px`;/);
   // Choix à segments : boutons « menu__keep » qui ne ferment pas le menu, joignables aux flèches
   const segment = ui.slice(ui.indexOf('function menuSegment('), ui.indexOf('function menuSegment(') + 900);
   assert.match(segment, /class: 'segmented__opt menu__keep'/);
@@ -369,5 +370,7 @@ test('ordinateur (kit 16.68, 5 décembre 2026) : changer une carte de colonne pa
   for (const file of ['public/css/listo.css', 'design/listo.css']) {
     assert.match(read(file), /\.scrim--clear \{ background: transparent; \}/, file);
     assert.match(read(file), /\.menu__place \{ display: flex;/, file);
+    // « En haut | En bas » toujours sur une seule ligne (5 décembre 2026, après l'essai)
+    assert.match(read(file), /\.menu__place \.segmented__opt \{[^}]*white-space: nowrap;/, file);
   }
 });

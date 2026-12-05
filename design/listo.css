@@ -2664,7 +2664,9 @@ span.nf-task__box::after { display: none; }
 .menu--drop .menu__item .move__count { margin-left: 0; }
 .menu__place { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 4px 2px 12px; font-size: var(--text-sm); font-weight: 700; }
 .menu__place .segmented { flex: none; padding: 3px; }
-.menu__place .segmented__opt { min-height: 32px; padding: 0 12px; }
+.menu__place .segmented__opt { min-height: 32px; padding: 0 12px; white-space: nowrap; }
+/* Le menu s'élargit pour garder « En haut | En bas » sur une seule ligne */
+.menu__place-label { white-space: nowrap; }
 
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }

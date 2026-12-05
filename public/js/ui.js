@@ -475,12 +475,12 @@ export function openMenu(items, { label = t('fenetres.menu'), onClose, anchor = 
     const box = layer.getBoundingClientRect();
     const spot = anchor.getBoundingClientRect();
     if (layer === pcLayer) {
-      // Menu déroulant de l'ordinateur : au moins aussi large que le bouton,
+      // Menu déroulant de l'ordinateur : au moins aussi large que le bouton (300 px au moins),
       // son bord gauche sous celui du bouton, sans sortir de l'écran
       panel.classList.add('menu--pc', 'menu--drop');
       // Fond laissé clair : un menu déroulant n'assombrit pas la fenêtre
       if (panel.previousElementSibling?.classList.contains('scrim')) panel.previousElementSibling.classList.add('scrim--clear');
-      panel.style.minWidth = `${Math.max(280, Math.round(spot.width))}px`;
+      panel.style.minWidth = `${Math.max(300, Math.round(spot.width))}px`;
       panel.style.right = 'auto';
       panel.style.left = `${Math.max(8, Math.min(spot.left - box.left, box.width - panel.offsetWidth - 8))}px`;
     }

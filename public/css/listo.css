@@ -1670,6 +1670,15 @@ span.nf-task__box::after { display: none; }
 .kfilters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 0 var(--pc-gutter) 12px; }
 .kfilters__group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .kfilters__name { margin-right: 4px; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-2); }
+/* Étiquettes (5 décembre 2026) : « Étiquettes » et ses étiquettes se
+   rangent dans la ligne des filtres elle-même (display: contents), à la
+   suite de « Personnes » ; quand toutes les étiquettes sont affichées,
+   elles continuent à la ligne en repartant du bord gauche, au lieu que
+   tout le groupe parte sur une nouvelle ligne. Écart entre les étiquettes
+   gardé (4 px) ; 18 px avant « Étiquettes », comme avant. */
+.kfilters { column-gap: 4px; }
+.kfilters__group--labels { display: contents; }
+.kfilters__group--labels > .kfilters__name { margin-left: 14px; }
 .pfilter { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 4px; border: 2px solid transparent; border-radius: var(--radius-pill); background: var(--color-neutral-soft); color: var(--color-text-2); font: inherit; font-size: var(--text-sm); font-weight: 600; }
 .pfilter--text { padding-left: 10px; }
 .pfilter[aria-pressed="true"] { border-color: var(--color-accent-ink); background: var(--color-accent-soft); color: var(--color-accent-ink); }

@@ -158,6 +158,8 @@ export function openMoveSheet(cardId) {
   const card = app.data.cards.get(cardId);
   const project = card ? liveProject(card.projectId) : null;
   if (!card || card.deletedAt || !project || !rightsOn(card, project).move) return null;
+  // Ordinateur (5 décembre 2026, après l'essai) : un menu déroulant
+  if (onPc()) return openColumnMenu(card, project);
   let target = card.columnId;
   let top = true;
   const columns = byPosition(project.columns ?? []);
@@ -201,8 +203,9 @@ export function openMoveSheet(cardId) {
     projectActions.moveCard(card.id, { columnId: target, ...(top ? { afterId: null } : {}) });
   };
   const sheet = openSheet({
+    // Sans rappel du titre de la carte (décision du propriétaire du
+    // 5 décembre 2026 : on sait ce qu'on déplace)
     title: t('projets.deplacer.titre'),
-    sub: t('projets.deplacer.carte', { name: card.title }),
     content: [
       h('div', { class: 'move__grid', role: 'radiogroup', 'aria-label': t('projets.colonnes') }, rows),
       h('div', { class: 'move__where move__where--line' },
@@ -217,6 +220,46 @@ export function openMoveSheet(cardId) {
   });
   paint();
   return sheet;
+}
+
+// --- Ordinateur : changer une carte de colonne par un menu déroulant
+// (décision du propriétaire du 5 décembre 2026, après l'essai de la grille :
+// « plus rapide »). Les colonnes du projet dans l'ordre (point de couleur,
+// nom, nombre de cartes), la colonne actuelle cochée, puis « Placer » et
+// « En haut | En bas » (En haut au départ ; le toucher ne ferme pas le
+// menu). Un clic sur une autre colonne y met la carte, à la place choisie,
+// et le menu se referme. Ouvert sous le bouton de la colonne de la carte
+// ouverte, sinon sous la carte du tableau (« Déplacer vers… », touche M,
+// clic droit). Kit 16.68. ---
+function openColumnMenu(card, project) {
+  const columns = byPosition(project.columns ?? []);
+  let top = true;
+  const items = columns.map((column) => {
+    const count = columnCards(app.data, column.id).length;
+    const current = column.id === card.columnId;
+    return {
+      lead: h('span', { class: `coldot c-${column.color}`, 'aria-hidden': 'true' }),
+      label: column.name,
+      after: h('span', { class: 'move__count', 'aria-hidden': 'true' }, String(count)),
+      ariaLabel: t('projets.deplacer.option', { name: column.name, count }),
+      checked: current,
+      onSelect: () => {
+        if (!current) projectActions.moveCard(card.id, { columnId: column.id, ...(top ? { afterId: null } : {}) });
+      },
+    };
+  });
+  items.push({
+    separated: true,
+    segment: {
+      label: t('projets.deplacer.placer'),
+      options: [[true, t('projets.deplacer.haut')], [false, t('projets.deplacer.bas')]].map(([value, label]) => ({
+        label, checked: value === top, onSelect: () => { top = value; },
+      })),
+    },
+  });
+  const open = document.querySelector(`.kdialog[data-open-card="${CSS.escape(card.id)}"] .kside--col`);
+  const face = document.querySelector(`.kcard[data-card="${CSS.escape(card.id)}"]`);
+  return openMenu(items, { label: t('projets.deplacer.titre'), anchor: open ?? face ?? null, pc: true });
 }
 
 // --- « Filtrer les cartes » (maquette projet-2) : les personnes (Moi,

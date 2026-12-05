@@ -398,7 +398,28 @@ document.addEventListener?.('pointerdown', () => { lastInputWasKeyboard = false;
 // choix à l'autre ; Tab ferme le menu (le focus revient au bouton qui l'a
 // ouvert) ; Échap aussi (voir overlay). Le bouton qui l'ouvre
 // (aria-haspopup="menu") dit s'il est ouvert (aria-expanded).
-export function openMenu(items, { label = t('fenetres.menu'), onClose, anchor = null, at = null } = {}) {
+// pc = true (ordinateur) : le menu se pose sur la couche des fenêtres (par
+// exemple sur la carte ouverte) et, avec anchor, s'aligne sur le bord gauche
+// du bouton qui l'ouvre (menu déroulant). item.lead : un élément à la place
+// de l'icône (point de couleur d'une colonne) ; item.after : un élément après
+// le texte (nombre de cartes) ; item.ariaLabel : le nom lu. item.segment
+// ({ label, options: [{ label, checked, onSelect }] }) : un choix « En haut |
+// En bas » en bas du menu ; le toucher change le choix SANS fermer le menu.
+// Choix « En haut | En bas » d'un menu (voir openMenu) : deux boutons
+// menuitemradio ; le choix change sur place, le menu reste ouvert
+function menuSegment({ label, options }) {
+  const buttons = options.map((option) => h('button', {
+    class: 'segmented__opt menu__keep', type: 'button', role: 'menuitemradio', 'aria-checked': String(Boolean(option.checked)),
+    onClick: () => {
+      for (const other of buttons) other.setAttribute('aria-checked', String(other === buttons[options.indexOf(option)]));
+      option.onSelect();
+    },
+  }, option.label));
+  return h('div', { class: 'menu__place', role: 'group', 'aria-label': label },
+    h('span', { class: 'menu__place-label', 'aria-hidden': 'true' }, label), h('div', { class: 'segmented' }, buttons));
+}
+
+export function openMenu(items, { label = t('fenetres.menu'), onClose, anchor = null, at = null, pc = false } = {}) {
   let closeMenu;
   let panel;
   const trigger = (anchor ?? document.activeElement)?.closest?.('[aria-haspopup="menu"]') ?? null;
@@ -406,7 +427,7 @@ export function openMenu(items, { label = t('fenetres.menu'), onClose, anchor = 
   const { close } = overlay((close) => {
     closeMenu = close;
     panel = h('div', { class: 'menu' },
-      items.map((item) => [item.separated ? h('div', { class: 'menu__sep', role: 'separator' }) : null, h('button', {
+      items.map((item) => [item.separated ? h('div', { class: 'menu__sep', role: 'separator' }) : null, item.segment ? menuSegment(item.segment) : h('button', {
         class: `menu__item${item.danger ? ' menu__item--danger' : ''}`,
         type: 'button',
         // Choix exclusif (tri…) : l'option active a une coche ET son texte ;
@@ -420,10 +441,11 @@ export function openMenu(items, { label = t('fenetres.menu'), onClose, anchor = 
           setTimeout(() => item.onSelect(), 0);
         },
         'aria-keyshortcuts': item.keys ? item.keys.aria : null,
-      }, icon(item.icon), h('span', { class: 'grow' }, item.label), item.checked ? icon('check', 'icon--check') : null,
+        'aria-label': item.ariaLabel ?? null,
+      }, item.lead ?? icon(item.icon), h('span', { class: 'grow' }, item.label), item.after ?? null, item.checked ? icon('check', 'icon--check') : null,
       item.keys ? h('kbd', { class: 'keycap', 'aria-hidden': 'true' }, item.keys.label) : null)]));
     panel.addEventListener('keydown', (event) => {
-      const choices = [...panel.querySelectorAll('.menu__item')];
+      const choices = [...panel.querySelectorAll('.menu__item, .menu__keep')];
       const index = choices.indexOf(document.activeElement);
       const go = { ArrowDown: index + 1, ArrowUp: index < 0 ? choices.length - 1 : index - 1, Home: 0, End: choices.length - 1 }[event.key];
       if (event.key === 'Tab') {
@@ -436,12 +458,13 @@ export function openMenu(items, { label = t('fenetres.menu'), onClose, anchor = 
       nextChoice.focus();
     });
     return panel;
-  }, { role: 'menu', label, onClose: () => { trigger?.setAttribute('aria-expanded', 'false'); onClose?.(); } });
+  }, { role: 'menu', label, pc, onClose: () => { trigger?.setAttribute('aria-expanded', 'false'); onClose?.(); } });
+  const layer = pc && onPc() ? pcLayer : host;
   const firstChoice = lastInputWasKeyboard ? panel.querySelector('.menu__item') : null;
   if (firstChoice) firstChoice.focus();
   if (at) {
     // Clic droit : sous le pointeur, sans sortir de l'écran
-    const box = host.getBoundingClientRect();
+    const box = layer.getBoundingClientRect();
     const left = Math.min(at.x - box.left, box.width - panel.offsetWidth - 8);
     const top = Math.min(at.y - box.top, box.height - panel.offsetHeight - 8);
     panel.classList.add('menu--pc');
@@ -449,8 +472,19 @@ export function openMenu(items, { label = t('fenetres.menu'), onClose, anchor = 
     panel.style.right = 'auto';
     panel.style.top = `${Math.max(8, top)}px`;
   } else if (anchor) {
-    const box = host.getBoundingClientRect();
-    const below = anchor.getBoundingClientRect().bottom - box.top + 4;
+    const box = layer.getBoundingClientRect();
+    const spot = anchor.getBoundingClientRect();
+    if (layer === pcLayer) {
+      // Menu déroulant de l'ordinateur : au moins aussi large que le bouton,
+      // son bord gauche sous celui du bouton, sans sortir de l'écran
+      panel.classList.add('menu--pc', 'menu--drop');
+      // Fond laissé clair : un menu déroulant n'assombrit pas la fenêtre
+      if (panel.previousElementSibling?.classList.contains('scrim')) panel.previousElementSibling.classList.add('scrim--clear');
+      panel.style.minWidth = `${Math.max(280, Math.round(spot.width))}px`;
+      panel.style.right = 'auto';
+      panel.style.left = `${Math.max(8, Math.min(spot.left - box.left, box.width - panel.offsetWidth - 8))}px`;
+    }
+    const below = spot.bottom - box.top + 4;
     const room = box.height - panel.offsetHeight - 8;
     panel.style.top = `${Math.max(8, Math.min(below, room))}px`;
   }

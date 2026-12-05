@@ -148,10 +148,10 @@ export default {
 
   // “Move to…”
   'projets.deplacer.titre': 'Move to…',
-  'projets.deplacer.carte': '“{name}”',
   'projets.deplacer.actuelle': 'current',
   'projets.deplacer.place': 'Position in the column',
   'projets.deplacer.placer': 'Position',
+  'projets.deplacer.option': { one: '{name}, {count} card', other: '{name}, {count} cards' },
   'projets.deplacer.haut': 'At the top',
   'projets.deplacer.bas': 'At the bottom',
   'projets.deplacer.bouton': 'Move',

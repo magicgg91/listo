@@ -152,15 +152,18 @@ export async function deleteCard(card, onGone = () => {}) {
 }
 
 // --- « Déplacer vers… » (maquette deplacer-1) : les colonnes (point de
-// couleur, nom, nombre de cartes, « (actuelle) »), puis « En haut » ou
-// « En bas » ; « Déplacer ». La carte part par la file d'attente. ---
+// couleur, nom, nombre de cartes, « actuelle »), puis « En haut » ou
+// « En bas ». Comme le menu de l'ordinateur (demande du propriétaire du
+// 5 décembre 2026) : « Placer » se choisit sans fermer la feuille, toucher
+// une autre colonne y met la carte et ferme la feuille, toucher la colonne
+// actuelle la ferme sans rien changer ; ni « Annuler » ni « Déplacer » (la
+// croix ferme). La carte part par la file d'attente. ---
 export function openMoveSheet(cardId) {
   const card = app.data.cards.get(cardId);
   const project = card ? liveProject(card.projectId) : null;
   if (!card || card.deletedAt || !project || !rightsOn(card, project).move) return null;
   // Ordinateur (5 décembre 2026, après l'essai) : un menu déroulant
   if (onPc()) return openColumnMenu(card, project);
-  let target = card.columnId;
   let top = true;
   const columns = byPosition(project.columns ?? []);
   const counts = new Map(columns.map((column) => [column.id, columnCards(app.data, column.id).length]));
@@ -170,8 +173,8 @@ export function openMoveSheet(cardId) {
   const rows = columns.map((column) => {
     const current = column.id === card.columnId;
     const row = h('button', { class: `radio-row c-${column.color}`, type: 'button', role: 'radio', 'data-column': column.id, onClick: () => {
-      target = column.id;
-      paint();
+      sheet.close();
+      if (!current) projectActions.moveCard(card.id, { columnId: column.id, ...(top ? { afterId: null } : {}) });
     } },
     h('span', { class: 'radio', 'aria-hidden': 'true' }),
     h('span', { class: 'coldot', 'aria-hidden': 'true' }),
@@ -191,16 +194,12 @@ export function openMoveSheet(cardId) {
     }));
   const paint = () => {
     for (const row of rows) {
-      const on = row.dataset.column === target;
+      const on = row.dataset.column === card.columnId;
       row.setAttribute('aria-checked', String(on));
       row.classList.toggle('is-on', on);
       row.querySelector('.radio').classList.toggle('is-on', on);
     }
     for (const option of place.children) option.setAttribute('aria-checked', String(option.dataset.top === String(top)));
-  };
-  const move = () => {
-    sheet.close();
-    projectActions.moveCard(card.id, { columnId: target, ...(top ? { afterId: null } : {}) });
   };
   const sheet = openSheet({
     // Sans rappel du titre de la carte (décision du propriétaire du
@@ -210,9 +209,6 @@ export function openMoveSheet(cardId) {
       h('div', { class: 'move__grid', role: 'radiogroup', 'aria-label': t('projets.colonnes') }, rows),
       h('div', { class: 'move__where move__where--line' },
         h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('projets.deplacer.placer')), place),
-      h('div', { class: 'dialog__actions' },
-        h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => sheet.close() }, t('projets.annuler')),
-        h('button', { class: 'btn btn--primary', type: 'button', 'data-initial-focus': 'true', onClick: move }, t('projets.deplacer.bouton'))),
     ],
     scroll: true,
     pc: 'modal',

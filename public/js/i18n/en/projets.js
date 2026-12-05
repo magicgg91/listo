@@ -154,7 +154,6 @@ export default {
   'projets.deplacer.option': { one: '{name}, {count} card', other: '{name}, {count} cards' },
   'projets.deplacer.haut': 'At the top',
   'projets.deplacer.bas': 'At the bottom',
-  'projets.deplacer.bouton': 'Move',
 
   // --- A card ---
   'projets.carte.deplacer': 'Move to…',

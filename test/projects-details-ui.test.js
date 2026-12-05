@@ -296,6 +296,22 @@ test('carte ouverte sur ordinateur (.kdialog) : la ligne de la grille est borné
   }
 });
 
+test('« Déplacer vers… » du téléphone comme le menu de l\'ordinateur (5 décembre 2026) : toucher une colonne déplace et ferme, sans « Déplacer »', () => {
+  const code = read('public/js/screens/project.js');
+  const sheet = code.slice(code.indexOf('export function openMoveSheet'), code.indexOf('function openColumnMenu'));
+  // Toucher une case : la feuille se ferme ; une autre colonne reçoit la
+  // carte à la place choisie, la colonne actuelle ne change rien
+  assert.match(sheet, /onClick: \(\) => \{\s*sheet\.close\(\);\s*if \(!current\) projectActions\.moveCard\(card\.id, \{ columnId: column\.id, \.\.\.\(top \? \{ afterId: null \} : \{\}\) \}\);\s*\}/);
+  // « Placer » change le choix sans fermer
+  assert.match(sheet, /onClick: \(\) => \{\s*top = value;\s*paint\(\);\s*\}/);
+  // Plus de boutons « Annuler » et « Déplacer » : la croix ferme
+  assert.doesNotMatch(sheet, /dialog__actions/);
+  assert.doesNotMatch(sheet, /projets\.deplacer\.bouton/);
+  // La case marquée est toujours la colonne actuelle
+  assert.match(sheet, /const on = row\.dataset\.column === card\.columnId;/);
+  assert.equal(translate('fr', 'projets.deplacer.bouton'), 'projets.deplacer.bouton');
+});
+
 test('« Déplacer vers… » (kit 16.66, choix B du 5 décembre 2026, téléphone et ordinateur) : grille de deux cases, « actuelle » sous le nom, « Placer » sur une ligne', () => {
   const code = read('public/js/screens/project.js');
   assert.match(code, /h\('div', \{ class: 'move__grid', role: 'radiogroup', 'aria-label': t\('projets\.colonnes'\) \}, rows\)/);

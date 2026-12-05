@@ -295,3 +295,27 @@ test('carte ouverte sur ordinateur (.kdialog) : la ligne de la grille est borné
     assert.match(css, /\.kdialog__side \{[^}]*min-height: 0; overflow-y: auto;/, file);
   }
 });
+
+test('« Déplacer vers… » sur le téléphone (kit 16.66, choix B du 5 décembre 2026) : grille de deux cases, « actuelle » sous le nom, « Placer » sur une ligne ; ordinateur inchangé', () => {
+  const code = read('public/js/screens/project.js');
+  // Une seule règle : la grille hors ordinateur, la liste d'avant sur l'ordinateur
+  assert.match(code, /const grid = !onPc\(\);/);
+  assert.match(code, /class: grid \? 'move__grid' : 'group', role: 'radiogroup'/);
+  assert.match(code, /grid \? 'move__where move__where--line' : 'move__where'/);
+  assert.match(code, /t\(grid \? 'projets\.deplacer\.placer' : 'projets\.deplacer\.place'\)/);
+  // Le choix « En haut | En bas » garde son nom complet pour les lecteurs d'écran
+  assert.match(code, /role: 'radiogroup', 'aria-label': t\('projets\.deplacer\.place'\)/);
+  assert.equal(translate('fr', 'projets.deplacer.placer'), 'Placer');
+  assert.equal(translate('en', 'projets.deplacer.placer'), 'Position');
+  assert.equal(translate('fr', 'projets.deplacer.actuelleCourt'), 'actuelle');
+  assert.equal(translate('en', 'projets.deplacer.actuelleCourt'), 'current');
+  for (const file of ['public/css/listo.css', 'design/listo.css']) {
+    const css = read(file);
+    assert.match(css, /\.move__grid \{ display: grid; grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);/, file);
+    // Zone touchée d'au moins 44 px ; choix jamais par la couleur seule
+    assert.match(css, /\.move__grid \.radio-row \{ min-height: 52px;/, file);
+    assert.match(css, /\.move__grid \.radio-row\.is-on \{ border-color: var\(--color-accent\); box-shadow: inset 0 0 0 1px var\(--color-accent\);/, file);
+    assert.match(css, /\.radio-row\.is-on \{[^}]*font-weight: 700;/, file);
+    assert.match(css, /\.move__where--line \{ flex-direction: row;/, file);
+  }
+});

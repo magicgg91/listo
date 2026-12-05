@@ -151,6 +151,8 @@ export default {
   'projets.deplacer.carte': '“{name}”',
   'projets.deplacer.actuelle': '(current)',
   'projets.deplacer.place': 'Position in the column',
+  'projets.deplacer.actuelleCourt': 'current',
+  'projets.deplacer.placer': 'Position',
   'projets.deplacer.haut': 'At the top',
   'projets.deplacer.bas': 'At the bottom',
   'projets.deplacer.bouton': 'Move',

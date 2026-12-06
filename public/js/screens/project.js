@@ -756,7 +756,10 @@ function renderBoard(projectId, onLeave) {
 
   // Filtres : Personnes (Tout, Moi, chaque membre, Personne) et
   // Étiquettes (les six premières, « + 2 » montre les autres) ; choix
-  // multiples, aria-pressed (coche ET contour, jamais la couleur seule)
+  // multiples, aria-pressed (coche ET contour, jamais la couleur seule).
+  // Toutes les étiquettes affichées : « Étiquettes » reste sur la ligne de
+  // « Personnes », les étiquettes passent à la ligne dessous
+  // (.kfilters__group--labels, demande du propriétaire du 5 décembre 2026)
   function drawFilters(p) {
     const labels = p.labels ?? [];
     filters.hidden = false;
@@ -780,7 +783,7 @@ function renderBoard(projectId, onLeave) {
           class: `pfilter${person.initial ? '' : ' pfilter--text'}`, type: 'button', 'aria-pressed': String(filter.people.includes(person.id)),
           'aria-label': person.name, onClick: () => togglePerson(person.id),
         }, person.initial ? avatar(person.initial, { second: !person.me }) : null, person.short))),
-      labels.length ? h('div', { class: 'kfilters__group', role: 'group', 'aria-label': t('projets.etiquettes') },
+      labels.length ? h('div', { class: 'kfilters__group kfilters__group--labels', role: 'group', 'aria-label': t('projets.etiquettes') },
         h('span', { class: 'kfilters__name', 'aria-hidden': 'true' }, t('projets.etiquettes')),
         shown.map((label) => {
           const on = filter.labels.includes(label.id);

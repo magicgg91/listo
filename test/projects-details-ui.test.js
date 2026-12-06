@@ -390,3 +390,18 @@ test('ordinateur (kit 16.68, 5 décembre 2026) : changer une carte de colonne pa
     assert.match(read(file), /\.menu__place \.segmented__opt \{[^}]*white-space: nowrap;/, file);
   }
 });
+
+test('Ordinateur, filtres d\'un projet (5 décembre 2026) : toutes les étiquettes affichées, « Étiquettes » reste sur la ligne de « Personnes » et les étiquettes continuent dessous', () => {
+  const code = read('public/js/screens/project.js');
+  // Le groupe garde son nom pour les lecteurs d'écran
+  assert.match(code, /h\('div', \{ class: 'kfilters__group kfilters__group--labels', role: 'group', 'aria-label': t\('projets\.etiquettes'\) \}/);
+  for (const file of ['public/css/listo.css', 'design/listo.css']) {
+    const css = read(file);
+    // Les étiquettes se rangent dans la ligne des filtres elle-même
+    assert.match(css, /\.kfilters__group--labels \{ display: contents; \}/, file);
+    // 4 px entre les étiquettes, 18 px avant « Étiquettes » (4 + 14), comme avant
+    assert.match(css, /\.kfilters \{ column-gap: 4px; \}/, file);
+    assert.match(css, /\.kfilters__group--labels > \.kfilters__name \{ margin-left: 14px; \}/, file);
+    assert.match(css, /\.kfilters__group \{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px; \}/, file);
+  }
+});

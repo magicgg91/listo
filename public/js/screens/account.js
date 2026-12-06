@@ -50,46 +50,64 @@ export function renderAccount(onLeave = () => {}) {
     })
     : row({ iconName: 'shield', title: t('compte.deuxFacteurs.titre'), sub: t('compte.deuxFacteurs.desactivee'), onClick: () => navigate('twoFactor') });
 
+  const identity = h('div', { class: 'card account' },
+    avatar(user.displayName, { large: true }),
+    h('div', { class: 'grow' }, h('p', { class: 'row__title' }, user.displayName), h('p', { class: 'row__sub' }, user.username ? t('compte.identifiant', { username: user.username }) : t('compte.connecte'))),
+    roleChip(user));
+  const security = [
+    h('h2', { class: 'section-title' }, t('compte.securite')),
+    // Session ouverte avec le fournisseur d'identité (« Connecté avec … »), ou
+    // compte « … seulement » (choisi par l'Admin : passwordLogin faux) : le
+    // mot de passe et la double authentification se gèrent chez le
+    // fournisseur d'identité (le serveur refuse aussi de les changer) ;
+    // sinon, comme avant
+    user.loginMethod === 'oidc' || user.passwordLogin === false
+      ? h('div', { class: 'group' },
+        row({ iconName: 'shield', title: t('compte.fournisseur.connecte', { provider }), sub: t('compte.fournisseur.detail', { provider }) }))
+      : h('div', { class: 'group' },
+        row({ iconName: 'lock', title: t('compte.motDePasse.titre'), sub: t('compte.motDePasse.detail'), onClick: () => navigate('password') }),
+        twoFactorRow),
+  ];
+  const appearance = [
+    h('h2', { class: 'section-title' }, t('compte.apparence')),
+    h('div', { class: 'group group--pad' }, h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': t('compte.theme') }, options)),
+  ];
+  // Accès des assistants IA : seulement s'il est activé sur le serveur,
+  // et autorisé à ce compte par l'Admin (case « Assistants IA »,
+  // docs/cadrage-comptes.md, étape 2 ; relue à chaque synchronisation)
+  const assistants = user.claudeUrl && allowedNow().mcp ? [
+    h('h2', { class: 'section-title' }, t('compte.claude')),
+    h('div', { class: 'group' },
+      row({ iconName: 'link', title: t('compte.claude.connexions'), sub: t('compte.claude.connexions.detail'), onClick: () => navigate('claudeConnections') })),
+  ] : null;
+  // Données gardées sur ce téléphone : remise à zéro si elles semblent
+  // abîmées (tout est rechargé depuis le serveur). Sur ordinateur, « Cet
+  // appareil » (décision du propriétaire du 10 novembre 2026) ; le
+  // téléphone garde « Ce téléphone ».
+  const thisDevice = [
+    h('h2', { class: 'section-title' }, device().section),
+    h('div', { class: 'group' },
+      row({ iconName: 'sync', title: device().reset, sub: t('compte.appareil.reinitialiser.detail'), onClick: resetPhone })),
+  ];
+  // Se déconnecter : tout en bas, à part du reste
+  const logout = h('div', { class: 'account__logout' },
+    h('button', { class: 'btn btn--secondary btn--block', type: 'button', onClick: () => confirmLogOut() }, icon('logout', 'icon--sm'), t('compte.deconnexion')));
+
+  // Téléphone : les blocs les uns sous les autres, comme avant. Ordinateur
+  // (décision du propriétaire du 6 décembre 2026, variante A) : l'identité
+  // en haut, puis deux colonnes ; à gauche ce qui ouvre une autre page
+  // (Sécurité, Assistants IA, Cet appareil), à droite les choix faits sur
+  // place (Apparence, Langue) et « Se déconnecter ». L'écran est redessiné
+  // quand on passe du téléphone à l'ordinateur (app.js).
+  const content = onPc()
+    ? [identity, h('div', { class: 'account__cols' },
+      h('div', { class: 'account__col' }, security, assistants, thisDevice),
+      h('div', { class: 'account__col' }, appearance, languageBlock(), logout))]
+    : [identity, security, appearance, languageBlock(), assistants, thisDevice, logout];
+
   return h('div', { class: 'screen' },
     topbar(t('compte.titre'), goParent),
-    h('div', { class: 'body' },
-      h('div', { class: 'card account' },
-        avatar(user.displayName, { large: true }),
-        h('div', { class: 'grow' }, h('p', { class: 'row__title' }, user.displayName), h('p', { class: 'row__sub' }, user.username ? t('compte.identifiant', { username: user.username }) : t('compte.connecte'))),
-        roleChip(user)),
-      h('h2', { class: 'section-title' }, t('compte.securite')),
-      // Session ouverte avec le fournisseur d'identité (« Connecté avec … »), ou
-      // compte « … seulement » (choisi par l'Admin : passwordLogin faux) : le
-      // mot de passe et la double authentification se gèrent chez le
-      // fournisseur d'identité (le serveur refuse aussi de les changer) ;
-      // sinon, comme avant
-      user.loginMethod === 'oidc' || user.passwordLogin === false
-        ? h('div', { class: 'group' },
-          row({ iconName: 'shield', title: t('compte.fournisseur.connecte', { provider }), sub: t('compte.fournisseur.detail', { provider }) }))
-        : h('div', { class: 'group' },
-          row({ iconName: 'lock', title: t('compte.motDePasse.titre'), sub: t('compte.motDePasse.detail'), onClick: () => navigate('password') }),
-          twoFactorRow),
-      h('h2', { class: 'section-title' }, t('compte.apparence')),
-      h('div', { class: 'group group--pad' }, h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': t('compte.theme') }, options)),
-      languageBlock(),
-      // Accès des assistants IA : seulement s'il est activé sur le serveur,
-      // et autorisé à ce compte par l'Admin (case « Assistants IA »,
-      // docs/cadrage-comptes.md, étape 2 ; relue à chaque synchronisation)
-      user.claudeUrl && allowedNow().mcp ? [
-        h('h2', { class: 'section-title' }, t('compte.claude')),
-        h('div', { class: 'group' },
-          row({ iconName: 'link', title: t('compte.claude.connexions'), sub: t('compte.claude.connexions.detail'), onClick: () => navigate('claudeConnections') })),
-      ] : null,
-      // Données gardées sur ce téléphone : remise à zéro si elles semblent
-      // abîmées (tout est rechargé depuis le serveur). Sur ordinateur, « Cet
-      // appareil » (décision du propriétaire du 10 novembre 2026) ; le
-      // téléphone garde « Ce téléphone ».
-      h('h2', { class: 'section-title' }, device().section),
-      h('div', { class: 'group' },
-        row({ iconName: 'sync', title: device().reset, sub: t('compte.appareil.reinitialiser.detail'), onClick: resetPhone })),
-      // Se déconnecter : tout en bas, à part du reste
-      h('div', { class: 'account__logout' },
-        h('button', { class: 'btn btn--secondary btn--block', type: 'button', onClick: () => confirmLogOut() }, icon('logout', 'icon--sm'), t('compte.deconnexion')))));
+    h('div', { class: 'body' }, content));
 }
 
 // « Se déconnecter » : sur le téléphone, une confirmation d'abord (décision

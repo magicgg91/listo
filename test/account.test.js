@@ -51,17 +51,27 @@ test('Réglages : la carte du compte est un bouton qui ouvre « Mon compte »', 
 test('« Mon compte » : identité, puis Sécurité, Apparence, Ce téléphone, dans cet ordre', () => {
   const screen = body(account, 'renderAccount');
   // Textes sortis du code (étape 2 des langues) : leurs noms, et leur texte français
-  const order = ["topbar(t('compte.titre')", 'roleChip(user)', "t('compte.securite')", "title: t('compte.motDePasse.titre')", 'twoFactorRow)', "t('compte.apparence')", "'aria-label': t('compte.theme')", 'device().section', 'title: device().reset', "t('compte.deconnexion')"];
+  const order = ['roleChip(user)', "t('compte.securite')", "title: t('compte.motDePasse.titre')", 'twoFactorRow)', "t('compte.apparence')", "'aria-label': t('compte.theme')", 'device().section', 'title: device().reset', "t('compte.deconnexion')"];
   assert.equal(fr['compte.titre'], 'Mon compte');
   assert.equal(fr['compte.securite'], 'Sécurité');
   assert.equal(fr['compte.motDePasse.titre'], 'Mot de passe');
   assert.equal(fr['compte.apparence'], 'Apparence');
   assert.equal(fr['compte.theme'], 'Thème');
   assert.equal(fr['compte.deconnexion'], 'Se déconnecter');
-  const view = screen.slice(screen.indexOf("return h('div', { class: 'screen' }"));
+  const view = screen.slice(screen.indexOf('const identity = '));
   const positions = order.map((text) => view.indexOf(text));
   for (const [i, text] of order.entries()) assert.ok(positions[i] >= 0, text);
   assert.deepEqual([...positions].sort((a, b) => a - b), positions, 'ordre');
+  // Téléphone : les blocs les uns sous les autres, dans l'ordre d'avant.
+  // Ordinateur (6 décembre 2026, variante A) : l'identité, puis deux
+  // colonnes, à gauche ce qui ouvre une page, à droite les choix sur place
+  assert.ok(screen.includes(': [identity, security, appearance, languageBlock(), assistants, thisDevice, logout];'), 'téléphone');
+  assert.match(screen, /const content = onPc\(\)\s*\? \[identity, h\('div', \{ class: 'account__cols' \},\s*h\('div', \{ class: 'account__col' \}, security, assistants, thisDevice\),\s*h\('div', \{ class: 'account__col' \}, appearance, languageBlock\(\), logout\)\)\]/);
+  assert.ok(screen.includes("topbar(t('compte.titre'), goParent),\n    h('div', { class: 'body' }, content));"), 'écran');
+  // Deux colonnes à partir de 1 200 px seulement, et jamais sur le téléphone
+  const css = fs.readFileSync(new URL('../public/css/app.css', import.meta.url), 'utf8');
+  assert.match(css, /@media \(min-width: 1200px\) \{\s*\.app--pc \.account__cols \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.doesNotMatch(css.replace(/\.app--pc [^{]*\{[^}]*\}/g, ''), /account__col/);
   // (flèche « < » : l'écran parent, Réglages ; parents.js, test/parents.test.js)
   assert.ok(screen.includes("topbar(t('compte.titre'), goParent)"), 'retour vers Réglages');
   // Thème : écrit data-theme et se mémorise (theme.js), effet immédiat

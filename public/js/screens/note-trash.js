@@ -19,7 +19,7 @@ import { trashDaysLeft } from '../notes.js';
 import * as actions from '../actions.js';
 import { t } from '../i18n.js';
 import { trashed, titleOf } from './notes.js';
-import { trashPanel, trashRow, deletedText, trashEmpty, purgeQuestion, emptyQuestion } from './trash-parts.js';
+import { trashPanel, trashRow, trashGroup, deletedText, trashEmpty, purgeQuestion, emptyQuestion } from './trash-parts.js';
 
 // Contenu de l'onglet : renvoie { panel, count } ; count() donne le nombre
 // de notes de la corbeille (null tant que la copie locale n'est pas
@@ -63,7 +63,7 @@ export function noteTrash(onLeave, onCount = () => {}) {
     view.tools.hidden = notes.length === 0;
     view.count.textContent = t('notes.nombre', { count: notes.length });
     if (!notes.length) replace(view.content, trashEmpty('trash', t('notes.corbeille.vide.titre'), t('notes.corbeille.vide.texte')));
-    else replace(view.content, h('div', { class: 'group' }, notes.map(row)));
+    else replace(view.content, trashGroup(notes.map(row)));
     onCount();
   };
   const idle = drawWhenIdle(view.panel, draw);

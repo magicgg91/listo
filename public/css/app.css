@@ -784,3 +784,28 @@ html[data-keyboard] .toast--low { bottom: var(--space-3); }
    de choix */
 .kform { display: flex; flex-direction: column; gap: var(--space-2); }
 .kform__more { margin-top: var(--space-2); }
+
+/* Ordinateur : « Mon compte » en deux colonnes (décision du propriétaire du
+   6 décembre 2026, variante A) : l'identité en haut, puis à gauche ce qui
+   ouvre une autre page, à droite les choix faits sur place et « Se
+   déconnecter ». Le téléphone n'a pas ces blocs (account.js). En dessous de
+   1 200 px, les colonnes seraient trop étroites pour les choix « Clair,
+   Sombre, Auto » : les blocs restent les uns sous les autres. */
+@media (min-width: 1200px) {
+  .app--pc .account__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; align-items: start; }
+}
+
+/* Ordinateur : la Corbeille en tableau (décision du propriétaire du
+   6 décembre 2026, variante A) : une ligne par élément, colonnes Nom,
+   Détails (les autres lignes d'information, jointes par « · »), Suppression
+   (« Supprimée le … · encore … ») et les boutons, d'une largeur fixe pour que
+   les colonnes restent alignées d'une ligne à l'autre ; ligne de titres en
+   tête (.trash-row--head, trashGroup). Le téléphone ne change pas. */
+.app--pc .trash-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 2.5fr) 152px; column-gap: var(--space-2); min-height: 56px; padding: 8px 12px 8px var(--space-2); }
+.app--pc .trash-row > * { grid-row: 1; }
+.app--pc .trash-row__title { grid-column: 1; }
+.app--pc .trash-row__meta { grid-column: 2; }
+.app--pc .trash-row__meta--deleted { grid-column: 3; }
+.app--pc .trash-row__actions { grid-column: 4; justify-content: flex-end; }
+.app--pc .trash-row--head { min-height: 0; padding-top: 10px; padding-bottom: 8px; }
+.app--pc .trash-row--head > * { font-size: var(--text-sm); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-text-2); }

@@ -21,6 +21,10 @@ export default {
   'corbeille.vider': 'Vider la corbeille',
   'corbeille.vider.question': 'Vider la corbeille ?',
   'corbeille.vider.confirmer': 'Vider',
+  // Ordinateur : titres des colonnes de la Corbeille (trashGroup)
+  'corbeille.colonne.nom': 'Nom',
+  'corbeille.colonne.details': 'Détails',
+  'corbeille.colonne.suppression': 'Suppression',
   'corbeille.restaurer': 'Restaurer',
   'corbeille.definitif': 'Supprimer définitivement',
   'corbeille.definitif.label': 'Supprimer définitivement « {name} »',

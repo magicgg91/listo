@@ -77,7 +77,7 @@
 - Fenêtre de regroupement des modifications : 60 s. Le propriétaire a trouvé le délai normal après essai ; raccourcir (par exemple 20 s) était proposé. À confirmer s'il le souhaite.
 - Résumé des échéances : limite de midi pour l'envoi tardif au redémarrage ; proposée par Claude Code et passée avec la fusion. À confirmer.
 - Notifier aussi la décoche et la suppression : non retenu pour l'instant ; à décider si le propriétaire le demande.
-- Section « Cet appareil » de Mon compte et pages Corbeille / Mon compte sur ordinateur : présentation téléphone conservée ; un habillage ordinateur dédié reste possible. À confirmer.
+- Section « Cet appareil » de Mon compte et pages Corbeille / Mon compte sur ordinateur : tranché le 6 décembre 2026 (variante A des maquettes) : « Mon compte » en deux colonnes à partir de 1 200 px, Corbeille en tableau ; voir le cahier des charges, « Sur ordinateur ».
 - Navigateurs Samsung Internet, Opera, Brave : aucune documentation officielle trouvée ; supposés passer par l'adresse de Google (déjà autorisée). À confirmer par essai.
 - Pages GitHub : réglage « Settings › Pages › Source : GitHub Actions » à faire par le propriétaire ; non confirmé dans cette conversation (il diffuse pourtant le lien).
 - Annonce aux proches : deux versions rédigées (voir plus bas) ; envoi non confirmé.
@@ -124,7 +124,7 @@ Réponses données après l'intégration de cette passation au dépôt :
 1. Regroupement des modifications : 60 s, gardé.
 2. Résumé des échéances : la limite de midi pour l'envoi tardif au redémarrage est gardée.
 3. Décoche et suppression : pas de notification.
-4. Mon compte, « Cet appareil » et Corbeille sur ordinateur : présentation du téléphone gardée.
+4. Mon compte, « Cet appareil » et Corbeille sur ordinateur : présentation du téléphone gardée jusqu'au 6 décembre 2026, puis habillage propre à l'ordinateur (deux colonnes, tableau).
 5. Samsung Internet, Opera, Brave : à voir plus tard, par un essai.
 6. GitHub Pages : réglage « Source : GitHub Actions » fait.
 7. Annonce aux proches : envoyée.

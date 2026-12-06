@@ -26,7 +26,7 @@ import { toast, confirmDialog } from '../ui.js';
 import { TYPE_LABELS } from '../list-types.js';
 import { countItems } from '../words.js';
 import { t } from '../i18n.js';
-import { trashPanel, trashRow, deletedText, trashEmpty, purgeQuestion, emptyQuestion } from './trash-parts.js';
+import { trashPanel, trashRow, trashGroup, deletedText, trashEmpty, purgeQuestion, emptyQuestion } from './trash-parts.js';
 
 export const offlineRestore = () => t('corbeille.horsLigne.restaurer');
 
@@ -119,7 +119,7 @@ export function listTrash(onLeave, onCount = () => {}) {
     view.tools.hidden = lists.length === 0;
     view.count.textContent = t('corbeille.nombre', { count: lists.length });
     replace(view.content, lists.length
-      ? h('div', { class: 'group' }, lists.map(row))
+      ? trashGroup(lists.map(row))
       : trashEmpty('trash', t('corbeille.vide.titre'), t('corbeille.vide.texte')));
     paintOnline();
     onCount();

@@ -22,7 +22,7 @@ import { repeats } from '../appointments.js';
 import { trashedAppointments } from '../appointment-store.js';
 import * as appointmentActions from '../appointment-actions.js';
 import { t } from '../i18n.js';
-import { trashPanel, trashRow, deletedText, trashEmpty, purgeQuestion, emptyQuestion } from './trash-parts.js';
+import { trashPanel, trashRow, trashGroup, deletedText, trashEmpty, purgeQuestion, emptyQuestion } from './trash-parts.js';
 
 // Mes rendez-vous de la corbeille, le plus récemment supprimé d'abord
 const trashed = () => trashedAppointments(app.data).sort((a, b) => String(b.deletedAt).localeCompare(String(a.deletedAt)));
@@ -62,7 +62,7 @@ export function appointmentTrash(onLeave, onCount = () => {}) {
     view.tools.hidden = list.length === 0;
     view.count.textContent = t('agenda.corbeille.nombre', { count: list.length });
     if (!list.length) replace(view.content, trashEmpty('trash', t('agenda.corbeille.vide.titre'), t('agenda.corbeille.vide.texte')));
-    else replace(view.content, h('div', { class: 'group' }, list.map(row)));
+    else replace(view.content, trashGroup(list.map(row)));
     onCount();
   };
   const idle = drawWhenIdle(view.panel, draw);

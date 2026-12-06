@@ -285,9 +285,12 @@ test('Réglages (ordinateur) : même rangement que sur le téléphone ; carte «
   assert.match(account, /h\('h2', \{ class: 'section-title' \}, t\('compte\.apparence'\)\),/);
   assert.match(account, /user\.claudeUrl && allowedNow\(\)\.mcp \? \[\s*h\('h2', \{ class: 'section-title' \}, t\('compte\.claude'\)\),/);
   // Seule différence (décision du 10 novembre 2026) : « Cet appareil » sur ordinateur
-  // Deux différences seulement : « Cet appareil », et la confirmation de
-  // « Se déconnecter », sur le téléphone seulement (décision du 11 novembre 2026)
-  assert.equal((account.match(/onPc\(\)/g) ?? []).length, 2);
+  // Trois différences seulement : « Cet appareil », la confirmation de
+  // « Se déconnecter », sur le téléphone seulement (décision du 11 novembre
+  // 2026), et les deux colonnes de l'ordinateur (6 décembre 2026 : mêmes
+  // blocs, rangés autrement ; test/account.test.js)
+  assert.equal((account.match(/onPc\(\)/g) ?? []).length, 3);
+  assert.match(account, /const content = onPc\(\)\s*\? \[identity, h\('div', \{ class: 'account__cols' \},/);
   assert.match(account, /if \(!onPc\(\) && !pendingCount\(\)\) \{/);
   assert.match(account, /return onPc\(\)\s*\? \{ section: t\('compte\.appareil\.pc'\), reset: t\('compte\.appareil\.pc\.reinitialiser'\), question: t\('compte\.appareil\.pc\.reinitialiser\.question'\), text: t\('compte\.appareil\.pc\.reinitialiser\.texte'\) \}\s*: \{ section: t\('compte\.appareil\.telephone'\)/);
   // Téléphone : plus de section « Clavier » (rien de nouveau)

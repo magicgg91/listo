@@ -30,7 +30,7 @@ import { t, formatDate } from '../i18n.js';
 import { projectRights } from '../projects.js';
 import { trashedProjects, deletedCards, trashDays } from '../project-view.js';
 import * as projectActions from '../project-actions.js';
-import { trashPanel, trashRow, deletedText, trashEmpty, purgeQuestion, emptyQuestion } from './trash-parts.js';
+import { trashPanel, trashRow, trashGroup, metaLines, deletedLine, deletedText, trashEmpty, purgeQuestion, emptyQuestion } from './trash-parts.js';
 import { liveProject, rightsOn, projectGone } from './project.js';
 import { topbar } from './settings.js';
 
@@ -74,7 +74,7 @@ export function projectTrash(onLeave, onCount = () => {}) {
     name: project.name,
     meta: [
       // (« Supprimé » : un projet ; même date courte que les listes et les notes)
-      t('projets.corbeille.ligne', { date: formatDate(new Date(project.deletedAt), { day: 'numeric', month: 'short' }), count: trashDays(project.deletedAt) }),
+      deletedLine(t('projets.corbeille.ligne', { date: formatDate(new Date(project.deletedAt), { day: 'numeric', month: 'short' }), count: trashDays(project.deletedAt) })),
       t('projets.corbeille.infos', { count: project.cardCount ?? 0 }),
       project.memberCount ? t('projets.corbeille.partage', { count: project.memberCount }) : null,
     ],
@@ -97,7 +97,7 @@ export function projectTrash(onLeave, onCount = () => {}) {
     view.tools.hidden = !projects.length;
     view.count.textContent = t('projets.corbeille.nombre', { count: projects.length });
     replace(view.content, projects.length
-      ? h('div', { class: 'group' }, projects.map(row))
+      ? trashGroup(projects.map(row))
       : trashEmpty('kanban', t('projets.corbeille.vide.titre'), t('projets.corbeille.vide.texte')));
     onCount();
   };
@@ -135,7 +135,7 @@ export function renderProjectTrash(projectId, onLeave) {
     const meta = [
       card.deletedColumnName ? t('projets.cartes.colonne', { name: card.deletedColumnName }) : null,
       card.deletedByName
-        ? t('projets.cartes.supprimeePar', { name: card.deletedByName, date, count: trashDays(card.deletedAt) })
+        ? deletedLine(t('projets.cartes.supprimeePar', { name: card.deletedByName, date, count: trashDays(card.deletedAt) }))
         : deletedText(card.deletedAt, trashDays(card.deletedAt)),
     ];
     if (can.restore || owner) {
@@ -153,7 +153,7 @@ export function renderProjectTrash(projectId, onLeave) {
     }
     return h('div', { class: 'trash-row' },
       h('span', { class: 'trash-row__title' }, card.title),
-      meta.filter(Boolean).map((text) => h('span', { class: 'trash-row__meta' }, text)));
+      metaLines(meta));
   };
 
   const draw = () => {
@@ -175,7 +175,7 @@ export function renderProjectTrash(projectId, onLeave) {
         owner ? h('button', { class: 'cart__action cart__action--danger', type: 'button', 'data-trash-action': 'empty', onClick: () => emptyTrash(project) },
           icon('trash', 'icon--sm'), t('corbeille.vider')) : null) : null,
       cards.length
-        ? h('div', { class: 'group' }, cards.map((card) => row(project, card)))
+        ? trashGroup(cards.map((card) => row(project, card)))
         : trashEmpty('trash', t('projets.cartes.vide.titre'), t('projets.cartes.vide.texte')));
   };
   const idle = drawWhenIdle(body, draw);

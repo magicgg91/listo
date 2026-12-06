@@ -322,12 +322,12 @@ test('les deux onglets de la Corbeille : le même contenu compact (morceaux comm
   const lists = code('public/js/screens/trash.js');
   const notes = code('public/js/screens/note-trash.js');
   for (const [name, screen] of [['listes', lists], ['notes', notes]]) {
-    assert.match(screen, /import \{ trashPanel, trashRow, deletedText, trashEmpty, purgeQuestion, emptyQuestion \} from '\.\/trash-parts\.js';/, name);
+    assert.match(screen, /import \{ trashPanel, trashRow, trashGroup, deletedText, trashEmpty, purgeQuestion, emptyQuestion \} from '\.\/trash-parts\.js';/, name);
     assert.match(screen, /trashPanel\(\{ intro: t\('/, name);
     assert.match(screen, /return \{ panel: view\.panel, count: \(\) => /, name);
     assert.match(screen, /trashRow\(\{/, name);
     assert.match(screen, /deletedText\(/, name);
-    assert.match(screen, /h\('div', \{ class: 'group' \}, /, name);
+    assert.match(screen, /trashGroup\(/, name);
     assert.doesNotMatch(screen, /innerHTML|outerHTML|insertAdjacentHTML|\.focus\(|note-trash|trash__|row__icon/, name);
   }
   assert.doesNotMatch(parts, /innerHTML|outerHTML|insertAdjacentHTML|\.focus\(/);
@@ -339,7 +339,7 @@ test('les deux onglets de la Corbeille : le même contenu compact (morceaux comm
   // Ligne : titre, poubelle rouge nommée, « Restaurer » nommé, lignes d'information
   assert.match(parts, /h\('button', \{ class: 'icon-btn trash-row__purge', type: 'button', 'data-trash-action': 'purge', 'aria-label': t\('corbeille\.definitif\.label', \{ name \}\), onClick: onPurge \}, icon\('trash'\)\)/);
   assert.match(parts, /h\('button', \{ class: 'btn btn--sm btn--secondary', type: 'button', 'data-trash-action': 'restore', 'aria-label': restoreLabel, onClick: onRestore \}, t\('corbeille\.restaurer'\)\)/);
-  assert.match(parts, /meta\.filter\(Boolean\)\.map\(\(line\) => h\('span', \{ class: 'trash-row__meta' \}, line\)\)/);
+  assert.match(parts, /lines\.map\(\(line\) => \(typeof line === 'string'\s*\? h\('span', \{ class: 'trash-row__meta' \}, line\)/);
   assert.match(parts, /formatDate\(new Date\(deletedAt\), \{ day: 'numeric', month: 'short' \}\)/);
   assert.match(lists, /t\('corbeille\.liste', \{ type: TYPE_LABELS\[list\.type\] \?\? '', items: countItems\(list\.itemCount, \{ type: list\.type \}\) \}\)/);
   assert.match(notes, /shared\(note\) \? t\('notes\.corbeille\.partagee', \{ count: shared\(note\) \}\) : null,\s*deletedText\(note\.deletedAt, trashDaysLeft\(note\.deletedAt\)\),/);
@@ -534,4 +534,36 @@ test('liste d\'envies : la supprimer définitivement ne transmet rien au bénéf
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM reservations').pluck().get(), 0, 'réservations effacées avec la liste');
   const line = h.app.logs.find((l) => /list_purged/.test(l));
   assert.ok(line && !/marie|Vélo|reserv/i.test(line), line);
+});
+
+test('Corbeille sur ordinateur : un tableau (Nom, Détails, Suppression, boutons), le téléphone inchangé (6 décembre 2026, variante A)', () => {
+  const parts = code('public/js/screens/trash-parts.js');
+  // Ligne de titres seulement sur ordinateur, cachée aux lecteurs d'écran
+  assert.match(parts, /const head = onPc\(\)\s*\? h\('div', \{ class: 'trash-row trash-row--head', 'aria-hidden': 'true' \},/);
+  assert.match(parts, /: null;\s*return h\('div', \{ class: 'group' \}, head, rows\);/);
+  for (const key of ['nom', 'details', 'suppression']) {
+    assert.match(parts, new RegExp(`t\\('corbeille\\.colonne\\.${key}'\\)`), key);
+  }
+  assert.deepEqual([fr['corbeille.colonne.nom'], fr['corbeille.colonne.details'], fr['corbeille.colonne.suppression']], ['Nom', 'Détails', 'Suppression']);
+  assert.deepEqual([en['corbeille.colonne.nom'], en['corbeille.colonne.details'], en['corbeille.colonne.suppression']], ['Name', 'Details', 'Deleted']);
+  // Ordinateur : les autres lignes jointes dans « Détails », la ligne de
+  // suppression dans sa colonne ; téléphone : une ligne chacune, dans l'ordre
+  assert.match(parts, /if \(!onPc\(\)\) \{\s*return lines\.map\(/);
+  assert.match(parts, /const details = lines\.filter\(\(line\) => typeof line === 'string'\)\.join\(' · '\);/);
+  assert.match(parts, /export const deletedText = \(deletedAt, daysLeft\) =>\s*deletedLine\(t\('corbeille\.ligne'/);
+  // Les cinq corbeilles passent par la même carte, et la ligne de
+  // suppression est toujours marquée
+  const screens = ['trash.js', 'note-trash.js', 'project-trash.js', 'appointment-trash.js'].map((file) => code(`public/js/screens/${file}`));
+  for (const screen of screens) {
+    assert.match(screen, /trashGroup\(/);
+    assert.doesNotMatch(screen, /h\('div', \{ class: 'group' \}, [a-z]+\.map/);
+  }
+  const projects = screens[2];
+  assert.match(projects, /deletedLine\(t\('projets\.corbeille\.ligne'/);
+  assert.match(projects, /deletedLine\(t\('projets\.cartes\.supprimeePar'/);
+  assert.equal((projects.match(/trashGroup\(/g) ?? []).length, 2, 'projets et cartes supprimées');
+  // CSS : seulement sous .app--pc ; boutons d'une largeur fixe pour aligner les colonnes
+  const css = read('public/css/app.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /\.app--pc \.trash-row \{ grid-template-columns: minmax\(0, 2fr\) minmax\(0, 1\.5fr\) minmax\(0, 2\.5fr\) 152px;/);
+  assert.doesNotMatch(css.replace(/\.app--pc [^{]*\{[^}]*\}/g, ''), /trash-row--head|trash-row__meta--deleted/);
 });

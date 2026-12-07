@@ -768,7 +768,9 @@
 .pc-panel__heading { flex: 1; min-width: 0; }
 .pc-panel__foot--end { justify-content: flex-end; }
 .pc-panel__body .dialog__text { margin: 0; }
-.pc-panel__body > .stack, .pc-panel__body > form { flex: none; }
+/* Blocs de la fenêtre à leur hauteur : la fenêtre défile, jamais un bloc
+   coupé (une longue liste .group d'étiquettes ou de personnes) */
+.pc-panel__body > .stack, .pc-panel__body > form, .pc-panel__body > .group { flex: none; }
 /* Formulaire d'un écran (« Nouvelle liste », « Modifier la liste ») dans une
    fenêtre : sa barre du haut est remplacée par l'en-tête de la fenêtre ; ses
    champs défilent, son pied (« Enregistrer ») reste en bas */

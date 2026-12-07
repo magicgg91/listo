@@ -822,7 +822,8 @@ function renderBoard(projectId, onLeave) {
         return face;
       }));
     let foot = null;
-    if (rights.createCards && !isSearching(query)) {
+    // (gardé pendant la recherche : on peut toujours ajouter une carte)
+    if (rights.createCards) {
       if (adding === column.id) {
         const field = h('input', { class: 'input', type: 'text', maxlength: String(CARD_TITLE_MAX), autocomplete: 'off', placeholder: t('projets.carte.titreNouvelle'), 'aria-label': t('projets.ajouterDans', { name: column.name }) });
         field.addEventListener('keydown', (event) => {

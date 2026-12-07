@@ -283,7 +283,7 @@ export default {
         { sub: 'Labels' },
         'A label sorts a note: ‘Recipes’, ‘Holidays’, ‘Home’… Labels are shared by the whole household: everyone can create some and pick from other people\'s. A name exists only once, ignoring capitals and accents: ‘Home’, ‘home’ and ‘HOME’ are the same label.',
         { ul: [
-          'Putting labels on a note: “Label” with its “+”, under the note\'s title (or the note\'s ⋮ menu, “Labels”). Tick the ones that fit, 10 at most per note; untick to remove. This also works offline.',
+          'Putting labels on a note: “Label” with its “+”, under the note\'s title (or the note\'s ⋮ menu, “Labels”). The labels show as badges, in two columns (three on a computer): tap the ones that fit (a tick and an outline show the chosen ones), 10 at most per note; tap one again to remove it. This also works offline.',
           'Creating a label: type its name in the field of the same window. If that name already exists, Listo offers it instead of creating a second one; otherwise, choose one of eight colors, then “Create”. Creating needs a connection (30 characters at most).',
           'A note\'s labels are the same for everyone who sees it. The owner and “Can edit” change them; “Read only” only sees them. Changing labels is quiet: nothing new and no notification for the others, and the note does not show ‘Edited by Léa’.',
           'On the “Notes” screen, a note\'s labels are at the bottom of its card, to the left of the people\'s badges. Above the cards, “All” and the labels of your notes act as a filter: tap one to see only its notes (the choice is kept on this device, and combines with the search).',

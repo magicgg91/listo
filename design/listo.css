@@ -768,7 +768,9 @@
 .pc-panel__heading { flex: 1; min-width: 0; }
 .pc-panel__foot--end { justify-content: flex-end; }
 .pc-panel__body .dialog__text { margin: 0; }
-.pc-panel__body > .stack, .pc-panel__body > form { flex: none; }
+/* Blocs de la fenêtre à leur hauteur : la fenêtre défile, jamais un bloc
+   coupé (une longue liste .group d'étiquettes ou de personnes) */
+.pc-panel__body > .stack, .pc-panel__body > form, .pc-panel__body > .group { flex: none; }
 /* Formulaire d'un écran (« Nouvelle liste », « Modifier la liste ») dans une
    fenêtre : sa barre du haut est remplacée par l'en-tête de la fenêtre ; ses
    champs défilent, son pied (« Enregistrer ») reste en bas */
@@ -1382,7 +1384,7 @@ html:has(.home-scroll.scroll--fits), html:has(.home-scroll.scroll--fits) body { 
      une coche ET un contour (jamais la couleur seule). Téléphone : sous la
      barre du haut, défile de côté ; ordinateur : dans la ligne sous le titre,
      passe à la ligne.
-   - Feuille « Étiquettes » : lignes .tick-row (case et étiquette), phrase
+   - Feuille « Étiquettes » : pastilles à choisir (.pick-grid, 16.69), phrase
      .label-sheet__hint, palette .label-palette (role="radiogroup" : huit
      ronds .label-swatch de 44 px, le nom dans aria-label ; choisi : anneau
      de l'encre), aperçu, bouton « Créer « Jardin » ».
@@ -1418,7 +1420,6 @@ html:has(.home-scroll.scroll--fits), html:has(.home-scroll.scroll--fits) body { 
 .app--pc .label-filter__opt .label { height: 28px; padding: 0 10px; }
 .label-sheet__hint { margin: 8px 2px 4px; font-size: var(--text-sm); color: var(--color-text-2); }
 .label-sheet__title { margin: 16px 0 4px; font-weight: 700; }
-.label-sheet .tick-row { padding: 0 4px; }
 .label-sheet__limit { margin: 8px 2px 0; font-size: var(--text-sm); color: var(--color-text-2); }
 .label-palette { display: flex; flex-wrap: wrap; justify-content: space-between; margin: 4px -4px 0; }
 .app--pc .label-palette { justify-content: flex-start; gap: 4px; }
@@ -2676,6 +2677,35 @@ span.nf-task__box::after { display: none; }
 .menu__place .segmented__opt { min-height: 32px; padding: 0 12px; white-space: nowrap; }
 /* Le menu s'élargit pour garder « En haut | En bas » sur une seule ligne */
 .menu__place-label { white-space: nowrap; }
+
+/* 16.69 Choix en pastilles (maquettes validées par le propriétaire le
+   7 décembre 2026) : étiquettes et personnes d'une carte, étiquettes d'une
+   note. Plus de lignes à case : une grille .pick-grid de deux colonnes sur
+   le téléphone, trois sur l'ordinateur, chaque choix est un bouton .pick
+   (role="checkbox", aria-checked) qui prend toute sa case.
+   - Étiquette : la pastille .label du kit, haute de 40 px (34 px sur
+     l'ordinateur ; zone touchée de 44 px au moins), le nom passe à la ligne
+     plutôt que d'être coupé. Choisie : une coche à la place du point et un
+     contour de l'encre de sa couleur (jamais la couleur seule).
+   - Personne (.pick--person) : pastille grise, initiale, prénom (passe à la
+     ligne). Choisie : contour et fond bleus (accent) et une coche à droite.
+   - Une phrase dans la grille (aucune étiquette) prend toute la largeur. */
+.pick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.app--pc .pick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pick-grid > :not(.pick) { grid-column: 1 / -1; }
+.pick { display: flex; align-items: center; min-width: 0; min-height: var(--tap-min); padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+.pick .label { width: 100%; height: auto; min-height: 40px; padding: 6px 12px; border: 2px solid transparent; white-space: normal; line-height: 1.2; }
+.pick .label__name { overflow-wrap: anywhere; }
+.pick .label .icon { flex: none; width: 16px; height: 16px; stroke-width: 3; }
+.pick[aria-checked="true"] .label { border-color: var(--label-ink); }
+.pick[aria-checked="true"] .label::before { display: none; }
+.pick--person { gap: 8px; width: 100%; padding: 4px 10px 4px 6px; border: 2px solid transparent; border-radius: var(--radius-pill); background: var(--color-neutral-soft); color: var(--color-text); font-size: var(--text-sm); font-weight: 600; line-height: 1.2; }
+.pick--person .avatar { width: 28px; height: 28px; border: 0; font-size: 12px; }
+.pick__name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pick--person .icon { flex: none; width: 16px; height: 16px; stroke-width: 3; color: var(--color-accent-ink); }
+.pick--person[aria-checked="true"] { border-color: var(--color-accent-ink); background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.app--pc .pick { min-height: 36px; }
+.app--pc .pick .label { min-height: 34px; }
 
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }

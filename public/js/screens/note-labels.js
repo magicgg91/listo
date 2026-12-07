@@ -70,6 +70,20 @@ export function labelChip(label, { extra = null, role = null, content = null, co
     count === null ? null : h('span', { class: 'label__count', 'aria-hidden': 'true' }, String(count)));
 }
 
+// Pastille à choisir (kit 16.69) : un bouton role="checkbox" qui porte la
+// pastille de l'étiquette ; choisie (setPicked) : une coche à la place du
+// point et un contour (jamais la couleur seule). Étiquettes d'une note et
+// d'une carte de projet
+export function labelPick(label, onClick, attrs = {}) {
+  return h('button', { class: 'pick', type: 'button', role: 'checkbox', 'aria-checked': 'false', ...attrs, onClick }, labelChip(label));
+}
+export function setPicked(button, on) {
+  button.setAttribute('aria-checked', String(on));
+  const chip = button.querySelector('.label');
+  chip?.querySelector(':scope > .icon')?.remove();
+  if (on) chip?.prepend(icon('check'));
+}
+
 // Rangée des étiquettes d'une carte ou d'une note : une liste (nommée
 // « Étiquettes ») de pastilles ; null s'il n'y en a aucune
 export function labelList(labels, extraClass = '') {
@@ -164,22 +178,16 @@ export function openNoteLabelsSheet(noteId) {
     actions.setNoteLabels(noteId, [...ids]);
   }
 
-  // Une ligne : case et pastille ; la case est mise à jour sur place
-  // (le focus reste sur la ligne touchée au clavier)
+  // Une pastille à choisir ; son état est mis à jour sur place (le focus
+  // reste sur la pastille touchée au clavier)
   function row(label) {
-    const tick = h('span', { class: 'tick', 'aria-hidden': 'true' });
-    const line = h('button', { class: 'tick-row', type: 'button', role: 'checkbox', onClick: () => toggle(label) }, tick, labelChip(label));
-    rows.set(label.id, { line, tick });
-    return line;
+    const pick = labelPick(label, () => toggle(label));
+    rows.set(label.id, pick);
+    return pick;
   }
   function updateTicks() {
     const ids = chosen();
-    for (const [id, { line, tick }] of rows) {
-      const on = ids.has(id);
-      line.setAttribute('aria-checked', String(on));
-      tick.classList.toggle('is-on', on);
-      replace(tick, on ? icon('check') : null);
-    }
+    for (const [id, pick] of rows) setPicked(pick, ids.has(id));
   }
 
   // Nouvelle étiquette (en ligne) : créée, ou celle du même nom, puis posée
@@ -213,7 +221,7 @@ export function openNoteLabelsSheet(noteId) {
     const typed = query.trim();
     const all = (except = null) => {
       const rest = labels.filter((label) => label !== except);
-      return rest.length ? [h('p', { class: 'label-sheet__title' }, t('notes.etiquettes.toutes')), h('div', {}, rest.map(row))] : [];
+      return rest.length ? [h('p', { class: 'label-sheet__title' }, t('notes.etiquettes.toutes')), h('div', { class: 'pick-grid' }, rest.map(row))] : [];
     };
     hint.textContent = '';
     if (!typed) {
@@ -224,7 +232,7 @@ export function openNoteLabelsSheet(noteId) {
     const twin = findLabel(labels, typed);
     if (twin) {
       hint.textContent = t('notes.etiquettes.existe', { name: twin.name });
-      replace(body, h('div', {}, row(twin)), all(twin));
+      replace(body, h('div', { class: 'pick-grid' }, row(twin)), all(twin));
       return;
     }
     // Nom nouveau : celles qui le contiennent, puis la création
@@ -232,7 +240,7 @@ export function openNoteLabelsSheet(noteId) {
     const problem = labelNameProblem(typed);
     if (problem) {
       hint.textContent = t(problem === 'long' ? 'notes.etiquettes.nom.long' : 'notes.etiquettes.nom.caractere', { max: LABEL_NAME_MAX });
-      replace(body, close.length ? h('div', {}, close.map(row)) : null);
+      replace(body, close.length ? h('div', { class: 'pick-grid' }, close.map(row)) : null);
       return;
     }
     const name = cleanLabelName(typed);
@@ -243,7 +251,7 @@ export function openNoteLabelsSheet(noteId) {
     });
     const offline = !navigator.onLine;
     replace(body,
-      close.length ? h('div', {}, close.map(row)) : null,
+      close.length ? h('div', { class: 'pick-grid' }, close.map(row)) : null,
       h('p', { class: 'label-sheet__title' }, t('notes.etiquettes.nouvelle')),
       palette.element,
       h('div', { class: 'label-preview' }, preview),

@@ -363,3 +363,14 @@ test('service worker : les nouveaux fichiers sont gardés hors ligne ; aide en d
   }
   assert.match(read('public/js/help-content-en.js'), /import projets from '\.\/help-en\/projets\.js';/);
 });
+
+// Retours du propriétaire du 7 décembre 2026 (ordinateur)
+test('ordinateur : « + Ajouter une carte » reste pendant la recherche ; une fenêtre défile au lieu de couper sa liste', () => {
+  const screen = read('public/js/screens/project.js');
+  const column = screen.slice(screen.indexOf('function columnEl('), screen.indexOf('const draw = () =>', screen.indexOf('function columnEl(')));
+  assert.match(column, /if \(rights\.createCards\) \{/);
+  assert.doesNotMatch(column, /createCards && !isSearching/);
+  for (const kit of ['public/css/listo.css', 'design/listo.css']) {
+    assert.match(read(kit), /\.pc-panel__body > \.group \{ flex: none; \}|\.pc-panel__body > \.group(, [^{]+)? \{ flex: none; \}/, kit);
+  }
+});

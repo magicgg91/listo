@@ -69,7 +69,7 @@ import {
 } from '../projects.js';
 import * as projectActions from '../project-actions.js';
 import { singleKeysOn, keycap } from '../shortcuts.js';
-import { labelChip } from './note-labels.js';
+import { labelChip, labelPick, setPicked } from './note-labels.js';
 import { liveProject, rightsOn, cardLabels, cardMenuItems, openMoveSheet, duplicateCard, deleteCard, cardDue, PRIORITY_TEXTS, followItem } from './project.js';
 import { openLabelSheet } from './project-settings.js';
 import { cardDescription } from './card-description.js';
@@ -97,14 +97,15 @@ const cardGone = (projectId) => h('div', { class: 'empty' },
   h('p', { class: 'empty__text' }, t('projets.carte.introuvable.texte')),
   h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => navigate('project', { id: projectId }, { replace: true }) }, t('projets.retourProjet')));
 
-// --- Feuille « Étiquettes » d'une carte : les étiquettes du projet à cocher
-// (10 au plus) ; « Nouvelle étiquette » pour le propriétaire et « Peut
-// modifier » (elle est posée tout de suite sur la carte) ---
+// --- Feuille « Étiquettes » d'une carte : les étiquettes du projet en
+// pastilles à choisir (kit 16.69 ; 10 au plus) ; « Nouvelle étiquette » pour
+// le propriétaire et « Peut modifier » (elle est posée tout de suite sur la
+// carte) ---
 export function openCardLabelsSheet(cardId) {
   const found = () => foundCard(cardId);
   const start = found();
   if (!start || !rightsOn(start.card, start.project).edit) return null;
-  const list = h('div', { class: 'group' });
+  const list = h('div', { class: 'pick-grid' });
   const toggle = (labelId) => {
     const now = found();
     if (!now) return;
@@ -126,10 +127,9 @@ export function openCardLabelsSheet(cardId) {
     const held = list.contains(document.activeElement) ? document.activeElement.dataset.label : null;
     replace(list, (now.project.labels ?? []).length
       ? now.project.labels.map((label) => {
-        const on = chosen.has(label.id);
-        const row = h('button', { class: 'tick-row', type: 'button', role: 'checkbox', 'aria-checked': String(on), 'data-label': label.id, onClick: () => toggle(label.id) },
-          h('span', { class: `tick${on ? ' is-on' : ''}`, 'aria-hidden': 'true' }, on ? icon('check') : null), labelChip(label));
-        return row;
+        const pick = labelPick(label, () => toggle(label.id), { 'data-label': label.id });
+        setPicked(pick, chosen.has(label.id));
+        return pick;
       })
       : h('p', { class: 'kfield__empty' }, t('projets.etiquettes.aucune')));
     if (held) list.querySelector(`[data-label="${held}"]`)?.focus();
@@ -167,12 +167,13 @@ function assigneesOf(card, project) {
 }
 
 // Feuille « Personnes » d'une carte (propriétaire et « Peut modifier » ;
-// Contributeur sur une carte qu'il a créée) : les membres permis à cocher
-// (10 au plus), appliqués tout de suite ; « M'attribuer » en tête
+// Contributeur sur une carte qu'il a créée) : les membres permis en
+// pastilles à choisir (kit 16.69 ; 10 au plus), appliqués tout de suite ;
+// « M'attribuer » en tête
 export function openAssignSheet(cardId) {
   const start = foundCard(cardId);
   if (!start || !rightsOn(start.card, start.project).assign) return null;
-  const list = h('div', { class: 'group' });
+  const list = h('div', { class: 'pick-grid' });
   const apply = (ids) => {
     const now = foundCard(cardId);
     if (!now || !rightsOn(now.card, now.project).assign) return;
@@ -201,10 +202,11 @@ export function openAssignSheet(cardId) {
     me.hidden = chosen.has(app.user.id) || !people.some((m) => m.id === app.user.id);
     replace(list, people.map((member) => {
       const on = chosen.has(member.id);
-      return h('button', { class: 'tick-row', type: 'button', role: 'checkbox', 'aria-checked': String(on), 'data-person': String(member.id), onClick: () => toggle(member.id) },
-        h('span', { class: `tick${on ? ' is-on' : ''}`, 'aria-hidden': 'true' }, on ? icon('check') : null),
+      // Pastille : initiale, prénom ; choisie : coche à droite et contour
+      return h('button', { class: 'pick pick--person', type: 'button', role: 'checkbox', 'aria-checked': String(on), 'data-person': String(member.id), onClick: () => toggle(member.id) },
         avatar(member.displayName, { second: member.id !== app.user.id }),
-        h('span', {}, member.id === app.user.id ? t('projets.personnes.moi', { name: member.displayName }) : member.displayName));
+        h('span', { class: 'pick__name' }, member.id === app.user.id ? t('projets.personnes.moi', { name: member.displayName }) : member.displayName),
+        on ? icon('check') : null);
     }));
     if (held) list.querySelector(`[data-person="${held}"]`)?.focus();
   };

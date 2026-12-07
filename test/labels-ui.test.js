@@ -47,8 +47,22 @@ test('écrans : textContent seulement, jamais de HTML ; aucun curseur mis tout s
 test('noms lus : liste « Étiquettes », cases (role="checkbox"), palette (role="radiogroup", chaque couleur nommée), bouton « + Étiquette »', () => {
   const sheet = code('public/js/screens/note-labels.js');
   assert.match(sheet, /h\('span', \{ class: `labels\$\{extraClass\}`, role: 'list', 'aria-label': t\('notes\.etiquettes\.titre'\) \},\s*labels\.map\(\(label\) => labelChip\(label, \{ role: 'listitem' \}\)\)\)/);
-  assert.match(sheet, /h\('button', \{ class: 'tick-row', type: 'button', role: 'checkbox', onClick: \(\) => toggle\(label\) \}/);
-  assert.match(sheet, /line\.setAttribute\('aria-checked', String\(on\)\);/);
+  // Pastilles à choisir (kit 16.69, 7 décembre 2026) : role="checkbox",
+  // aria-checked, coche à la place du point (jamais la couleur seule)
+  assert.match(sheet, /return h\('button', \{ class: 'pick', type: 'button', role: 'checkbox', 'aria-checked': 'false', \.\.\.attrs, onClick \}, labelChip\(label\)\);/);
+  assert.match(sheet, /button\.setAttribute\('aria-checked', String\(on\)\);/);
+  assert.match(sheet, /if \(on\) chip\?\.prepend\(icon\('check'\)\);/);
+  assert.match(sheet, /const pick = labelPick\(label, \(\) => toggle\(label\)\);/);
+  assert.match(sheet, /h\('div', \{ class: 'pick-grid' \}, rest\.map\(row\)\)/);
+  const card = code('public/js/screens/project-card.js');
+  assert.match(card, /const pick = labelPick\(label, \(\) => toggle\(label\.id\), \{ 'data-label': label\.id \}\);/);
+  assert.match(card, /class: 'pick pick--person', type: 'button', role: 'checkbox', 'aria-checked': String\(on\)/);
+  assert.doesNotMatch(card, /class: 'tick-row'/);
+  for (const kit of ['public/css/listo.css', 'design/listo.css']) {
+    const css = read(kit);
+    assert.match(css, /\.app--pc \.pick-grid \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/, kit);
+    assert.match(css, /\.pick\[aria-checked="true"\] \.label \{ border-color: var\(--label-ink\); \}/, kit);
+  }
   assert.match(sheet, /h\('div', \{ class: 'label-palette', role: 'radiogroup', 'aria-label': label \}, swatches\)/);
   assert.match(sheet, /role: 'radio',\s*'aria-label': colorName\(color\),\s*'aria-checked': String\(color === current\),/);
   for (const color of LABEL_COLORS) assert.match(sheet, new RegExp(`${color}: 'notes\\.etiquettes\\.couleur\\.${color}'`), color);

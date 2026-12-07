@@ -14,6 +14,7 @@ import { computeDeadlines, deadlineBadges, deadlinesLabel, badgeText, deadlineCo
 import { matchRoute, pathFor } from '../public/js/router.js';
 import fr from '../public/js/i18n/fr.js';
 import { setLocale } from '../public/js/i18n.js';
+import { agendaTileView } from '../public/js/agenda-tile.js';
 
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 // Code sans les commentaires de fin de ligne
@@ -142,6 +143,29 @@ test('pastilles (24 novembre 2026) : rouge pour les tâches en retard, verte pou
   assert.deepEqual([badgeText(big.late), badgeText(big.today)], ['99+', '20']);
 });
 
+test('sous-tâches (7 décembre 2026) : une principale dont une sous-tâche à faire a une échéance est montrée, mais pas comptée (pastilles, tuile)', () => {
+  const s = state();
+  s.lists.set('maison', { ...s.lists.get('maison'), subtasksEnabled: true });
+  // « Arroser » (d, aujourd'hui) a deux sous-tâches : une datée aujourd'hui, une sans date
+  s.items.set('d1', { id: 'd1', listId: 'maison', name: 'Rosiers', dueDate: TODAY, priority: 'normal', checked: false, parentId: 'd' });
+  s.items.set('d2', { id: 'd2', listId: 'maison', name: 'Tomates', dueDate: null, priority: 'normal', checked: false, parentId: 'd' });
+  const shown = computeDeadlines(s, { today: TODAY }).find((g) => g.key === 'today').entries.map((e) => e.item.id);
+  assert.ok(shown.includes('d') && shown.includes('d1'), 'l\'Agenda montre la principale et sa sous-tâche datée');
+  // c, d1, j comptent ; d non (sa sous-tâche datée est comptée à sa place)
+  assert.deepEqual(deadlineBadges(s, TODAY), { late: 2, today: 3 });
+  assert.equal(deadlineCounts(s, { today: TODAY, now: '09:00' }).today, 3);
+  const tile = agendaTileView(s, null, { today: TODAY, now: '09:00', appointmentsUsed: false });
+  assert.equal(tile.counts.find((row) => row.key === 'today').count, 3);
+  // Sous-tâche datée cochée : la principale compte de nouveau (seule la sans date reste à faire)
+  s.items.set('d1', { ...s.items.get('d1'), checked: true });
+  assert.deepEqual(deadlineBadges(s, TODAY), { late: 2, today: 3 });
+  assert.ok(computeDeadlines(s, { today: TODAY }).find((g) => g.key === 'today').entries.some((e) => e.item.id === 'd'));
+  // Option « Sous-tâches » désactivée : tout à plat, chacune compte
+  s.items.set('d1', { ...s.items.get('d1'), checked: false });
+  s.lists.set('maison', { ...s.lists.get('maison'), subtasksEnabled: false });
+  assert.deepEqual(deadlineBadges(s, TODAY), { late: 2, today: 4 });
+});
+
 test('pastilles : nom lu « Échéances, 2 en retard, 1 aujourd\'hui » (seulement les nombres non nuls), en français et en anglais', () => {
   // (« Échéances » s'appelle « Agenda » depuis le 1er décembre 2026)
   assert.equal(deadlinesLabel({ late: 2, today: 1 }), 'Agenda, 2 en retard, 1 aujourd\'hui');
@@ -208,9 +232,11 @@ test('écran : cocher seulement avec le droit, par l\'opération de la liste (fi
   // (l'ancienne date revient, et chacun son tour, la personne de cette
   // fois) ; nextDueOf, undoOfRepeat et nextTurnOf ne font que calculer
   const writes = [...screen.matchAll(/actions\.(\w+)\(/g)].map((m) => m[1]);
-  assert.deepEqual([...new Set(writes)], ['nextDueOf', 'undoOfRepeat', 'nextTurnOf', 'checkItem', 'updateItem']);
+  // (subtasksOfItem et settleOf ne font que calculer aussi : sous-tâches,
+  // décisions du 7 décembre 2026)
+  assert.deepEqual([...new Set(writes)], ['nextDueOf', 'undoOfRepeat', 'nextTurnOf', 'checkItem', 'updateItem', 'subtasksOfItem', 'settleOf']);
   assert.match(screen, /if \(current && current\.dueDate === next\) actions\.updateItem\(current, before\);/);
-  assert.match(read('public/js/actions.js'), /export function checkItem\(item, checked\) \{\s*const next = checked \? nextDueOf\(item\) : null;\s*return perform\(\{ type: 'item\.check', itemId: item\.id, checked, \.\.\.\(next \? \{ nextDue: next \} : \{\}\) \}\);\s*\}/);
+  assert.match(read('public/js/actions.js'), /export function checkItem\(item, checked\) \{\s*const next = checked \? nextDueOf\(item\) : null;\s*return perform\(\{ type: 'item\.check', itemId: item\.id, checked, \.\.\.\(next \? \{ nextDue: next \} : \{\}\), \.\.\.\(checked \? parentNextDueOf\(item\) : \{\}\) \}\);\s*\}/);
   assert.doesNotMatch(screen, /fetch\(|api\.js|innerHTML/);
   // Trois .focus(), tous sur un bouton, jamais un champ (test/focus.test.js) :
   // l'autre vue (barre étroite du téléphone, après un appui), le bouton

@@ -344,7 +344,7 @@ test('écran : « Se répète » seulement avec l\'échéance, règle avec la da
   assert.match(list, /button\.setAttribute\('aria-pressed', String\(repeatDays\.includes\(Number\(button\.dataset\.day\)\)\)\)/);
   // Cocher : « Prochaine fois : … » et « Annuler » qui remet l'ancienne date (Ctrl+Z aussi)
   assert.match(list, /const next = item\.checked \? null : actions\.nextDueOf\(item\);\s*if \(next\) \{\s*checkRepeating\(item, next\);/);
-  assert.match(list, /toast\(`\$\{t\('liste\.prochaineFois', \{ date: dueDateLabel\(next\) \}\)\}\$\{who\}`/);
+  assert.match(list, /toast\(`\$\{t\('liste\.prochaineFois', \{ date: dueDateLabel\(next\) \}\)\}\$\{whoLabel\(nextPerson\)\}`/);
   assert.equal(fr['liste.prochaineFois'], 'Prochaine fois : {date}');
   assert.match(list, /if \(current && current\.dueDate === next\) actions\.updateItem\(current, before\);/);
   // « Passer cette fois » : seulement sur la règle et la date enregistrées, même calcul

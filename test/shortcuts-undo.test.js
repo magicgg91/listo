@@ -48,6 +48,35 @@ test('annulation : suppression, cochage, modification, dans l\'ordre inverse, li
   assert.equal(undoCount('L2'), 1, 'l\'autre liste garde son action');
 });
 
+test('annulation et sous-tâches (7 décembre 2026) : seules les sous-tâches cochées avec la principale sont décochées ; principale qui se répète : sa date et ses sous-tâches recochées', async () => {
+  clearUndo();
+  // Principale cochée à la main avec b (a l'était déjà) : seule b est décochée
+  const one = fakeStore([{ id: 'p', name: 'Ménage', checked: true }, { id: 'a', checked: true }, { id: 'b', checked: true }]);
+  recordUndo('S', { kind: 'check', itemId: 'p', name: 'Ménage', checked: true, children: ['b'] });
+  await undoLast('S', one.map, one.act);
+  assert.deepEqual(one.done, [['check', 'b', false]]);
+  // Sans sous-tâche cochée avec elle : le geste inverse
+  const two = fakeStore([{ id: 'p', name: 'Ménage', checked: true }]);
+  recordUndo('S', { kind: 'check', itemId: 'p', name: 'Ménage', checked: true });
+  await undoLast('S', two.map, two.act);
+  assert.deepEqual(two.done, [['check', 'p', false]]);
+  // Dernière sous-tâche cochée d'une principale qui se répète : la date revient, a est recochée (s, touchée, reste à faire)
+  const three = fakeStore([{ id: 'p', name: 'Ménage', dueDate: '2030-01-14', checked: false }, { id: 'a', checked: false }, { id: 's', checked: false }]);
+  recordUndo('S', { kind: 'update', itemId: 'p', name: 'Ménage', before: { dueDate: '2030-01-07' }, after: { dueDate: '2030-01-14' }, recheck: ['a'] });
+  assert.equal(await undoLast('S', three.map, three.act), 'Annulé : modification de « Ménage ».');
+  assert.deepEqual(three.done, [['update', 'p', { dueDate: '2030-01-07' }], ['check', 'a', true]]);
+  // La même chose après la suppression de la dernière sous-tâche à faire
+  const four = fakeStore([{ id: 'p', name: 'Ménage', dueDate: '2030-01-14', checked: false }, { id: 'a', checked: false }]);
+  recordUndo('S', { kind: 'delete', itemId: 's', name: 'Sol', settled: { itemId: 'p', before: { dueDate: '2030-01-07' }, after: { dueDate: '2030-01-14' }, recheck: ['a'] } });
+  await undoLast('S', four.map, four.act);
+  assert.deepEqual(four.done, [['restore', 's'], ['update', 'p', { dueDate: '2030-01-07' }], ['check', 'a', true]]);
+  // Principale changée entre-temps : rien n'est remis
+  const five = fakeStore([{ id: 'p', name: 'Ménage', dueDate: '2030-01-21', checked: false }, { id: 'a', checked: false }]);
+  recordUndo('S', { kind: 'update', itemId: 'p', name: 'Ménage', before: { dueDate: '2030-01-07' }, after: { dueDate: '2030-01-14' }, recheck: ['a'] });
+  assert.equal(await undoLast('S', five.map, five.act), changedMeanwhile());
+  assert.deepEqual(five.done, []);
+});
+
 test('annulation : rien n\'est écrasé si l\'article a changé entre-temps (temps réel, autre appareil)', async () => {
   clearUndo();
   const { map, done, act } = fakeStore([{ id: 'a', name: 'Café', checked: false }]);
@@ -90,8 +119,8 @@ test('annulation : les actions inverses sont les opérations habituelles (file d
   assert.match(app, /if \(!canEditList\(app\.data\.lists\.get\(listId\)\)\) \{\s*toast\(t\('application\.annulation\.lectureSeule'\)\);/);
   assert.equal(fr['application.annulation.lectureSeule'], 'Liste en lecture seule : rien n\'est annulé.');
   const actions = read('public/js/actions.js');
-  assert.match(actions, /export const restoreItem = \(itemId\) => perform\(\{ type: 'item\.restore', itemId \}\);/);
-  assert.match(actions, /export function checkItem\(item, checked\) \{\s*const next = checked \? nextDueOf\(item\) : null;\s*return perform\(\{ type: 'item\.check', itemId: item\.id, checked, \.\.\.\(next \? \{ nextDue: next \} : \{\}\) \}\);\s*\}/);
+  assert.match(actions, /export function restoreItem\(itemId\) \{\s*const old = app\.data\.trash\.get\(itemId\);\s*return perform\(\{ type: 'item\.restore', itemId, \.\.\.\(old\?\.checked \? parentNextDueOf\(old\) : \{\}\) \}\);\s*\}/);
+  assert.match(actions, /export function checkItem\(item, checked\) \{\s*const next = checked \? nextDueOf\(item\) : null;\s*return perform\(\{ type: 'item\.check', itemId: item\.id, checked, \.\.\.\(next \? \{ nextDue: next \} : \{\}\), \.\.\.\(checked \? parentNextDueOf\(item\) : \{\}\) \}\);\s*\}/);
   // Ce qui est noté : suppression, cochage, modification (jamais un ajout, une photo, une réservation)
   const list = read('public/js/screens/list.js');
   // (5 : suppression, cochage, modification, et pour une tâche qui se
@@ -101,7 +130,9 @@ test('annulation : les actions inverses sont les opérations habituelles (file d
   assert.equal((list.match(/const entry = \{ kind: 'update', itemId: item\.id, name: saved\.name, before, after: \{ dueDate: next \} \};/g) ?? []).length, 1);
   // Coché d'une tâche qui se répète : la date, et chacun son tour, la personne de cette fois
   assert.match(list, /const entry = \{ kind: 'update', itemId: item\.id, name: item\.name, before, after: \{ dueDate: next, \.\.\.\(nextPerson !== null \? \{ assignedTo: nextPerson \} : \{\}\) \} \};/);
-  assert.match(list, /const entry = \{ kind: 'check', itemId: item\.id, name: item\.name, checked: !item\.checked,[^;]*\};\s*recordUndo\(listId, entry\);\s*actions\.checkItem\(item, !item\.checked\);/);
+  // (la dernière sous-tâche cochée d'une principale qui se répète : notée
+  // comme une modification de la principale, avec ses sous-tâches à recocher)
+  assert.match(list, /const entry = settle\?\.next\s*\? \{ kind: 'update', name: settle\.main\.name, \.\.\.settle\.undo \}\s*: \{ kind: 'check', itemId: item\.id, name: item\.name, checked: !item\.checked,[^;]*\};\s*recordUndo\(listId, entry\);\s*actions\.checkItem\(item, !item\.checked\);/);
   assert.match(list, /recordUndo\(listId, \{ kind: 'update', itemId: item\.id, name: item\.name, before: beforeOf\(latest, changes\), after: changes \}\);\s*await actions\.updateItem\(item, changes\);/);
   assert.doesNotMatch(read('public/js/undo.js').replace(/\/\/.*$/gm, ''), /reserv|photo|addItem|createItem/i);
 });

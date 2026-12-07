@@ -54,6 +54,7 @@
 import { assigneesOf } from './assign.js';
 import { typeOf } from './list-types.js';
 import { listOptions } from './store.js';
+import { nestsSubtasks, nestItems, countsInDeadlines } from './subtasks.js';
 import { projectsOn, deadlinesFeatureOn } from './features.js';
 import { occurrencesBetween, nextOccurrence, timeKey, countOn, isFinished, compareOccurrences } from './appointments.js';
 import { liveAppointments } from './appointment-store.js';
@@ -286,10 +287,30 @@ export const HOME_DEADLINE_ROWS = [
   ['later', ['tomorrow', 'week', 'later']],
 ];
 
+// Sous-tâches (décisions du 7 décembre 2026) : une principale dont une
+// sous-tâche à faire a une échéance est montrée dans l'Agenda, mais pas
+// comptée (pastilles, nombres de la tuile, résumé du matin : ce sont ses
+// sous-tâches qu'on compte ; subtasks.js, countsInDeadlines). Renvoie le
+// filtre des entrées comptées.
+export function countedInDeadlines(state) {
+  const byList = new Map();
+  for (const item of state.items.values()) {
+    if (!byList.has(item.listId)) byList.set(item.listId, []);
+    byList.get(item.listId).push(item);
+  }
+  const groups = new Map();
+  for (const [listId, items] of byList) {
+    if (!nestsSubtasks(state.lists.get(listId))) continue;
+    for (const [id, children] of nestItems(items, true).childrenOf) groups.set(id, children);
+  }
+  return (entry) => !entry.item || countsInDeadlines(entry.item, groups);
+}
+
 // { late, today, later } : nombre de tâches de chaque ligne de la tuile
 export function deadlineCounts(state, { today = todayKey(), mine = false, me = null, now = nowTime() } = {}) {
+  const counted = countedInDeadlines(state);
   const groups = computeDeadlines(state, { today, mine, me, now });
-  const size = (key) => groups.find((group) => group.key === key)?.entries.length ?? 0;
+  const size = (key) => groups.find((group) => group.key === key)?.entries.filter(counted).length ?? 0;
   return Object.fromEntries(HOME_DEADLINE_ROWS.map(([row, keys]) => [row, keys.reduce((sum, key) => sum + size(key), 0)]));
 }
 
@@ -313,7 +334,7 @@ export function deadlineSectionFor(state, row, { today = todayKey(), mine = fals
 export function deadlineBadges(state, today = todayKey(), me = null, now = nowTime()) {
   const keepTask = (item, list) => { const who = assigneesFor(item, list); return who.length === 0 || who.includes(me); };
   const counts = { late: 0, today: 0 };
-  for (const entry of collect(state, { keepTask, keepCard: (card) => cardForMe(card, me), appointments: false })) {
+  for (const entry of collect(state, { keepTask, keepCard: (card) => cardForMe(card, me), appointments: false }).filter(countedInDeadlines(state))) {
     const { dueDate, dueTime } = dueOf(entry);
     const group = deadlineGroup(dueDate, today, dueTime, now);
     if (group === 'late' || group === 'today') counts[group] += 1;

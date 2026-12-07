@@ -329,3 +329,38 @@ test('résumé de 8 h : inchangé, avec l\'heure en mode détaillé et les tâch
   assert.match(digest.body, /^Dentiste \(9:15\)/);
   assert.match(digest.body, /Pain/);
 });
+
+test('résumé de 8 h et sous-tâches (7 décembre 2026) : une principale dont une sous-tâche à faire a une échéance ne compte pas', async (t) => {
+  const f = await pushFamily(t);
+  const at8 = () => {
+    const date = new Date(f.app.clock.now);
+    date.setDate(date.getDate() + 1);
+    date.setHours(8, 30, 0, 0);
+    return date.getTime();
+  };
+  f.app.clock.now = at8() - 3 * 3600 * 1000;
+  const today = localDay(new Date(at8()));
+  const g = f.people.gabriel.client;
+  const maison = uuid();
+  const [jardin, rosiers, cuisine, four] = [uuid(), uuid(), uuid(), uuid()];
+  await g.post('/api/ops', { ops: [
+    { id: uuid(), type: 'list.create', listId: maison, name: 'Maison', listType: 'tasks', dueEnabled: true, subtasksEnabled: true },
+    // Jardin : sa sous-tâche datée compte à sa place
+    { id: uuid(), type: 'item.create', listId: maison, itemId: jardin, name: 'Jardin', dueDate: today },
+    { id: uuid(), type: 'item.create', listId: maison, itemId: rosiers, name: 'Rosiers', dueDate: today, parentId: jardin },
+    // Cuisine : sa sous-tâche n'a pas de date, elle compte
+    { id: uuid(), type: 'item.create', listId: maison, itemId: cuisine, name: 'Cuisine', dueDate: today },
+    { id: uuid(), type: 'item.create', listId: maison, itemId: four, name: 'Four', parentId: cuisine },
+  ] });
+  assert.equal((await g.request('PUT', '/api/push/settings', { detail: true })).status, 200);
+  await f.app.ctx.push.idle();
+  f.push.calls.length = 0;
+  f.app.clock.now = at8();
+  await f.app.ctx.notify.runDigest();
+  await f.app.ctx.push.idle();
+  const [digest] = f.inbox('gabriel');
+  assert.equal(digest.title, '2 tâches à faire aujourd\'hui');
+  assert.match(digest.body, /Rosiers/);
+  assert.match(digest.body, /Cuisine/);
+  assert.doesNotMatch(digest.body, /Jardin/);
+});

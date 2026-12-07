@@ -147,6 +147,12 @@ export default {
     other: '« {name} » et {count} sous-tâches cochées',
   },
   'liste.prochaineFois': 'Prochaine fois : {date}',
+  // Sous-tâches (décisions du 7 décembre 2026) : la principale se coche
+  // toute seule quand sa dernière sous-tâche est cochée (ou supprimée)
+  'liste.principaleFinie': '« {name} » terminé : toutes ses sous-tâches sont cochées',
+  'liste.principaleProchaineFois': '« {name} » terminé · prochaine fois : {date}',
+  'liste.supprime.principaleFinie': '« {name} » supprimé · « {parent} » terminé',
+  'liste.supprime.principaleProchaineFois': '« {name} » supprimé · « {parent} » terminé, prochaine fois : {date}',
 
   // « Tout remettre à acheter » / « Tout rouvrir » ({items} : « 3 articles »)
   'liste.rouvrir.courses.titre': 'Remettre {items} à acheter ?',

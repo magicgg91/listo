@@ -107,3 +107,29 @@ export function reorderedIds(siblings, movingId, afterId) {
 export function progressOf(children) {
   return { done: children.filter((child) => child.checked).length, total: children.length };
 }
+
+// --- Principale cochée toute seule (décisions du propriétaire du 7 décembre
+// 2026, à la place de « elle ne se coche jamais toute seule » du 17
+// novembre) : une tâche principale qui a des sous-tâches est cochée si et
+// seulement si elles le sont toutes. Après chaque geste sur une sous-tâche
+// (cochée, supprimée, sortie, rangée, ramenée), la principale qui n'est pas
+// cochée se coche quand toutes ses sous-tâches le sont ; une sous-tâche à
+// faire la décoche. Cocher la principale à la main coche ses sous-tâches ;
+// la décocher à la main les décoche toutes (tout est à refaire). Rien ne se
+// fait tout seul quand l'option « Sous-tâches » est réactivée.
+
+// Toutes les sous-tâches sont-elles cochées ? (au moins une ; children :
+// les sous-tâches présentes, { checked } suffit)
+export const allSubtasksDone = (children) => children.length > 0 && children.every((child) => Boolean(child.checked));
+
+// Comptée dans « X/Y » ? Une tâche principale qui a des sous-tâches ne
+// compte pas (on fait ses sous-tâches, pas elle). groups : childrenOf de
+// nestItems (regroupement actif ; vide sinon, tout compte).
+export const countsInProgress = (item, groups) => !(groups.get(item.id)?.length);
+
+// Comptée dans les pastilles et les nombres de l'Agenda ? Une tâche
+// principale ne compte pas quand au moins une de ses sous-tâches à faire a
+// une échéance (elle y est déjà comptée) ; sinon elle compte, pour ne
+// jamais perdre sa date (choix du propriétaire du 7 décembre 2026). Elle
+// reste affichée dans l'Agenda dans les deux cas.
+export const countsInDeadlines = (item, groups) => !(groups.get(item.id) ?? []).some((child) => !child.checked && child.dueDate);

@@ -904,7 +904,7 @@ Dans la fiche d'un article, « Ajouter une photo » prend une photo ou en choisi
 - Dans une liste de courses, « Trier la liste » propose « Par rayon » (« Par magasin » pour un magasin « Multi ») ou « Ordre alphabétique » : les articles sont alors à plat, sous « À acheter ». Le rayon de chaque article est gardé.
 - Dans une liste de tâches, « Trier la liste » propose « Ordre alphabétique », « Par priorité », « Par échéance » et « Par personne », selon les options de la liste.
 - Le tri choisi ne vaut que pour vous, sur ce téléphone : il ne change rien pour les autres, et il est permis en lecture seule.
-- « X/Y » donne le nombre d'articles restants sur le total, sur chaque carte et en tête de chaque groupe.
+- « X/Y » donne le nombre d'articles restants sur le total, sur chaque carte et en tête de chaque groupe. Une tâche principale qui a des sous-tâches n'est pas comptée : ses sous-tâches le sont ([5.23 Sous-tâches](#sous-taches)).
 - Dans une liste ouverte, sous le titre, une petite barre montre la part déjà cochée, suivie du même « X/Y » (sur ordinateur, “5/6 restants”). Quand tout est coché, la barre devient verte et une coche s'ajoute. La recherche et les groupes repliés ne changent pas ces nombres.
 
 <a id="recherche"></a>
@@ -1186,8 +1186,10 @@ Dans une liste de tâches, le propriétaire active « Sous-tâches » dans « Op
 - Pour ranger une tâche qui existe déjà : sa fiche, « Sous-tâche de », puis la tâche principale. « Aucune » la ressort.
 - Un seul niveau : une sous-tâche n'a pas de sous-tâches. Une tâche qui a des sous-tâches, ou qui se répète, ne peut pas devenir une sous-tâche.
 - Une sous-tâche a tout d'une tâche (note, échéance, heure, rappel, priorité, attribution), sauf la répétition.
-- Cocher la tâche principale coche toutes ses sous-tâches ; le message propose « Annuler ». Elle ne se coche jamais toute seule, même quand la dernière sous-tâche est faite. Décocher une sous-tâche, ou en ajouter une, décoche la tâche principale.
-- Une tâche principale qui se répète ([5.3 Tâches qui se répètent](#repeter)) revient à sa date suivante avec toutes ses sous-tâches décochées : pratique pour une liste de vérifications à refaire.
+- Une tâche principale est cochée quand toutes ses sous-tâches le sont : cochez la dernière, la tâche principale se coche toute seule (le message propose « Annuler »). Supprimer la dernière sous-tâche à faire la coche aussi. Décocher une sous-tâche, ou en ajouter une, décoche la tâche principale.
+- Cocher la tâche principale coche toutes ses sous-tâches ; le message propose « Annuler ». La décocher les décoche toutes : tout est à refaire.
+- Une tâche principale qui se répète ([5.3 Tâches qui se répètent](#repeter)) revient à sa date suivante avec toutes ses sous-tâches décochées, que vous la cochiez ou que vous cochiez sa dernière sous-tâche (« Chacun son tour » : la fois suivante est pour la personne qui suit celle qui a coché) : pratique pour une liste de vérifications à refaire.
+- Ce sont les sous-tâches qui comptent : dans le « X/Y » de la liste ([5.10 Groupes, tri et compteur](#tri)), une tâche principale qui a des sous-tâches n'est pas comptée. Dans l'« Agenda » ([5.12 Se déplacer : Accueil, Agenda](#echeances)), elle reste affichée ; mais si une de ses sous-tâches à faire a une échéance, ce sont ses sous-tâches qui sont comptées, pas elle (nombres du bouton « Agenda », de la tuile et du résumé du matin).
 - Les sous-tâches gardent l'ordre choisi à la main, quel que soit le tri de la liste : au départ, l'ordre où elles ont été ajoutées (une nouvelle va à la fin). Pour le changer : dépliez la tâche principale et touchez les deux flèches à droite de « Ajouter une sous-tâche » (« Réordonner »). Glissez une sous-tâche par sa poignée (les trois traits à gauche), ou touchez « Monter » et « Descendre » ; « Terminé » ferme le mode. Chaque déplacement est enregistré tout de suite, hors ligne compris ; si deux personnes déplacent en même temps, le dernier déplacement l'emporte.
 - Les sous-tâches cochées restent à leur place, barrées : on voit où on en est. Une tâche principale cochée va dans « Terminés » avec ses sous-tâches. « Retirer les terminés » ne retire pas les sous-tâches cochées d'une tâche principale encore à faire.
 - Supprimer une tâche principale supprime aussi ses sous-tâches ; « Annuler » les ramène toutes.

@@ -62,8 +62,12 @@ test('mêmes nombres que la carte de « Listes » : sous-tâches comprises, supp
   ] });
   assert.ok(res.body.results.every((r) => r.status === 200), JSON.stringify(res.body));
   const state = loadSync(emptyState(), (await gabriel.get('/api/sync')).body);
-  // Une principale, deux sous-tâches (une cochée), une autre tâche ; le supprimé exclu
-  assert.deepEqual(listProgress(state, tasks), { remaining: 3, total: 4 });
+  // Une principale (pas comptée : ce sont ses sous-tâches qu'on fait,
+  // décisions du 7 décembre 2026), deux sous-tâches (une cochée), une
+  // autre tâche ; le supprimé exclu
+  assert.deepEqual(listProgress(state, tasks), { remaining: 2, total: 3 });
+  // Le nombre envoyé par le serveur suit la même règle
+  assert.equal((await gabriel.get('/api/sync')).body.lists.find((l) => l.id === tasks).remaining, 2);
   assert.deepEqual(listProgress(state, wishes), { remaining: 1, total: 2 });
   assert.deepEqual(listProgress(state, empty), { remaining: 0, total: 0 });
   // La carte de chaque liste donne exactement les mêmes nombres
@@ -71,7 +75,7 @@ test('mêmes nombres que la carte de « Listes » : sous-tâches comprises, supp
     assert.deepEqual(listProgress(state, card.id), { remaining: card.remaining, total: card.total }, card.name);
   }
   // Phrase des lecteurs d'écran : celle de la carte
-  assert.equal(progressLabel(3, 4, state.lists.get(tasks)), '3 éléments restants sur 4');
+  assert.equal(progressLabel(2, 3, state.lists.get(tasks)), '2 éléments restants sur 3');
   assert.equal(progressLabel(1, 2, state.lists.get(wishes)), '1 souhait restant sur 2');
   assert.equal(progressText(3, 4), '3/4');
   // Un seul calcul : la carte passe par listProgress

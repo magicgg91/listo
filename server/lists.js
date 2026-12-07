@@ -58,7 +58,7 @@ import { isDueTime } from '../public/js/due-time.js';
 import { cleanReminders, remindersText, readReminders, remindersAfterChange, requestedRemindersOf } from '../public/js/reminders.js';
 import {
   usesSubtasks, SUBTASK_NOT_HERE, SUBTASKS_OFF, BAD_PARENT, PARENT_IS_SUBTASK, HAS_SUBTASKS, NOT_OWN_PARENT, SUBTASK_NO_REPEAT,
-  NOT_A_SUBTASK, BAD_PLACE, nextPosition, reorderedIds,
+  NOT_A_SUBTASK, BAD_PLACE, nextPosition, reorderedIds, allSubtasksDone,
 } from '../public/js/subtasks.js';
 import { aisleFits, aislesForStore, offeredAisles, rematchAisle } from '../public/js/aisles.js';
 import { createReservationService } from './reservations.js';
@@ -425,7 +425,10 @@ export function createListService(ctx) {
     myLists: db.prepare(`
       SELECT lists.*,
         MAX(lists.updated_at, COALESCE((SELECT MAX(updated_at) FROM items WHERE items.list_id = lists.id), '')) AS last_activity,
-        (SELECT COUNT(*) FROM items WHERE items.list_id = lists.id AND items.deleted_at IS NULL AND items.checked = 0) AS remaining
+        (SELECT COUNT(*) FROM items WHERE items.list_id = lists.id AND items.deleted_at IS NULL AND items.checked = 0
+          -- une principale qui a des sous-tâches ne compte pas (public/js/subtasks.js, countsInProgress)
+          AND NOT (lists.type = 'tasks' AND lists.subtasks_enabled = 1 AND EXISTS (SELECT 1 FROM items AS sub
+            WHERE sub.parent_id = items.id AND sub.list_id = items.list_id AND sub.deleted_at IS NULL))) AS remaining
       FROM lists JOIN list_members ON list_members.list_id = lists.id AND list_members.user_id = ?
       WHERE lists.deleted_at IS NULL
     `),
@@ -774,6 +777,60 @@ export function createListService(ctx) {
     if (!parent || parent.checked !== 1) return false;
     db.prepare('UPDATE items SET checked = 0, checked_at = NULL, updated_at = ? WHERE id = ?').run(now, parent.id);
     return true;
+  }
+
+  // Une tâche qui se répète, cochée : elle revient décochée à la date
+  // suivante, au lieu d'aller dans « Terminés ». item : lu avec memberItem
+  // (champs de la liste). proposed : la date calculée par le téléphone
+  // (public/js/repeat.js, son « aujourd'hui » au moment du geste, hors ligne
+  // compris), vérifiée ici ; sans elle (Claude, ancienne version), ou si
+  // elle ne tombe plus sur la règle (changée entre-temps par quelqu'un
+  // d'autre), le serveur la calcule : le coché n'est jamais perdu.
+  // Renvoie { next, nextPerson, turn }.
+  function advanceRepeating(item, user, proposed) {
+    const next = proposed !== undefined && proposed > item.due_date && isOccurrence(item.repeat, proposed, item.due_date)
+      ? proposed
+      : nextDue(item.repeat, item.due_date, serverToday(new Date(ctx.now())));
+    // Chacun son tour (liste dont l'attribution est activée) : la fois
+    // suivante est pour la personne qui suit, dans l'ordre, celle qui a
+    // coché (ou, si elle n'est pas dans le tour, celle de cette fois)
+    const turn = item.assign_mode === 'turn' && item.list_assign_enabled === 1;
+    const nextPerson = turn ? turnAfterCheck(parsePeople(item.assign_people), item.assigned_to, user.id) : item.assigned_to ?? null;
+    const at = nowIso();
+    // La fois suivante : ses rappels sont datés de maintenant (ceux de la
+    // fois passée qui n'étaient pas partis ne partent plus)
+    db.prepare('UPDATE items SET due_date = ?, assigned_to = ?, checked = 0, checked_at = NULL, reminders_set_at = ?, updated_at = ? WHERE id = ?').run(next, nextPerson, at, at, item.id);
+    // Sous-tâches (regroupement actif) : toutes décochées pour la fois
+    // suivante (une check-list qui se répète)
+    if (nests(item)) {
+      for (const child of childRows(item)) {
+        if (child.checked === 1) db.prepare('UPDATE items SET checked = 0, checked_at = NULL, updated_at = ? WHERE id = ?').run(at, child.id);
+      }
+    }
+    // « C'est votre tour » (server/notify.js), jamais à la personne qui a coché
+    if (turn && nextPerson != null) ctx.notify?.assigned({ listId: item.list_id, itemId: item.id, userId: nextPerson, actorId: user.id, turn: true });
+    return { next, nextPerson, turn };
+  }
+
+  // Après un geste sur une sous-tâche (cochée, supprimée, sortie, rangée,
+  // ramenée) : la principale qui n'est pas cochée se coche toute seule
+  // quand toutes ses sous-tâches le sont (public/js/subtasks.js,
+  // allSubtasksDone ; décisions du 7 décembre 2026), au nom de la personne
+  // qui a fait le geste. Une principale qui se répète passe à sa date
+  // suivante (proposed : celle calculée par le téléphone), ses sous-tâches
+  // décochées. Renvoie null (rien) ou { id, repeated?, nextPerson? }.
+  function settleParent(parent, user, now, proposed) {
+    if (!parent || parent.checked === 1) return null;
+    if (!allSubtasksDone(q.childItems.all(parent.id, parent.list_id).map((child) => ({ checked: child.checked === 1 })))) return null;
+    const main = q.memberItem.get({ userId: user.id, itemId: parent.id });
+    if (!main || !nests(main)) return null;
+    news.log(main.list_id, user.id, 'check', [main.id]);
+    if (repeatsNow(main)) {
+      const { next, nextPerson, turn } = advanceRepeating(main, user, proposed);
+      return { id: main.id, repeated: next, ...(turn ? { nextPerson } : {}) };
+    }
+    db.prepare('UPDATE items SET checked = 1, checked_at = COALESCE(checked_at, ?), updated_at = ? WHERE id = ?').run(now, now, main.id);
+    return { id: main.id };
   }
 
   const assignmentOf = (item) => ({ mode: item.assign_mode ?? 'one', people: parsePeople(item.assign_people), assignedTo: item.assigned_to ?? null });
@@ -1260,6 +1317,8 @@ export function createListService(ctx) {
       // Sous-tâche : ranger la tâche sous une autre (parentId) ou l'en
       // sortir (null). Regroupement actif : une sous-tâche ne se répète pas.
       const listRow = { id: item.list_id, type: item.list_type, subtasks_enabled: item.list_subtasks_enabled };
+      if (op.parentNextDue !== undefined && !isDueDate(op.parentNextDue)) throw new OpError(400, BAD_NEXT_DUE);
+      const oldParent = nests(item) ? parentRow(item) : null;
       const newParent = parentFor(listRow, item.id, op.parentId);
       const parentId = newParent === undefined ? item.parent_id ?? null : newParent?.id ?? null;
       const parent = newParent !== undefined ? newParent : nests(item) ? parentRow(item) : null;
@@ -1313,8 +1372,17 @@ export function createListService(ctx) {
       const setAt = remindersMoved ? now : item.reminders_set_at ?? null;
       db.prepare('UPDATE items SET name = ?, quantity = ?, note = ?, aisle_id = ?, store_id = ?, priority = ?, due_date = ?, repeat = ?, assigned_to = ?, assign_mode = ?, assign_people = ?, due_time = ?, reminders = ?, reminders_set_at = ?, ean = ?, link = ?, price_cents = ?, parent_id = ?, position = ?, updated_at = ? WHERE id = ?')
         .run(name, qty, text, aisleId, storeId, priority, dueDate, repeat, assignedTo, assignment.mode, formatPeople(assignment.people), dueTime, reminders, setAt, ean, link, priceCents, parentId, position, now, item.id);
-      // Tâche à faire rangée sous une principale cochée : celle-ci se décoche
+      // Tâche à faire rangée sous une principale cochée : celle-ci se décoche.
+      // Sous-tâche sortie (ou rangée ailleurs) : son ancienne principale se
+      // coche si toutes celles qui restent le sont ; tâche cochée rangée sous
+      // une principale : celle-ci se coche si toutes les siennes le sont
+      // (décisions du 7 décembre 2026 ; parentNextDue : la date suivante de
+      // l'ancienne principale si elle se répète, calculée par le téléphone).
       if (newParent && item.checked !== 1) reopenParent(newParent, now);
+      const settled = [];
+      if (moved && oldParent) settled.push(settleParent(oldParent, user, now, op.parentNextDue));
+      if (moved && newParent && item.checked === 1) settled.push(settleParent(q.item.get(newParent.id), user, now));
+      const settledParent = settled.find(Boolean) ?? null;
 
       // Historique : listes de courses seulement (une liste « multi » en est une)
       if (multi) {
@@ -1331,7 +1399,7 @@ export function createListService(ctx) {
         if (!already.has(userId)) ctx.notify?.assigned({ listId: item.list_id, itemId: item.id, userId, actorId: user.id });
       }
       changed(item.list_id);
-      return { item: describeItem(q.item.get(item.id)) };
+      return { item: describeItem(q.item.get(item.id)), ...(settledParent ? { parent: settledParent } : {}) };
     },
 
     // Cocher ou décocher un article
@@ -1339,38 +1407,16 @@ export function createListService(ctx) {
       const item = itemForEditor(user, op.itemId);
       if (typeof op.checked !== 'boolean') throw new OpError(400, 'ops.valeurCocheeInvalide');
       checkReceived(user, item, item.list_owner_id);
-      // Tâche qui se répète (liste de tâches, échéance activée) : cochée, elle
-      // revient décochée à la date suivante, au lieu d'aller dans « Terminés ».
-      // nextDue : la date calculée par le téléphone (public/js/repeat.js, son
-      // « aujourd'hui » au moment du geste, hors ligne compris), vérifiée ici.
-      // Sans elle (Claude, ancienne version), ou si elle ne tombe plus sur la
-      // règle (changée entre-temps par quelqu'un d'autre), le serveur la
-      // calcule : le coché n'est jamais perdu.
+      // nextDue : la date suivante d'une tâche qui se répète, calculée par le
+      // téléphone ; parentNextDue : celle de sa principale, si ce geste la
+      // coche toute seule (sous-tâches). Vérifiées par advanceRepeating.
       if (op.nextDue !== undefined && !isDueDate(op.nextDue)) throw new OpError(400, BAD_NEXT_DUE);
+      if (op.parentNextDue !== undefined && !isDueDate(op.parentNextDue)) throw new OpError(400, BAD_NEXT_DUE);
+      // Tâche qui se répète (liste de tâches, échéance activée) : cochée, elle
+      // revient décochée à la date suivante, au lieu d'aller dans « Terminés »
       if (op.checked && repeatsNow(item)) {
-        const proposed = op.nextDue;
-        const next = proposed !== undefined && proposed > item.due_date && isOccurrence(item.repeat, proposed, item.due_date)
-          ? proposed
-          : nextDue(item.repeat, item.due_date, serverToday(new Date(ctx.now())));
-        // Chacun son tour (liste dont l'attribution est activée) : la fois
-        // suivante est pour la personne qui suit, dans l'ordre, celle qui a
-        // coché (ou, si elle n'est pas dans le tour, celle de cette fois)
-        const turn = item.assign_mode === 'turn' && item.list_assign_enabled === 1;
-        const nextPerson = turn ? turnAfterCheck(parsePeople(item.assign_people), item.assigned_to, user.id) : item.assigned_to ?? null;
-        const at = nowIso();
-        // La fois suivante : ses rappels sont datés de maintenant (ceux de la
-        // fois passée qui n'étaient pas partis ne partent plus)
-        db.prepare('UPDATE items SET due_date = ?, assigned_to = ?, checked = 0, checked_at = NULL, reminders_set_at = ?, updated_at = ? WHERE id = ?').run(next, nextPerson, at, at, item.id);
-        // Sous-tâches (regroupement actif) : toutes décochées pour la fois
-        // suivante (une check-list qui se répète)
-        if (nests(item)) {
-          for (const child of childRows(item)) {
-            if (child.checked === 1) db.prepare('UPDATE items SET checked = 0, checked_at = NULL, updated_at = ? WHERE id = ?').run(at, child.id);
-          }
-        }
+        const { next, nextPerson, turn } = advanceRepeating(item, user, op.nextDue);
         news.log(item.list_id, user.id, 'check', [item.id]);
-        // « C'est votre tour » (server/notify.js), jamais à la personne qui a coché
-        if (turn && nextPerson != null) ctx.notify?.assigned({ listId: item.list_id, itemId: item.id, userId: nextPerson, actorId: user.id, turn: true });
         changed(item.list_id);
         return { item: describeItem(q.item.get(item.id)), repeated: next, ...(turn ? { nextPerson } : {}) };
       }
@@ -1379,25 +1425,30 @@ export function createListService(ctx) {
       const now = nowIso();
       const setChecked = db.prepare('UPDATE items SET checked = ?, checked_at = CASE WHEN ? = 1 THEN COALESCE(checked_at, ?) ELSE NULL END, updated_at = ? WHERE id = ?');
       setChecked.run(op.checked ? 1 : 0, op.checked ? 1 : 0, now, now, item.id);
-      // Sous-tâches (regroupement actif) : cocher une principale coche
-      // aussi ses sous-tâches à faire (children : celles cochées ici, pour
-      // « Annuler ») ; décocher une sous-tâche décoche sa principale cochée.
-      // Une principale ne se coche jamais toute seule.
+      // Sous-tâches (regroupement actif ; public/js/subtasks.js, décisions
+      // du 7 décembre 2026) : une principale est cochée si et seulement si
+      // toutes ses sous-tâches le sont.
+      // - Cocher une principale coche ses sous-tâches à faire (children :
+      //   celles cochées ici, pour « Annuler ») ; la décocher les décoche
+      //   toutes (tout est à refaire).
+      // - Cocher une sous-tâche coche sa principale quand c'était la
+      //   dernière à faire (parent : ce qui lui est arrivé) ; décocher une
+      //   sous-tâche décoche sa principale cochée.
       const children = [];
+      let parent = null;
       if (nests(item)) {
-        if (op.checked) {
-          for (const child of childRows(item)) {
-            if (child.checked === 1) continue;
-            setChecked.run(1, 1, now, now, child.id);
-            children.push(child.id);
-          }
-        } else {
-          reopenParent(parentRow(item), now);
+        const main = parentRow(item);
+        for (const child of main ? [] : childRows(item)) {
+          if ((child.checked === 1) === op.checked) continue;
+          setChecked.run(op.checked ? 1 : 0, op.checked ? 1 : 0, now, now, child.id);
+          children.push(child.id);
         }
+        if (main && op.checked) parent = settleParent(main, user, now, op.parentNextDue);
+        else if (main) reopenParent(main, now);
       }
       news.log(item.list_id, user.id, op.checked ? 'check' : 'uncheck', [item.id]);
       changed(item.list_id);
-      return { item: describeItem(q.item.get(item.id)), ...(children.length ? { children } : {}) };
+      return { item: describeItem(q.item.get(item.id)), ...(children.length ? { children } : {}), ...(parent ? { parent } : {}) };
     },
 
     // Ordre manuel des sous-tâches (décisions du 17 novembre 2026) :
@@ -1428,15 +1479,21 @@ export function createListService(ctx) {
     // photo est gardée jusqu'au nettoyage (30 jours) : « Annuler » la retrouve.
     // Sous-tâches (regroupement actif) : une principale part avec ses
     // sous-tâches, à la même date (« Annuler » les ramène ensemble).
+    // Supprimer la dernière sous-tâche à faire (les autres cochées) coche
+    // la principale toute seule (décision du 7 décembre 2026 ; parentNextDue :
+    // sa date suivante si elle se répète, calculée par le téléphone).
     'item.delete'(user, op) {
       const item = itemForEditor(user, op.itemId);
+      if (op.parentNextDue !== undefined && !isDueDate(op.parentNextDue)) throw new OpError(400, BAD_NEXT_DUE);
       const now = nowIso();
-      const ids = [item.id, ...(nests(item) ? childRows(item).map((child) => child.id) : [])];
+      const main = nests(item) ? parentRow(item) : null;
+      const ids = [item.id, ...(nests(item) && !main ? childRows(item).map((child) => child.id) : [])];
       const remove = db.prepare('UPDATE items SET deleted_at = ?, updated_at = ? WHERE id = ?');
       for (const id of ids) remove.run(now, now, id);
       news.log(item.list_id, user.id, 'delete', ids);
+      const parent = settleParent(main, user, now, op.parentNextDue);
       changed(item.list_id);
-      return {};
+      return parent ? { parent } : {};
     },
 
     // Remettre un article supprimé (« Annuler »), avec sa photo, tant qu'il
@@ -1445,6 +1502,7 @@ export function createListService(ctx) {
       const item = q.deletedItemForMember.get({ userId: user.id, itemId: requireUuid(op.itemId) });
       if (!item) throw new OpError(404, ITEM_NOT_FOUND);
       requireEdit(user, item);
+      if (op.parentNextDue !== undefined && !isDueDate(op.parentNextDue)) throw new OpError(400, BAD_NEXT_DUE);
       // « Annuler » une suppression : rien dans le journal (ni nouveauté, ni
       // suppression ; décision du 30 octobre 2026)
       // Sous-tâches : celles supprimées avec cette tâche (même date) reviennent
@@ -1458,8 +1516,14 @@ export function createListService(ctx) {
       if (item.parent_id && !presentItem(item.list_id, item.parent_id)) {
         db.prepare('UPDATE items SET parent_id = NULL WHERE id = ?').run(item.id);
       }
+      // Une sous-tâche qui revient (décisions du 7 décembre 2026) : à faire,
+      // elle décoche sa principale ; cochée, elle peut la cocher
+      const back = q.memberItem.get({ userId: user.id, itemId: item.id });
+      const main = back && nests(back) ? parentRow(back) : null;
+      if (main && back.checked !== 1) reopenParent(main, now);
+      const parent = main && back.checked === 1 ? settleParent(main, user, now, op.parentNextDue) : null;
       changed(item.list_id);
-      return { item: describeItem(q.item.get(item.id)), ...(children.length ? { children } : {}) };
+      return { item: describeItem(q.item.get(item.id)), ...(children.length ? { children } : {}), ...(parent ? { parent } : {}) };
     },
 
     // --- Nouveautés (server/news.js) : propres à chaque personne ---

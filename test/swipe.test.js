@@ -160,13 +160,13 @@ test('écran : chaque ligne glisse, zone rouge = vrai bouton « Supprimer <nom> 
   assert.equal(fr['liste.supprimer'], 'Supprimer');
   assert.match(list, /swipes\.attach\(row, slide, remove\);/);
   // Même chemin que la poubelle de la fiche : file d'attente, puis « Annuler »
-  assert.match(list, /await actions\.deleteItem\(item\);[\s\S]{0,200}toast\(children \? [^\n]* : t\('liste\.supprime', \{ name: item\.name \}\), \{ action: pc \? t\('liste\.annuler\.pc'\) : t\('liste\.annuler'\), onAction: \(\) => \{\s*forgetUndo\(listId, \(e\) => e === entry\);\s*actions\.restoreItem\(item\.id\);/);
+  assert.match(list, /await actions\.deleteItem\(item\);[\s\S]{0,800}: t\('liste\.supprime', \{ name: item\.name \}\);\s*toast\(message, \{ action: pc \? t\('liste\.annuler\.pc'\) : t\('liste\.annuler'\), onAction: async \(\) => \{\s*forgetUndo\(listId, \(e\) => e === entry\);\s*await actions\.restoreItem\(item\.id\);/);
   assert.equal(fr['liste.supprime'], '« {name} » supprimé');
   assert.equal(fr['liste.annuler.pc'], 'Annuler (Ctrl+Z)');
   assert.equal(fr['liste.annuler'], 'Annuler');
   const actionsJs = read('public/js/actions.js');
-  assert.match(actionsJs, /export const deleteItem = \(item\) => perform\(\{ type: 'item\.delete', itemId: item\.id \}\);/);
-  assert.match(actionsJs, /export const restoreItem = \(itemId\) => perform\(\{ type: 'item\.restore', itemId \}\);/);
+  assert.match(actionsJs, /export const deleteItem = \(item\) => perform\(\{ type: 'item\.delete', itemId: item\.id, \.\.\.parentNextDueOf\(item\) \}\);/);
+  assert.match(actionsJs, /export function restoreItem\(itemId\) \{\s*const old = app\.data\.trash\.get\(itemId\);\s*return perform\(\{ type: 'item\.restore', itemId, \.\.\.\(old\?\.checked \? parentNextDueOf\(old\) : \{\}\) \}\);\s*\}/);
   // Ouvrir une fiche referme la ligne ouverte
   assert.match(list, /function openItemSheet\(item\) \{\s*swipes\.close\(\);/);
   // Toucher seulement (jamais la souris), défilement vertical gardé, animation coupée si mouvement réduit

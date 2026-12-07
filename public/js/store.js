@@ -14,7 +14,9 @@ import { splitDone, compareNames, isMultiList, ITEM_SORTS } from './sorting.js';
 import { isListIcon } from './list-icons.js';
 import { LIST_TYPES, isListType, isShoppingList, usesPriority, usesDue, usesAssign, typeOf } from './list-types.js';
 import { modeOf, turnAfterCheck } from './assign.js';
-import { nestsSubtasks, nestItems, parentOf, orderSubtasks, nextPosition, reorderedIds } from './subtasks.js';
+import { nestsSubtasks, nestItems, parentOf, orderSubtasks, nextPosition, reorderedIds, allSubtasksDone, countsInProgress } from './subtasks.js';
+import { nextDue } from './repeat.js';
+import { todayKey } from './format.js';
 import { remindersAfterChange, requestedRemindersOf } from './reminders.js';
 import { t, compareText } from './i18n.js';
 import { suggest, habitual, hideHabitual, isKnownName, usualAisle, usualStore, recordUse, moveUse, normalizeItemName } from './history.js';
@@ -572,9 +574,19 @@ export function applyOp(state, op, { user, now, hint = {} } = {}) {
       if (op.parentId !== undefined && (op.parentId ?? null) !== (item.parentId ?? null)) {
         next.position = op.parentId ? nextPosition(itemsOf(state, item.listId).filter((it) => it.parentId === op.parentId && it.id !== item.id)) : null;
       }
+      const oldMain = mainOf(state, item);
       state.items.set(item.id, next);
-      // Tâche à faire rangée sous une principale cochée : celle-ci se décoche
+      // Tâche à faire rangée sous une principale cochée : celle-ci se décoche.
+      // Sous-tâche sortie : son ancienne principale se coche si toutes celles
+      // qui restent le sont ; tâche cochée rangée sous une principale : celle-ci
+      // se coche si toutes les siennes le sont (comme le serveur, décisions du
+      // 7 décembre 2026)
       if (op.parentId) reopenParent(state, next, now);
+      if (op.parentId !== undefined && (op.parentId ?? null) !== (item.parentId ?? null)) {
+        if (oldMain) settleParent(state, state.items.get(oldMain.id), { user, now, proposed: op.parentNextDue });
+        const newMain = next.checked ? mainOf(state, next) : null;
+        if (newMain) settleParent(state, newMain, { user, now });
+      }
       return;
     }
     // Retirer un article de « Souvent ajoutés » (même règle que le serveur)
@@ -584,31 +596,33 @@ export function applyOp(state, op, { user, now, hint = {} } = {}) {
       hideHabitual(state.history, { name: op.name, storeIds: habitualStoreIds(state, list), now });
       return;
     }
-    case 'item.check':
+    case 'item.check': {
       if (!item) return;
       // Tâche qui se répète : elle revient décochée à la date suivante
       // (nextDue, calculée par actions.js avec repeat.js)
       if (op.checked && op.nextDue) {
-        // Chacun son tour : la fois suivante est pour la personne qui suit
-        // celle qui a coché (assign.js, même règle que le serveur)
-        const turn = modeOf(item) === 'turn' && state.lists.get(item.listId)?.assignEnabled === true;
-        const assignedTo = turn ? turnAfterCheck(item.assignPeople ?? [], item.assignedTo ?? null, user?.id) : item.assignedTo ?? null;
-        state.items.set(item.id, { ...item, dueDate: op.nextDue, assignedTo, checked: false, checkedAt: null, updatedAt: now });
-        // Sous-tâches : toutes décochées pour la fois suivante
-        for (const child of subtasksOf(state, item)) if (child.checked) state.items.set(child.id, { ...child, checked: false, checkedAt: null, updatedAt: now });
+        advanceRepeat(state, item, op.nextDue, { user, now });
         return;
       }
       // Date du coché : celle du téléphone en attendant celle du serveur
       state.items.set(item.id, { ...item, checked: op.checked, checkedAt: op.checked ? item.checkedAt ?? now : null, updatedAt: now });
-      // Sous-tâches (mêmes règles que le serveur) : cocher une principale
-      // coche ses sous-tâches à faire ; décocher une sous-tâche décoche sa
-      // principale cochée
-      if (op.checked) {
-        for (const child of subtasksOf(state, item)) if (!child.checked) state.items.set(child.id, { ...child, checked: true, checkedAt: now, updatedAt: now });
+      // Sous-tâches (mêmes règles que le serveur, décisions du 7 décembre
+      // 2026) : une principale est cochée si et seulement si toutes ses
+      // sous-tâches le sont. Cocher ou décocher une principale fait de même
+      // pour toutes ses sous-tâches ; cocher la dernière sous-tâche à faire
+      // coche sa principale ; décocher une sous-tâche décoche sa principale.
+      const main = mainOf(state, item);
+      if (!main) {
+        for (const child of subtasksOf(state, item)) {
+          if (Boolean(child.checked) !== op.checked) state.items.set(child.id, { ...child, checked: op.checked, checkedAt: op.checked ? now : null, updatedAt: now });
+        }
+      } else if (op.checked) {
+        settleParent(state, main, { user, now, proposed: op.parentNextDue });
       } else {
         reopenParent(state, state.items.get(item.id), now);
       }
       return;
+    }
     // Ordre manuel des sous-tâches (comme le serveur) : places renumérotées
     case 'item.move': {
       if (!item || !nestsSubtasks(state.lists.get(item.listId))) return;
@@ -626,6 +640,7 @@ export function applyOp(state, op, { user, now, hint = {} } = {}) {
     }
     case 'item.delete':
       if (item) {
+        const main = mainOf(state, item);
         // Sous-tâches : parties avec leur principale (deletedWith), revenues avec elle
         for (const child of subtasksOf(state, item)) {
           state.trash.set(child.id, { ...child, deletedWith: item.id });
@@ -633,6 +648,9 @@ export function applyOp(state, op, { user, now, hint = {} } = {}) {
         }
         state.trash.set(item.id, item); // pour « Annuler »
         state.items.delete(item.id);
+        // La dernière sous-tâche à faire supprimée : sa principale se coche
+        // (comme le serveur, décisions du 7 décembre 2026)
+        if (main) settleParent(state, state.items.get(main.id), { user, now, proposed: op.parentNextDue });
       }
       return;
     case 'note.create':
@@ -665,6 +683,11 @@ export function applyOp(state, op, { user, now, hint = {} } = {}) {
         state.items.set(id, { ...restored, updatedAt: now });
         state.trash.delete(id);
       }
+      // Une sous-tâche qui revient : à faire, elle décoche sa principale ;
+      // cochée, elle peut la cocher (comme le serveur)
+      const restored = state.items.get(back.id);
+      if (!restored.checked) reopenParent(state, restored, now);
+      else settleParent(state, mainOf(state, restored), { user, now, proposed: op.parentNextDue });
       return;
     }
     default:
@@ -889,6 +912,39 @@ export function checkedToRemove(state, listId) {
 function subtasksOf(state, item) {
   if (!nestsSubtasks(state.lists.get(item.listId))) return [];
   return nestItems(itemsOf(state, item.listId), true).childrenOf.get(item.id) ?? [];
+}
+
+// Principale d'une sous-tâche (liste qui regroupe), sinon null
+function mainOf(state, item) {
+  if (!item || !nestsSubtasks(state.lists.get(item.listId))) return null;
+  return parentOf(item, new Map(itemsOf(state, item.listId).map((it) => [it.id, it]))) ?? null;
+}
+
+// Tâche qui se répète, cochée : elle revient décochée à la date next, ses
+// sous-tâches décochées ; chacun son tour : la fois suivante est pour la
+// personne qui suit celle qui a coché (assign.js, même règle que le serveur)
+function advanceRepeat(state, item, next, { user, now }) {
+  const turn = modeOf(item) === 'turn' && state.lists.get(item.listId)?.assignEnabled === true;
+  const assignedTo = turn ? turnAfterCheck(item.assignPeople ?? [], item.assignedTo ?? null, user?.id) : item.assignedTo ?? null;
+  state.items.set(item.id, { ...item, dueDate: next, assignedTo, checked: false, checkedAt: null, updatedAt: now });
+  for (const child of subtasksOf(state, item)) if (child.checked) state.items.set(child.id, { ...child, checked: false, checkedAt: null, updatedAt: now });
+}
+
+// Après un geste sur une sous-tâche : la principale pas cochée se coche
+// toute seule quand toutes ses sous-tâches le sont (subtasks.js,
+// allSubtasksDone ; même règle que le serveur). Une principale qui se
+// répète passe à sa date suivante (proposed : calculée par actions.js ;
+// sinon calculée ici avec la date du téléphone).
+function settleParent(state, parent, { user, now, proposed }) {
+  if (!parent || parent.checked) return;
+  const list = state.lists.get(parent.listId);
+  if (!nestsSubtasks(list) || !allSubtasksDone(subtasksOf(state, parent))) return;
+  if (parent.repeat && parent.dueDate && listOptions(list).due) {
+    const next = proposed && proposed > parent.dueDate ? proposed : nextDue(parent.repeat, parent.dueDate, todayKey(new Date(now)));
+    advanceRepeat(state, parent, next, { user, now });
+    return;
+  }
+  state.items.set(parent.id, { ...parent, checked: true, checkedAt: parent.checkedAt ?? now, updatedAt: now });
 }
 
 // Une sous-tâche à faire sous une principale cochée : la principale se
@@ -1315,12 +1371,16 @@ export function effectiveSort(list, sort) {
 
 // Avancement d'une liste : { remaining, total }. remaining : éléments non
 // cochés ; total : tous les éléments de la copie locale (les supprimés n'y
-// sont plus), cochés compris, sous-tâches comprises. Le seul calcul du
+// sont plus), cochés compris, sous-tâches comprises, mais pas une principale
+// qui a des sous-tâches (décisions du 7 décembre 2026 : ce sont ses
+// sous-tâches qu'on fait ; subtasks.js, countsInProgress). Le seul calcul du
 // compteur « X/Y » : carte de « Listes » et compteur de la liste ouverte
 // (screens/list.js, décision du 24 novembre 2026), toujours les mêmes nombres.
 export function listProgress(state, listId) {
   const items = itemsOf(state, listId);
-  return { remaining: items.filter((item) => !item.checked).length, total: items.length };
+  const { childrenOf } = nestItems(items, nestsSubtasks(state.lists.get(listId)));
+  const counted = items.filter((item) => countsInProgress(item, childrenOf));
+  return { remaining: counted.filter((item) => !item.checked).length, total: counted.length };
 }
 
 // Cartes de « Mes listes » : nombre d'éléments, restants, dernière activité,

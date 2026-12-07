@@ -83,6 +83,7 @@ import * as projectActions from '../project-actions.js';
 import { tabBar } from '../tabbar.js';
 import { keycap } from '../shortcuts.js';
 import * as actions from '../actions.js';
+import { undoRepeatSettle } from '../undo.js';
 import { t, lowerFirst } from '../i18n.js';
 
 // Jour choisi dans le calendrier et mois montré : gardés pour la visite
@@ -252,12 +253,24 @@ export function renderDeadlines(onLeave) {
       });
       return;
     }
+    // Sous-tâches (décisions du 7 décembre 2026) : une principale cochée
+    // coche ses sous-tâches à faire (« Annuler » ne décoche que celles-là) ;
+    // la dernière sous-tâche à faire cochée coche sa principale (« Annuler »
+    // la décoche, ou, si elle se répète, lui rend sa date)
+    const children = actions.subtasksOfItem(item).filter((child) => !child.checked);
+    const settle = actions.settleOf(item);
     actions.checkItem(item, true);
     toast(t('echeances.coche', { name: item.name }), {
       action: t('echeances.annuler'),
       onAction: () => {
+        if (settle?.next) {
+          undoRepeatSettle(settle.undo, app.data.items, actions.undoActs);
+          return;
+        }
         const current = app.data.items.get(item.id);
-        if (current?.checked) actions.checkItem(current, false);
+        const cascaded = children.map((child) => app.data.items.get(child.id)).filter((child) => child?.checked);
+        for (const child of cascaded) actions.checkItem(child, false);
+        if (!cascaded.length && current?.checked) actions.checkItem(current, false);
       },
     });
   };

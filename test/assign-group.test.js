@@ -279,7 +279,7 @@ test('écran : « Plusieurs personnes… » et « Chacun son tour… » (tâche 
   assert.match(list, /if \(enabled\.assign && assignMode !== 'one' && assignPeople\.length < 2\) \{\s*toast\(t\('liste\.fiche\.erreur\.deuxPersonnes'\)\);\s*return;\s*\}/);
   assert.equal(fr['liste.fiche.erreur.deuxPersonnes'], 'Choisissez au moins deux personnes.');
   assert.match(list, /const text = assignMode === 'turn' && on \? `\$\{rank \+ 1\} · \$\{nameOf\(id\)\}` : nameOf\(id\);/);
-  assert.match(list, /toast\(`\$\{t\('liste\.prochaineFois', \{ date: dueDateLabel\(next\) \}\)\}\$\{who\}`/);
+  assert.match(list, /toast\(`\$\{t\('liste\.prochaineFois', \{ date: dueDateLabel\(next\) \}\)\}\$\{whoLabel\(nextPerson\)\}`/);
   assert.equal(fr['liste.prochaineFois'], 'Prochaine fois : {date}');
   assert.match(read('public/js/actions.js'), /return turnAfterCheck\(item\.assignPeople \?\? \[\], item\.assignedTo \?\? null, app\.user\?\.id\);/);
   assert.match(read('public/sw.js'), /'\/js\/assign\.js',/);

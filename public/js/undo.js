@@ -25,8 +25,12 @@ export const nothingToUndo = () => t('annulation.rien');
 const stacks = new Map(); // id de la liste -> actions, de la plus ancienne à la plus récente
 
 // Note une action ; entry : { kind: 'delete' | 'check' | 'update', itemId, name, … }
-// (check : children, les sous-tâches cochées avec leur principale ;
-// reopened, la principale décochée par cette sous-tâche)
+// Sous-tâches (décisions du 7 décembre 2026) : check.children, les
+// sous-tâches cochées avec leur principale ; update.recheck, les sous-tâches
+// à recocher quand la principale qui se répète reprend sa date (sa dernière
+// sous-tâche cochée l'avait fait passer à la fois suivante) ; delete.settled,
+// la même chose quand c'est la suppression de la dernière sous-tâche à faire
+// ({ itemId, before, after, recheck }).
 export function recordUndo(listId, entry) {
   const stack = stacks.get(listId) ?? [];
   stack.push(entry);
@@ -60,34 +64,41 @@ export async function undoLast(listId, items, act) {
     // Revenu entre-temps (« Annuler » ailleurs, autre appareil) : rien à faire
     if (current) return changedMeanwhile();
     await act.restore(entry.itemId);
+    if (entry.settled) await undoRepeatSettle(entry.settled, items, act);
     return t('annulation.supprime', { name: entry.name });
   }
   if (!current) return changedMeanwhile(); // supprimé entre-temps
   if (entry.kind === 'check') {
     if (Boolean(current.checked) !== entry.checked) return changedMeanwhile();
-    await act.check(current, !entry.checked);
-    // Sous-tâches (subtasks.js) : celles cochées avec leur principale sont
-    // décochées ; une principale décochée par une sous-tâche est recochée
-    // (ce qui recoche ses sous-tâches, comme avant)
-    if (entry.checked) {
-      for (const id of entry.children ?? []) {
-        const child = items.get(id);
-        if (child?.checked) await act.check(child, false);
-      }
-    } else if (entry.reopened) {
-      const parent = items.get(entry.reopened);
-      if (parent && !parent.checked) await act.check(parent, true);
-    }
+    // Principale cochée à la main : seules les sous-tâches cochées avec elle
+    // sont décochées (la principale se décoche avec la première, subtasks.js) ;
+    // sinon le geste inverse. Une sous-tâche décochée qui est recochée
+    // recoche sa principale toute seule si c'était la dernière.
+    const children = entry.checked ? (entry.children ?? []).map((id) => items.get(id)).filter((child) => child?.checked) : [];
+    for (const child of children) await act.check(child, false);
+    if (!children.length) await act.check(current, !entry.checked);
     return entry.checked ? t('annulation.decoche', { name: current.name }) : t('annulation.coche', { name: current.name });
   }
   if (entry.kind === 'update') {
-    // Chaque champ modifié doit encore avoir la valeur que j'ai mise
-    const same = Object.entries(entry.after).every(([key, value]) => sameValue(current[key], value));
-    if (!same) return changedMeanwhile();
-    await act.update(current, entry.before);
+    if (!(await undoRepeatSettle(entry, items, act))) return changedMeanwhile();
     return t('annulation.modification', { name: entry.before.name ?? current.name });
   }
   return nothingToUndo();
+}
+
+// Remet les valeurs d'avant (before) d'un article si chaque champ modifié a
+// encore la valeur que j'ai mise (after), puis recoche les sous-tâches
+// recheck (encore décochées). Renvoie faux si l'article a changé entre-temps.
+// act : comme pour undoLast. Sert aussi au bouton « Annuler » des messages.
+export async function undoRepeatSettle({ itemId, before, after, recheck = [] }, items, act) {
+  const current = items.get(itemId);
+  if (!current || !Object.entries(after).every(([key, value]) => sameValue(current[key], value))) return false;
+  await act.update(current, before);
+  for (const id of recheck) {
+    const child = items.get(id);
+    if (child && !child.checked) await act.check(child, true);
+  }
+  return true;
 }
 
 // Valeurs « vides » équivalentes (champ effacé : null, '' ou absent)

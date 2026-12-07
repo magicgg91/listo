@@ -334,7 +334,7 @@ export const TOOLS = [
   {
     name: 'set_checked',
     title: 'Cocher ou décocher',
-    description: `Coche (checked: true) ou décoche (checked: false) 1 à ${CHECK_MAX} éléments d'une liste Listo, désignés par leur identifiant (donné par read_list). Un élément déjà dans l'état demandé est laissé tel quel ; une tâche qui se répète, cochée, revient aussitôt décochée à sa date suivante (next_due_date dans la réponse : dites-le à la personne) ; un identifiant qui n'est pas dans cette liste est ignoré. ${CHECKS_PER_HOUR} éléments cochés ou décochés par heure au plus (ceux déjà dans l'état demandé ne comptent pas). Exige une connexion « Lecture et écriture » et le droit de modifier la liste. Dans une liste d'envies, cocher signifie « reçu » : seuls le bénéficiaire et le propriétaire de la liste le peuvent.`,
+    description: `Coche (checked: true) ou décoche (checked: false) 1 à ${CHECK_MAX} éléments d'une liste Listo, désignés par leur identifiant (donné par read_list). Un élément déjà dans l'état demandé est laissé tel quel ; une tâche qui se répète, cochée, revient aussitôt décochée à sa date suivante (next_due_date dans la réponse : dites-le à la personne) ; sous-tâches (list.subtasks de read_list) : une tâche principale est cochée si et seulement si toutes ses sous-tâches le sont, donc cocher la principale coche ses sous-tâches, la décocher les décoche toutes, cocher la dernière sous-tâche à faire coche la principale (parent dans la réponse ; parent.next_due_date si la principale se répète : elle revient à cette date, ses sous-tâches décochées ; dites-le à la personne) et décocher une sous-tâche décoche la principale ; un identifiant qui n'est pas dans cette liste est ignoré. ${CHECKS_PER_HOUR} éléments cochés ou décochés par heure au plus (ceux déjà dans l'état demandé ne comptent pas). Exige une connexion « Lecture et écriture » et le droit de modifier la liste. Dans une liste d'envies, cocher signifie « reçu » : seuls le bénéficiaire et le propriétaire de la liste le peuvent.`,
     inputSchema: {
       type: 'object',
       properties: {
@@ -804,12 +804,31 @@ export function createMcpTools(ctx) {
       return { error: `Plafond atteint : ${CHECKS_PER_HOUR} cochages par heure et par connexion (encore ${Math.max(0, CHECKS_PER_HOUR - recent.length)} possibles). Réessayez plus tard.` };
     }
 
+    // Sous-tâches (décisions du 7 décembre 2026) : cocher une principale
+    // coche ses sous-tâches. Une sous-tâche demandée avec sa principale est
+    // cochée par elle (une principale qui se répète ne passe jamais deux
+    // fois à la fois suivante dans le même appel).
+    if (checked && nestsSubtasks(target.read.list)) {
+      const wanted = new Set(ops.map(({ op }) => op.itemId));
+      for (let i = ops.length - 1; i >= 0; i -= 1) {
+        const parent = parentOf(inList.get(ops[i].op.itemId), inList);
+        if (parent && wanted.has(parent.id)) {
+          ops[i].slot.status = 'checked';
+          recent.push(time);
+          ops.splice(i, 1);
+        }
+      }
+    }
     const outcomes = ops.length ? ctx.lists.applyOps(access.user, ops.map((o) => o.op)) : [];
     ops.forEach(({ slot }, i) => {
       if (outcomes[i].status === 200) {
         slot.status = checked ? 'checked' : 'unchecked';
         // Tâche qui se répète : elle revient décochée, à cette date
         if (outcomes[i].repeated) slot.next_due_date = outcomes[i].repeated;
+        // La dernière sous-tâche cochée : sa principale se coche toute seule
+        // (ou, si elle se répète, passe à cette date)
+        const parent = outcomes[i].parent;
+        if (parent) slot.parent = parent.repeated ? { id: parent.id, next_due_date: parent.repeated } : { id: parent.id, checked: true };
         recent.push(time);
       } else {
         Object.assign(slot, { status: 'ignored', reason: outcomes[i].error });

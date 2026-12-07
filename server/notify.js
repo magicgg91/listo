@@ -239,6 +239,12 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
           OR (items.assign_mode = 'all' AND instr(',' || COALESCE(items.assign_people, '') || ',', ',' || CAST(:userId AS INTEGER) || ',') > 0)
           OR (items.assign_mode <> 'all' AND (items.assigned_to IS NULL OR items.assigned_to = :userId)))
         AND NOT EXISTS (SELECT 1 FROM push_list_mutes WHERE push_list_mutes.list_id = lists.id AND push_list_mutes.user_id = :userId)
+        -- Sous-tâches (décisions du 7 décembre 2026, public/js/subtasks.js,
+        -- countsInDeadlines) : une principale dont une sous-tâche à faire a
+        -- une échéance n'est pas comptée (ses sous-tâches le sont)
+        AND NOT (lists.subtasks_enabled = 1 AND EXISTS (SELECT 1 FROM items AS sub
+          WHERE sub.parent_id = items.id AND sub.list_id = items.list_id AND sub.deleted_at IS NULL
+            AND sub.checked = 0 AND sub.due_date IS NOT NULL AND sub.due_date <> ''))
       ORDER BY items.due_date, COALESCE(items.due_time, '99:99'), items.name COLLATE NOCASE`),
     // Cartes des projets montrés dans Échéances (étape 4 du cadrage des
     // projets, section 8), relues de même : projets utilisés par ce compte

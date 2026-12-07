@@ -69,7 +69,7 @@ import { openCreateReference } from '../create-reference.js';
 import { takeTidy } from '../tidy-aisles.js';
 import { listActions } from './list-actions.js';
 import { openListShare } from './share-panel.js';
-import { recordUndo, forgetUndo, beforeOf } from '../undo.js';
+import { recordUndo, forgetUndo, beforeOf, undoRepeatSettle } from '../undo.js';
 import { keycap, singleKeysOn } from '../shortcuts.js';
 import { createSearchRow } from '../search-row.js';
 import { loupeButton } from '../tabbar.js';
@@ -1029,13 +1029,31 @@ export function renderList(listId, onLeave) {
     if (!editable()) return;
     // Sous-tâches : elles partent avec leur principale (et reviennent avec elle)
     const children = view?.subtasks.get(item.id)?.length ?? 0;
+    // La dernière sous-tâche à faire supprimée : sa principale se coche
+    // toute seule (décisions du 7 décembre 2026) ; « Annuler » remet tout
+    const settle = settledBy(item, true);
     await actions.deleteItem(item);
-    const entry = { kind: 'delete', itemId: item.id, name: item.name };
+    const entry = { kind: 'delete', itemId: item.id, name: item.name, ...(settle?.next ? { settled: settle.undo } : {}) };
     recordUndo(listId, entry);
-    toast(children ? t('liste.supprime.avecSousTaches', { name: item.name, count: children }) : t('liste.supprime', { name: item.name }), { action: pc ? t('liste.annuler.pc') : t('liste.annuler'), onAction: () => {
+    const message = children ? t('liste.supprime.avecSousTaches', { name: item.name, count: children })
+      : settle?.next ? `${t('liste.supprime.principaleProchaineFois', { name: item.name, parent: settle.main.name, date: dueDateLabel(settle.next) })}${settle.who}`
+      : settle ? t('liste.supprime.principaleFinie', { name: item.name, parent: settle.main.name })
+      : t('liste.supprime', { name: item.name });
+    toast(message, { action: pc ? t('liste.annuler.pc') : t('liste.annuler'), onAction: async () => {
       forgetUndo(listId, (e) => e === entry);
-      actions.restoreItem(item.id);
+      await actions.restoreItem(item.id);
+      if (entry.settled) await undoRepeatSettle(entry.settled, app.data.items, actions.undoActs);
     } });
+  }
+
+  // Chacun son tour : « · Moi » ou « · Léa » après la date suivante
+  const whoLabel = (nextPerson) => (nextPerson === null ? '' : ` · ${nextPerson === app.user.id ? t('liste.moi') : memberNames(view?.list).get(nextPerson) ?? ''}`);
+
+  // La principale que ce geste cochera toute seule (actions.settleOf), avec
+  // « · Léa » pour une principale à tour de rôle
+  function settledBy(item, deleting = false) {
+    const settle = actions.settleOf(item, { deleting });
+    return settle?.next ? { ...settle, who: whoLabel(settle.nextPerson) } : settle;
   }
 
   // Cocher / décocher : affiché tout de suite (copie locale), envoyé ensuite
@@ -1048,26 +1066,42 @@ export function renderList(listId, onLeave) {
       checkRepeating(item, next);
       return;
     }
-    // Sous-tâches : cocher une principale coche ses sous-tâches à faire
-    // (message avec « Annuler ») ; décocher une sous-tâche décoche sa
-    // principale cochée (Ctrl+Z la recoche)
+    // Sous-tâches (décisions du 7 décembre 2026) : cocher une principale
+    // coche ses sous-tâches à faire, la décocher les décoche toutes ;
+    // cocher la dernière sous-tâche à faire coche sa principale (message
+    // avec « Annuler ») ; décocher une sous-tâche décoche sa principale
+    // (Ctrl+Z la recoche)
+    const settle = item.checked ? null : settledBy(item);
     const children = !item.checked ? (view?.subtasks.get(item.id) ?? []).filter((child) => !child.checked) : [];
-    const parent = item.checked && item.parentId ? app.data.items.get(item.parentId) : null;
-    const reopened = parent?.checked && view?.subtasks.get(parent.id)?.some((child) => child.id === item.id) ? parent.id : null;
-    const entry = { kind: 'check', itemId: item.id, name: item.name, checked: !item.checked,
-      ...(children.length ? { children: children.map((child) => child.id) } : {}), ...(reopened ? { reopened } : {}) };
+    const entry = settle?.next
+      ? { kind: 'update', name: settle.main.name, ...settle.undo }
+      : { kind: 'check', itemId: item.id, name: item.name, checked: !item.checked, ...(children.length ? { children: children.map((child) => child.id) } : {}) };
     recordUndo(listId, entry);
     actions.checkItem(item, !item.checked);
-    if (!children.length) return;
-    toast(t('liste.coche.avecSousTaches', { name: item.name, count: children.length }), { action: pc ? t('liste.annuler.pc') : t('liste.annuler'), onAction: () => {
-      forgetUndo(listId, (e) => e === entry);
-      const current = app.data.items.get(item.id);
-      if (current?.checked) actions.checkItem(current, false);
-      for (const child of children) {
-        const now = app.data.items.get(child.id);
-        if (now?.checked) actions.checkItem(now, false);
-      }
-    } });
+    const action = pc ? t('liste.annuler.pc') : t('liste.annuler');
+    if (settle?.next) {
+      toast(`${t('liste.principaleProchaineFois', { name: settle.main.name, date: dueDateLabel(settle.next) })}${settle.who}`, { action, onAction: () => {
+        forgetUndo(listId, (e) => e === entry);
+        undoRepeatSettle(settle.undo, app.data.items, actions.undoActs);
+      } });
+    } else if (settle) {
+      toast(t('liste.principaleFinie', { name: settle.main.name }), { action, onAction: () => {
+        forgetUndo(listId, (e) => e === entry);
+        // Décocher la sous-tâche décoche sa principale
+        const current = app.data.items.get(item.id);
+        if (current?.checked) actions.checkItem(current, false);
+      } });
+    } else if (children.length) {
+      toast(t('liste.coche.avecSousTaches', { name: item.name, count: children.length }), { action, onAction: () => {
+        forgetUndo(listId, (e) => e === entry);
+        // Décocher les sous-tâches cochées avec elle décoche la principale
+        // (celles qui l'étaient déjà le restent)
+        for (const child of children) {
+          const now = app.data.items.get(child.id);
+          if (now?.checked) actions.checkItem(now, false);
+        }
+      } });
+    }
   }
 
   // Cocher une tâche qui se répète : elle ne va pas dans « Terminés », elle
@@ -1077,11 +1111,10 @@ export function renderList(listId, onLeave) {
     const before = actions.undoOfRepeat(item);
     // Chacun son tour : le message dit aussi pour qui est la fois suivante
     const nextPerson = actions.nextTurnOf(item);
-    const who = nextPerson === null ? '' : ` · ${nextPerson === app.user.id ? t('liste.moi') : memberNames(view?.list).get(nextPerson) ?? ''}`;
     const entry = { kind: 'update', itemId: item.id, name: item.name, before, after: { dueDate: next, ...(nextPerson !== null ? { assignedTo: nextPerson } : {}) } };
     recordUndo(listId, entry);
     actions.checkItem(item, true);
-    toast(`${t('liste.prochaineFois', { date: dueDateLabel(next) })}${who}`, { action: pc ? t('liste.annuler.pc') : t('liste.annuler'), onAction: () => {
+    toast(`${t('liste.prochaineFois', { date: dueDateLabel(next) })}${whoLabel(nextPerson)}`, { action: pc ? t('liste.annuler.pc') : t('liste.annuler'), onAction: () => {
       forgetUndo(listId, (e) => e === entry);
       const current = app.data.items.get(item.id);
       if (current && current.dueDate === next) actions.updateItem(current, before);

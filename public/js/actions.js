@@ -20,6 +20,7 @@ import { nextDue } from './repeat.js';
 import { modeOf, turnAfterCheck } from './assign.js';
 import { todayKey } from './format.js';
 import { isMultiList } from './sorting.js';
+import { nestsSubtasks, parentOf, nestItems } from './subtasks.js';
 import { noteTitle, NOTE_TITLE_MAX } from './notes.js';
 import { copyName } from './format.js';
 import { t } from './i18n.js';
@@ -94,7 +95,56 @@ export const undoOfRepeat = (item) => ({ dueDate: item.dueDate, ...(nextTurnOf(i
 // par le serveur.
 export function checkItem(item, checked) {
   const next = checked ? nextDueOf(item) : null;
-  return perform({ type: 'item.check', itemId: item.id, checked, ...(next ? { nextDue: next } : {}) });
+  return perform({ type: 'item.check', itemId: item.id, checked, ...(next ? { nextDue: next } : {}), ...(checked ? parentNextDueOf(item) : {}) });
+}
+
+// Principale d'une sous-tâche (liste qui regroupe), sinon null (subtasks.js)
+export function mainOfItem(item) {
+  if (!item || !nestsSubtasks(app.data.lists.get(item.listId))) return null;
+  const byId = new Map([...app.data.items.values()].filter((it) => it.listId === item.listId).map((it) => [it.id, it]));
+  return parentOf(item, byId) ?? null;
+}
+// Sous-tâches présentes d'une principale (copie locale)
+export function subtasksOfItem(main) {
+  if (!main || !nestsSubtasks(app.data.lists.get(main.listId))) return [];
+  const items = [...app.data.items.values()].filter((it) => it.listId === main.listId);
+  return nestItems(items, true).childrenOf.get(main.id) ?? [];
+}
+
+// Sous-tâches (décisions du 7 décembre 2026) : la principale que ce geste
+// sur une sous-tâche (la cocher, ou la supprimer : deleting) cochera toute
+// seule, parce que toutes les autres sont cochées ; sinon null. Renvoie
+// { main } ou, pour une principale qui se répète (elle passe à sa date
+// suivante, ses sous-tâches décochées), { main, next, nextPerson, undo }
+// (undo : ce que « Annuler » remet, undoRepeatSettle de undo.js).
+export function settleOf(item, { deleting = false } = {}) {
+  const main = mainOfItem(item);
+  if (!main || main.checked) return null;
+  const others = subtasksOfItem(main).filter((child) => child.id !== item.id);
+  if ((deleting && !others.length) || !others.every((child) => child.checked)) return null;
+  const next = nextDueOf(main);
+  if (!next) return { main };
+  const nextPerson = nextTurnOf(main);
+  return {
+    main, next, nextPerson,
+    undo: { itemId: main.id, before: undoOfRepeat(main), after: { dueDate: next, ...(nextPerson !== null ? { assignedTo: nextPerson } : {}) }, recheck: others.map((child) => child.id) },
+  };
+}
+
+// Ce que « Annuler » d'un message fait (undo.js) : les mêmes actions que le geste
+export const undoActs = {
+  restore: (itemId) => restoreItem(itemId),
+  check: (item, checked) => checkItem(item, checked),
+  update: (item, changes) => updateItem(item, changes),
+};
+
+// Sous-tâche dont la principale se répète : la date suivante de la
+// principale, au cas où ce geste la coche toute seule (décisions du
+// 7 décembre 2026 ; vérifiée par le serveur, qui l'ignore sinon)
+function parentNextDueOf(item) {
+  const main = mainOfItem(item);
+  const next = main ? nextDueOf(main) : null;
+  return next ? { parentNextDue: next } : {};
 }
 
 // Retire un article de « Souvent ajoutés » de cette liste de courses (pour
@@ -106,7 +156,9 @@ export function hideHabitual(list, name) {
 // Modifie un article (seulement les champs changés)
 export async function updateItem(item, changes) {
   const list = app.data.lists.get(item.listId);
-  await perform({ type: 'item.update', itemId: item.id, ...changes });
+  // Sous-tâche sortie de sa principale : celle-ci peut se cocher toute seule
+  const parentDue = changes.parentId !== undefined ? parentNextDueOf(item) : {};
+  await perform({ type: 'item.update', itemId: item.id, ...changes, ...parentDue });
   const updated = app.data.items.get(item.id);
   if (!list || !updated) return;
   // Historique local, même règle que le serveur : listes de courses
@@ -124,8 +176,13 @@ export async function updateItem(item, changes) {
 // sous-tâche de la même principale), ou en premier (afterId null)
 export const moveItem = (item, afterId) => perform({ type: 'item.move', itemId: item.id, afterId });
 
-export const deleteItem = (item) => perform({ type: 'item.delete', itemId: item.id });
-export const restoreItem = (itemId) => perform({ type: 'item.restore', itemId });
+// Supprimer la dernière sous-tâche à faire coche sa principale : sa date
+// suivante si elle se répète
+export const deleteItem = (item) => perform({ type: 'item.delete', itemId: item.id, ...parentNextDueOf(item) });
+export function restoreItem(itemId) {
+  const old = app.data.trash.get(itemId);
+  return perform({ type: 'item.restore', itemId, ...(old?.checked ? parentNextDueOf(old) : {}) });
+}
 
 // Articles cochés d'une liste (copie locale)
 const checkedCount = (listId) => [...app.data.items.values()].filter((item) => item.listId === listId && item.checked).length;

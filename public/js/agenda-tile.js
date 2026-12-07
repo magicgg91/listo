@@ -29,7 +29,7 @@
 // Fonctions « pures » : ni écran, ni réseau, ni texte ; testées
 // automatiquement (test/accueil-perso.test.js).
 
-import { deadlineEntries, entryGroup, compareEntries, todayAppointments, agendaAppointments } from './deadlines.js';
+import { deadlineEntries, entryGroup, compareEntries, todayAppointments, agendaAppointments, countedInDeadlines } from './deadlines.js';
 import { occurrencesBetween, isFinished, plusDays } from './appointments.js';
 import { TILE_APPOINTMENTS } from './agenda-calendar.js';
 import { normalizeAgendaTile } from './home-tiles.js';
@@ -126,7 +126,9 @@ export function agendaTileView(state, choice, { today = todayKey(), now = nowTim
   return {
     shown,
     entries,
-    counts: shown.counts ? agendaTileCounts(entries, shown, { today, now }) : [],
+    // (une principale dont une sous-tâche à faire a une échéance : montrée,
+    // pas comptée ; deadlines.js, countedInDeadlines)
+    counts: shown.counts ? agendaTileCounts(entries.filter(countedInDeadlines(state)), shown, { today, now }) : [],
     below: agendaTileBelow(state, shown, entries, { today, now }),
   };
 }

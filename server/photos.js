@@ -156,6 +156,25 @@ export function createPhotoStore(dir) {
       }
     },
 
+    // Même chose, d'un seul tenant (outil add_card_photo des assistants IA,
+    // dont les appels ne sont pas asynchrones)
+    saveSync(itemId, jpeg) {
+      const final = fileOf(itemId);
+      const temp = path.join(dir, `.${path.basename(final)}.${crypto.randomBytes(6).toString('hex')}.tmp`);
+      try {
+        fs.writeFileSync(temp, jpeg, { mode: 0o600 });
+        fs.renameSync(temp, final);
+      } catch (err) {
+        fs.rmSync(temp, { force: true });
+        throw err;
+      }
+    },
+
+    // Lit une photo (outil read_card_photo des assistants IA)
+    read(itemId) {
+      return fs.readFileSync(fileOf(itemId));
+    },
+
     // Efface la photo d'un article (sans erreur si elle n'existe pas)
     remove(itemId) {
       fs.rmSync(fileOf(itemId), { force: true });

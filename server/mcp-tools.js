@@ -397,7 +397,8 @@ export const TOOLS = [
   // append_to_note, replace_note_text, set_note_labels, create_label, delete_note
   ...NOTE_TOOLS,
   // Projets (server/mcp-projects.js) : les dix-sept outils de la section
-  // 12.2 du cadrage docs/cadrage-projets.md
+  // 12.2 du cadrage docs/cadrage-projets.md, et les deux outils des photos
+  // des cartes (read_card_photo, add_card_photo ; migration 60)
   ...PROJECT_TOOLS,
   // Agenda (server/mcp-agenda.js) : list_events, read_event, create_event,
   // update_event, delete_event (section 11 du cadrage docs/cadrage-agenda.md)
@@ -408,9 +409,14 @@ export const TOOLS = [
 export class ParamsError extends Error {}
 
 // Résultat d'outil : texte simple (ligne fixe + JSON) et structuredContent ;
-// notice : la ligne fixe (celle des notes ou des projets pour leurs outils)
-const result = (data, notice = DATA_NOTICE) => ({
-  content: [{ type: 'text', text: `${notice}\n${JSON.stringify(data)}` }],
+// notice : la ligne fixe (celle des notes ou des projets pour leurs outils) ;
+// image : une photo JPEG en base64 (read_card_photo), rendue à part comme
+// une image, jamais dans structuredContent
+const result = (data, notice = DATA_NOTICE, image = null) => ({
+  content: [
+    { type: 'text', text: `${notice}\n${JSON.stringify(data)}` },
+    ...(image ? [{ type: 'image', data: image, mimeType: 'image/jpeg' }] : []),
+  ],
   structuredContent: data,
   isError: false,
 });
@@ -1280,7 +1286,7 @@ export function createMcpTools(ctx) {
     }
     const out = handler(access, args);
     if (out.error) return { result: toolError(out.error), count: 0, log: {} };
-    return { result: result(out.data, out.notice), count: out.count, log: out.log ?? {} };
+    return { result: result(out.data, out.notice, out.image), count: out.count, log: out.log ?? {} };
   }
 
   // Ménage des mémoires de l'anti-doublon et des plafonds horaires

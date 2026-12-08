@@ -95,7 +95,9 @@ test('outils : create_list, update_list, trash_list juste après update_items ; 
   const names = TOOLS.map((tool) => tool.name);
   assert.deepEqual(names.slice(0, 8), ['list_lists', 'read_list', 'add_items', 'set_checked', 'update_items', 'create_list', 'update_list', 'trash_list']);
   assert.deepEqual(LIST_ADMIN_TOOL_NAMES, ['create_list', 'update_list', 'trash_list']);
-  assert.deepEqual(LIST_TOOLS.slice(5), LIST_ADMIN_TOOL_NAMES);
+  assert.deepEqual(LIST_TOOLS.slice(5, 8), LIST_ADMIN_TOOL_NAMES);
+  // Puis les photos des éléments (server/mcp-item-photos.js, 8 décembre 2026)
+  assert.deepEqual(LIST_TOOLS.slice(8), ['read_item_photo', 'add_item_photo']);
   for (const tool of LIST_ADMIN_TOOLS) {
     assert.equal(tool.annotations.readOnlyHint, false, tool.name);
     assert.equal(tool.annotations.destructiveHint, tool.name === 'trash_list', tool.name);

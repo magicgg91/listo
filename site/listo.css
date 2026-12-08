@@ -1564,7 +1564,9 @@ span.nf-task__box::after { display: none; }
 
 /* 16.38 Écran « Projets » (#/projets) : une carte par projet (.card
    .proj-card) : icône (point des nouveautés, .news-badge--dot), nom (un
-   lien qui couvre toute la carte), heure, menu ⋮ ; les colonnes en petites
+   lien qui couvre toute la carte) et dessous, dans .proj-card__sub, le
+   nombre total de cartes et la date de la dernière activité (« 107 cartes
+   · 16 oct. », maquette A du 8 décembre 2026), menu ⋮ ; les colonnes en petites
    pastilles (.colchip : point de couleur, nom, nombre de cartes) ; en bas,
    « Lecture seule » (œil) ou « Contributeur », et les pastilles des
    personnes. Ordinateur : les cartes en grille (.pc-cards). */
@@ -1577,7 +1579,9 @@ span.nf-task__box::after { display: none; }
 .proj-card__link:focus-visible { outline: none; }
 .proj-card:has(.proj-card__link:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .proj-card .icon-btn { position: relative; z-index: 1; }
-.proj-card__time { flex: none; font-size: var(--text-sm); color: var(--color-text-2); }
+.proj-card__title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.proj-card__title .proj-card__name { flex: none; }
+.proj-card__sub { overflow: hidden; font-size: var(--text-sm); color: var(--color-text-2); line-height: var(--lh-tight); text-overflow: ellipsis; white-space: nowrap; }
 .proj-card__cols { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0 8px 0 0; list-style: none; }
 .colchip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border-radius: var(--radius-pill); background: var(--color-neutral-soft); color: var(--color-text-2); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
 .colchip .coldot { width: 8px; height: 8px; }

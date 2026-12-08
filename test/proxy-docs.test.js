@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import { GUIDE, outline } from '../public/js/help-content.js';
 import { MAX_PHOTO_BYTES } from '../server/photos.js';
 import { KEEPALIVE_MS } from '../server/events.js';
+import { PHOTO_BODY_LIMIT } from '../server/mcp.js';
 
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const sectionText = (id) => {
@@ -38,9 +39,12 @@ test('guide : « Ce que doit faire le proxy », puis Nginx Proxy Manager présen
 
 test('guide : les besoins du proxy correspondent au code', () => {
   const proxy = sectionText('proxy');
-  // Photos : 2 Mo au plus (server/photos.js)
+  // Photos : 2 Mo au plus depuis le téléphone (server/photos.js) ; jusqu'à 7 Mo pour une photo
+  // de carte ajoutée par un assistant IA (server/mcp.js) : le proxy doit accepter 8 Mo
   assert.equal(MAX_PHOTO_BYTES, 2 * 1024 * 1024);
-  assert.match(proxy, /au moins 2 Mo/);
+  assert.equal(PHOTO_BODY_LIMIT, 7 * 1024 * 1024);
+  assert.match(proxy, /au moins 8 Mo/);
+  assert.match(proxy, /au plus 2 Mo/);
   // Temps réel : un signal toutes les 25 secondes (server/events.js), en-tête X-Accel-Buffering
   assert.equal(KEEPALIVE_MS, 25 * 1000);
   assert.match(proxy, /dépasser 25 secondes/);

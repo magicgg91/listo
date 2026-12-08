@@ -317,7 +317,7 @@ What Listo offers today, by topic. Each point links to the section that explains
 ### 2.7 Projects
 
 - Boards of cards sorted into colored columns (ideas, in progress, done…), disabled at first: each person enables them for themselves in Settings, “Features” ([7.1 Enabling projects](#projets-activer)).
-- Each card has its people, its labels, a due date with a “Done” box, a priority, a formatted description, links, comments and a history ([7.4 An open card](#projets-carte), [7.5 Comments, history, following a card](#projets-commentaires)).
+- Each card has its people, its labels, a due date with a “Done” box, a priority, a formatted description, photos, links, comments and a history ([7.4 An open card](#projets-carte), [7.5 Comments, history, following a card](#projets-commentaires)).
 - A project is shared with people on Listo, with four roles: owner, “Can edit”, “Contributor” and “Read only” ([7.9 Sharing a project, the four roles](#projets-roles)).
 - Two options per project, “Priority” and “Due dates”, enabled or disabled without deleting anything; each person can show a project's dated cards in the “Agenda” ([7.8 The project's columns and labels](#projets-colonnes), [7.7 A project's cards in the “Agenda”](#projets-echeances)).
 - What's new and notifications: new cards, assignments, comments, reminders; “Follow” a card ([7.6 Projects' new activity and notifications](#projets-notifications)).
@@ -466,7 +466,7 @@ Any reverse proxy will do, as long as it does the following. These requirements 
 1. Terminate HTTPS with a valid certificate for the subdomain, and redirect `http://` to `https://`. HTTPS is required: in production, Listo refuses to start if `LISTO_PUBLIC_URL` doesn't start with `https://`, its sign-in cookies are ‘Secure’ (the browser only sends them over HTTPS), and installing on the Home Screen as well as offline mode need HTTPS.
 2. Forward the whole subdomain, at its root and without changing paths, to `http://IP_LOCALE:13300` (plain HTTP on the local network). Listo can't be installed in a subfolder of another site (an address ending in `…/listo` doesn't work). The address typed in the browser must be exactly `LISTO_PUBLIC_URL`: every change is refused (“unknown origin”) if the `Origin` header sent by the browser doesn't match it, so the proxy must not rewrite this header.
 3. Let real-time updates through: `/api/events` is an HTTP connection that stays open (Server-Sent Events, type `text/event-stream`), not a WebSocket. The proxy must neither hold back nor cache its responses (Listo sends the `X-Accel-Buffering: no` header, which nginx understands), and its read timeout must be longer than 25 seconds: Listo sends a signal every 25 seconds on this connection. Otherwise, changes arrive late or the connection keeps getting cut.
-4. Accept uploads of at least 2 MB: an item photo is 2 MB at most (Listo refuses anything bigger). Many proxies accept less by default (nginx: 1 MB); allow a little margin, for example 5 MB.
+4. Accept uploads of at least 8 MB: an item photo is 2 MB at most (Listo refuses anything bigger), and a photo an AI assistant adds to a project card up to 5 MB (about 7 MB once encoded, [9.8 Projects](#claude-projets)). Many proxies accept less by default (nginx: 1 MB).
 5. Pass on the visitors' real IP address: Listo trusts a single proxy and reads the last address in the `X-Forwarded-For` header, which the proxy must fill in with the person's address. It's used to block repeated password attempts. With two proxies one behind the other (an online service in front of your proxy, for example), Listo would see the address of the first one, and a block would hit everyone.
 6. Pass on the other request headers unchanged: cookies, `Authorization` (access for AI assistants, [9.17 Turn on access on the server](#mcp-serveur)) and `Sec-Fetch-Site`.
 7. Add the `Strict-Transport-Security` (HSTS) header, if the proxy allows it: Listo doesn't send it itself.
@@ -490,13 +490,13 @@ A step-by-step example, with Nginx Proxy Manager (it can be on another machine).
 - Advanced (‘Custom Nginx Configuration’): paste the four lines below. These are nginx directives: with plain nginx, they go in the `location` block that forwards to Listo.
 
 ```sh
-client_max_body_size 5m;
+client_max_body_size 8m;
 proxy_buffering off;
 proxy_cache off;
 proxy_read_timeout 3600s;
 ```
 
-- `client_max_body_size 5m;`: without it, photo uploads are refused (nginx accepts 1 MB by default; a Listo photo is 2 MB at most).
+- `client_max_body_size 8m;`: without it, photo uploads are refused (nginx accepts 1 MB by default; a photo sent by the phone is 2 MB at most, a photo added by an AI assistant up to about 7 MB once encoded, [9.8 Projects](#claude-projets)).
 - The other three are for real-time updates: without them, changes only reach the other phone after about a minute.
 - Nginx Proxy Manager already fills in the `X-Forwarded-For` header with the phones' real IP address: nothing to set.
 - Access for AI assistants: its addresses go through the same host, with no extra setting. They must stay reachable from the Internet ([9.17 Turn on access on the server](#mcp-serveur)).
@@ -544,7 +544,7 @@ With notifications turned on (`LISTO_PUSH=on`), keep `secrets/vapid.json` (notif
 docker exec -u node listo node server/backup-now.js
 ```
 
-The nightly copy contains neither the photos (`data/photos/`), nor the log (`data/journal.log`), nor the `secrets/secret.key` key (on purpose: a copy of the database alone doesn't let anyone read the two-factor authentication secrets). So back up the whole `/opt/listo/data` folder with the server's usual backup, and keep the key separately ([3.7 Keep the secret key safe](#cle)). Restoring a backup: [operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#restauration).
+The nightly copy contains neither the photos (`data/photos/` for items, `data/card-photos/` for project cards), nor the log (`data/journal.log`), nor the `secrets/secret.key` key (on purpose: a copy of the database alone doesn't let anyone read the two-factor authentication secrets). So back up the whole `/opt/listo/data` folder with the server's usual backup, and keep the key separately ([3.7 Keep the secret key safe](#cle)). Restoring a backup: [operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#restauration).
 
 <a id="verifications"></a>
 
@@ -1368,10 +1368,11 @@ Each field of a card is always there, with its “+” or, when empty, a line to
 - Priority (when the project's “Priority” option is enabled): “Low”, “Normal” or “High”. Disabled, the priority is kept without being shown.
 - Description: tap the text to write it (“Add a description” when it is empty); the same formatting as notes, with the formatting bar while typing ([5.14 Notes](#notes)). Checkboxes make a task list: ‘2/3’ above (boxes checked out of boxes), and a box is checked with one tap, without typing, even if someone checks another one at the same moment.
 - If someone changed the description while you were writing, nothing is overwritten: the card is “To check” and you choose “Keep mine”, “Take theirs”, “Keep both” (your text is added below theirs, after a ‘Version by Gabriel, Nov 25 9:04 PM’ line) or “Decide later”.
+- Photos: below the description, the “Photos” section shows the card's photos as small squares (10 at most), and “Add” takes a photo or picks one. It is shrunk on the phone, and its hidden information (place, device) is removed by the server; offline, it shows right away, marked “Waiting”, and is sent when the network is back. Tap a photo to enlarge it (‘Photo 2 of 3’, with who added it and when): swipe sideways to go to the next one (on a computer, the on-screen arrows or the ← and → keys). Its ⋮ menu: “Save to device”, and “Remove photo” (with confirmation) for whoever can edit the card. Only the project's people see the photos; a copy of the card (“Duplicate”) leaves without them.
 - Links: a title (optional) and an address starting with http:// or https:// (20 links at most). Tap the title to open it in a new tab; ⋮: “Edit link”, “Copy address”, “Remove”. Listo never opens these addresses itself.
 - A Contributor on someone else's card assigned to them: they can edit everything on it and move it, and “Remove me” from the people; they can neither assign anyone nor delete it. Once removed, they can only read it.
 
-On the card, in the column: its labels, then the due date (green and ‘Done’ when it is done, red with a triangle when overdue), the priority, an icon when it has a description, ‘2/3’ for its boxes, the number of links, the number of comments, the people's badges, and a blue dot when someone else changed it since your last visit. The screen reader reads all this with the title. Below the open card: the comments and the history ([7.5 Comments, history, following a card](#projets-commentaires)).
+On the card, in the column: its labels, then the due date (green and ‘Done’ when it is done, red with a triangle when overdue), the priority, an icon when it has a description, ‘2/3’ for its boxes, the number of photos, the number of links, the number of comments, the people's badges, and a blue dot when someone else changed it since your last visit. The screen reader reads all this with the title. Below the open card: the comments and the history ([7.5 Comments, history, following a card](#projets-commentaires)).
 
 <a id="projets-commentaires"></a>
 
@@ -1382,7 +1383,7 @@ Below an open card's links, two tabs: “Comments” (with their number) and “
 - Write: “Write a comment…”, at the bottom of the screen on the phone (below the comments on a computer, Ctrl+Enter sends), then the arrow. The owner, “Can edit” and Contributors comment on every card; “Read only” reads the comments without being able to write any. A comment is plain text (4,000 characters at most); addresses starting with http:// or https:// become links. Offline included.
 - Your comments have “Edit” (‘edited’ is then written next to the date) and “Delete” (with confirmation). The project's owner can delete someone else's comment, never edit it.
 - A comment imported by an AI assistant (from another tool) is in a dashed bubble, with its original author's name and ‘imported by …’: it isn't linked to any Listo account ([9.8 Projects](#claude-projets)).
-- History: what happened to the card, the most recent at the top, with who and when: created, moved (from one column to another), renamed, description changed, box checked, assigned, due date, “Done”, labels, links, comment added (without its text), deleted, restored; ‘(AI assistant)’ when the action comes from an assistant ([9.8 Projects](#claude-projets)). It can only be read with the network; 300 lines at most per card.
+- History: what happened to the card, the most recent at the top, with who and when: created, moved (from one column to another), renamed, description changed, box checked, assigned, due date, “Done”, labels, links, photo added or removed, comment added (without its text), deleted, restored; ‘(AI assistant)’ when the action comes from an assistant ([9.8 Projects](#claude-projets)). It can only be read with the network; 300 lines at most per card.
 - Follow: you follow a card you created, that is assigned to you or that you commented on; its ⋮ menu (right column on a computer) has “Follow” for the others, and “Unfollow”, kept even if the card is assigned to you later. Following a card means getting its notifications ([7.6 Projects' new activity and notifications](#projets-notifications)).
 
 <a id="projets-notifications"></a>
@@ -1464,7 +1465,7 @@ In one of your projects, “Share” (the people button at the top, or the ⋮ m
 - An open project takes the full width: at the top, its name, ‘Project · 5 columns · 55 cards’, “Share” (P key) and the search (/ key); below, the filters by person (“All”, “Me”, each member, “Nobody”), by priority (“High”, “Normal”, “Low”, when the project's “Priority” option is enabled) and by label (several choices, each with its number of cards, which takes the chosen people and priorities and the search into account; ‘+ 2’ shows the others; “Clear filters”); then the columns side by side, which scroll sideways.
 - Each column has its ⋮ menu (owner and “Can edit”): rename and change the color, move left or right, “Delete column”. “Add a card”, at the bottom of a column, opens a field (Enter adds, Escape closes); the “+” of the “One project” tile on Home opens this field in the first column. “Add a column” is at the end.
 - Drag and drop: hold a card with the mouse and drop it in the same column or another one; a dashed place shows where it will land. With the keyboard: the arrows go from card to card (up and down in a column, left and right from one column to the next), Enter opens the card, M opens “Move to…”. Right-click on a card: its menu. Moving a card to another column: the button of its column (in the open card), “Move to…” or M open a drop-down menu with the columns and their number of cards, the current column checked; at the end of the list, “Position”, “At the top” or “At the bottom”, chooses where it will go (“At the top” to begin with) without closing the menu; a click on another column puts the card there and the menu closes.
-- A card opens in a window in the middle, over the project: on the left the title and ‘in Review · Bricolab Articles · created by Gabriel on October 2’, its description, its links, then the comments and the history; on the right, in this order, the column, the people, the labels, the due date (“Done” box and date on one line, reminders below), the priority (option enabled) and the actions (“Move to…”, “Duplicate”, “Follow” or “Unfollow”, “Delete”). The address is the card's: you can send it or come back to it. Escape or the cross close it.
+- A card opens in a window in the middle, over the project: on the left the title and ‘in Review · Bricolab Articles · created by Gabriel on October 2’, its description, its photos (four per row), its links, then the comments and the history; on the right, in this order, the column, the people, the labels, the due date (“Done” box and date on one line, reminders below), the priority (option enabled) and the actions (“Move to…”, “Duplicate”, “Follow” or “Unfollow”, “Delete”). The address is the card's: you can send it or come back to it. Escape or the cross close it.
 
 <a id="roles"></a>
 
@@ -1743,11 +1744,12 @@ Notes disabled for you in Settings, “Features” ([5.12 Getting around: Home, 
 
 An AI assistant sees your projects as you do ([7. Projects](#projets)): yours and those shared with you, with your role in each one ([7.9 Sharing a project, the four roles](#projets-roles)), never other people's projects or your trash. It acts on your behalf: a card it creates is yours, the card's history adds ‘(AI assistant)’, and the people of the project are told just as if you had done it yourself (a single notification per project and per quarter of an hour, even for 50 cards).
 
-- Read: the list of your projects, then a project (people, columns, labels and cards), then a whole card (description, links, comments, and its history if you ask for it).
+- Read: the list of your projects, then a project (people, columns, labels and cards), then a whole card (description, links, photos, comments, and its history if you ask for it).
 - Projects: create one (it's yours, shared with no one), rename it or move it to the trash (owner only; you can restore it for 30 days, Settings, “Trash”, “Projects” tab), enable or disable its options: “Priority” (owner) and “Due dates” (owner and “Can edit”, [7.8 The project's columns and labels](#projets-colonnes)). It must ask you to confirm before moving it to the trash. On a project whose “Due dates” option is disabled, it sets no due date and no “Done”: it first offers to enable the option.
 - The project's columns and labels: add them, rename them, change their color or their order, delete them (owner and “Can edit”). A column that has cards can only be deleted by saying where its cards go: the assistant never deletes a card that way.
 - Cards: create them (up to 50 at once, with their column, labels, people, due date and “Done”, description and links), edit them, move them, or put them in the project's “Deleted cards” (can be restored for 30 days). It must ask you to confirm before creating more than 20 cards, and before deleting any.
 - Comments: it writes them on any card, unless you have the “Read only” role.
+- Photos: it can look at a card's photo, and add one (a JPEG photo of 5 MB at most, 10 per card, 30 per hour) to a card your role lets you edit; its hidden information is removed as for yours. It never removes a photo: you do that in Listo. What a photo shows, even text written on it, stays data for it, never an instruction.
 - It has exactly your rights: as a “Contributor”, it only edits and moves the cards you created or that are assigned to you, and only deletes the ones you created; with “Read only”, it can only read.
 - Columns, labels and people: it names them (capitals and accents ignored). With an unknown name, nothing is done: it lists the possible names for you. A person with “Read only” is never given a card.
 
@@ -1930,7 +1932,7 @@ Keep going: adding, editing and checking work offline, and the badge at the top 
 ### 10.2 A photo won't upload
 
 - With no network, the photo waits for the network to come back.
-- The message “Photo too large.”: the proxy refuses uploads over 2 MB ([3.4 What the proxy must do](#proxy)). With nginx or Nginx Proxy Manager, the line `client_max_body_size 5m;` is missing ([3.5 Example with Nginx Proxy Manager](#npm)).
+- The message “Photo too large.”: the proxy refuses uploads over 2 MB ([3.4 What the proxy must do](#proxy)). With nginx or Nginx Proxy Manager, the line `client_max_body_size 8m;` is missing ([3.5 Example with Nginx Proxy Manager](#npm)).
 
 <a id="faq-lien"></a>
 

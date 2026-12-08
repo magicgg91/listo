@@ -68,7 +68,10 @@ export function safeEqual(a, b) {
 // Clés de limitation des tentatives : l'identifiant visé et l'adresse IP
 export function attemptKeys(req, username) {
   const keys = [`ip:${req.ip}`];
-  if (username) keys.push(`u:${String(username).toLowerCase()}`);
+  // Un identifiant de plus de 100 caractères n'existe pas (50 au plus) : pas
+  // de clé à son nom, pour que des essais avec des identifiants énormes ne
+  // remplissent pas la mémoire (relecture de sécurité du 8 décembre 2026)
+  if (username && String(username).length <= 100) keys.push(`u:${String(username).toLowerCase()}`);
   return keys;
 }
 

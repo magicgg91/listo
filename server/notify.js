@@ -325,7 +325,7 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
   function setSettings(userId, changes) {
     if (!changes || typeof changes !== 'object' || Array.isArray(changes)) return null;
     const keys = Object.keys(changes);
-    if (!keys.length || keys.some((key) => !(key in DEFAULT_SETTINGS) || typeof changes[key] !== 'boolean')) return null;
+    if (!keys.length || keys.some((key) => !Object.hasOwn(DEFAULT_SETTINGS, key) || typeof changes[key] !== 'boolean')) return null;
     const next = { ...settingsOf(userId), ...changes };
     q.saveSettings.run({ userId, ...Object.fromEntries(Object.entries(next).map(([k, v]) => [k, Number(v)])), now: new Date(ctx.now()).toISOString() });
     return next;

@@ -51,7 +51,7 @@
 // VERSION quand un fichier de l'application ou leur liste change.
 
 const BUILD = null; // remplacé par le serveur (null : développement)
-const VERSION = `v228-${BUILD ?? 'dev'}`;
+const VERSION = `v229-${BUILD ?? 'dev'}`;
 const APP_CACHE = `listo-app-${VERSION}`;
 const PHOTO_CACHE = 'listo-photos';
 // Lecteur de codes-barres : le nom du cache suit le dossier de sa version
@@ -380,11 +380,23 @@ async function cacheFirst(request, key) {
   return response;
 }
 
+// Une réponse peut-elle être gardée sous cette clé ? Pour la page de
+// l'application, seulement la vraie page (HTML de / ou /index.html, sans
+// redirection) : sinon une autre adresse ouverte dans le navigateur
+// (/healthz…) remplaçait la page de l'application sur l'appareil
+// (relecture de sécurité du 8 décembre 2026)
+function keepable(response, key) {
+  if (key !== '/index.html') return true;
+  const path = new URL(response.url).pathname;
+  return !response.redirected && (path === '/' || path === '/index.html')
+    && (response.headers.get('content-type') ?? '').startsWith('text/html');
+}
+
 // Réseau d'abord ; copie gardée si pas de réseau ou réseau trop lent
 async function networkFirst(request, key) {
   const cache = await caches.open(APP_CACHE);
   const fromNetwork = fetch(request).then(async (response) => {
-    if (response.ok) await cache.put(key, response.clone());
+    if (response.ok && keepable(response, key)) await cache.put(key, response.clone());
     return response;
   });
   fromNetwork.catch(() => {}); // une panne réseau tardive n'est pas une erreur

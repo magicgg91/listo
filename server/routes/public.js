@@ -428,6 +428,10 @@ export function publicRoutes(ctx, { publicDir }) {
     const keys = [`lien:${share.accessKey ?? share.id}`, ipKey(req)];
     if (passwordLimiter.isBlocked(keys)) return res.status(429).json({ error: req.t(TOO_MANY), blocked: true });
 
+    // Essai compté d'avance, pardonné s'il est bon : des essais envoyés en
+    // même temps ne passent plus tous le calcul (relecture de sécurité du
+    // 8 décembre 2026 ; même règle que la connexion)
+    passwordLimiter.fail(keys);
     const typed = req.body?.password;
     const usable = typeof typed === 'string' && typed.length <= PASSWORD_MAX;
     // Même calcul scrypt dans tous les cas (comparaison en temps constant)
@@ -435,7 +439,6 @@ export function publicRoutes(ctx, { publicDir }) {
     // Le lien a pu être arrêté, ou son mot de passe changé, pendant le calcul
     const still = lookup(req.params.token);
     if (!ok || !still || still.password_hash !== share.password_hash) {
-      passwordLimiter.fail(keys);
       // (un lien de note a ses propres événements, note_link_…)
       audit(isNote(share) ? 'note_link_password_refused' : 'public_link_password_refused', { share: share.id, ip: req.ip });
       if (passwordLimiter.isBlocked(keys)) {
@@ -444,6 +447,7 @@ export function publicRoutes(ctx, { publicDir }) {
       }
       return res.status(401).json({ error: req.t(WRONG_PASSWORD) });
     }
+    passwordLimiter.forgive(keys); // bon mot de passe : l'essai compté d'avance est retiré
 
     // Cookie de consultation : ce lien seulement (chemin), 12 heures au plus,
     // jamais au-delà de l'expiration du lien

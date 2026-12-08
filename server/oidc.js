@@ -43,6 +43,7 @@ import { cleanName } from './validate.js';
 
 const FLOW_MS = 10 * 60 * 1000;          // 10 minutes pour se connecter chez le fournisseur d'identité
 const MAX_FLOWS = 200;                   // connexions en cours au plus (mémoire bornée)
+const MAX_FLOWS_PER_IP = 5;              // connexions en cours au plus par adresse IP
 const METADATA_MS = 60 * 60 * 1000;      // description du fournisseur d'identité et clés gardées 1 heure
 const HTTP_TIMEOUT_MS = 10 * 1000;
 const MAX_BYTES = 100 * 1024;
@@ -169,7 +170,7 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
   const redirectUri = `${withoutSlash(config.publicUrl)}/oidc/retour`;
   const cookieName = `${config.production ? '__Host-' : ''}listo_oidc`;
   const cookieOptions = { httpOnly: true, secure: config.production, sameSite: 'lax', path: '/' };
-  const flows = new Map(); // empreinte de state -> { nonce, verifier, expiresAt, confirm, returnTo }
+  const flows = new Map(); // empreinte de state -> { ip, nonce, verifier, expiresAt, confirm, returnTo }
   // Reconfirmations par le fournisseur d'identité pour autoriser un assistant IA : « demande:compte » -> fin de validité
   const confirmations = new Map();
   let metadata = null;     // { value, expiresAt }
@@ -321,10 +322,14 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
       return finish(res, 'erreur');
     }
     pruneFlows();
-    if (flows.size >= MAX_FLOWS) {
-      audit('oidc_login_refused', { reason: 'too many logins in progress', ip: req.ip });
-      return finish(res, 'erreur');
-    }
+    // Place pour cette connexion : au-delà de 5 connexions en cours pour la
+    // même adresse, ou de 200 en tout, la plus ancienne est oubliée (avant :
+    // refus de toute nouvelle connexion, si bien que 200 départs envoyés par
+    // n'importe qui bloquaient tout le monde pendant 10 minutes ; relecture
+    // de sécurité du 8 décembre 2026)
+    const mine = [...flows].filter(([, flow]) => flow.ip === req.ip);
+    if (mine.length >= MAX_FLOWS_PER_IP) flows.delete(mine[0][0]);
+    if (flows.size >= MAX_FLOWS) flows.delete(flows.keys().next().value);
     let meta;
     try {
       meta = await discover();
@@ -335,7 +340,7 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
     const state = randomToken();
     const nonce = randomToken();
     const verifier = randomToken(48);
-    flows.set(hashToken(state), { nonce, verifier, expiresAt: nowMs() + FLOW_MS, confirm, returnTo: confirm ? confirm.returnTo : returnTo });
+    flows.set(hashToken(state), { ip: req.ip, nonce, verifier, expiresAt: nowMs() + FLOW_MS, confirm, returnTo: confirm ? confirm.returnTo : returnTo });
     res.cookie(cookieName, state, { ...cookieOptions, maxAge: FLOW_MS });
     const url = new URL(meta.authorization_endpoint);
     for (const [key, value] of Object.entries({
@@ -356,9 +361,12 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
     const fromCookie = parseCookies(req.headers.cookie)[cookieName];
     res.clearCookie(cookieName, cookieOptions);
     const state = typeof req.query.state === 'string' ? req.query.state : '';
-    // state : celui de CE navigateur, et jamais déjà utilisé
+    // state : celui de CE navigateur, et jamais déjà utilisé. Sans cookie
+    // de départ, rien n'est compté : une page web quelconque peut faire
+    // ouvrir cette adresse (image…) et aurait sinon bloqué la connexion de
+    // toute la maison (relecture de sécurité du 8 décembre 2026)
     if (!fromCookie || !state || state.length > 200 || !safeEqual(fromCookie, state)) {
-      failed(req);
+      if (fromCookie) failed(req);
       audit('oidc_login_refused', { reason: 'state missing or mismatched', ip: req.ip });
       return finish(res, 'erreur');
     }

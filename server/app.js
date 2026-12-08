@@ -328,6 +328,9 @@ export function createApp({
 
   // Routes ouvertes à tous : premier Admin et connexion
   api.use(publicAuthRoutes(ctx));
+  // « Relier votre compte » (compte Admin, première connexion avec le
+  // fournisseur d'identité ; LISTO_OIDC=on seulement)
+  if (ctx.oidc) api.use(ctx.oidc.apiRouter);
 
   // Tout le reste exige d'être connecté, avec un mot de passe à jour
   api.use(requireAuth);

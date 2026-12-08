@@ -231,12 +231,13 @@ test('noms lus : chaque flèche dit où elle mène (« Retour aux réglages », 
 test('garde-fou : toutes les flèches « < » des écrans passent par goParent et lisent leur nom dans backLabelNow', () => {
   const dir = path.join(ROOT, 'public/js/screens');
   // Flèches qui ne sont pas une navigation entre écrans : étape du code à la
-  // connexion, sous-page d'une fiche (dans une feuille), mois du Calendrier,
+  // connexion et étape « Relier votre compte » (8 décembre 2026), sous-page
+  // d'une fiche (dans une feuille), mois du Calendrier,
   // « Déplacer à gauche » d'une colonne (menu), codes de secours (fin d'étape) ;
   // list.js : deux, la sous-page de la fiche et, dedans, « Rappel
   // personnalisé » (retour à « Échéance », 4 décembre 2026)
   const ALLOWED_ARROWS = {
-    'login.js': 1, 'list.js': 2, 'deadlines.js': 1, 'settings.js': 1,
+    'login.js': 2, 'list.js': 2, 'deadlines.js': 1, 'settings.js': 1,
   };
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.js'))) {
     const text = code(`public/js/screens/${file}`);

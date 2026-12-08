@@ -286,7 +286,7 @@ test('le dernier Admin qui se connecte par mot de passe le garde (connexion loca
   assert.equal(users.find((u) => u.id === paulId).lastPasswordAdmin, false);
   // Paul (par le fournisseur) ne peut pas faire de même pour Gabriel
   const paul = app.client();
-  assert.equal(await signIn(paul, fake, 'paul'), '/#/listes');
+  assert.equal(await signIn(paul, fake, 'paul', { link: 'MotDePasse-paul' }), '/#/listes');
   const refused = await setSsoOnly(paul, 1, true);
   assert.equal(refused.status, 409);
   assert.equal(refused.body.error, 'Il doit toujours rester au moins un Admin actif qui se connecte avec son mot de passe : il pourra entrer si Authelia est en panne.');

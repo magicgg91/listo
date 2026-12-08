@@ -604,7 +604,7 @@ To get in ONLY through the provider, add `LISTO_LOCAL_LOGIN=off` ([3.3 Settings 
 
 To require the provider for some accounts only, without `LISTO_LOCAL_LOGIN=off`: the Admin chooses “… only” in the “Sign-in” section of their page ([8.1 Admin](#role-admin)); the others keep “Password or …”. An “… only” account can no longer sign in with its Listo password, its sessions opened with a password are closed right away, and neither the person nor the Admin can change or reset its password any more. An account created from an account request gets it automatically. Listo always keeps at least one active Admin who signs in with a password: they can still get in if the provider is down, switch the accounts concerned back to “Password or …” and give them a temporary password (“Reset password”). As a last resort, the rescue command ([4.9 Lost Admin account](#secours)) also switches the account back to “Password or …”.
 
-> **Warning**: The account at the provider opens the Listo account that has the same username (case doesn't matter): create the accounts there with the Listo usernames. On first sign-in, Listo remembers that account: a different account with the same name, later on, is refused (the Admin can use “Unlink … account”, in Administration › Accounts).
+> **Warning**: The account at the provider opens the Listo account that has the same username (case doesn't matter): create the accounts there with the Listo usernames. On first sign-in, Listo remembers that account: a different account with the same name, later on, is refused (the Admin can use “Unlink … account”, in Administration › Accounts). One exception, for security: an Admin account that signs in with its password is only linked after that Listo password has been typed once (“Link your account” screen); so an account with the same name created at the provider by someone else doesn't get in.
 
 <a id="comptes"></a>
 
@@ -745,7 +745,7 @@ A temporary password is shown once: sign in with it, then choose a new one. If t
 
 ### 4.10 Signing in with an identity provider
 
-If the server offers it, the sign-in screen also shows “Sign in with …”, followed by the name chosen by the Admin (Authelia, Authentik, Pocket ID…; “SSO” if they didn't choose one). Tap it and sign in with that provider: you come back to Listo, signed in. Your account with the provider opens the Listo account that has the same username. Your Listo username and password still work. If the Admin had given you a temporary password, it's erased the first time you sign in through the provider.
+If the server offers it, the sign-in screen also shows “Sign in with …”, followed by the name chosen by the Admin (Authelia, Authentik, Pocket ID…; “SSO” if they didn't choose one). Tap it and sign in with that provider: you come back to Listo, signed in. Your account with the provider opens the Listo account that has the same username. For an Admin account, the very first time, Listo also asks for your Listo password (“Link your account” screen): it proves that this account is really yours; after that, never again. Your Listo username and password still work. If the Admin had given you a temporary password, it's erased the first time you sign in through the provider.
 
 When you're signed in through the provider, “My account” says so (“Signed in with …”): your password and two-factor authentication are changed with the provider, not in Listo. Authorizing an AI assistant is then also confirmed with the provider ([9.11 Connect an AI assistant](#claude-connecter)).
 

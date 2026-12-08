@@ -20,6 +20,12 @@ export default {
   // Bouton « Se connecter avec … »
   'connexion.oidc.horsLigne': 'You need an internet connection to use {name}.',
   'connexion.oidc.bouton': 'Sign in with {name}',
+  // Admin account not yet linked to the identity provider (December 8, 2026)
+  'connexion.relier.titre': 'Link your account',
+  'connexion.relier.texte': 'First sign-in to this Admin account with {name}: to check that it\'s really you, type your Listo password once.',
+  'connexion.relier.motDePasse': 'Listo password',
+  'connexion.relier.bouton': 'Link and sign in',
+  'connexion.relier.erreurVide': 'Type your Listo password.',
 
   // Identifiant + mot de passe
   'connexion.texte': 'Sign in to get to your lists.',

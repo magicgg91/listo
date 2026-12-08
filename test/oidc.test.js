@@ -406,6 +406,8 @@ test('retour après connexion : l\'écran « Autoriser Claude » demandé avant 
   const fake = fakeAuthelia({ users: PEOPLE });
   const app = await oidcApp(t, fake);
   await setupAdmin(app);
+  // Compte Admin relié une première fois (mot de passe Listo demandé une seule fois)
+  assert.equal(await signIn(app.client(), fake, 'adminmfa'), '/#/listes');
   const id = 'A'.repeat(22);
   const go = async (query) => {
     const client = app.client();

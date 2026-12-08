@@ -108,6 +108,7 @@ export function renderLogin({ setupNeeded, oidc = null, localLogin = true, retur
   const outcome = setupNeeded ? null : autheliaOutcome();
   const name = oidc?.name ?? providerName();
   if (outcome === 'code') show(codeStep, {}); // Le fournisseur d'identité sans double authentification : le code Listo
+  else if (outcome === 'relier') show(linkStep, { name }); // Compte Admin pas encore relié : le mot de passe Listo, une fois
   else if (setupNeeded) show(setupStep);
   else show(passwordStep, {
     message: autheliaError(outcome, name),
@@ -182,6 +183,55 @@ function passwordStep(show, info = {}) {
         }
         // Les deux champs sont signalés, sans y mettre le curseur
         error.show(errorMessage(err), username, password.input);
+      }
+    },
+  });
+}
+
+// « Relier votre compte » (8 décembre 2026) : un compte Admin pas encore
+// relié au fournisseur d'identité ; le mot de passe Listo est demandé une
+// seule fois (server/oidc.js, POST /api/login/relier), puis la connexion
+// continue (code à 6 chiffres si besoin). Mêmes composants que l'écran du
+// code ; jamais de curseur automatique.
+function linkStep(show, info) {
+  const password = passwordInput({ id: 'mot-de-passe', name: 'password', autocomplete: 'current-password', required: true });
+  const passwordField = field(t('connexion.relier.motDePasse'), password.wrap);
+  const error = errorNote();
+  const back = h('header', { class: 'topbar' },
+    iconButton('chev-l', t('connexion.code.retour'), () => show(passwordStep, {})));
+
+  return screen({
+    top: back,
+    content: [
+      brandHead(t('connexion.relier.titre'), t('connexion.relier.texte', { name: info.name }), { logo: false }),
+      h('div', { class: 'welcome__fields' }, passwordField.field, error.note),
+    ],
+    submitLabel: t('connexion.relier.bouton'),
+    async onSubmit() {
+      error.show('');
+      if (!password.input.value) {
+        error.show(t('connexion.relier.erreurVide'), password.input);
+        return;
+      }
+      try {
+        const result = await post('/api/login/relier', { password: password.input.value }, { auth: false });
+        if (result.twoFactorRequired) {
+          show(codeStep, {});
+          return;
+        }
+        // Retour demandé avant la connexion (« Autoriser un assistant IA »)
+        const id = /^autoriser\/([A-Za-z0-9_-]+)$/.exec(result.returnTo ?? '')?.[1];
+        if (id) app.afterLogin = { name: 'authorize', params: { id } };
+        loggedIn(result.user);
+      } catch (err) {
+        // Déjà relié entre-temps : retour à l'écran de connexion, avec le
+        // message. Mauvais mot de passe, trop d'essais ou liaison expirée
+        // (10 minutes) : le message sous le champ (« Retour » pour recommencer)
+        if (err instanceof ApiError && err.status === 409) {
+          show(passwordStep, { message: errorMessage(err) });
+          return;
+        }
+        error.show(errorMessage(err), password.input);
       }
     },
   });

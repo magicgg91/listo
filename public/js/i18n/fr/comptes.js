@@ -31,6 +31,7 @@ export default {
   'comptes.langue.inconnue': 'Langue inconnue.',
   'comptes.fournisseur.gere': 'Connecté avec {provider} : votre mot de passe et votre double authentification se gèrent dans {provider}.',
   'comptes.motDePasse.actuelIncorrect': 'Mot de passe actuel incorrect.',
+  'comptes.relier.incorrect': 'Mot de passe incorrect.',
   'comptes.motDePasse.different': 'Choisissez un mot de passe différent de celui donné par l\'Admin.',
   'comptes.deuxFacteurs.dejaActive': 'La double authentification est déjà active.',
   'comptes.deuxFacteurs.aucuneActivation': 'Aucune activation de la double authentification en cours.',

@@ -86,8 +86,14 @@ export async function oidcApp(t, fake, config = {}) {
 }
 
 // Parcours complet dans un « navigateur » (client avec ses cookies) ;
-// renvoie l'adresse où Listo renvoie le navigateur à la fin
-export async function signIn(client, fake, username, { alter } = {}) {
+// renvoie l'adresse où Listo renvoie le navigateur à la fin.
+// Compte Admin pas encore relié (8 décembre 2026) : Listo demande une fois le
+// mot de passe Listo (#/connexion?authelia=relier) ; link : le mot de passe
+// tapé sur l'écran « Relier votre compte » (celui de setupAdmin par défaut),
+// ou false pour s'arrêter sur cet écran. Après « Relier » : l'adresse où
+// l'écran mène ('/#/connexion?authelia=code', '/#/<retour>'), ou
+// 'relier:<statut>' si Listo refuse.
+export async function signIn(client, fake, username, { alter, link = 'MotDePasseAdmin!' } = {}) {
   const start = await client.request('GET', '/oidc/connexion', undefined, {}, { redirect: 'manual' });
   assert.equal(start.status, 303);
   const back = fake.authorize(start.headers.get('location'), username);
@@ -95,7 +101,11 @@ export async function signIn(client, fake, username, { alter } = {}) {
   alter?.(params);
   const ret = await client.request('GET', `/oidc/retour?${params}`, undefined, {}, { redirect: 'manual' });
   assert.equal(ret.status, 303);
-  return ret.headers.get('location');
+  const location = ret.headers.get('location');
+  if (location !== '/#/connexion?authelia=relier' || link === false) return location;
+  const linked = await client.post('/api/login/relier', { password: link });
+  if (linked.status !== 200) return `relier:${linked.status}`;
+  return linked.body.twoFactorRequired ? '/#/connexion?authelia=code' : `/#/${linked.body.returnTo ?? 'listes'}`;
 }
 
 export const PEOPLE = {

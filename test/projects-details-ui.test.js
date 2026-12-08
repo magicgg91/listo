@@ -405,3 +405,13 @@ test('Ordinateur, filtres d\'un projet (5 décembre 2026) : toutes les étiquett
     assert.match(css, /\.kfilters__group \{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px; \}/, file);
   }
 });
+
+// Retour du propriétaire du 8 décembre 2026 (ordinateur)
+test('ordinateur : un menu ⋮ ouvert dans une fenêtre (lien d\'une carte, fiche d\'un rendez-vous) s\'ouvre sous son bouton, par-dessus la fenêtre', () => {
+  const ui = read('public/js/ui.js');
+  const menu = ui.slice(ui.indexOf('export function openMenu('), ui.indexOf('// Message temporaire en bas de l'));
+  assert.match(menu, /const inWindow = !pc && Boolean\(anchor\) && onPc\(\) && Boolean\(anchor\.closest\?\.\('\[aria-modal="true"\]'\)\);/);
+  assert.match(menu, /pc: pc \|\| inWindow,/);
+  assert.match(menu, /const layer = \(pc \|\| inWindow\) && onPc\(\) \? pcLayer : host;/);
+  assert.match(menu, /\} else if \(inWindow\) \{[\s\S]*?spot\.right - box\.left - panel\.offsetWidth/);
+});

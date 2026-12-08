@@ -424,6 +424,9 @@ export function openMenu(items, { label = t('fenetres.menu'), onClose, anchor = 
   let panel;
   const trigger = (anchor ?? document.activeElement)?.closest?.('[aria-haspopup="menu"]') ?? null;
   trigger?.setAttribute('aria-expanded', 'true');
+  // Ordinateur : un bouton ⋮ dans une fenêtre (lien d'une carte…) ouvre son
+  // menu dans la même couche que la fenêtre, par-dessus elle (voir plus bas)
+  const inWindow = !pc && Boolean(anchor) && onPc() && Boolean(anchor.closest?.('[aria-modal="true"]'));
   const { close } = overlay((close) => {
     closeMenu = close;
     panel = h('div', { class: 'menu' },
@@ -458,8 +461,8 @@ export function openMenu(items, { label = t('fenetres.menu'), onClose, anchor = 
       nextChoice.focus();
     });
     return panel;
-  }, { role: 'menu', label, pc, onClose: () => { trigger?.setAttribute('aria-expanded', 'false'); onClose?.(); } });
-  const layer = pc && onPc() ? pcLayer : host;
+  }, { role: 'menu', label, pc: pc || inWindow, onClose: () => { trigger?.setAttribute('aria-expanded', 'false'); onClose?.(); } });
+  const layer = (pc || inWindow) && onPc() ? pcLayer : host;
   const firstChoice = lastInputWasKeyboard ? panel.querySelector('.menu__item') : null;
   if (firstChoice) firstChoice.focus();
   if (at) {
@@ -474,7 +477,7 @@ export function openMenu(items, { label = t('fenetres.menu'), onClose, anchor = 
   } else if (anchor) {
     const box = layer.getBoundingClientRect();
     const spot = anchor.getBoundingClientRect();
-    if (layer === pcLayer) {
+    if (layer === pcLayer && !inWindow) {
       // Menu déroulant de l'ordinateur : au moins aussi large que le bouton (300 px au moins),
       // son bord gauche sous celui du bouton, sans sortir de l'écran
       panel.classList.add('menu--pc', 'menu--drop');
@@ -483,6 +486,14 @@ export function openMenu(items, { label = t('fenetres.menu'), onClose, anchor = 
       panel.style.minWidth = `${Math.max(300, Math.round(spot.width))}px`;
       panel.style.right = 'auto';
       panel.style.left = `${Math.max(8, Math.min(spot.left - box.left, box.width - panel.offsetWidth - 8))}px`;
+    } else if (inWindow) {
+      // Bouton ⋮ dans une fenêtre de l'ordinateur (lien d'une carte…) : le
+      // menu sous le bouton, son bord droit sur celui du bouton, sans sortir
+      // de l'écran (avant : collé au bord droit de l'écran, derrière la
+      // fenêtre) ; le fond n'est pas assombri
+      if (panel.previousElementSibling?.classList.contains('scrim')) panel.previousElementSibling.classList.add('scrim--clear');
+      panel.style.right = 'auto';
+      panel.style.left = `${Math.max(8, Math.min(spot.right - box.left - panel.offsetWidth, box.width - panel.offsetWidth - 8))}px`;
     }
     const below = spot.bottom - box.top + 4;
     const room = box.height - panel.offsetHeight - 8;

@@ -802,10 +802,16 @@ function renderBoard(projectId, onLeave) {
       // Priorité (option du projet activée) : Élevée, Normale, Basse
       p.priorityEnabled ? h('div', { class: 'kfilters__group', role: 'group', 'aria-label': t('projets.priorite') },
         h('span', { class: 'kfilters__name', 'aria-hidden': 'true' }, t('projets.priorite')),
-        priorityChoices().map((choice) => h('button', {
-          class: `pfilter pfilter--text${choice.value === 'high' ? ' pfilter--high' : ''}`, type: 'button', 'aria-pressed': String(priorities.includes(choice.value)),
-          'data-priority': choice.value, onClick: () => togglePriority(choice.value),
-        }, choice.icon ? icon(choice.icon, 'icon--xs') : null, choice.name))) : null,
+        // Couleurs de la priorité (comme la pastille des cartes) ; choisie :
+        // contour de sa couleur et coche à la place de la flèche, comme les
+        // étiquettes (jamais la couleur seule)
+        priorityChoices().map((choice) => {
+          const on = priorities.includes(choice.value);
+          return h('button', {
+            class: `pfilter pfilter--text pfilter--prio${choice.value === 'high' ? ' pfilter--high' : ''}`, type: 'button', 'aria-pressed': String(on),
+            'data-priority': choice.value, onClick: () => togglePriority(choice.value),
+          }, on ? icon('check', 'icon--xs') : choice.icon ? icon(choice.icon, 'icon--xs') : null, choice.name);
+        })) : null,
       labels.length ? h('div', { class: 'kfilters__group kfilters__group--labels', role: 'group', 'aria-label': t('projets.etiquettes') },
         h('span', { class: 'kfilters__name', 'aria-hidden': 'true' }, t('projets.etiquettes')),
         shown.map((label) => {

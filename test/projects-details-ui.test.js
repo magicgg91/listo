@@ -468,7 +468,16 @@ test('écrans : filtre « Priorité » dans la barre de l\'ordinateur et la feui
   assert.match(sheet, /chosen\.priorities\.clear\(\);/);
   const bar = screen.slice(screen.indexOf('function drawFilters('), screen.indexOf('function columnEl('));
   assert.match(bar, /p\.priorityEnabled \? h\('div', \{ class: 'kfilters__group', role: 'group', 'aria-label': t\('projets\.priorite'\) \}/);
-  assert.match(bar, /'aria-pressed': String\(priorities\.includes\(choice\.value\)\)/);
+  assert.match(bar, /const on = priorities\.includes\(choice\.value\);/);
+  assert.match(bar, /'aria-pressed': String\(on\)/);
+  // Couleurs de la priorité, et coche quand elle est choisie (jamais la couleur seule)
+  assert.match(bar, /pfilter--prio\$\{choice\.value === 'high' \? ' pfilter--high' : ''\}/);
+  assert.match(bar, /on \? icon\('check', 'icon--xs'\)/);
+  for (const file of ['public/css/listo.css', 'design/listo.css']) {
+    const css = read(file);
+    assert.match(css, /\.pfilter--high, \.pfilter--high\[aria-pressed="true"\] \{ background: var\(--color-danger-soft\); color: var\(--color-danger-ink\); \}/, file);
+    assert.match(css, /\.pfilter--high\[aria-pressed="true"\] \{ border-color: var\(--color-danger-ink\); \}/, file);
+  }
 });
 
 // Tournée du 8 décembre 2026 : une feuille qui défile ne rétrécit plus ses
@@ -476,5 +485,14 @@ test('écrans : filtre « Priorité » dans la barre de l\'ordinateur et la feui
 test('feuille qui défile : ses blocs gardent leur hauteur (kit et application)', () => {
   for (const file of ['public/css/listo.css', 'design/listo.css']) {
     assert.match(read(file), /\.sheet--scroll > \* \{ flex-shrink: 0; \}/, file);
+  }
+});
+
+// Tournée du 8 décembre 2026 : sur ordinateur, « Partager » d'un projet
+// (.share, overflow: hidden) rétrécissait dans sa fenêtre au lieu de la
+// faire défiler ; il garde sa hauteur comme les groupes
+test('fenêtre de l\'ordinateur : les personnes de « Partager » gardent leur hauteur', () => {
+  for (const file of ['public/css/listo.css', 'design/listo.css']) {
+    assert.match(read(file), /\.pc-panel__body > \.group, \.pc-panel__body > \.share \{ flex: none; \}/, file);
   }
 });

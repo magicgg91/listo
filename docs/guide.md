@@ -390,6 +390,8 @@ Dans `docker-compose.yml` (commenté ligne par ligne), remplacez deux valeurs :
 
 Les dossiers `data/` (base, sauvegardes, photos, journal) et `secrets/` (clé de chiffrement) se créent tout seuls au premier démarrage, à côté du fichier. Ils ne doivent jamais être copiés ailleurs que dans vos sauvegardes.
 
+Les journaux du conteneur (`docker logs listo`) sont plafonnés par le fichier à 3 fichiers de 10 Mo : le plus ancien est effacé, le disque ne se remplit jamais. Si votre `docker-compose.yml` date d'avant le 8 décembre 2026, recopiez son bloc `logging:`.
+
 <a id="variables"></a>
 
 ### 3.3 Les réglages (variables)

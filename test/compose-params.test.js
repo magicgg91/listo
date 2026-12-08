@@ -68,3 +68,12 @@ test('LISTO_PUSH : en commentaire, avec la même explication courte, dans tous l
   assert.match(server, /8 h dans le fuseau du serveur : réglez `TZ`/);
   assert.match(JSON.stringify(variables), /résumé des échéances \(8 h\)/);
 });
+
+// Relecture de sécurité du 8 décembre 2026 (décision du propriétaire) :
+// journaux du conteneur plafonnés à 3 fichiers de 10 Mo, en production
+// comme en essai local
+test('compose : journaux du conteneur plafonnés (3 fichiers de 10 Mo)', () => {
+  for (const file of ['docker-compose.yml', 'docker-compose.dev.yml']) {
+    assert.match(read(file), /\n {4}logging:\n {6}driver: json-file\n {6}options:\n {8}max-size: "10m"\n {8}max-file: "3"\n/, file);
+  }
+});

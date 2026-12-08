@@ -316,6 +316,7 @@ export const GUIDE = [
             '`IP_LOCALE` : l\'adresse du serveur sur le réseau local (`192.168.1.20:13300:13300`). Jamais `0.0.0.0` : le port ne doit être ouvert que sur le réseau local, et seul le proxy doit l\'utiliser.',
           ] },
           'Les dossiers `data/` (base, sauvegardes, photos, journal) et `secrets/` (clé de chiffrement) se créent tout seuls au premier démarrage, à côté du fichier. Ils ne doivent jamais être copiés ailleurs que dans vos sauvegardes.',
+          'Les journaux du conteneur (`docker logs listo`) sont plafonnés par le fichier à 3 fichiers de 10 Mo : le plus ancien est effacé, le disque ne se remplit jamais. Si votre `docker-compose.yml` date d\'avant le 8 décembre 2026, recopiez son bloc `logging:`.',
         ],
       },
       {

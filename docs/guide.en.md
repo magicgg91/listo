@@ -390,6 +390,8 @@ In `docker-compose.yml` (commented line by line), replace two values:
 
 The `data/` folder (database, backups, photos, log) and the `secrets/` folder (encryption key) are created automatically on first start, next to the file. They must never be copied anywhere except into your backups.
 
+The container logs (`docker logs listo`) are capped by the file at 3 files of 10 MB: the oldest is deleted, the disk never fills up. If your `docker-compose.yml` dates from before December 8, 2026, copy its `logging:` block.
+
 <a id="variables"></a>
 
 ### 3.3 Settings (variables)

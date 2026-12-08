@@ -421,6 +421,11 @@
 .item.is-done .item__photo { opacity: 0.6; }
 
 .sheet--scroll { overflow-y: auto; overscroll-behavior: contain; }
+/* Les blocs d'une feuille qui défile gardent leur hauteur : sinon, avec
+   beaucoup de lignes, un groupe (.group, overflow: hidden) rétrécissait et
+   coupait ses dernières lignes au lieu de faire défiler la feuille
+   (« Filtrer les cartes », tournée du 8 décembre 2026) */
+.sheet--scroll > * { flex-shrink: 0; }
 .photo-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
 .photo-actions .btn { padding: 0 12px; }
 .photo-block { display: flex; align-items: center; gap: var(--space-2); }
@@ -1683,6 +1688,13 @@ span.nf-task__box::after { display: none; }
 .pfilter { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 4px; border: 2px solid transparent; border-radius: var(--radius-pill); background: var(--color-neutral-soft); color: var(--color-text-2); font: inherit; font-size: var(--text-sm); font-weight: 600; }
 .pfilter--text { padding-left: 10px; }
 .pfilter[aria-pressed="true"] { border-color: var(--color-accent-ink); background: var(--color-accent-soft); color: var(--color-accent-ink); }
+/* Filtre « Priorité » d'un projet (option activée ; 8 décembre 2026) : la
+   flèche de la face des cartes ; « Élevée » en rouge comme sa pastille.
+   Choisie : contour et fond bleus comme les autres filtres (jamais la
+   couleur seule : aria-pressed et contour) */
+.pfilter--high:not([aria-pressed="true"]) { color: var(--color-danger-ink); }
+.kfilter__prio { display: inline-grid; place-items: center; }
+.kfilter__prio--high { background: var(--color-danger-soft); color: var(--color-danger-ink); }
 .kfilters .label-filter__opt { min-height: 32px; }
 .kfilters .label-filter__opt .label { height: 28px; padding: 0 10px; }
 .kfilters__clear { margin-left: auto; }

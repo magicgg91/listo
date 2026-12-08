@@ -337,6 +337,7 @@ export default {
   'projets.filtre.personne': 'Nobody (unassigned card)',
   'projets.filtre.personneCourt': 'Nobody',
   'projets.filtre.regle': 'A card is shown if it belongs to one of the checked people AND has one of the chosen labels.',
+  'projets.filtre.regle.priorite': 'A card is shown if it belongs to one of the checked people AND has one of the chosen priorities AND has one of the chosen labels.',
   'projets.pourVous': { one: '{count} card for you', other: '{count} cards for you' },
   'projets.pourVous.retard': '{count} overdue',
 

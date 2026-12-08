@@ -60,7 +60,7 @@ import { isSearching } from '../search.js';
 import { t } from '../i18n.js';
 import { projectRights, cardRights, byPosition, afterIdForStep, cleanCardTitle, CARD_TITLE_MAX } from '../projects.js';
 import {
-  visibleCards, liveCards, cardCount, otherMembers, cleanFilter, loadProjectFilter, saveProjectFilter, emptyFilter, filterCount, cardShown, NO_ONE, labelCounts,
+  visibleCards, liveCards, cardCount, otherMembers, cleanFilter, loadProjectFilter, saveProjectFilter, emptyFilter, filterCount, cardShown, NO_ONE, labelCounts, PRIORITIES,
   loadProjectColumn, saveProjectColumn, startColumn, neighbourColumn, cardDueState, cardMarkers,
 } from '../project-view.js';
 import { columnCards, followingCard, cardCommentsOf } from '../project-store.js';
@@ -274,8 +274,14 @@ export function filterPeople(project) {
   ];
 }
 
+// Priorités proposées au filtre (option « Priorité » du projet activée) :
+// élevée, normale, basse, avec la flèche de la face des cartes
+export const priorityChoices = () => PRIORITIES.map((value) => ({
+  value, name: t(PRIORITY_TEXTS[value]), icon: value === 'high' ? 'arrow-up' : value === 'low' ? 'arrow-down' : null,
+}));
+
 function openFilterSheet(project, current, onApply) {
-  const chosen = { people: new Set(current.people), labels: new Set(current.labels) };
+  const chosen = { people: new Set(current.people), priorities: new Set(current.priorities ?? []), labels: new Set(current.labels) };
   const tickRow = (kind, id, ...content) => {
     const tick = h('span', { class: 'tick', 'aria-hidden': 'true' });
     const row = h('button', { class: 'tick-row', type: 'button', role: 'checkbox', onClick: () => {
@@ -288,6 +294,9 @@ function openFilterSheet(project, current, onApply) {
   const personRows = filterPeople(project).map((person) => tickRow('people', person.id,
     person.initial ? avatar(person.initial, { second: !person.me }) : h('span', { class: 'avatar avatar--b', 'aria-hidden': 'true' }, '–'),
     h('span', {}, person.name)));
+  const priorityRows = project.priorityEnabled ? priorityChoices().map((choice) => tickRow('priorities', choice.value,
+    h('span', { class: `avatar avatar--b kfilter__prio${choice.value === 'high' ? ' kfilter__prio--high' : ''}`, 'aria-hidden': 'true' }, choice.icon ? icon(choice.icon, 'icon--xs') : '–'),
+    h('span', {}, choice.name))) : [];
   const labelRows = (project.labels ?? []).map((label) => {
     const opt = h('button', { class: 'label-filter__opt', type: 'button', onClick: () => {
       if (chosen.labels.has(label.id)) chosen.labels.delete(label.id);
@@ -298,10 +307,10 @@ function openFilterSheet(project, current, onApply) {
   });
   const showButton = h('button', { class: 'btn btn--primary', type: 'button', onClick: () => {
     sheet.close();
-    onApply({ people: [...chosen.people], labels: [...chosen.labels] });
+    onApply({ people: [...chosen.people], priorities: [...chosen.priorities], labels: [...chosen.labels] });
   } });
   const paint = () => {
-    for (const { row, tick, kind, id } of personRows) {
+    for (const { row, tick, kind, id } of [...personRows, ...priorityRows]) {
       const on = chosen[kind].has(id);
       row.setAttribute('aria-checked', String(on));
       tick.classList.toggle('is-on', on);
@@ -309,7 +318,7 @@ function openFilterSheet(project, current, onApply) {
     }
     // Nombre de cartes par étiquette : celles qu'on verrait avec les
     // personnes cochées dans cette feuille (kit 16.65)
-    const counts = labelCounts(app.data, project, { people: [...chosen.people] });
+    const counts = labelCounts(app.data, project, { people: [...chosen.people], priorities: [...chosen.priorities] });
     for (const { opt, label } of labelRows) {
       const on = chosen.labels.has(label.id);
       const count = counts.get(label.id) ?? 0;
@@ -317,7 +326,7 @@ function openFilterSheet(project, current, onApply) {
       opt.setAttribute('aria-label', t('projets.filtre.etiquette', { name: label.name, count }));
       replace(opt, labelChip(label, { extra: on ? icon('check') : null, count }));
     }
-    const filter = { people: [...chosen.people], labels: [...chosen.labels] };
+    const filter = { people: [...chosen.people], priorities: [...chosen.priorities], labels: [...chosen.labels] };
     const count = liveCards(app.data, project.id).filter((card) => cardShown(card, filter)).length;
     showButton.textContent = t('projets.filtre.voir', { count });
   };
@@ -326,14 +335,19 @@ function openFilterSheet(project, current, onApply) {
     content: [
       h('h3', { class: 'label-sheet__title' }, t('projets.personnes')),
       h('div', { class: 'group' }, personRows.map((r) => r.row)),
+      priorityRows.length ? [
+        h('h3', { class: 'label-sheet__title' }, t('projets.priorite')),
+        h('div', { class: 'group' }, priorityRows.map((r) => r.row)),
+      ] : null,
       h('h3', { class: 'label-sheet__title' }, t('projets.etiquettes')),
       labelRows.length
         ? h('div', { class: 'label-filter kfilter__labels', role: 'group', 'aria-label': t('projets.etiquettes') }, labelRows.map((r) => r.opt))
         : h('p', { class: 'muted' }, t('projets.filtre.aucuneEtiquette')),
-      h('p', { class: 'field__hint kfilter__rule' }, t('projets.filtre.regle')),
+      h('p', { class: 'field__hint kfilter__rule' }, t(project.priorityEnabled ? 'projets.filtre.regle.priorite' : 'projets.filtre.regle')),
       h('div', { class: 'dialog__actions' },
         h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => {
           chosen.people.clear();
+          chosen.priorities.clear();
           chosen.labels.clear();
           paint();
         } }, t('projets.filtre.effacer')),
@@ -770,11 +784,13 @@ function renderBoard(projectId, onLeave) {
     };
     const togglePerson = (id) => set({ ...filter, people: filter.people.includes(id) ? filter.people.filter((x) => x !== id) : [...filter.people, id] });
     const toggleLabel = (id) => set({ ...filter, labels: filter.labels.includes(id) ? filter.labels.filter((x) => x !== id) : [...filter.labels, id] });
+    const priorities = filter.priorities ?? [];
+    const togglePriority = (value) => set({ ...filter, priorities: priorities.includes(value) ? priorities.filter((x) => x !== value) : PRIORITIES.filter((x) => x === value || priorities.includes(x)) });
     const shown = showAllLabels ? labels : labels.slice(0, 6);
     // Nombre de cartes par étiquette : celles qu'on verrait en la
     // choisissant seule, avec le filtre « Personnes » et la recherche
     // (kit 16.65 ; règle labelCounts, project-view.js)
-    const counts = labelCounts(app.data, p, { people: filter.people, query: search.value });
+    const counts = labelCounts(app.data, p, { people: filter.people, priorities, query: search.value });
     replace(filters,
       h('div', { class: 'kfilters__group', role: 'group', 'aria-label': t('projets.personnes') },
         h('span', { class: 'kfilters__name', 'aria-hidden': 'true' }, t('projets.personnes')),
@@ -783,6 +799,13 @@ function renderBoard(projectId, onLeave) {
           class: `pfilter${person.initial ? '' : ' pfilter--text'}`, type: 'button', 'aria-pressed': String(filter.people.includes(person.id)),
           'aria-label': person.name, onClick: () => togglePerson(person.id),
         }, person.initial ? avatar(person.initial, { second: !person.me }) : null, person.short))),
+      // Priorité (option du projet activée) : Élevée, Normale, Basse
+      p.priorityEnabled ? h('div', { class: 'kfilters__group', role: 'group', 'aria-label': t('projets.priorite') },
+        h('span', { class: 'kfilters__name', 'aria-hidden': 'true' }, t('projets.priorite')),
+        priorityChoices().map((choice) => h('button', {
+          class: `pfilter pfilter--text${choice.value === 'high' ? ' pfilter--high' : ''}`, type: 'button', 'aria-pressed': String(priorities.includes(choice.value)),
+          'data-priority': choice.value, onClick: () => togglePriority(choice.value),
+        }, choice.icon ? icon(choice.icon, 'icon--xs') : null, choice.name))) : null,
       labels.length ? h('div', { class: 'kfilters__group kfilters__group--labels', role: 'group', 'aria-label': t('projets.etiquettes') },
         h('span', { class: 'kfilters__name', 'aria-hidden': 'true' }, t('projets.etiquettes')),
         shown.map((label) => {

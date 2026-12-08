@@ -339,6 +339,7 @@ export default {
   'projets.filtre.personne': 'Personne (carte sans attribution)',
   'projets.filtre.personneCourt': 'Personne',
   'projets.filtre.regle': 'Une carte est montrée si elle est à une des personnes cochées ET porte une des étiquettes choisies.',
+  'projets.filtre.regle.priorite': 'Une carte est montrée si elle est à une des personnes cochées ET a une des priorités choisies ET porte une des étiquettes choisies.',
   'projets.pourVous': { one: '{count} carte pour vous', other: '{count} cartes pour vous' },
   'projets.pourVous.retard': '{count} en retard',
 

@@ -124,18 +124,21 @@ test('colonne ouverte et filtres : gardés sur cet appareil seulement, stockage 
   saveProjectColumn(P, 'c2', store);
   assert.equal(loadProjectColumn(P, store), 'c2');
   saveProjectFilter(P, { people: [7, 'none'], labels: ['l1'] }, store);
-  assert.deepEqual(loadProjectFilter(P, store), { people: [7, 'none'], labels: ['l1'] });
+  assert.deepEqual(loadProjectFilter(P, store), { people: [7, 'none'], priorities: [], labels: ['l1'] });
   saveProjectFilter(P, { people: [], labels: [] }, store);
-  assert.deepEqual(loadProjectFilter(P, store), { people: [], labels: [] });
+  assert.deepEqual(loadProjectFilter(P, store), { people: [], priorities: [], labels: [] });
   // Filtre gardé par l'étape 1 (étiquettes seulement) : relu comme { labels }
   box.set(`listo-projet-filtre-${P}`, JSON.stringify(['l1']));
-  assert.deepEqual(loadProjectFilter(P, store), { people: [], labels: ['l1'] });
+  assert.deepEqual(loadProjectFilter(P, store), { people: [], priorities: [], labels: ['l1'] });
   box.set(`listo-projet-filtre-${P}`, 'abîmé');
-  assert.deepEqual(loadProjectFilter(P, store), { people: [], labels: [] });
+  assert.deepEqual(loadProjectFilter(P, store), { people: [], priorities: [], labels: [] });
   const broken = () => { throw new Error('bloqué'); };
   assert.equal(loadProjectColumn(P, broken), null);
-  assert.deepEqual(loadProjectFilter(P, broken), { people: [], labels: [] });
+  assert.deepEqual(loadProjectFilter(P, broken), { people: [], priorities: [], labels: [] });
   assert.doesNotThrow(() => saveProjectFilter(P, ['x'], broken));
+  // Filtre « Priorité » (8 décembre 2026) : gardé, valeurs inconnues ignorées, dans l'ordre élevée, normale, basse
+  saveProjectFilter(P, { people: [], priorities: ['low', 'high', 'urgent'], labels: [] }, store);
+  assert.deepEqual(loadProjectFilter(P, store), { people: [], priorities: ['high', 'low'], labels: [] });
 });
 
 test('bandeau du bas : six boutons quand Projets est allumé, cinq, quatre ou trois sinon, toujours dans le même ordre', () => {

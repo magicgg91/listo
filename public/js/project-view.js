@@ -128,24 +128,30 @@ export function cardMatches(card, project, query) {
   return (card.labelIds ?? []).some((id) => labels.has(id) && matches(labels.get(id), query));
 }
 
-// --- Filtre : personnes et étiquettes (4.2, maquette projet-2) ---
-// { people, labels } : people, des numéros de comptes et 'none' (carte
-// sans attribution, « Personne ») ; labels, des étiquettes du projet.
-// Une carte est montrée si elle est à une des personnes cochées ET porte
-// une des étiquettes choisies (aucun choix d'un côté : tout ce côté).
+// --- Filtre : personnes, priorité et étiquettes (4.2, maquette projet-2) ---
+// { people, priorities, labels } : people, des numéros de comptes et
+// 'none' (carte sans attribution, « Personne ») ; priorities, 'high',
+// 'normal' et 'low' (seulement quand l'option « Priorité » du projet est
+// activée ; demande du propriétaire du 8 décembre 2026) ; labels, des
+// étiquettes du projet. Une carte est montrée si elle est à une des
+// personnes cochées ET a une des priorités choisies ET porte une des
+// étiquettes choisies (aucun choix d'un côté : tout ce côté).
 export const NO_ONE = 'none';
-export const emptyFilter = () => ({ people: [], labels: [] });
-export const filterCount = (filter) => filter.people.length + filter.labels.length;
+export const PRIORITIES = ['high', 'normal', 'low']; // ordre du filtre : élevée d'abord
+export const emptyFilter = () => ({ people: [], priorities: [], labels: [] });
+export const filterCount = (filter) => filter.people.length + (filter.priorities?.length ?? 0) + filter.labels.length;
 
-// Filtre nettoyé : les étiquettes qui n'existent plus dans le projet et
-// les personnes qui n'en sont plus membres sont ignorées. Accepte
-// l'ancienne forme (tableau d'étiquettes, étape 1).
+// Filtre nettoyé : les étiquettes qui n'existent plus dans le projet, les
+// personnes qui n'en sont plus membres, et la priorité quand l'option est
+// désactivée, sont ignorées. Accepte l'ancienne forme (tableau
+// d'étiquettes, étape 1).
 export function cleanFilter(project, value) {
   const raw = Array.isArray(value) ? { labels: value, people: [] } : (value && typeof value === 'object' ? value : {});
   const known = new Set((project?.labels ?? []).map((label) => label.id));
   const members = new Set((project?.members ?? []).map((member) => member.id));
   return {
     people: [...new Set((Array.isArray(raw.people) ? raw.people : []).filter((id) => id === NO_ONE || members.has(id)))],
+    priorities: project?.priorityEnabled ? PRIORITIES.filter((value) => Array.isArray(raw.priorities) && raw.priorities.includes(value)) : [],
     labels: [...new Set((Array.isArray(raw.labels) ? raw.labels : []).filter((id) => known.has(id)))],
   };
 }
@@ -154,11 +160,13 @@ export function cleanFilter(project, value) {
 export const cleanLabelFilter = (project, labelIds) => cleanFilter(project, { labels: labelIds }).labels;
 
 export function cardShown(card, filter) {
-  const { people = [], labels = [] } = Array.isArray(filter) ? { labels: filter } : filter ?? {};
+  const { people = [], priorities = [], labels = [] } = Array.isArray(filter) ? { labels: filter } : filter ?? {};
   const assignees = card.assigneeIds ?? [];
   const personOk = !people.length || people.some((id) => (id === NO_ONE ? !assignees.length : assignees.includes(id)));
+  // Carte sans priorité enregistrée : « Normale » (comme sur sa face)
+  const priorityOk = !priorities.length || priorities.includes(card.priority ?? 'normal');
   const labelOk = !labels.length || (card.labelIds ?? []).some((id) => labels.includes(id));
-  return personOk && labelOk;
+  return personOk && priorityOk && labelOk;
 }
 
 // Cartes d'une colonne, dans l'ordre, après filtre et recherche (filter :
@@ -173,15 +181,15 @@ export function visibleCards(state, project, columnId, { filter, labelIds = [], 
 // propriétaire du 4 décembre 2026) : pour chaque étiquette du projet, les
 // cartes que l'on verrait en choisissant cette seule étiquette, c'est-à-dire
 // les cartes du projet (toutes les colonnes, hors cartes supprimées) qui
-// passent le filtre « Personnes » et la recherche. Le choix des étiquettes
+// passent les filtres « Personnes » et « Priorité » et la recherche. Le choix des étiquettes
 // est ignoré : sinon, une étiquette choisie ferait tomber les autres à des
 // nombres sans rapport avec ce qu'on verrait en les ajoutant.
 // Renvoie une Map étiquette → nombre (0 pour une étiquette sans carte).
-export function labelCounts(state, project, { people = [], query = '' } = {}) {
+export function labelCounts(state, project, { people = [], priorities = [], query = '' } = {}) {
   const counts = new Map((project?.labels ?? []).map((label) => [label.id, 0]));
   if (!project) return counts;
   for (const card of liveCards(state, project.id)) {
-    if (!cardShown(card, { people, labels: [] }) || !cardMatches(card, project, query)) continue;
+    if (!cardShown(card, { people, priorities, labels: [] }) || !cardMatches(card, project, query)) continue;
     for (const id of new Set(card.labelIds ?? [])) {
       if (counts.has(id)) counts.set(id, counts.get(id) + 1);
     }
@@ -285,14 +293,15 @@ export function saveProjectColumn(projectId, columnId, store = storage) {
   }
 }
 
-// Filtre d'un projet ({ people, labels } ; un tableau d'étiquettes gardé
-// par l'étape 1 est relu comme { labels })
+// Filtre d'un projet ({ people, priorities, labels } ; un tableau
+// d'étiquettes gardé par l'étape 1 est relu comme { labels })
 export function loadProjectFilter(projectId, store = storage) {
   try {
     const value = JSON.parse(store()?.getItem(FILTER_PREFIX + projectId) ?? '[]');
     const raw = Array.isArray(value) ? { labels: value } : (value && typeof value === 'object' ? value : {});
     return {
       people: (Array.isArray(raw.people) ? raw.people : []).filter((id) => id === NO_ONE || Number.isSafeInteger(id)),
+      priorities: PRIORITIES.filter((value) => Array.isArray(raw.priorities) && raw.priorities.includes(value)),
       labels: (Array.isArray(raw.labels) ? raw.labels : []).filter((id) => typeof id === 'string'),
     };
   } catch {

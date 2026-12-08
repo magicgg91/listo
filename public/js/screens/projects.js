@@ -227,7 +227,13 @@ function projectCard(project) {
   const menuButton = iconButton('more', label, () => openMenu(projectMenuItems(project), { label, anchor: menuButton }));
   menuButton.setAttribute('aria-haspopup', 'menu');
   menuButton.setAttribute('aria-expanded', 'false');
-  const card = h('article', { class: 'card proj-card' },
+  // Initiales des membres seules en bas (ni « Lecture seule », ni « cartes
+  // pour vous ») : elles remontent au bout de la dernière ligne des colonnes
+  // quand il y a la place (demande du propriétaire du 8 décembre 2026) ; la
+  // place est gardée par .proj-card__cols::after, de la largeur des
+  // initiales (1 à 4), sinon elles passent à la ligne comme avant
+  const avatarsUp = shared && cols.length && !roleChip && !mine.count;
+  const card = h('article', { class: `card proj-card${avatarsUp ? ` proj-card--up proj-card--up${Math.min(people.length, 4)}` : ''}` },
     h('div', { class: 'proj-card__head' },
       h('span', { class: 'proj-card__icon' }, icon('kanban'),
         unread ? h('span', { class: 'news-badge news-badge--dot', role: 'img', 'aria-label': t('projets.carte.nouveautes'), title: t('projets.carte.nouveautes') }) : null),

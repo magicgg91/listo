@@ -15,6 +15,16 @@
 //   GET  /api/projects/:id/cards/:cardId/history
 //                                       historique d'une carte (tout membre,
 //                                       Lecture seule compris ; étape 3)
+//   PUT  /api/cards/:cardId/photos/:photoId
+//                                       ajouter une photo à une carte (corps :
+//                                       le fichier JPEG brut, 5 Mo au plus ;
+//                                       photoId choisi par le téléphone, pour
+//                                       la file d'attente hors ligne ; mêmes
+//                                       droits que modifier la carte)
+//   GET  /api/cards/:cardId/photos/:photoId
+//                                       lire une photo (tout membre qui voit
+//                                       la carte, Lecture seule compris)
+// (Retirer une photo passe par la file : opération photo.delete.)
 //
 // Tout le reste (créer, renommer, colonnes, étiquettes, cartes, corbeille,
 // restaurer) passe par la file d'attente (POST /api/ops, server/projects.js),
@@ -28,6 +38,8 @@
 
 import express from 'express';
 import { OpError } from '../lists.js';
+import { cleanJpeg, sendPhoto } from '../photos.js';
+import { CARD_PHOTO_MAX_BYTES } from '../../public/js/projects.js';
 
 export function projectRoutes(ctx) {
   const router = express.Router();
@@ -70,6 +82,60 @@ export function projectRoutes(ctx) {
   router.get('/projects/:id/cards/:cardId/history', guard((req, res) => {
     res.set('Cache-Control', 'no-store');
     res.json(projects().cardHistory(req.user, req.params.id, req.params.cardId));
+  }));
+
+  // --- Photos d'une carte (migration 60) ---
+  // Comme les photos des articles (server/routes/photos.js) : le contenu
+  // est vérifié (JPEG complet, dimensions plafonnées, métadonnées EXIF et
+  // GPS retirées) par photos.js, jamais le type annoncé ; le fichier est
+  // nommé d'après l'identifiant de la photo, jamais d'après un nom envoyé.
+  const refuse = (req, res, err) => res.status(err.status).json({ error: req.t(err.key, err.params), code: err.key });
+
+  // Avant de lire le fichier : carte, droit, place (rien n'est lu pour un refus)
+  const photoCheck = (req, res, next) => {
+    try {
+      req.photoCheck = projects().photoUploadCheck(req.user, req.params.cardId, req.params.photoId);
+    } catch (err) {
+      if (err instanceof OpError) return refuse(req, res, err);
+      throw err;
+    }
+    // Envoi rejoué (la photo est déjà sur cette carte) : rien à relire
+    if (req.photoCheck.replayed) return res.json({ ok: true });
+    next();
+  };
+
+  // Plafond d'envois par compte et par heure (le même que pour les photos
+  // des articles), compté avant de lire le fichier
+  const uploadQuota = (req, res, next) => {
+    if (!ctx.uploads.take(req.user.id)) {
+      ctx.audit('photo_limit_reached', { user: req.user.username, ip: req.ip });
+      return res.status(429).json({ error: req.t('photos.tropDEnvois') });
+    }
+    next();
+  };
+
+  const rawBody = express.raw({ type: () => true, limit: CARD_PHOTO_MAX_BYTES });
+
+  router.put('/cards/:cardId/photos/:photoId', photoCheck, uploadQuota, rawBody, async (req, res) => {
+    const checked = cleanJpeg(Buffer.isBuffer(req.body) ? req.body : null);
+    if (!checked.ok) return res.status(400).json({ error: req.t(checked.error, checked.params) });
+    const { id } = req.photoCheck;
+    await ctx.cardPhotos.save(id, checked.jpeg);
+    try {
+      const photo = projects().addCardPhoto(req.user, req.params.cardId, id, { width: checked.width, height: checked.height, bytes: checked.jpeg.length });
+      res.json({ photo });
+    } catch (err) {
+      // Refusée pendant l'envoi (carte supprimée, droit retiré, place
+      // prise) : le fichier part, sauf si la photo existe (envoi rejoué)
+      if (!ctx.db.prepare('SELECT 1 FROM card_photos WHERE id = ?').pluck().get(id)) ctx.cardPhotos.remove(id);
+      if (err instanceof OpError) return refuse(req, res, err);
+      throw err;
+    }
+  });
+
+  router.get('/cards/:cardId/photos/:photoId', guard((req, res) => {
+    const { photo } = projects().cardPhotoFor(req.user, req.params.cardId, req.params.photoId);
+    sendPhoto(res, ctx.cardPhotos, photo.id);
   }));
 
   return router;

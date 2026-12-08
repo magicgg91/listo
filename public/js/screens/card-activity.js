@@ -100,6 +100,8 @@ export function historySentence(line) {
     case 'unlabel': text = t('projets.historique.etiquette.retiree', { name, label: p.label ?? '' }); break;
     case 'link': text = t('projets.historique.lien', { name }); break;
     case 'unlink': text = t('projets.historique.lien.retire', { name }); break;
+    case 'photo': text = t('projets.historique.photo', { name }); break;
+    case 'unphoto': text = t('projets.historique.photo.retiree', { name }); break;
     case 'comment': text = t('projets.historique.commentaire', { name }); break;
     case 'delete': text = t('projets.historique.supprimee', { name }); break;
     case 'restore': text = t('projets.historique.restauree', { name }); break;

@@ -394,6 +394,8 @@ export default {
   'projets.historique.etiquette.retiree': '{name} removed the label “{label}”',
   'projets.historique.lien': '{name} added a link',
   'projets.historique.lien.retire': '{name} removed a link',
+  'projets.historique.photo': '{name} added a photo',
+  'projets.historique.photo.retiree': '{name} removed a photo',
   'projets.historique.commentaire': '{name} added a comment',
   'projets.historique.supprimee': '{name} deleted the card',
   'projets.historique.restauree': '{name} restored the card',

@@ -78,7 +78,7 @@ const statusOf = (res) => [res.status, res.code ?? null];
 // --- Migration 43 ---
 
 test('migration 43 : tables des projets, projects_enabled coupé au départ, home_start accepte « projects » ; base existante mise à jour, cascades', (t) => {
-  assert.equal(MIGRATIONS.length, 59);
+  assert.equal(MIGRATIONS.length, 60);
   const fresh = openDatabase(':memory:');
   assert.equal(schemaVersion(fresh), MIGRATIONS.length);
   for (const table of ['projects', 'project_members', 'project_columns', 'project_labels', 'cards', 'card_labels', 'card_assignees', 'card_events', 'project_user_state']) {
@@ -91,7 +91,7 @@ test('migration 43 : tables des projets, projects_enabled coupé au départ, hom
   old.prepare("INSERT INTO users (username, display_name, password_hash, home_enabled, home_start, notes_enabled) VALUES ('anne', 'Anne', 'x', 0, 'notes', 0), ('bob', 'Bob', 'x', 1, 'deadlines', 1)").run();
   old.close();
   const db = openDatabase(file);
-  assert.equal(schemaVersion(db), 59);
+  assert.equal(schemaVersion(db), 60);
   assert.deepEqual(db.prepare('SELECT username, home_enabled, home_start, notes_enabled, projects_enabled FROM users ORDER BY id').all(), [
     { username: 'anne', home_enabled: 0, home_start: 'notes', notes_enabled: 0, projects_enabled: 0 },
     { username: 'bob', home_enabled: 1, home_start: 'deadlines', notes_enabled: 1, projects_enabled: 0 },
@@ -583,7 +583,7 @@ test('corbeilles : projet (propriétaire, 30 jours, revient pour tous avec ses c
   h.app.clock.now += 1000;
   const since = (await h.sync('marc')).serverTime;
   h.app.clock.now += 1000;
-  assert.deepEqual(h.app.ctx.projects.purgeDeleted(), { projects: 0, cards: 1 });
+  assert.deepEqual(h.app.ctx.projects.purgeDeleted(), { projects: 0, cards: 1, photos: 0 });
   assert.equal(h.cardRow(cards[1]), undefined);
   const after = await h.sync('marc', since);
   const structure = after.projects.find((x) => x.id === p.projectId);
@@ -664,7 +664,7 @@ test('synchronisation : seulement mes projets, champ par champ ; mon rôle, crea
     const card = data.cards.find((c) => c.id === leaCard);
     assert.deepEqual(Object.keys(card).sort(), ['assigneeIds', 'columnId', 'createdAt', 'createdByMe', 'createdByName', 'deletedAt', 'deletedByName', 'deletedColumnName',
       'description', 'descriptionAt', 'descriptionByMe', 'descriptionByName', 'descriptionVersion', 'done', 'doneAt', 'dueDate', 'dueTime',
-      'id', 'labelIds', 'links', 'position', 'priority', 'projectId', 'reminders', 'title', 'updatedAt', 'updatedByName']);
+      'id', 'labelIds', 'links', 'photos', 'position', 'priority', 'projectId', 'reminders', 'title', 'updatedAt', 'updatedByName']);
     assert.equal(card.createdByMe, who === 'lea');
     assert.equal(card.createdByName, 'Léa');
     assert.deepEqual(card.labelIds, [p.labelId]);

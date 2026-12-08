@@ -1475,7 +1475,57 @@ export const MIGRATIONS = [
   ALTER TABLE oauth_grants ADD COLUMN asked_write INTEGER NOT NULL DEFAULT 0 CHECK (asked_write IN (0, 1));
   UPDATE oauth_grants SET asked_write = 1 WHERE ' ' || scope || ' ' LIKE '% lists:write %';
   `,
+
+  // --- Migration 60 : photos des cartes d'un projet (8 décembre 2026) ---
+  // card_photos : une ligne par photo (10 au plus par carte, vérifié par
+  // server/projects.js) ; l'image est un fichier data/card-photos/<id>.jpg,
+  // pas un champ de la base. Effacée avec sa carte (CASCADE) ; le fichier
+  // part au ménage suivant. width, height, bytes : lus dans le fichier
+  // contrôlé par le serveur (jamais ceux annoncés par le téléphone).
+  // card_events recréée pour accepter 'photo' et 'unphoto' dans l'historique
+  // (voir cardEventsPhotoMigration).
+  (db) => {
+    db.exec(`
+      CREATE TABLE card_photos (
+        id         TEXT    PRIMARY KEY,
+        card_id    TEXT    NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+        created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        created_at TEXT    NOT NULL,
+        width      INTEGER NOT NULL CHECK (width BETWEEN 1 AND 4096),
+        height     INTEGER NOT NULL CHECK (height BETWEEN 1 AND 4096),
+        bytes      INTEGER NOT NULL CHECK (bytes BETWEEN 1 AND 5242880)
+      );
+      CREATE INDEX card_photos_card ON card_photos(card_id, created_at);
+    `);
+    cardEventsPhotoMigration(db);
+  },
 ];
+
+// Migration 60 : la table card_events recréée pour accepter les types
+// 'photo' et 'unphoto' (SQLite ne sait pas changer une contrainte CHECK).
+// Rien ne pointe vers elle : copie des lignes (numéros gardés), ancienne
+// table effacée, nouvelle renommée, index refaits.
+export function cardEventsPhotoMigration(db) {
+  db.exec(`
+    CREATE TABLE card_events_new (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      project_id TEXT    NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      card_id    TEXT    NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+      user_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      type       TEXT    NOT NULL CHECK (type IN ('create', 'move', 'rename', 'describe', 'task', 'assign', 'unassign', 'due', 'done', 'undone',
+                   'label', 'unlabel', 'link', 'unlink', 'comment', 'delete', 'restore', 'duplicate', 'photo', 'unphoto')),
+      params     TEXT    NOT NULL DEFAULT '{}' CHECK (length(params) <= 2000),
+      source     TEXT    NOT NULL DEFAULT 'app' CHECK (source IN ('app', 'mcp')),
+      created_at TEXT    NOT NULL
+    );
+    INSERT INTO card_events_new (id, project_id, card_id, user_id, type, params, source, created_at)
+      SELECT id, project_id, card_id, user_id, type, params, source, created_at FROM card_events;
+    DROP TABLE card_events;
+    ALTER TABLE card_events_new RENAME TO card_events;
+    CREATE INDEX card_events_card ON card_events(card_id, id);
+    CREATE INDEX card_events_project ON card_events(project_id, id);
+  `);
+}
 
 // Migration 55 : la table inbox recréée pour accepter la cible
 // 'appointment' (SQLite ne sait pas changer une contrainte CHECK), comme la

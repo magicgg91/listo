@@ -396,6 +396,8 @@ export default {
   'projets.historique.etiquette.retiree': '{name} a retiré l\'étiquette « {label} »',
   'projets.historique.lien': '{name} a ajouté un lien',
   'projets.historique.lien.retire': '{name} a retiré un lien',
+  'projets.historique.photo': '{name} a ajouté une photo',
+  'projets.historique.photo.retiree': '{name} a retiré une photo',
   'projets.historique.commentaire': '{name} a ajouté un commentaire',
   'projets.historique.supprimee': '{name} a supprimé la carte',
   'projets.historique.restauree': '{name} a restauré la carte',

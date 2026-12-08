@@ -161,7 +161,7 @@ test('limites validées, colonnes de départ dans les deux langues, couleurs des
   assert.deepEqual(DEFAULT_COLUMNS.map((c) => translate('fr', c.text)), ['À faire', 'En cours', 'Fait']);
   assert.deepEqual(DEFAULT_COLUMNS.map((c) => translate('en', c.text)), ['To do', 'In progress', 'Done']);
   for (const column of DEFAULT_COLUMNS) assert.ok(COLUMN_COLORS.includes(column.color));
-  assert.equal(CARD_EVENT_TYPES.length, 18);
+  assert.equal(CARD_EVENT_TYPES.length, 20);
   const deleted = '2026-11-01T12:00:00.000Z';
   assert.equal(daysLeft(deleted, Date.parse('2026-11-01T12:00:00.000Z')), 30);
   assert.equal(daysLeft(deleted, Date.parse('2026-11-26T12:00:00.000Z')), 5);

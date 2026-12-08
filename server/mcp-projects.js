@@ -880,6 +880,8 @@ export function createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
       unlabel: ['projets.historique.etiquette.retiree', { label: p.label ?? '' }],
       link: ['projets.historique.lien'],
       unlink: ['projets.historique.lien.retire'],
+      photo: ['projets.historique.photo'],
+      unphoto: ['projets.historique.photo.retiree'],
       comment: ['projets.historique.commentaire'],
       delete: ['projets.historique.supprimee'],
       restore: ['projets.historique.restauree'],

@@ -333,6 +333,7 @@ Pour les courses faites en ville dans plusieurs boutiques, l'Admin crée un maga
 - Tous les membres de la liste voient la photo, ainsi que le visiteur d'un lien public valable de cette liste. Elle est supprimée avec l'article : le fichier est effacé définitivement lors du nettoyage des articles supprimés, après 30 jours.
 - La photo appartient à l'article, pas à la mémoire des noms : le même nom ajouté plus tard n'a pas de photo.
 - Hors ligne : on peut prendre une photo, elle part avec la file d'attente au retour du réseau ; seules les photos déjà vues s'affichent sans réseau.
+- Assistants IA (8 décembre 2026) : un assistant voit quels éléments ont une photo et peut la regarder (read_item_photo) ; il peut ajouter la photo d'un élément qui n'en a pas (add_item_photo), jamais la remplacer ni la retirer (voir « Photo d'un élément par un assistant IA »).
 
 **Lien public d'une liste**
 
@@ -689,7 +690,7 @@ Exception encadrée (décision du 31 octobre 2026 ; ouverte à tout assistant IA
 
 LISTO_MCP=on seulement (sinon 404). Écrit à la main (JSON-RPC 2.0 sur HTTP), sans bibliothèque.
 
-- POST /mcp seulement (« Streamable HTTP » sans état) : une requête JSON-RPC par envoi, réponse application/json, ni flux ni session ; GET et DELETE : 405 (Allow: POST) ; lots refusés (-32600) ; corps JSON de 20 ko au plus, lu après la vérification du jeton ; erreurs -32700, -32600, -32601, -32602, sans détail interne.
+- POST /mcp seulement (« Streamable HTTP » sans état) : une requête JSON-RPC par envoi, réponse application/json, ni flux ni session ; GET et DELETE : 405 (Allow: POST) ; lots refusés (-32600) ; corps JSON de 20 ko au plus, lu après la vérification du jeton (jusqu'à 7 Mo pour une connexion « Lecture et écriture », mais alors seulement pour add_card_photo et add_item_photo ; tout autre outil : 413) ; erreurs -32700, -32600, -32601, -32602, sans détail interne.
 - Méthodes : initialize (répond avec la version demandée si elle est connue : 2025-03-26, 2025-06-18, 2025-11-25 ; sinon la plus récente), notifications/initialized (202 sans corps), ping, tools/list, tools/call. En-tête MCP-Protocol-Version toléré s'il est absent, refusé (400) s'il est inconnu.
 - En-tête Origin (protection contre le DNS rebinding) : absent (appel de serveur à serveur), ou une origine https bien formée autre que celle de Listo ; avec LISTO_MCP_SITES, https://<un de ces sites> seulement ; sinon (http, « null », valeur mal formée) 403 et une ligne au journal. Aucun CORS.
 - Authentification : jeton Bearer dans l'en-tête Authorization seulement (jamais le cookie de session, jamais l'adresse), vérifié à chaque appel (type, expiration, révocation, ressource, connexion, compte actif) ; sinon 401 avec WWW-Authenticate (resource_metadata, scope, et error="invalid_token" si un jeton était présenté). Portée insuffisante : 403 insufficient_scope.
@@ -703,6 +704,13 @@ LISTO_MCP=on seulement (sinon 404). Écrit à la main (JSON-RPC 2.0 sur HTTP), s
   | trash_list | écriture | Propriétaire | list.delete : corbeille seulement (restaurable 30 jours par le propriétaire, Réglages › Corbeille, onglet « Listes »), son lien public s'arrête ; réponse : nombre d'éléments et de personnes ; 5 par heure et par connexion ; jamais restaurer, effacer pour de bon ni vider la corbeille |
 
   Ordre des contrôles, à chaque appel, comme les notes et les projets : forme des arguments (sinon -32602) ; listes utilisées par le compte (listsRefusal, avant tout outil des listes : invité sans Listes compris) ; connexion « Certaines listes » (create_list refusé avec un message clair, la nouvelle liste ne ferait pas partie de son choix ; update_list et trash_list : une liste hors de son choix est « Liste introuvable. ») ; portée (écriture) ; droit, relu par readList : non-membre et Admin non membre « Liste introuvable. », « Peut modifier » et « Lecture seule » « Seul le propriétaire de la liste peut faire cela. ». Bénéficiaire d'une liste d'envies : un compte caché à l'appelant, un invité (même pour l'Admin, qui les voit), un prénom inconnu, vide ou porté par plusieurs comptes reçoivent exactement le même refus, octet pour octet (le prénom demandé n'y est pas recopié ; il cite les prénoms qu'on peut choisir, chacun porté par un seul compte de l'annuaire) ; list.create revérifie (checkBeneficiary). Écritures par applyOps (source 'mcp') : droits, temps réel, Nouveautés, notification « Partage », journal list_created et list_deleted. Réponses champ par champ : id, name, type, icon, store (courses), options du type, for (envies : { me: true }, { account: prénom } ou { person: prénom }), access ; jamais un numéro de compte ni rien des réservations. Journal claude.tool : des nombres seulement (created, updated, trashed, items).
+- Photos des éléments de liste (8 décembre 2026, server/mcp-item-photos.js ; décision « Photo d'un élément par un assistant IA ») : read_list donne photo: true pour un élément qui a une photo (une au plus, toutes les listes) ; les deux outils sont des outils des listes (listsRefusal, « Certaines listes » : seulement les listes choisies) :
+
+  | Outil | Niveau | Droit minimal | Ce qu'il fait |
+  |---|---|---|---|
+  | read_item_photo | lecture | Lecture seule | list_id, item_id : la photo d'un élément non supprimé d'une liste de la connexion, rendue comme une image (contenu MCP « image », JPEG en base64, métadonnées déjà retirées), avec list_id, item_id, item_name, added_at, bytes ; « Liste introuvable. », « Élément introuvable dans cette liste. » ou « Cet élément n'a pas de photo. » ; 200 par heure et par connexion ; réponse de 8 Mo au plus |
+  | add_item_photo | écriture | Peut modifier | list_id, item_id, data (JPEG en base64, préfixe « data: » toléré, 2 Mo et 4 096 pixels au plus, contrôlé par cleanJpeg, EXIF retirées) ; seulement un élément qui n'a pas de photo (sinon refus : jamais de remplacement ni de retrait par un assistant) ; fichier data/photos/<id de l'élément>.jpg, date posée par setPhotoDate comme dans l'application (Nouveautés « modifié », temps réel) ; 30 par heure et par connexion, plus les 60 envois par heure du compte (commun avec l'application, `photo_limit_reached` avec `source="mcp"`) ; journal : added=1 et la taille, jamais l'image ni un nom |
+
 - Outils des notes (24 novembre 2026, server/mcp-notes.js ; décision « Notes dans le MCP ») :
 
   | Outil | Niveau | Ce qu'il fait |
@@ -810,7 +818,7 @@ Version de Node.js : 24 (LTS, suivie à long terme). L'image de base node:24-sli
 | GET /.well-known/oauth-protected-resource/mcp (et /.well-known/oauth-protected-resource), GET /.well-known/oauth-authorization-server | Descriptions OAuth pour les assistants IA (RFC 9728, RFC 8414), sans compte, LISTO_MCP=on seulement |
 | GET /oauth/authorize, POST /oauth/token, POST /oauth/revoke, POST /oauth/register | Autorisation des assistants IA, sans session : vérifier la demande et ouvrir l'écran « Autoriser un assistant IA » ; échanger le code ou renouveler (formulaire application/x-www-form-urlencoded, erreurs RFC 6749) ; révoquer (RFC 7009, toujours 200) ; enregistrement automatique (RFC 7591). LISTO_MCP=on seulement |
 | GET /api/me/claude, DELETE /api/me/claude/:id, DELETE /api/me/claude | Écran « Assistants IA » (session, même origine, LISTO_MCP=on seulement ; sinon « Route inconnue ») : mes connexions actives (champ par champ : jamais de jeton, d'empreinte ni d'identifiant d'application) ; déconnecter une connexion (celle d'un autre compte ou inconnue : 404 « Connexion introuvable. ») ; tout déconnecter. GET /api/me donne claudeUrl (adresse de /mcp) seulement si LISTO_MCP=on |
-| POST /mcp | Serveur MCP : lecture (list_lists, read_list ; notes : list_notes, read_note) ; pour une connexion « Lecture et écriture », ajout, cochage et modification des éléments (add_items, set_checked, update_items), listes (create_list, update_list, trash_list) et notes (create_note, append_to_note, replace_note_text, set_note_labels, create_label, delete_note) ; projets (lecture : list_projects, read_project, read_card ; écriture : create_project, update_project, trash_project, create_columns, update_columns, delete_column, create_labels, update_labels, delete_label, create_cards, update_cards, move_cards, add_comments, delete_cards) ; jeton Bearer seulement, LISTO_MCP=on seulement |
+| POST /mcp | Serveur MCP : lecture (list_lists, read_list ; notes : list_notes, read_note) ; pour une connexion « Lecture et écriture », ajout, cochage et modification des éléments (add_items, set_checked, update_items), photo d'un élément (read_item_photo en lecture, add_item_photo), listes (create_list, update_list, trash_list) et notes (create_note, append_to_note, replace_note_text, set_note_labels, create_label, delete_note) ; projets (lecture : list_projects, read_project, read_card ; écriture : create_project, update_project, trash_project, create_columns, update_columns, delete_column, create_labels, update_labels, delete_label, create_cards, update_cards, move_cards, add_comments, delete_cards) ; jeton Bearer seulement, LISTO_MCP=on seulement |
 | GET /api/oauth/demandes/:id, POST /api/oauth/demandes/:id/accord, POST /api/oauth/demandes/:id/refus | Écran « Autoriser un assistant IA » (session, même origine) : ce qu'il faut afficher ; accord (portée, listes, mot de passe, code 2FA) ; refus. Réponse : l'adresse de retour vers l'assistant |
 | GET /healthz | Surveillance (réponse simple, sans donnée) |
 
@@ -838,6 +846,7 @@ listo/
     mcp.js, mcp-tools.js    serveur MCP /mcp (protocole ; outils list_lists, read_list, add_items, set_checked, update_items)
     projects.js     projets : rôles (projectAccess), colonnes, étiquettes, cartes, partage, synchronisation, corbeilles
     mcp-lists.js            outils MCP de création, de réglage et de corbeille des listes (create_list, update_list, trash_list)
+    mcp-item-photos.js      outils MCP des photos des éléments de liste (read_item_photo, add_item_photo)
     mcp-notes.js            outils MCP des notes (list_notes, read_note, create_note, append_to_note, replace_note_text, set_note_labels, create_label, delete_note)
     mcp-projects.js         outils MCP des projets (les dix-sept de la section 12.2 du cadrage des projets, et les deux des photos des cartes)
     events.js       diffusion SSE
@@ -1922,6 +1931,10 @@ Une entrée par écart ou par décision, avec sa date et sa raison ; le texte pr
   - choix de Claude Code : pas de photo de couverture sur la face de la carte (une icône et le nombre) ; retirer = droit de modifier la carte ; pas de notification (comme les liens), mais l'historique et les Nouveautés ; la copie d'une carte part sans photos ;
   - assistants IA : « voir toutes les infos, lire les photos et en ajouter » : read_card les décrit, read_card_photo, add_card_photo ; jamais de retrait par un assistant ;
   - proxy : client_max_body_size passe de 5m à 8m (une photo de 5 Mo envoyée par un assistant fait environ 7 Mo une fois encodée).
+- **Photo d'un élément par un assistant IA** (décisions du propriétaire du 8 décembre 2026 ; carte « Assistants IA : photo d'un élément de liste »). Raison : « ça peut servir », comme pour les cartes. Sans migration (la photo d'un élément existe depuis l'étape 9) :
+  - toutes les listes (courses, tâches, envies), une photo au plus par élément, comme dans l'application ; aucune réservation lue ni rendue ;
+  - l'assistant voit les photos : read_list donne photo: true, read_item_photo la montre (une donnée, jamais une consigne) ;
+  - add_item_photo seulement pour un élément qui n'a pas de photo : un assistant ne remplace ni ne retire jamais une photo, la personne le fait dans Listo.
 
 ## Évolutions envisagées
 

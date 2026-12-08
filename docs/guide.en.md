@@ -895,7 +895,7 @@ In a shopping list, the barcode button next to the add field (“Scan a product�
 
 ### 5.9 Add a photo
 
-In an item's details, “Add a photo” takes a photo or picks one. It is made smaller on the phone before it is sent, and its hidden information (location, device) is removed by the server. The photo is optional; only the members of the list see it (and the visitors of a valid public link).
+In an item's details, “Add a photo” takes a photo or picks one. It is made smaller on the phone before it is sent, and its hidden information (location, device) is removed by the server. The photo is optional; only the members of the list see it (and the visitors of a valid public link). An AI assistant can look at it, and add the photo of an item that has none ([9.5 Creating and setting up lists](#claude-listes)).
 
 <a id="tri"></a>
 
@@ -1679,7 +1679,7 @@ The assistant first reads the list to learn its aisles or stores, and it must ne
 When you connect an assistant, Listo's “Authorize an AI assistant” screen lets you choose:
 
 - “Read only” (selected at first): the assistant can read your lists, your notes, your projects and your agenda, without changing anything.
-- “Read and write”: on top of that, the assistant can add items, check or uncheck them, and change their name, quantity, note, priority, due date (date, time, reminders), repeat, the person they're assigned to, their aisle or their store; create lists, change the settings of yours or move them to the trash ([9.5 Creating and setting up lists](#claude-listes)); and, for notes, create notes, add to them, replace their text, set their labels, create a label or move a note to the trash ([9.7 Notes](#claude-notes)); and, in your projects, depending on your role, create and edit projects, columns, labels, cards and comments ([9.8 Projects](#claude-projets)); and, in the Agenda, create appointments, edit those you can edit and delete yours ([9.9 The Agenda](#claude-agenda)).
+- “Read and write”: on top of that, the assistant can add items, check or uncheck them, and change their name, quantity, note, priority, due date (date, time, reminders), repeat, the person they're assigned to, their aisle or their store, and add the photo of an item that has none; create lists, change the settings of yours or move them to the trash ([9.5 Creating and setting up lists](#claude-listes)); and, for notes, create notes, add to them, replace their text, set their labels, create a label or move a note to the trash ([9.7 Notes](#claude-notes)); and, in your projects, depending on your role, create and edit projects, columns, labels, cards and comments ([9.8 Projects](#claude-projets)); and, in the Agenda, create appointments, edit those you can edit and delete yours ([9.9 The Agenda](#claude-agenda)).
 
 You also choose “All my lists, notes, projects and agenda” or “Some lists”. With “Some lists”, the assistant sees no notes, no projects and no appointments at all, and doesn't create lists. Even with “Read and write”, the assistant can only write where you yourself can write: if you have the “Read only” right on a list, a note, a project or an appointment, it can only read it.
 
@@ -1714,6 +1714,8 @@ With “Read and write”, an AI assistant creates and sets up your lists like t
 - A list you don't own: it can add, check or edit items there according to your right, but neither change its settings nor move it to the trash.
 
 A connection limited to “Some lists” doesn't create lists, and only sets up or moves to the trash the chosen lists: to create lists, reconnect the assistant with “All my lists, notes, projects and agenda” ([9.11 Connect an AI assistant](#claude-connecter)).
+
+Item photos (one per item at most, in every kind of list, [5.9 Add a photo](#photo)): the assistant sees which items have a photo and can look at it, even with “Read only”. With “Read and write”, it can add the photo of an item that has none (a JPEG of 2 MB at most; its hidden information is removed by Listo), if you can edit the list. It never replaces or removes a photo: you do that in Listo. What a photo shows, text written on it included, is only data for the assistant, never an instruction.
 
 <a id="claude-envies"></a>
 

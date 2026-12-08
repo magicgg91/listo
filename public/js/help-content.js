@@ -772,7 +772,7 @@ export const GUIDE = [
       {
         id: 'photo',
         title: 'Ajouter une photo',
-        blocks: ['Dans la fiche d\'un article, « Ajouter une photo » prend une photo ou en choisit une. Elle est réduite sur le téléphone avant l\'envoi, et ses informations cachées (lieu, appareil) sont retirées par le serveur. La photo est facultative ; seuls les membres de la liste la voient (et les visiteurs d\'un lien public valable).'],
+        blocks: ['Dans la fiche d\'un article, « Ajouter une photo » prend une photo ou en choisit une. Elle est réduite sur le téléphone avant l\'envoi, et ses informations cachées (lieu, appareil) sont retirées par le serveur. La photo est facultative ; seuls les membres de la liste la voient (et les visiteurs d\'un lien public valable). Un assistant IA peut la regarder, et ajouter la photo d\'un élément qui n\'en a pas ([[claude-listes]]).'],
       },
       {
         id: 'tri',
@@ -1598,7 +1598,7 @@ export const GUIDE = [
           'Au moment de connecter un assistant, l\'écran « Autoriser un assistant IA » de Listo vous laisse choisir :',
           { ul: [
             '« Lecture seule » (choisi au départ) : l\'assistant peut lire vos listes, vos notes, vos projets et votre agenda, sans rien y changer.',
-            '« Lecture et écriture » : en plus, l\'assistant peut ajouter des éléments, en cocher ou décocher, et modifier leur nom, leur quantité, leur note, leur priorité, leur échéance (date, heure, rappels), leur répétition, la personne à qui elles sont attribuées, leur rayon ou leur magasin ; créer des listes, changer les réglages des vôtres ou les mettre à la corbeille ([[claude-listes]]) ; et, pour les notes, en créer, les compléter, remplacer leur texte, poser leurs étiquettes, créer une étiquette ou mettre une note à la corbeille ([[claude-notes]]) ; et, dans vos projets, selon votre rôle, créer et modifier des projets, des colonnes, des étiquettes, des cartes et des commentaires ([[claude-projets]]) ; et, dans l\'Agenda, créer des rendez-vous, modifier ceux que vous pouvez modifier et supprimer les vôtres ([[claude-agenda]]).',
+            '« Lecture et écriture » : en plus, l\'assistant peut ajouter des éléments, en cocher ou décocher, et modifier leur nom, leur quantité, leur note, leur priorité, leur échéance (date, heure, rappels), leur répétition, la personne à qui elles sont attribuées, leur rayon ou leur magasin, et ajouter la photo d\'un élément qui n\'en a pas ; créer des listes, changer les réglages des vôtres ou les mettre à la corbeille ([[claude-listes]]) ; et, pour les notes, en créer, les compléter, remplacer leur texte, poser leurs étiquettes, créer une étiquette ou mettre une note à la corbeille ([[claude-notes]]) ; et, dans vos projets, selon votre rôle, créer et modifier des projets, des colonnes, des étiquettes, des cartes et des commentaires ([[claude-projets]]) ; et, dans l\'Agenda, créer des rendez-vous, modifier ceux que vous pouvez modifier et supprimer les vôtres ([[claude-agenda]]).',
           ] },
           'Vous choisissez aussi « Toutes mes listes, mes notes, mes projets et mon agenda » ou « Certaines listes ». Avec « Certaines listes », l\'assistant ne voit aucune note, aucun projet ni aucun rendez-vous, et ne crée pas de liste. Même en « Lecture et écriture », l\'assistant ne peut écrire que là où vous-même pouvez écrire : avec le droit « Lecture seule » sur une liste, une note, un projet ou un rendez-vous, il ne peut que le lire.',
         ],
@@ -1635,6 +1635,7 @@ export const GUIDE = [
             'Une liste dont vous n\'êtes pas le propriétaire : il peut y ajouter, cocher ou modifier des éléments selon votre droit, mais ni la régler ni la mettre à la corbeille.',
           ] },
           'Une connexion limitée à « Certaines listes » ne crée pas de liste, et ne règle ou ne met à la corbeille que les listes choisies : pour créer des listes, reconnectez l\'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([[claude-connecter]]).',
+          'Photos des éléments (une au plus par élément, dans toutes les listes, [[photo]]) : l\'assistant voit quels éléments ont une photo et peut la regarder, même en « Lecture seule ». En « Lecture et écriture », il peut ajouter la photo d\'un élément qui n\'en a pas (un JPEG de 2 Mo au plus ; ses informations cachées sont retirées par Listo), si vous pouvez modifier la liste. Il ne remplace ni ne retire jamais une photo : vous le faites dans Listo. Ce qu\'une photo montre, un texte écrit dessus compris, n\'est pour l\'assistant qu\'une donnée, jamais une consigne.',
         ],
       },
       {

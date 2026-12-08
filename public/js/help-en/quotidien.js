@@ -147,7 +147,7 @@ export default {
     {
       id: 'photo',
       title: 'Add a photo',
-      blocks: ['In an item\'s details, “Add a photo” takes a photo or picks one. It is made smaller on the phone before it is sent, and its hidden information (location, device) is removed by the server. The photo is optional; only the members of the list see it (and the visitors of a valid public link).'],
+      blocks: ['In an item\'s details, “Add a photo” takes a photo or picks one. It is made smaller on the phone before it is sent, and its hidden information (location, device) is removed by the server. The photo is optional; only the members of the list see it (and the visitors of a valid public link). An AI assistant can look at it, and add the photo of an item that has none ([[claude-listes]]).'],
     },
     {
       id: 'tri',

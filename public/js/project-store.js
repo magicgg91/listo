@@ -15,7 +15,7 @@ import {
   projectRights, cardRights, assignChangeAllowed, assignableRole, placeFor, byPosition, nameTaken,
   cleanProjectName, cleanColumnName, cleanCardTitle, cleanProjectLabelName, cleanCardLabelIds, cleanAssigneeIds,
   isColumnColor, DEFAULT_COLUMN_COLOR, COLUMNS_MAX, PROJECT_LABELS_MAX,
-  cleanCardDue, isCardPriority, cleanDescription, cleanLinkUrl, cleanLinkTitle, LINKS_PER_CARD_MAX,
+  cleanCardDue, isCardPriority, cleanDescription, cleanLinkUrl, cleanLinkTitle, LINKS_PER_CARD_MAX, PHOTOS_PER_CARD_MAX,
   cleanComment, commentRights, followsCard, COMMENTS_PER_CARD_MAX, deadlinesOn,
 } from './projects.js';
 import { DEFAULT_LABEL_COLOR } from './labels.js';
@@ -184,9 +184,29 @@ export const PROJECT_OP_TYPES = [
   'column.create', 'column.update', 'column.move', 'column.delete',
   'label.create', 'label.update', 'label.delete',
   'card.create', 'card.update', 'card.move', 'card.delete', 'card.restore', 'card.duplicate', 'card.labels', 'card.assign',
-  'card.done', 'card.describe', 'card.task', 'link.create', 'link.update', 'link.delete',
+  'card.done', 'card.describe', 'card.task', 'link.create', 'link.update', 'link.delete', 'photo.delete',
   'comment.create', 'comment.update', 'comment.delete', 'card.follow',
 ];
+
+// --- Photos d'une carte (migration 60) ---
+// Une photo prise (même hors ligne) attend dans la file d'attente (élément
+// « cardPhoto ») ; en attendant, la copie locale la montre avec le numéro
+// de son élément (localSeq : adresse /photo-locale/…, servie par le service
+// worker). Même règle que le serveur : 10 au plus, droit de modifier la
+// carte. entry : { cardId, photoId, seq, at } ; user : le compte connecté.
+export function addLocalCardPhoto(state, entry, user) {
+  const card = state.cards?.get(entry.cardId);
+  if (!card || card.deletedAt) return false;
+  const photos = card.photos ?? [];
+  if (photos.some((photo) => photo.id === entry.photoId)) return false;
+  if (photos.length >= PHOTOS_PER_CARD_MAX) return false;
+  if (!myCardRights(state, card, user).edit) return false;
+  state.cards.set(card.id, {
+    ...card,
+    photos: [...photos, { id: entry.photoId, localSeq: entry.seq, byMe: true, byName: user?.displayName ?? null, at: entry.at ?? null }],
+  });
+  return true;
+}
 
 // --- Commentaires et cartes suivies (étape 3) ---
 
@@ -471,6 +491,12 @@ function applyCardOp(state, op, { user, me, now }) {
       set({ links: card.links.filter((l) => l.id !== op.linkId) });
       return;
     }
+    // Retirer une photo (envoyée ou encore dans la file d'attente)
+    case 'photo.delete': {
+      if (card.deletedAt || !can.edit || !(card.photos ?? []).some((p) => p.id === op.photoId)) return;
+      set({ photos: card.photos.filter((p) => p.id !== op.photoId) });
+      return;
+    }
     case 'card.move': {
       if (card.deletedAt || !can.move || op.afterId === card.id) return;
       const column = op.columnId === undefined ? targetColumn(project, card.columnId) : targetColumn(project, op.columnId);
@@ -511,6 +537,7 @@ function applyCardOp(state, op, { user, me, now }) {
         descriptionVersion: 1, descriptionByMe: Boolean(card.description), descriptionByName: card.description ? user?.displayName ?? null : null,
         descriptionAt: card.description ? now : null, done: false, doneAt: null,
         links: (card.links ?? []).map((link) => ({ ...link, id: op.linkIds?.[link.id] ?? link.id })),
+        photos: [], // les photos ne sont pas copiées (comme le serveur)
       });
       state.projects.set(project.id, { ...project, cardIds: [...(project.cardIds ?? []), op.newCardId] });
       return;

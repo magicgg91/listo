@@ -23,6 +23,16 @@
 //    compte chez le fournisseur d'identité ouvre ce compte Listo (un compte recréé chez le fournisseur d'identité avec
 //    le même nom est refusé). Personne de ce nom : une demande de compte
 //    est faite à l'Admin (account_requests), qui l'accepte ou la refuse.
+//    Exception, un compte Admin pas encore relié (relecture de sécurité du
+//    8 décembre 2026, décision du propriétaire) : le même identifiant ne
+//    suffit pas ; Listo demande une fois le mot de passe Listo de ce compte
+//    (POST /api/login/relier, écran « Relier votre compte ») avant de le
+//    relier. Sinon, quelqu'un qui obtiendrait chez le fournisseur un compte
+//    du même nom entrerait dans le compte Admin. Seulement pour un compte
+//    Admin qui se connecte avec son mot de passe (passwordLoginAllowed) :
+//    un compte « … seulement », ou tous avec LISTO_LOCAL_LOGIN=off, a été
+//    confié au fournisseur par l'Admin (même identifiant), souvent sans
+//    mot de passe connu de personne ; il est relié comme avant.
 // 4. Double authentification : le fournisseur d'identité s'en charge. Seule exception : un
 //    compte Listo qui a activé la sienne, quand le fournisseur d'identité ne l'a pas faite
 //    (« amr » sans « mfa ») : Listo demande alors son code à 6 chiffres.
@@ -36,9 +46,10 @@
 import crypto from 'node:crypto';
 import express from 'express';
 import { readJson } from './http-json.js';
-import { startSession, parseCookies, hashToken, safeEqual, loadSession } from './auth.js';
+import { startSession, parseCookies, hashToken, safeEqual, loadSession, attemptKeys, publicUser, passwordLoginAllowed } from './auth.js';
 import { REQUEST_ID } from './oauth.js';
-import { hashPassword } from './passwords.js';
+import { hashPassword, verifyPassword, PASSWORD_MAX } from './passwords.js';
+import { accountRole } from '../public/js/access.js';
 import { cleanName } from './validate.js';
 
 const FLOW_MS = 10 * 60 * 1000;          // 10 minutes pour se connecter chez le fournisseur d'identité
@@ -48,13 +59,16 @@ const METADATA_MS = 60 * 60 * 1000;      // description du fournisseur d'identit
 const HTTP_TIMEOUT_MS = 10 * 1000;
 const MAX_BYTES = 100 * 1024;
 const CLOCK_SKEW_S = 120;                // tolérance d'horloge entre les deux serveurs
+const LINK_MS = 10 * 60 * 1000;          // 10 minutes pour donner le mot de passe (compte Admin à relier)
+const LINK_TRIES = 5;                    // mauvais mots de passe au plus pour une même liaison
+const MAX_LINKS = 50;                    // liaisons en attente au plus (mémoire bornée)
 export const MAX_PENDING_REQUESTS = 20;  // demandes de compte en attente au plus
 export const REFUSED_DAYS = 30;          // une demande refusée est oubliée après 30 jours
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Messages de l'écran de connexion (public/js/screens/login.js) : seul ce
 // mot-clé passe dans l'adresse, jamais un texte venu du fournisseur d'identité
-export const OIDC_OUTCOMES = ['annulee', 'erreur', 'expiree', 'indisponible', 'refuse', 'demande', 'attente', 'refusee', 'complet', 'code', 'confirme', 'non-confirme'];
+export const OIDC_OUTCOMES = ['annulee', 'erreur', 'expiree', 'indisponible', 'refuse', 'demande', 'attente', 'refusee', 'complet', 'code', 'relier', 'confirme', 'non-confirme'];
 const CONFIRM_MS = 5 * 60 * 1000;      // reconfirmation pour un assistant IA : valable 5 minutes, une fois
 
 // --- Appels vers le fournisseur d'identité (les tests les remplacent : aucun vrai réseau) ---
@@ -173,6 +187,11 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
   const flows = new Map(); // empreinte de state -> { ip, nonce, verifier, expiresAt, confirm, returnTo }
   // Reconfirmations par le fournisseur d'identité pour autoriser un assistant IA : « demande:compte » -> fin de validité
   const confirmations = new Map();
+  // Comptes Admin à relier : empreinte du jeton (cookie de ce navigateur)
+  // -> { userId, sub, mfa, returnTo, tries, expiresAt }. En mémoire seulement.
+  const links = new Map();
+  const linkCookie = `${config.production ? '__Host-' : ''}listo_oidc_lien`;
+  const linkCookieOptions = { httpOnly: true, secure: config.production, sameSite: 'strict', path: '/' };
   let metadata = null;     // { value, expiresAt }
   let jwks = null;         // { keys, expiresAt }
 
@@ -421,6 +440,21 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
         audit('oidc_login_refused', { user: sameName.username, reason: 'account linked to another identity provider account', ip: req.ip });
         return finish(res, 'refuse');
       }
+      // Compte Admin pas encore relié, qui se connecte avec son mot de
+      // passe : le mot de passe Listo d'abord (une seule fois ; ensuite, le
+      // « sub » suffit)
+      if (sameName && accountRole(sameName) === 'admin' && passwordLoginAllowed(sameName, config)) {
+        if (sameName.active !== 1) {
+          audit('oidc_login_refused', { user: sameName.username, reason: 'account disabled', ip: req.ip });
+          return finish(res, 'refuse');
+        }
+        pruneLinks();
+        const token = randomToken();
+        links.set(hashToken(token), { userId: sameName.id, sub: identity.sub, mfa: identity.mfa, returnTo: flow.returnTo, tries: 0, expiresAt: nowMs() + LINK_MS });
+        res.cookie(linkCookie, token, { ...linkCookieOptions, maxAge: LINK_MS });
+        audit('oidc_link_password_requested', { user: sameName.username, ip: req.ip });
+        return finish(res, 'relier');
+      }
       if (sameName) {
         q.bind.run(identity.sub, sameName.id);
         user = q.bySub.get(identity.sub);
@@ -432,6 +466,16 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
       audit('oidc_login_refused', { user: user.username, reason: 'account disabled', ip: req.ip });
       return finish(res, 'refuse');
     }
+    const next = await openSession(req, res, user, identity.mfa);
+    if (next === 'code') return finish(res, 'code');
+    finish(res, null, flow.returnTo);
+  });
+
+  // Fin de la connexion d'un compte relié, actif : session ouverte avec le
+  // fournisseur d'identité, ou code à 6 chiffres demandé. Renvoie 'code' ou
+  // 'session'. Partagée par le retour du fournisseur et par « Relier votre
+  // compte ».
+  async function openSession(req, res, user, mfa) {
     // Mot de passe provisoire donné par l'Admin, jamais changé : avec le
     // fournisseur d'identité, la personne n'en a pas besoin. Il est remplacé par un mot de
     // passe aléatoire que personne ne connaît (l'Admin, qui connaissait le
@@ -443,14 +487,79 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
     }
     // Compte avec double authentification Listo, que le fournisseur d'identité n'a pas faite :
     // le code à 6 chiffres est demandé (même écran que pour le mot de passe)
-    if (user.totp_enabled === 1 && !identity.mfa) {
+    if (user.totp_enabled === 1 && !mfa) {
       ctx.pending.start(ctx, res, user.id, { method: 'oidc' });
       audit('login_2fa_code_requested', { user: user.username, ip: req.ip, method: 'oidc' });
-      return finish(res, 'code');
+      return 'code';
     }
     startSession(ctx, res, user.id, { method: 'oidc' });
     audit('login_success', { user: user.username, ip: req.ip, method: 'oidc' });
-    finish(res, null, flow.returnTo);
+    return 'session';
+  }
+
+  // --- Relier un compte Admin (mot de passe Listo, une seule fois) ---
+
+  function pruneLinks() {
+    for (const [key, entry] of links) if (entry.expiresAt <= nowMs()) links.delete(key);
+    // Mémoire bornée : la plus ancienne liaison en attente est oubliée
+    while (links.size >= MAX_LINKS) links.delete(links.keys().next().value);
+  }
+  const forgetLink = (res, key) => {
+    links.delete(key);
+    res.clearCookie(linkCookie, linkCookieOptions);
+  };
+
+  // POST /api/login/relier { password } : monté par app.js dans l'API (même
+  // origine exigée, corps JSON borné). Le jeton vient du cookie posé au
+  // retour du fournisseur (ce navigateur seulement, 10 minutes). Mêmes
+  // limites d'essais que la connexion (compte et adresse), plus 5 mauvais
+  // mots de passe au plus pour cette liaison. Réponses : { user, returnTo },
+  // { twoFactorRequired: true }, ou une erreur.
+  const apiRouter = express.Router();
+  apiRouter.post('/login/relier', async (req, res) => {
+    const token = parseCookies(req.headers.cookie)[linkCookie];
+    const key = token ? hashToken(token) : null;
+    const entry = key ? links.get(key) : null;
+    if (!entry || entry.expiresAt <= nowMs()) {
+      if (key) forgetLink(res, key);
+      return res.status(401).json({ error: req.t('comptes.connexion.expiree') });
+    }
+    const password = req.body?.password;
+    if (typeof password !== 'string' || !password) return res.status(400).json({ error: req.t('comptes.connexion.requis') });
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(entry.userId);
+    if (!user) {
+      forgetLink(res, key);
+      return res.status(401).json({ error: req.t('comptes.connexion.expiree') });
+    }
+    const keys = attemptKeys(req, user.username);
+    if (ctx.limiter.isBlocked(keys)) return res.status(429).json({ error: req.t('comptes.tropDeTentatives') });
+    // Compté avant le calcul (comme la connexion), pardonné si c'est le bon
+    ctx.limiter.fail(keys);
+    const ok = [...password].length <= PASSWORD_MAX && await verifyPassword(password, user.password_hash);
+    if (!ok) {
+      entry.tries += 1;
+      if (entry.tries >= LINK_TRIES) forgetLink(res, key);
+      audit('oidc_link_refused', { user: user.username, reason: 'wrong password', ip: req.ip });
+      return res.status(401).json({ error: req.t('comptes.relier.incorrect') });
+    }
+    forgetLink(res, key);
+    // Relu après le calcul : désactivé ou relié entre-temps, ou ce compte du
+    // fournisseur déjà relié à un autre compte : rien n'est relié
+    const current = db.prepare('SELECT * FROM users WHERE id = ?').get(entry.userId);
+    if (!current || current.active !== 1) {
+      audit('oidc_link_refused', { user: user.username, reason: 'account disabled', ip: req.ip });
+      return res.status(401).json({ error: req.t('comptes.connexion.expiree') });
+    }
+    if (current.oidc_sub || q.bySub.get(entry.sub) || q.bind.run(entry.sub, current.id).changes !== 1) {
+      audit('oidc_link_refused', { user: user.username, reason: 'already linked', ip: req.ip });
+      return res.status(409).json({ error: req.t('comptes.fournisseur.dejaRelie', { provider: config.oidcName }) });
+    }
+    ctx.limiter.reset(keys);
+    audit('account_linked_oidc', { user: current.username, ip: req.ip, step: 'password confirmed' });
+    const linked = db.prepare('SELECT * FROM users WHERE id = ?').get(current.id);
+    if (await openSession(req, res, linked, entry.mfa) === 'code') return res.json({ twoFactorRequired: true });
+    const fresh = db.prepare('SELECT * FROM users WHERE id = ?').get(current.id);
+    res.json({ user: publicUser(fresh, config, { method: 'oidc' }), returnTo: entry.returnTo ?? null });
   });
 
   // Demande acceptée par l'Admin : création du compte, relié à ce compte du
@@ -486,5 +595,5 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
     return ok;
   }
 
-  return { router, acceptRequest, confirmed, flowCount: () => flows.size };
+  return { router, apiRouter, acceptRequest, confirmed, flowCount: () => flows.size, linkCount: () => links.size };
 }

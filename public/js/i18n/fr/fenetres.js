@@ -5,6 +5,10 @@ export default {
   // Feuilles, fenêtres et photo en plein écran (ui.js)
   'fenetres.fermer': 'Fermer',
   'fenetres.photo.fermer': 'Fermer la photo',
+  'fenetres.photo.actions': 'Actions sur la photo',
+  'fenetres.photo.precedente': 'Photo précédente',
+  'fenetres.photo.suivante': 'Photo suivante',
+  'fenetres.photo.numero': 'Photo {n} sur {total}',
   'fenetres.annuler': 'Annuler',
   'fenetres.menu': 'Menu',
 

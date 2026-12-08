@@ -31,6 +31,7 @@ export default {
   'comptes.langue.inconnue': 'Unknown language.',
   'comptes.fournisseur.gere': 'Signed in with {provider}: your password and two-factor authentication are managed in {provider}.',
   'comptes.motDePasse.actuelIncorrect': 'Current password is incorrect.',
+  'comptes.relier.incorrect': 'Incorrect password.',
   'comptes.motDePasse.different': 'Choose a password different from the one the Admin gave you.',
   'comptes.deuxFacteurs.dejaActive': 'Two-factor authentication is already enabled.',
   'comptes.deuxFacteurs.aucuneActivation': 'No two-factor authentication setup in progress.',

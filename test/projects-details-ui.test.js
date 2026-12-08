@@ -107,8 +107,9 @@ test('repères de la face : échéance (faite, en retard, aujourd\'hui), « x/y 
   assert.equal(cardDueState({ ...b, dueDate: TODAY, dueTime: '09:00' }, TODAY, '10:30'), 'late', 'heure passée : en retard');
   assert.equal(cardDueState(c, TODAY, '10:30'), 'done', 'faite : jamais en retard');
   assert.equal(cardDueState(d, TODAY, '10:30'), null);
-  assert.deepEqual(cardMarkers(a), { described: false, tasks: { done: 1, total: 2 }, links: 1 });
-  assert.deepEqual(cardMarkers({ description: 'Texte seul', links: [] }), { described: true, tasks: null, links: 0 });
+  assert.deepEqual(cardMarkers(a), { described: false, tasks: { done: 1, total: 2 }, links: 1, photos: 0 });
+  assert.deepEqual(cardMarkers({ description: 'Texte seul', links: [] }), { described: true, tasks: null, links: 0, photos: 0 });
+  assert.equal(cardMarkers({ description: '', links: [], photos: [{ id: 'f1' }, { id: 'f2' }] }).photos, 2, 'photos comptées sur la face');
 });
 
 test('« mes cartes » : attribuées à moi, pas faites, projets visibles ; « pour vous » et « en retard » ; les plus urgentes d\'abord', () => {
@@ -509,5 +510,22 @@ test('écran Projets : les initiales seules remontent au bout des colonnes', () 
     assert.match(css, /\.proj-card--up \.proj-card__cols::after \{ content: ""; flex: none; width: calc\(20px \* var\(--n, 2\) \+ 8px\); height: 26px; \}/, file);
     assert.match(css, /\.proj-card--up \{ display: grid; grid-template-areas: "head" "cols"; align-content: start; \}/, file);
     assert.match(css, /\.proj-card--up \.proj-card__foot \{ grid-area: cols; align-self: end; justify-self: end; min-height: 0; margin: 0 8px -1px 0; padding: 0; pointer-events: none; \}/, file);
+  }
+});
+
+// Écran « Projets » (8 décembre 2026, maquette A choisie par le
+// propriétaire) : sous le nom de chaque projet, le nombre total de cartes
+// du tableau et la date de la dernière activité (« 107 cartes · 16 oct. »),
+// le même total que le menu de gauche de l'ordinateur (cardCount)
+test('écran Projets : nombre total de cartes sous le nom', () => {
+  const code = read('public/js/screens/projects.js');
+  assert.match(code, /h\('div', \{ class: 'proj-card__title' \},/);
+  assert.match(code, /h\('span', \{ class: 'proj-card__sub' \},\s*`\$\{t\('projets\.nombreCartes', \{ count: cardCount\(app\.data, project\.id\) \}\)\} · \$\{relativeTime\(lastActivity\(app\.data, project\)\)\}`\)/);
+  assert.doesNotMatch(code, /proj-card__time/);
+  for (const file of ['public/css/listo.css', 'design/listo.css']) {
+    const css = read(file);
+    assert.match(css, /\.proj-card__title \{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; \}/, file);
+    assert.match(css, /\.proj-card__sub \{ overflow: hidden; font-size: var\(--text-sm\); color: var\(--color-text-2\);/, file);
+    assert.doesNotMatch(css, /\.proj-card__time/, file);
   }
 });

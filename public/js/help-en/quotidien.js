@@ -11,11 +11,12 @@ export default {
         'Add: type the name in the field at the bottom of the list, then tap “+”. Suggestions appear while you type. In a shopping list, for a new item, Listo asks for its aisle, then remembers it. With “Voice dictation”, a mic at the end of the field writes what you say ([[dictee]]).',
         '“Often added” (shopping lists): tap the field without typing anything, or tap “+” right away (without the keyboard), to see the items added most often at this store over the last two months, except those already on the list to buy. One tap adds the item (if it is in “In the cart”, it comes back to the list); the panel stays open so you can add more. The “Close” cross, or a tap on the list, closes it; as soon as you type, the usual suggestions come back. An item you no longer buy: swipe its row to the left, then “Remove” (on a computer, the crossed-out eye at the end of the row). It is no longer suggested at this store, for the whole family, until someone adds it again.',
         'After adding, the keyboard closes. If the list is set to “Open item details”, the details of what you just added open (without the keyboard): set the quantity, note, priority or due date, then tap the floppy disk; the cross closes them without changing anything, and the row stays added.',
-        'Edit: tap the row. The item details open; the floppy disk saves.',
+        'Edit: tap the row. The item details open; the floppy disk saves. In the list, a row\'s note stops after two lines (“…”); the details show all of it.',
         'In a task list, the details keep the name, the note and the priority, then three rows that sum up “Due date” (date, time, reminders), “Repeats” and “For”. Tap a row to open its page inside the details; the “Back to details” arrow, the phone\'s Back gesture or a tap outside the details take you back. Nothing is saved when you go back: once you are back on the details, the floppy disk saves everything; the cross discards everything. A task has no quantity.',
         'Check: tap the box. A checked item is crossed out and moves to “In the cart” (“Done” in a task list), at the bottom of the list.',
         'Delete: swipe the row to the left, then tap “Delete”. “Undo” brings the row back for a few seconds.',
         'All at once, at the bottom of the list, after you confirm: “Put all back on the list” unchecks the items in the cart, “Clear the cart” deletes them for everyone. In a task list: “Reopen all” and “Remove done items”; in a wish list: “Reopen all” and “Remove received”.',
+        'Hide done items (task lists): the list\'s ⋮ menu, “Hide done items”. The “Done” area and the checked subtasks disappear; the numbers (such as 5/8 on a main task, and the one at the top of the list) don\'t change. The “Done items hidden” banner reminds you: “Show” (or “Show done items” in the ⋮ menu) brings everything back. The choice is kept for this list, on this device.',
       ] }],
     },
     {
@@ -146,7 +147,7 @@ export default {
     {
       id: 'photo',
       title: 'Add a photo',
-      blocks: ['In an item\'s details, “Add a photo” takes a photo or picks one. It is made smaller on the phone before it is sent, and its hidden information (location, device) is removed by the server. The photo is optional; only the members of the list see it (and the visitors of a valid public link).'],
+      blocks: ['In an item\'s details, “Add a photo” takes a photo or picks one. It is made smaller on the phone before it is sent, and its hidden information (location, device) is removed by the server. The photo is optional; only the members of the list see it (and the visitors of a valid public link). An AI assistant can look at it, and add the photo of an item that has none ([[claude-listes]]).'],
     },
     {
       id: 'tri',
@@ -440,7 +441,7 @@ export default {
           'A repeating main task ([[repeter]]) comes back at its next date with all its subtasks unchecked, whether you check it or check its last subtask (“Take turns”: the next time is for the person after whoever checked): handy for a checklist you need to go through again.',
           'The subtasks are what counts: in the list\'s “X/Y” ([[tri]]), a main task that has subtasks isn\'t counted. In the “Agenda” ([[echeances]]), it is still shown; but if one of its subtasks left to do has a due date, its subtasks are counted instead of it (numbers on the “Agenda” button, in the tile and in the morning summary).',
           'Subtasks keep the order chosen by hand, whatever the list\'s sorting: to start with, the order in which they were added (a new one goes at the end). To change it: expand the main task and tap the two arrows to the right of “Add a subtask” (“Reorder”). Drag a subtask by its handle (the three lines on the left), or tap “Move … up” and “Move … down”; “Done” closes the mode. Each move is saved right away, offline included; if two people move things at the same time, the last move wins.',
-          'Checked subtasks stay in their place, crossed out: you can see how far along you are. A checked main task goes to “Done” with its subtasks. “Remove done items” does not remove the checked subtasks of a main task that is still to do.',
+          'Checked subtasks stay in their place, crossed out: you can see how far along you are (unless you chose “Hide done items”, [[ajouter]]). A checked main task goes to “Done” with its subtasks. “Remove done items” does not remove the checked subtasks of a main task that is still to do.',
           'Deleting a main task also deletes its subtasks; “Undo” brings them all back.',
           'The search also finds subtasks: they are shown under their main task. In the “Agenda” ([[echeances]]), a subtask shows the name of its main task. The public link shows subtasks under their main task, read only.',
           'Turning off “Subtasks” erases nothing: the tasks are shown in one flat list, and are grouped again if the option comes back. A duplicated list keeps its subtasks.',

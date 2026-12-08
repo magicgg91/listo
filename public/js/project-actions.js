@@ -12,13 +12,13 @@
 // En ligne seulement (comme pour les listes) : partager, quitter, supprimer
 // définitivement, vider une corbeille.
 
-import { app, refreshData, dataChanged, flushSoon, queuedEntries, replaceQueuedOp, isQueuedSending } from './app.js';
-import { uuid, get, post, put } from './api.js';
+import { app, refreshData, dataChanged, flushSoon, queueEntry, queuedEntries, replaceQueuedOp, isQueuedSending } from './app.js';
+import { uuid, get, post, put, cardPhotoUrl } from './api.js';
 import { perform } from './actions.js';
 import { copyName } from './format.js';
 import { t } from './i18n.js';
 import { DEFAULT_COLUMNS, PROJECT_NAME_MAX, CARD_TITLE_MAX, CARD_DESCRIPTION_MAX, afterIdForStep, cleanDescription } from './projects.js';
-import { columnCards } from './project-store.js';
+import { columnCards, addLocalCardPhoto } from './project-store.js';
 
 const enc = encodeURIComponent;
 
@@ -177,6 +177,31 @@ export const setCardPriority = (cardId, priority) => perform({ type: 'card.updat
 export const addCardLink = (cardId, { title, url }) => perform({ type: 'link.create', cardId, linkId: uuid(), title, url });
 export const updateCardLink = (cardId, linkId, change) => perform({ type: 'link.update', cardId, linkId, ...change });
 export const removeCardLink = (cardId, linkId) => perform({ type: 'link.delete', cardId, linkId });
+
+// --- Photos d'une carte (migration 60) ---
+// Comme la photo d'un article (actions.js) : réduite sur le téléphone, puis
+// gardée dans la file d'attente et envoyée à sa place, même hors ligne. En
+// attendant, elle s'affiche depuis le téléphone (/photo-locale/…).
+// Renvoie faux si elle n'a pas pu être ajoutée (10 photos, droit retiré).
+export async function addCardPhoto(cardId, jpeg) {
+  const photoId = uuid();
+  const entry = await queueEntry({ kind: 'cardPhoto', cardId, photoId, blob: jpeg });
+  const added = addLocalCardPhoto(app.data, entry, app.user);
+  dataChanged();
+  flushSoon();
+  return added;
+}
+
+// Retirer une photo : par la file (opération photo.delete). Une photo pas
+// encore envoyée ne part plus (queue.js : deletedLater).
+export const removeCardPhoto = (cardId, photoId) => perform({ type: 'photo.delete', cardId, photoId });
+
+// Adresse à afficher : celle du téléphone tant que la photo attend dans la
+// file, sinon celle du serveur
+export function cardPhotoSrc(cardId, photo) {
+  if (photo.localSeq) return `/photo-locale/${app.user.id}/${photo.localSeq}`;
+  return cardPhotoUrl(cardId, photo.id);
+}
 
 // Cocher ou décocher UNE case de la description (sans passer en saisie) :
 // son numéro et son texte ; seule cette case change, même si quelqu'un en

@@ -126,6 +126,7 @@ export const APP_PERMISSIONS_POLICY = PERMISSIONS_POLICY.replace('microphone=()'
 // - log : où écrire le journal de sécurité (par défaut : docker logs)
 // - journalFile : écriture du journal dans un fichier (voir audit.js)
 // - photosDir : dossier des photos (par défaut data/photos, à côté de la base)
+// - cardPhotosDir : dossier des photos des cartes (par défaut data/card-photos)
 // - eventOptions : réglages du temps réel (les tests raccourcissent le délai
 //   du signal de maintien)
 // - backupDir : dossier des sauvegardes nocturnes (par défaut data/backups,
@@ -155,6 +156,7 @@ export function createApp({
   log,
   journalFile = null,
   photosDir = path.join(path.dirname(config.dbPath), 'photos'),
+  cardPhotosDir = path.join(path.dirname(config.dbPath), 'card-photos'),
   eventOptions = {},
   backupDir = path.join(path.dirname(config.dbPath), 'backups'),
   githubRequest = fetchGithub,
@@ -176,6 +178,8 @@ export function createApp({
     pending: createPendingLogins(now, config),
     audit: createAudit({ now, write: log, file: journalFile }),
     photos: createPhotoStore(photosDir),
+    // Photos des cartes des projets (data/card-photos ; migration 60)
+    cardPhotos: createPhotoStore(cardPhotosDir),
     uploads: createUploadCounter({ now }),
     // Duplications de listes : 20 par heure et par compte au plus
     duplicates: createUploadCounter({ limit: 20, now }),
@@ -328,6 +332,9 @@ export function createApp({
 
   // Routes ouvertes à tous : premier Admin et connexion
   api.use(publicAuthRoutes(ctx));
+  // « Relier votre compte » (compte Admin, première connexion avec le
+  // fournisseur d'identité ; LISTO_OIDC=on seulement)
+  if (ctx.oidc) api.use(ctx.oidc.apiRouter);
 
   // Tout le reste exige d'être connecté, avec un mot de passe à jour
   api.use(requireAuth);

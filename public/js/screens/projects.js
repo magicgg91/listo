@@ -237,15 +237,21 @@ function projectCard(project) {
     h('div', { class: 'proj-card__head' },
       h('span', { class: 'proj-card__icon' }, icon('kanban'),
         unread ? h('span', { class: 'news-badge news-badge--dot', role: 'img', 'aria-label': t('projets.carte.nouveautes'), title: t('projets.carte.nouveautes') }) : null),
-      h('h2', { class: 'proj-card__name' }, h('a', {
-        class: 'proj-card__link',
-        href: pathFor('project', { id: project.id }),
-        onClick: (event) => {
-          event.preventDefault();
-          navigate('project', { id: project.id });
-        },
-      }, project.name)),
-      h('span', { class: 'proj-card__time' }, relativeTime(lastActivity(app.data, project))),
+      // Nom, puis dessous le nombre total de cartes du tableau et la date
+      // de la dernière activité (maquette A choisie le 8 décembre 2026 :
+      // « 107 cartes · 16 oct. ») ; le total est le même que celui du menu
+      // de gauche de l'ordinateur (cardCount : toutes les colonnes)
+      h('div', { class: 'proj-card__title' },
+        h('h2', { class: 'proj-card__name' }, h('a', {
+          class: 'proj-card__link',
+          href: pathFor('project', { id: project.id }),
+          onClick: (event) => {
+            event.preventDefault();
+            navigate('project', { id: project.id });
+          },
+        }, project.name)),
+        h('span', { class: 'proj-card__sub' },
+          `${t('projets.nombreCartes', { count: cardCount(app.data, project.id) })} · ${relativeTime(lastActivity(app.data, project))}`)),
       menuButton),
     // Colonnes : point de couleur, nom (toujours écrit), nombre de cartes.
     // Chaque pastille est un bouton (5 décembre 2026, comme la tuile « Un

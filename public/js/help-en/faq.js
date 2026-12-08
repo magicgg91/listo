@@ -13,7 +13,7 @@ export default {
       title: 'A photo won\'t upload',
       blocks: [{ ul: [
         'With no network, the photo waits for the network to come back.',
-        'The message “Photo too large.”: the proxy refuses uploads over 2 MB ([[proxy]]). With nginx or Nginx Proxy Manager, the line `client_max_body_size 5m;` is missing ([[npm]]).',
+        'The message “Photo too large.”: the proxy refuses uploads over 2 MB ([[proxy]]). With nginx or Nginx Proxy Manager, the line `client_max_body_size 8m;` is missing ([[npm]]).',
       ] }],
     },
     {

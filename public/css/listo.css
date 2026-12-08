@@ -1564,7 +1564,9 @@ span.nf-task__box::after { display: none; }
 
 /* 16.38 Écran « Projets » (#/projets) : une carte par projet (.card
    .proj-card) : icône (point des nouveautés, .news-badge--dot), nom (un
-   lien qui couvre toute la carte), heure, menu ⋮ ; les colonnes en petites
+   lien qui couvre toute la carte) et dessous, dans .proj-card__sub, le
+   nombre total de cartes et la date de la dernière activité (« 107 cartes
+   · 16 oct. », maquette A du 8 décembre 2026), menu ⋮ ; les colonnes en petites
    pastilles (.colchip : point de couleur, nom, nombre de cartes) ; en bas,
    « Lecture seule » (œil) ou « Contributeur », et les pastilles des
    personnes. Ordinateur : les cartes en grille (.pc-cards). */
@@ -1577,7 +1579,9 @@ span.nf-task__box::after { display: none; }
 .proj-card__link:focus-visible { outline: none; }
 .proj-card:has(.proj-card__link:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .proj-card .icon-btn { position: relative; z-index: 1; }
-.proj-card__time { flex: none; font-size: var(--text-sm); color: var(--color-text-2); }
+.proj-card__title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.proj-card__title .proj-card__name { flex: none; }
+.proj-card__sub { overflow: hidden; font-size: var(--text-sm); color: var(--color-text-2); line-height: var(--lh-tight); text-overflow: ellipsis; white-space: nowrap; }
 .proj-card__cols { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0 8px 0 0; list-style: none; }
 .colchip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border-radius: var(--radius-pill); background: var(--color-neutral-soft); color: var(--color-text-2); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
 .colchip .coldot { width: 8px; height: 8px; }
@@ -2737,3 +2741,60 @@ span.nf-task__box::after { display: none; }
 .pick--person[aria-checked="true"] { border-color: var(--color-accent-ink); background: var(--color-accent-soft); color: var(--color-accent-ink); }
 .app--pc .pick { min-height: 36px; }
 .app--pc .pick .label { min-height: 34px; }
+
+/* 16.70 Liste de tâches : « Masquer les terminés » et note sur deux lignes
+   (décisions du propriétaire du 8 décembre 2026, maquettes validées).
+   - .done-banner : bandeau sous la ligne « À jour » quand les terminés sont
+     masqués (menu ⋮ « Masquer les terminés ») : icône « œil barré »,
+     .done-banner__text (« Terminés masqués ») et le bouton texte
+     .done-banner__all (« Afficher », zone touchée de 44 px de haut). Même
+     aspect que le bandeau « Seulement les miennes » de l'Agenda (16.57).
+     Ordinateur : sous la ligne des outils, dans la colonne.
+   - .item__note--clamp : note d'un élément coupée à deux lignes par « … »
+     dans la liste ; la fiche montre la note entière. */
+.done-banner[hidden] { display: none; }
+.done-banner { display: flex; flex: none; align-items: center; gap: 8px; margin: 0 var(--space-2) var(--space-1); padding: 6px 6px 6px 12px; border-radius: 12px; background: var(--color-accent-soft); color: var(--color-text); font-size: var(--text-sm); font-weight: 600; }
+.done-banner .icon { flex: none; width: 16px; height: 16px; }
+.done-banner__text { flex: 1; min-width: 0; }
+.done-banner__all { position: relative; flex: none; min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-accent-ink); font: inherit; font-weight: 600; }
+.done-banner__all::after { content: ""; position: absolute; inset: -6px 0; }
+.app--pc .done-banner { margin: 0 var(--pc-gutter) 12px; }
+.item__note--clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+
+/* 16.71 Photos d'une carte de projet (8 décembre 2026, migration 60 ;
+   screens/card-photos.js) : section « Photos · 3 » après la description.
+   - .kphotos : vignettes carrées, trois par ligne (quatre dans la fenêtre
+     de l'ordinateur) ; .kphoto--add : la case « Ajouter » en pointillés ;
+     .kphoto.is-waiting : photo pas encore envoyée (« En attente », écrit,
+     avec l'icône du nuage barré, jamais la couleur seule).
+   - .kphotos__full : « 10 photos au plus par carte. »
+   - .lightbox--gallery (openGallery, ui.js) : plein écran à plusieurs
+     photos, « Photo 2 sur 3 », flèches .lightbox__nav (ordinateur ; cachées
+     sur le téléphone, où l'on glisse), points .lightbox__dots. */
+.kphotos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kphotos[hidden] { display: none; }
+.app--pc .kdialog .kphotos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kphoto { position: relative; display: block; aspect-ratio: 1; padding: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-neutral-soft); }
+.kphoto .photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+.kphoto--add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 2px dashed var(--color-border); background: transparent; color: var(--color-accent-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; }
+.kphoto--add .icon { width: 26px; height: 26px; }
+.kphoto--add:disabled { opacity: 0.5; }
+.kphoto.is-waiting .photo { opacity: 0.75; }
+.kphoto__wait { position: absolute; inset: auto 6px 6px; display: flex; align-items: center; justify-content: center; gap: 4px; height: 26px; border-radius: 8px; background: color-mix(in srgb, var(--color-inverse-bg) 82%, transparent); color: var(--color-inverse-text); font-size: 12px; font-weight: 600; }
+.kphoto__wait .icon { width: 14px; height: 14px; }
+.kphotos__full { margin: 8px 2px 0; color: var(--color-text-2); font-size: var(--text-sm); }
+.kc__photos > .field__hint, .kc__photos > .field__error { margin: 8px 2px 0; }
+.lightbox--gallery .lightbox__stage { position: relative; }
+.lightbox__nav { position: absolute; top: 50%; display: none; width: 48px; height: 48px; place-items: center; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--lb-fg) 14%, transparent); color: var(--lb-fg); transform: translateY(-50%); }
+.lightbox__nav--prev { left: 24px; }
+.lightbox__nav--next { right: 24px; }
+.app--pc .lightbox__nav:not([hidden]) { display: grid; }
+.lightbox__foot--gallery { padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px)); }
+.lightbox__foot--gallery .lightbox__cap { padding-bottom: var(--space-1); }
+.lightbox__dots { display: flex; justify-content: center; gap: 6px; }
+.lightbox__dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--lb-fg); opacity: 0.35; }
+.lightbox__dots span.is-on { opacity: 1; }
+.app--pc .lightbox__dots { display: none; }
+/* Menu ⋮ de la visionneuse et confirmation « Retirer la photo » : par-dessus
+   elle (la visionneuse est au niveau 20, menus et fenêtres au niveau 11) */
+.lightbox--gallery ~ .scrim, .lightbox--gallery ~ .menu, .lightbox--gallery ~ .dialog, .lightbox--gallery ~ .pc-modal { z-index: 21; }

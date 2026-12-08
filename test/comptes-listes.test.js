@@ -103,8 +103,8 @@ test('migration 49 : lists_allowed et lists_enabled, 1 pour la famille, 0 pour u
   db.pragma('foreign_keys = ON');
   migrate(db);
   t.after(() => db.close());
-  assert.equal(MIGRATIONS.length, 59);
-  assert.equal(schemaVersion(db), 59);
+  assert.equal(MIGRATIONS.length, 60);
+  assert.equal(schemaVersion(db), 60);
   const after = db.prepare('SELECT * FROM users ORDER BY id').all();
   assert.deepEqual(after.map(({ lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, ...rest }) => rest), before);
   assert.deepEqual(after.map((row) => [row.lists_allowed, row.lists_enabled]), [[1, 1], [1, 1], [0, 0]], 'invité déjà créé : listes non autorisées (le plus sûr)');
@@ -113,7 +113,7 @@ test('migration 49 : lists_allowed et lists_enabled, 1 pour la famille, 0 pour u
     assert.throws(() => db.prepare(`UPDATE users SET ${column} = NULL WHERE id = 3`).run(), /NOT NULL/, column);
   }
   migrate(db);
-  assert.equal(schemaVersion(db), 59);
+  assert.equal(schemaVersion(db), 60);
 });
 
 // --- Règles pures ---
@@ -524,7 +524,7 @@ test('résumé du matin et rappels : jamais les tâches d\'un invité sans Liste
 
 // --- Assistants IA ---
 
-test('assistants IA : les huit outils des listes refusés sans Listes (message clair), les autres selon leur fonction ; l\'autorisation ne propose pas « Certaines listes »', async (t) => {
+test('assistants IA : les dix outils des listes refusés sans Listes (message clair), les autres selon leur fonction ; l\'autorisation ne propose pas « Certaines listes »', async (t) => {
   const h = await family(t, { mcp: true });
   await addGuest(h, 'max', 'Max', { lists: true, notes: true, mcp: true });
   const { listId, itemId } = await sharedList(h, ['max']);
@@ -540,6 +540,8 @@ test('assistants IA : les huit outils des listes refusés sans Listes (message c
     create_list: { name: 'Atelier 2', type: 'tasks' },
     update_list: { list_id: listId, name: 'Garage' },
     trash_list: { list_id: listId },
+    read_item_photo: { list_id: listId, item_id: itemId },
+    add_item_photo: { list_id: listId, item_id: itemId, data: 'AAAA' },
   };
   assert.deepEqual(Object.keys(args), LIST_TOOLS);
   for (const [state, message] of [['éteintes', MCP_LISTS_OFF], ['non autorisées', MCP_LISTS_NOT_ALLOWED]]) {

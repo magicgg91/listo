@@ -104,6 +104,23 @@ export function reorderedIds(siblings, movingId, afterId) {
 }
 
 // Compteur « 3/10 » d'une principale : sous-tâches cochées / toutes
+// « Masquer les terminés » (listes de tâches, 8 décembre 2026) : la même
+// vue sans rien de coché ; ni la zone « Terminés », ni les sous-tâches
+// cochées d'une principale pas terminée. Les nombres (« 5/8 », « 21/75 »)
+// se calculent toujours sur la vue entière : rien ne change pour eux.
+export function withoutDone(view) {
+  const open = (item) => !item.checked;
+  const subtasks = new Map();
+  for (const [id, children] of view.subtasks ?? []) {
+    const left = children.filter(open);
+    if (left.length) subtasks.set(id, left);
+  }
+  const groups = view.groups
+    .map((group) => ({ ...group, items: group.items.filter(open) }))
+    .filter((group) => group.items.length > 0);
+  return { ...view, groups, done: [], subtasks };
+}
+
 export function progressOf(children) {
   return { done: children.filter((child) => child.checked).length, total: children.length };
 }

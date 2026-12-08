@@ -49,6 +49,11 @@ export const LINKS_PER_CARD_MAX = 20;
 export const LINK_TITLE_MAX = 100;
 export const LINK_URL_MAX = 500;
 export const TASK_TEXT_MAX = 200;         // texte d'une case gardé dans l'historique
+// Photos d'une carte (8 décembre 2026, migration 60) : 10 par carte, 5 Mo
+// et 4 096 pixels de côté au plus par fichier (le téléphone les réduit à
+// 1 280 pixels avant l'envoi ; un assistant IA peut en envoyer de plus grandes)
+export const PHOTOS_PER_CARD_MAX = 10;
+export const CARD_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 // Commentaires (étape 3, migration 45)
 export const COMMENT_MAX = 4000;          // caractères d'un commentaire
 export const COMMENTS_PER_CARD_MAX = 500; // commentaires présents sur une carte
@@ -443,5 +448,5 @@ export function daysLeft(deletedAt, now = Date.now()) {
 // --- Historique (card_events.type, liste fermée) ---
 export const CARD_EVENT_TYPES = [
   'create', 'move', 'rename', 'describe', 'task', 'assign', 'unassign', 'due', 'done', 'undone',
-  'label', 'unlabel', 'link', 'unlink', 'comment', 'delete', 'restore', 'duplicate',
+  'label', 'unlabel', 'link', 'unlink', 'comment', 'delete', 'restore', 'duplicate', 'photo', 'unphoto',
 ];

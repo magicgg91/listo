@@ -1,5 +1,6 @@
 // Outils MCP des projets (étape 5 du cadrage docs/cadrage-projets.md,
-// section 12 ; server/mcp-projects.js) : les dix-sept outils.
+// section 12 ; server/mcp-projects.js) : les dix-sept outils, et les deux
+// des photos des cartes (migration 60 ; détails dans mcp-card-photos.test.js).
 // Ordre des contrôles (projets coupés, « Certaines listes », portée, rôle) ;
 // chaque outil avec les quatre rôles (propriétaire, « Peut modifier »,
 // Contributeur sur sa carte, sur la carte d'un autre qui lui est attribuée
@@ -15,7 +16,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { startTestApp, setupAdmin, addUser, login } from './helpers.js';
+import { startTestApp, setupAdmin, addUser, login, ORIGIN } from './helpers.js';
 import { uuid, PASSWORD, connect, claude, data, PROJECT_TOOL_NAMES } from './mcp-helpers.js';
 import { READ_ONLY_GRANT } from '../server/mcp-tools.js';
 import {
@@ -35,8 +36,15 @@ const SECRET = 'Code secret du portail 4711';
 const TITLE = 'Article 2FAuth confidentiel';
 const toolError = (res) => (res.body.result?.isError ? res.body.result.content[0].text : null);
 const rpcError = (res) => res.body.error ?? null;
-const READ_TOOLS = ['list_projects', 'read_project', 'read_card'];
+const READ_TOOLS = ['list_projects', 'read_project', 'read_card', 'read_card_photo'];
 const WRITE_TOOLS = PROJECT_TOOL_NAMES.filter((name) => !READ_TOOLS.includes(name));
+// Petit JPEG valide (structure seulement)
+const u16 = (n) => Buffer.from([n >> 8, n & 0xff]);
+const block = (marker, payload) => Buffer.concat([Buffer.from([0xff, marker]), u16(payload.length + 2), payload]);
+const JPEG = Buffer.concat([
+  Buffer.from([0xff, 0xd8]), block(0xdb, Buffer.alloc(65, 1)), block(0xc0, Buffer.from([8, 0, 8, 0, 8, 1, 1, 0x11, 0])),
+  block(0xda, Buffer.from([1, 1, 0, 0, 0x3f, 0])), Buffer.from([0x12, 0x34]), Buffer.from([0xff, 0xd9]),
+]);
 const plain = (value) => (typeof value === 'string' ? value.replace(/ /g, ' ') : value);
 
 async function family(t) {
@@ -81,6 +89,13 @@ async function family(t) {
   assert.equal((await one('lea', { type: 'card.create', projectId, cardId: cards.assigned, columnId: cols.idees, title: 'Attribuée à Hugo' })).status, 200);
   assert.equal((await one('lea', { type: 'card.assign', projectId, cardId: cards.assigned, userIds: [people.hugo.id] })).status, 200);
   assert.equal((await one('hugo', { type: 'card.create', projectId, cardId: cards.hugo, columnId: cols.idees, title: 'Carte de Hugo' })).status, 200);
+  // Une photo sur la carte de Léa, envoyée comme le téléphone
+  const photoId = uuid();
+  const sent = await fetch(`${app.base}/api/cards/${cards.lea}/photos/${photoId}`, {
+    method: 'PUT', body: JPEG,
+    headers: { origin: ORIGIN, 'content-type': 'image/jpeg', cookie: [...people.lea.client.jar].map(([n, v]) => `${n}=${v}`).join('; ') },
+  });
+  assert.equal(sent.status, 200);
   // Connexions : une seule application enregistrée ; chaque connexion
   // devient une application à part (sinon la suivante la remplacerait) ;
   // une seule connexion par compte et par choix (5 au plus par compte),
@@ -109,18 +124,18 @@ async function family(t) {
     app.clock.now += GROUP_MS;
     await app.ctx.notify.flushDue();
   };
-  return { app, people, ops, one, projectId, cols, securite, cards, listId, as, card, countCards, snapshot, inbox, tick };
+  return { app, people, ops, one, projectId, cols, securite, cards, photoId, listId, as, card, countCards, snapshot, inbox, tick };
 }
 
 // --- Description des outils ---
 
-test('outils des projets : les dix-sept de la section 12.2, annotations, schémas fermés, aucune donnée d\'un compte', async (t) => {
+test('outils des projets : les dix-sept de la section 12.2 et les deux des photos, annotations, schémas fermés, aucune donnée d\'un compte', async (t) => {
   const f = await family(t);
   const c = await f.as('lea');
   const { tools } = (await c.rpc('tools/list')).body.result;
   const mine = tools.filter((tool) => PROJECT_TOOL_NAMES.includes(tool.name));
   assert.deepEqual(mine.map((tool) => tool.name), PROJECT_TOOL_NAMES);
-  assert.equal(PROJECT_TOOLS.length, 17);
+  assert.equal(PROJECT_TOOLS.length, 19);
   for (const tool of mine) {
     assert.equal(tool.annotations.readOnlyHint, READ_TOOLS.includes(tool.name), tool.name);
     assert.equal(tool.annotations.openWorldHint, false);
@@ -144,6 +159,7 @@ test('ordre des contrôles : projets coupés (tous les outils, aux deux niveaux,
   const some = await f.as('lea', { lists: [f.listId] });
   const args = {
     list_projects: {}, read_project: { project_id: f.projectId }, read_card: { card_id: f.cards.lea },
+    read_card_photo: { card_id: f.cards.lea, photo_id: f.photoId }, add_card_photo: { card_id: f.cards.lea, data: JPEG.toString('base64') },
     create_project: { name: 'Nouveau' }, update_project: { project_id: f.projectId, name: 'X' }, trash_project: { project_id: f.projectId },
     create_columns: { project_id: f.projectId, columns: [{ name: 'Nouvelle' }] }, update_columns: { project_id: f.projectId, columns: [{ column: 'Idées', name: 'Pistes' }] },
     delete_column: { column: f.cols.publies }, create_labels: { project_id: f.projectId, labels: [{ name: 'Proxmox' }] },
@@ -216,7 +232,9 @@ test('list_projects, read_project, read_card : quatre rôles, champ par champ, s
     };
     assert.deepEqual(rights, expected[who], who);
     const full = data(await c.tool('read_card', { card_id: f.cards.lea })).card;
-    assert.deepEqual(Object.keys(full).sort(), ['assignees', 'can_delete', 'can_edit', 'column', 'comment_count', 'comments', 'comments_truncated', 'created_at', 'created_by', 'description', 'description_version', 'due', 'id', 'labels', 'links', 'project', 'tasks', 'title', 'updated_at']);
+    assert.deepEqual(Object.keys(full).sort(), ['assignees', 'can_delete', 'can_edit', 'column', 'comment_count', 'comments', 'comments_truncated', 'created_at', 'created_by', 'description', 'description_version', 'due', 'id', 'labels', 'links', 'photos', 'project', 'tasks', 'title', 'updated_at']);
+    assert.deepEqual(full.photos.map((photo) => Object.keys(photo).sort()), [['added_at', 'added_by', 'bytes', 'height', 'id', 'width']]);
+    assert.equal(full.photos[0].added_by, 'Léa');
     assert.equal(full.description, `${SECRET}\n- [x] relire\n- [ ] publier`);
     assert.equal(full.description_version, 2);
     assert.equal(full.created_by, 'Léa');

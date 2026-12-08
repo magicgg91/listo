@@ -1094,7 +1094,7 @@ export function pruneItemSorts(listIds, storage = () => globalThis.localStorage)
 // Ménage complet, à l'écran « Mes listes » : tri, groupes repliés et zone
 // des cochés des listes qui ne sont plus sur ce téléphone
 export function pruneListMemory(listIds, storage = () => globalThis.localStorage) {
-  pruneByPrefix([ITEM_SORT_PREFIX, FOLDED_PREFIX, ZONE_PREFIX, OPEN_SUBTASKS_PREFIX], listIds, storage);
+  pruneByPrefix([ITEM_SORT_PREFIX, FOLDED_PREFIX, ZONE_PREFIX, OPEN_SUBTASKS_PREFIX, HIDE_DONE_PREFIX], listIds, storage);
 }
 function pruneByPrefix(prefixes, listIds, storage) {
   try {
@@ -1131,6 +1131,27 @@ export function saveOpenSubtasks(listId, open, storage = () => globalThis.localS
     else storage().removeItem(OPEN_SUBTASKS_PREFIX + listId);
   } catch {
     // sans importance : l'état vaut pour cette visite
+  }
+}
+
+// --- « Masquer les terminés » d'une liste de tâches (8 décembre 2026) ---
+// Choix gardé sur cet appareil seulement, pour chaque liste (clé
+// listo-termines-masques-<identifiant>, « 1 » quand ils sont masqués),
+// jamais envoyé au serveur ; affichés au départ.
+export const HIDE_DONE_PREFIX = 'listo-termines-masques-';
+export function loadHideDone(listId, storage = () => globalThis.localStorage) {
+  try {
+    return storage().getItem(HIDE_DONE_PREFIX + listId) === '1';
+  } catch {
+    return false;
+  }
+}
+export function saveHideDone(listId, hidden, storage = () => globalThis.localStorage) {
+  try {
+    if (hidden) storage().setItem(HIDE_DONE_PREFIX + listId, '1');
+    else storage().removeItem(HIDE_DONE_PREFIX + listId);
+  } catch {
+    // sans importance : le choix vaut pour cette visite
   }
 }
 

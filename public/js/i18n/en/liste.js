@@ -428,4 +428,11 @@ export default {
   // Droit changé pendant que la liste est ouverte
   'liste.droit.modification': 'You can now edit this list.',
   'liste.droit.lectureSeule': 'This list is now read only.',
+
+  'liste.termines.masquer': 'Hide done items',
+  'liste.termines.afficher': 'Show done items',
+  'liste.termines.bandeau': 'Done items hidden',
+  'liste.termines.bandeau.afficher': 'Show',
+  'liste.termines.tousFaits.titre': 'All done',
+  'liste.termines.tousFaits.texte': 'Done items are hidden.',
 };

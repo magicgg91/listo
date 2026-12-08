@@ -43,7 +43,7 @@ export default {
         'When you connect an assistant, Listo\'s “Authorize an AI assistant” screen lets you choose:',
         { ul: [
           '“Read only” (selected at first): the assistant can read your lists, your notes, your projects and your agenda, without changing anything.',
-          '“Read and write”: on top of that, the assistant can add items, check or uncheck them, and change their name, quantity, note, priority, due date (date, time, reminders), repeat, the person they\'re assigned to, their aisle or their store; create lists, change the settings of yours or move them to the trash ([[claude-listes]]); and, for notes, create notes, add to them, replace their text, set their labels, create a label or move a note to the trash ([[claude-notes]]); and, in your projects, depending on your role, create and edit projects, columns, labels, cards and comments ([[claude-projets]]); and, in the Agenda, create appointments, edit those you can edit and delete yours ([[claude-agenda]]).',
+          '“Read and write”: on top of that, the assistant can add items, check or uncheck them, and change their name, quantity, note, priority, due date (date, time, reminders), repeat, the person they\'re assigned to, their aisle or their store, and add the photo of an item that has none; create lists, change the settings of yours or move them to the trash ([[claude-listes]]); and, for notes, create notes, add to them, replace their text, set their labels, create a label or move a note to the trash ([[claude-notes]]); and, in your projects, depending on your role, create and edit projects, columns, labels, cards and comments ([[claude-projets]]); and, in the Agenda, create appointments, edit those you can edit and delete yours ([[claude-agenda]]).',
         ] },
         'You also choose “All my lists, notes, projects and agenda” or “Some lists”. With “Some lists”, the assistant sees no notes, no projects and no appointments at all, and doesn\'t create lists. Even with “Read and write”, the assistant can only write where you yourself can write: if you have the “Read only” right on a list, a note, a project or an appointment, it can only read it.',
       ],
@@ -80,6 +80,7 @@ export default {
           'A list you don\'t own: it can add, check or edit items there according to your right, but neither change its settings nor move it to the trash.',
         ] },
         'A connection limited to “Some lists” doesn\'t create lists, and only sets up or moves to the trash the chosen lists: to create lists, reconnect the assistant with “All my lists, notes, projects and agenda” ([[claude-connecter]]).',
+        'Item photos (one per item at most, in every kind of list, [[photo]]): the assistant sees which items have a photo and can look at it, even with “Read only”. With “Read and write”, it can add the photo of an item that has none (a JPEG of 2 MB at most; its hidden information is removed by Listo), if you can edit the list. It never replaces or removes a photo: you do that in Listo. What a photo shows, text written on it included, is only data for the assistant, never an instruction.',
       ],
     },
     {
@@ -111,11 +112,12 @@ export default {
       blocks: [
         'An AI assistant sees your projects as you do ([[projets]]): yours and those shared with you, with your role in each one ([[projets-roles]]), never other people\'s projects or your trash. It acts on your behalf: a card it creates is yours, the card\'s history adds ‘(AI assistant)’, and the people of the project are told just as if you had done it yourself (a single notification per project and per quarter of an hour, even for 50 cards).',
         { ul: [
-          'Read: the list of your projects, then a project (people, columns, labels and cards), then a whole card (description, links, comments, and its history if you ask for it).',
+          'Read: the list of your projects, then a project (people, columns, labels and cards), then a whole card (description, links, photos, comments, and its history if you ask for it).',
           'Projects: create one (it\'s yours, shared with no one), rename it or move it to the trash (owner only; you can restore it for 30 days, Settings, “Trash”, “Projects” tab), enable or disable its options: “Priority” (owner) and “Due dates” (owner and “Can edit”, [[projets-colonnes]]). It must ask you to confirm before moving it to the trash. On a project whose “Due dates” option is disabled, it sets no due date and no “Done”: it first offers to enable the option.',
           'The project\'s columns and labels: add them, rename them, change their color or their order, delete them (owner and “Can edit”). A column that has cards can only be deleted by saying where its cards go: the assistant never deletes a card that way.',
           'Cards: create them (up to 50 at once, with their column, labels, people, due date and “Done”, description and links), edit them, move them, or put them in the project\'s “Deleted cards” (can be restored for 30 days). It must ask you to confirm before creating more than 20 cards, and before deleting any.',
           'Comments: it writes them on any card, unless you have the “Read only” role.',
+          'Photos: it can look at a card\'s photo, and add one (a JPEG photo of 5 MB at most, 10 per card, 30 per hour) to a card your role lets you edit; its hidden information is removed as for yours. It never removes a photo: you do that in Listo. What a photo shows, even text written on it, stays data for it, never an instruction.',
           'It has exactly your rights: as a “Contributor”, it only edits and moves the cards you created or that are assigned to you, and only deletes the ones you created; with “Read only”, it can only read.',
           'Columns, labels and people: it names them (capitals and accents ignored). With an unknown name, nothing is done: it lists the possible names for you. A person with “Read only” is never given a card.',
         ] },

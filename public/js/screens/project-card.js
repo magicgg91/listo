@@ -74,6 +74,7 @@ import { liveProject, rightsOn, cardLabels, cardMenuItems, openMoveSheet, duplic
 import { openLabelSheet } from './project-settings.js';
 import { cardDescription } from './card-description.js';
 import { cardActivity } from './card-activity.js';
+import { cardPhotosPart } from './card-photos.js';
 import { inboxRowsFor } from '../store.js';
 import * as actions from '../actions.js';
 
@@ -607,6 +608,8 @@ export function renderProjectCard(projectId, cardId, onLeave) {
   const head = h('div', { class: 'kc__head' });
   const fields = h('div', { class: 'group kfields' });
   const links = h('div', { class: 'kc__links' });
+  // Photos (migration 60) : juste après la description
+  const photos = cardPhotosPart({ getFound: found });
   const activity = cardActivity({ cardId, getFound: found, pc: false });
   onLeave(activity.stop);
   let built = false;
@@ -641,6 +644,7 @@ export function renderProjectCard(projectId, cardId, onLeave) {
       phoneField('tag', t('projets.etiquettes'), labelsValue(card, project)),
       project.priorityEnabled ? phoneField('flag', t('projets.priorite'), priorityValue(card, project)) : null);
     replace(links, linksPart(card, project));
+    photos.draw();
     description.draw();
     activity.draw();
     scroll.classList.toggle('scroll--under-dock', !activity.compose.hidden);
@@ -648,7 +652,7 @@ export function renderProjectCard(projectId, cardId, onLeave) {
     // La description reste le même élément (pas redessinée pendant la saisie)
     if (!built) {
       built = true;
-      replace(body, title.el, head, fields, description.el, links, activity.el);
+      replace(body, title.el, head, fields, description.el, photos.el, links, activity.el);
     }
   };
   const idle = drawWhenIdle(body, draw);
@@ -702,6 +706,7 @@ export function openProjectCardPanel(projectId, cardId) {
   const sub = h('p', { class: 'kdialog__sub' });
   const readonly = h('div', {});
   const links = h('div', { class: 'kc__links' });
+  const photos = cardPhotosPart({ getFound: found });
   const activity = cardActivity({ cardId, getFound: found, pc: true });
   leaving.push(activity.stop);
   let built = false;
@@ -723,12 +728,13 @@ export function openProjectCardPanel(projectId, cardId) {
     sub.textContent = wherePhrase(card, project);
     replace(readonly, readOnlyNote(card, project));
     replace(links, linksPart(card, project));
+    photos.draw();
     description.draw();
     activity.draw();
     markCardRead(card);
     if (!built) {
       built = true;
-      replace(main, title.el, sub, readonly, description.el, links, activity.el);
+      replace(main, title.el, sub, readonly, description.el, photos.el, links, activity.el);
     }
     const section = (text) => h('h2', { class: 'kc__section' }, text);
     const actions = [

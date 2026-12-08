@@ -4,7 +4,7 @@
 import { h, icon, replace } from './dom.js';
 import { prepareAnnouncer } from './announce.js';
 import { scriptUrl } from './trusted.js';
-import { get, post, putPhoto, deletePhoto, onSessionProblem, ApiError, NetworkError, errorMessage } from './api.js';
+import { get, post, putPhoto, deletePhoto, putCardPhoto, onSessionProblem, ApiError, NetworkError, errorMessage } from './api.js';
 import { startRouter, navigate, closeOverlays, setParentRule } from './router.js';
 import { parentTarget } from './parents.js';
 import { applyTheme, savedTheme } from './theme.js';
@@ -12,6 +12,7 @@ import { setLocale, setCurrency, resolveLocale, t } from './i18n.js';
 import { setTranslator } from './search.js';
 import { emptyState, loadSync, mergeSync, toSnapshot, fromSnapshot, isTooOld, applyOp, newsTotal, canEditList, loadInbox, inboxRowsFor } from './store.js';
 import { createQueue } from './queue.js';
+import { addLocalCardPhoto } from './project-store.js';
 import { openLocal, deleteLocal, memoryLocal } from './localdb.js';
 import { setOverlayHost, setPcLayer, onPc, setSyncState, setPendingCount, toast, confirmDialog, releaseFocus, isTextField } from './ui.js';
 import { startLive, stopLive, groupCalls } from './live.js';
@@ -430,6 +431,7 @@ function makeQueue() {
       sendOps: async (operations) => (await post('/api/ops', { ops: operations })).results,
       putPhoto,
       deletePhoto,
+      putCardPhoto,
     },
     events: {
       changed: () => setPendingCount(queue?.count() ?? 0),
@@ -493,6 +495,7 @@ function replayQueue() {
     if (entry.kind === 'op') applyOp(app.data, entry.op, { user: app.user, now: entry.at, hint: entry.hint });
     else if (entry.kind === 'photo' && item) app.data.items.set(item.id, { ...item, localPhoto: entry.seq });
     else if (entry.kind === 'photoDelete' && item) app.data.items.set(item.id, { ...item, photoAt: null, localPhoto: null });
+    else if (entry.kind === 'cardPhoto') addLocalCardPhoto(app.data, entry, app.user);
   }
 }
 

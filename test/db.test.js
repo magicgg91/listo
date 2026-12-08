@@ -32,6 +32,7 @@ const TABLES = [
   'projects', 'project_members', 'project_columns', 'project_labels', 'cards', 'card_labels', 'card_assignees', 'card_events', 'project_user_state',
   'card_links', 'card_reminders', // détails des cartes (migration 44)
   'card_comments', 'card_follows', // commentaires et cartes suivies (migration 45)
+  'card_photos', // photos des cartes (migration 60)
   // rendez-vous de l'Agenda (migration 55)
   'appointments', 'appointment_members', 'appointment_exceptions', 'appointment_user_state', 'appointment_reminders',
 ];
@@ -44,7 +45,7 @@ function sampleDb() {
   return db;
 }
 
-test('les cinquante-cinq tables du cahier des charges sont créées (plus de catégories : migration 32 ; page Notifications : migration 38 ; « À offrir » : migration 39 ; étiquettes : migration 42 ; projets : migrations 43 à 45 ; rendez-vous : migration 55)', () => {
+test('les cinquante-six tables du cahier des charges sont créées (plus de catégories : migration 32 ; page Notifications : migration 38 ; « À offrir » : migration 39 ; étiquettes : migration 42 ; projets : migrations 43 à 45 ; rendez-vous : migration 55 ; photos des cartes : migration 60)', () => {
   const db = openDatabase(':memory:');
   // (sqlite_sequence : table interne de SQLite, qui retient le dernier numéro
   // du journal des nouveautés, AUTOINCREMENT)

@@ -35,7 +35,7 @@
 //   chaque ligne, « Réserver » au bout d'un souhait libre. Mêmes données,
 //   mêmes actions, mêmes droits (revérifiés par le serveur).
 
-import { isShoppingList, isWishList, typeLabel, typeIcon, commasFor } from '../list-types.js';
+import { isShoppingList, isWishList, typeLabel, typeIcon, commasFor, hidesDone } from '../list-types.js';
 import { wishForLabel, formatPrice, parsePrice, priceInputText, cleanLink, LINK_MAX } from '../wishes.js';
 import { h, icon, iconButton, avatar, field, replace, errorNote, multiBadge, LABEL_INPUT, openPickerOnClick } from '../dom.js';
 import { errorMessage } from '../api.js';
@@ -45,8 +45,8 @@ import { navigate, goParent, backLabelNow, closeOverlays } from '../router.js';
 import { splitPrefix, todayKey, addDays, dueDateLabel, dueChip, priorityChip, PRIORITY_LABELS, newsMark, namesList } from '../format.js';
 import { normalizeItemName, HABITUAL_LIMIT_KEYBOARD } from '../history.js';
 import { assignablePeople, memberNames, computeListView, canEditList, listOptions, addModeOf, listNews, seenTarget, availableSorts, effectiveSort, computeSuggestions, computeHabitual, checkedNamed, isKnownItem, storeChoices, usualStoreFor, remembersNames, loadItemSort, saveItemSort,
-  offeredAislesFor, groupKey, possibleGroupKeys, loadFoldedGroups, saveFoldedGroups, pruneFoldedGroups, isZoneOpen, rememberZone, loadOpenSubtasks, saveOpenSubtasks, checkedToRemove, listProgress } from '../store.js';
-import { progressOf, parentOf } from '../subtasks.js';
+  offeredAislesFor, groupKey, possibleGroupKeys, loadFoldedGroups, saveFoldedGroups, pruneFoldedGroups, isZoneOpen, rememberZone, loadOpenSubtasks, saveOpenSubtasks, loadHideDone, saveHideDone, checkedToRemove, listProgress } from '../store.js';
+import { progressOf, parentOf, withoutDone } from '../subtasks.js';
 import { announce } from '../announce.js';
 import { app, onDataChange, refreshData, isDesktop } from '../app.js';
 import { mayShareOwn } from '../access.js';
@@ -141,6 +141,20 @@ export function renderList(listId, onLeave) {
   // téléphone ; vide hors recherche
   const searchMeta = h('p', { class: 'search-meta', role: 'status' });
   const statusbar = h('div', { class: 'statusbar' });
+  // « Masquer les terminés » (listes de tâches, décision du propriétaire du
+  // 8 décembre 2026) : choix gardé pour cette liste sur cet appareil
+  // (store.js) ; masqués, un bandeau le rappelle sous la ligne « À jour »,
+  // avec « Afficher » (comme « Seulement les miennes » de l'Agenda)
+  let hideDone = loadHideDone(listId);
+  const setHideDone = (hidden) => {
+    hideDone = hidden;
+    saveHideDone(listId, hidden);
+    draw();
+  };
+  const doneBanner = h('div', { class: 'done-banner', hidden: true },
+    icon('eye-off'),
+    h('span', { class: 'done-banner__text' }, t('liste.termines.bandeau')),
+    h('button', { class: 'done-banner__all', type: 'button', 'aria-label': t('liste.termines.afficher'), onClick: () => setHideDone(false) }, t('liste.termines.bandeau.afficher')));
 
   // --- Compteur d'avancement (décision du 24 novembre 2026) ---
   // Sous le titre, à gauche : une petite barre (la part cochée) puis « 5/6 »
@@ -501,11 +515,25 @@ export function renderList(listId, onLeave) {
     // sans résultat disparaissent, les cochés trouvés restent dans « Dans le
     // panier ». Les événements temps réel redessinent ici : la saisie et le
     // curseur du champ restent.
-    const shown = searching() ? filterListView(view, search.value) : { groups, done, subtasks: view.subtasks };
+    // « Masquer les terminés » (listes de tâches) : la recherche porte
+    // elle aussi sur ce qui reste affiché ; le bandeau le rappelle
+    const hiding = hideDone && hidesDone(list);
+    doneBanner.hidden = !hiding;
+    const base = hiding ? withoutDone(view) : view;
+    const shown = searching() ? filterListView(base, search.value) : { groups: base.groups, done: base.done, subtasks: base.subtasks };
     shownSubtasks = shown.subtasks;
     searchMeta.textContent = searching() ? resultsLabel(shown.count) : '';
     if (searching() && shown.count === 0) {
       search.show(noResults(words));
+      drawFoldAll();
+      return;
+    }
+    // Tout est terminé et les terminés sont masqués : un mot, pas un vide
+    if (hiding && !searching() && shown.groups.length === 0) {
+      search.show(h('div', { class: 'empty' },
+        h('div', { class: 'empty__icon' }, icon('check-double', 'icon--lg')),
+        h('h2', { class: 'empty__title' }, t('liste.termines.tousFaits.titre')),
+        h('p', { class: 'empty__text' }, t('liste.termines.tousFaits.texte'))));
       drawFoldAll();
       return;
     }
@@ -744,7 +772,9 @@ export function renderList(listId, onLeave) {
       h('span', { class: 'item__text' },
         h('span', { class: 'item__name' }, itemName(item.name)),
         meta.news ? h('span', { class: 'item__news' }, meta.news) : null,
-        item.note ? h('span', { class: 'item__note' }, item.note) : null,
+        // Note : deux lignes au plus dans la liste (« … »), entière dans la
+        // fiche (décision du propriétaire du 8 décembre 2026)
+        item.note ? h('span', { class: 'item__note item__note--clamp' }, item.note) : null,
         meta.chips.length ? h('span', { class: 'item__meta' }, meta.chips) : null),
       // Liste d'envies : pas de quantité (celle d'une liste convertie reste
       // en base, cachée)
@@ -1167,7 +1197,14 @@ export function renderList(listId, onLeave) {
   // (« Actions de la liste Maison ») : les libellés courts (« Modifier »,
   // « Dupliquer ») gardent ainsi leur contexte. Pour actualiser : la
   // pastille d'état.
-  const menuActions = () => (view ? listActions(view.list, { onDeleted: () => navigate('lists', {}, { replace: true }) }) : []);
+  const menuActions = () => (view ? [
+    hidesDone(view.list) ? {
+      icon: hideDone ? 'eye' : 'eye-off',
+      label: t(hideDone ? 'liste.termines.afficher' : 'liste.termines.masquer'),
+      onSelect: () => setHideDone(!hideDone),
+    } : null,
+    ...listActions(view.list, { onDeleted: () => navigate('lists', {}, { replace: true }) }),
+  ].filter(Boolean) : []);
   function openListMenu() {
     const items = menuActions();
     if (items.length) openMenu(items, { label: t('listes.carte.actions', { name: view.list.name }) });
@@ -3121,6 +3158,7 @@ export function renderList(listId, onLeave) {
         h('div', { class: 'pc-tools__end' }, sortButton, foldAll)),
       offlineBanner(),
       readOnlyBanner,
+      doneBanner,
       wishNote,
       addbar,
       content);
@@ -3144,6 +3182,7 @@ export function renderList(listId, onLeave) {
       menuButton),
     readOnlyBanner,
     statusbar,
+    doneBanner,
     search.bar,
     content,
     addbar,

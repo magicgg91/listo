@@ -421,6 +421,11 @@
 .item.is-done .item__photo { opacity: 0.6; }
 
 .sheet--scroll { overflow-y: auto; overscroll-behavior: contain; }
+/* Les blocs d'une feuille qui défile gardent leur hauteur : sinon, avec
+   beaucoup de lignes, un groupe (.group, overflow: hidden) rétrécissait et
+   coupait ses dernières lignes au lieu de faire défiler la feuille
+   (« Filtrer les cartes », tournée du 8 décembre 2026) */
+.sheet--scroll > * { flex-shrink: 0; }
 .photo-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
 .photo-actions .btn { padding: 0 12px; }
 .photo-block { display: flex; align-items: center; gap: var(--space-2); }
@@ -769,8 +774,9 @@
 .pc-panel__foot--end { justify-content: flex-end; }
 .pc-panel__body .dialog__text { margin: 0; }
 /* Blocs de la fenêtre à leur hauteur : la fenêtre défile, jamais un bloc
-   coupé (une longue liste .group d'étiquettes ou de personnes) */
-.pc-panel__body > .stack, .pc-panel__body > form, .pc-panel__body > .group { flex: none; }
+   coupé (une longue liste .group d'étiquettes ou de personnes, ou les
+   personnes de « Partager » d'un projet, .share, tournée du 8 décembre 2026) */
+.pc-panel__body > .stack, .pc-panel__body > form, .pc-panel__body > .group, .pc-panel__body > .share { flex: none; }
 /* Formulaire d'un écran (« Nouvelle liste », « Modifier la liste ») dans une
    fenêtre : sa barre du haut est remplacée par l'en-tête de la fenêtre ; ses
    champs défilent, son pied (« Enregistrer ») reste en bas */
@@ -1683,6 +1689,16 @@ span.nf-task__box::after { display: none; }
 .pfilter { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 4px; border: 2px solid transparent; border-radius: var(--radius-pill); background: var(--color-neutral-soft); color: var(--color-text-2); font: inherit; font-size: var(--text-sm); font-weight: 600; }
 .pfilter--text { padding-left: 10px; }
 .pfilter[aria-pressed="true"] { border-color: var(--color-accent-ink); background: var(--color-accent-soft); color: var(--color-accent-ink); }
+/* Filtre « Priorité » d'un projet (option activée ; 8 décembre 2026) : les
+   couleurs de la pastille des cartes (« Élevée » en rouge, « Normale » et
+   « Basse » en gris), choisie ou non. Choisie : contour de sa couleur et
+   coche à la place de la flèche, comme les étiquettes (jamais la couleur
+   seule : aria-pressed, contour et coche) */
+.pfilter--prio[aria-pressed="true"] { border-color: var(--color-text-2); background: var(--color-neutral-soft); color: var(--color-text); }
+.pfilter--high, .pfilter--high[aria-pressed="true"] { background: var(--color-danger-soft); color: var(--color-danger-ink); }
+.pfilter--high[aria-pressed="true"] { border-color: var(--color-danger-ink); }
+.kfilter__prio { display: inline-grid; place-items: center; }
+.kfilter__prio--high { background: var(--color-danger-soft); color: var(--color-danger-ink); }
 .kfilters .label-filter__opt { min-height: 32px; }
 .kfilters .label-filter__opt .label { height: 28px; padding: 0 10px; }
 .kfilters__clear { margin-left: auto; }

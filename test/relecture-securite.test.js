@@ -137,3 +137,41 @@ test('service worker : une autre adresse ouverte ne remplace pas la page de l\'a
   assert.match(sw, /response\.ok && keepable\(response, key\)/);
   assert.match(sw, /startsWith\('text\/html'\)/);
 });
+
+// --- Droits des comptes connectés (relecture B) ---
+
+// Double authentification : la session seule ne suffit plus pour
+// l'activer, le mot de passe actuel est demandé avec le premier code
+// (décision du propriétaire, 8 décembre 2026)
+test('double authentification : activation refusée sans le mot de passe actuel', async (t) => {
+  const { openTotpSecret } = await import('../server/twofactor.js');
+  const { totpCode, totpStep } = await import('../server/totp.js');
+  const app = await startTestApp(t);
+  const admin = await setupAdmin(app);
+  const user = () => app.db.prepare('SELECT * FROM users WHERE username = ?').get('gabriel');
+  const code = () => totpCode(openTotpSecret(app.ctx, user()), totpStep(app.clock.now));
+  assert.equal((await admin.post('/api/me/2fa/enable')).status, 200);
+  for (const password of [undefined, '', 'MauvaisMotDePasse', 'x'.repeat(5000)]) {
+    const res = await admin.post('/api/me/2fa/verify', { code: code(), password });
+    assert.equal(res.status, 403, String(password).slice(0, 20));
+    assert.equal(res.body.recoveryCodes, undefined);
+  }
+  assert.equal(user().totp_enabled, 0);
+  assert.ok(app.logs.some((line) => line.includes('2fa_enable_refused')));
+  // Un essai de plus : bloqué (5 échecs), même avec le bon mot de passe
+  assert.equal((await admin.post('/api/me/2fa/verify', { code: code(), password: 'Faux' })).status, 403);
+  assert.equal((await admin.post('/api/me/2fa/verify', { code: code(), password: 'MotDePasseAdmin!' })).status, 429);
+  // Plus tard, le bon mot de passe et le bon code : activée
+  app.clock.now += 16 * 60 * 1000;
+  const ok = await admin.post('/api/me/2fa/verify', { code: code(), password: 'MotDePasseAdmin!' });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.recoveryCodes.length, 10);
+  assert.equal(user().totp_enabled, 1);
+});
+
+test('double authentification : l\'écran d\'activation demande le mot de passe actuel', () => {
+  const settings = fs.readFileSync(new URL('../public/js/screens/settings.js', import.meta.url), 'utf8');
+  const form = settings.slice(settings.indexOf('function enableForm('), settings.indexOf('function recoveryScreen('));
+  assert.match(form, /passwordInput\(\{ autocomplete: 'current-password' \}\)/);
+  assert.match(form, /post\('\/api\/me\/2fa\/verify', \{ code: value, password: password\.input\.value \}\)/);
+});

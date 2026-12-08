@@ -81,3 +81,10 @@ services:
     volumes:
       - ./data:/data         # listo.db database, backups (backups/), photos, journal.log
       - ./secrets:/secrets   # encryption key, kept apart from the database (never in data/backups)
+    # Container logs (docker logs listo) capped at 3 files of 10 MB:
+    # the oldest is deleted, the disk never fills up
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

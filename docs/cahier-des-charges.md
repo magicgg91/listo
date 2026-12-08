@@ -562,7 +562,7 @@ Listo sera exposé sur Internet derrière un proxy inverse HTTPS (chez le propri
 **Double authentification (2FA)**
 
 - Facultative : chaque utilisateur l'active lui-même depuis ses réglages, personne ne peut l'imposer en v1.
-- Norme TOTP (code à 6 chiffres renouvelé toutes les 30 secondes), compatible avec toute application d'authentification. Activation : affichage d'un QR code, puis saisie d'un premier code pour confirmer.
+- Norme TOTP (code à 6 chiffres renouvelé toutes les 30 secondes), compatible avec toute application d'authentification. Activation : affichage d'un QR code, puis saisie d'un premier code et du mot de passe actuel pour confirmer (mot de passe demandé depuis le 8 décembre 2026, décision du propriétaire : une session seule ne suffit pas ; journal 2fa_enable_refused ; mêmes limites que la connexion).
 - 10 codes de secours à usage unique, affichés une seule fois à l'activation, stockés hachés.
 - À la connexion, après le mot de passe, le code est demandé. Même limitation des tentatives que pour le mot de passe. Un code déjà utilisé est refusé.
 - Désactiver son 2FA demande le mot de passe et un code. Un Admin peut le désactiver pour un utilisateur qui a perdu son téléphone et ses codes de secours.
@@ -888,6 +888,11 @@ services:
     volumes:
       - ./data:/data
       - ./secrets:/secrets
+    logging:                           # journaux du conteneur : 3 fichiers de 10 Mo au plus
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 ```
 
 Le rôle de chaque variable est expliqué dans le guide, [docs/guide.md](guide.md#variables) ; LISTO_COMMIT est posée par l'image elle-même.
@@ -1114,6 +1119,11 @@ Liste courte, datée ; chaque point est décrit dans le texte ci-dessus, et sa r
   - Correction, sur l'ordinateur : un menu ⋮ ouvert depuis une fenêtre (lien d'une carte ouverte, fiche d'un rendez-vous) s'ouvre juste sous son bouton, son bord droit sur celui du bouton, par-dessus la fenêtre et sans assombrir le fond ; avant, il restait collé au bord droit de l'écran, en partie caché.
   - Tournée des fenêtres et des menus (vérification automatique sur deux tailles d'ordinateur et deux de téléphone, chaque bouton qui ouvre un menu ou une fenêtre) : sur l'ordinateur, les menus ⋮ de l'écran (carte d'une liste dans Listes, carte d'un projet dans Projets, colonne d'un projet, haut d'un projet) s'ouvrent eux aussi sous leur bouton, leur bord droit sur celui du bouton ; avant, collés au bord droit de l'écran. Téléphone inchangé.
   - Relecture de sécurité complète (aucune faille d'accès entre comptes trouvée) ; durcissements sans changement d'écran : connexion par le fournisseur d'identité (au plus 5 connexions en cours par adresse, la plus ancienne oubliée au lieu de tout refuser ; une adresse de retour ouverte sans cookie de départ n'est plus comptée comme un échec) ; mot de passe d'un lien public compté avant le calcul, comme la connexion ; identifiant de plus de 100 caractères sans compteur à son nom ; assistants IA (LISTO_MCP=on) : 300 demandes d'autorisation gardées au plus, document d'une application en échec retenu 5 minutes, 10 lectures par minute et par site ; journal : « essai bloqué », « origine refusée » et « application refusée » écrits une fois par minute (ou 5 minutes) au plus pour une même adresse ou un même site ; réglages des notifications : seuls les cinq noms connus ; service worker : seule la vraie page de l'application est gardée comme page de l'application.
+  - Double authentification : l'écran d'activation demande aussi le « Mot de passe actuel » avec le premier code (décision du propriétaire) ; sans lui, le serveur refuse.
+  - Projets, filtre « Priorité » (demande du propriétaire, sans migration) : quand l'option « Priorité » du projet est activée, « Élevée », « Normale » et « Basse » s'ajoutent aux filtres (barre de l'ordinateur, entre « Personnes » et « Étiquettes » ; feuille « Filtrer les cartes » du téléphone, groupe « Priorité ») ; plusieurs choix ; une carte est montrée si elle est à une des personnes cochées ET a une des priorités choisies ET porte une des étiquettes choisies ; carte sans priorité enregistrée = « Normale » ; option désactivée : choix ignoré. Gardé sur l'appareil avec les autres filtres. Couleurs de la pastille des cartes (à la demande du propriétaire) : « Élevée » en rouge, « Normale » et « Basse » en gris ; sur l'ordinateur, une priorité choisie garde sa couleur, avec un contour de sa couleur et une coche à la place de la flèche, comme les étiquettes ; sur le téléphone, la flèche de chaque ligne dans un rond de sa couleur.
+  - Correction, sur le téléphone : une feuille qui défile (« Filtrer les cartes »…) ne rétrécit plus ses groupes ; avant, avec beaucoup de lignes, les dernières personnes étaient coupées.
+  - Correction, sur l'ordinateur : dans la fenêtre « Partager » d'un projet, la liste des personnes garde sa hauteur et c'est la fenêtre qui défile ; avant, avec beaucoup de personnes, la liste rétrécissait et les dernières lignes ne se voyaient qu'au clavier. Téléphone inchangé.
+  - Journaux du conteneur plafonnés (décision du propriétaire, suite de la relecture de sécurité) : docker-compose.yml et docker-compose.dev.yml gardent au plus 3 fichiers de 10 Mo (`logging`, `json-file`) ; le plus ancien est effacé, le disque ne se remplit jamais. À recopier dans un docker-compose.yml déjà installé.
 - **7 décembre 2026**
   - Choix en pastilles (sans migration ; maquettes validées par le propriétaire, kit 16.69) : les feuilles « Étiquettes » et « Personnes » d'une carte, et la feuille « Étiquettes » d'une note, montrent les choix en pastilles à toucher, sans case, sur deux colonnes au téléphone et trois sur l'ordinateur ; une étiquette choisie prend une coche à la place de son point et un contour de sa couleur, une personne choisie une coche et un contour bleu (jamais la couleur seule) ; chaque pastille reste une case pour les lecteurs d'écran (role="checkbox", aria-checked). Règles et droits inchangés (10 au plus, « M'attribuer » en tête).
   - Corrections, sur l'ordinateur : une fenêtre qui contient une longue liste (étiquettes d'une carte…) défile au lieu de couper la fin ; « + Ajouter une carte » reste en bas de chaque colonne pendant une recherche dans le projet (le téléphone garde le champ de recherche à la place de la barre d'ajout, choix confirmé par le propriétaire).

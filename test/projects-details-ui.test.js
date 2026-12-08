@@ -15,7 +15,7 @@ import path from 'node:path';
 import { taskLines, taskCount, setTaskAt } from '../public/js/note-format.js';
 import { cleanCardDue, cleanLinkUrl, cleanLinkTitle, cleanDescription, cardDone } from '../public/js/projects.js';
 import {
-  cardMatches, cleanFilter, cardShown, visibleCards, cardDueState, cardMarkers, myCards, myCardCounts, urgentCards, NO_ONE, labelCounts,
+  cardMatches, cleanFilter, cardShown, visibleCards, cardDueState, cardMarkers, myCards, myCardCounts, urgentCards, NO_ONE, labelCounts, filterCount,
 } from '../public/js/project-view.js';
 import { emptyState, loadSync, applyOp, toSnapshot, fromSnapshot } from '../public/js/store.js';
 import { translate } from '../public/js/i18n.js';
@@ -135,12 +135,42 @@ test('filtres : personnes (moi, un membre, « Personne ») ET étiquettes ; pers
   assert.deepEqual(ids({ people: [NO_ONE], labels: [] }), ['d']);
   assert.deepEqual(ids({ people: [3, NO_ONE], labels: [] }), ['b', 'd']);
   assert.deepEqual(ids({ people: [1], labels: ['l1'] }), ['b'], 'une des personnes ET une des étiquettes');
-  assert.deepEqual(cleanFilter(project, { people: [1, 99, NO_ONE, 'x'], labels: ['l1', 'l9'] }), { people: [1, NO_ONE], labels: ['l1'] });
-  assert.deepEqual(cleanFilter(project, ['l1']), { people: [], labels: ['l1'] }, 'filtre de l\'étape 1 relu');
+  assert.deepEqual(cleanFilter(project, { people: [1, 99, NO_ONE, 'x'], labels: ['l1', 'l9'] }), { people: [1, NO_ONE], priorities: [], labels: ['l1'] });
+  assert.deepEqual(cleanFilter(project, ['l1']), { people: [], priorities: [], labels: ['l1'] }, 'filtre de l\'étape 1 relu');
   assert.equal(cardShown(state.cards.get('a'), ['l1']), false);
   assert.equal(cardMatches(state.cards.get('a'), project, 'deux'), true, 'texte d\'une case');
   assert.equal(cardMatches(state.cards.get('a'), project, 'github'), true, 'titre d\'un lien');
   assert.equal(cardMatches(state.cards.get('a'), project, '**'), false, 'jamais les marques');
+});
+
+// Filtre « Priorité » (demande du propriétaire du 8 décembre 2026) : seulement
+// quand l'option du projet est activée ; une des priorités choisies ET les
+// autres filtres ; carte sans priorité enregistrée = « Normale »
+test('filtre « Priorité » : option activée seulement ; une des priorités ET les autres filtres ; sans priorité = normale ; nombres des étiquettes', () => {
+  const state = sample();
+  const project = { ...state.projects.get('p1'), priorityEnabled: true };
+  state.projects.set('p1', project);
+  const set = (id, extra) => state.cards.set(id, { ...state.cards.get(id), ...extra });
+  set('a', { priority: 'high' });
+  set('b', { priority: 'low' });
+  set('c', { priority: 'normal' });
+  set('d', { priority: undefined });
+  const ids = (filter) => visibleCards(state, project, 'c1', { filter: { people: [], labels: [], ...filter } }).map((card) => card.id);
+  assert.deepEqual(ids({ priorities: ['high'] }), ['a']);
+  assert.deepEqual(ids({ priorities: ['normal'] }), ['c', 'd'], 'sans priorité enregistrée : normale');
+  assert.deepEqual(ids({ priorities: ['high', 'low'] }), ['a', 'b']);
+  assert.deepEqual(ids({ priorities: ['low'], people: [3] }), ['b'], 'ET les personnes');
+  assert.deepEqual(ids({ priorities: ['high'], people: [3] }), []);
+  assert.equal(filterCount({ people: [1], priorities: ['high', 'low'], labels: ['l1'] }), 4);
+  assert.deepEqual(cleanFilter(project, { priorities: ['low', 'x', 'high', 'high'] }).priorities, ['high', 'low'], 'ordre élevée, normale, basse ; inconnues ignorées');
+  // Option désactivée : le choix est ignoré (rien n'est caché)
+  const off = { ...project, priorityEnabled: false };
+  assert.deepEqual(cleanFilter(off, { priorities: ['high'] }).priorities, []);
+  // Nombres des étiquettes : avec le filtre « Priorité »
+  const labelled = { ...project, labels: [{ id: 'l1', name: 'Sécurité', color: 'gris' }] };
+  set('a', { labelIds: ['l1'] });
+  set('b', { labelIds: ['l1'] });
+  assert.equal(labelCounts(state, labelled, { priorities: ['high'] }).get('l1'), 1);
 });
 
 test('nombre de cartes par étiquette (kit 16.65) : cartes qu\'on verrait en la choisissant seule ; filtre « Personnes » et recherche compris, choix des étiquettes ignoré ; toutes les colonnes, jamais une carte supprimée ; nom du bouton', () => {
@@ -426,4 +456,43 @@ test('ordinateur : un menu ⋮ de l\'écran s\'ouvre sous son bouton ; télépho
   // Le téléphone garde la place du kit (CSS « right ») : seule la hauteur est calculée
   const branches = menu.slice(menu.indexOf('} else if (anchor) {'), menu.indexOf('const below = spot.bottom'));
   assert.equal((branches.match(/panel\.style\.right = 'auto'/g) ?? []).length, 3, 'trois cas ordinateur, aucun pour le téléphone');
+});
+
+// Filtre « Priorité » dans les écrans : barre de l'ordinateur et feuille
+// « Filtrer les cartes » du téléphone, seulement quand l'option est activée
+test('écrans : filtre « Priorité » dans la barre de l\'ordinateur et la feuille du téléphone, option activée seulement', () => {
+  const screen = read('public/js/screens/project.js');
+  const sheet = screen.slice(screen.indexOf('function openFilterSheet('), screen.indexOf('// --- Échéance d\'une carte'));
+  assert.match(sheet, /const priorityRows = project\.priorityEnabled \?/);
+  assert.match(sheet, /onApply\(\{ people: \[\.\.\.chosen\.people\], priorities: \[\.\.\.chosen\.priorities\], labels: \[\.\.\.chosen\.labels\] \}\)/);
+  assert.match(sheet, /chosen\.priorities\.clear\(\);/);
+  const bar = screen.slice(screen.indexOf('function drawFilters('), screen.indexOf('function columnEl('));
+  assert.match(bar, /p\.priorityEnabled \? h\('div', \{ class: 'kfilters__group', role: 'group', 'aria-label': t\('projets\.priorite'\) \}/);
+  assert.match(bar, /const on = priorities\.includes\(choice\.value\);/);
+  assert.match(bar, /'aria-pressed': String\(on\)/);
+  // Couleurs de la priorité, et coche quand elle est choisie (jamais la couleur seule)
+  assert.match(bar, /pfilter--prio\$\{choice\.value === 'high' \? ' pfilter--high' : ''\}/);
+  assert.match(bar, /on \? icon\('check', 'icon--xs'\)/);
+  for (const file of ['public/css/listo.css', 'design/listo.css']) {
+    const css = read(file);
+    assert.match(css, /\.pfilter--high, \.pfilter--high\[aria-pressed="true"\] \{ background: var\(--color-danger-soft\); color: var\(--color-danger-ink\); \}/, file);
+    assert.match(css, /\.pfilter--high\[aria-pressed="true"\] \{ border-color: var\(--color-danger-ink\); \}/, file);
+  }
+});
+
+// Tournée du 8 décembre 2026 : une feuille qui défile ne rétrécit plus ses
+// blocs (groupe « Personnes » coupé dans « Filtrer les cartes »)
+test('feuille qui défile : ses blocs gardent leur hauteur (kit et application)', () => {
+  for (const file of ['public/css/listo.css', 'design/listo.css']) {
+    assert.match(read(file), /\.sheet--scroll > \* \{ flex-shrink: 0; \}/, file);
+  }
+});
+
+// Tournée du 8 décembre 2026 : sur ordinateur, « Partager » d'un projet
+// (.share, overflow: hidden) rétrécissait dans sa fenêtre au lieu de la
+// faire défiler ; il garde sa hauteur comme les groupes
+test('fenêtre de l\'ordinateur : les personnes de « Partager » gardent leur hauteur', () => {
+  for (const file of ['public/css/listo.css', 'design/listo.css']) {
+    assert.match(read(file), /\.pc-panel__body > \.group, \.pc-panel__body > \.share \{ flex: none; \}/, file);
+  }
 });

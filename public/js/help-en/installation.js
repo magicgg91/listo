@@ -28,6 +28,7 @@ export default {
           "`IP_LOCALE`: the server's address on the local network (`192.168.1.20:13300:13300`). Never `0.0.0.0`: the port must only be open on the local network, and only the proxy should use it.",
         ] },
         "The `data/` folder (database, backups, photos, log) and the `secrets/` folder (encryption key) are created automatically on first start, next to the file. They must never be copied anywhere except into your backups.",
+        "The container logs (`docker logs listo`) are capped by the file at 3 files of 10 MB: the oldest is deleted, the disk never fills up. If your `docker-compose.yml` dates from before December 8, 2026, copy its `logging:` block.",
       ],
     },
     {

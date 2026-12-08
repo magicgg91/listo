@@ -63,3 +63,9 @@ services:
       - ./secrets:/secrets
     ports:
       - "${LISTO_DEV_BIND:-127.0.0.1}:3000:3000"
+    # Logs capped at 3 files of 10 MB, as in docker-compose.yml
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

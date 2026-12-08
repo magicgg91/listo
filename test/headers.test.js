@@ -232,7 +232,7 @@ test('production : cookie 2FA en attente __Host-listo_2fa (HttpOnly, Secure, Sam
   await send(app, 'POST', '/api/me/2fa/enable', session);
   const user = app.db.prepare('SELECT * FROM users').get();
   const code = () => totpCode(openTotpSecret(app.ctx, app.db.prepare('SELECT * FROM users').get()), totpStep(app.clock.now));
-  assert.equal((await send(app, 'POST', '/api/me/2fa/verify', session, { code: code() })).status, 200);
+  assert.equal((await send(app, 'POST', '/api/me/2fa/verify', session, { code: code(), password: 'MotDePasseAdmin!' })).status, 200);
   app.clock.now += 30 * 1000;
 
   const step1 = await send(app, 'POST', '/api/login', null, { username: user.username, password: 'MotDePasseAdmin!' });

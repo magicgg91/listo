@@ -27,7 +27,7 @@ async function enableTwoFactor(app, client, userId) {
   assert.equal(enable.status, 200);
   assert.equal('qrCode' in enable.body, false, "l'image du QR code est servie à part (qr.png)");
   assert.match(enable.body.uri, /^otpauth:\/\/totp\//);
-  const verify = await client.post('/api/me/2fa/verify', { code: currentCode(app, userId) });
+  const verify = await client.post('/api/me/2fa/verify', { code: currentCode(app, userId), password: PASSWORD });
   assert.equal(verify.status, 200);
   app.clock.now += 30 * 1000;
   return verify.body.recoveryCodes;
@@ -347,7 +347,7 @@ test("l'activation de la 2FA exige un premier code correct", async (t) => {
   await login(marie, 'marie', PASSWORD);
   assert.equal((await marie.post('/api/me/2fa/verify', { code: '123456' })).status, 400); // pas encore de QR code
   await marie.post('/api/me/2fa/enable');
-  assert.equal((await marie.post('/api/me/2fa/verify', { code: '000000' })).status, 400);
+  assert.equal((await marie.post('/api/me/2fa/verify', { code: '000000', password: PASSWORD })).status, 400);
   assert.equal(app.db.prepare('SELECT totp_enabled FROM users WHERE id = ?').pluck().get(marieId), 0);
   // Tant que la 2FA n'est pas confirmée, la connexion ne demande pas de code
   assert.ok((await login(app.client(), 'marie', PASSWORD)).body.user);
@@ -476,7 +476,7 @@ test('le journal (docker logs et fichier) ne contient ni mot de passe, ni jeton,
   secrets.push(enable.body.secret);
   const firstCode = currentCode(app, marieId);
   secrets.push(firstCode);
-  const verify = await marie.post('/api/me/2fa/verify', { code: firstCode });
+  const verify = await marie.post('/api/me/2fa/verify', { code: firstCode, password: PASSWORD });
   secrets.push(...verify.body.recoveryCodes, ...verify.body.recoveryCodes.map((c) => c.replace('-', '')));
   app.clock.now += 30 * 1000;
 
@@ -534,7 +534,7 @@ test("l'image du QR code n'existe que pendant l'activation, pour le compte conne
   assert.deepEqual([...bytes.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47], 'vraie image PNG');
 
   // Une fois la 2FA confirmée, l'image n'est plus disponible
-  await marie.post('/api/me/2fa/verify', { code: currentCode(app, marieId) });
+  await marie.post('/api/me/2fa/verify', { code: currentCode(app, marieId), password: PASSWORD });
   assert.equal((await get()).status, 404);
   // Un visiteur non connecté est refusé
   assert.equal((await fetch(`${app.base}/api/me/2fa/qr.png`)).status, 401);

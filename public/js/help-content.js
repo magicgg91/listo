@@ -582,7 +582,7 @@ export const GUIDE = [
           'Conseillée pour l\'Admin. Il faut une application d\'authentification sur le téléphone (Aegis, Google Authenticator, Microsoft Authenticator…).',
           { ol: [
             'Réglages, « Mon compte », « Double authentification ».',
-            '« Étape 1 sur 2 » : scannez le QR code avec l\'application (ou recopiez la clé affichée sous « Ou saisissez cette clé »), saisissez le « Code à 6 chiffres » qu\'elle montre, puis « Vérifier et activer ».',
+            '« Étape 1 sur 2 » : scannez le QR code avec l\'application (ou recopiez la clé affichée sous « Ou saisissez cette clé »), saisissez le « Code à 6 chiffres » qu\'elle montre et votre « Mot de passe actuel », puis « Vérifier et activer ».',
             '« Étape 2 sur 2 » : Listo affiche 10 « Codes de secours », une seule fois. « Copier les codes », gardez-les dans un gestionnaire de mots de passe, puis « J\'ai conservé mes codes ».',
           ] },
           'Ensuite, chaque connexion demande le mot de passe, puis le code (« Vérification en deux étapes »). Sans le téléphone, « Utiliser un code de secours » : chaque code ne fonctionne qu\'une fois.',

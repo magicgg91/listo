@@ -9,7 +9,7 @@
 
 import express from 'express';
 import QRCode from 'qrcode';
-import { hashPassword, verifyPassword, passwordProblem } from '../passwords.js';
+import { hashPassword, verifyPassword, passwordProblem, PASSWORD_MAX } from '../passwords.js';
 import { startSession, revokeAllSessions, attemptKeys, publicUser, passwordLoginAllowed } from '../auth.js';
 import { isLocale } from '../../public/js/i18n.js';
 import { accountRole } from '../../public/js/access.js';
@@ -115,18 +115,31 @@ export function meRoutes(ctx) {
     res.type('png').send(png);
   });
 
-  // Étape 2 de l'activation : le premier code prouve que l'application
-  // d'authentification est bien réglée. Les 10 codes de secours sont alors
-  // créés et affichés, une seule fois.
-  router.post('/me/2fa/verify', (req, res) => {
-    const user = reloadUser(req.user.id);
-    if (user.totp_enabled === 1) return res.status(409).json({ error: req.t('comptes.deuxFacteurs.dejaActive') });
-    if (!user.totp_secret) return res.status(400).json({ error: req.t('comptes.deuxFacteurs.demanderQr') });
+  // Étape 2 de l'activation : le mot de passe actuel (relecture de sécurité
+  // du 8 décembre 2026 : une session seule ne suffit plus, sinon quelqu'un
+  // qui a eu le téléphone déverrouillé pouvait activer la double
+  // authentification et bloquer le titulaire) et le premier code, qui prouve
+  // que l'application d'authentification est bien réglée. Les 10 codes de
+  // secours sont alors créés et affichés, une seule fois.
+  router.post('/me/2fa/verify', async (req, res) => {
+    const first = reloadUser(req.user.id);
+    if (first.totp_enabled === 1) return res.status(409).json({ error: req.t('comptes.deuxFacteurs.dejaActive') });
+    if (!first.totp_secret) return res.status(400).json({ error: req.t('comptes.deuxFacteurs.demanderQr') });
 
-    const keys = attemptKeys(req, user.username);
+    const keys = attemptKeys(req, first.username);
     if (limiter.isBlocked(keys)) return res.status(429).json({ error: req.t(BLOCKED) });
+    limiter.fail(keys); // compté d'avance, remis à zéro en cas de succès
+    const password = req.body?.password;
+    const passwordOk = typeof password === 'string' && password.length <= PASSWORD_MAX
+      && await verifyPassword(password, first.password_hash);
+    if (!passwordOk) {
+      audit('2fa_enable_refused', { user: first.username, reason: 'wrong password', ip: req.ip });
+      return res.status(403).json({ error: req.t('comptes.motDePasse.actuelIncorrect') });
+    }
+    // Compte relu après le calcul : dernier code utilisé, activation faite entre-temps
+    const user = reloadUser(req.user.id);
+    if (user.totp_enabled === 1 || !user.totp_secret) return res.status(409).json({ error: req.t('comptes.deuxFacteurs.dejaActive') });
     if (!useTotpCode(ctx, user.id, openTotpSecret(ctx, user), user.totp_last_step, req.body?.code)) {
-      limiter.fail(keys);
       return res.status(400).json({ error: req.t('comptes.deuxFacteurs.codeIncorrect') });
     }
     limiter.reset(keys);

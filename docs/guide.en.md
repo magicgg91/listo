@@ -709,7 +709,7 @@ Settings, “My account”, “Password”: “Current password”, “New passw
 Recommended for the Admin. You need an authenticator app on your phone (Aegis, Google Authenticator, Microsoft Authenticator…).
 
 1. Settings, “My account”, “Two-factor authentication”.
-2. “Step 1 of 2”: scan the QR code with the app (or copy the key shown under “Or enter this key”), enter the “6-digit code” it shows, then “Verify and enable”.
+2. “Step 1 of 2”: scan the QR code with the app (or copy the key shown under “Or enter this key”), enter the “6-digit code” it shows and your “Current password”, then “Verify and enable”.
 3. “Step 2 of 2”: Listo shows 10 “Recovery codes”, only once. “Copy codes”, keep them in a password manager, then “I've saved my codes”.
 
 After that, each sign-in asks for your password, then the code (“Two-factor authentication”). Without your phone, “Use a recovery code”: each code works only once.

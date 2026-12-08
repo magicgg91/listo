@@ -444,7 +444,7 @@ test('mot de passe erroné au consentement : refusé, limitation des tentatives 
   h.app.clock.now += 16 * 60 * SECOND;
   await h.gabriel.post('/api/me/2fa/enable');
   const user = () => h.app.db.prepare('SELECT * FROM users WHERE id = 1').get();
-  await h.gabriel.post('/api/me/2fa/verify', { code: totpCode(openTotpSecret(h.app.ctx, user()), totpStep(h.app.clock.now)) });
+  await h.gabriel.post('/api/me/2fa/verify', { code: totpCode(openTotpSecret(h.app.ctx, user()), totpStep(h.app.clock.now)), password: 'MotDePasseAdmin!' });
   h.app.clock.now += 30 * SECOND;
   const twoFa = await claude.authorize();
   assert.equal((await h.gabriel.get(`/api/oauth/demandes/${twoFa.requestId}`)).body.twoFactor, true);

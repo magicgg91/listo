@@ -432,6 +432,9 @@ function enableForm(secret) {
   const grouped = secret.match(/.{1,4}/g).join(' ');
   const code = h('input', { class: 'input input--code', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '7', placeholder: '······' });
   const codeField = field(t('reglages.deuxFacteurs.code'), code);
+  // Mot de passe actuel, demandé avec le premier code (8 décembre 2026)
+  const password = passwordInput({ autocomplete: 'current-password' });
+  const passwordField = field(t('reglages.motDePasse.actuel'), password.wrap);
   const error = errorNote();
   const submit = h('button', { class: 'btn btn--primary btn--block', type: 'submit' }, t('reglages.deuxFacteurs.activer'));
 
@@ -456,6 +459,7 @@ function enableForm(secret) {
         h('div', { class: 'grow' }, h('p', { class: 'field__hint' }, t('reglages.deuxFacteurs.cle')), h('p', { class: 'secret-key__value' }, grouped)),
         copy),
       codeField.field,
+      passwordField.field,
       error.note)),
     h('div', { class: 'footer' }, submit));
 
@@ -468,9 +472,14 @@ function enableForm(secret) {
       return;
     }
     codeField.setError(null);
+    if (!password.input.value) {
+      passwordField.setError(t('reglages.motDePasse.actuel.manquant'));
+      return;
+    }
+    passwordField.setError(null);
     submit.disabled = true;
     try {
-      const { recoveryCodes } = await post('/api/me/2fa/verify', { code: value });
+      const { recoveryCodes } = await post('/api/me/2fa/verify', { code: value, password: password.input.value });
       app.user.totpEnabled = true;
       replace(form.parentElement, recoveryScreen(recoveryCodes));
     } catch (err) {

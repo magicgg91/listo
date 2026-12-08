@@ -32,7 +32,9 @@ test('actions d\'une liste : Modifier, Dupliquer, Partager, Supprimer, dans cet 
   const lists = read('public/js/screens/lists.js');
   const list = read('public/js/screens/list.js');
   assert.match(lists, /const actions = listActions\(list\);/);
-  assert.match(list, /const menuActions = \(\) => \(view \? listActions\(view\.list, \{ onDeleted: \(\) => navigate\('lists', \{\}, \{ replace: true \}\) \}\) : \[\]\);/);
+  // (dans la liste ouverte, « Masquer les terminés » d'une liste de tâches
+  // vient en tête : un choix d'affichage, pas une action sur la liste)
+  assert.match(list, /const menuActions = \(\) => \(view \? \[\s*hidesDone\(view\.list\) \? \{[\s\S]*?\} : null,\s*\.\.\.listActions\(view\.list, \{ onDeleted: \(\) => navigate\('lists', \{\}, \{ replace: true \}\) \}\),\s*\]\.filter\(Boolean\) : \[\]\);/);
   for (const [file, source] of [['lists.js', lists], ['list.js', list]]) {
     assert.doesNotMatch(source, /label: 'Modifier la liste'|label: 'Partager'|label: 'Supprimer la liste'|label: t\('menu\.(modifier|supprimer)'\)|shareEntry\(/, `${file} : pas de seconde liste d'actions`);
   }

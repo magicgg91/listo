@@ -48,11 +48,11 @@ test('chaque écran : la barre du haut n\'est jamais dans une zone qui défile',
   assert.ok(bars >= 12, `barres trouvées : ${bars}`);
   // list.js : la zone des éléments est créée à part, la barre du haut est
   // la première enfant de l'écran, puis le bandeau « Lecture seule », la
-  // barre d'état, la rangée de recherche (cachée tant que la loupe n'est pas
+  // barre d'état, le bandeau « Terminés masqués », la rangée de recherche (cachée tant que la loupe n'est pas
   // touchée), la zone qui défile, la barre d'ajout et la loupe (en bas)
   const list = read('js/screens/list.js');
   assert.match(list, /const content = h\('div', \{ class: 'scroll' \}\);/);
-  assert.match(list, /return h\('div', \{ class: 'screen' \},\s*h\('header', \{ class: 'topbar' \},[\s\S]*?menuButton\),\s*readOnlyBanner,\s*statusbar,\s*search\.bar,\s*content,\s*addbar,\s*loupeDock\);/);
+  assert.match(list, /return h\('div', \{ class: 'screen' \},\s*h\('header', \{ class: 'topbar' \},[\s\S]*?menuButton\),\s*readOnlyBanner,\s*statusbar,\s*doneBanner,\s*search\.bar,\s*content,\s*addbar,\s*loupeDock\);/);
 });
 
 test('styles : seules les zones prévues défilent ; la page, .app et la barre du haut jamais', () => {

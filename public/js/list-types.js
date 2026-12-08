@@ -77,6 +77,9 @@ export const usesDue = (list) => typeOf(list) === 'tasks';
 // Attribuer une tâche à une personne de la liste : listes de tâches seulement
 export const usesAssign = (list) => typeOf(list) === 'tasks';
 export const isWishList = (list) => typeOf(list) === 'wishes';       // bénéficiaire, lien, prix, réservations
+// « Masquer les terminés » (décision du propriétaire du 8 décembre 2026) :
+// listes de tâches seulement
+export const hidesDone = (list) => typeOf(list) === 'tasks';
 
 export const typeLabel = (list) => TYPE_LABELS[typeOf(list)];
 export const typeIcon = (list) => TYPE_ICONS[typeOf(list)];

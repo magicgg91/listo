@@ -2738,6 +2738,25 @@ span.nf-task__box::after { display: none; }
 .app--pc .pick { min-height: 36px; }
 .app--pc .pick .label { min-height: 34px; }
 
+/* 16.70 Liste de tâches : « Masquer les terminés » et note sur deux lignes
+   (décisions du propriétaire du 8 décembre 2026, maquettes validées).
+   - .done-banner : bandeau sous la ligne « À jour » quand les terminés sont
+     masqués (menu ⋮ « Masquer les terminés ») : icône « œil barré »,
+     .done-banner__text (« Terminés masqués ») et le bouton texte
+     .done-banner__all (« Afficher », zone touchée de 44 px de haut). Même
+     aspect que le bandeau « Seulement les miennes » de l'Agenda (16.57).
+     Ordinateur : sous la ligne des outils, dans la colonne.
+   - .item__note--clamp : note d'un élément coupée à deux lignes par « … »
+     dans la liste ; la fiche montre la note entière. */
+.done-banner[hidden] { display: none; }
+.done-banner { display: flex; flex: none; align-items: center; gap: 8px; margin: 0 var(--space-2) var(--space-1); padding: 6px 6px 6px 12px; border-radius: 12px; background: var(--color-accent-soft); color: var(--color-text); font-size: var(--text-sm); font-weight: 600; }
+.done-banner .icon { flex: none; width: 16px; height: 16px; }
+.done-banner__text { flex: 1; min-width: 0; }
+.done-banner__all { position: relative; flex: none; min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-accent-ink); font: inherit; font-weight: 600; }
+.done-banner__all::after { content: ""; position: absolute; inset: -6px 0; }
+.app--pc .done-banner { margin: 0 var(--pc-gutter) 12px; }
+.item__note--clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }
 .stage__row[data-theme="dark"] { --stage: #060A12; }

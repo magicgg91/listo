@@ -410,4 +410,13 @@ export default {
   // Droit changé pendant que la liste est ouverte
   'liste.droit.modification': 'Vous pouvez maintenant modifier cette liste.',
   'liste.droit.lectureSeule': 'Cette liste est maintenant en lecture seule.',
+
+  // « Masquer les terminés » (listes de tâches, 8 décembre 2026) : menu ⋮,
+  // bandeau sous la ligne « À jour », liste où tout est terminé
+  'liste.termines.masquer': 'Masquer les terminés',
+  'liste.termines.afficher': 'Afficher les terminés',
+  'liste.termines.bandeau': 'Terminés masqués',
+  'liste.termines.bandeau.afficher': 'Afficher',
+  'liste.termines.tousFaits.titre': 'Tout est terminé',
+  'liste.termines.tousFaits.texte': 'Les éléments terminés sont masqués.',
 };

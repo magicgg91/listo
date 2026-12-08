@@ -496,3 +496,18 @@ test('fenêtre de l\'ordinateur : les personnes de « Partager » gardent leur h
     assert.match(read(file), /\.pc-panel__body > \.group, \.pc-panel__body > \.share \{ flex: none; \}/, file);
   }
 });
+
+// Écran « Projets » (8 décembre 2026, maquette validée) : initiales seules
+// en bas → au bout de la dernière ligne des colonnes, place gardée par
+// .proj-card__cols::after ; pas quand le bas a aussi du texte
+test('écran Projets : les initiales seules remontent au bout des colonnes', () => {
+  const code = read('public/js/screens/projects.js');
+  assert.match(code, /const avatarsUp = shared && cols\.length && !roleChip && !mine\.count;/);
+  assert.match(code, /proj-card--up proj-card--up\$\{Math\.min\(people\.length, 4\)\}/);
+  for (const file of ['public/css/listo.css', 'design/listo.css']) {
+    const css = read(file);
+    assert.match(css, /\.proj-card--up \.proj-card__cols::after \{ content: ""; flex: none; width: calc\(20px \* var\(--n, 2\) \+ 8px\); height: 26px; \}/, file);
+    assert.match(css, /\.proj-card--up \{ display: grid; grid-template-areas: "head" "cols"; align-content: start; \}/, file);
+    assert.match(css, /\.proj-card--up \.proj-card__foot \{ grid-area: cols; align-self: end; justify-self: end; min-height: 0; margin: 0 8px -1px 0; padding: 0; pointer-events: none; \}/, file);
+  }
+});

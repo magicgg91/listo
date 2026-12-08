@@ -33,6 +33,7 @@ import crypto from 'node:crypto';
 import { hashToken } from './auth.js';
 import { allowedFromRow } from './features.js';
 import { translate } from '../public/js/i18n.js';
+import { oncePer } from './audit.js';
 import {
   cimdUrl, checkCimdDocument, fetchClientMetadata, checkRegistration, redirectMatches, redirectHost,
   trustedRedirect, sitesOf, grantSiteAllowed,
@@ -47,11 +48,18 @@ export const ACCESS_TTL = HOUR;
 export const REFRESH_TTL = 30 * DAY;
 export const CODE_TTL = 60 * SECOND;
 export const REQUEST_TTL = 10 * MINUTE;
+// Demandes d'autorisation gardées au plus : au-delà, les plus anciennes sont
+// oubliées (relecture de sécurité du 8 décembre 2026 : sans plafond, des
+// demandes envoyées sans compte pouvaient remplir le disque)
+export const MAX_REQUESTS = 300;
 export const REUSE_GRACE = 60 * SECOND;
 export const MAX_GRANTS = 5;
 export const MAX_DCR_CLIENTS = 50;
 export const DCR_PER_IP_HOUR = 5;
 const CIMD_CACHE = HOUR;
+// Échec de lecture d'un document CIMD : retenu 5 minutes (pas de nouvel
+// appel ni de nouvelle ligne au journal pour la même application)
+export const CIMD_FAILURE_MS = 5 * MINUTE;
 
 // Portées, et les deux niveaux d'accord qu'une personne peut choisir :
 // - « Lecture seule » (read) : lists:read ;
@@ -148,6 +156,9 @@ export function createOAuthService(ctx, { fetchMetadata = fetchClientMetadata } 
       FROM oauth_requests JOIN oauth_clients ON oauth_clients.client_id = oauth_requests.client_id
       WHERE oauth_requests.id = ? AND oauth_requests.expires_at > ?`),
     deleteRequest: db.prepare('DELETE FROM oauth_requests WHERE id = ?'),
+    countRequests: db.prepare('SELECT COUNT(*) FROM oauth_requests').pluck(),
+    deleteExpiredRequests: db.prepare('DELETE FROM oauth_requests WHERE expires_at <= ?'),
+    deleteOldestRequests: db.prepare('DELETE FROM oauth_requests WHERE id IN (SELECT id FROM oauth_requests ORDER BY created_at, rowid LIMIT ?)'),
     activeGrants: db.prepare(`SELECT * FROM oauth_grants
       WHERE user_id = ? AND revoked_at IS NULL AND COALESCE(last_used_at, created_at) > ?`),
     // Connexions actives d'un compte, pour l'écran « Assistants IA »
@@ -196,6 +207,24 @@ export function createOAuthService(ctx, { fetchMetadata = fetchClientMetadata } 
   // fois par heure. DCR : enregistrée auparavant par /oauth/register.
   // L'adresse de retour est vérifiée ensuite (clientRedirect), avec la
   // règle du moment.
+  const cimdFailures = new Map(); // adresse du document -> date de l'échec (1 000 au plus)
+  const cimdRetryDue = (clientId) => ctx.now() - (cimdFailures.get(clientId) ?? -Infinity) >= CIMD_FAILURE_MS;
+  function cimdFailed(clientId) {
+    cimdFailures.delete(clientId);
+    if (cimdFailures.size >= 1000) cimdFailures.delete(cimdFailures.keys().next().value);
+    cimdFailures.set(clientId, ctx.now());
+  }
+  // 10 lectures de documents par minute au plus pour un même site (des
+  // adresses inventées sur ce site ne déclenchent pas un appel chacune)
+  const fetchTimes = new Map(); // site -> dates des dernières lectures
+  function fetchAllowed(host) {
+    const recent = (fetchTimes.get(host) ?? []).filter((time) => time > ctx.now() - MINUTE);
+    if (recent.length >= 10) return false;
+    recent.push(ctx.now());
+    fetchTimes.set(host, recent);
+    return true;
+  }
+  const refusedLogDue = oncePer(CIMD_FAILURE_MS, { now: () => ctx.now() }); // « application refusée » : une ligne par site et par 5 minutes
   async function resolveClient(clientId) {
     if (typeof clientId !== 'string' || !clientId || clientId.length > 500) return null;
     const known = q.client.get(clientId);
@@ -203,13 +232,19 @@ export function createOAuthService(ctx, { fetchMetadata = fetchClientMetadata } 
     const url = cimdUrl(clientId, sites());
     if (!url) return null;
     if (known && Date.parse(known.fetched_at) > ctx.now() - CIMD_CACHE) return known;
+    // Échec récent pour cette même adresse : refus sans nouvel appel (sinon
+    // chaque demande envoyée sans compte appelait le site de l'application ;
+    // relecture de sécurité du 8 décembre 2026)
+    if (!cimdRetryDue(clientId) || !fetchAllowed(url.hostname)) return null;
     let doc;
     try {
       doc = checkCimdDocument(clientId, await fetchMetadata(url), sites());
     } catch (error) {
-      audit('claude.client_refused', { client: url.hostname, reason: error.message });
+      if (refusedLogDue(url.hostname)) audit('claude.client_refused', { client: url.hostname, reason: error.message });
+      cimdFailed(clientId);
       return null;
     }
+    cimdFailures.delete(clientId);
     const now = iso();
     q.insertClient.run({ clientId, kind: 'cimd', clientName: doc.clientName, redirectUris: JSON.stringify(doc.redirectUris), ip: null, now, fetchedAt: now });
     return q.client.get(clientId);
@@ -262,6 +297,11 @@ export function createOAuthService(ctx, { fetchMetadata = fetchClientMetadata } 
   function createRequest({ client, redirectUri, state, codeChallenge, scope }) {
     const id = newId(16);
     const time = ctx.now();
+    if (q.countRequests.get() >= MAX_REQUESTS) {
+      q.deleteExpiredRequests.run(iso(time));
+      const extra = q.countRequests.get() - MAX_REQUESTS + 1;
+      if (extra > 0) q.deleteOldestRequests.run(extra);
+    }
     q.insertRequest.run({
       id, clientId: client.client_id, redirectUri, state: state ?? null, codeChallenge,
       resource, scope: scope.join(' '), now: iso(time), expiresAt: iso(time + REQUEST_TTL),

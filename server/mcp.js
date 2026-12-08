@@ -36,6 +36,7 @@ import { TOOLS, ParamsError, createMcpTools } from './mcp-tools.js';
 import { consoleLocale } from './config.js';
 import { sitesOf } from './oauth-clients.js';
 import { translate } from '../public/js/i18n.js';
+import { oncePer } from './audit.js';
 
 // Versions acceptées, de la plus ancienne à la plus récente
 export const PROTOCOL_VERSIONS = ['2025-03-26', '2025-06-18', '2025-11-25'];
@@ -114,6 +115,7 @@ export function mcpRoutes(ctx) {
   const tools = createMcpTools(ctx);
   const metadataUrl = `${oauth.issuer}/.well-known/oauth-protected-resource/mcp`;
   const calls = new Map();          // connexion -> { start, count } (fenêtre d'une minute)
+  const originDue = oncePer(MINUTE, { now: ctx.now, max: MAX_REFUSED_IPS }); // « origine refusée » au journal
   const refusedLogged = new Map();  // adresse IP -> dernière ligne « jeton refusé » au journal
 
   // Jamais en cache, jamais en flux
@@ -132,7 +134,8 @@ export function mcpRoutes(ctx) {
   router.post('/mcp', (req, res, next) => {
     const origin = req.get('origin');
     if (originAllowed(origin, { sites: sitesOf(ctx.config), own: oauth.issuer })) return next();
-    audit('claude.origin_refused', { origin: origin.slice(0, 100), ip: req.ip });
+    // Une ligne par minute au plus pour une même adresse
+    if (originDue(req.ip)) audit('claude.origin_refused', { origin: origin.slice(0, 100), ip: req.ip });
     return res.status(403).json(rpcError(null, SERVER_ERROR, 'Origine refusée.'));
   });
 

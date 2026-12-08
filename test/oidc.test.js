@@ -314,8 +314,16 @@ test('échecs répétés depuis une même adresse : connexion avec Authelia bloq
   const fake = fakeAuthelia({ users: PEOPLE });
   const app = await oidcApp(t, fake);
   const attacker = app.client({ ip: '203.0.113.9' });
-  for (let i = 0; i < 5; i++) {
+  // Sans cookie de départ (adresse ouverte par une page web quelconque) :
+  // refus, mais rien n'est compté (relecture de sécurité du 8 décembre 2026)
+  for (let i = 0; i < 8; i++) {
     const res = await attacker.request('GET', `/oidc/retour?code=x&state=${'y'.repeat(43)}`, undefined, {}, { redirect: 'manual' });
+    assert.equal(res.headers.get('location'), '/#/connexion?authelia=erreur');
+  }
+  assert.match((await attacker.request('GET', '/oidc/connexion', undefined, {}, { redirect: 'manual' })).headers.get('location'), /^https:\/\/auth\.exemple\.test\//);
+  // Avec un cookie de départ qui ne correspond pas : compté
+  for (let i = 0; i < 5; i++) {
+    const res = await attacker.request('GET', `/oidc/retour?code=x&state=${'y'.repeat(43)}`, undefined, { cookie: `listo_oidc=${'z'.repeat(43)}` }, { redirect: 'manual' });
     assert.equal(res.headers.get('location'), '/#/connexion?authelia=erreur');
   }
   const blocked = await attacker.request('GET', '/oidc/connexion', undefined, {}, { redirect: 'manual' });

@@ -12,6 +12,7 @@ import {
   startSession, endSession, requireAuth, attemptKeys, publicUser, safeEqual, normalizeCode, passwordLoginAllowed,
 } from '../auth.js';
 import { checkSecondFactor } from '../twofactor.js';
+import { oncePer } from '../audit.js';
 import { isValidUsername, USERNAME_RULE, cleanName } from '../validate.js';
 
 // Réponses identiques que l'identifiant existe ou non (noms des textes)
@@ -27,6 +28,9 @@ export function publicAuthRoutes(ctx) {
   const router = express.Router();
   const { db, limiter, audit } = ctx;
   const findUser = db.prepare('SELECT * FROM users WHERE username = ?');
+  // « Essai bloqué » : une ligne par minute au plus pour une même adresse et
+  // un même compte (chaque essai bloqué en écrivait une)
+  const blockedDue = oncePer(60 * 1000, { now: ctx.now });
 
   // Empreinte factice calculée dès le démarrage, pour que même la toute
   // première tentative avec un identifiant inconnu ne soit pas plus lente
@@ -106,7 +110,7 @@ export function publicAuthRoutes(ctx) {
     const who = user ? { user: user.username } : { user: '(unknown)' };
 
     if (limiter.isBlocked(keys)) {
-      audit('login_blocked', { ...who, ip: req.ip });
+      if (blockedDue(`${req.ip}|${who.user}`)) audit('login_blocked', { ...who, ip: req.ip });
       return res.status(429).json({ error: req.t(BLOCKED) });
     }
 
@@ -179,7 +183,7 @@ export function publicAuthRoutes(ctx) {
 
     const keys = attemptKeys(req, user.username);
     if (limiter.isBlocked(keys)) {
-      audit('login_blocked', { user: user.username, ip: req.ip, step: '2fa' });
+      if (blockedDue(`${req.ip}|${user.username}|2fa`)) audit('login_blocked', { user: user.username, ip: req.ip, step: '2fa' });
       return res.status(429).json({ error: req.t(BLOCKED) });
     }
     if (!checkSecondFactor(ctx, user, req.body?.code)) {

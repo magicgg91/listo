@@ -33,6 +33,24 @@ export function createAudit({ write = (line) => console.log(line), file = null, 
   };
 }
 
+// Une ligne au plus par clé et par période (« ms ») : pour les événements
+// qu'une personne sans compte peut provoquer en boucle (essais bloqués,
+// origines refusées…), sinon le journal se remplissait et sa rotation
+// effaçait les traces utiles (relecture de sécurité du 8 décembre 2026).
+// Renvoie une fonction : vrai si la ligne de cette clé doit être écrite.
+// Mémoire bornée : 1 000 clés au plus, la plus ancienne est oubliée.
+export function oncePer(ms, { now = Date.now, max = 1000 } = {}) {
+  const last = new Map(); // clé -> date de la dernière ligne écrite
+  return function due(key) {
+    const t = now();
+    if (t - (last.get(key) ?? -Infinity) < ms) return false;
+    last.delete(key);
+    if (last.size >= max) last.delete(last.keys().next().value);
+    last.set(key, t);
+    return true;
+  };
+}
+
 // Écriture du journal dans un fichier, avec rotation par taille : quand
 // journal.log dépasserait 1 Mo, il devient journal.log.1, l'ancien .1 devient
 // .2, et ainsi de suite jusqu'à .5 ; le plus ancien est supprimé. Le journal

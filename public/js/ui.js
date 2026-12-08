@@ -494,6 +494,13 @@ export function openMenu(items, { label = t('fenetres.menu'), onClose, anchor = 
       if (panel.previousElementSibling?.classList.contains('scrim')) panel.previousElementSibling.classList.add('scrim--clear');
       panel.style.right = 'auto';
       panel.style.left = `${Math.max(8, Math.min(spot.right - box.left - panel.offsetWidth, box.width - panel.offsetWidth - 8))}px`;
+    } else if (onPc()) {
+      // Bouton ⋮ dans l'écran de l'ordinateur (carte d'une liste, d'un
+      // projet, colonne d'un projet…) : de même, le menu sous le bouton, son
+      // bord droit sur celui du bouton (avant : collé au bord droit de
+      // l'écran, loin du bouton). Le téléphone ne change pas.
+      panel.style.right = 'auto';
+      panel.style.left = `${Math.max(8, Math.min(spot.right - box.left - panel.offsetWidth, box.width - panel.offsetWidth - 8))}px`;
     }
     const below = spot.bottom - box.top + 4;
     const room = box.height - panel.offsetHeight - 8;

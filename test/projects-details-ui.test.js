@@ -415,3 +415,15 @@ test('ordinateur : un menu ⋮ ouvert dans une fenêtre (lien d\'une carte, fich
   assert.match(menu, /const layer = \(pc \|\| inWindow\) && onPc\(\) \? pcLayer : host;/);
   assert.match(menu, /\} else if \(inWindow\) \{[\s\S]*?spot\.right - box\.left - panel\.offsetWidth/);
 });
+
+// Tournée des fenêtres et des menus (8 décembre 2026) : les menus ⋮ de
+// l'écran (carte d'une liste, d'un projet, colonne d'un projet) s'ouvraient
+// collés au bord droit sur ordinateur, loin de leur bouton
+test('ordinateur : un menu ⋮ de l\'écran s\'ouvre sous son bouton ; téléphone inchangé', () => {
+  const ui = read('public/js/ui.js');
+  const menu = ui.slice(ui.indexOf('export function openMenu('), ui.indexOf('// Message temporaire en bas de l'));
+  assert.match(menu, /\} else if \(onPc\(\)\) \{[\s\S]*?panel\.style\.right = 'auto';[\s\S]*?spot\.right - box\.left - panel\.offsetWidth/);
+  // Le téléphone garde la place du kit (CSS « right ») : seule la hauteur est calculée
+  const branches = menu.slice(menu.indexOf('} else if (anchor) {'), menu.indexOf('const below = spot.bottom'));
+  assert.equal((branches.match(/panel\.style\.right = 'auto'/g) ?? []).length, 3, 'trois cas ordinateur, aucun pour le téléphone');
+});

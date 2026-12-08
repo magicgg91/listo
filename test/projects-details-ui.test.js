@@ -107,8 +107,9 @@ test('repères de la face : échéance (faite, en retard, aujourd\'hui), « x/y 
   assert.equal(cardDueState({ ...b, dueDate: TODAY, dueTime: '09:00' }, TODAY, '10:30'), 'late', 'heure passée : en retard');
   assert.equal(cardDueState(c, TODAY, '10:30'), 'done', 'faite : jamais en retard');
   assert.equal(cardDueState(d, TODAY, '10:30'), null);
-  assert.deepEqual(cardMarkers(a), { described: false, tasks: { done: 1, total: 2 }, links: 1 });
-  assert.deepEqual(cardMarkers({ description: 'Texte seul', links: [] }), { described: true, tasks: null, links: 0 });
+  assert.deepEqual(cardMarkers(a), { described: false, tasks: { done: 1, total: 2 }, links: 1, photos: 0 });
+  assert.deepEqual(cardMarkers({ description: 'Texte seul', links: [] }), { described: true, tasks: null, links: 0, photos: 0 });
+  assert.equal(cardMarkers({ description: '', links: [], photos: [{ id: 'f1' }, { id: 'f2' }] }).photos, 2, 'photos comptées sur la face');
 });
 
 test('« mes cartes » : attribuées à moi, pas faites, projets visibles ; « pour vous » et « en retard » ; les plus urgentes d\'abord', () => {

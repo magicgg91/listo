@@ -37,11 +37,12 @@ test("service worker : chaque fichier de l'application est gardé pour l'ouvertu
 
 test("service worker : l'API, le flux temps réel et le lien public ne sont jamais gardés", () => {
   assert.equal(listed.some((url) => url.startsWith('/api') || url.startsWith('/p/')), false);
-  // Seules les photos d'articles échappent à la règle « /api/ jamais gardé »
+  // Seules les photos (articles, et cartes d'un projet depuis la migration 60)
+  // échappent à la règle « /api/ jamais gardé »
   assert.match(source, /if \(url\.pathname\.startsWith\('\/api\/'\)\) \{\s*\/\/[^\n]*\n\s*if \(PHOTO_PATH\.test\(url\.pathname\)\)[^\n]*\n\s*return;/);
   assert.match(source, /if \(url\.pathname\.startsWith\('\/p\/'\)\) return;/);
   assert.match(source, /if \(request\.method !== 'GET'\) return;/);
-  assert.match(source, /PHOTO_PATH = \/\^\\\/api\\\/items\\\/\[0-9a-f-\]\{36\}\\\/photo\$\//);
+  assert.match(source, /PHOTO_PATH = \/\^\\\/api\\\/\(items\\\/\[0-9a-f-\]\{36\}\\\/photo\|cards\\\/\[0-9a-f-\]\{36\}\\\/photos\\\/\[0-9a-f-\]\{36\}\)\$\//);
 });
 
 test('sw.js est servi sans cache (une nouvelle version est vue tout de suite)', async (t) => {

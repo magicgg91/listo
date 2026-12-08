@@ -15,7 +15,8 @@
 //      de 3 secondes à répondre, la copie gardée.
 //    Les autres pages (autorisation de Claude…) passent toujours par le
 //    serveur d'abord.
-// 2. Photos des articles déjà vues (GET /api/items/<id>/photo?v=…) : gardées
+// 2. Photos des articles déjà vues (GET /api/items/<id>/photo?v=…) et des
+//    cartes (GET /api/cards/<carte>/photos/<photo>) : gardées
 //    dans un cache à part, 150 photos au plus (les plus anciennes partent
 //    d'abord), vidé à la déconnexion par l'application.
 // 3. Photos prises hors ligne, pas encore envoyées (/photo-locale/…) : lues
@@ -51,7 +52,7 @@
 // VERSION quand un fichier de l'application ou leur liste change.
 
 const BUILD = null; // remplacé par le serveur (null : développement)
-const VERSION = `v235-${BUILD ?? 'dev'}`;
+const VERSION = `v236-${BUILD ?? 'dev'}`;
 const APP_CACHE = `listo-app-${VERSION}`;
 const PHOTO_CACHE = 'listo-photos';
 // Lecteur de codes-barres : le nom du cache suit le dossier de sa version
@@ -241,6 +242,7 @@ const APP_FILES = [
   '/js/screens/project-card.js',
   '/js/screens/card-description.js',
   '/js/screens/card-activity.js',
+  '/js/screens/card-photos.js',
   '/js/screens/project-settings.js',
   '/js/screens/project-trash.js',
   '/js/note-format.js',
@@ -328,7 +330,8 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
-const PHOTO_PATH = /^\/api\/items\/[0-9a-f-]{36}\/photo$/;
+// (photos des articles, et des cartes d'un projet : migration 60)
+const PHOTO_PATH = /^\/api\/(items\/[0-9a-f-]{36}\/photo|cards\/[0-9a-f-]{36}\/photos\/[0-9a-f-]{36})$/;
 const LOCAL_PHOTO_PATH = /^\/photo-locale\/(\d+)\/(\d+)$/;
 
 self.addEventListener('fetch', (event) => {

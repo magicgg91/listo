@@ -402,18 +402,20 @@ export function cardFace(card, project) {
     priority ? t(PRIORITY_TEXTS[priority]) : null,
     marks.described ? t('projets.face.description') : null,
     marks.tasks ? t('projets.cases.lu', { done: marks.tasks.done, count: marks.tasks.total }) : null,
+    marks.photos ? t('projets.face.photos', { count: marks.photos }) : null,
     marks.links ? t('projets.face.liens', { count: marks.links }) : null,
     comments ? t('projets.face.commentaires', { count: comments }) : null,
     people.length ? t('projets.face.personnes', { names: namesList(people) }) : null,
     can.edit ? null : t('projets.carte.lectureSeulePourVous.court'),
     fresh ? t('projets.face.nouveautes') : null,
   ].filter(Boolean);
-  const meta = due || priority || marks.described || marks.tasks || marks.links || comments || people.length
+  const meta = due || priority || marks.described || marks.tasks || marks.photos || marks.links || comments || people.length
     ? h('div', { class: 'kcard__meta', 'aria-hidden': 'true' },
       due ? h('span', { class: `due due--${due.state}` }, icon(due.icon), due.state === 'done' ? t('projets.echeance.faitLe', { when: due.when }) : due.when) : null,
       priority ? h('span', { class: `chip kprio-chip${priority === 'high' ? ' chip--high' : ''}` }, icon(priority === 'high' ? 'arrow-up' : 'arrow-down', 'icon--xs'), t(PRIORITY_TEXTS[priority])) : null,
       marks.described ? h('span', { class: 'kcount' }, icon('menu-lines', 'icon--sm')) : null,
       marks.tasks ? h('span', { class: `kcount${marks.tasks.done === marks.tasks.total ? ' kcount--all' : ''}` }, icon('check', 'icon--sm'), `${marks.tasks.done}/${marks.tasks.total}`) : null,
+      marks.photos ? h('span', { class: 'kcount' }, icon('image', 'icon--sm'), String(marks.photos)) : null,
       marks.links ? h('span', { class: 'kcount' }, icon('link', 'icon--sm'), String(marks.links)) : null,
       comments ? h('span', { class: 'kcount' }, icon('comment', 'icon--sm'), String(comments)) : null,
       people.length ? h('span', { class: 'avatars' }, people.slice(0, 3).map((name, i) => avatar(name, { second: (card.assigneeIds ?? [])[i] !== app.user?.id }))) : null)

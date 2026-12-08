@@ -91,6 +91,11 @@ export const deletePhoto = (itemId) => request('DELETE', `/api/items/${encodeURI
 // photoAt (date de la photo) dans l'adresse : une nouvelle photo a une
 // nouvelle adresse, le navigateur ne montre donc jamais l'ancienne.
 export const photoUrl = (item) => `/api/items/${encodeURIComponent(item.id)}/photo?v=${encodeURIComponent(item.photoAt)}`;
+// Photos des cartes d'un projet (migration 60) : identifiant choisi par le
+// téléphone (file d'attente hors ligne) ; une photo ne change jamais, son
+// adresse non plus
+export const putCardPhoto = (cardId, photoId, jpeg) => request('PUT', `/api/cards/${encodeURIComponent(cardId)}/photos/${encodeURIComponent(photoId)}`, undefined, { raw: jpeg });
+export const cardPhotoUrl = (cardId, photoId) => `/api/cards/${encodeURIComponent(cardId)}/photos/${encodeURIComponent(photoId)}`;
 
 // Identifiant unique (UUID), créé sur le téléphone. crypto.randomUUID n'existe
 // qu'en HTTPS : en test sur le réseau local (http://192.168…), on le fabrique

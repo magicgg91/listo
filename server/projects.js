@@ -269,7 +269,7 @@ export function createProjectService(ctx, { OpError }) {
     insertPhoto: db.prepare('INSERT INTO card_photos (id, card_id, created_by, created_at, width, height, bytes) VALUES (?, ?, ?, ?, ?, ?, ?)'),
     deletePhoto: db.prepare('DELETE FROM card_photos WHERE id = ?'),
     projectPhotos: db.prepare(`SELECT card_photos.* FROM card_photos JOIN cards ON cards.id = card_photos.card_id
-      WHERE cards.project_id = ? ORDER BY card_photos.created_at, card_photos.id`),
+      WHERE cards.project_id = ? ORDER BY card_photos.created_at, card_photos.rowid`),
 
     // Historique et réglages propres à chacun
     insertEvent: db.prepare('INSERT INTO card_events (project_id, card_id, user_id, type, params, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'),

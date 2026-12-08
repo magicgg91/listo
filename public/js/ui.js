@@ -296,6 +296,92 @@ export function openLightbox({ title, src, alt, caption }) {
     h('div', { class: 'lightbox__foot' }, h('button', { class: 'btn btn--secondary btn--block', type: 'button', onClick: close }, t('fenetres.fermer')))), { pc: true });
 }
 
+// Plusieurs photos en plein écran (photos d'une carte, kit 16.71) : « Photo
+// 2 sur 3 », menu ⋮, croix ; on passe d'une photo à l'autre en glissant
+// le doigt de côté, avec les flèches de l'écran (ordinateur) ou les touches
+// ← et →. Retour, Échap ou la croix la ferment.
+// photos() : les photos à montrer, relues à chaque dessin (une photo
+// retirée entre-temps disparaît ; plus aucune : la fenêtre se ferme) ;
+// chacune { id, src, alt, caption }. index : la photo ouverte d'abord.
+// menuFor(photo) : les entrées du menu ⋮ de cette photo (openMenu).
+// onClose : appelée à la fermeture. Renvoie { close, redraw }.
+export function openGallery({ photos, index = 0, menuFor = () => [], onClose }) {
+  const titleId = `lb-${Math.random().toString(36).slice(2, 8)}`;
+  let at = index;
+  let currentId = photos()[index]?.id ?? null;
+  const title = h('h2', { class: 'lightbox__title', id: titleId });
+  const img = h('img', { class: 'lightbox__img', alt: '' });
+  const caption = h('p', { class: 'lightbox__cap' });
+  const dots = h('div', { class: 'lightbox__dots', 'aria-hidden': 'true' });
+  const menuLabel = t('fenetres.photo.actions');
+  const menuButton = iconButton('more', menuLabel, () => {
+    const photo = photos()[at];
+    const items = photo ? menuFor(photo) : [];
+    if (items.length) openMenu(items, { label: menuLabel, anchor: menuButton });
+  });
+  menuButton.setAttribute('aria-haspopup', 'menu');
+  const prev = h('button', { class: 'lightbox__nav lightbox__nav--prev', type: 'button', 'aria-label': t('fenetres.photo.precedente'), onClick: () => go(-1) }, icon('chev-l'));
+  const next = h('button', { class: 'lightbox__nav lightbox__nav--next', type: 'button', 'aria-label': t('fenetres.photo.suivante'), onClick: () => go(1) }, icon('chev-r'));
+  const stage = h('div', { class: 'lightbox__stage' }, img, prev, next);
+  let closeIt = () => {};
+
+  function draw() {
+    const list = photos();
+    if (!list.length) {
+      closeIt();
+      return;
+    }
+    // La photo affichée garde sa place si d'autres sont ajoutées ou retirées
+    const kept = list.findIndex((photo) => photo.id === currentId);
+    at = kept >= 0 ? kept : Math.min(at, list.length - 1);
+    const photo = list[at];
+    currentId = photo.id;
+    title.textContent = t('fenetres.photo.numero', { n: at + 1, total: list.length });
+    if (img.getAttribute('src') !== photo.src) img.src = photo.src;
+    img.alt = photo.alt ?? '';
+    caption.textContent = photo.caption ?? '';
+    caption.hidden = !photo.caption;
+    replace(dots, list.length > 1 ? list.map((p, i) => h('span', { class: i === at ? 'is-on' : null })) : []);
+    prev.hidden = next.hidden = list.length < 2;
+    menuButton.hidden = !menuFor(photo).length;
+  }
+  function go(step) {
+    const list = photos();
+    if (list.length < 2) return;
+    at = (at + step + list.length) % list.length;
+    currentId = list[at].id;
+    draw();
+  }
+  const onKey = (event) => {
+    if (event.key === 'ArrowLeft') go(-1);
+    if (event.key === 'ArrowRight') go(1);
+  };
+  // Glisser le doigt de côté (au moins 50 pixels, plus de côté que vers le bas)
+  let start = null;
+  stage.addEventListener('touchstart', (event) => {
+    const touch = event.touches[0];
+    start = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+  }, { passive: true });
+  stage.addEventListener('touchend', (event) => {
+    const touch = event.changedTouches[0];
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+  });
+
+  const { close } = overlay((close) => {
+    closeIt = close;
+    return h('div', { class: 'lightbox lightbox--gallery', 'aria-labelledby': titleId, onKeydown: onKey },
+      h('div', { class: 'lightbox__bar' }, title, menuButton, iconButton('close', t('fenetres.photo.fermer'), close)),
+      stage,
+      h('div', { class: 'lightbox__foot lightbox__foot--gallery' }, caption, dots));
+  }, { pc: true, onClose });
+  draw();
+  return { close, redraw: draw };
+}
+
 // Boîte de confirmation. Renvoie une promesse : true si l'action est confirmée.
 // text : une phrase, ou plusieurs (un paragraphe chacune), lues par les
 // lecteurs d'écran avec le titre (aria-describedby). focusCancel : le focus va

@@ -9,6 +9,9 @@
 // - photo : envoyée seule (PUT /api/items/<id>/photo), à sa place dans la
 //   file, donc toujours après la création de son article ;
 // - retrait de photo : DELETE /api/items/<id>/photo.
+// - photo d'une carte (cardPhoto) : PUT /api/cards/<carte>/photos/<photo>,
+//   à sa place, donc après la création de sa carte ; son retrait passe par
+//   une opération (photo.delete).
 //
 // Trois issues possibles pour un élément :
 // - accepté : il sort de la file ;
@@ -39,7 +42,8 @@ export function isTemporary(error) {
 }
 
 // storage : { queueAll, queueAdd, queueDelete } (voir localdb.js)
-// transport : { sendOps(ops) → résultats, putPhoto(itemId, jpeg), deletePhoto(itemId) }
+// transport : { sendOps(ops) → résultats, putPhoto(itemId, jpeg), deletePhoto(itemId),
+//   putCardPhoto(cardId, photoId, jpeg) }
 // events : réactions (toutes facultatives) :
 //   changed()                 la file a changé (nombre en attente)
 //   refused(entry, message, code, result)   un élément a été refusé et retiré
@@ -88,6 +92,10 @@ export function createQueue({ storage, transport, events = {}, delay = reconnect
   // remis ensuite) est abandonnée : inutile de l'envoyer
   function deletedLater(photo) {
     let deleted = false;
+    // Photo d'une carte retirée plus loin dans la file : inutile de l'envoyer
+    if (photo.kind === 'cardPhoto') {
+      return entries.some((entry) => entry.seq > photo.seq && entry.kind === 'op' && entry.op.type === 'photo.delete' && entry.op.photoId === photo.photoId);
+    }
     for (const entry of entries) {
       if (entry.seq <= photo.seq || entry.kind !== 'op' || entry.op.itemId !== photo.itemId) continue;
       if (entry.op.type === 'item.delete') deleted = true;
@@ -167,6 +175,7 @@ export function createQueue({ storage, transport, events = {}, delay = reconnect
     }
     try {
       if (entry.kind === 'photo') await transport.putPhoto(entry.itemId, entry.blob);
+      else if (entry.kind === 'cardPhoto') await transport.putCardPhoto(entry.cardId, entry.photoId, entry.blob);
       else await transport.deletePhoto(entry.itemId);
     } catch (error) {
       if (isTemporary(error) || error.status === 401) return halt(error);

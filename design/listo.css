@@ -1586,6 +1586,21 @@ span.nf-task__box::after { display: none; }
 .proj-card__mine { flex: 1; min-width: 0; font-size: var(--text-sm); color: var(--color-text-2); }
 .proj-card__mine strong { color: var(--color-danger-ink); font-weight: 600; }
 .proj-card .avatar { width: 28px; height: 28px; font-size: 12px; }
+/* Initiales seules en bas (8 décembre 2026) : elles remontent au bout de la
+   dernière ligne des colonnes. Une place vide de leur largeur (--n
+   initiales de 28 px qui se chevauchent de 8 px) termine la ligne ; sans
+   place, elle passe à la ligne et la carte grandit comme avant. Les
+   initiales se posent dessus : même case de grille que les colonnes, en
+   bas à droite de celles-ci (pas de la carte, plus haute sur ordinateur
+   quand une voisine a plus de colonnes), sans gêner le lien. */
+.proj-card--up2 { --n: 2; }
+.proj-card--up3 { --n: 3; }
+.proj-card--up4 { --n: 4; }
+.proj-card--up .proj-card__cols::after { content: ""; flex: none; width: calc(20px * var(--n, 2) + 8px); height: 26px; }
+.proj-card--up { display: grid; grid-template-areas: "head" "cols"; align-content: start; }
+.proj-card--up .proj-card__head { grid-area: head; }
+.proj-card--up .proj-card__cols { grid-area: cols; }
+.proj-card--up .proj-card__foot { grid-area: cols; align-self: end; justify-self: end; min-height: 0; margin: 0 8px -1px 0; padding: 0; pointer-events: none; }
 
 /* 16.39 Écran d'un projet sur le téléphone (#/projets/<id>) : une colonne
    à la fois. Sous la barre du haut, la ligne d'état (« À jour »,

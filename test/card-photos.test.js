@@ -240,3 +240,32 @@ test('migration 60 : card_photos, historique gardé, types photo et unphoto acce
   assert.equal(migrated.prepare('SELECT COUNT(*) FROM card_photos').pluck().get(), 0, 'effacée avec sa carte');
   assert.ok(CARD_EVENT_TYPES.includes('photo') && CARD_EVENT_TYPES.includes('unphoto'));
 });
+
+// --- Pièces jointes (maquette B du 9 décembre 2026, carte plus compacte) ---
+test('pièces jointes : photos et liens dans une seule section, un seul « + Ajouter » selon les droits et les limites', async () => {
+  const read = (file) => fs.readFileSync(path.join(import.meta.dirname, '..', file), 'utf8');
+  const attach = read('public/js/screens/card-photos.js');
+  // Section cachée pour qui ne peut pas modifier et n'a rien à voir
+  assert.match(attach, /el\.hidden = !found \|\| \(!photos\.length && !links\.length && !can\);/);
+  // Nombre : photos et liens ensemble
+  assert.match(attach, /const total = photos\.length \+ links\.length;/);
+  // « + Ajouter » : rien sans le droit de modifier ; Photo tant qu'il y a
+  // moins de 10 photos, Lien tant qu'il y a moins de 20 liens ; caché sinon
+  assert.match(attach, /if \(!canEdit\(found\) \|\| busy\) return \[\];/);
+  assert.match(attach, /if \(photosOf\(found\)\.length < PHOTOS_PER_CARD_MAX\) \{/);
+  assert.match(attach, /if \(linksOf\(found\)\.length < LINKS_PER_CARD_MAX\) \{/);
+  assert.match(attach, /add\.hidden = !addChoices\(found\)\.length;/);
+  // Lien : modifier et retirer seulement pour qui peut modifier ; copier pour tous
+  assert.match(attach, /can \? \{ icon: 'pencil', label: t\('projets\.lien\.modifier'\)/);
+  assert.match(attach, /can \? \{ icon: 'trash', label: t\('projets\.lien\.retirer'\)/);
+  // Les deux écrans (téléphone et fenêtre de l'ordinateur) : la section dans
+  // la partie principale, jamais dans la colonne de droite
+  const card = read('public/js/screens/project-card.js');
+  assert.equal(card.match(/cardAttachmentsPart\(\{ getFound: found, links: LINK_ACTIONS \}\)/g).length, 2);
+  assert.match(card, /replace\(body, title\.el, head, fields, description\.el, attachments\.el, activity\.el\);/);
+  assert.match(card, /replace\(main, title\.el, sub, readonly, description\.el, attachments\.el, activity\.el\);/);
+  assert.doesNotMatch(card, /kc__links|linksPart/);
+  const { translate } = await import('../public/js/i18n.js');
+  assert.equal(translate('fr', 'projets.piecesJointes'), 'Pièces jointes');
+  assert.equal(translate('en', 'projets.piecesJointes'), 'Attachments');
+});

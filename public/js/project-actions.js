@@ -174,7 +174,9 @@ export const setCardDone = (cardId, done) => perform({ type: 'card.done', cardId
 export const setCardPriority = (cardId, priority) => perform({ type: 'card.update', cardId, priority });
 
 // Liens : titre facultatif, adresse http ou https
-export const addCardLink = (cardId, { title, url }) => perform({ type: 'link.create', cardId, linkId: uuid(), title, url });
+// linkId : choisi par l'appelant quand il doit pouvoir retirer ce lien
+// juste après (« Annuler » d'un lien collé dans la carte ouverte)
+export const addCardLink = (cardId, { title, url }, linkId = uuid()) => perform({ type: 'link.create', cardId, linkId, title, url });
 export const updateCardLink = (cardId, linkId, change) => perform({ type: 'link.update', cardId, linkId, ...change });
 export const removeCardLink = (cardId, linkId) => perform({ type: 'link.delete', cardId, linkId });
 
@@ -182,14 +184,15 @@ export const removeCardLink = (cardId, linkId) => perform({ type: 'link.delete',
 // Comme la photo d'un article (actions.js) : réduite sur le téléphone, puis
 // gardée dans la file d'attente et envoyée à sa place, même hors ligne. En
 // attendant, elle s'affiche depuis le téléphone (/photo-locale/…).
-// Renvoie faux si elle n'a pas pu être ajoutée (10 photos, droit retiré).
+// Renvoie l'identifiant de la photo, ou null si elle n'a pas pu être
+// ajoutée (10 photos, droit retiré).
 export async function addCardPhoto(cardId, jpeg) {
   const photoId = uuid();
   const entry = await queueEntry({ kind: 'cardPhoto', cardId, photoId, blob: jpeg });
   const added = addLocalCardPhoto(app.data, entry, app.user);
   dataChanged();
   flushSoon();
-  return added;
+  return added ? photoId : null;
 }
 
 // Retirer une photo : par la file (opération photo.delete). Une photo pas

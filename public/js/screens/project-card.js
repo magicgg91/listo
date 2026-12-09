@@ -65,7 +65,7 @@ import { cleanReminders, withoutTimeRules, remindersSummary } from '../reminders
 import { remindersField, customReminderPanel } from './reminders-field.js';
 import {
   projectRights, cleanCardTitle, cleanLinkUrl, cleanLinkTitle, assignableRole, isCardPriority, CARD_PRIORITIES, deadlinesOn,
-  CARD_TITLE_MAX, LABELS_PER_CARD_MAX, ASSIGNEES_MAX, LINKS_PER_CARD_MAX, LINK_TITLE_MAX, LINK_URL_MAX,
+  CARD_TITLE_MAX, LABELS_PER_CARD_MAX, ASSIGNEES_MAX, LINKS_PER_CARD_MAX, LINK_TITLE_MAX, LINK_URL_MAX, PHOTOS_PER_CARD_MAX,
 } from '../projects.js';
 import * as projectActions from '../project-actions.js';
 import { singleKeysOn, keycap } from '../shortcuts.js';
@@ -74,7 +74,9 @@ import { liveProject, rightsOn, cardLabels, cardMenuItems, openMoveSheet, duplic
 import { openLabelSheet } from './project-settings.js';
 import { cardDescription } from './card-description.js';
 import { cardActivity } from './card-activity.js';
-import { cardPhotosPart } from './card-photos.js';
+import { cardAttachmentsPart } from './card-photos.js';
+import { pasteKind, appendedDescription, pasteInField } from '../card-paste.js';
+import { uuid } from '../api.js';
 import { inboxRowsFor } from '../store.js';
 import * as actions from '../actions.js';
 
@@ -445,37 +447,13 @@ export function openCardLinkSheet(cardId, link = null) {
   return sheet;
 }
 
-// Adresse montrée sous le titre : sans « https:// » ni « / » final
-const shortUrl = (url) => url.replace(/^https?:\/\//i, '').replace(/\/$/, '');
-
-// Section « Liens · 2 » : une ligne par lien, puis « + Ajouter un lien »
-function linksPart(card, project) {
-  const can = rightsOn(card, project).edit;
-  const links = card.links ?? [];
-  const rows = links.map((link) => {
-    const url = cleanLinkUrl(link.url); // revérifiée avant d'en faire un lien
-    const shown = link.title || shortUrl(link.url);
-    const menuLabel = t('projets.lien.actions', { name: shown });
-    const menu = iconButton('more', menuLabel, () => openMenu([
-      can ? { icon: 'pencil', label: t('projets.lien.modifier'), onSelect: () => openCardLinkSheet(card.id, link) } : null,
-      { icon: 'copy', label: t('projets.lien.copier'), onSelect: () => copyAddress(link.url) },
-      can ? { icon: 'trash', label: t('projets.lien.retirer'), danger: true, separated: true, onSelect: () => projectActions.removeCardLink(card.id, link.id) } : null,
-    ].filter(Boolean), { label: menuLabel, anchor: menu }));
-    menu.setAttribute('aria-haspopup', 'menu');
-    return h('div', { class: 'klink' },
-      icon('link'),
-      h('span', { class: 'klink__body' },
-        url ? h('a', { class: 'klink__title', href: url, target: '_blank', rel: 'noopener noreferrer' }, shown) : h('span', { class: 'klink__title' }, shown),
-        link.title ? h('span', { class: 'klink__url' }, shortUrl(link.url)) : null),
-      menu);
-  });
-  return h('section', { class: 'kc__block', 'aria-label': t('projets.liens') },
-    h('h2', { class: 'kc__section' }, t('projets.liens'), links.length ? h('span', { class: 'kcount' }, String(links.length)) : null),
-    rows.length || can ? h('div', { class: 'group' },
-      rows,
-      can && links.length < LINKS_PER_CARD_MAX ? h('button', { class: 'klink klink--add', type: 'button', 'aria-haspopup': 'dialog', onClick: () => openCardLinkSheet(card.id) }, icon('plus'), t('projets.lien.ajouter')) : null)
-      : h('p', { class: 'kfield__empty kc__none' }, t('projets.lien.aucun')));
-}
+// Gestes des liens, pour la section « Pièces jointes » (card-photos.js)
+const LINK_ACTIONS = {
+  add: (cardId) => openCardLinkSheet(cardId),
+  edit: (cardId, link) => openCardLinkSheet(cardId, link),
+  copy: (url) => copyAddress(url),
+  remove: (cardId, linkId) => projectActions.removeCardLink(cardId, linkId),
+};
 
 async function copyAddress(url) {
   try {
@@ -607,9 +585,8 @@ export function renderProjectCard(projectId, cardId, onLeave) {
   const description = cardDescription({ cardId, getCard: () => found()?.card ?? null, canEdit, pc: false, scroll, onLeave });
   const head = h('div', { class: 'kc__head' });
   const fields = h('div', { class: 'group kfields' });
-  const links = h('div', { class: 'kc__links' });
-  // Photos (migration 60) : juste après la description
-  const photos = cardPhotosPart({ getFound: found });
+  // Pièces jointes (photos et liens) : juste après la description
+  const attachments = cardAttachmentsPart({ getFound: found, links: LINK_ACTIONS });
   const activity = cardActivity({ cardId, getFound: found, pc: false });
   onLeave(activity.stop);
   let built = false;
@@ -643,8 +620,7 @@ export function renderProjectCard(projectId, cardId, onLeave) {
       deadlinesOn(project) ? phoneField('calendar', t('projets.echeance'), dueValue(card, project)) : null,
       phoneField('tag', t('projets.etiquettes'), labelsValue(card, project)),
       project.priorityEnabled ? phoneField('flag', t('projets.priorite'), priorityValue(card, project)) : null);
-    replace(links, linksPart(card, project));
-    photos.draw();
+    attachments.draw();
     description.draw();
     activity.draw();
     scroll.classList.toggle('scroll--under-dock', !activity.compose.hidden);
@@ -652,7 +628,7 @@ export function renderProjectCard(projectId, cardId, onLeave) {
     // La description reste le même élément (pas redessinée pendant la saisie)
     if (!built) {
       built = true;
-      replace(body, title.el, head, fields, description.el, photos.el, links, activity.el);
+      replace(body, title.el, head, fields, description.el, attachments.el, activity.el);
     }
   };
   const idle = drawWhenIdle(body, draw);
@@ -705,9 +681,9 @@ export function openProjectCardPanel(projectId, cardId) {
   const description = cardDescription({ cardId, getCard: () => found()?.card ?? null, canEdit, pc: true, scroll: main, onLeave: (fn) => leaving.push(fn) });
   const sub = h('p', { class: 'kdialog__sub' });
   const readonly = h('div', {});
-  const links = h('div', { class: 'kc__links' });
-  const photos = cardPhotosPart({ getFound: found });
+  const attachments = cardAttachmentsPart({ getFound: found, links: LINK_ACTIONS });
   const activity = cardActivity({ cardId, getFound: found, pc: true });
+  let dialogEl = null;
   leaving.push(activity.stop);
   let built = false;
   let close = () => {};
@@ -727,14 +703,13 @@ export function openProjectCardPanel(projectId, cardId) {
     title.el.querySelector('h1')?.setAttribute('id', titleId);
     sub.textContent = wherePhrase(card, project);
     replace(readonly, readOnlyNote(card, project));
-    replace(links, linksPart(card, project));
-    photos.draw();
+    attachments.draw();
     description.draw();
     activity.draw();
     markCardRead(card);
     if (!built) {
       built = true;
-      replace(main, title.el, sub, readonly, description.el, photos.el, links, activity.el);
+      replace(main, title.el, sub, readonly, description.el, attachments.el, activity.el);
     }
     const section = (text) => h('h2', { class: 'kc__section' }, text);
     const actions = [
@@ -771,8 +746,28 @@ export function openProjectCardPanel(projectId, cardId) {
     }
   };
 
+  // Coller sans choisir d'endroit (card-paste.js) : un lien, un texte (fin
+  // de la description) ou une image (photo), pour qui peut modifier la
+  // carte, jamais quand un champ de saisie a le curseur
+  const onPaste = (event) => {
+    const target = event.target;
+    if (!dialogEl?.isConnected || pasteInField(target)) return;
+    if (!dialogEl.contains(target) && target !== document.body && target !== document.documentElement) return;
+    const f = found();
+    if (!f || !rightsOn(f.card, f.project).edit) return;
+    const data = event.clipboardData;
+    const image = [...(data?.files ?? [])].find((file) => file.type.startsWith('image/')) ?? null;
+    const text = data?.getData('text/plain') ?? '';
+    const kind = pasteKind({ hasImage: Boolean(image), text });
+    if (!kind) return;
+    event.preventDefault();
+    pasteInto(f.card, kind, { image, text });
+  };
+  document.addEventListener('paste', onPaste);
+  leaving.push(() => document.removeEventListener('paste', onPaste));
+
   const stop = onDataChange(draw);
-  const panel = openPanel(() => h('div', { class: 'kdialog', 'data-open-card': cardId, 'aria-labelledby': titleId, onKeydown: onKey }, main, side), {
+  const panel = openPanel(() => (dialogEl = h('div', { class: 'kdialog', 'data-open-card': cardId, 'aria-labelledby': titleId, onKeydown: onKey }, main, side)), {
     history: false, // l'adresse de la carte est déjà dans l'historique
     onClose: () => {
       stop();
@@ -787,4 +782,36 @@ export function openProjectCardPanel(projectId, cardId) {
   close = panel.close;
   draw();
   return panel;
+
+  // Ajoute ce qui a été collé, puis le dit, avec « Annuler »
+  async function pasteInto(card, kind, { image, text }) {
+    const cardId = card.id;
+    const undo = (onAction) => ({ action: t('projets.annuler'), onAction });
+    if (kind === 'link') {
+      if ((card.links ?? []).length >= LINKS_PER_CARD_MAX) return toast(t('projets.lien.limite', { max: LINKS_PER_CARD_MAX }));
+      const linkId = uuid();
+      await projectActions.addCardLink(cardId, { title: '', url: cleanLinkUrl(text) }, linkId);
+      return toast(t('projets.coller.lien'), undo(() => projectActions.removeCardLink(cardId, linkId)));
+    }
+    if (kind === 'photo') {
+      if ((card.photos ?? []).length >= PHOTOS_PER_CARD_MAX) return toast(t('projets.photo.limite', { max: PHOTOS_PER_CARD_MAX }));
+      const photoId = await attachments.addPhoto(image);
+      if (photoId) toast(t('projets.coller.photo'), undo(() => projectActions.removeCardPhoto(cardId, photoId)));
+      return undefined;
+    }
+    // Texte : à la fin de la description, jamais par-dessus une autre
+    // version (« À vérifier » d'abord réglé)
+    if (app.data.cardConflicts.get(cardId)) return toast(t('projets.coller.aVerifier'));
+    const before = card.description ?? '';
+    const next = appendedDescription(before, text);
+    if (next === null) return toast(t('projets.coller.tropLong'));
+    const outcome = await projectActions.saveCardDescription(cardId, { description: next, baseVersion: card.descriptionVersion });
+    if (outcome !== 'queued') return undefined;
+    return toast(t('projets.coller.texte'), undo(() => {
+      // Annuler : seulement si personne n'a changé la description depuis
+      const now = app.data.cards.get(cardId);
+      if (!now || now.description !== next) return toast(t('projets.coller.annulerImpossible'));
+      return projectActions.saveCardDescription(cardId, { description: before, baseVersion: now.descriptionVersion });
+    }));
+  }
 }

@@ -276,13 +276,15 @@ test('description « À vérifier » : gardée sur le téléphone, jamais effac�
 // --- Vérifications par lecture du code ---
 
 test('écrans de la carte : jamais de HTML ; liens ouverts dans un nouvel onglet avec rel="noopener noreferrer", adresse revérifiée ; nombres et repères lus', () => {
-  for (const file of ['public/js/screens/project-card.js', 'public/js/screens/card-description.js', 'public/js/screens/project.js', 'public/js/screens/home.js']) {
+  for (const file of ['public/js/screens/project-card.js', 'public/js/screens/card-description.js', 'public/js/screens/card-photos.js', 'public/js/screens/project.js', 'public/js/screens/home.js']) {
     const source = code(file);
     assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(source), file);
   }
+  // Liens : pastilles de « Pièces jointes » (card-photos.js, maquette B du 9 décembre 2026)
+  const attach = code('public/js/screens/card-photos.js');
+  assert.match(attach, /const url = cleanLinkUrl\(link\.url\);/);
+  assert.match(attach, /\? h\('a', \{ class: 'kchip__link', href: url, target: '_blank', rel: 'noopener noreferrer', title: shortUrl\(link\.url\) \}, icon\('link'\), text\)/);
   const card = code('public/js/screens/project-card.js');
-  assert.match(card, /const url = cleanLinkUrl\(link\.url\);/);
-  assert.match(card, /url \? h\('a', \{ class: 'klink__title', href: url, target: '_blank', rel: 'noopener noreferrer' \}, shown\)/);
   // « Fait » : une case (role="checkbox", aria-checked) ; sans droit, désactivée et annoncée
   assert.match(card, /h\('button', \{ class: 'kdone', type: 'button', role: 'checkbox', 'aria-checked': String\(done\)/);
   assert.match(card, /h\('span', \{ class: 'kdone', role: 'checkbox', 'aria-checked': String\(done\), 'aria-disabled': 'true' \}/);

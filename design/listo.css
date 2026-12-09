@@ -1747,6 +1747,10 @@ span.nf-task__box::after { display: none; }
 .kc .group { margin: 0; }
 .kfield { display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 10px 14px; border-bottom: 1px solid var(--color-border); }
 .kfield:last-child { border-bottom: 0; }
+/* Téléphone (maquette B du 9 décembre 2026, carte plus compacte) : chaque
+   champ sur une ligne, le nom à gauche (112 px), la valeur à droite */
+.kfields .kfield { flex-direction: row; align-items: center; gap: 12px; min-height: 52px; padding-top: 6px; padding-bottom: 6px; }
+.kfields .kfield__name { flex: 0 0 112px; min-width: 0; }
 .kfield__name { display: flex; flex: none; align-items: center; gap: 6px; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-2); }
 .kfield__name .icon { width: 16px; height: 16px; }
 .kfield__value { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; font-weight: 500; }
@@ -2763,27 +2767,47 @@ span.nf-task__box::after { display: none; }
 
 /* 16.71 Photos d'une carte de projet (8 décembre 2026, migration 60 ;
    screens/card-photos.js) : section « Photos · 3 » après la description.
-   - .kphotos : vignettes carrées, trois par ligne (quatre dans la fenêtre
-     de l'ordinateur) ; .kphoto--add : la case « Ajouter » en pointillés ;
+   - .kphotos : vignettes carrées à la suite (72 px ; 88 px dans la
+     fenêtre de l'ordinateur), dans « Pièces jointes » (16.72) ;
      .kphoto.is-waiting : photo pas encore envoyée (« En attente », écrit,
      avec l'icône du nuage barré, jamais la couleur seule).
    - .kphotos__full : « 10 photos au plus par carte. »
    - .lightbox--gallery (openGallery, ui.js) : plein écran à plusieurs
      photos, « Photo 2 sur 3 », flèches .lightbox__nav (ordinateur ; cachées
      sur le téléphone, où l'on glisse), points .lightbox__dots. */
-.kphotos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kphotos { display: flex; flex-wrap: wrap; gap: 8px; }
 .kphotos[hidden] { display: none; }
-.app--pc .kdialog .kphotos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.kphoto { position: relative; display: block; aspect-ratio: 1; padding: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-neutral-soft); }
+.kphoto { position: relative; display: block; flex: none; width: 72px; height: 72px; padding: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-neutral-soft); }
 .kphoto .photo { display: block; width: 100%; height: 100%; object-fit: cover; }
-.kphoto--add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 2px dashed var(--color-border); background: transparent; color: var(--color-accent-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; }
-.kphoto--add .icon { width: 26px; height: 26px; }
-.kphoto--add:disabled { opacity: 0.5; }
 .kphoto.is-waiting .photo { opacity: 0.75; }
-.kphoto__wait { position: absolute; inset: auto 6px 6px; display: flex; align-items: center; justify-content: center; gap: 4px; height: 26px; border-radius: 8px; background: color-mix(in srgb, var(--color-inverse-bg) 82%, transparent); color: var(--color-inverse-text); font-size: 12px; font-weight: 600; }
+.app--pc .kdialog .kphoto { width: 88px; height: 88px; }
+.kphoto__wait { position: absolute; inset: auto 4px 4px; display: flex; align-items: center; justify-content: center; gap: 4px; height: 26px; border-radius: 8px; background: color-mix(in srgb, var(--color-inverse-bg) 82%, transparent); color: var(--color-inverse-text); font-size: 12px; font-weight: 600; }
 .kphoto__wait .icon { width: 14px; height: 14px; }
 .kphotos__full { margin: 8px 2px 0; color: var(--color-text-2); font-size: var(--text-sm); }
-.kc__photos > .field__hint, .kc__photos > .field__error { margin: 8px 2px 0; }
+.kc__attach > .field__hint, .kc__attach > .field__error { margin: 8px 2px 0; }
+
+/* 16.72 Pièces jointes d'une carte (maquette B du 9 décembre 2026, carte
+   plus compacte ; screens/card-photos.js) : photos et liens dans une seule
+   section, après la description (téléphone ; partie gauche de la fenêtre
+   de l'ordinateur).
+   - .kc__sectionbar : le titre « Pièces jointes · 5 » et un seul
+     « + Ajouter » (.kadd, menu Photo / Lien) ;
+   - .kphotos : les vignettes à la suite (72 px, 88 px sur ordinateur) ;
+   - .kchips, .kchip : un lien par pastille ; .kchip__link (icône et titre,
+     ouvre le lien ; zone touchée de 44 px de haut) et .kchip__more (⋮). */
+.kc__attach { display: flex; flex-direction: column; gap: 10px; }
+.kc__sectionbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 4px 2px 0; }
+.kc__sectionbar .kc__section { margin: 0; }
+.kchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.kchips[hidden] { display: none; }
+.kchip { display: inline-flex; align-items: center; max-width: 100%; height: 36px; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface); }
+.kchip__link { position: relative; display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 100%; padding: 0 4px 0 12px; color: var(--color-accent-ink); font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
+.kchip__link::after { content: ""; position: absolute; inset: -4px 0; }
+.kchip__link .icon { flex: none; width: 18px; height: 18px; }
+.kchip__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kchip .kchip__more { position: relative; width: 32px; height: 32px; margin-right: 2px; border-radius: 50%; color: var(--color-text-2); }
+.kchip .kchip__more::after { content: ""; position: absolute; inset: -6px -2px; }
+.kchip .kchip__more .icon { width: 18px; height: 18px; }
 .lightbox--gallery .lightbox__stage { position: relative; }
 .lightbox__nav { position: absolute; top: 50%; display: none; width: 48px; height: 48px; place-items: center; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--lb-fg) 14%, transparent); color: var(--lb-fg); transform: translateY(-50%); }
 .lightbox__nav--prev { left: 24px; }

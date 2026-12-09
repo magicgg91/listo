@@ -1499,6 +1499,27 @@ export const MIGRATIONS = [
     `);
     cardEventsPhotoMigration(db);
   },
+
+  // Migration 61 (9 décembre 2026) : réglages de la connexion par un
+  // fournisseur d'identité choisis par l'Admin (Administration › Connexion,
+  // server/oidc-settings.js). Une seule ligne. Le compose passe avant eux.
+  // Jamais la clé secrète du client ici : elle reste dans
+  // secrets/oidc-client-secret ; secret_at dit seulement quand elle a été
+  // enregistrée depuis l'écran.
+  (db) => {
+    db.exec(`
+      CREATE TABLE oidc_settings (
+        id          INTEGER PRIMARY KEY CHECK (id = 1),
+        enabled     INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0, 1)),
+        issuer      TEXT    NOT NULL DEFAULT '' CHECK (length(issuer) <= 300),
+        client_id   TEXT    NOT NULL DEFAULT '' CHECK (length(client_id) <= 100),
+        button_name TEXT    NOT NULL DEFAULT '' CHECK (length(button_name) <= 30),
+        secret_at   TEXT,
+        updated_at  TEXT    NOT NULL,
+        updated_by  INTEGER REFERENCES users(id) ON DELETE SET NULL
+      );
+    `);
+  },
 ];
 
 // Migration 60 : la table card_events recréée pour accepter les types

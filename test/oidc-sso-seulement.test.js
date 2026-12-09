@@ -54,8 +54,8 @@ const journal = (app, event) => app.logs.filter((line) => line.includes('[journa
 
 test('migration 51 : une colonne sso_only, 0 au départ, 0 ou 1 seulement ; une base d\'avant migre sans rien changer', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 60);
-  assert.equal(schemaVersion(db), 60);
+  assert.equal(MIGRATIONS.length, 61);
+  assert.equal(schemaVersion(db), 61);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.equal(db.prepare('SELECT sso_only FROM users WHERE id = ?').pluck().get(id), 0);
   assert.throws(() => db.prepare('UPDATE users SET sso_only = 2 WHERE id = ?').run(id), /CHECK/);
@@ -68,7 +68,7 @@ test('migration 51 : une colonne sso_only, 0 au départ, 0 ou 1 seulement ; une 
   old.close();
   const migrated = openDatabase(file);
   t.after(() => migrated.close());
-  assert.equal(schemaVersion(migrated), 60);
+  assert.equal(schemaVersion(migrated), 61);
   const after = migrated.prepare('SELECT * FROM users').all();
   assert.deepEqual(after.map(({ sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, ...rest }) => rest), before);
   assert.deepEqual(after.map((user) => user.sso_only), [0]);
@@ -461,7 +461,8 @@ test('écrans : section « Connexion » (fournisseur activé seulement), choix p
 
 test('textes : français et anglais, nom du fournisseur par {provider}, jamais « Authelia » ; aide dans les deux langues', () => {
   const keys = Object.keys(fr).filter((key) => key.startsWith('administration.connexion') || ['comptes.connexion.fournisseurSeulement', 'comptes.connexion.invalide', 'comptes.connexion.serveurFournisseur', 'comptes.connexion.soiMeme', 'comptes.connexion.dernierAdmin', 'comptes.motDePasse.fournisseurSeulement'].includes(key));
-  assert.equal(keys.length, 21);
+  // 21 textes du choix par compte, plus ceux de l'onglet Administration › Connexion (9 décembre 2026)
+  assert.equal(keys.length, 85);
   for (const key of keys) {
     assert.ok(en[key], key);
     assert.doesNotMatch(fr[key] + en[key], /Authelia/, key);

@@ -2823,6 +2823,23 @@ span.nf-task__box::after { display: none; }
    elle (la visionneuse est au niveau 20, menus et fenêtres au niveau 11) */
 .lightbox--gallery ~ .scrim, .lightbox--gallery ~ .menu, .lightbox--gallery ~ .dialog, .lightbox--gallery ~ .pc-modal { z-index: 21; }
 
+/* 16.73 Administration › Connexion (9 décembre 2026, maquettes validées,
+   carte « Administration : régler la connexion par fournisseur d'identité ») :
+   formulaire de la connexion par un fournisseur d'identité ; deux colonnes
+   sur ordinateur (réglages à gauche, adresse de retour, test et connexion
+   par mot de passe à droite) ; verrou « Réglé dans le compose » ;
+   Enregistrer et Tester côte à côte, à droite, sur ordinateur. */
+.oidc-form { padding: 16px var(--space-2) 24px; }
+.oidc-col { display: flex; flex-direction: column; gap: var(--space-2); }
+.oidc-col[hidden] { display: none; }
+.oidc-lock { display: flex; align-items: center; gap: 6px; }
+.secret__value.oidc-url { font: 500 var(--text-sm) var(--font-mono); letter-spacing: 0; user-select: all; }
+.app--pc .oidc-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 40px; align-items: start; padding: 16px 0 24px; }
+.app--pc .oidc-form--off { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+.app--pc .oidc-col--side { padding-top: 34px; }
+.app--pc .footer.oidc-footer { flex-direction: row-reverse; justify-content: flex-start; }
+.app--pc .footer.oidc-footer .btn--block { width: auto; min-width: 160px; }
+
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }
 .stage__row[data-theme="dark"] { --stage: #060A12; }

@@ -24,9 +24,7 @@
 
 import fs from 'node:fs';
 import express from 'express';
-import { verifyPassword, PASSWORD_MAX } from '../passwords.js';
-import { attemptKeys } from '../auth.js';
-import { checkSecondFactor } from '../twofactor.js';
+import { createPasswordCheck } from '../reconfirm.js';
 import { OAuthError, SCOPES, PKCE_CHALLENGE, parseScope, withParams, REQUEST_ID } from '../oauth.js';
 import { requestLocale } from '../locale.js';
 import { allowedFromRow } from '../features.js';
@@ -34,7 +32,6 @@ import { allowedFromRow } from '../features.js';
 const PAGES = new URL('../pages/', import.meta.url);
 // Noms des messages de l'écran « Autoriser un assistant IA »
 // (public/js/i18n/fr/autorisation.js), traduits par req.t
-const BLOCKED = 'autorisation.tropDeTentatives';
 const EXPIRED = 'autorisation.demandeExpiree';
 const MAX_STATE = 500;
 const MAX_LISTS = 200;
@@ -193,7 +190,7 @@ const consentError = (req, error) => (error.key ? req.t(error.key, error.params)
 // --- Écran « Autoriser un assistant IA » (session exigée, montée dans /api) ---
 export function oauthConsentRoutes(ctx) {
   const router = express.Router();
-  const { oauth, limiter, audit } = ctx;
+  const { oauth, audit } = ctx;
 
   const findRequest = (req, res) => {
     const request = REQUEST_ID.test(req.params.id) ? oauth.findRequest(req.params.id) : null;
@@ -210,40 +207,8 @@ export function oauthConsentRoutes(ctx) {
   };
 
   // Mot de passe (et code 2FA) redemandés : accord d'une demande, ou
-  // élargissement d'une connexion. Même limitation des tentatives que la
-  // connexion (5 échecs en 15 min). Renvoie true, ou a déjà répondu.
-  // step : étape écrite dans le journal (en anglais)
-  async function passwordConfirmed(req, res, step) {
-    const { password, code } = req.body ?? {};
-    const user = req.user;
-    if (typeof password !== 'string' || !password || password.length > PASSWORD_MAX) {
-      res.status(400).json({ error: req.t('autorisation.saisirMotDePasse') });
-      return false;
-    }
-    if (user.totp_enabled === 1 && (typeof code !== 'string' || !code.trim())) {
-      res.status(400).json({ error: req.t('autorisation.saisirCode') });
-      return false;
-    }
-    const keys = attemptKeys(req, user.username);
-    if (limiter.isBlocked(keys)) {
-      audit('login_blocked', { user: user.username, ip: req.ip, step });
-      res.status(429).json({ error: req.t(BLOCKED) });
-      return false;
-    }
-    limiter.fail(keys); // compté d'avance, remis à zéro en cas de succès
-    if (!(await verifyPassword(password, user.password_hash))) {
-      audit('password_refused', { user: user.username, ip: req.ip, step });
-      res.status(403).json({ error: req.t('autorisation.motDePasseIncorrect') });
-      return false;
-    }
-    if (user.totp_enabled === 1 && !checkSecondFactor(ctx, user, code)) {
-      audit('login_failure', { user: user.username, ip: req.ip, step: `${step}, 2fa` });
-      res.status(403).json({ error: req.t('autorisation.codeIncorrect') });
-      return false;
-    }
-    limiter.reset(keys);
-    return true;
-  }
+  // élargissement d'une connexion (server/reconfirm.js)
+  const passwordConfirmed = createPasswordCheck(ctx);
 
   // Choix des listes envoyé par l'écran : 'all', ou des identifiants de
   // listes dont le compte est membre. Renvoie { allLists, listIds } ou une

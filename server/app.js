@@ -45,6 +45,7 @@ import { referenceRoutes } from './routes/references.js';
 import { createOAuthService } from './oauth.js';
 import { fetchClientMetadata } from './oauth-clients.js';
 import { createOidc, fetchOidc } from './oidc.js';
+import { createOidcSettings } from './oidc-settings.js';
 import { localeMiddleware, requestLocale } from './locale.js';
 import { oauthRoutes, oauthConsentRoutes } from './routes/oauth.js';
 import { mcpRoutes } from './mcp.js';
@@ -146,7 +147,7 @@ export const APP_PERMISSIONS_POLICY = PERMISSIONS_POLICY.replace('microphone=()'
 //   la remplacent : aucun vrai réseau)
 // - oidcRequest : appels vers le fournisseur d'identité (connexion OIDC ; les tests la
 //   remplacent : aucun vrai réseau) ; oidcClientSecret : clé secrète du
-//   client (secrets/oidc-client-secret, lue par index.js), LISTO_OIDC=on seulement
+//   client (secrets/oidc-client-secret, lue par index.js ; '' si elle manque)
 export function createApp({
   db,
   config = loadConfig({}),
@@ -238,9 +239,21 @@ export function createApp({
   // notify.js) : toujours actif, pour remplir la page Notifications ; le
   // téléphone n'est prévenu qu'avec LISTO_PUSH=on (ctx.push)
   ctx.notify = createNotifier(ctx);
-  // Connexion avec le fournisseur d'identité (voir oidc.js) : seulement avec LISTO_OIDC=on.
-  // Coupée : aucun service, aucune demande sortante, ses adresses en 404.
-  ctx.oidc = config.oidc ? createOidc(ctx, { request: oidcRequest, clientSecret: oidcClientSecret }) : null;
+  // Connexion avec le fournisseur d'identité (voir oidc.js) : réglée dans le
+  // compose (LISTO_OIDC=on…) ou par l'Admin (Administration › Connexion,
+  // server/oidc-settings.js, le compose passant d'abord). Désactivée : aucun
+  // service, aucune demande sortante, ses adresses en 404.
+  // ctx.reloadOidc() recopie les réglages dans config et refait le service,
+  // sans redémarrer Listo (les connexions en cours chez le fournisseur sont
+  // alors à recommencer). Renvoie le problème qui l'empêche de marcher, ou null.
+  ctx.oidcRequest = oidcRequest;
+  ctx.oidcSettings = createOidcSettings(ctx, { secret: oidcClientSecret });
+  ctx.reloadOidc = () => {
+    const problem = ctx.oidcSettings.apply();
+    ctx.oidc = config.oidc ? createOidc(ctx, { request: oidcRequest, clientSecret: ctx.oidcSettings.secret() }) : null;
+    return problem;
+  };
+  ctx.oidcProblem = ctx.reloadOidc();
   // Identifiant opaque de la version installée (null en développement) : le
   // téléphone le compare à celui de son code pour savoir s'il doit recharger
   // la page (voir public/js/freshness.js). Jamais le commit lui-même.
@@ -310,7 +323,8 @@ export function createApp({
 
   // /oidc/connexion et /oidc/retour : connexion avec le fournisseur d'identité (navigateur,
   // sans session). Désactivée : 404.
-  if (ctx.oidc) app.use(ctx.oidc.router);
+  // Relues à chaque demande : le service change quand l'Admin règle la connexion.
+  app.use((req, res, next) => (ctx.oidc ? ctx.oidc.router(req, res, next) : next()));
 
   // --- API ---
   const api = express.Router();
@@ -334,7 +348,7 @@ export function createApp({
   api.use(publicAuthRoutes(ctx));
   // « Relier votre compte » (compte Admin, première connexion avec le
   // fournisseur d'identité ; LISTO_OIDC=on seulement)
-  if (ctx.oidc) api.use(ctx.oidc.apiRouter);
+  api.use((req, res, next) => (ctx.oidc ? ctx.oidc.apiRouter(req, res, next) : next()));
 
   // Tout le reste exige d'être connecté, avec un mot de passe à jour
   api.use(requireAuth);

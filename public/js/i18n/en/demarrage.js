@@ -16,6 +16,7 @@ export default {
   'demarrage.push.fichierInvalide': 'The file {path} is invalid. Restore its backup copy, or delete it to create new keys (each device will then have to turn notifications on again, or will subscribe again by itself the next time Listo is opened).',
   'demarrage.oidc.secretManquant': 'LISTO_OIDC=on needs the client secret in {path} (a single line, the same as in the identity provider configuration).',
   'demarrage.oidc.active': 'Sign-in with {name} enabled: {issuer}',
+  'demarrage.oidc.empechee': 'Sign-in with an identity provider is enabled but blocked (client secret missing or address refused): see Settings › Administration › Sign-in.',
   // Encadré du code de démarrage
   'demarrage.code.titre': '  No account exists yet. Setup code:',
   'demarrage.code.consigne': '  Enter it on the first sign-in screen to create the\n  Admin account. It can only be used once.',

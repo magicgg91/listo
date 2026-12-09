@@ -423,6 +423,13 @@ export default {
   'projets.piecesJointes.ajouter.label': 'Ajouter une pièce jointe',
   'projets.piecesJointes.photo': 'Photo',
   'projets.piecesJointes.lien': 'Lien',
+  // Coller dans une carte ouverte, sur ordinateur (9 décembre 2026, card-paste.js)
+  'projets.coller.lien': 'Lien ajouté',
+  'projets.coller.photo': 'Photo ajoutée',
+  'projets.coller.texte': 'Texte ajouté à la description',
+  'projets.coller.aVerifier': 'La description est à vérifier : choisissez d\'abord une version.',
+  'projets.coller.tropLong': 'Texte trop long pour la description.',
+  'projets.coller.annulerImpossible': 'La description a changé entre-temps : rien n\'est annulé.',
   'projets.photo.choisir': 'Photo de la carte',
   'projets.photo.ouvrir': 'Photo {n}, agrandir',
   'projets.photo.ouvrir.attente': 'Photo {n}, en attente d\'envoi, agrandir',

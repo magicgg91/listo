@@ -65,7 +65,7 @@ import { cleanReminders, withoutTimeRules, remindersSummary } from '../reminders
 import { remindersField, customReminderPanel } from './reminders-field.js';
 import {
   projectRights, cleanCardTitle, cleanLinkUrl, cleanLinkTitle, assignableRole, isCardPriority, CARD_PRIORITIES, deadlinesOn,
-  CARD_TITLE_MAX, LABELS_PER_CARD_MAX, ASSIGNEES_MAX, LINKS_PER_CARD_MAX, LINK_TITLE_MAX, LINK_URL_MAX,
+  CARD_TITLE_MAX, LABELS_PER_CARD_MAX, ASSIGNEES_MAX, LINKS_PER_CARD_MAX, LINK_TITLE_MAX, LINK_URL_MAX, PHOTOS_PER_CARD_MAX,
 } from '../projects.js';
 import * as projectActions from '../project-actions.js';
 import { singleKeysOn, keycap } from '../shortcuts.js';
@@ -75,6 +75,8 @@ import { openLabelSheet } from './project-settings.js';
 import { cardDescription } from './card-description.js';
 import { cardActivity } from './card-activity.js';
 import { cardAttachmentsPart } from './card-photos.js';
+import { pasteKind, appendedDescription, pasteInField } from '../card-paste.js';
+import { uuid } from '../api.js';
 import { inboxRowsFor } from '../store.js';
 import * as actions from '../actions.js';
 
@@ -681,6 +683,7 @@ export function openProjectCardPanel(projectId, cardId) {
   const readonly = h('div', {});
   const attachments = cardAttachmentsPart({ getFound: found, links: LINK_ACTIONS });
   const activity = cardActivity({ cardId, getFound: found, pc: true });
+  let dialogEl = null;
   leaving.push(activity.stop);
   let built = false;
   let close = () => {};
@@ -743,8 +746,28 @@ export function openProjectCardPanel(projectId, cardId) {
     }
   };
 
+  // Coller sans choisir d'endroit (card-paste.js) : un lien, un texte (fin
+  // de la description) ou une image (photo), pour qui peut modifier la
+  // carte, jamais quand un champ de saisie a le curseur
+  const onPaste = (event) => {
+    const target = event.target;
+    if (!dialogEl?.isConnected || pasteInField(target)) return;
+    if (!dialogEl.contains(target) && target !== document.body && target !== document.documentElement) return;
+    const f = found();
+    if (!f || !rightsOn(f.card, f.project).edit) return;
+    const data = event.clipboardData;
+    const image = [...(data?.files ?? [])].find((file) => file.type.startsWith('image/')) ?? null;
+    const text = data?.getData('text/plain') ?? '';
+    const kind = pasteKind({ hasImage: Boolean(image), text });
+    if (!kind) return;
+    event.preventDefault();
+    pasteInto(f.card, kind, { image, text });
+  };
+  document.addEventListener('paste', onPaste);
+  leaving.push(() => document.removeEventListener('paste', onPaste));
+
   const stop = onDataChange(draw);
-  const panel = openPanel(() => h('div', { class: 'kdialog', 'data-open-card': cardId, 'aria-labelledby': titleId, onKeydown: onKey }, main, side), {
+  const panel = openPanel(() => (dialogEl = h('div', { class: 'kdialog', 'data-open-card': cardId, 'aria-labelledby': titleId, onKeydown: onKey }, main, side)), {
     history: false, // l'adresse de la carte est déjà dans l'historique
     onClose: () => {
       stop();
@@ -759,4 +782,36 @@ export function openProjectCardPanel(projectId, cardId) {
   close = panel.close;
   draw();
   return panel;
+
+  // Ajoute ce qui a été collé, puis le dit, avec « Annuler »
+  async function pasteInto(card, kind, { image, text }) {
+    const cardId = card.id;
+    const undo = (onAction) => ({ action: t('projets.annuler'), onAction });
+    if (kind === 'link') {
+      if ((card.links ?? []).length >= LINKS_PER_CARD_MAX) return toast(t('projets.lien.limite', { max: LINKS_PER_CARD_MAX }));
+      const linkId = uuid();
+      await projectActions.addCardLink(cardId, { title: '', url: cleanLinkUrl(text) }, linkId);
+      return toast(t('projets.coller.lien'), undo(() => projectActions.removeCardLink(cardId, linkId)));
+    }
+    if (kind === 'photo') {
+      if ((card.photos ?? []).length >= PHOTOS_PER_CARD_MAX) return toast(t('projets.photo.limite', { max: PHOTOS_PER_CARD_MAX }));
+      const photoId = await attachments.addPhoto(image);
+      if (photoId) toast(t('projets.coller.photo'), undo(() => projectActions.removeCardPhoto(cardId, photoId)));
+      return undefined;
+    }
+    // Texte : à la fin de la description, jamais par-dessus une autre
+    // version (« À vérifier » d'abord réglé)
+    if (app.data.cardConflicts.get(cardId)) return toast(t('projets.coller.aVerifier'));
+    const before = card.description ?? '';
+    const next = appendedDescription(before, text);
+    if (next === null) return toast(t('projets.coller.tropLong'));
+    const outcome = await projectActions.saveCardDescription(cardId, { description: next, baseVersion: card.descriptionVersion });
+    if (outcome !== 'queued') return undefined;
+    return toast(t('projets.coller.texte'), undo(() => {
+      // Annuler : seulement si personne n'a changé la description depuis
+      const now = app.data.cards.get(cardId);
+      if (!now || now.description !== next) return toast(t('projets.coller.annulerImpossible'));
+      return projectActions.saveCardDescription(cardId, { description: before, baseVersion: now.descriptionVersion });
+    }));
+  }
 }

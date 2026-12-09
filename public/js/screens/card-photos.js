@@ -135,24 +135,28 @@ export function cardAttachmentsPart({ getFound, links: linkActions }) {
     gallery?.redraw();
   }
 
-  // Photo prise ou choisie : réduite ici, puis mise en file d'attente
+  // Photo prise, choisie ou collée : réduite ici, puis mise en file
+  // d'attente. Renvoie l'identifiant de la photo ajoutée, ou null (erreur
+  // écrite sous les pièces jointes).
   async function sendPhoto(file) {
     const found = getFound();
-    if (!canEdit(found) || busy) return;
+    if (!canEdit(found) || busy) return null;
     error.hidden = true;
     busy = true;
     draw();
+    let photoId = null;
     try {
       const jpeg = await shrinkPhoto(file);
       const now = getFound();
       if (!canEdit(now) || photosOf(now).length >= PHOTOS_PER_CARD_MAX) throw new PhotoError(t('ops.photosCarteLimite', { max: PHOTOS_PER_CARD_MAX }));
-      await projectActions.addCardPhoto(now.card.id, jpeg);
+      photoId = await projectActions.addCardPhoto(now.card.id, jpeg);
     } catch (err) {
       error.textContent = err instanceof PhotoError ? err.message : errorMessage(err);
       error.hidden = false;
     }
     busy = false;
     draw();
+    return photoId;
   }
 
   // --- Plein écran ---
@@ -197,7 +201,8 @@ export function cardAttachmentsPart({ getFound, links: linkActions }) {
   }
 
   draw();
-  return { el, draw };
+  // addPhoto : une image collée dans la carte ouverte (ordinateur)
+  return { el, draw, addPhoto: (file) => sendPhoto(file) };
 }
 
 // « Ajoutée par Léa · il y a 5 min » ; une photo pas encore envoyée : « En

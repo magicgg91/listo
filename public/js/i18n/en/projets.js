@@ -421,6 +421,13 @@ export default {
   'projets.piecesJointes.ajouter.label': 'Add an attachment',
   'projets.piecesJointes.photo': 'Photo',
   'projets.piecesJointes.lien': 'Link',
+  // Pasting into an open card, on a computer (9 December 2026, card-paste.js)
+  'projets.coller.lien': 'Link added',
+  'projets.coller.photo': 'Photo added',
+  'projets.coller.texte': 'Text added to the description',
+  'projets.coller.aVerifier': 'The description needs checking: choose a version first.',
+  'projets.coller.tropLong': 'Text too long for the description.',
+  'projets.coller.annulerImpossible': 'The description has changed in the meantime: nothing was undone.',
   'projets.photo.choisir': 'Card photo',
   'projets.photo.ouvrir': 'Photo {n}, enlarge',
   'projets.photo.ouvrir.attente': 'Photo {n}, waiting to upload, enlarge',

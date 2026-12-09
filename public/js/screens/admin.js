@@ -15,6 +15,8 @@
 //     les listes de courses, changer son rayon habituel, ou le retirer des
 //     suggestions. (Son identifiant interne reste « noms », comme les
 //     routes /api/admin/names.)
+// - Connexion (9 décembre 2026, admin-oidc.js) : la connexion par un
+//   fournisseur d'identité réglée depuis l'interface ;
 // - Étiquettes (24 novembre 2026, maquette p2) : les étiquettes des notes,
 //   communes à tout le foyer, avec leur nombre de notes ; renommer et
 //   changer la couleur (une feuille : nom et palette), supprimer (avec
@@ -37,6 +39,7 @@ import { itemWords, countItems } from '../words.js';
 import { t, compareText } from '../i18n.js';
 import { labelChip, labelPalette } from './note-labels.js';
 import { cleanLabelName, labelNameProblem, sortLabels, LABEL_NAME_MAX } from '../labels.js';
+import { loadOidc } from './admin-oidc.js';
 
 // Mot des listes de courses (words.js) : « article », « articles »
 const ITEM = itemWords(true);
@@ -57,6 +60,8 @@ const TABS = [
   { key: 'comptes', get label() { return t('administration.onglets.comptes'); } },
   { key: 'courses', get label() { return t('administration.onglets.courses'); } },
   { key: 'etiquettes', get label() { return t('administration.onglets.etiquettes'); } },
+  // Connexion par fournisseur d'identité (9 décembre 2026, admin-oidc.js)
+  { key: 'connexion', get label() { return t('administration.onglets.connexion'); } },
 ];
 
 // Dernier choix de « Courses », retrouvé en revenant sur l'onglet pendant la
@@ -103,7 +108,9 @@ export function renderAdmin(tabKey, onLeave, { accountId = null } = {}) {
   requestAnimationFrame(() => tabs.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
 
   const panel = h('div', { class: 'body admin-list' });
-  const footer = h('div', { class: 'footer', hidden: tab.key !== 'comptes' });
+  // Barre du bas : « Comptes » (Nouveau compte) et « Connexion » (Enregistrer, Tester)
+  const withFooter = tab.key === 'comptes' || tab.key === 'connexion';
+  const footer = h('div', { class: 'footer', hidden: !withFooter });
   // Ordinateur, onglet « Comptes » : « 6 comptes · 2 invités » sous le titre
   // (maquette design/comptes pc-admin-comptes-1) ; rien sur le téléphone
   const sub = onPc() && tab.key === 'comptes' ? h('p', { class: 'topbar__sub' }) : null;
@@ -114,6 +121,7 @@ export function renderAdmin(tabKey, onLeave, { accountId = null } = {}) {
   const load = () => {
     if (tab.key === 'comptes') return loadUsers(panel, footer, () => alive, { selectedId: accountId === null ? null : Number(accountId), sub });
     if (tab.key === 'etiquettes') return loadLabels(panel, () => alive);
+    if (tab.key === 'connexion') return loadOidc(panel, footer, () => alive);
     if (tab.key === 'noms') return loadNames(panel, () => alive);
     return loadReferences(tab, panel, () => alive);
   };
@@ -132,7 +140,7 @@ export function renderAdmin(tabKey, onLeave, { accountId = null } = {}) {
   };
   const onOnline = () => {
     if (alive) {
-      footer.hidden = tab.key !== 'comptes';
+      footer.hidden = !withFooter;
       load();
     }
   };

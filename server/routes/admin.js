@@ -20,6 +20,7 @@ import { adminUserRoutes } from './admin-users.js';
 import { adminReferenceRoutes } from './admin-references.js';
 import { adminNameRoutes } from './admin-names.js';
 import { adminLabelRoutes } from './labels.js';
+import { adminOidcRoutes } from './admin-oidc.js';
 
 export function adminRoutes(ctx) {
   const router = express.Router();
@@ -28,6 +29,8 @@ export function adminRoutes(ctx) {
   router.use(adminReferenceRoutes(ctx));
   router.use(adminNameRoutes(ctx));
   router.use(adminLabelRoutes(ctx)); // jamais le contenu d'une note : des noms et des nombres
+  // Connexion par fournisseur d'identité réglée depuis l'interface
+  router.use(adminOidcRoutes(ctx));
   // Jamais d'erreur : en cas de panne, l'état vaut « indisponible »
   router.get('/update-check', async (req, res) => {
     res.json(await ctx.updates.status({ force: req.query.force === '1' }));

@@ -69,6 +69,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // Messages de l'écran de connexion (public/js/screens/login.js) : seul ce
 // mot-clé passe dans l'adresse, jamais un texte venu du fournisseur d'identité
 export const OIDC_OUTCOMES = ['annulee', 'erreur', 'expiree', 'indisponible', 'refuse', 'demande', 'attente', 'refusee', 'complet', 'code', 'relier', 'confirme', 'non-confirme'];
+// Clé de la reconfirmation pour Administration › Connexion (jamais
+// confondue avec une demande : « : » n'est pas permis dans REQUEST_ID)
+export const ADMIN_CONFIRM_KEY = 'administration:oidc';
 const CONFIRM_MS = 5 * 60 * 1000;      // reconfirmation pour un assistant IA : valable 5 minutes, une fois
 
 // --- Appels vers le fournisseur d'identité (les tests les remplacent : aucun vrai réseau) ---
@@ -119,6 +122,48 @@ function decodePart(part) {
     return JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
   } catch {
     throw new Error('malformed token');
+  }
+}
+
+// Description du fournisseur d'identité (/.well-known/openid-configuration),
+// vérifiée : même émetteur que celui réglé, toutes ses adresses sur son site.
+// Renvoie { authorization_endpoint, token_endpoint, jwks_uri,
+// userinfo_endpoint } ou lance une erreur (message en anglais, pour le
+// journal ; jamais un texte venu du fournisseur).
+export async function discoverProvider(request, issuerUrl) {
+  const issuer = withoutSlash(issuerUrl);
+  const { status, json } = await request(`${issuer}/.well-known/openid-configuration`);
+  if (status !== 200 || !json || typeof json !== 'object') throw new ProviderError('unreachable', `unreadable identity provider metadata (HTTP ${status})`);
+  if (withoutSlash(json.issuer) !== issuer) throw new ProviderError('issuer', 'issuer differs from LISTO_OIDC_ISSUER');
+  const value = {};
+  for (const key of ['authorization_endpoint', 'token_endpoint', 'jwks_uri', 'userinfo_endpoint']) {
+    const url = sameOriginUrl(json[key], issuer);
+    if (!url) throw new ProviderError('addresses', `${key} missing or outside the identity provider site`);
+    value[key] = url.href;
+  }
+  return value;
+}
+
+// Erreur de description du fournisseur : kind (unreachable, issuer,
+// addresses, keys) sert au bouton « Tester » de l'Administration
+export class ProviderError extends Error {
+  constructor(kind, message) {
+    super(message);
+    this.kind = kind;
+  }
+}
+
+// Bouton « Tester » (Administration › Connexion) : description du
+// fournisseur et ses clés publiques lisibles ? Renvoie null si tout va
+// bien, sinon unreachable, issuer, addresses ou keys. Rien n'est gardé.
+export async function probeProvider(request, issuerUrl) {
+  try {
+    const meta = await discoverProvider(request, issuerUrl);
+    const { status, json } = await request(meta.jwks_uri);
+    if (status !== 200 || !Array.isArray(json?.keys) || !json.keys.length) return 'keys';
+    return null;
+  } catch (err) {
+    return err instanceof ProviderError ? err.kind : 'unreachable';
   }
 }
 
@@ -197,18 +242,11 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
 
   const nowMs = () => ctx.now();
 
-  // Description du fournisseur d'identité (/.well-known/openid-configuration), vérifiée
+  // Description du fournisseur d'identité (/.well-known/openid-configuration),
+  // vérifiée (discoverProvider), gardée une heure
   async function discover() {
     if (metadata && metadata.expiresAt > nowMs()) return metadata.value;
-    const { status, json } = await request(`${issuer}/.well-known/openid-configuration`);
-    if (status !== 200 || !json || typeof json !== 'object') throw new Error(`unreadable identity provider metadata (HTTP ${status})`);
-    if (withoutSlash(json.issuer) !== issuer) throw new Error('issuer differs from LISTO_OIDC_ISSUER');
-    const value = {};
-    for (const key of ['authorization_endpoint', 'token_endpoint', 'jwks_uri', 'userinfo_endpoint']) {
-      const url = sameOriginUrl(json[key], issuer);
-      if (!url) throw new Error(`${key} missing or outside the identity provider site`);
-      value[key] = url.href;
-    }
+    const value = await discoverProvider(request, issuer);
     metadata = { value, expiresAt: nowMs() + METADATA_MS };
     return value;
   }
@@ -320,7 +358,10 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
   //   puis l'écran d'autorisation reprend ;
   // - modifier=<connexion> : même reconfirmation, pour élargir une connexion
   //   d'assistant IA (écran « Modifier la connexion », 4 décembre 2026),
-  //   puis cet écran reprend.
+  //   puis cet écran reprend ;
+  // - administration : même reconfirmation, pour un compte Admin qui règle
+  //   la connexion par fournisseur (Administration › Connexion), puis cet
+  //   écran reprend.
   router.get('/oidc/connexion', loadSession(ctx), async (req, res) => {
     const returnMatch = typeof req.query.retour === 'string' ? /^autoriser\/([A-Za-z0-9_-]+)$/.exec(req.query.retour) : null;
     const returnTo = returnMatch && REQUEST_ID.test(returnMatch[1]) ? `autoriser/${returnMatch[1]}` : null;
@@ -335,6 +376,12 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
       const grantId = typeof req.query.modifier === 'string' && /^\d{1,15}$/.test(req.query.modifier) ? req.query.modifier : null;
       if (!grantId || !req.user || req.sessionMethod !== 'oidc' || !req.user.oidc_sub) return finish(res, 'erreur');
       confirm = { key: `connexion:${grantId}`, userId: req.user.id, returnTo: `reglages/assistants/${grantId}`, step: 'ai assistant change' };
+    } else if (req.query.administration !== undefined) {
+      // Réglage de la connexion par fournisseur (Administration ›
+      // Connexion, 9 décembre 2026) : un compte Admin seulement, depuis une
+      // session ouverte avec le fournisseur
+      if (!req.user || accountRole(req.user) !== 'admin' || req.sessionMethod !== 'oidc' || !req.user.oidc_sub) return finish(res, 'erreur');
+      confirm = { key: ADMIN_CONFIRM_KEY, userId: req.user.id, returnTo: 'administration/connexion', step: 'identity provider settings' };
     }
     if (ctx.limiter.isBlocked(failKeys(req))) {
       audit('oidc_login_blocked', { ip: req.ip });

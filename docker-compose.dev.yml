@@ -50,7 +50,8 @@ services:
       # Authentik, Pocket ID…): OFF by default; see docs/guide.en.md,
       # “Sign-in with an identity provider”. Client secret
       # in secrets/oidc-client-secret (never here). LISTO_OIDC_NAME: name
-      # shown on screen (“SSO” by default).
+      # shown on screen (“SSO” by default). Can also be set by the Admin
+      # in Settings › Administration › “Sign-in”; a line written here wins.
       # - LISTO_OIDC=on
       # - LISTO_OIDC_ISSUER=https://auth.exemple.fr
       # - LISTO_OIDC_CLIENT_ID=listo

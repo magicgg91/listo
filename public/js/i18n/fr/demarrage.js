@@ -24,6 +24,7 @@ export default {
   'demarrage.push.fichierInvalide': 'Le fichier {path} est invalide. Restaurez sa copie de sauvegarde, ou effacez-le pour créer de nouvelles clés (chaque appareil devra alors réactiver les notifications, ou se réabonnera tout seul à la prochaine ouverture de Listo).',
   'demarrage.oidc.secretManquant': 'LISTO_OIDC=on demande la clé secrète du client dans {path} (une seule ligne, la même que dans la configuration du fournisseur d\'identité).',
   'demarrage.oidc.active': 'Connexion avec {name} activée : {issuer}',
+  'demarrage.oidc.empechee': 'Connexion par fournisseur d\'identité activée mais empêchée (clé secrète absente ou adresse refusée) : voir Réglages › Administration › Connexion.',
   // Encadré du code de démarrage (le code lui-même est affiché entre les deux)
   'demarrage.code.titre': '  Aucun compte n\'existe encore. Code de démarrage :',
   'demarrage.code.consigne': '  Saisissez-le à l\'écran de première connexion pour créer le\n  compte Admin. Il ne sert qu\'une fois.',

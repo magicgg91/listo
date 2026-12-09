@@ -86,6 +86,16 @@ export function loadConfig(env = process.env) {
     // Clé secrète du client (JAMAIS dans une variable) : fichier
     // oidc-client-secret, dans le même dossier que la clé de chiffrement
     oidcSecretPath: path.resolve(path.dirname(path.resolve(env.LISTO_KEY_PATH || 'secrets/secret.key')), 'oidc-client-secret'),
+    // Réglages de la connexion par fournisseur écrits dans le compose (null
+    // = pas écrit) : ils passent avant ceux choisis par l'Admin dans
+    // Administration › Connexion (server/oidc-settings.js), et y sont
+    // montrés verrouillés
+    oidcCompose: {
+      enabled: present(env.LISTO_OIDC) ? String(env.LISTO_OIDC).trim().toLowerCase() === 'on' : null,
+      issuer: present(env.LISTO_OIDC_ISSUER) ? String(env.LISTO_OIDC_ISSUER).trim() : null,
+      clientId: present(env.LISTO_OIDC_CLIENT_ID) ? String(env.LISTO_OIDC_CLIENT_ID).trim() : null,
+      name: present(env.LISTO_OIDC_NAME) ? (validButtonName(env.LISTO_OIDC_NAME) ?? 'SSO') : null,
+    },
 
     // Contact facultatif ajouté à l'en-tête User-Agent des demandes à Open
     // Food Facts (adresse e-mail ou URL), ou null. Une valeur mal formée est
@@ -113,6 +123,36 @@ export function validContact(value) {
   const contact = value.trim();
   return /^[A-Za-z0-9@.:/\-_+~ ]{1,100}$/.test(contact) ? contact : null;
 }
+
+// Identifiant du client chez le fournisseur d'identité (client_id)
+export const OIDC_CLIENT_ID = /^[A-Za-z0-9._~-]{1,100}$/;
+
+// Adresse du fournisseur d'identité (issuer) : une adresse web simple, en
+// https en production, sans nom, mot de passe, « ? » ni « # ». Renvoie null
+// si elle convient, sinon le nom du problème (oidcAdresse, oidcHttps,
+// oidcSimple), le même au démarrage et dans Administration › Connexion.
+export function issuerProblem(value, production) {
+  let issuer;
+  try {
+    issuer = new URL(value);
+  } catch {
+    return 'oidcAdresse';
+  }
+  if (issuer.protocol !== 'https:' && issuer.protocol !== 'http:') return 'oidcAdresse';
+  if (production && issuer.protocol !== 'https:') return 'oidcHttps';
+  if (issuer.username || issuer.password || issuer.search || issuer.hash) return 'oidcSimple';
+  return null;
+}
+
+// Message de démarrage pour chaque problème d'adresse (noms écrits en entier)
+const ISSUER_MESSAGES = {
+  oidcAdresse: 'demarrage.config.oidcAdresse',
+  oidcHttps: 'demarrage.config.oidcHttps',
+  oidcSimple: 'demarrage.config.oidcSimple',
+};
+
+// Variable écrite dans le compose, avec une valeur (une ligne vide ne compte pas)
+const present = (value) => value !== undefined && value !== null && String(value).trim() !== '';
 
 // Nom du bouton de connexion : 1 à 30 caractères simples (lettres, chiffres,
 // espaces, . - ' ), sinon null (le nom par défaut est gardé)
@@ -185,19 +225,9 @@ export function configProblem(config) {
     return translate(lang, 'demarrage.config.connexionLocale');
   }
   if (config.oidc) {
-    let issuer;
-    try {
-      issuer = new URL(config.oidcIssuer);
-    } catch {
-      return translate(lang, 'demarrage.config.oidcAdresse', { value: config.oidcIssuer });
-    }
-    if (config.production && issuer.protocol !== 'https:') {
-      return translate(lang, 'demarrage.config.oidcHttps', { value: config.oidcIssuer });
-    }
-    if (issuer.username || issuer.password || issuer.search || issuer.hash) {
-      return translate(lang, 'demarrage.config.oidcSimple');
-    }
-    if (!/^[A-Za-z0-9._~-]{1,100}$/.test(config.oidcClientId)) {
+    const issuerKey = issuerProblem(config.oidcIssuer, config.production);
+    if (issuerKey) return translate(lang, ISSUER_MESSAGES[issuerKey], { value: config.oidcIssuer });
+    if (!OIDC_CLIENT_ID.test(config.oidcClientId)) {
       return translate(lang, 'demarrage.config.oidcClient', { value: config.oidcClientId });
     }
   }

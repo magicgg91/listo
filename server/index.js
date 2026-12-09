@@ -13,6 +13,7 @@ import { createJournalFile } from './audit.js';
 import { generateSetupCode } from './auth.js';
 import { preparePushKeys } from './push.js';
 import { translate } from '../public/js/i18n.js';
+import { readSecretFile } from './oidc-settings.js';
 
 const config = loadConfig();
 // Langue des messages de la console : celle de l'installation (LISTO_LANG,
@@ -68,22 +69,16 @@ try {
   process.exit(1);
 }
 
-// 2 ter. Connexion avec le fournisseur d'identité (LISTO_OIDC=on seulement) : la clé secrète
-//    du client est lue dans secrets/oidc-client-secret (jamais dans une
-//    variable). Absente ou vide : Listo ne démarre pas, avec un message clair.
+// 2 ter. Connexion avec le fournisseur d'identité : la clé secrète du client
+//    est lue dans secrets/oidc-client-secret (jamais dans une variable), même
+//    sans LISTO_OIDC : l'Admin peut activer la connexion depuis
+//    Administration › Connexion. Avec LISTO_OIDC=on dans le compose, une clé
+//    absente ou vide empêche Listo de démarrer, avec un message clair.
 //    Jamais la clé elle-même dans les journaux.
-let oidcClientSecret = '';
-if (config.oidc) {
-  try {
-    oidcClientSecret = fs.readFileSync(config.oidcSecretPath, 'utf8').trim();
-  } catch {
-    oidcClientSecret = '';
-  }
-  if (!oidcClientSecret) {
-    console.error(translate(lang, 'demarrage.refus', { problem: translate(lang, 'demarrage.oidc.secretManquant', { path: config.oidcSecretPath }) }));
-    process.exit(1);
-  }
-  console.log(translate(lang, 'demarrage.oidc.active', { name: config.oidcName, issuer: config.oidcIssuer }));
+const oidcClientSecret = readSecretFile(config.oidcSecretPath);
+if (config.oidc && !oidcClientSecret) {
+  console.error(translate(lang, 'demarrage.refus', { problem: translate(lang, 'demarrage.oidc.secretManquant', { path: config.oidcSecretPath }) }));
+  process.exit(1);
 }
 
 // 3. Tant qu'aucun compte n'existe : code de démarrage à usage unique, à
@@ -112,6 +107,14 @@ console.log(translate(lang, 'demarrage.journal', { path: journalPath }));
 // 5. Serveur web
 const app = createApp({ db, config, masterKey: key, setupCode, journalFile, vapidKeys, oidcClientSecret });
 const { ctx } = app.locals;
+// Connexion par fournisseur d'identité (compose ou Administration ›
+// Connexion) : active, ou activée mais empêchée (clé secrète absente,
+// adresse refusée…), à corriger dans Administration › Connexion
+if (ctx.oidc) {
+  console.log(translate(lang, 'demarrage.oidc.active', { name: config.oidcName, issuer: config.oidcIssuer }));
+} else if (ctx.oidcProblem) {
+  console.warn(translate(lang, 'demarrage.oidc.empechee'));
+}
 const server = app.listen(config.port, () => {
   console.log(translate(lang, 'demarrage.port', { port: server.address().port }));
 });

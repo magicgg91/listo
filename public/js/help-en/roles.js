@@ -33,9 +33,15 @@ export default {
           "The trash can deletes the label, after confirmation: it is removed from its notes, without touching the notes.",
           "Labels are created from a note, by any account.",
         ] },
+        { sub: "“Sign-in” tab" },
+        { ul: [
+          "Sign-in with an identity provider (Authelia, Authentik, Pocket ID…): turning it on, its address, the client ID and secret, the button name; when it's off, only the switch is shown. Step by step: [[sso-serveur]].",
+          "“Test” checks that Listo reaches the provider; “Save” asks you to confirm: your Listo password (and your code), or the provider if you signed in through it.",
+          "A setting written in the compose is locked there. Password sign-in can only be turned off in the compose (`LISTO_LOCAL_LOGIN=off`).",
+        ] },
         { sub: "Can / can't" },
         { ul: [
-          "Can: manage accounts, stores, aisles, items and note labels; see whether a new version exists (Settings › “About”).",
+          "Can: manage accounts, stores, aisles, items and note labels, and set up sign-in with an identity provider; see whether a new version exists (Settings › “About”).",
           "Can't: see the content, the name or the members of other people's lists. An Admin sees a list only if it's shared with them, with the permission chosen by its owner. The same goes for notes ([[notes]]) and projects ([[projets-roles]]).",
           "Other accounts' AI assistant connections: see [[claude-connexions]].",
           "Finding out that a new version exists: [[version]].",

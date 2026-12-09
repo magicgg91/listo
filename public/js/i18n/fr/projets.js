@@ -311,7 +311,6 @@ export default {
   'projets.conflit.deux': 'Garder les deux',
   'projets.conflit.deux.texte': 'Votre texte est ajouté sous l\'autre version, après une ligne « Version de … ».',
   'projets.conflit.plusTard': 'Décider plus tard',
-  'projets.liens': 'Liens',
   'projets.lien.ajouter': 'Ajouter un lien',
   'projets.lien.ajouterBouton': 'Ajouter',
   'projets.lien.modifier': 'Modifier le lien',
@@ -320,7 +319,6 @@ export default {
   'projets.lien.copie': 'Adresse copiée',
   'projets.lien.copieImpossible': 'Impossible de copier l\'adresse sur cet appareil.',
   'projets.lien.actions': 'Actions du lien {name}',
-  'projets.lien.aucun': 'Aucun lien',
   'projets.lien.titre': 'Titre',
   'projets.lien.titre.exemple': 'Dépôt GitHub',
   'projets.lien.adresse': 'Adresse',
@@ -418,10 +416,14 @@ export default {
   'projets.echeances.ajoute': 'Les cartes datées de « {name} » apparaissent dans l\'Agenda',
   'projets.echeances.retire': 'Les cartes de « {name} » n\'apparaissent plus dans l\'Agenda',
   // Photos d'une carte (8 décembre 2026, migration 60 ; screens/card-photos.js)
-  'projets.photos': 'Photos',
+  // Pièces jointes : photos et liens dans une seule section (maquette B du
+  // 9 décembre 2026, screens/card-photos.js)
+  'projets.piecesJointes': 'Pièces jointes',
+  'projets.piecesJointes.ajouter': 'Ajouter',
+  'projets.piecesJointes.ajouter.label': 'Ajouter une pièce jointe',
+  'projets.piecesJointes.photo': 'Photo',
+  'projets.piecesJointes.lien': 'Lien',
   'projets.photo.choisir': 'Photo de la carte',
-  'projets.photo.ajouter': 'Ajouter',
-  'projets.photo.ajouter.label': 'Ajouter une photo',
   'projets.photo.ouvrir': 'Photo {n}, agrandir',
   'projets.photo.ouvrir.attente': 'Photo {n}, en attente d\'envoi, agrandir',
   'projets.photo.enAttente': 'En attente',

@@ -309,7 +309,6 @@ export default {
   'projets.conflit.deux': 'Keep both',
   'projets.conflit.deux.texte': 'Your text is added below the other version, after a “Version by …” line.',
   'projets.conflit.plusTard': 'Decide later',
-  'projets.liens': 'Links',
   'projets.lien.ajouter': 'Add a link',
   'projets.lien.ajouterBouton': 'Add',
   'projets.lien.modifier': 'Edit link',
@@ -318,7 +317,6 @@ export default {
   'projets.lien.copie': 'Address copied',
   'projets.lien.copieImpossible': 'Cannot copy the address on this device.',
   'projets.lien.actions': 'Actions for link {name}',
-  'projets.lien.aucun': 'No links',
   'projets.lien.titre': 'Title',
   'projets.lien.titre.exemple': 'GitHub repository',
   'projets.lien.adresse': 'Address',
@@ -416,10 +414,14 @@ export default {
   'projets.echeances.ajoute': 'Dated cards of “{name}” now appear in the Agenda',
   'projets.echeances.retire': 'Cards of “{name}” no longer appear in the Agenda',
   // Card photos (8 December 2026, migration 60; screens/card-photos.js)
-  'projets.photos': 'Photos',
+  // Attachments: photos and links in one section (mockup B, 9 December
+  // 2026, screens/card-photos.js)
+  'projets.piecesJointes': 'Attachments',
+  'projets.piecesJointes.ajouter': 'Add',
+  'projets.piecesJointes.ajouter.label': 'Add an attachment',
+  'projets.piecesJointes.photo': 'Photo',
+  'projets.piecesJointes.lien': 'Link',
   'projets.photo.choisir': 'Card photo',
-  'projets.photo.ajouter': 'Add',
-  'projets.photo.ajouter.label': 'Add a photo',
   'projets.photo.ouvrir': 'Photo {n}, enlarge',
   'projets.photo.ouvrir.attente': 'Photo {n}, waiting to upload, enlarge',
   'projets.photo.enAttente': 'Waiting',

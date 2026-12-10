@@ -26,11 +26,11 @@ export default {
   'reglages.miseAJour': 'Update',
   'reglages.version': 'Version {version}',
   'reglages.aPropos.titre': 'About',
-  // “What's new” (10 December 2026)
-  'reglages.quoiDeNeuf.titre': 'What\'s changed',
+  // “Changelog” (« Quoi de neuf », 10 December 2026)
+  'reglages.quoiDeNeuf.titre': 'Changelog',
   'reglages.quoiDeNeuf.ligne.detail': 'Update of {date}',
   'reglages.quoiDeNeuf.ligne.nouveau': 'New',
-  'reglages.quoiDeNeuf.pastille': 'What\'s changed',
+  'reglages.quoiDeNeuf.pastille': 'Changelog',
   'reglages.quoiDeNeuf.genre.new': 'New',
   'reglages.quoiDeNeuf.genre.better': 'Improved',
   'reglages.quoiDeNeuf.genre.fix': 'Fixed',

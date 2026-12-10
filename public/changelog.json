@@ -7,13 +7,13 @@
         {
           "kind": "new",
           "fr": "« Quoi de neuf » : ce qui change à chaque mise à jour, dans Réglages › À propos, avec un bandeau sur l'Accueil après une mise à jour.",
-          "en": "“What's changed”: what changes with each update, in Settings › About, with a banner on Home after an update."
+          "en": "“Changelog”: what changes with each update, in Settings › About, with a banner on Home after an update."
         },
         {
           "kind": "new",
           "admin": true,
           "fr": "Quand une nouvelle version existe, « Quoi de neuf » montre déjà ce qu'elle apporte.",
-          "en": "When a new version exists, “What's changed” already shows what it brings."
+          "en": "When a new version exists, “Changelog” already shows what it brings."
         },
         {
           "kind": "better",

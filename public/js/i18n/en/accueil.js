@@ -4,7 +4,7 @@
 export default {
   // “Listo has been updated” banner (“What's new”, 10 December 2026)
   'accueil.miseAJour.titre': 'Listo has been updated',
-  'accueil.miseAJour.voir': 'See what\'s changed',
+  'accueil.miseAJour.voir': 'See the changelog',
   'accueil.miseAJour.fermer': 'Dismiss this message',
   // En-tête : « Bonjour Gabriel », puis la date du jour (format.js)
   'accueil.bonjour': 'Hello {name}',

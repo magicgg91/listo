@@ -231,7 +231,7 @@ test('écrans : bandeau de l\'Accueil, page, pastille ; textes sans HTML, fr et 
     assert.ok(en[key], `en ${key}`);
   }
   assert.equal(fr['accueil.miseAJour.titre'], 'Listo a été mis à jour');
-  assert.equal(en['accueil.miseAJour.voir'], 'See what\'s changed');
+  assert.equal(en['accueil.miseAJour.voir'], 'See the changelog');
   for (const file of ['public/css/listo.css', 'design/listo.css']) {
     const css = code(file);
     assert.match(css, /\.home-update \{ grid-column: 1 \/ -1;/, file);

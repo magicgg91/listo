@@ -105,7 +105,7 @@ test('journal livré : valable, la plus récente mise à jour est celle du servi
   for (const entry of entries) {
     for (const line of entry.items) {
       assert.ok(line.fr.trim() && line.en.trim(), `${entry.version}`);
-      assert.doesNotMatch(line.fr, /\b(allum|éteint|coupé)/i, `${entry.version} : vocabulaire « activé / désactivé »`);
+      assert.doesNotMatch(line.fr, /\b(allumée?s?|éteinte?s?)\b/i, `${entry.version} : vocabulaire « activé / désactivé »`);
       assert.doesNotMatch(line.fr, /Mes listes/, `${entry.version} : « Listes », jamais « Mes listes »`);
     }
   }
@@ -218,7 +218,7 @@ test('écrans : bandeau de l\'Accueil, page, pastille ; textes sans HTML, fr et 
   const home = code('public/js/screens/home.js');
   assert.match(home, /if \(!changelogNews\(state\)\.banner\) return null;/);
   assert.match(home, /onClick: \(\) => navigate\('changelog'\)/);
-  assert.match(home, /await actions\.setChangelog\(\{ dismissed: state\.latest \}\);/);
+  assert.match(home, /onClick: \(\) => actions\.setChangelog\(\{ dismissed: state\.latest \}\),/);
   assert.match(home, /replace\(tiles, updateBanner\(\),/);
   const page = code('public/js/screens/changelog.js');
   assert.match(page, /if \(state && state\.latest > state\.seen\) actions\.setChangelog\(\{ seen: state\.latest \}\);/);

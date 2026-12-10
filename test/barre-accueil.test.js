@@ -171,7 +171,7 @@ test('écrans : barre posée sur l\'Accueil (sans loupe), redessinée quand le r
   assert.equal(en['reglages.accueil.compte.facultative'], 'Optional: the menu bar leads to the settings');
   // Accueil sans aucune tuile : une phrase et « Choisir les tuiles » (sans curseur)
   const home = code('public/js/screens/home.js');
-  assert.match(home, /replace\(tiles, hint \? welcomeCard\(hint\) : null, present\.length \|\| hint \? present\.map\(\(\[, el\]\) => el\) : noTiles\(\)\);/);
+  assert.match(home, /replace\(tiles, updateBanner\(\), hint \? welcomeCard\(hint\) : null, present\.length \|\| hint \? present\.map\(\(\[, el\]\) => el\) : noTiles\(\)\);/);
   assert.match(home, /h\('button', \{ class: 'btn btn--secondary', type: 'button', onClick: \(\) => navigate\('homeSettings'\) \}, t\('accueil\.choisirTuiles'\)\)/);
   assert.equal(translate('fr', 'accueil.aucuneTuile'), 'Aucune tuile affichée');
   assert.equal(translate('en', 'accueil.choisirTuiles'), 'Choose tiles');

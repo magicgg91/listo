@@ -716,11 +716,8 @@ function updateBanner() {
     h('button', {
       class: 'icon-btn home-update__close', type: 'button', 'data-key': 'fermer-mise-a-jour',
       'aria-label': t('accueil.miseAJour.fermer'),
-      // (le bandeau disparaît : le focus passe sur la première tuile)
-      onClick: async () => {
-        await actions.setChangelog({ dismissed: state.latest });
-        setTimeout(() => document.querySelector('.tiles .tile__head')?.focus());
-      },
+      // (jamais de focus posé par l'Accueil : test/focus.test.js)
+      onClick: () => actions.setChangelog({ dismissed: state.latest }),
     }, icon('close', 'icon--sm')));
 }
 

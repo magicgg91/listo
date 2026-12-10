@@ -253,7 +253,7 @@ test('migration 52 : colonne deadlines_enabled, 1 pour tous (Admin, Utilisateur,
   t.after(() => migrated.close());
   assert.equal(schemaVersion(migrated), 63);
   const after = migrated.prepare('SELECT * FROM users ORDER BY id').all();
-  assert.deepEqual(after.map(({ deadlines_enabled, dictation_enabled, agenda_allowed, home_options, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ deadlines_enabled, dictation_enabled, agenda_allowed, home_options, changelog_seen, changelog_dismissed, ...rest }) => rest), before);
   assert.deepEqual(after.map((row) => row.deadlines_enabled), [1, 1, 1]);
   // Seul server/features.js lit ou écrit la colonne de la table users
   // (projects.deadlines_enabled, l'option « Échéances » d'un projet,

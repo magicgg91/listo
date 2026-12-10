@@ -133,7 +133,7 @@ test('migration 47 : colonne guest à 0 pour tous, rien d\'autre ne change ; la 
   assert.equal(MIGRATIONS.length, 63);
   const after = db.prepare('SELECT * FROM users ORDER BY id').all();
   // (migrations 47 et 48 : guest, puis les fonctions autorisées, tout à 1)
-  assert.deepEqual(after.map(({ guest, notes_allowed, projects_allowed, projects_create, mcp_allowed, lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ guest, notes_allowed, projects_allowed, projects_create, mcp_allowed, lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, changelog_seen, changelog_dismissed, ...rest }) => rest), before);
   // (migration 49 : les Listes, lues pour un invité seulement : 1 pour la famille)
   assert.deepEqual(after.map((row) => [row.lists_allowed, row.lists_enabled]), [[1, 1], [1, 1]]);
   assert.deepEqual(after.map((row) => [row.notes_allowed, row.projects_allowed, row.projects_create, row.mcp_allowed]), [[1, 1, 1, 1], [1, 1, 1, 1]]);

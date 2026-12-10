@@ -144,11 +144,12 @@ test('« À propos » : une ligne des Réglages (version à droite) qui ouvre sa
   assert.equal(pathFor('about'), '#/reglages/a-propos');
   assert.match(read('app.js'), /case 'about': mount\(\(\) => renderAbout\(\)\); break;/);
   const about = body(settings, 'renderAbout');
-  assert.match(about, /h\('div', \{ class: 'body' \}, aboutGroup\(isAdmin\)\)/);
+  // (« Quoi de neuf » en tête depuis le 10 décembre 2026, test/quoi-de-neuf.test.js)
+  assert.match(about, /h\('div', \{ class: 'body' \}, h\('div', \{ class: 'group' \}, changelogRow\(\)\), aboutGroup\(isAdmin\)\)/);
   const inner = (name) => settings.slice(settings.indexOf(`function ${name}(`), settings.indexOf('\n}\n', settings.indexOf(`function ${name}(`)) + 2);
   const line = inner('aboutRow');
   assert.match(line, /return row\(\{ iconName: 'help', title: t\('reglages\.aPropos\.titre'\), end: h\('span', \{ class: 'row__end' \}, value, icon\('chev-r'\)\), onClick: \(\) => navigate\('about'\) \}\);/);
-  assert.match(line, /line\.update \? h\('span', \{ class: 'chip chip--accent' \}, t\('reglages\.miseAJour'\)\) : line\.version\.commit \? t\('reglages\.version', \{ version: line\.version\.text \}\) : null/);
+  assert.match(line, /line\.update \? h\('span', \{ class: 'chip chip--accent' \}, t\('reglages\.miseAJour'\)\)\s+: news\.chip \? h\('span', \{ class: 'chip chip--accent' \}, t\('reglages\.quoiDeNeuf\.pastille'\)\)\s+: line\.version\.commit \? t\('reglages\.version', \{ version: line\.version\.text \}\) : null/);
   assert.equal(fr['reglages.miseAJour'], 'Mise à jour');
   assert.equal(fr['reglages.version'], 'Version {version}');
   // Lignes courtes : plus aucune phrase sous les lignes des Réglages (téléphone)

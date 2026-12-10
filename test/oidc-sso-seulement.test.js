@@ -70,7 +70,7 @@ test('migration 51 : une colonne sso_only, 0 au départ, 0 ou 1 seulement ; une 
   t.after(() => migrated.close());
   assert.equal(schemaVersion(migrated), 63);
   const after = migrated.prepare('SELECT * FROM users').all();
-  assert.deepEqual(after.map(({ sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, changelog_seen, changelog_dismissed, ...rest }) => rest), before);
   assert.deepEqual(after.map((user) => user.sso_only), [0]);
 });
 

@@ -107,7 +107,7 @@ test('migration 55 : tables des rendez-vous, contraintes, case « Agenda » à 0
   migrate(db);
   t.after(() => db.close());
   assert.equal(schemaVersion(db), 63);
-  assert.deepEqual(db.prepare('SELECT * FROM users ORDER BY id').all().map(({ agenda_allowed, home_options, ...rest }) => rest), users);
+  assert.deepEqual(db.prepare('SELECT * FROM users ORDER BY id').all().map(({ agenda_allowed, home_options, changelog_seen, changelog_dismissed, ...rest }) => rest), users);
   assert.deepEqual(db.prepare('SELECT agenda_allowed FROM users ORDER BY id').pluck().all(), [1, 0], 'invité existant : pas autorisé');
   assert.deepEqual(db.prepare('SELECT * FROM inbox').all(), inbox, 'lignes de la page Notifications gardées, numéros compris');
   assert.throws(() => db.prepare('UPDATE users SET agenda_allowed = 2').run(), /CHECK/);

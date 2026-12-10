@@ -109,7 +109,7 @@ test('migration 53 : colonne dictation_enabled, 0 pour tous (désactivée au dé
   t.after(() => migrated.close());
   assert.equal(schemaVersion(migrated), 63);
   const after = migrated.prepare('SELECT * FROM users ORDER BY id').all();
-  assert.deepEqual(after.map(({ dictation_enabled, agenda_allowed, home_options, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ dictation_enabled, agenda_allowed, home_options, changelog_seen, changelog_dismissed, ...rest }) => rest), before);
   assert.deepEqual(after.map((row) => row.dictation_enabled), [0, 0, 0]);
   // Seul server/features.js lit ou écrit la colonne
   const serverFiles = fs.readdirSync(path.join(ROOT, 'server'), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => `server/${f}`);

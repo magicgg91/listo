@@ -187,7 +187,7 @@ export function renderAbout() {
   const isAdmin = app.user.role === 'admin';
   return h('div', { class: 'screen' },
     topbar(t('reglages.aPropos.titre'), goParent),
-    h('div', { class: 'body' }, h('div', { class: 'group' }, changelogRow()), aboutGroup(isAdmin)));
+    h('div', { class: 'body about-page' }, h('div', { class: 'group' }, changelogRow()), aboutGroup(isAdmin)));
 }
 
 // Ligne « Quoi de neuf » : ouvre le journal des mises à jour

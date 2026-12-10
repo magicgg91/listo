@@ -283,3 +283,14 @@ test('À propos : liens vers GitHub ouverts à part (noopener noreferrer), libel
   assert.ok(section(appCss).length > 100);
   assert.equal(section(kit), section(appCss));
 });
+
+// Page « À propos » : un espace entre le cadre « Quoi de neuf » et le bloc
+// de la version (10 décembre 2026 : les deux cartes se touchaient)
+test('page À propos : deux cartes séparées par un espace, même règle dans le kit et l\'application', () => {
+  const settings = fs.readFileSync(new URL('../public/js/screens/settings.js', import.meta.url), 'utf8');
+  assert.match(settings, /h\('div', \{ class: 'body about-page' \}, h\('div', \{ class: 'group' \}, changelogRow\(\)\), aboutGroup\(isAdmin\)\)/);
+  for (const file of ['design/listo.css', 'public/css/listo.css']) {
+    const css = fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    assert.match(css, /\n\.about-page \.group \+ \.group \{ margin-top: var\(--space-2\); \}\n/, file);
+  }
+});

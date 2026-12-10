@@ -4,7 +4,8 @@
 //                                   { name, color } ; nom déjà pris
 //                                   (majuscules et accents ignorés) :
 //                                   l'étiquette existante (200, existing: true)
-//   GET    /api/admin/labels        toutes, avec leur nombre de notes (Admin)
+//   GET    /api/admin/labels        toutes, chacune « utilisée » ou non (Admin ;
+//                                   jamais un nombre de notes)
 //   PATCH  /api/admin/labels/:id    renommer, changer la couleur (Admin)
 //                                   { name?, color? }
 //   DELETE /api/admin/labels/:id    supprimer (Admin) : retirée de ses notes,

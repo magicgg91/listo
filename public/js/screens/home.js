@@ -573,8 +573,10 @@ function myProjectsTile(open, wide = true) {
 // (2 cartes) » ; « +N » ouvre le projet comme son titre (sa colonne
 // habituelle), nom lu « Ouvrir Travaux maison (2 autres colonnes) ».
 // Aucune carte pour moi : toutes les colonnes, sur autant de lignes qu'il faut (la place des
-// cartes leur sert ; choix du propriétaire du 25 novembre 2026), puis
-// « Aucune carte pour vous ». « + » du titre (2 décembre 2026 ; withQuick :
+// cartes leur sert ; choix du propriétaire du 25 novembre 2026), et rien
+// dessous : les colonnes et leurs nombres suffisent (décision du
+// 10 décembre 2026) ; « Aucune carte pour vous » seulement pour un projet
+// sans aucune colonne (sinon la tuile n'aurait que son titre). « + » du titre (2 décembre 2026 ; withQuick :
 // propriétaire, « Peut modifier », Contributeur ; jamais « Lecture seule »),
 // nom lu « Nouvelle carte dans Travaux maison » : le projet s'ouvre sur sa
 // première colonne, le champ d'ajout ouvert, curseur dedans, comme « + Ajouter
@@ -611,7 +613,7 @@ function oneProjectTile(project, wide = true, withQuick = false) {
       urgent.length ? h('button', { class: 'colchip colchip--more', type: 'button', hidden: true, 'data-project': project.name, onClick: open }) : null) : null,
     urgent.length
       ? rowsOf(urgent.map((card) => cardRow(card, project, { withProject: false, short: !wide })))
-      : emptyText(t('accueil.projets.aucuneCarte')),
+      : cols.length ? null : emptyText(t('accueil.projets.aucuneCarte')),
   ], { spoken, count: count || null, dot: news, quick });
 }
 

@@ -303,7 +303,7 @@ test('corbeille : la note garde ses étiquettes ; restaurée, elle les retrouve'
 
 // --- Administration (Admin seulement) ---
 
-test('administration : Admin seulement ; liste avec le nombre de notes, jamais lesquelles', async (t) => {
+test('administration : Admin seulement ; liste avec « utilisée » ou non, jamais un nombre de notes ni lesquelles', async (t) => {
   const h = await sharedNote(t);
   const other = uuid();
   await h.one('paul', { type: 'note.create', noteId: other, title: 'Secret de Paul', body: 'code 9999' });
@@ -318,11 +318,15 @@ test('administration : Admin seulement ; liste avec le nombre de notes, jamais l
   assert.equal((await h.app.client().get('/api/admin/labels')).status, 401);
   const list = await h.people.gabriel.client.get('/api/admin/labels');
   assert.equal(list.status, 200);
-  assert.deepEqual(list.body.items, [
-    { id: h.famille.id, name: 'Famille', color: 'rose', notes: 1 },
-    { id: h.maison.id, name: 'Maison', color: 'bleu', notes: 2 },
+  // Ajoutée par Zoé, posée sur aucune note
+  const unused = (await h.create('zoe', { name: 'Jardin' })).body.label;
+  const again = await h.people.gabriel.client.get('/api/admin/labels');
+  assert.deepEqual(again.body.items, [
+    { id: h.famille.id, name: 'Famille', color: 'rose', used: true },
+    { id: h.maison.id, name: 'Maison', color: 'bleu', used: true },
+    { id: unused.id, name: 'Jardin', color: unused.color, used: false },
   ]);
-  assert.ok(!/Secret|9999|Vacances|Erquy|noteId|note_id/.test(list.text), 'aucune donnée des notes');
+  assert.ok(!/Secret|9999|Vacances|Erquy|noteId|note_id|"notes"|count/.test(again.text), 'aucune donnée des notes, aucun nombre');
 });
 
 test('administration : renommer (un nom pris par une autre étiquette est refusé), changer la couleur ; journal en anglais', async (t) => {
@@ -338,7 +342,7 @@ test('administration : renommer (un nom pris par une autre étiquette est refus�
   assert.equal(own.body.item.name, 'MAISON');
   const renamed = await patch(h.famille.id, { name: 'Les nôtres', color: 'violet' });
   assert.equal(renamed.status, 200);
-  assert.deepEqual(renamed.body.item, { id: h.famille.id, name: 'Les nôtres', color: 'violet', notes: 0 });
+  assert.deepEqual(renamed.body.item, { id: h.famille.id, name: 'Les nôtres', color: 'violet', used: false });
   assert.equal((await h.create('zoe', { name: 'les notres' })).body.existing, true, 'nouveau nom : même règle');
   for (const body of [{}, { name: '' }, { name: 'x'.repeat(31) }, { color: 'noir' }, { name: 'a‮b' }]) assert.equal((await patch(h.famille.id, body)).status, 400, JSON.stringify(body));
   for (const id of ['999', 'abc', '0', '-1']) assert.equal((await patch(id, { name: 'X' })).status, 404, id);
@@ -357,7 +361,7 @@ test('administration : supprimer retire l\'étiquette de ses notes sans toucher 
   h.app.clock.now += 1000;
   const res = await h.people.gabriel.client.del(`/api/admin/labels/${h.maison.id}`);
   assert.equal(res.status, 200);
-  assert.deepEqual(res.body, { notes: 1 });
+  assert.deepEqual(res.body, { deleted: true }, 'jamais le nombre de notes');
   assert.deepEqual(h.app.db.prepare('SELECT title, body, version, updated_at FROM notes WHERE id = ?').get(h.noteId), before, 'la note ne change pas');
   const delta = await h.sync('zoe', since);
   assert.deepEqual(delta.notes.map((n) => n.labelIds), [[h.famille.id]]);

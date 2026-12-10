@@ -1582,8 +1582,9 @@ async function removeName(entry, reload) {
 // ================= Étiquettes des notes =================
 //
 // La réserve commune des étiquettes (server/labels.js) : chaque étiquette,
-// le nombre de notes qui la portent (jamais lesquelles), le crayon (nom et
-// couleur) et la corbeille. Rien ne se crée ici : les étiquettes se créent
+// « Utilisée » ou « Pas utilisée » (jamais un nombre de notes ni
+// lesquelles : décision du propriétaire du 10 décembre 2026), le crayon (nom
+// et couleur) et la corbeille. Rien ne se crée ici : les étiquettes se créent
 // depuis une note.
 
 async function loadLabels(panel, alive) {
@@ -1603,7 +1604,7 @@ async function loadLabels(panel, alive) {
     sorted.length
       ? h('div', { class: 'group' }, sorted.map((label) => h('div', { class: 'label-row' },
         labelChip(label),
-        h('span', { class: 'label-row__count' }, t('administration.etiquettes.notes', { count: label.notes })),
+        h('span', { class: 'label-row__count' }, t(label.used ? 'administration.etiquettes.utilisee' : 'administration.etiquettes.pasUtilisee')),
         iconButton('pencil', t('administration.modifier', { name: label.name }), () => openLabelSheet(label, reload)),
         iconButton('trash', t('administration.supprimer.element', { name: label.name }), () => removeLabel(label, reload), 'label-row__delete'))))
       : h('p', { class: 'muted empty__text' }, t('administration.etiquettes.vide')));
@@ -1659,7 +1660,7 @@ function openLabelSheet(label, reload) {
 async function removeLabel(label, reload) {
   const ok = await confirmDialog({
     title: t('administration.etiquettes.supprimer.question', { name: label.name }),
-    text: label.notes ? t('administration.etiquettes.supprimer.texte', { count: label.notes }) : t('administration.etiquettes.supprimer.texte.aucune'),
+    text: t(label.used ? 'administration.etiquettes.supprimer.texte' : 'administration.etiquettes.supprimer.texte.aucune'),
     confirmLabel: t('administration.supprimer'),
     focusCancel: true,
   });

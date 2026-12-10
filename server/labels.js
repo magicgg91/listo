@@ -39,8 +39,10 @@ export function createLabelService(ctx, { OpError }) {
     rename: db.prepare('UPDATE labels SET name = ?, name_key = ? WHERE id = ?'),
     recolor: db.prepare('UPDATE labels SET color = ? WHERE id = ?'),
     erase: db.prepare('DELETE FROM labels WHERE id = ?'),
-    // Nombre de notes qui portent chaque étiquette (Administration), corbeille comprise
-    counts: db.prepare('SELECT label_id, COUNT(*) AS notes FROM note_labels GROUP BY label_id'),
+    // Étiquettes posées sur au moins une note (Administration), corbeille
+    // comprise : un oui ou un non, jamais un nombre (10 décembre 2026)
+    used: db.prepare('SELECT DISTINCT label_id FROM note_labels').pluck(),
+    usedOne: db.prepare('SELECT 1 FROM note_labels WHERE label_id = ? LIMIT 1').pluck(),
     notesOf: db.prepare('SELECT note_id FROM note_labels WHERE label_id = ?').pluck(),
     // Étiquettes d'une note
     ofNote: db.prepare('SELECT label_id FROM note_labels WHERE note_id = ? ORDER BY label_id').pluck(),
@@ -107,11 +109,13 @@ export function createLabelService(ctx, { OpError }) {
 
   // --- Administration (Admin seulement, server/routes/labels.js) ---
 
-  // Toutes les étiquettes, avec le nombre de notes qui les portent (jamais
-  // lesquelles : l'Admin ne voit pas les notes des autres)
+  // Toutes les étiquettes, chacune avec « utilisée » (posée sur au moins
+  // une note) ou non. Jamais le nombre de notes ni lesquelles : l'Admin ne
+  // voit pas les notes des autres (décision du propriétaire du 10 décembre
+  // 2026 ; savoir si une étiquette sert suffit pour décider de la supprimer).
   function adminList() {
-    const counts = new Map(q.counts.all().map((row) => [row.label_id, row.notes]));
-    return q.all.all().map((row) => ({ ...describe(row), notes: counts.get(row.id) ?? 0 }));
+    const used = new Set(q.used.all());
+    return q.all.all().map((row) => ({ ...describe(row), used: used.has(row.id) }));
   }
 
   function target(id) {
@@ -142,7 +146,7 @@ export function createLabelService(ctx, { OpError }) {
     // Les notes ne gardent que le numéro : la réserve, envoyée en entier à
     // chaque synchronisation, suffit
     if (name !== row.name || color !== row.color) ctx.events?.notifyReferences();
-    return { ...describe(q.get.get(row.id)), notes: q.notesOf.all(row.id).length };
+    return { ...describe(q.get.get(row.id)), used: Boolean(q.usedOne.get(row.id)) };
   }
 
   // Supprimer : l'étiquette disparaît de la réserve et de ses notes ; les
@@ -159,7 +163,9 @@ export function createLabelService(ctx, { OpError }) {
     })();
     ctx.audit('admin_label_deleted', { admin: admin.username, label: row.name, notes: noteIds.length, ip });
     ctx.events?.notifyReferences();
-    return { notes: noteIds.length };
+    // (le nombre de notes reste dans le journal du serveur, jamais dans la
+    // réponse)
+    return { deleted: true };
   }
 
   return { all, idsOfNote, allExist, setNoteLabels, create, adminList, update, remove };

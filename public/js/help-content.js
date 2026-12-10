@@ -1408,7 +1408,7 @@ export const GUIDE = [
           ] },
           { sub: 'Onglet « Étiquettes »' },
           { ul: [
-            'Les étiquettes des notes, communes à tout le foyer ([[notes]]), avec le nombre de notes qui portent chacune (jamais lesquelles). Il reste là même si vous avez désactivé les notes pour vous.',
+            'Les étiquettes des notes, communes à tout le foyer ([[notes]]), chacune avec « Utilisée » (posée sur au moins une note) ou « Pas utilisée » : jamais combien de notes, ni lesquelles. Il reste là même si vous avez désactivé les notes pour vous.',
             'Le crayon renomme l\'étiquette et change sa couleur ; un nom déjà pris par une autre étiquette (majuscules et accents ignorés) est refusé.',
             'La corbeille supprime l\'étiquette, après confirmation : elle est retirée de ses notes, sans toucher aux notes.',
             'Les étiquettes se créent depuis une note, par n\'importe quel compte.',

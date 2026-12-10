@@ -1,6 +1,28 @@
 {
   "entries": [
     {
+      "version": 250,
+      "date": "2026-12-10",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Tuile « Un projet » de l'Accueil : quand aucune carte n'est pour vous, elle s'arrête après les colonnes, sans la ligne « Aucune carte pour vous ».",
+          "en": "“One project” tile on Home: when no card is for you, it ends after the columns, without the “No cards for you” line."
+        },
+        {
+          "kind": "better",
+          "admin": true,
+          "fr": "Administration › Étiquettes : chaque étiquette dit seulement « Utilisée » ou « Pas utilisée », sans compter les notes des autres.",
+          "en": "Administration › Labels: each label only says “In use” or “Not used”, without counting other people's notes."
+        },
+        {
+          "kind": "fix",
+          "fr": "Page « À propos » : un espace sépare maintenant « Quoi de neuf » du bloc de la version.",
+          "en": "“About” page: a space now separates “Changelog” from the version block."
+        }
+      ]
+    },
+    {
       "version": 249,
       "date": "2026-12-10",
       "items": [

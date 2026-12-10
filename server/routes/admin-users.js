@@ -234,6 +234,22 @@ export function adminUserRoutes(ctx) {
     res.status(201).json({ user: describe(findUser.get(result.id)) });
   });
 
+  // Demande reliée à un compte qui existe déjà (10 décembre 2026) : { userId,
+  // password } ; password = le mot de passe Listo du compte choisi, exigé
+  // seulement pour un compte Admin qui se connecte avec son mot de passe
+  // (server/oidc.js, linkRequest). Le compte garde sa façon de se connecter.
+  router.post('/account-requests/:id/link', async (req, res) => {
+    if (!ctx.oidc) return res.status(404).json({ error: req.t('comptes.routeInconnue') });
+    const id = parseId(req.params.id);
+    if (!id) return res.status(404).json({ error: req.t('comptes.demande.introuvable') });
+    const userId = parseId(req.body?.userId);
+    const result = await ctx.oidc.linkRequest(req, id, userId, req.body?.password);
+    if (result.key) return res.status(result.status).json({ error: req.t(result.key, result.params) });
+    const user = findUser.get(result.id);
+    audit('account_request_linked', { admin: req.user.username, user: user.username, ip: req.ip });
+    res.json({ user: describe(user) });
+  });
+
   // Demande refusée : gardée 30 jours, pour qu'une nouvelle connexion ne la
   // refasse pas aussitôt (voir oidc.js)
   router.post('/account-requests/:id/refuse', (req, res) => {

@@ -632,6 +632,57 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
     })();
   }
 
+  // Demande reliée par l'Admin à un compte Listo qui existe déjà (décision du
+  // propriétaire du 10 décembre 2026), au lieu d'en créer un nouveau : le
+  // compte garde tout (rôle, mot de passe, façon de se connecter) et s'ouvre
+  // ensuite avec ce compte du fournisseur d'identité. Un compte Admin qui se
+  // connecte avec son mot de passe n'est relié qu'avec le mot de passe Listo
+  // de CE compte (même règle que l'écran « Relier votre compte »), compté
+  // dans les limites d'essais du compte et de l'adresse.
+  // Renvoie { id } du compte relié, ou une erreur { key, params, status }.
+  async function linkRequest(req, requestId, userId, password) {
+    const pendingById = db.prepare("SELECT * FROM account_requests WHERE id = ? AND status = 'pending'");
+    const byId = db.prepare('SELECT * FROM users WHERE id = ?');
+    const alreadyLinked = { key: 'comptes.relier.compteDejaRelie', params: { provider: config.oidcName }, status: 409 };
+    if (!pendingById.get(requestId)) return { key: 'comptes.demande.introuvable', status: 404 };
+    const user = userId ? byId.get(userId) : null;
+    if (!user) return { key: 'comptes.introuvable', status: 404 };
+    if (user.oidc_sub) return alreadyLinked;
+    // Compte Admin qui se connecte avec son mot de passe : son mot de passe d'abord
+    const needsPassword = (row) => accountRole(row) === 'admin' && passwordLoginAllowed(row, config);
+    const checked = needsPassword(user);
+    if (checked) {
+      if (typeof password !== 'string' || !password) return { key: 'comptes.relier.motDePasseRequis', status: 400 };
+      const keys = attemptKeys(req, user.username);
+      if (ctx.limiter.isBlocked(keys)) return { key: 'comptes.tropDeTentatives', status: 429 };
+      // Compté avant le calcul (comme la connexion), pardonné si c'est le bon
+      ctx.limiter.fail(keys);
+      const ok = [...password].length <= PASSWORD_MAX && await verifyPassword(password, user.password_hash);
+      if (!ok) {
+        audit('oidc_link_refused', { admin: req.user.username, user: user.username, reason: 'wrong password', ip: req.ip });
+        // 403 et pas 401 : la session de l'Admin, elle, est valable
+        return { key: 'comptes.relier.incorrect', status: 403 };
+      }
+      ctx.limiter.reset(keys);
+    }
+    // Tout est relu après le calcul du mot de passe : demande traitée,
+    // compte relié, devenu Admin ou mot de passe changé entre-temps = rien de relié
+    return db.transaction(() => {
+      const pending = pendingById.get(requestId);
+      if (!pending) return { key: 'comptes.demande.introuvable', status: 404 };
+      const current = byId.get(user.id);
+      if (!current) return { key: 'comptes.introuvable', status: 404 };
+      if (current.oidc_sub) return alreadyLinked;
+      if (q.bySub.get(pending.oidc_sub)) return { key: 'comptes.fournisseur.dejaRelie', params: { provider: config.oidcName }, status: 409 };
+      if (needsPassword(current) && (!checked || current.password_hash !== user.password_hash)) {
+        return { key: 'comptes.relier.motDePasseRequis', status: 400 };
+      }
+      if (q.bind.run(pending.oidc_sub, current.id).changes !== 1) return alreadyLinked;
+      db.prepare('DELETE FROM account_requests WHERE id = ?').run(requestId);
+      return { id: current.id };
+    })();
+  }
+
   // Reconfirmation encore valable pour cette demande et ce compte ?
   // consume : la reconfirmation sert une seule fois (accord donné)
   function confirmed(requestId, userId, { consume = false } = {}) {
@@ -642,5 +693,5 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
     return ok;
   }
 
-  return { router, apiRouter, acceptRequest, confirmed, flowCount: () => flows.size, linkCount: () => links.size };
+  return { router, apiRouter, acceptRequest, linkRequest, confirmed, flowCount: () => flows.size, linkCount: () => links.size };
 }

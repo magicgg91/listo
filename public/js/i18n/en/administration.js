@@ -164,6 +164,19 @@ export default {
   'administration.demande.refuser.question': 'Decline request?',
   'administration.demande.refuser.texte': '{name} ({username}) won\'t be able to get into Listo. They can send a new request in 30 days.',
   'administration.demande.refusee': 'Request declined',
+  // Request linked to an existing account (10 December 2026)
+  'administration.demande.choix': 'Accept request',
+  'administration.demande.nouveau': 'New account',
+  'administration.demande.existant': 'Existing account',
+  'administration.demande.relier': 'Link',
+  'administration.demande.relier.texte': 'Does this person already have a Listo account? Pick it: it will also open with {provider}, and keeps its role, password and everything in it.',
+  'administration.demande.relier.compte': 'Account to link',
+  'administration.demande.relier.aucun': 'All accounts are already linked to {provider}.',
+  'administration.demande.relier.choisir': 'Pick the account to link.',
+  'administration.demande.relier.motDePasse': 'Listo password of this account',
+  'administration.demande.relier.motDePasse.aide': 'An Admin account is only linked with its own password.',
+  'administration.demande.relier.motDePasse.vide': 'Type this account\'s password',
+  'administration.demande.relie': '{name} can now also sign in with {provider}',
 
   // Nouveau compte
   'administration.nomAffiche.facultatif': 'Display name (optional)',

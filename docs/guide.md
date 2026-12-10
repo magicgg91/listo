@@ -753,7 +753,7 @@ Connecté par le fournisseur, « Mon compte » le dit (« Connecté avec … »)
 
 L'Admin peut réserver votre compte au fournisseur : « … seulement ». Vous entrez alors uniquement avec « Se connecter avec … » ; avec votre mot de passe Listo, même juste, l'écran répond « Ce compte se connecte avec … », sans vous connecter. « Mon compte » n'a ni « Mot de passe » ni « Double authentification ». Si le fournisseur est en panne, demandez à l'Admin ([3.10 Connexion avec un fournisseur d'identité (facultative)](#sso-serveur)).
 
-Pas encore de compte Listo : « Votre demande de compte est envoyée à l'Admin ». L'Admin la voit dans Réglages, « Administration » (pastille), onglet « Comptes », section « Demande de compte » : « Accepter » (il peut corriger l'identifiant et le nom, et choisir le rôle), ou « Refuser ». Une fois acceptée, reconnectez-vous par le fournisseur. Une demande refusée ne peut pas être refaite avant 30 jours.
+Pas encore de compte Listo : « Votre demande de compte est envoyée à l'Admin ». L'Admin la voit dans Réglages, « Administration » (pastille), onglet « Comptes », section « Demande de compte » : « Accepter », ou « Refuser ». En acceptant, il choisit « Nouveau compte » (il peut corriger l'identifiant et le nom, et choisir le rôle) ou « Compte existant » : si vous avez déjà un compte Listo sous un autre identifiant que chez le fournisseur, il relie la demande à ce compte au lieu d'en créer un deuxième ; le compte garde son rôle, son mot de passe et tout son contenu (pour un compte Admin, il faut taper le mot de passe Listo de ce compte). Une fois la demande acceptée, reconnectez-vous par le fournisseur. Une demande refusée ne peut pas être refaite avant 30 jours.
 
 <a id="quotidien"></a>
 

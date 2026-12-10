@@ -271,7 +271,7 @@ async function loadUsers(panel, footer, alive, { selectedId = null, sub = null }
         avatar(request.displayName),
         h('span', { class: 'row__body' }, h('span', { class: 'row__title' }, request.displayName), h('span', { class: 'row__sub' }, t('administration.demande.detail', { username: request.username, provider: providerName() }))),
         h('button', { class: 'btn btn--secondary btn--sm', type: 'button', onClick: () => refuseRequest(request, reload) }, t('administration.demande.refuser')),
-        h('button', { class: 'btn btn--primary btn--sm', type: 'button', onClick: () => openAcceptSheet(request, reload) }, t('administration.demande.accepter'))))),
+        h('button', { class: 'btn btn--primary btn--sm', type: 'button', onClick: () => openAcceptSheet(request, users, reload) }, t('administration.demande.accepter'))))),
       h('p', { class: 'section-title' }, t('administration.onglets.comptes'))]
     : [];
   const addButton = (block) => h('button', { class: `btn btn--primary${block ? ' btn--block' : ''}`, type: 'button', onClick: () => openNewUserSheet(reload, { localLogin, oidc }) }, icon('plus'), t('administration.compte.ajouter'));
@@ -742,28 +742,98 @@ function openResetSheet(user, reload) {
   });
 }
 
-// Demande de compte (connexion avec le fournisseur d'identité) : accepter, avec
-// l'identifiant et le nom proposés, que l'Admin peut corriger ; le compte
-// est relié à ce compte chez le fournisseur d'identité (pas de mot de passe Listo)
-function openAcceptSheet(request, reload) {
+// Demande de compte (connexion avec le fournisseur d'identité) : accepter.
+// Deux choix (décision du propriétaire du 10 décembre 2026) :
+// - « Nouveau compte » : l'identifiant et le nom proposés, que l'Admin peut
+//   corriger ; le compte est relié à ce compte chez le fournisseur
+//   d'identité (pas de mot de passe Listo) ;
+// - « Compte existant » : la demande est reliée à un compte Listo pas encore
+//   relié, qui garde tout (rôle, mot de passe, façon de se connecter). Pour un
+//   compte Admin qui se connecte avec son mot de passe, le mot de passe Listo
+//   de CE compte est demandé (vérifié par le serveur, server/oidc.js).
+function openAcceptSheet(request, users, reload) {
+  const provider = providerName();
+  let mode = 'new';
+  const error = errorNote();
+  const submit = h('button', { class: 'btn btn--primary btn--block', type: 'submit' }, t('administration.compte.creer'));
+
+  // Nouveau compte
   const username = h('input', { class: 'input', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', value: request.username });
   const displayName = h('input', { class: 'input', type: 'text', autocomplete: 'off', maxlength: '100', value: request.displayName });
   let role = 'user';
   const access = allowedField(`demande-${request.id}`);
   const usernameField = field(t('administration.identifiant'), username, { hint: t('administration.identifiant.aide') });
   const nameField = field(t('administration.nomAffiche'), displayName);
-  const error = errorNote();
-  const submit = h('button', { class: 'btn btn--primary btn--block', type: 'submit' }, t('administration.compte.creer'));
-  const form = h('form', { class: 'stack', novalidate: true },
-    h('p', { class: 'muted' }, t('administration.demande.fournisseur', { provider: providerName() })),
+  const newBlock = h('div', { class: 'stack' },
+    h('p', { class: 'muted' }, t('administration.demande.fournisseur', { provider })),
     usernameField.field, nameField.field,
     roleField(role, (value) => { role = value; access.setRole(value); }),
-    access.field,
-    error.note, submit);
-  const sheet = openSheet({ title: t('administration.demande.accepter.titre'), sub: request.displayName, content: form, scroll: true });
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
+    access.field);
+
+  // Compte existant : les comptes pas encore reliés au fournisseur d'identité
+  const free = users.filter((user) => !user.authelia);
+  let chosen = null;
+  const password = passwordInput({ autocomplete: 'current-password' });
+  const passwordField = field(t('administration.demande.relier.motDePasse'), password.wrap, { hint: t('administration.demande.relier.motDePasse.aide') });
+  // Le mot de passe n'est demandé que pour un compte Admin qui se connecte avec le sien
+  const needsPassword = (user) => user?.role === 'admin' && user.passwordLogin;
+  const rows = free.map((user) => {
+    const row = h('button', { class: 'radio-row', type: 'button', role: 'radio', 'aria-checked': 'false' },
+      h('span', { class: 'radio' }),
+      h('span', { class: 'row__body' },
+        h('span', { class: 'row__title' }, user.displayName),
+        h('span', { class: 'row__sub' }, `${user.username} · ${roleWord(user.role)}`)));
+    row.addEventListener('click', () => {
+      chosen = user;
+      paintRows();
+    });
+    return row;
+  });
+  const paintRows = () => {
+    rows.forEach((row, i) => {
+      const on = free[i] === chosen;
+      row.classList.toggle('is-on', on);
+      row.setAttribute('aria-checked', String(on));
+      row.querySelector('.radio').classList.toggle('is-on', on);
+    });
+    passwordField.field.hidden = !needsPassword(chosen);
+    if (passwordField.field.hidden) password.input.value = '';
+    passwordField.setError(null);
     error.show('');
+  };
+  const linkBlock = h('div', { class: 'stack' },
+    h('p', { class: 'muted' }, t('administration.demande.relier.texte', { provider })),
+    free.length
+      ? h('div', { class: 'card picker' }, h('div', { role: 'radiogroup', 'aria-label': t('administration.demande.relier.compte') }, rows))
+      : h('p', { class: 'muted' }, t('administration.demande.relier.aucun', { provider })),
+    passwordField.field);
+  paintRows();
+
+  // Choix « Nouveau compte | Compte existant » (.segmented, comme le rôle)
+  const modes = ['new', 'link'].map((value) => {
+    const option = h('button', { class: 'segmented__opt', type: 'button', role: 'radio' }, t(value === 'new' ? 'administration.demande.nouveau' : 'administration.demande.existant'));
+    option.addEventListener('click', () => {
+      mode = value;
+      paintMode();
+    });
+    return option;
+  });
+  const paintMode = () => {
+    modes.forEach((option, i) => option.setAttribute('aria-checked', String(['new', 'link'][i] === mode)));
+    newBlock.hidden = mode !== 'new';
+    linkBlock.hidden = mode !== 'link';
+    submit.textContent = t(mode === 'new' ? 'administration.compte.creer' : 'administration.demande.relier');
+    error.show('');
+  };
+  paintMode();
+
+  const form = h('form', { class: 'stack', novalidate: true },
+    h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': t('administration.demande.choix') }, modes),
+    newBlock, linkBlock, error.note, submit);
+  const sheet = openSheet({ title: t('administration.demande.accepter.titre'), sub: request.displayName, content: form, scroll: true });
+
+  // Nouveau compte : création
+  async function create() {
     usernameField.setError(null);
     nameField.setError(null);
     if (!/^[A-Za-z0-9._-]{2,50}$/.test(username.value.trim())) return usernameField.setError(t('administration.identifiant.invalide'));
@@ -779,6 +849,31 @@ function openAcceptSheet(request, reload) {
       submit.disabled = false;
     }
     return undefined;
+  }
+
+  // Compte existant : liaison
+  async function link() {
+    passwordField.setError(null);
+    if (!chosen) return error.show(t('administration.demande.relier.choisir'));
+    if (needsPassword(chosen) && !password.input.value) return passwordField.setError(t('administration.demande.relier.motDePasse.vide'));
+    submit.disabled = true;
+    try {
+      await post(`/api/admin/account-requests/${request.id}/link`, { userId: chosen.id, ...(needsPassword(chosen) ? { password: password.input.value } : {}) });
+      sheet.close();
+      toast(t('administration.demande.relie', { name: chosen.displayName, provider }), { low: true });
+      reload();
+    } catch (err) {
+      error.show(errorMessage(err));
+      submit.disabled = false;
+    }
+    return undefined;
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    error.show('');
+    if (mode === 'new') create();
+    else link();
   });
 }
 

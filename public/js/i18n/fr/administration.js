@@ -164,6 +164,19 @@ export default {
   'administration.demande.refuser.question': 'Refuser la demande ?',
   'administration.demande.refuser.texte': '{name} ({username}) ne pourra pas entrer dans Listo. Une nouvelle demande sera possible dans 30 jours.',
   'administration.demande.refusee': 'Demande refusée',
+  // Demande reliée à un compte existant (10 décembre 2026)
+  'administration.demande.choix': 'Accepter la demande',
+  'administration.demande.nouveau': 'Nouveau compte',
+  'administration.demande.existant': 'Compte existant',
+  'administration.demande.relier': 'Relier',
+  'administration.demande.relier.texte': 'Cette personne a déjà un compte Listo ? Choisissez-le : il s\'ouvrira aussi avec {provider}, et garde son rôle, son mot de passe et tout son contenu.',
+  'administration.demande.relier.compte': 'Compte à relier',
+  'administration.demande.relier.aucun': 'Tous les comptes sont déjà reliés à {provider}.',
+  'administration.demande.relier.choisir': 'Choisissez le compte à relier.',
+  'administration.demande.relier.motDePasse': 'Mot de passe Listo de ce compte',
+  'administration.demande.relier.motDePasse.aide': 'Un compte Admin n\'est relié qu\'avec son propre mot de passe.',
+  'administration.demande.relier.motDePasse.vide': 'Tapez le mot de passe de ce compte',
+  'administration.demande.relie': '{name} se connecte maintenant aussi avec {provider}',
 
   // Nouveau compte
   'administration.nomAffiche.facultatif': 'Nom affiché (facultatif)',

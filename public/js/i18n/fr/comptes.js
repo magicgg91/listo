@@ -45,6 +45,9 @@ export default {
   'comptes.demande.introuvable': 'Demande introuvable ou déjà traitée.',
   'comptes.identifiant.pris': 'Cet identifiant est déjà pris.',
   'comptes.fournisseur.dejaRelie': 'Ce compte {provider} est déjà relié à un compte Listo.',
+  // Demande reliée à un compte existant (10 décembre 2026)
+  'comptes.relier.compteDejaRelie': 'Ce compte Listo est déjà relié à un compte {provider}. Déliez-le d\'abord.',
+  'comptes.relier.motDePasseRequis': 'Tapez le mot de passe Listo de ce compte Admin.',
   'comptes.role.invalide': 'Rôle invalide (user, guest ou admin).',
   // Rôles (docs/cadrage-comptes.md) : jamais Admin ↔ Invité directement
   'comptes.role.inviteVersAdmin': 'Un invité ne devient pas Admin directement : faites-en d\'abord un utilisateur.',

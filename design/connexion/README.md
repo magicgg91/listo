@@ -34,3 +34,18 @@ passe et sa confirmation, tant qu'aucun compte n'existe.
 - `premier-admin-telephone-clair`, `premier-admin-telephone-sombre` ;
 - `premier-admin-ordinateur-clair`, `premier-admin-ordinateur-sombre` (même
   mise en page qu'avant ce changement : colonne de gauche).
+
+## Relier une demande à un compte existant (10 décembre 2026)
+
+Remarque d'un utilisateur : en activant un fournisseur d'identité, un
+deuxième compte avait été créé à côté du sien (identifiant différent chez le
+fournisseur). Décision du propriétaire : la feuille « Accepter la demande »
+propose « Nouveau compte | Compte existant ». « Compte existant » relie la
+demande à un compte Listo pas encore relié, qui garde tout (rôle, mot de
+passe, façon de se connecter) ; pour un compte Admin qui se connecte avec son
+mot de passe, le mot de passe Listo de ce compte est demandé.
+
+- `relier-nouveau-telephone-clair` : le choix, sur « Nouveau compte » (comme avant) ;
+- `relier-existant-telephone-clair`, `relier-existant-telephone-sombre` ;
+- `relier-existant-ordinateur-clair`, `relier-existant-ordinateur-sombre` ;
+- `relier-erreur-ordinateur-sombre` : mauvais mot de passe du compte Admin.

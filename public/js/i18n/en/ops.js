@@ -87,6 +87,7 @@ export default {
   'ops.accueilCompteToujours': 'The Account tile is always shown without the menu bar on Home.',
   'ops.accueilBarreInvalide': 'Invalid menu bar setting.',
   'ops.accueilTuileProjetsInvalide': 'Invalid Projects tile content: My cards, My projects or One project.',
+  'ops.accueilTuileProjetsEnDouble': 'This choice is already on another Projects tile.',
   'ops.accueilTuileInvalide': 'Invalid tile setting: unknown width or content.',
   'ops.fonctionInconnue': 'Unknown feature: notes and projects only.',
   // Features allowed by the Admin (docs/cadrage-comptes.md, step 2)

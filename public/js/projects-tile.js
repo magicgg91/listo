@@ -16,7 +16,7 @@
 // Rien ici ne donne un droit : le serveur ne m'envoie que les projets que
 // je vois.
 
-import { normalizeHome } from './home-tiles.js';
+import { projectsTileNames, projectsTileChoice } from './home-tiles.js';
 import { liveProjects, sortedProjects, cardCount, myCards, myCardCounts, urgentCards, projectUnread } from './project-view.js';
 
 // Lignes au plus dans les tuiles « Mes cartes » et « Mes projets »
@@ -30,17 +30,40 @@ export const PROJECT_TILE_CARDS = 2;
 // Lignes de pastilles des colonnes, au plus, dans la tuile « Un projet »
 export const CHIP_LINES = 2;
 
-// Ce que montre vraiment la tuile : { mode, project }. « Un projet » dont
-// le projet n'est plus parmi ceux que je vois (quitté, supprimé, dans la
-// corbeille) : « Mes cartes », sans rien dire ; le choix gardé ne change
-// pas (il revient si le projet revient, restauré par exemple).
-export function projectsTileShown(home, state) {
-  const choice = normalizeHome(home).projectsTile;
-  if (choice.mode === 'project') {
-    const project = liveProjects(state).find((candidate) => candidate.id === choice.projectId);
-    return project ? { mode: 'project', project } : { mode: 'cards', project: null };
+// Ce que montrent vraiment les tuiles Projets (une ou plusieurs, décision
+// du propriétaire du 10 décembre 2026) : Map nom → { mode, project } ou
+// null (tuile pas montrée). « Un projet » dont le projet n'est plus parmi
+// ceux que je vois (quitté, supprimé, dans la corbeille) : « Mes cartes »,
+// sans rien dire, si aucune autre tuile ne montre déjà « Mes cartes » ;
+// sinon la tuile n'est pas montrée (jamais deux fois la même chose). Le
+// choix gardé ne change pas (il revient si le projet revient, restauré par
+// exemple).
+export function projectsTilesShown(home, state) {
+  const names = projectsTileNames(home);
+  const choices = names.map((name) => [name, projectsTileChoice(home, name)]);
+  let cardsShown = choices.some(([, choice]) => choice.mode === 'cards');
+  let live = null; // (lus seulement pour une tuile « Un projet »)
+  const shown = new Map();
+  for (const [name, choice] of choices) {
+    if (choice.mode !== 'project') {
+      shown.set(name, { mode: choice.mode, project: null });
+      continue;
+    }
+    live ??= liveProjects(state);
+    const project = live.find((candidate) => candidate.id === choice.projectId);
+    if (project) shown.set(name, { mode: 'project', project });
+    else if (!cardsShown) {
+      cardsShown = true;
+      shown.set(name, { mode: 'cards', project: null });
+    } else shown.set(name, null);
   }
-  return { mode: choice.mode, project: null };
+  return shown;
+}
+
+// Ce que montre une tuile Projets (« projects » au départ) : { mode,
+// project }, ou null quand elle n'est pas montrée (projectsTilesShown)
+export function projectsTileShown(home, state, name = 'projects') {
+  return projectsTilesShown(home, state).get(name) ?? null;
 }
 
 // « Mes projets » : { rows, more }. rows : un objet par projet montré

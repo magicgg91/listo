@@ -54,7 +54,7 @@ test('réglage de départ : Accueil affiché, toutes les tuiles dans l\'ordre d\
   // tuiles, valeurs de départ = l'Accueil d'avant ; test/accueil-perso.test.js)
   // (2 décembre 2026 : trois notes au départ, « + » dans le titre des tuiles)
   assert.deepEqual(defaultHome(), {
-    enabled: true, start: 'lists', order: HOME_TILES, hidden: [], projectsTile: { mode: 'cards', projectId: null },
+    enabled: true, start: 'lists', order: HOME_TILES, hidden: [], projectsTile: { mode: 'cards', projectId: null }, projectsTiles: {},
     widths: { deadlines: 'full', lists: 'half', notes: 'half', gifts: 'full', account: 'half', projects: 'full' },
     agendaTile: { appointments: true, tasks: true, counts: true, below: 'today', next: 3 },
     listsTile: { mode: 'types', listIds: [] }, notesTile: { count: 3 }, giftsTile: { count: 3 },
@@ -274,7 +274,7 @@ test('ni les assistants IA, ni le lien public, ni l\'administration ne voient ce
   assert.match(read('server/home.js'), /UPDATE users SET home_enabled = \?, home_start = \?, home_tiles = \?, home_projects = \?, home_project_id = \?, home_options = \? WHERE id = \?/);
   for (const file of ['server/mcp-tools.js', 'server/mcp.js', 'server/routes/public.js', 'server/routes/admin-users.js', 'server/lists.js', 'server/auth.js']) assert.doesNotMatch(read(file), /home_options/, file);
   // Le compte vient toujours de la session (user.id), jamais de l'opération
-  assert.match(read('server/lists.js'), /const change = \{\s*enabled: op\.enabled, start: op\.start, order: op\.order, hidden: op\.hidden, projectsTile: op\.projectsTile,\s*widths: op\.widths, agendaTile: op\.agendaTile, listsTile: op\.listsTile, notesTile: op\.notesTile, giftsTile: op\.giftsTile,\s*tabbar: op\.tabbar,\s*\};/);
+  assert.match(read('server/lists.js'), /const change = \{\s*enabled: op\.enabled, start: op\.start, order: op\.order, hidden: op\.hidden, projectsTile: op\.projectsTile,\s*widths: op\.widths, agendaTile: op\.agendaTile, listsTile: op\.listsTile, notesTile: op\.notesTile, giftsTile: op\.giftsTile,\s*tabbar: op\.tabbar, projectsTiles: op\.projectsTiles,\s*\};/);
   assert.match(read('server/lists.js'), /const \{ problem, changed \} = home\.setHome\(user\.id, change, \{ checkProject: \(projectId\) => projects\.projectFor\(user, projectId\), checkLists \}\);/);
 });
 
@@ -310,10 +310,10 @@ test('copie locale : synchronisation, opération hors ligne (mêmes règles), co
 
 test('Accueil : tuiles dans l\'ordre choisi, sans les masquées, une tuile seule en pleine largeur ; coupé, il mène au premier écran', () => {
   const home = code('public/js/screens/home.js');
-  assert.match(home, /import \{ shownTiles, tileLayout, firstScreen, fullTiles, normalizeHome, notesShown, giftsShown, pcTileSpans, PC_COLUMNS, tileQuickAdds \} from '\.\.\/home-tiles\.js';/);
+  assert.match(home, /import \{ shownTiles, tileLayout, firstScreen, fullTiles, normalizeHome, notesShown, giftsShown, pcTileSpans, PC_COLUMNS, tileQuickAdds, baseTile \} from '\.\.\/home-tiles\.js';/);
   // (Accueil à la carte : la largeur choisie de chaque tuile ; « À offrir »
   // retirée avant la disposition quand je n'ai rien réservé)
-  assert.match(home, /const names = shownTiles\(home, shownFeatures\(\)\)\.filter\(\(name\) => name !== 'gifts' \|\| hasGifts\(app\.data, app\.user\.id\)\);/);
+  assert.match(home, /const names = shownTiles\(home, shownFeatures\(\)\)\.filter\(\(name\) => \(name !== 'gifts' \|\| hasGifts\(app\.data, app\.user\.id\)\)\s*&& \(baseTile\(name\) !== 'projects' \|\| \(projectsNow\[name\] && \(anyProject \|\| name === firstShown\)\)\)\);/);
   // (téléphone : tileLayout, comme avant ; ordinateur : pcTileSpans, 1er décembre 2026)
   assert.match(home, /const layout = pc \? pcLayout\(names, home\) : tileLayout\(names, fullTiles\(home\)\);/);
   assert.match(home, /el\.classList\.toggle\('tile--wide', wide\)/);
@@ -429,7 +429,8 @@ test('écran Réglages › Accueil : interrupteurs reliés, Compte grisé, Réor
   // (Accueil affiché, tuile masquée, ordre, premier écran, contenu de la
   // tuile « Projets » ; Accueil à la carte : largeur, Agenda, Listes, Notes
   // et « À offrir » ; barre de menu sur l'Accueil, 3 décembre 2026)
-  assert.equal((screen.match(/actions\.setHome\(/g) ?? []).length, 10);
+  // (12 depuis le 10 décembre 2026 : ajouter et retirer une tuile Projets)
+  assert.equal((screen.match(/actions\.setHome\(/g) ?? []).length, 12);
   assert.doesNotMatch(screen, /\bput\(|\bpost\(|fetch\(/);
   // Textes
   assert.equal(translate('fr', 'reglages.accueil.monter', { name: 'Notes' }), 'Monter Notes');

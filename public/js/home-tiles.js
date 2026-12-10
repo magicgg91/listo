@@ -26,6 +26,15 @@
 //   « Un projet ». Un projet que la personne ne voit plus (quitté,
 //   supprimé, dans la corbeille, projets désactivés) : la tuile montre
 //   « Mes cartes », sans rien dire (projects-tile.js, projectsTileShown).
+// - projectsTiles : les tuiles « Projets » en plus (décision du propriétaire
+//   du 10 décembre 2026) : { projects2: { mode, projectId }, … }, cinq au
+//   plus (six tuiles Projets en tout, EXTRA_PROJECTS_TILES). Chacune a les
+//   trois choix, mais « Mes cartes » et « Mes projets » une fois chacun au
+//   plus, et un projet différent par tuile (projectsTilesDuplicate). Une
+//   tuile en plus a sa place dans l'ordre, sa largeur, son interrupteur,
+//   comme les autres ; elle s'ajoute et se retire dans Réglages › Accueil
+//   (addProjectsTileChange, removeProjectsTileChange). Gardées dans
+//   users.home_options, sans migration ; aucune : l'Accueil d'avant.
 //
 // - widths, agendaTile, listsTile, notesTile, giftsTile : « Accueil à la
 //   carte » (décision du propriétaire du 1er décembre 2026,
@@ -55,6 +64,15 @@ import { projectRights } from './projects.js';
 // masqué une tuile) prend le nouveau (migration 54, server/db.js,
 // FORMER_HOME_ORDER).
 export const HOME_TILES = ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects'];
+// Les tuiles « Projets » en plus (10 décembre 2026) : leurs noms, dans
+// l'ordre où elles sont prises ; six tuiles Projets au plus en tout
+export const EXTRA_PROJECTS_TILES = ['projects2', 'projects3', 'projects4', 'projects5', 'projects6'];
+export const PROJECTS_TILES_MAX = 1 + EXTRA_PROJECTS_TILES.length;
+// Tous les noms de tuile possibles
+export const ALL_TILES = [...HOME_TILES, ...EXTRA_PROJECTS_TILES];
+// La tuile « de base » d'une tuile : « projects » pour une tuile Projets en
+// plus (même icône, même fonction, mêmes choix), sinon elle-même
+export const baseTile = (name) => (EXTRA_PROJECTS_TILES.includes(name) ? 'projects' : name);
 // L'ordre de départ d'avant le 1er décembre 2026
 export const FORMER_HOME_ORDER = ['deadlines', 'lists', 'gifts', 'notes', 'account', 'projects'];
 // La tuile toujours affichée quand la barre de menu n'est pas sur
@@ -102,6 +120,9 @@ export const TILE_COUNTS = [2, 3, 5];
 // Contenus de départ (l'Accueil d'avant le 1er décembre 2026)
 export const defaultProjectsTile = () => ({ mode: 'cards', projectId: null });
 export const defaultWidths = () => Object.fromEntries(HOME_TILES.map((name) => [name, WIDE_TILES.includes(name) ? 'full' : 'half']));
+// Largeur de départ d'une tuile (une tuile Projets en plus : comme
+// « Projets », « Pleine largeur »)
+const defaultWidth = (name) => (WIDE_TILES.includes(baseTile(name)) ? 'full' : 'half');
 export const defaultAgendaTile = () => ({ appointments: true, tasks: true, counts: true, below: 'today', next: 3 });
 export const defaultListsTile = () => ({ mode: 'types', listIds: [] });
 export const defaultNotesTile = () => ({ count: 3 });
@@ -110,7 +131,7 @@ export const defaultGiftsTile = () => ({ count: 3 });
 // Réglage de départ (aucun choix fait)
 export function defaultHome() {
   return {
-    enabled: true, start: DEFAULT_START, order: [...HOME_TILES], hidden: [], projectsTile: defaultProjectsTile(),
+    enabled: true, start: DEFAULT_START, order: [...HOME_TILES], hidden: [], projectsTile: defaultProjectsTile(), projectsTiles: {},
     widths: defaultWidths(), agendaTile: defaultAgendaTile(), listsTile: defaultListsTile(), notesTile: defaultNotesTile(), giftsTile: defaultGiftsTile(),
     tabbar: false,
   };
@@ -119,9 +140,11 @@ export function defaultHome() {
 // Les parties « à la carte » du réglage (gardées ensemble dans
 // users.home_options, server/home.js), et la barre de menu sur l'Accueil
 // (tabbar, 3 décembre 2026 : gardée au même endroit, sans migration)
-export const HOME_OPTIONS = ['widths', 'agendaTile', 'listsTile', 'notesTile', 'giftsTile', 'tabbar'];
+// (et les tuiles Projets en plus, projectsTiles, 10 décembre 2026 : au
+// même endroit, sans migration)
+export const HOME_OPTIONS = ['widths', 'agendaTile', 'listsTile', 'notesTile', 'giftsTile', 'tabbar', 'projectsTiles'];
 
-const isTile = (name) => typeof name === 'string' && HOME_TILES.includes(name);
+const isTile = (name) => typeof name === 'string' && ALL_TILES.includes(name);
 const unique = (names) => new Set(names).size === names.length;
 
 // Contenu de la tuile « Projets » complet et valable, à partir de ce qui
@@ -137,12 +160,37 @@ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Arra
 const sameKeys = (value, keys) => isObject(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
 
 // Largeurs complètes et valables : celle de départ pour une tuile sans choix
-// (ou un choix abîmé)
-export function normalizeWidths(value) {
-  const widths = defaultWidths();
+// (ou un choix abîmé). names : les tuiles présentes (les six de base, plus
+// les tuiles Projets en plus qui existent)
+export function normalizeWidths(value, names = HOME_TILES) {
+  const widths = Object.fromEntries(names.map((name) => [name, defaultWidth(name)]));
   if (!isObject(value)) return widths;
-  for (const name of HOME_TILES) if (TILE_WIDTHS.includes(value[name])) widths[name] = value[name];
+  for (const name of names) if (TILE_WIDTHS.includes(value[name])) widths[name] = value[name];
   return widths;
+}
+
+// Tuiles Projets en plus, complètes et valables : seulement des noms connus
+// (EXTRA_PROJECTS_TILES), chacune avec un choix connu (normalizeProjectsTile)
+export function normalizeProjectsTiles(value) {
+  if (!isObject(value)) return {};
+  return Object.fromEntries(EXTRA_PROJECTS_TILES.filter((name) => isObject(value[name]))
+    .map((name) => [name, normalizeProjectsTile(value[name])]));
+}
+
+// Tuiles présentes dans un réglage : les six de base, plus les tuiles
+// Projets en plus qui existent (projectsTiles)
+const presentTiles = (projectsTiles) => [...HOME_TILES, ...EXTRA_PROJECTS_TILES.filter((name) => projectsTiles[name])];
+
+// Choix de chaque tuile Projets présente : [[nom, { mode, projectId }], …]
+// (« projects » d'abord, puis les tuiles en plus)
+const projectsChoices = (home) => [['projects', home.projectsTile], ...Object.entries(home.projectsTiles ?? {})];
+
+// Choix en double parmi les tuiles Projets (règle du 10 décembre 2026) :
+// « Mes cartes » ou « Mes projets » sur deux tuiles, ou le même projet sur
+// deux tuiles « Un projet ». Vrai s'il y en a un.
+export function projectsTilesDuplicate(home) {
+  const keys = projectsChoices(home).map(([, choice]) => (choice.mode === 'project' ? `project:${choice.projectId?.toLowerCase()}` : choice.mode));
+  return new Set(keys).size !== keys.length;
 }
 
 // Tuile « Agenda » complète et valable : chaque champ abîmé reprend sa
@@ -205,6 +253,9 @@ function optionInvalid(key, value) {
       return !sameKeys(value, ['count']) || !TILE_COUNTS.includes(value.count);
     case 'tabbar':
       return typeof value !== 'boolean';
+    // Tuiles Projets en plus : envoyées toutes ensemble (celles qui restent)
+    case 'projectsTiles':
+      return !isObject(value) || !Object.keys(value).every((name) => EXTRA_PROJECTS_TILES.includes(name) && !projectsTileInvalid(value[name]));
     default:
       return true;
   }
@@ -245,11 +296,15 @@ export function homeChangeProblem(change, current = null) {
   if (start !== undefined && !START_SCREENS.includes(start)) return 'ops.accueilPremierEcranInvalide';
   for (const names of [order, hidden]) {
     if (names === undefined) continue;
-    if (!Array.isArray(names) || names.length > HOME_TILES.length || !names.every(isTile) || !unique(names)) return 'ops.accueilTuilesInvalides';
+    if (!Array.isArray(names) || names.length > ALL_TILES.length || !names.every(isTile) || !unique(names)) return 'ops.accueilTuilesInvalides';
   }
   if (projectsTile !== undefined && projectsTileInvalid(projectsTile)) return 'ops.accueilTuileProjetsInvalide';
   if (change.tabbar !== undefined && optionInvalid('tabbar', change.tabbar)) return 'ops.accueilBarreInvalide';
+  if (change.projectsTiles !== undefined && optionInvalid('projectsTiles', change.projectsTiles)) return 'ops.accueilTuileProjetsInvalide';
   if (options.some((key) => optionInvalid(key, change[key]))) return 'ops.accueilTuileInvalide';
+  // Tuiles Projets : jamais deux fois le même choix (lu sur le résultat,
+  // seulement quand l'une d'elles change)
+  if ((projectsTile !== undefined || change.projectsTiles !== undefined) && projectsTilesDuplicate(applyHomeChange(current, change))) return 'ops.accueilTuileProjetsEnDouble';
   // « Compte » masquée : seulement avec la barre de menu sur l'Accueil
   // (celle du réglage obtenu)
   if (hidden?.includes(ALWAYS_SHOWN) && !applyHomeChange(current, change).tabbar) return 'ops.accueilCompteToujours';
@@ -267,13 +322,17 @@ export function normalizeHome(value) {
   if (!value || typeof value !== 'object') return home;
   if (typeof value.enabled === 'boolean') home.enabled = value.enabled;
   if (START_SCREENS.includes(value.start)) home.start = value.start;
-  const order = Array.isArray(value.order) ? value.order.filter((name, i, all) => isTile(name) && all.indexOf(name) === i) : [];
-  home.order = [...order, ...HOME_TILES.filter((name) => !order.includes(name))];
+  home.projectsTiles = normalizeProjectsTiles(value.projectsTiles);
+  // (une tuile Projets en plus qui n'existe plus : ni ordre, ni masquée, ni
+  // largeur ; une tuile présente absente de l'ordre : à la fin)
+  const present = presentTiles(home.projectsTiles);
+  const order = Array.isArray(value.order) ? value.order.filter((name, i, all) => present.includes(name) && all.indexOf(name) === i) : [];
+  home.order = [...order, ...present.filter((name) => !order.includes(name))];
   home.tabbar = value.tabbar === true;
   const hidden = Array.isArray(value.hidden) ? value.hidden : [];
-  home.hidden = HOME_TILES.filter((name) => (name !== ALWAYS_SHOWN || home.tabbar) && hidden.includes(name));
+  home.hidden = present.filter((name) => (name !== ALWAYS_SHOWN || home.tabbar) && hidden.includes(name));
   home.projectsTile = normalizeProjectsTile(value.projectsTile);
-  home.widths = normalizeWidths(value.widths);
+  home.widths = normalizeWidths(value.widths, present);
   home.agendaTile = normalizeAgendaTile(value.agendaTile);
   home.listsTile = normalizeListsTile(value.listsTile);
   home.notesTile = normalizeNotesTile(value.notesTile);
@@ -300,6 +359,7 @@ export function applyHomeChange(home, change) {
     hidden: tabbar && !current.tabbar && !hidden.includes(ALWAYS_SHOWN) ? [...hidden, ALWAYS_SHOWN] : hidden,
     tabbar,
     projectsTile: change.projectsTile ?? current.projectsTile,
+    projectsTiles: change.projectsTiles ?? current.projectsTiles,
     widths: { ...current.widths, ...(change.widths ?? {}) },
     agendaTile: change.agendaTile ?? current.agendaTile,
     listsTile: change.listsTile ?? current.listsTile,
@@ -312,7 +372,7 @@ export function applyHomeChange(home, change) {
 // garde users.home_options ; rien de choisi : null)
 export function homeOptionsToKeep(home) {
   const value = normalizeHome(home);
-  const start = defaultHome();
+  const start = { ...defaultHome(), widths: normalizeWidths(null, Object.keys(value.widths)) };
   const kept = Object.fromEntries(HOME_OPTIONS
     .filter((key) => JSON.stringify(value[key]) !== JSON.stringify(start[key]))
     .map((key) => [key, value[key]]));
@@ -334,7 +394,10 @@ export const tabsOnHome = (home, features) => firstScreen(home, features) === 'h
 export const tileWidth = (home, name) => normalizeHome(home).widths[name] ?? 'half';
 
 // Tuiles en « Pleine largeur » (pour tileLayout)
-export const fullTiles = (home) => HOME_TILES.filter((name) => tileWidth(home, name) === 'full');
+export const fullTiles = (home) => {
+  const value = normalizeHome(home);
+  return value.order.filter((name) => value.widths[name] === 'full');
+};
 
 // Nombre de notes de la tuile « Notes » : le choix (3 au départ depuis le
 // 2 décembre 2026 : le « + » du titre a remplacé la ligne « Nouvelle
@@ -411,7 +474,7 @@ export function tabScreens(home, features) {
 // Tuiles d'une fonction utilisée, dans l'ordre choisi, masquées comprises
 // (lignes de Réglages › Accueil)
 export function tilesFor(home, features) {
-  return normalizeHome(home).order.filter((name) => screenAllowed(name, features));
+  return normalizeHome(home).order.filter((name) => screenAllowed(baseTile(name), features));
 }
 
 // Tuiles affichées, dans l'ordre choisi (les tuiles masquées et celles
@@ -527,4 +590,59 @@ export function pcRows(placed, columns = PC_COLUMNS) {
     used += tile.span;
   }
   return rows;
+}
+
+// --- Tuiles « Projets » en plus (décision du propriétaire du 10 décembre
+// 2026) ---
+
+// Tuiles Projets présentes, dans l'ordre de l'Accueil (masquées comprises)
+export function projectsTileNames(home) {
+  return normalizeHome(home).order.filter((name) => baseTile(name) === 'projects');
+}
+
+// Choix gardé d'une tuile Projets ({ mode, projectId }), ou null
+export function projectsTileChoice(home, name) {
+  const value = normalizeHome(home);
+  return name === 'projects' ? value.projectsTile : value.projectsTiles[name] ?? null;
+}
+
+// Choix pris par les AUTRES tuiles Projets que « name » : { cards, projects,
+// projectIds } (pour griser ces choix dans la feuille de la tuile)
+export function projectsChoicesTaken(home, name) {
+  const value = normalizeHome(home);
+  const others = projectsChoices(value).filter(([other]) => other !== name).map(([, choice]) => choice);
+  return {
+    cards: others.some((choice) => choice.mode === 'cards'),
+    projects: others.some((choice) => choice.mode === 'projects'),
+    projectIds: others.filter((choice) => choice.mode === 'project').map((choice) => choice.projectId.toLowerCase()),
+  };
+}
+
+// Modification qui ajoute une tuile Projets (« + Ajouter une tuile
+// Projets ») : { change, name }, ou null quand il y en a déjà six ou que
+// tous les choix sont pris. Son choix : le premier libre parmi « Mes
+// cartes », « Mes projets », puis le premier de mes projets (projectIds,
+// dans l'ordre de l'écran Projets) pas encore sur une tuile ; elle se place
+// juste après la dernière tuile Projets.
+export function addProjectsTileChange(home, projectIds = []) {
+  const value = normalizeHome(home);
+  const name = EXTRA_PROJECTS_TILES.find((candidate) => !value.projectsTiles[candidate]);
+  if (!name) return null;
+  const taken = projectsChoicesTaken(value, name);
+  const freeProject = projectIds.find((projectId) => !taken.projectIds.includes(String(projectId).toLowerCase()));
+  const choice = !taken.cards ? { mode: 'cards' } : !taken.projects ? { mode: 'projects' } : freeProject ? { mode: 'project', projectId: freeProject } : null;
+  if (!choice) return null;
+  const last = value.order.findLastIndex((other) => baseTile(other) === 'projects');
+  const order = [...value.order];
+  order.splice(last + 1, 0, name);
+  return { name, change: { projectsTiles: { ...value.projectsTiles, [name]: choice }, order } };
+}
+
+// Modification qui retire une tuile Projets en plus (« Retirer cette
+// tuile ») ; la tuile « Projets » de base ne se retire pas (elle se masque)
+export function removeProjectsTileChange(home, name) {
+  const value = normalizeHome(home);
+  if (!value.projectsTiles[name]) return null;
+  const { [name]: removed, ...rest } = value.projectsTiles;
+  return { projectsTiles: rest };
 }

@@ -70,6 +70,17 @@ export default {
   'reglages.accueil.projets.titre': 'Projects tile',
   'reglages.accueil.projets.choix': 'Tile content',
   'reglages.accueil.projets.section': 'Project',
+  // Several Projects tiles (10 December 2026)
+  'reglages.accueil.projets.ajouter': 'Add a Projects tile',
+  'reglages.accueil.projets.ajouter.detail': 'Up to {max}, each with its own content',
+  'reglages.accueil.projets.ajouter.max': '{max} Projects tiles at most',
+  'reglages.accueil.projets.ajouter.tousPris': 'Every choice is already on a tile',
+  'reglages.accueil.projets.ajoutee': 'Projects tile added',
+  'reglages.accueil.projets.retirer': 'Remove this tile',
+  'reglages.accueil.projets.retiree': 'Projects tile removed',
+  'reglages.accueil.projets.dejaPris': 'Already on another tile',
+  'reglages.accueil.projets.nomTuile': 'Projects · {choice}',
+  'reglages.accueil.projets.introuvable': 'Project no longer available: tile hidden',
   // Home à la carte (1 December 2026): “Preview”, a two-zone row per tile,
   // one sheet per tile
   'reglages.accueil.apercu': 'Preview',

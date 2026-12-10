@@ -413,7 +413,7 @@ test('écrans : textes posés sans HTML, aucun curseur, tout par la file d\'atte
   // Pastilles du bandeau, résumé du matin et écran Agenda : inchangés
   for (const file of ['public/js/tabbar.js', 'server/notify.js', 'public/js/screens/deadlines.js', 'public/js/deadlines.js']) assert.doesNotMatch(read(file), /agendaTile|agenda-tile/, file);
   // Réglages : une feuille par tuile, « Largeur » en tête, appliquée tout de suite
-  assert.match(settings, /content: \[widthSection\(name\), content\],/);
+  assert.match(settings, /content: \[widthSection\(name, home\), content, remove\],/);
   assert.match(settings, /actions\.setHome\(\{ widths: \{ \[name\]: value \} \}\);/);
   assert.match(settings, /actions\.setHome\(\{ agendaTile: \{ \.\.\.value \} \}\);/);
   assert.match(settings, /actions\.setHome\(\{ listsTile: \{ mode: value\.mode, listIds: \[\.\.\.value\.listIds\] \} \}\);/);

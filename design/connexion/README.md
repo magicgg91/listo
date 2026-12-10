@@ -42,10 +42,15 @@ deuxième compte avait été créé à côté du sien (identifiant différent ch
 fournisseur). Décision du propriétaire : la feuille « Accepter la demande »
 propose « Nouveau compte | Compte existant ». « Compte existant » relie la
 demande à un compte Listo pas encore relié, qui garde tout (rôle, mot de
-passe, façon de se connecter) ; pour un compte Admin qui se connecte avec son
-mot de passe, le mot de passe Listo de ce compte est demandé.
+passe, façon de se connecter). Compte Admin qui se connecte avec son mot de
+passe : son propre compte, l'Admin tape son mot de passe ; le compte d'un
+autre Admin, le lien reste « en attente » et cet Admin le confirme avec son
+mot de passe à sa prochaine connexion par le fournisseur (« Relier votre
+compte ») ; l'Admin peut l'annuler.
 
 - `relier-nouveau-telephone-clair` : le choix, sur « Nouveau compte » (comme avant) ;
-- `relier-existant-telephone-clair`, `relier-existant-telephone-sombre` ;
+- `relier-existant-telephone-clair`, `relier-existant-telephone-sombre` (son propre compte : son mot de passe) ;
 - `relier-existant-ordinateur-clair`, `relier-existant-ordinateur-sombre` ;
-- `relier-erreur-ordinateur-sombre` : mauvais mot de passe du compte Admin.
+- `relier-erreur-ordinateur-sombre` : mauvais mot de passe pour son propre compte ;
+- `relier-autre-admin-telephone-clair`, `relier-autre-admin-telephone-sombre`, `relier-autre-admin-ordinateur-clair`, `relier-autre-admin-ordinateur-sombre` : le compte d'un autre Admin (pas de mot de passe, il confirmera) ;
+- `relier-attente-telephone-clair` : la demande « Attend la confirmation de … » avec « Annuler ».

@@ -181,8 +181,16 @@ export function adminUserRoutes(ctx) {
 
   // Demandes de compte en attente (connexion avec le fournisseur d'identité) : ce que la
   // personne a donné chez le fournisseur d'identité, jamais son identifiant interne
-  const pendingRequests = db.prepare("SELECT id, username, display_name, created_at FROM account_requests WHERE status = 'pending' ORDER BY created_at, id");
-  const describeRequest = (request) => ({ id: request.id, username: request.username, displayName: request.display_name, createdAt: request.created_at });
+  // Demandes en attente ; link_* : lien préparé vers le compte d'un autre
+  // Admin, qui doit le confirmer avec son mot de passe (migration 62)
+  const pendingRequests = db.prepare(`
+    SELECT r.id, r.username, r.display_name, r.created_at, u.id AS link_id, u.display_name AS link_name
+    FROM account_requests r LEFT JOIN users u ON u.id = r.link_user_id
+    WHERE r.status = 'pending' ORDER BY r.created_at, r.id`);
+  const describeRequest = (request) => ({
+    id: request.id, username: request.username, displayName: request.display_name, createdAt: request.created_at,
+    linkTo: request.link_id ? { id: request.link_id, displayName: request.link_name } : null,
+  });
 
   // Retrouve le compte de l'adresse (:id), ou répond 404
   function target(req, res) {
@@ -246,8 +254,18 @@ export function adminUserRoutes(ctx) {
     const result = await ctx.oidc.linkRequest(req, id, userId, req.body?.password);
     if (result.key) return res.status(result.status).json({ error: req.t(result.key, result.params) });
     const user = findUser.get(result.id);
-    audit('account_request_linked', { admin: req.user.username, user: user.username, ip: req.ip });
-    res.json({ user: describe(user) });
+    // Compte d'un autre Admin : lien en attente de sa confirmation
+    audit(result.waiting ? 'account_request_link_prepared' : 'account_request_linked', { admin: req.user.username, user: user.username, ip: req.ip });
+    res.json({ user: describe(user), waiting: Boolean(result.waiting) });
+  });
+
+  // Lien en attente annulé : la demande redevient ordinaire
+  router.post('/account-requests/:id/cancel-link', (req, res) => {
+    if (!ctx.oidc) return res.status(404).json({ error: req.t('comptes.routeInconnue') });
+    const id = parseId(req.params.id);
+    if (!id || !ctx.oidc.cancelLink(id)) return res.status(404).json({ error: req.t('comptes.demande.introuvable') });
+    audit('account_request_link_cancelled', { admin: req.user.username, ip: req.ip });
+    res.status(204).end();
   });
 
   // Demande refusée : gardée 30 jours, pour qu'une nouvelle connexion ne la

@@ -146,6 +146,90 @@ test('Admin « … seulement » (sans mot de passe utilisable) : relié sans mot
   assert.equal(res.body.user.ssoOnly, true);
 });
 
+test('compte d\'un AUTRE Admin : relié sans son mot de passe mais en attente ; il confirme avec le sien à sa connexion ; rien n\'est ouvert avant', async (t) => {
+  const fake = fakeAuthelia({ users: PEOPLE });
+  const app = await oidcApp(t, fake);
+  const admin = await setupAdmin(app);
+  const otherId = await addUser(app.db, { username: 'admin2', password: 'MotDePasse-admin2', role: 'admin' });
+  const requestId = await pendingRequest(app, fake, admin, 'akadmin');
+  assert.equal((await admin.get('/api/me')).body.user.accountRequests, 1);
+
+  // Pas de mot de passe demandé à l'Admin qui relie : le lien est préparé
+  const res = await admin.post(`/api/admin/account-requests/${requestId}/link`, { userId: otherId });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.waiting, true);
+  assert.equal(row(app, 'admin2').oidc_sub, null, 'rien de relié avant sa confirmation');
+  assert.equal(journal(app, 'account_request_link_prepared').length, 1);
+  const [listed] = (await admin.get('/api/admin/users')).body.accountRequests;
+  assert.deepEqual(listed.linkTo, { id: otherId, displayName: 'admin2' });
+  assert.equal((await admin.get('/api/me')).body.user.accountRequests, 0, 'pas de pastille : rien à faire pour l\'Admin');
+  // La demande n'est plus une demande ordinaire : ni acceptée, ni reliée de nouveau
+  assert.equal((await admin.post(`/api/admin/account-requests/${requestId}/accept`, { username: 'nouveau1', displayName: 'X' })).status, 404);
+  assert.equal((await admin.post(`/api/admin/account-requests/${requestId}/link`, { userId: otherId })).status, 404);
+  // Une deuxième demande vers le même compte : refusée tant que la première attend
+  const second = await pendingRequest(app, fake, admin, 'autre');
+  const twice = await admin.post(`/api/admin/account-requests/${second}/link`, { userId: otherId });
+  assert.equal(twice.status, 409);
+
+  // La personne se connecte : « Relier votre compte », sans session avant le mot de passe
+  const browser = app.client();
+  assert.equal(await signIn(browser, fake, 'akadmin', { link: false }), '/#/connexion?authelia=relier');
+  assert.equal((await browser.get('/api/me')).status, 401);
+  assert.match(journal(app, 'oidc_link_password_requested')[0], /user="admin2".*step="prepared by an admin"/);
+  // Le mot de passe de l'Admin qui a relié ne sert à rien : c'est celui de ce compte
+  assert.equal((await browser.post('/api/login/relier', { password: ADMIN_PASSWORD })).status, 401);
+  const ok = await browser.post('/api/login/relier', { password: 'MotDePasse-admin2' });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.user.username, 'admin2');
+  assert.equal(row(app, 'admin2').oidc_sub, 'sub-akadmin');
+  assert.equal(app.db.prepare("SELECT COUNT(*) FROM account_requests WHERE oidc_sub = 'sub-akadmin'").pluck().get(), 0, 'demande traitée');
+  // Fois suivante : directement
+  assert.equal(await signIn(app.client(), fake, 'akadmin', { link: false }), '/#/listes');
+  assert.ok(!app.logs.some((line) => line.includes('MotDePasse-admin2')));
+});
+
+test('lien en attente : annulé par l\'Admin, compte relié ailleurs entre-temps, compte désactivé, compte qui n\'est plus Admin', async (t) => {
+  const fake = fakeAuthelia({ users: PEOPLE });
+  const app = await oidcApp(t, fake);
+  const admin = await setupAdmin(app);
+  const otherId = await addUser(app.db, { username: 'admin2', password: 'MotDePasse-admin2', role: 'admin' });
+  const requestId = await pendingRequest(app, fake, admin, 'akadmin');
+  const url = `/api/admin/account-requests/${requestId}`;
+
+  // Annulé : la demande redevient ordinaire ; la personne attend toujours
+  assert.equal((await admin.post(`${url}/link`, { userId: otherId })).body.waiting, true);
+  assert.equal((await admin.post(`${url}/cancel-link`)).status, 204);
+  assert.equal((await admin.post(`${url}/cancel-link`)).status, 404, 'plus rien à annuler');
+  assert.equal((await admin.get('/api/admin/users')).body.accountRequests[0].linkTo, null);
+  assert.equal(await signIn(app.client(), fake, 'akadmin', { link: false }), '/#/connexion?authelia=attente');
+  assert.equal(row(app, 'admin2').oidc_sub, null);
+
+  // Compte désactivé : refusé
+  await admin.post(`${url}/link`, { userId: otherId });
+  app.db.prepare('UPDATE users SET active = 0 WHERE id = ?').run(otherId);
+  assert.equal(await signIn(app.client(), fake, 'akadmin', { link: false }), '/#/connexion?authelia=refuse');
+  app.db.prepare('UPDATE users SET active = 1 WHERE id = ?').run(otherId);
+
+  // Plus un Admin qui se connecte avec son mot de passe (« … seulement ») : relié aussitôt
+  app.db.prepare('UPDATE users SET sso_only = 1 WHERE id = ?').run(otherId);
+  assert.equal(await signIn(app.client(), fake, 'akadmin', { link: false }), '/#/listes');
+  assert.equal(row(app, 'admin2').oidc_sub, 'sub-akadmin');
+
+  // Relié ailleurs entre-temps : le lien en attente est oublié
+  const thirdId = await addUser(app.db, { username: 'admin3', password: 'MotDePasse-admin3', role: 'admin' });
+  const other = await pendingRequest(app, fake, admin, 'autre');
+  await admin.post(`/api/admin/account-requests/${other}/link`, { userId: thirdId });
+  app.db.prepare("UPDATE users SET oidc_sub = 'sub-ailleurs' WHERE id = ?").run(thirdId);
+  assert.equal(await signIn(app.client(), fake, 'autre', { link: false }), '/#/connexion?authelia=attente');
+  assert.equal((await admin.get('/api/admin/users')).body.accountRequests[0].linkTo, null);
+
+  // Compte supprimé : la demande redevient ordinaire (migration 62, ON DELETE SET NULL)
+  const fourthId = await addUser(app.db, { username: 'admin4', password: 'MotDePasse-admin4', role: 'admin' });
+  await admin.post(`/api/admin/account-requests/${other}/link`, { userId: fourthId });
+  assert.equal((await admin.del(`/api/admin/users/${fourthId}`)).status, 204);
+  assert.equal((await admin.get('/api/admin/users')).body.accountRequests[0].linkTo, null);
+});
+
 test('écran : « Nouveau compte | Compte existant », comptes pas encore reliés, mot de passe pour un Admin seulement', async () => {
   const fs = await import('node:fs');
   const code = fs.readFileSync(new URL('../public/js/screens/admin.js', import.meta.url), 'utf8');
@@ -153,7 +237,9 @@ test('écran : « Nouveau compte | Compte existant », comptes pas encore relié
   assert.match(sheet, /administration\.demande\.nouveau/);
   assert.match(sheet, /administration\.demande\.existant/);
   assert.match(sheet, /users\.filter\(\(user\) => !user\.authelia\)/, 'seulement les comptes pas encore reliés');
-  assert.match(sheet, /user\?\.role === 'admin' && user\.passwordLogin/, 'mot de passe pour un Admin qui se connecte avec le sien');
+  assert.match(sheet, /user\?\.role === 'admin' && user\.passwordLogin/, 'Admin qui se connecte avec son mot de passe');
+  assert.match(sheet, /adminWithPassword\(user\) && user\.id === app\.user\.id/, 'mot de passe demandé pour son propre compte seulement');
+  assert.match(sheet, /administration\.demande\.relier\.plusTard/, 'un autre Admin confirmera lui-même');
   assert.match(sheet, /\/link`/);
   assert.match(code, /openAcceptSheet\(request, users, reload\)/);
 });

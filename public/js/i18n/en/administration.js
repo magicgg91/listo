@@ -173,10 +173,15 @@ export default {
   'administration.demande.relier.compte': 'Account to link',
   'administration.demande.relier.aucun': 'All accounts are already linked to {provider}.',
   'administration.demande.relier.choisir': 'Pick the account to link.',
-  'administration.demande.relier.motDePasse': 'Listo password of this account',
-  'administration.demande.relier.motDePasse.aide': 'An Admin account is only linked with its own password.',
-  'administration.demande.relier.motDePasse.vide': 'Type this account\'s password',
+  'administration.demande.relier.motDePasse': 'Your Listo password',
+  'administration.demande.relier.motDePasse.aide': 'Your Admin account is only linked with your password.',
+  'administration.demande.relier.motDePasse.vide': 'Type your password',
+  'administration.demande.relier.plusTard': '{name} will confirm with their Listo password the next time they sign in with {provider}. Nothing is opened before that.',
   'administration.demande.relie': '{name} can now also sign in with {provider}',
+  'administration.demande.relie.attente': 'Waiting: {name} will confirm the next time they sign in with {provider}',
+  'administration.demande.enAttente': 'Waiting for {name} to confirm · via {provider}',
+  'administration.demande.annulerLien': 'Cancel',
+  'administration.demande.lienAnnule': 'Link cancelled',
 
   // Nouveau compte
   'administration.nomAffiche.facultatif': 'Display name (optional)',

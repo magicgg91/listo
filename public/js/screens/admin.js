@@ -261,7 +261,8 @@ async function loadUsers(panel, footer, alive, { selectedId = null, sub = null }
   }
   if (!alive()) return;
   // Pastille de Réglages › Administration : le nombre à jour
-  if (app.user) app.user.accountRequests = accountRequests.length;
+  // (sans les liens qui attendent la confirmation d'un autre Admin : rien à faire ici)
+  if (app.user) app.user.accountRequests = accountRequests.filter((request) => !request.linkTo).length;
   const { family, guests } = accountGroups(users);
   if (sub) sub.textContent = guests.length ? `${t('administration.comptes.nombre', { count: users.length })} · ${t('administration.invites.nombre', { count: guests.length })}` : t('administration.comptes.nombre', { count: users.length });
   // Demandes de compte (connexion avec le fournisseur d'identité) : en premier, quand il y en a
@@ -269,9 +270,15 @@ async function loadUsers(panel, footer, alive, { selectedId = null, sub = null }
     ? [h('p', { class: 'section-title' }, t('administration.demande.titre', { count: accountRequests.length })),
       h('div', { class: 'group' }, accountRequests.map((request) => h('div', { class: 'row' },
         avatar(request.displayName),
-        h('span', { class: 'row__body' }, h('span', { class: 'row__title' }, request.displayName), h('span', { class: 'row__sub' }, t('administration.demande.detail', { username: request.username, provider: providerName() }))),
-        h('button', { class: 'btn btn--secondary btn--sm', type: 'button', onClick: () => refuseRequest(request, reload) }, t('administration.demande.refuser')),
-        h('button', { class: 'btn btn--primary btn--sm', type: 'button', onClick: () => openAcceptSheet(request, users, reload) }, t('administration.demande.accepter'))))),
+        h('span', { class: 'row__body' }, h('span', { class: 'row__title' }, request.displayName),
+          h('span', { class: 'row__sub' }, request.linkTo
+            // Lien préparé vers le compte d'un autre Admin : il le confirmera
+            ? t('administration.demande.enAttente', { name: request.linkTo.displayName, provider: providerName() })
+            : t('administration.demande.detail', { username: request.username, provider: providerName() }))),
+        request.linkTo
+          ? h('button', { class: 'btn btn--secondary btn--sm', type: 'button', onClick: () => cancelLink(request, reload) }, t('administration.demande.annulerLien'))
+          : [h('button', { class: 'btn btn--secondary btn--sm', type: 'button', onClick: () => refuseRequest(request, reload) }, t('administration.demande.refuser')),
+            h('button', { class: 'btn btn--primary btn--sm', type: 'button', onClick: () => openAcceptSheet(request, users, reload) }, t('administration.demande.accepter'))]))),
       h('p', { class: 'section-title' }, t('administration.onglets.comptes'))]
     : [];
   const addButton = (block) => h('button', { class: `btn btn--primary${block ? ' btn--block' : ''}`, type: 'button', onClick: () => openNewUserSheet(reload, { localLogin, oidc }) }, icon('plus'), t('administration.compte.ajouter'));
@@ -775,8 +782,13 @@ function openAcceptSheet(request, users, reload) {
   let chosen = null;
   const password = passwordInput({ autocomplete: 'current-password' });
   const passwordField = field(t('administration.demande.relier.motDePasse'), password.wrap, { hint: t('administration.demande.relier.motDePasse.aide') });
-  // Le mot de passe n'est demandé que pour un compte Admin qui se connecte avec le sien
-  const needsPassword = (user) => user?.role === 'admin' && user.passwordLogin;
+  // Compte Admin qui se connecte avec son mot de passe : le sien, l'Admin
+  // tape son mot de passe ici ; celui d'un autre Admin, qui confirmera
+  // lui-même avec son mot de passe à sa première connexion par le fournisseur
+  const adminWithPassword = (user) => user?.role === 'admin' && user.passwordLogin;
+  const needsPassword = (user) => adminWithPassword(user) && user.id === app.user.id;
+  const confirmsLater = (user) => adminWithPassword(user) && user.id !== app.user.id;
+  const laterNote = h('div', { class: 'note', hidden: true }, icon('lock'), h('p'));
   const rows = free.map((user) => {
     const row = h('button', { class: 'radio-row', type: 'button', role: 'radio', 'aria-checked': 'false' },
       h('span', { class: 'radio' }),
@@ -798,6 +810,8 @@ function openAcceptSheet(request, users, reload) {
     });
     passwordField.field.hidden = !needsPassword(chosen);
     if (passwordField.field.hidden) password.input.value = '';
+    laterNote.hidden = !confirmsLater(chosen);
+    laterNote.querySelector('p').textContent = confirmsLater(chosen) ? t('administration.demande.relier.plusTard', { name: chosen.displayName, provider }) : '';
     passwordField.setError(null);
     error.show('');
   };
@@ -806,7 +820,7 @@ function openAcceptSheet(request, users, reload) {
     free.length
       ? h('div', { class: 'card picker' }, h('div', { role: 'radiogroup', 'aria-label': t('administration.demande.relier.compte') }, rows))
       : h('p', { class: 'muted' }, t('administration.demande.relier.aucun', { provider })),
-    passwordField.field);
+    passwordField.field, laterNote);
   paintRows();
 
   // Choix « Nouveau compte | Compte existant » (.segmented, comme le rôle)
@@ -858,9 +872,9 @@ function openAcceptSheet(request, users, reload) {
     if (needsPassword(chosen) && !password.input.value) return passwordField.setError(t('administration.demande.relier.motDePasse.vide'));
     submit.disabled = true;
     try {
-      await post(`/api/admin/account-requests/${request.id}/link`, { userId: chosen.id, ...(needsPassword(chosen) ? { password: password.input.value } : {}) });
+      const result = await post(`/api/admin/account-requests/${request.id}/link`, { userId: chosen.id, ...(needsPassword(chosen) ? { password: password.input.value } : {}) });
       sheet.close();
-      toast(t('administration.demande.relie', { name: chosen.displayName, provider }), { low: true });
+      toast(t(result.waiting ? 'administration.demande.relie.attente' : 'administration.demande.relie', { name: chosen.displayName, provider }), { low: true });
       reload();
     } catch (err) {
       error.show(errorMessage(err));
@@ -875,6 +889,17 @@ function openAcceptSheet(request, users, reload) {
     if (mode === 'new') create();
     else link();
   });
+}
+
+// Lien en attente annulé : la demande redevient ordinaire (accepter, relier, refuser)
+async function cancelLink(request, reload) {
+  try {
+    await post(`/api/admin/account-requests/${request.id}/cancel-link`);
+    toast(t('administration.demande.lienAnnule'), { low: true });
+    reload();
+  } catch (err) {
+    toast(errorMessage(err));
+  }
 }
 
 // Demande de compte refusée (gardée 30 jours : une nouvelle connexion ne la refait pas)

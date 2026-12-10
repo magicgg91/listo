@@ -26,8 +26,9 @@ export function meRoutes(ctx) {
   const reloadUser = (id) => db.prepare('SELECT * FROM users WHERE id = ?').get(id);
 
   // accountRequests (Admin, connexion avec le fournisseur d'identité) : nombre de demandes de
-  // compte en attente, pour la pastille de Réglages › Administration
-  const pendingRequests = ctx.db.prepare("SELECT COUNT(*) FROM account_requests WHERE status = 'pending'").pluck();
+  // compte en attente, pour la pastille de Réglages › Administration (sans
+  // celles qui attendent la confirmation d'un Admin : rien à faire pour l'Admin)
+  const pendingRequests = ctx.db.prepare("SELECT COUNT(*) FROM account_requests WHERE status = 'pending' AND link_user_id IS NULL").pluck();
   router.get('/me', (req, res) => {
     const user = publicUser(req.user, ctx.config, { method: req.sessionMethod });
     if (ctx.oidc && accountRole(req.user) === 'admin') user.accountRequests = pendingRequests.get();

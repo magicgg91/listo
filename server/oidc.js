@@ -316,7 +316,18 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
     pendingCount: db.prepare("SELECT COUNT(*) FROM account_requests WHERE status = 'pending'").pluck(),
     purge: db.prepare("DELETE FROM account_requests WHERE status = 'refused' AND refused_at < ?"),
     addRequest: db.prepare("INSERT INTO account_requests (oidc_sub, username, display_name, created_at) VALUES (?, ?, ?, ?)"),
+    byId: db.prepare('SELECT * FROM users WHERE id = ?'),
+    // Demande ordinaire : en attente, sans lien vers le compte d'un autre Admin
+    openRequest: db.prepare("SELECT * FROM account_requests WHERE id = ? AND status = 'pending' AND link_user_id IS NULL"),
+    // Lien en attente vers ce compte (migration 62)
+    linkWaiting: db.prepare("SELECT 1 FROM account_requests WHERE link_user_id = ? AND status = 'pending'").pluck(),
+    clearLink: db.prepare('UPDATE account_requests SET link_user_id = NULL WHERE id = ?'),
+    forgetRequest: db.prepare('DELETE FROM account_requests WHERE oidc_sub = ?'),
   };
+
+  // Compte Admin qui se connecte avec son mot de passe : n'est relié à un
+  // compte du fournisseur qu'après avoir tapé une fois son mot de passe Listo
+  const needsLinkPassword = (row) => accountRole(row) === 'admin' && passwordLoginAllowed(row, config);
 
   // Personne inconnue de Listo : demande de compte à l'Admin
   function accountRequest(identity, ip) {
@@ -477,8 +488,43 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
     // Quel compte Listo ? D'abord celui qui est déjà relié à ce compte du
     // fournisseur d'identité ; sinon celui qui porte le même identifiant, s'il n'est
     // relié à aucun autre (il est alors relié à celui-ci)
+    // Compte Admin pas encore relié, qui se connecte avec son mot de passe :
+    // le mot de passe Listo d'abord (une seule fois ; ensuite, le « sub »
+    // suffit). Écran « Relier votre compte » (POST /api/login/relier).
+    const askLinkPassword = (target, step) => {
+      if (target.active !== 1) {
+        audit('oidc_login_refused', { user: target.username, reason: 'account disabled', ip: req.ip });
+        return finish(res, 'refuse');
+      }
+      pruneLinks();
+      const token = randomToken();
+      links.set(hashToken(token), { userId: target.id, sub: identity.sub, mfa: identity.mfa, returnTo: flow.returnTo, tries: 0, expiresAt: nowMs() + LINK_MS });
+      res.cookie(linkCookie, token, { ...linkCookieOptions, maxAge: LINK_MS });
+      audit('oidc_link_password_requested', { user: target.username, ip: req.ip, ...(step ? { step } : {}) });
+      return finish(res, 'relier');
+    };
     let user = q.bySub.get(identity.sub);
-    if (!user) {
+    // Demande reliée par l'Admin à un compte existant, en attente (migration
+    // 62 : le compte d'un autre Admin) : c'est ce compte-là, quel que soit
+    // l'identifiant chez le fournisseur
+    const waiting = user ? null : q.request.get(identity.sub);
+    const target = waiting?.status === 'pending' && waiting.link_user_id ? q.byId.get(waiting.link_user_id) : null;
+    if (target && target.oidc_sub) {
+      // Relié entre-temps à un autre compte du fournisseur : le lien en
+      // attente est oublié, la demande redevient ordinaire
+      q.clearLink.run(waiting.id);
+      return finish(res, 'attente');
+    }
+    if (target && needsLinkPassword(target)) return askLinkPassword(target, 'prepared by an admin');
+    if (target) {
+      // Plus un Admin qui se connecte avec son mot de passe : relié aussitôt
+      if (q.bind.run(identity.sub, target.id).changes === 1) {
+        q.forgetRequest.run(identity.sub);
+        user = q.bySub.get(identity.sub);
+        audit('account_linked_oidc', { user: user.username, ip: req.ip, step: 'prepared by an admin' });
+      }
+    }
+    if (!user && !target) {
       // Même identifiant, majuscules ignorées ; un identifiant chez le fournisseur d'identité avec
       // des caractères que Listo n'accepte pas ne correspond à aucun compte
       const wanted = identity.username.trim().toLowerCase();
@@ -487,21 +533,7 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
         audit('oidc_login_refused', { user: sameName.username, reason: 'account linked to another identity provider account', ip: req.ip });
         return finish(res, 'refuse');
       }
-      // Compte Admin pas encore relié, qui se connecte avec son mot de
-      // passe : le mot de passe Listo d'abord (une seule fois ; ensuite, le
-      // « sub » suffit)
-      if (sameName && accountRole(sameName) === 'admin' && passwordLoginAllowed(sameName, config)) {
-        if (sameName.active !== 1) {
-          audit('oidc_login_refused', { user: sameName.username, reason: 'account disabled', ip: req.ip });
-          return finish(res, 'refuse');
-        }
-        pruneLinks();
-        const token = randomToken();
-        links.set(hashToken(token), { userId: sameName.id, sub: identity.sub, mfa: identity.mfa, returnTo: flow.returnTo, tries: 0, expiresAt: nowMs() + LINK_MS });
-        res.cookie(linkCookie, token, { ...linkCookieOptions, maxAge: LINK_MS });
-        audit('oidc_link_password_requested', { user: sameName.username, ip: req.ip });
-        return finish(res, 'relier');
-      }
+      if (sameName && needsLinkPassword(sameName)) return askLinkPassword(sameName);
       if (sameName) {
         q.bind.run(identity.sub, sameName.id);
         user = q.bySub.get(identity.sub);
@@ -602,6 +634,8 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
       return res.status(409).json({ error: req.t('comptes.fournisseur.dejaRelie', { provider: config.oidcName }) });
     }
     ctx.limiter.reset(keys);
+    // Demande de compte de ce compte du fournisseur (lien préparé par l'Admin) : traitée
+    q.forgetRequest.run(entry.sub);
     audit('account_linked_oidc', { user: current.username, ip: req.ip, step: 'password confirmed' });
     const linked = db.prepare('SELECT * FROM users WHERE id = ?').get(current.id);
     if (await openSession(req, res, linked, entry.mfa) === 'code') return res.json({ twoFactorRequired: true });
@@ -619,7 +653,7 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
   async function acceptRequest(requestId, { username, displayName, role, guest = 0 }) {
     const hash = await hashPassword(randomToken());
     return db.transaction(() => {
-      const pending = db.prepare("SELECT * FROM account_requests WHERE id = ? AND status = 'pending'").get(requestId);
+      const pending = q.openRequest.get(requestId);
       if (!pending) return { key: 'comptes.demande.introuvable', status: 404 };
       if (q.byName.get(username)) return { key: 'comptes.identifiant.pris', status: 409 };
       if (q.bySub.get(pending.oidc_sub)) return { key: 'comptes.fournisseur.dejaRelie', params: { provider: config.oidcName }, status: 409 };
@@ -637,20 +671,24 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
   // compte garde tout (rôle, mot de passe, façon de se connecter) et s'ouvre
   // ensuite avec ce compte du fournisseur d'identité. Un compte Admin qui se
   // connecte avec son mot de passe n'est relié qu'avec le mot de passe Listo
-  // de CE compte (même règle que l'écran « Relier votre compte »), compté
-  // dans les limites d'essais du compte et de l'adresse.
-  // Renvoie { id } du compte relié, ou une erreur { key, params, status }.
+  // de CE compte (même règle que l'écran « Relier votre compte ») :
+  // - son propre compte : l'Admin tape son mot de passe ici, compté dans les
+  //   limites d'essais du compte et de l'adresse ; le lien est fait aussitôt ;
+  // - le compte d'un AUTRE Admin, dont il ne connaît pas le mot de passe : le
+  //   lien reste en attente (account_requests.link_user_id, migration 62) ;
+  //   cet Admin le confirme avec son mot de passe à sa première connexion par
+  //   le fournisseur (écran « Relier votre compte »). Rien n'est ouvert avant.
+  // Renvoie { id } du compte relié, { id, waiting: true } pour un lien en
+  // attente, ou une erreur { key, params, status }.
   async function linkRequest(req, requestId, userId, password) {
-    const pendingById = db.prepare("SELECT * FROM account_requests WHERE id = ? AND status = 'pending'");
-    const byId = db.prepare('SELECT * FROM users WHERE id = ?');
     const alreadyLinked = { key: 'comptes.relier.compteDejaRelie', params: { provider: config.oidcName }, status: 409 };
-    if (!pendingById.get(requestId)) return { key: 'comptes.demande.introuvable', status: 404 };
-    const user = userId ? byId.get(userId) : null;
+    if (!q.openRequest.get(requestId)) return { key: 'comptes.demande.introuvable', status: 404 };
+    const user = userId ? q.byId.get(userId) : null;
     if (!user) return { key: 'comptes.introuvable', status: 404 };
     if (user.oidc_sub) return alreadyLinked;
-    // Compte Admin qui se connecte avec son mot de passe : son mot de passe d'abord
-    const needsPassword = (row) => accountRole(row) === 'admin' && passwordLoginAllowed(row, config);
-    const checked = needsPassword(user);
+    const own = user.id === req.user.id;
+    // Son propre compte Admin : son mot de passe d'abord
+    const checked = own && needsLinkPassword(user);
     if (checked) {
       if (typeof password !== 'string' || !password) return { key: 'comptes.relier.motDePasseRequis', status: 400 };
       const keys = attemptKeys(req, user.username);
@@ -668,19 +706,32 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
     // Tout est relu après le calcul du mot de passe : demande traitée,
     // compte relié, devenu Admin ou mot de passe changé entre-temps = rien de relié
     return db.transaction(() => {
-      const pending = pendingById.get(requestId);
+      const pending = q.openRequest.get(requestId);
       if (!pending) return { key: 'comptes.demande.introuvable', status: 404 };
-      const current = byId.get(user.id);
+      const current = q.byId.get(user.id);
       if (!current) return { key: 'comptes.introuvable', status: 404 };
       if (current.oidc_sub) return alreadyLinked;
       if (q.bySub.get(pending.oidc_sub)) return { key: 'comptes.fournisseur.dejaRelie', params: { provider: config.oidcName }, status: 409 };
-      if (needsPassword(current) && (!checked || current.password_hash !== user.password_hash)) {
-        return { key: 'comptes.relier.motDePasseRequis', status: 400 };
+      if (needsLinkPassword(current)) {
+        if (own) {
+          if (!checked || current.password_hash !== user.password_hash) return { key: 'comptes.relier.motDePasseRequis', status: 400 };
+        } else {
+          // Un autre Admin : lien en attente de sa confirmation (une demande à la fois par compte)
+          if (q.linkWaiting.get(current.id)) return { key: 'comptes.relier.dejaEnAttente', params: { name: current.display_name }, status: 409 };
+          db.prepare('UPDATE account_requests SET link_user_id = ? WHERE id = ?').run(current.id, requestId);
+          return { id: current.id, waiting: true };
+        }
       }
       if (q.bind.run(pending.oidc_sub, current.id).changes !== 1) return alreadyLinked;
       db.prepare('DELETE FROM account_requests WHERE id = ?').run(requestId);
       return { id: current.id };
     })();
+  }
+
+  // Lien en attente annulé par l'Admin : la demande redevient une demande
+  // ordinaire (accepter, relier ou refuser). Vrai si un lien était en attente.
+  function cancelLink(requestId) {
+    return db.prepare("UPDATE account_requests SET link_user_id = NULL WHERE id = ? AND status = 'pending' AND link_user_id IS NOT NULL").run(requestId).changes === 1;
   }
 
   // Reconfirmation encore valable pour cette demande et ce compte ?
@@ -693,5 +744,5 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
     return ok;
   }
 
-  return { router, apiRouter, acceptRequest, linkRequest, confirmed, flowCount: () => flows.size, linkCount: () => links.size };
+  return { router, apiRouter, acceptRequest, linkRequest, cancelLink, confirmed, flowCount: () => flows.size, linkCount: () => links.size };
 }

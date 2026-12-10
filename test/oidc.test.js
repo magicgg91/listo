@@ -251,7 +251,8 @@ test('Administration : l\'Admin voit la demande, l\'accepte (identifiant corrig�
   assert.equal(list.oidc, true);
   assert.equal(list.accountRequests.length, 1);
   const request = list.accountRequests[0];
-  assert.deepEqual(Object.keys(request).sort(), ['createdAt', 'displayName', 'id', 'username'], 'jamais l\'identifiant interne d\'Authelia');
+  assert.deepEqual(Object.keys(request).sort(), ['createdAt', 'displayName', 'id', 'linkTo', 'username'], 'jamais l\'identifiant interne d\'Authelia');
+  assert.equal(request.linkTo, null);
   // Identifiant invalide ou déjà pris : refusé
   assert.equal((await admin.post(`/api/admin/account-requests/${request.id}/accept`, { username: 'a b', displayName: 'X' })).status, 400);
   assert.equal((await admin.post(`/api/admin/account-requests/${request.id}/accept`, { username: 'gabriel', displayName: 'X' })).status, 409);

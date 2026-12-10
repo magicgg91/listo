@@ -47,7 +47,8 @@ export default {
   'comptes.fournisseur.dejaRelie': 'This {provider} account is already linked to a Listo account.',
   // Request linked to an existing account (10 December 2026)
   'comptes.relier.compteDejaRelie': 'This Listo account is already linked to a {provider} account. Unlink it first.',
-  'comptes.relier.motDePasseRequis': 'Type the Listo password of this Admin account.',
+  'comptes.relier.motDePasseRequis': 'Type your Listo password.',
+  'comptes.relier.dejaEnAttente': 'Another request is already waiting for {name} to confirm.',
   'comptes.role.invalide': 'Invalid role (user, guest or admin).',
   // Rôles (docs/cadrage-comptes.md) : jamais Admin ↔ Invité directement
   'comptes.role.inviteVersAdmin': 'A guest can\'t become an Admin directly: make them a user first.',

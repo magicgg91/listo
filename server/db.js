@@ -1520,6 +1520,16 @@ export const MIGRATIONS = [
       );
     `);
   },
+
+  // Migration 62 (10 décembre 2026) : demande de compte reliée par l'Admin au
+  // compte d'un AUTRE Admin, dont il ne connaît pas le mot de passe. Le lien
+  // reste en attente (link_user_id) jusqu'à ce que cet Admin le confirme avec
+  // son mot de passe Listo, à sa première connexion par le fournisseur
+  // (écran « Relier votre compte »). Compte supprimé : le lien en attente
+  // disparaît, la demande redevient une demande ordinaire.
+  (db) => {
+    db.exec('ALTER TABLE account_requests ADD COLUMN link_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;');
+  },
 ];
 
 // Migration 60 : la table card_events recréée pour accepter les types

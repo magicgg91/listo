@@ -1545,6 +1545,23 @@ export const MIGRATIONS = [
       UPDATE users SET changelog_seen = 0, changelog_dismissed = 0;
     `);
   },
+
+  // Migration 64 (10 décembre 2026) : deux Accueils, celui du téléphone et
+  // celui de l'ordinateur, sans rien en commun (décision du propriétaire,
+  // maquettes design/accueil-perso/appareils/), et les tuiles « Une liste »,
+  // « Une note » et les emplacements vides de l'ordinateur. Tout ce qui fait
+  // l'Accueil (sauf home_enabled et home_start) est gardé dans une seule
+  // colonne, home_layouts : { tabbar?, phone?, pc? } (server/home.js,
+  // public/js/home-tiles.js, homeToKeep), 16 000 caractères au plus (les
+  // colonnes d'avant étaient trop petites : home_tiles 200, home_options
+  // 1 000). Rien n'est recopié ici : tant que home_layouts est vide, le
+  // réglage se lit dans les colonnes d'avant (home_tiles, home_projects,
+  // home_project_id, home_options), et l'ordinateur reprend la disposition
+  // du téléphone ; au premier changement, tout passe dans home_layouts et
+  // les colonnes d'avant sont remises à vide.
+  (db) => {
+    db.exec('ALTER TABLE users ADD COLUMN home_layouts TEXT CHECK (home_layouts IS NULL OR length(home_layouts) <= 16000);');
+  },
 ];
 
 // Migration 60 : la table card_events recréée pour accepter les types

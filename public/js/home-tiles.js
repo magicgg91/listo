@@ -44,6 +44,36 @@
 //   d'avant, exactement. Une valeur inconnue ou abîmée reprend sa valeur de
 //   départ, sans rien dire. Gardés dans users.home_options (migration 56).
 //
+// Deux Accueils (décision du propriétaire du 10 décembre 2026, maquettes
+// design/accueil-perso/appareils/) : le téléphone (deux colonnes) et
+// l'ordinateur (trois colonnes) ont chacun leur disposition, rien en
+// commun : tuiles affichées, ordre, largeurs, contenu de chaque tuile.
+// Une disposition (LAYOUT_KEYS) : order, hidden, projectsTile,
+// projectsTiles, widths, agendaTile, listsTile, notesTile, giftsTile,
+// listTiles, noteTiles et, sur l'ordinateur seulement, gaps. Le réglage
+// complet garde celle du téléphone à sa place d'avant (au premier niveau)
+// et celle de l'ordinateur dans « pc » ; enabled, start et tabbar restent
+// communs. Tant qu'elle n'a jamais été enregistrée, la disposition de
+// l'ordinateur est la copie de celle du téléphone (pcFromPhone : « Moitié »
+// = 1 colonne, « Pleine largeur » = 2) : l'Accueil de l'ordinateur ne
+// change pas. Au premier changement, sur l'un ou l'autre, elle est gardée
+// pour de bon (applyHomeChange), et les deux vivent leur vie.
+// Une vue d'un appareil (deviceHome) a la même forme qu'un réglage, avec la
+// disposition de cet appareil au premier niveau (et device: 'pc') : toutes
+// les fonctions ci-dessous la lisent comme un réglage.
+// - Ordinateur : largeur d'une tuile 1, 2 ou 3 colonnes (PC_WIDTHS) ;
+//   emplacements vides (gaps : 'gap1'…, six au plus), déplacés comme une
+//   tuile, jamais masqués.
+// - Téléphone : « Moitié » ou « Pleine largeur » ; une tuile Projets en
+//   « Un projet » prend toujours toute la largeur (cadenas, fullTiles).
+// - Tuiles « Une liste » ('list1'…) et « Une note » ('note1'…), six au plus
+//   de chaque sorte, par appareil : listTiles { list1: { listId, count } }
+//   (count : 3, 5 ou 8 éléments à faire), noteTiles { note1: { noteId } }.
+//   Une liste ou une note par tuile, jamais deux fois la même (refus
+//   'ops.accueilTuileEnDouble'). Le serveur vérifie en plus chaque liste
+//   (membre, listes utilisées, jamais une liste d'envies) et chaque note
+//   (notes autorisées, droit de la voir) nouvellement choisie.
+//
 // Une fonction coupée par la personne (Réglages › Fonctions, features.js,
 // 24 novembre 2026 ; les notes, par exemple) retire sa tuile, son bouton du
 // bandeau et son premier écran : les fonctions ci-dessous prennent aussi
@@ -68,11 +98,33 @@ export const HOME_TILES = ['deadlines', 'lists', 'notes', 'gifts', 'account', 'p
 // l'ordre où elles sont prises ; six tuiles Projets au plus en tout
 export const EXTRA_PROJECTS_TILES = ['projects2', 'projects3', 'projects4', 'projects5', 'projects6'];
 export const PROJECTS_TILES_MAX = 1 + EXTRA_PROJECTS_TILES.length;
+// Tuiles « Une liste », « Une note » et emplacements vides (10 décembre
+// 2026) : six au plus de chaque sorte, par appareil
+export const TILE_KIND_MAX = 6;
+const numbered = (prefix) => Array.from({ length: TILE_KIND_MAX }, (_, i) => `${prefix}${i + 1}`);
+export const LIST_TILES = numbered('list');
+export const NOTE_TILES = numbered('note');
+export const GAP_TILES = numbered('gap');
 // Tous les noms de tuile possibles
-export const ALL_TILES = [...HOME_TILES, ...EXTRA_PROJECTS_TILES];
+export const ALL_TILES = [...HOME_TILES, ...EXTRA_PROJECTS_TILES, ...LIST_TILES, ...NOTE_TILES, ...GAP_TILES];
 // La tuile « de base » d'une tuile : « projects » pour une tuile Projets en
-// plus (même icône, même fonction, mêmes choix), sinon elle-même
-export const baseTile = (name) => (EXTRA_PROJECTS_TILES.includes(name) ? 'projects' : name);
+// plus (même icône, même fonction, mêmes choix), « list », « note » ou
+// « gap » pour une tuile « Une liste », « Une note » ou un emplacement
+// vide, sinon elle-même
+export const baseTile = (name) => {
+  if (EXTRA_PROJECTS_TILES.includes(name)) return 'projects';
+  if (LIST_TILES.includes(name)) return 'list';
+  if (NOTE_TILES.includes(name)) return 'note';
+  if (GAP_TILES.includes(name)) return 'gap';
+  return name;
+};
+// Les deux appareils
+export const DEVICES = ['phone', 'pc'];
+// Largeurs d'une tuile sur l'ordinateur : 1, 2 ou 3 colonnes
+export const PC_WIDTHS = [1, 2, 3];
+// Tuile « Une liste » : combien d'éléments à faire (5 au départ)
+export const LIST_TILE_COUNTS = [3, 5, 8];
+export const DEFAULT_LIST_TILE_COUNT = 5;
 // L'ordre de départ d'avant le 1er décembre 2026
 export const FORMER_HOME_ORDER = ['deadlines', 'lists', 'gifts', 'notes', 'account', 'projects'];
 // La tuile toujours affichée quand la barre de menu n'est pas sur
@@ -98,6 +150,8 @@ const PROJECT_ID = /^[0-9A-Za-z-]{1,64}$/;
 // Identifiant d'une liste (un UUID ; même chose : le serveur vérifie en
 // plus que la personne est membre de chaque liste choisie)
 const LIST_ID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+// Identifiant d'une note (un UUID, de même)
+const NOTE_ID = LIST_ID;
 
 // Tuile « Agenda » (1er décembre 2026) : ce qu'elle montre
 // - appointments, tasks : « Rendez-vous », « Tâches et cartes » (au moins
@@ -121,20 +175,21 @@ export const TILE_COUNTS = [2, 3, 5];
 export const defaultProjectsTile = () => ({ mode: 'cards', projectId: null });
 export const defaultWidths = () => Object.fromEntries(HOME_TILES.map((name) => [name, WIDE_TILES.includes(name) ? 'full' : 'half']));
 // Largeur de départ d'une tuile (une tuile Projets en plus : comme
-// « Projets », « Pleine largeur »)
-const defaultWidth = (name) => (WIDE_TILES.includes(baseTile(name)) ? 'full' : 'half');
+// « Projets », « Pleine largeur » ; « Une liste » : « Pleine largeur » sur
+// le téléphone, ses éléments à cocher ont besoin de place ; « Une note » :
+// « Moitié »). Ordinateur : 2 colonnes pour une tuile large de départ, 1
+// pour les autres (« Une liste », « Une note », emplacement vide compris).
+const defaultWidth = (name) => (WIDE_TILES.includes(baseTile(name)) || baseTile(name) === 'list' ? 'full' : 'half');
+const defaultPcWidth = (name) => (WIDE_TILES.includes(baseTile(name)) ? 2 : 1);
 export const defaultAgendaTile = () => ({ appointments: true, tasks: true, counts: true, below: 'today', next: 3 });
 export const defaultListsTile = () => ({ mode: 'types', listIds: [] });
 export const defaultNotesTile = () => ({ count: 3 });
 export const defaultGiftsTile = () => ({ count: 3 });
 
-// Réglage de départ (aucun choix fait)
+// Réglage de départ (aucun choix fait) : la disposition du téléphone au
+// premier niveau, celle de l'ordinateur dans « pc »
 export function defaultHome() {
-  return {
-    enabled: true, start: DEFAULT_START, order: [...HOME_TILES], hidden: [], projectsTile: defaultProjectsTile(), projectsTiles: {},
-    widths: defaultWidths(), agendaTile: defaultAgendaTile(), listsTile: defaultListsTile(), notesTile: defaultNotesTile(), giftsTile: defaultGiftsTile(),
-    tabbar: false,
-  };
+  return { enabled: true, start: DEFAULT_START, tabbar: false, ...normalizeLayout(null, 'phone'), pc: normalizeLayout(null, 'pc') };
 }
 
 // Les parties « à la carte » du réglage (gardées ensemble dans
@@ -143,6 +198,9 @@ export function defaultHome() {
 // (et les tuiles Projets en plus, projectsTiles, 10 décembre 2026 : au
 // même endroit, sans migration)
 export const HOME_OPTIONS = ['widths', 'agendaTile', 'listsTile', 'notesTile', 'giftsTile', 'tabbar', 'projectsTiles'];
+// Ce qui fait la disposition d'un appareil (10 décembre 2026 ; gaps :
+// l'ordinateur seulement)
+export const LAYOUT_KEYS = ['order', 'hidden', 'projectsTile', 'projectsTiles', 'widths', 'agendaTile', 'listsTile', 'notesTile', 'giftsTile', 'listTiles', 'noteTiles', 'gaps'];
 
 const isTile = (name) => typeof name === 'string' && ALL_TILES.includes(name);
 const unique = (names) => new Set(names).size === names.length;
@@ -162,12 +220,51 @@ const sameKeys = (value, keys) => isObject(value) && Object.keys(value).length =
 // Largeurs complètes et valables : celle de départ pour une tuile sans choix
 // (ou un choix abîmé). names : les tuiles présentes (les six de base, plus
 // les tuiles Projets en plus qui existent)
-export function normalizeWidths(value, names = HOME_TILES) {
-  const widths = Object.fromEntries(names.map((name) => [name, defaultWidth(name)]));
+// device 'pc' : 1, 2 ou 3 colonnes (PC_WIDTHS)
+export function normalizeWidths(value, names = HOME_TILES, device = 'phone') {
+  const pc = device === 'pc';
+  const widths = Object.fromEntries(names.map((name) => [name, pc ? defaultPcWidth(name) : defaultWidth(name)]));
   if (!isObject(value)) return widths;
-  for (const name of names) if (TILE_WIDTHS.includes(value[name])) widths[name] = value[name];
+  for (const name of names) if ((pc ? PC_WIDTHS : TILE_WIDTHS).includes(value[name])) widths[name] = value[name];
   return widths;
 }
+
+// Tuiles « Une liste » complètes et valables : noms connus (LIST_TILES),
+// identifiant bien formé (en minuscules), nombre connu (sinon 5) ; une
+// liste déjà sur une tuile d'avant : écartée
+export function normalizeListTiles(value) {
+  if (!isObject(value)) return {};
+  const seen = new Set();
+  const tiles = {};
+  for (const name of LIST_TILES) {
+    const tile = value[name];
+    if (!isObject(tile) || typeof tile.listId !== 'string' || !LIST_ID.test(tile.listId)) continue;
+    const listId = tile.listId.toLowerCase();
+    if (seen.has(listId)) continue;
+    seen.add(listId);
+    tiles[name] = { listId, count: LIST_TILE_COUNTS.includes(tile.count) ? tile.count : DEFAULT_LIST_TILE_COUNT };
+  }
+  return tiles;
+}
+
+// Tuiles « Une note » complètes et valables (de même)
+export function normalizeNoteTiles(value) {
+  if (!isObject(value)) return {};
+  const seen = new Set();
+  const tiles = {};
+  for (const name of NOTE_TILES) {
+    const tile = value[name];
+    if (!isObject(tile) || typeof tile.noteId !== 'string' || !NOTE_ID.test(tile.noteId)) continue;
+    const noteId = tile.noteId.toLowerCase();
+    if (seen.has(noteId)) continue;
+    seen.add(noteId);
+    tiles[name] = { noteId };
+  }
+  return tiles;
+}
+
+// Emplacements vides de l'ordinateur : noms connus, sans doublon
+export const normalizeGaps = (value) => (Array.isArray(value) ? GAP_TILES.filter((name) => value.includes(name)) : []);
 
 // Tuiles Projets en plus, complètes et valables : seulement des noms connus
 // (EXTRA_PROJECTS_TILES), chacune avec un choix connu (normalizeProjectsTile)
@@ -177,9 +274,16 @@ export function normalizeProjectsTiles(value) {
     .map((name) => [name, normalizeProjectsTile(value[name])]));
 }
 
-// Tuiles présentes dans un réglage : les six de base, plus les tuiles
-// Projets en plus qui existent (projectsTiles)
-const presentTiles = (projectsTiles) => [...HOME_TILES, ...EXTRA_PROJECTS_TILES.filter((name) => projectsTiles[name])];
+// Tuiles présentes dans une disposition : les six de base, plus les tuiles
+// Projets en plus, « Une liste », « Une note » et les emplacements vides
+// qui existent
+const presentTiles = (layout) => [
+  ...HOME_TILES,
+  ...EXTRA_PROJECTS_TILES.filter((name) => layout.projectsTiles[name]),
+  ...LIST_TILES.filter((name) => layout.listTiles[name]),
+  ...NOTE_TILES.filter((name) => layout.noteTiles[name]),
+  ...layout.gaps,
+];
 
 // Choix de chaque tuile Projets présente : [[nom, { mode, projectId }], …]
 // (« projects » d'abord, puis les tuiles en plus)
@@ -231,13 +335,24 @@ export const normalizeGiftsTile = (value) => normalizeCount(value, defaultGiftsT
 // « account.home ») : vrai si elle n'est pas valable. Chaque tuile est
 // envoyée entière (tous ses champs, rien d'autre) ; les largeurs, tuile
 // par tuile (une au moins).
-function optionInvalid(key, value) {
+function optionInvalid(key, value, device = 'phone') {
   switch (key) {
     case 'widths': {
       if (!isObject(value)) return true;
       const names = Object.keys(value);
-      return names.length === 0 || !names.every((name) => isTile(name) && TILE_WIDTHS.includes(value[name]));
+      return names.length === 0 || !names.every((name) => isTile(name) && (device === 'pc' ? PC_WIDTHS : TILE_WIDTHS).includes(value[name]));
     }
+    // Tuiles « Une liste » / « Une note » : envoyées toutes ensemble
+    // (celles qui restent), chacune entière
+    case 'listTiles':
+      return !isObject(value) || !Object.entries(value).every(([name, tile]) => LIST_TILES.includes(name)
+        && sameKeys(tile, ['listId', 'count']) && typeof tile.listId === 'string' && LIST_ID.test(tile.listId) && LIST_TILE_COUNTS.includes(tile.count));
+    case 'noteTiles':
+      return !isObject(value) || !Object.entries(value).every(([name, tile]) => NOTE_TILES.includes(name)
+        && sameKeys(tile, ['noteId']) && typeof tile.noteId === 'string' && NOTE_ID.test(tile.noteId));
+    // Emplacements vides : l'ordinateur seulement
+    case 'gaps':
+      return device !== 'pc' || !Array.isArray(value) || !value.every((name) => GAP_TILES.includes(name)) || !unique(value);
     case 'agendaTile':
       return !sameKeys(value, ['appointments', 'tasks', 'counts', 'below', 'next'])
         || !['appointments', 'tasks', 'counts'].every((field) => typeof value[field] === 'boolean')
@@ -288,10 +403,17 @@ function projectsTileInvalid(value) {
 // par le serveur : des listes dont la personne est membre, sinon la
 // réponse d'une liste inconnue.) Barre de menu sur l'Accueil (tabbar) : un
 // booléen, sinon 'ops.accueilBarreInvalide'.
+// Deux Accueils (10 décembre 2026) : device 'pc' (l'ordinateur) ou
+// 'phone' (absent : le téléphone) dit quelle disposition change ; les
+// largeurs et les emplacements vides suivent les règles de cet appareil ;
+// listTiles, noteTiles : 'ops.accueilTuileInvalide', une même liste ou
+// note sur deux tuiles : 'ops.accueilTuileEnDouble'.
 export function homeChangeProblem(change, current = null) {
   const { enabled, start, order, hidden, projectsTile } = change ?? {};
-  const options = HOME_OPTIONS.filter((key) => change?.[key] !== undefined);
+  const options = [...HOME_OPTIONS, 'listTiles', 'noteTiles', 'gaps'].filter((key) => change?.[key] !== undefined);
   if (enabled === undefined && start === undefined && order === undefined && hidden === undefined && projectsTile === undefined && !options.length) return 'ops.rienAModifier';
+  if (change.device !== undefined && !DEVICES.includes(change.device)) return 'ops.accueilReglageInvalide';
+  const device = change.device ?? 'phone';
   if (enabled !== undefined && typeof enabled !== 'boolean') return 'ops.accueilReglageInvalide';
   if (start !== undefined && !START_SCREENS.includes(start)) return 'ops.accueilPremierEcranInvalide';
   for (const names of [order, hidden]) {
@@ -301,81 +423,160 @@ export function homeChangeProblem(change, current = null) {
   if (projectsTile !== undefined && projectsTileInvalid(projectsTile)) return 'ops.accueilTuileProjetsInvalide';
   if (change.tabbar !== undefined && optionInvalid('tabbar', change.tabbar)) return 'ops.accueilBarreInvalide';
   if (change.projectsTiles !== undefined && optionInvalid('projectsTiles', change.projectsTiles)) return 'ops.accueilTuileProjetsInvalide';
-  if (options.some((key) => optionInvalid(key, change[key]))) return 'ops.accueilTuileInvalide';
+  if (options.some((key) => optionInvalid(key, change[key], device))) return 'ops.accueilTuileInvalide';
+  // Une liste ou une note sur deux tuiles du même appareil (lu sur la
+  // modification : elle envoie toutes les tuiles de cette sorte)
+  for (const [key, field] of [['listTiles', 'listId'], ['noteTiles', 'noteId']]) {
+    if (change[key] === undefined) continue;
+    const ids = Object.values(change[key]).map((tile) => tile[field].toLowerCase());
+    if (!unique(ids)) return 'ops.accueilTuileEnDouble';
+  }
+  const result = () => deviceHome(applyHomeChange(current, change), device);
   // Tuiles Projets : jamais deux fois le même choix (lu sur le résultat,
   // seulement quand l'une d'elles change)
-  if ((projectsTile !== undefined || change.projectsTiles !== undefined) && projectsTilesDuplicate(applyHomeChange(current, change))) return 'ops.accueilTuileProjetsEnDouble';
+  if ((projectsTile !== undefined || change.projectsTiles !== undefined) && projectsTilesDuplicate(result())) return 'ops.accueilTuileProjetsEnDouble';
   // « Compte » masquée : seulement avec la barre de menu sur l'Accueil
   // (celle du réglage obtenu)
-  if (hidden?.includes(ALWAYS_SHOWN) && !applyHomeChange(current, change).tabbar) return 'ops.accueilCompteToujours';
+  if (hidden?.includes(ALWAYS_SHOWN) && !result().tabbar) return 'ops.accueilCompteToujours';
   return null;
 }
 
-// Réglage complet et valable, à partir de ce qui est gardé (base, copie du
-// téléphone) ou reçu, même incomplet ou ancien : valeurs de départ pour ce
-// qui manque ; tuiles inconnues et doublons écartés ; tuiles connues
-// absentes de l'ordre ajoutées à la fin, dans l'ordre de départ ; « Compte »
-// jamais masqué sans la barre de menu sur l'Accueil ; contenu de la tuile
-// « Projets » inconnu : « Mes cartes » ; barre abîmée : pas de barre.
-export function normalizeHome(value) {
-  const home = defaultHome();
-  if (!value || typeof value !== 'object') return home;
-  if (typeof value.enabled === 'boolean') home.enabled = value.enabled;
-  if (START_SCREENS.includes(value.start)) home.start = value.start;
-  home.projectsTiles = normalizeProjectsTiles(value.projectsTiles);
-  // (une tuile Projets en plus qui n'existe plus : ni ordre, ni masquée, ni
+// Disposition complète et valable d'un appareil (device 'phone' ou 'pc'),
+// à partir de ce qui est gardé ou reçu : valeurs de départ pour ce qui
+// manque ; tuiles inconnues et doublons écartés ; tuiles connues absentes
+// de l'ordre ajoutées à la fin, dans l'ordre de départ ; « Compte » jamais
+// masqué sans la barre de menu sur l'Accueil (tabbar) ; un emplacement
+// vide jamais masqué ; contenu de la tuile « Projets » inconnu : « Mes
+// cartes ».
+function normalizeLayout(raw, device, tabbar = false) {
+  const value = isObject(raw) ? raw : {};
+  const layout = {
+    projectsTiles: normalizeProjectsTiles(value.projectsTiles),
+    listTiles: normalizeListTiles(value.listTiles),
+    noteTiles: normalizeNoteTiles(value.noteTiles),
+    gaps: device === 'pc' ? normalizeGaps(value.gaps) : [],
+  };
+  // (une tuile en plus qui n'existe plus : ni ordre, ni masquée, ni
   // largeur ; une tuile présente absente de l'ordre : à la fin)
-  const present = presentTiles(home.projectsTiles);
+  const present = presentTiles(layout);
   const order = Array.isArray(value.order) ? value.order.filter((name, i, all) => present.includes(name) && all.indexOf(name) === i) : [];
-  home.order = [...order, ...present.filter((name) => !order.includes(name))];
-  home.tabbar = value.tabbar === true;
   const hidden = Array.isArray(value.hidden) ? value.hidden : [];
-  home.hidden = present.filter((name) => (name !== ALWAYS_SHOWN || home.tabbar) && hidden.includes(name));
-  home.projectsTile = normalizeProjectsTile(value.projectsTile);
-  home.widths = normalizeWidths(value.widths, present);
-  home.agendaTile = normalizeAgendaTile(value.agendaTile);
-  home.listsTile = normalizeListsTile(value.listsTile);
-  home.notesTile = normalizeNotesTile(value.notesTile);
-  home.giftsTile = normalizeGiftsTile(value.giftsTile);
-  return home;
+  return {
+    order: [...order, ...present.filter((name) => !order.includes(name))],
+    hidden: present.filter((name) => (name !== ALWAYS_SHOWN || tabbar) && baseTile(name) !== 'gap' && hidden.includes(name)),
+    projectsTile: normalizeProjectsTile(value.projectsTile),
+    projectsTiles: layout.projectsTiles,
+    widths: normalizeWidths(value.widths, present, device),
+    agendaTile: normalizeAgendaTile(value.agendaTile),
+    listsTile: normalizeListsTile(value.listsTile),
+    notesTile: normalizeNotesTile(value.notesTile),
+    giftsTile: normalizeGiftsTile(value.giftsTile),
+    listTiles: layout.listTiles,
+    noteTiles: layout.noteTiles,
+    gaps: layout.gaps,
+  };
+}
+
+// Disposition d'un réglage (sans enabled, start, tabbar ni pc)
+const layoutOf = (value) => Object.fromEntries(LAYOUT_KEYS.map((key) => [key, value?.[key]]));
+
+// Disposition de l'ordinateur tirée de celle du téléphone (gardée ou
+// reçue, même abîmée) tant qu'elle n'a jamais été enregistrée : la même,
+// « Moitié » = 1 colonne, « Pleine largeur » = 2 (l'Accueil de
+// l'ordinateur d'avant le 10 décembre 2026, exactement), sans emplacement
+// vide
+export function pcFromPhone(value) {
+  const phone = layoutOf(value);
+  const widths = isObject(phone.widths)
+    ? Object.fromEntries(Object.entries(phone.widths).map(([name, width]) => [name, width === 'full' ? 2 : width === 'half' ? 1 : null]))
+    : null;
+  return { ...phone, widths, gaps: [] };
+}
+
+// Réglage complet et valable, à partir de ce qui est gardé (base, copie du
+// téléphone) ou reçu, même incomplet ou ancien : la disposition du
+// téléphone au premier niveau, celle de l'ordinateur dans « pc » (jamais
+// enregistrée : pcFromPhone) ; barre abîmée : pas de barre. Une vue de
+// l'ordinateur (device: 'pc', deviceHome) reste une vue de l'ordinateur.
+export function normalizeHome(value) {
+  const raw = isObject(value) ? value : {};
+  const enabled = typeof raw.enabled === 'boolean' ? raw.enabled : true;
+  const start = START_SCREENS.includes(raw.start) ? raw.start : DEFAULT_START;
+  const tabbar = raw.tabbar === true;
+  if (raw.device === 'pc') return { enabled, start, tabbar, device: 'pc', ...normalizeLayout(raw, 'pc', tabbar) };
+  return {
+    enabled, start, tabbar,
+    ...normalizeLayout(raw, 'phone', tabbar),
+    pc: normalizeLayout(isObject(raw.pc) ? raw.pc : pcFromPhone(raw), 'pc', tabbar),
+  };
+}
+
+// Vue d'un appareil : le réglage, avec la disposition de cet appareil au
+// premier niveau (l'ordinateur : device 'pc', sans « pc »). Toutes les
+// fonctions de ce fichier la lisent comme un réglage.
+export function deviceHome(home, device = 'phone') {
+  const value = normalizeHome(home);
+  if (device !== 'pc' || value.device === 'pc') return value;
+  return { enabled: value.enabled, start: value.start, tabbar: value.tabbar, device: 'pc', ...value.pc };
 }
 
 // Applique une modification valable à un réglage (renvoie un nouveau
 // réglage). Les largeurs s'ajoutent à celles déjà choisies (une tuile à la
 // fois) ; une tuile « à la carte » est remplacée entière.
 // Barre de menu sur l'Accueil (décision du 3 décembre 2026) : l'activer
-// masque « Compte » d'office ; la désactiver la ramène (normalizeHome), à
-// sa place. Les tuiles masquées demandées dans la même modification
-// passent d'abord, puis l'effet de la barre. Le serveur et la copie locale
-// appliquent cette même fonction : même résultat partout, hors ligne compris.
+// masque « Compte » d'office (sur les deux appareils) ; la désactiver la
+// ramène (normalizeHome), à sa place. Les tuiles masquées demandées dans
+// la même modification passent d'abord, puis l'effet de la barre. Le
+// serveur et la copie locale appliquent cette même fonction : même
+// résultat partout, hors ligne compris.
+// Deux Accueils (10 décembre 2026) : seule la disposition de l'appareil
+// demandé (change.device) change ; celle de l'ordinateur est toujours
+// rendue complète (la copie de celle du téléphone avant le changement, si
+// elle n'avait jamais été enregistrée : elle n'en dépend plus ensuite).
 export function applyHomeChange(home, change) {
   const current = normalizeHome(home);
   const tabbar = change.tabbar ?? current.tabbar;
-  const hidden = change.hidden ?? current.hidden;
+  const target = change.device === 'pc' ? 'pc' : 'phone';
+  const merged = (layout, device) => {
+    const asked = device === target ? change : {};
+    const hidden = asked.hidden ?? layout.hidden;
+    const next = Object.fromEntries(LAYOUT_KEYS.map((key) => [key, asked[key] ?? layout[key]]));
+    next.hidden = tabbar && !current.tabbar && !hidden.includes(ALWAYS_SHOWN) ? [...hidden, ALWAYS_SHOWN] : hidden;
+    next.widths = { ...layout.widths, ...(asked.widths ?? {}) };
+    return next;
+  };
   return normalizeHome({
     enabled: change.enabled ?? current.enabled,
     start: change.start ?? current.start,
-    order: change.order ?? current.order,
-    hidden: tabbar && !current.tabbar && !hidden.includes(ALWAYS_SHOWN) ? [...hidden, ALWAYS_SHOWN] : hidden,
     tabbar,
-    projectsTile: change.projectsTile ?? current.projectsTile,
-    projectsTiles: change.projectsTiles ?? current.projectsTiles,
-    widths: { ...current.widths, ...(change.widths ?? {}) },
-    agendaTile: change.agendaTile ?? current.agendaTile,
-    listsTile: change.listsTile ?? current.listsTile,
-    notesTile: change.notesTile ?? current.notesTile,
-    giftsTile: change.giftsTile ?? current.giftsTile,
+    ...merged(layoutOf(current), 'phone'),
+    pc: merged(current.pc, 'pc'),
   });
 }
 
-// Parties « à la carte » qui diffèrent de leur valeur de départ (ce que
-// garde users.home_options ; rien de choisi : null)
-export function homeOptionsToKeep(home) {
+// Ce que l'on garde d'un réglage (users.home_layouts, server/home.js ;
+// 10 décembre 2026) : { tabbar?, phone?, pc? }, seulement ce qui diffère
+// du départ ; la disposition de l'ordinateur seulement quand elle n'est
+// plus la copie de celle du téléphone (pcFromPhone). Rien de choisi : null.
+// (enabled et start ont leurs colonnes.)
+export function homeToKeep(home) {
   const value = normalizeHome(home);
-  const start = { ...defaultHome(), widths: normalizeWidths(null, Object.keys(value.widths)) };
-  const kept = Object.fromEntries(HOME_OPTIONS
-    .filter((key) => JSON.stringify(value[key]) !== JSON.stringify(start[key]))
-    .map((key) => [key, value[key]]));
+  const kept = {};
+  if (value.tabbar) kept.tabbar = true;
+  const phone = layoutToKeep(layoutOf(value), 'phone');
+  if (phone) kept.phone = phone;
+  const derived = normalizeLayout(pcFromPhone(value), 'pc', value.tabbar);
+  if (JSON.stringify(derived) !== JSON.stringify(value.pc)) kept.pc = layoutToKeep(value.pc, 'pc') ?? {};
+  return Object.keys(kept).length ? kept : null;
+}
+
+// Parties d'une disposition qui diffèrent de leur valeur de départ (null :
+// aucune) ; les largeurs, comparées à celles de départ des mêmes tuiles
+function layoutToKeep(layout, device) {
+  const start = normalizeLayout({ projectsTiles: layout.projectsTiles, listTiles: layout.listTiles, noteTiles: layout.noteTiles, gaps: layout.gaps }, device);
+  const kept = Object.fromEntries(LAYOUT_KEYS
+    .filter((key) => JSON.stringify(layout[key]) !== JSON.stringify(start[key]) || ['projectsTiles', 'listTiles', 'noteTiles', 'gaps'].includes(key) && Object.keys(layout[key]).length)
+    .map((key) => [key, layout[key]]));
   return Object.keys(kept).length ? kept : null;
 }
 
@@ -390,13 +591,28 @@ export const accountLocked = (home) => !normalizeHome(home).tabbar;
 // fonctions montrées (features.js, screenFeatures).
 export const tabsOnHome = (home, features) => firstScreen(home, features) === 'home' && normalizeHome(home).tabbar;
 
-// Largeur d'une tuile : 'half' (« Moitié ») ou 'full' (« Pleine largeur »)
-export const tileWidth = (home, name) => normalizeHome(home).widths[name] ?? 'half';
+// Téléphone : une tuile Projets en « Un projet » prend toujours toute la
+// largeur (décision du propriétaire du 10 décembre 2026 : ses colonnes et
+// ses cartes ont besoin de place ; cadenas dans Réglages › Accueil, pas de
+// choix « Moitié »). Le choix gardé compte (un projet plus visible : la
+// tuile garde sa largeur). L'ordinateur n'a pas cette règle.
+export function widthLocked(home, name) {
+  const value = normalizeHome(home);
+  return value.device !== 'pc' && baseTile(name) === 'projects' && projectsTileChoice(value, name)?.mode === 'project';
+}
 
-// Tuiles en « Pleine largeur » (pour tileLayout)
+// Largeur d'une tuile : 'half' (« Moitié ») ou 'full' (« Pleine largeur ») ;
+// sur une vue de l'ordinateur, 1, 2 ou 3 colonnes
+export const tileWidth = (home, name) => {
+  const value = normalizeHome(home);
+  if (widthLocked(value, name)) return 'full';
+  return value.widths[name] ?? (value.device === 'pc' ? 1 : 'half');
+};
+
+// Tuiles en « Pleine largeur » du téléphone (pour tileLayout)
 export const fullTiles = (home) => {
   const value = normalizeHome(home);
-  return value.order.filter((name) => value.widths[name] === 'full');
+  return value.order.filter((name) => tileWidth(value, name) === 'full');
 };
 
 // Nombre de notes de la tuile « Notes » : le choix (3 au départ depuis le
@@ -555,9 +771,13 @@ export const PC_COLUMNS = 3;
 //   tuile large prend toute la ligne) ne vaut pas pour les lignes du milieu.
 // columns : PC_COLUMNS (3) au départ ; toute autre valeur entière d'au
 // moins 1 marche aussi.
-export function pcTileSpans(names, wideTiles = WIDE_TILES, columns = PC_COLUMNS) {
+// Deux Accueils (10 décembre 2026) : widths peut aussi être les largeurs
+// d'une vue de l'ordinateur ({ nom: 1, 2 ou 3 colonnes }) ; une liste de
+// noms : ces tuiles sur deux colonnes, les autres sur une.
+export function pcTileSpans(names, widths = WIDE_TILES, columns = PC_COLUMNS) {
   const count = Number.isInteger(columns) && columns > 0 ? columns : PC_COLUMNS;
-  const placed = names.map((name) => ({ name, span: Math.min(wideTiles.includes(name) ? 2 : 1, count), stretched: false }));
+  const spanOf = Array.isArray(widths) ? (name) => (widths.includes(name) ? 2 : 1) : (name) => (PC_WIDTHS.includes(widths?.[name]) ? widths[name] : 1);
+  const placed = names.map((name) => ({ name, span: Math.min(spanOf(name), count), stretched: false }));
   const stretch = (tile, extra) => {
     if (extra > 0) Object.assign(tile, { span: tile.span + extra, stretched: true });
   };
@@ -681,4 +901,84 @@ export function projectsTileTakesOver(home, change) {
   if (!choice || !change.projectsTiles) return false;
   return Object.entries(value.projectsTiles).some(([name, old]) => !(name in change.projectsTiles)
     && old.mode === choice.mode && String(old.projectId).toLowerCase() === String(choice.projectId).toLowerCase());
+}
+
+// --- Tuiles « Une liste », « Une note » et emplacements vides (décision du
+// propriétaire du 10 décembre 2026, maquettes design/accueil-perso/appareils/) ---
+
+const KIND_TILES = { list: LIST_TILES, note: NOTE_TILES, gap: GAP_TILES };
+const KIND_KEY = { list: 'listTiles', note: 'noteTiles' };
+const KIND_ID = { list: 'listId', note: 'noteId' };
+
+// Tuiles d'une sorte ('list', 'note', 'gap'), dans l'ordre de l'Accueil
+// (masquées comprises)
+export function tilesOfKind(home, kind) {
+  return normalizeHome(home).order.filter((name) => baseTile(name) === kind);
+}
+
+// Contenu gardé d'une tuile « Une liste » ({ listId, count }) ou « Une
+// note » ({ noteId }), ou null
+export function kindTileChoice(home, name) {
+  const kind = baseTile(name);
+  return KIND_KEY[kind] ? normalizeHome(home)[KIND_KEY[kind]][name] ?? null : null;
+}
+
+// Listes (ou notes) déjà sur une AUTRE tuile de la même sorte que « name »
+// (en minuscules ; pour les griser dans la feuille de la tuile)
+export function kindIdsTaken(home, kind, name = null) {
+  const value = normalizeHome(home);
+  return Object.entries(value[KIND_KEY[kind]] ?? {}).filter(([other]) => other !== name).map(([, tile]) => tile[KIND_ID[kind]]);
+}
+
+// Modification qui ajoute une tuile (« Ajouter une tuile » : « Une liste »,
+// « Une note » ; « + Emplacement vide » de l'ordinateur) : { name, change },
+// ou null quand il y en a déjà six de cette sorte, ou qu'aucune liste (ou
+// note) de ids n'est libre. Son contenu : la première de ids (dans l'ordre
+// de l'écran Listes, ou Notes) pas encore sur une tuile, 5 éléments pour
+// une liste. Elle se place juste après la dernière tuile de sa sorte, sinon
+// à la fin. (Le serveur revérifie la liste ou la note.)
+export function addKindTileChange(home, kind, ids = []) {
+  const value = normalizeHome(home);
+  const present = tilesOfKind(value, kind);
+  const name = KIND_TILES[kind]?.find((candidate) => !present.includes(candidate));
+  if (!name) return null;
+  const last = value.order.findLastIndex((other) => baseTile(other) === kind);
+  const order = [...value.order];
+  order.splice(last === -1 ? order.length : last + 1, 0, name);
+  if (kind === 'gap') return { name, change: { gaps: [...value.gaps, name], order } };
+  const taken = kindIdsTaken(value, kind);
+  const free = ids.map((id) => String(id).toLowerCase()).find((id) => !taken.includes(id));
+  if (!free) return null;
+  const tile = kind === 'list' ? { listId: free, count: DEFAULT_LIST_TILE_COUNT } : { noteId: free };
+  return { name, change: { [KIND_KEY[kind]]: { ...value[KIND_KEY[kind]], [name]: tile }, order } };
+}
+
+// Modification qui change le contenu d'une tuile « Une liste » ou « Une
+// note » (toutes les tuiles de cette sorte sont envoyées ensemble)
+export function kindTileContentChange(home, name, tile) {
+  const key = KIND_KEY[baseTile(name)];
+  return key ? { [key]: { ...normalizeHome(home)[key], [name]: tile } } : null;
+}
+
+// Modification qui retire une tuile « Une liste », « Une note », un
+// emplacement vide (ou une tuile Projets : removeProjectsTileChange) ;
+// null quand rien n'est à retirer. Les tuiles de base ne se retirent
+// jamais (elles se masquent).
+export function removeTileChange(home, name) {
+  const value = normalizeHome(home);
+  const kind = baseTile(name);
+  if (kind === 'projects') return removeProjectsTileChange(value, name);
+  if (!value.order.includes(name)) return null;
+  if (kind === 'gap') return { gaps: value.gaps.filter((other) => other !== name) };
+  if (!KIND_KEY[kind]) return null;
+  const { [name]: removed, ...rest } = value[KIND_KEY[kind]];
+  return { [KIND_KEY[kind]]: rest };
+}
+
+// Une tuile peut-elle être retirée ? (« Une liste », « Une note », un
+// emplacement vide : toujours ; une tuile Projets : projectsTileRemovable)
+export function tileRemovable(home, name) {
+  const kind = baseTile(name);
+  if (kind === 'projects') return projectsTileRemovable(home, name);
+  return ['list', 'note', 'gap'].includes(kind) && normalizeHome(home).order.includes(name);
 }

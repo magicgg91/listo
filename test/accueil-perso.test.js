@@ -15,7 +15,7 @@ import { startTestApp, setupAdmin, addUser, login } from './helpers.js';
 import { openDatabase, schemaVersion, MIGRATIONS } from '../server/db.js';
 import { homeFromRow } from '../server/home.js';
 import {
-  HOME_TILES, WIDE_TILES, defaultHome, normalizeHome, homeChangeProblem, applyHomeChange, homeOptionsToKeep, fullTiles, tileWidth,
+  HOME_TILES, WIDE_TILES, defaultHome, normalizeHome, homeChangeProblem, applyHomeChange, homeToKeep, fullTiles, tileWidth,
   tileLayout, layoutRows, notesShown, giftsShown, LISTS_TILE_MAX, defaultAgendaTile,
 } from '../public/js/home-tiles.js';
 import { agendaTileView, agendaTileShown, agendaTileSection, nextEntries, agendaTileEntries, dayOf } from '../public/js/agenda-tile.js';
@@ -45,7 +45,7 @@ test('largeurs : celles de départ reproduisent l\'Accueil d\'avant (Agenda, À 
   assert.deepEqual(after, before);
   assert.deepEqual(after.filter((tile) => tile.alone).map((tile) => tile.name), ['account']);
   // Rien de choisi : rien de gardé
-  assert.equal(homeOptionsToKeep(defaultHome()), null);
+  assert.equal(homeToKeep(defaultHome()), null);
 });
 
 test('disposition : deux « Moitié » qui se suivent partagent une ligne ; une « Moitié » sans voisine prend toute la ligne (pas de trou)', () => {
@@ -110,7 +110,9 @@ test('homeChangeProblem : chaque tuile envoyée entière et connue ; sinon refus
   // Largeurs : une tuile à la fois, les autres gardées ; une tuile entière remplace l'ancienne
   const home = applyHomeChange(applyHomeChange(null, { widths: { account: 'full' } }), { widths: { lists: 'full' } });
   assert.deepEqual(fullTiles(home), ['deadlines', 'lists', 'gifts', 'account', 'projects']);
-  assert.deepEqual(homeOptionsToKeep(home), { widths: { ...defaultHome().widths, lists: 'full', account: 'full' } });
+  // (gardé pour le téléphone ; l'ordinateur, copié au premier changement,
+  // ne le suit plus : gardé tel quel, au départ)
+  assert.deepEqual(homeToKeep(home), { phone: { widths: { ...defaultHome().widths, lists: 'full', account: 'full' } }, pc: {} });
   assert.ok(fr['ops.accueilTuileInvalide'] && en['ops.accueilTuileInvalide']);
 });
 
@@ -122,8 +124,8 @@ test('notes et cadeaux : 2, 3 ou 5 ; au départ, trois notes (cinq sur ordinateu
   // Un choix gardé garde son sens (le nombre de notes montrées)
   assert.equal(notesShown({ notesTile: { count: 2 } }), 2);
   assert.equal(notesShown({ notesTile: { count: 2 } }, true), 4);
-  assert.deepEqual(homeOptionsToKeep({ notesTile: { count: 2 } }), { notesTile: { count: 2 } });
-  assert.equal(homeOptionsToKeep({ notesTile: { count: 3 } }), null);
+  assert.deepEqual(homeToKeep({ notesTile: { count: 2 } }), { phone: { notesTile: { count: 2 } } });
+  assert.equal(homeToKeep({ notesTile: { count: 3 } }), null);
   assert.equal(giftsShown(null), 3);
   assert.equal(notesShown({ notesTile: { count: 5 } }), 5);
   assert.equal(notesShown({ notesTile: { count: 3 } }, true), 5);
@@ -287,8 +289,8 @@ const run = async (client, op) => {
 
 test('migration 56 : colonne home_options, vide au départ, 1 000 caractères au plus ; texte abîmé = l\'Accueil d\'avant', () => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 63);
-  assert.equal(schemaVersion(db), 63);
+  assert.equal(MIGRATIONS.length, 64);
+  assert.equal(schemaVersion(db), 64);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.equal(db.prepare('SELECT home_options FROM users WHERE id = ?').pluck().get(id), null);
   assert.throws(() => db.prepare('UPDATE users SET home_options = ? WHERE id = ?').run('x'.repeat(1001), id), /CHECK/);
@@ -318,8 +320,10 @@ test('serveur : « account.home » à la carte enregistré, donné par /api/me e
   };
   assert.deepEqual((await admin.get('/api/sync')).body.home, expected);
   assert.deepEqual((await admin.get('/api/me')).body.user.home, expected);
-  // Gardé dans la seule colonne home_options, seulement ce qui diffère
-  assert.deepEqual(JSON.parse(app.db.prepare('SELECT home_options FROM users WHERE id = 1').pluck().get()), homeOptionsToKeep(expected));
+  // Gardé dans la seule colonne home_layouts (migration 64), seulement ce
+  // qui diffère ; les colonnes d'avant restent vides
+  assert.deepEqual(JSON.parse(app.db.prepare('SELECT home_layouts FROM users WHERE id = 1').pluck().get()), homeToKeep(expected));
+  assert.equal(app.db.prepare('SELECT home_options FROM users WHERE id = 1').pluck().get(), null);
   // Léa ne reçoit rien de ce réglage (ni son identifiant de liste)
   const leaSync = (await lea.get('/api/sync')).body;
   assert.deepEqual(leaSync.home, defaultHome());
@@ -329,7 +333,7 @@ test('serveur : « account.home » à la carte enregistré, donné par /api/me e
   assert.deepEqual(await run(admin, {
     type: 'account.home', widths: defaultHome().widths, agendaTile: defaultAgendaTile(), listsTile: { mode: 'types', listIds: [] }, notesTile: { count: 3 }, giftsTile: { count: 3 },
   }), { status: 200 });
-  assert.equal(app.db.prepare('SELECT home_options FROM users WHERE id = 1').pluck().get(), null);
+  assert.equal(app.db.prepare('SELECT home_layouts FROM users WHERE id = 1').pluck().get(), null);
 });
 
 test('serveur : une liste choisie que la personne ne voit pas = la réponse d\'une liste inconnue (404), rien n\'est écrit ; invité sans Listes : 403', async (t) => {
@@ -353,7 +357,7 @@ test('serveur : une liste choisie que la personne ne voit pas = la réponse d\'u
   }
   // Une partie valable n'est pas écrite non plus
   assert.equal((await run(admin, { type: 'account.home', notesTile: { count: 5 }, listsTile: { mode: 'chosen', listIds: [hers] } })).status, 404);
-  assert.equal(app.db.prepare('SELECT home_options FROM users WHERE id = 1').pluck().get(), null);
+  assert.equal(app.db.prepare('SELECT home_layouts FROM users WHERE id = 1').pluck().get(), null);
   // Partagée avec moi : acceptée
   await lea.request('PUT', `/api/lists/${hers}/members`, { userIds: [1], access: { 1: 'lecture' } });
   assert.deepEqual(await run(admin, { type: 'account.home', listsTile: { mode: 'chosen', listIds: [mine, hers] } }), { status: 200 });
@@ -381,7 +385,7 @@ test('serveur : refus de forme (400) pour chaque partie à la carte, rien n\'est
     assert.equal(result.status, 400, JSON.stringify(change));
     assert.equal(result.code, 'ops.accueilTuileInvalide');
   }
-  assert.equal(app.db.prepare('SELECT home_options FROM users WHERE id = 1').pluck().get(), null);
+  assert.equal(app.db.prepare('SELECT home_layouts FROM users WHERE id = 1').pluck().get(), null);
 });
 
 test('copie locale : appliqué tout de suite, hors ligne compris (mêmes règles), gardé sur le téléphone', () => {

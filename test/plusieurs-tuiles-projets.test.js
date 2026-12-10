@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { startTestApp, setupAdmin, addUser, login } from './helpers.js';
 import {
-  defaultHome, normalizeHome, homeChangeProblem, applyHomeChange, homeOptionsToKeep, tilesFor, shownTiles,
+  defaultHome, normalizeHome, homeChangeProblem, applyHomeChange, homeToKeep, tilesFor, shownTiles,
   EXTRA_PROJECTS_TILES, PROJECTS_TILES_MAX, baseTile, projectsTileNames, projectsTileChoice, projectsChoicesTaken,
   addProjectsTileChange, removeProjectsTileChange, projectsTilesDuplicate, projectsTileRemovable,
 } from '../public/js/home-tiles.js';
@@ -43,7 +43,7 @@ test('règles : six tuiles Projets au plus, noms connus, la tuile de base toujou
   // Départ : une seule tuile Projets, rien en plus, rien de gardé
   assert.deepEqual(defaultHome().projectsTiles, {});
   assert.deepEqual(projectsTileNames(null), ['projects']);
-  assert.equal(homeOptionsToKeep(defaultHome()), null);
+  assert.equal(homeToKeep(defaultHome()), null);
   // Noms inconnus ou choix abîmés : écartés (pas de tuile fantôme dans
   // l'ordre, les masquées ni les largeurs)
   const home = normalizeHome({
@@ -169,7 +169,7 @@ test('règles : tuiles d\'une fonction coupée cachées ; projet plus visible = 
   assert.equal(projectsTilesShown(withCards, state).get('projects2'), null);
 });
 
-test('règles : le réglage le plus chargé tient dans users.home_options (1 000 caractères au plus)', () => {
+test('règles : le réglage le plus chargé tient dans users.home_layouts (16 000 caractères au plus, migration 64)', () => {
   // Six tuiles « Un projet », toutes les largeurs changées, quatre listes
   // choisies, toutes les autres options changées : identifiants de 36
   // caractères (le serveur n'accepte que des projets et des listes existants)
@@ -183,9 +183,9 @@ test('règles : le réglage le plus chargé tient dans users.home_options (1 000
     widths, tabbar: true, listsTile: { mode: 'chosen', listIds: [u(11), u(12), u(13), u(14)] },
     agendaTile: { appointments: false, tasks: true, counts: false, below: 'next', next: 5 }, notesTile: { count: 5 }, giftsTile: { count: 5 },
   });
-  const kept = homeOptionsToKeep(home);
-  assert.deepEqual(Object.keys(kept.projectsTiles).length, 5);
-  assert.ok(JSON.stringify(kept).length <= 1000, String(JSON.stringify(kept).length));
+  const kept = homeToKeep(home);
+  assert.deepEqual(Object.keys(kept.phone.projectsTiles).length, 5);
+  assert.ok(JSON.stringify(kept).length <= 16000, String(JSON.stringify(kept).length));
 });
 
 // --- Serveur ---
@@ -211,7 +211,7 @@ async function household(t) {
     return projectId;
   };
   const sync = async (who) => (await people[who].client.get('/api/sync')).body;
-  const kept = (who) => JSON.parse(app.db.prepare('SELECT home_options FROM users WHERE id = ?').get(people[who].id).home_options ?? 'null')?.projectsTiles;
+  const kept = (who) => JSON.parse(app.db.prepare('SELECT home_layouts FROM users WHERE id = ?').get(people[who].id).home_layouts ?? 'null')?.phone?.projectsTiles;
   return { app, people, run, project, sync, kept };
 }
 

@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import { startTestApp, setupAdmin, addUser, login } from './helpers.js';
 import { homeFromRow } from '../server/home.js';
 import {
-  HOME_TILES, HOME_OPTIONS, defaultHome, normalizeHome, homeChangeProblem, applyHomeChange, homeOptionsToKeep,
+  HOME_TILES, HOME_OPTIONS, defaultHome, normalizeHome, homeChangeProblem, applyHomeChange, homeToKeep,
   accountLocked, tabsOnHome, shownTiles, tabScreens, firstScreen,
 } from '../public/js/home-tiles.js';
 import { contentFits, markFit, bottomSlack } from '../public/js/scroll-lock.js';
@@ -41,12 +41,12 @@ test('option « Barre de menu sur l\'Accueil » : désactivée au départ, valeu
   assert.ok(HOME_OPTIONS.includes('tabbar'));
   for (const value of ['oui', 1, null, {}, [true]]) assert.equal(normalizeHome({ tabbar: value }).tabbar, false, JSON.stringify(value));
   assert.equal(normalizeHome({ tabbar: true }).tabbar, true);
-  // Gardée dans home_options seulement quand elle est activée
-  assert.equal(homeOptionsToKeep(defaultHome()), null);
-  assert.deepEqual(homeOptionsToKeep({ tabbar: true }), { tabbar: true });
-  assert.deepEqual(homeOptionsToKeep({ tabbar: true, notesTile: { count: 5 } }), { notesTile: { count: 5 }, tabbar: true });
-  // Le texte gardé reste loin de sa limite (1 000 caractères), même au pire
-  const worst = homeOptionsToKeep({
+  // Gardée (home_layouts, migration 64) seulement quand elle est activée
+  assert.equal(homeToKeep(defaultHome()), null);
+  assert.deepEqual(homeToKeep({ tabbar: true }), { tabbar: true });
+  assert.deepEqual(homeToKeep({ tabbar: true, notesTile: { count: 5 } }), { tabbar: true, phone: { notesTile: { count: 5 } } });
+  // Le texte gardé reste loin de sa limite (16 000 caractères), même au pire
+  const worst = homeToKeep({
     tabbar: true, widths: Object.fromEntries(HOME_TILES.map((name) => [name, name === 'lists' ? 'full' : 'half'])),
     agendaTile: { appointments: false, tasks: true, counts: false, below: 'next', next: 5 },
     listsTile: { mode: 'chosen', listIds: [uuid(), uuid(), uuid(), uuid()] }, notesTile: { count: 5 }, giftsTile: { count: 5 },
@@ -185,18 +185,19 @@ test('serveur : barre activée puis désactivée, Compte masquée d\'office et r
   await addUser(app.db, { username: 'lea', password: 'MotDePasseLea!' });
   const lea = app.client();
   await login(lea, 'lea', 'MotDePasseLea!');
-  const row = (id) => app.db.prepare('SELECT home_options, home_tiles FROM users WHERE id = ?').get(id);
+  // (tout est gardé dans home_layouts depuis la migration 64)
+  const row = (id) => JSON.parse(app.db.prepare('SELECT home_layouts FROM users WHERE id = ?').pluck().get(id) ?? 'null');
   // Refusés : rien n'est écrit
   for (const [change, key] of [[{ tabbar: 'oui' }, 'ops.accueilBarreInvalide'], [{ tabbar: 1 }, 'ops.accueilBarreInvalide'], [{ hidden: ['account'] }, 'ops.accueilCompteToujours']]) {
     const result = await run(admin, { type: 'account.home', ...change });
     assert.equal(result.status, 400, JSON.stringify(change));
     assert.equal(result.code, key);
   }
-  assert.deepEqual(row(1), { home_options: null, home_tiles: null });
-  // Activée : gardée, Compte masquée d'office
+  assert.equal(row(1), null);
+  // Activée : gardée, Compte masquée d'office (sur les deux Accueils :
+  // celui de l'ordinateur suit encore celui du téléphone)
   assert.deepEqual(await run(admin, { type: 'account.home', tabbar: true }), { status: 200 });
-  assert.equal(row(1).home_options, '{"tabbar":true}');
-  assert.deepEqual(JSON.parse(row(1).home_tiles).hidden, ['account']);
+  assert.deepEqual(row(1), { tabbar: true, phone: { hidden: ['account'] } });
   const synced = (await admin.get('/api/sync')).body.home;
   assert.equal(synced.tabbar, true);
   assert.deepEqual(synced.hidden, ['account']);
@@ -204,20 +205,22 @@ test('serveur : barre activée puis désactivée, Compte masquée d\'office et r
   // Remise, puis masquée de nouveau par la personne : permis avec la barre
   assert.deepEqual(await run(admin, { type: 'account.home', hidden: [] }), { status: 200 });
   assert.deepEqual(await run(admin, { type: 'account.home', hidden: ['account', 'notes'] }), { status: 200 });
-  // Désactivée : Compte ramenée, colonne vidée (ordre de départ, rien d'autre de masqué que Notes)
+  // Désactivée : Compte ramenée (ordre de départ, rien d'autre de masqué
+  // que Notes sur le téléphone ; l'ordinateur, séparé depuis le deuxième
+  // changement, gardé au départ)
   assert.deepEqual(await run(admin, { type: 'account.home', tabbar: false }), { status: 200 });
-  assert.equal(row(1).home_options, null);
-  assert.deepEqual(JSON.parse(row(1).home_tiles).hidden, ['notes']);
+  assert.deepEqual(row(1), { phone: { hidden: ['notes'] }, pc: {} });
   // Rien chez un autre compte ; Léa ne voit que son réglage
-  assert.deepEqual(row(2), { home_options: null, home_tiles: null });
+  assert.equal(row(2), null);
   assert.deepEqual(await run(lea, { type: 'account.home', tabbar: true, userId: 1 }), { status: 200 });
-  assert.equal(row(2).home_options, '{"tabbar":true}');
-  assert.equal(row(1).home_options, null);
+  assert.deepEqual(row(2), { tabbar: true, phone: { hidden: ['account'] } });
+  assert.deepEqual(row(1), { phone: { hidden: ['notes'] }, pc: {} });
   assert.equal((await lea.get('/api/sync')).body.home.tabbar, true);
   assert.equal((await admin.get('/api/sync')).body.home.tabbar, false);
   // Le compte vient de la session (user.id), jamais de l'opération
-  assert.match(read('server/lists.js'), /giftsTile: op\.giftsTile,\s*tabbar: op\.tabbar, projectsTiles: op\.projectsTiles,\s*\};/);
-  assert.match(code('server/home.js'), /const before = homeFor\(userId\);\s*const problem = homeChangeProblem\(change, before\);/);
+  assert.match(read('server/lists.js'), /giftsTile: op\.giftsTile,\s*tabbar: op\.tabbar, projectsTiles: op\.projectsTiles,/);
+  assert.doesNotMatch(read('server/lists.js'), /userId: op\.userId/);
+  assert.match(code('server/home.js'), /const all = homeFor\(userId\);\s*const problem = homeChangeProblem\(change, all\);/);
 });
 
 // --- Copie locale et file d'attente ---

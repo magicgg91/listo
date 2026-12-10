@@ -8,7 +8,11 @@
 // de home_options, sans migration ; six tuiles Projets au plus), et,
 // depuis le 3 décembre 2026 (docs/cadrage-barre-retour.md), la barre de
 // menu aussi sur l'Accueil (« tabbar » de home_options, sans migration ;
-// l'activer masque la tuile « Compte » d'office). Le même
+// l'activer masque la tuile « Compte » d'office), et, depuis le
+// 10 décembre 2026 (migration 64), deux Accueils séparés, celui du
+// téléphone et celui de l'ordinateur (home_layouts : { tabbar?, phone?,
+// pc? }), avec les tuiles « Une liste », « Une note » et les emplacements
+// vides de l'ordinateur. Le même réglage
 // sur tous les appareils de la personne : envoyé avec /api/me et chaque
 // synchronisation (/api/sync, « home »), modifié par l'opération
 // « account.home » (/api/ops, file d'attente : hors ligne compris).
@@ -22,7 +26,7 @@
 // cela n'est montré aux autres comptes, aux assistants IA ni sur le lien
 // public, et rien n'est écrit dans les journaux.
 
-import { normalizeHome, homeChangeProblem, applyHomeChange, homeOptionsToKeep, projectsTileTakesOver } from '../public/js/home-tiles.js';
+import { normalizeHome, homeChangeProblem, applyHomeChange, homeToKeep, projectsTileTakesOver, deviceHome } from '../public/js/home-tiles.js';
 
 // Texte JSON gardé, lu sans jamais lever d'erreur (texte abîmé : rien)
 function parsed(text) {
@@ -40,6 +44,14 @@ function parsed(text) {
 // premier écran avant même la synchronisation.
 export function homeFromRow(row) {
   if (!row || row.home_enabled === undefined) return normalizeHome(null);
+  // Depuis la migration 64 : tout dans home_layouts (texte abîmé : l'Accueil
+  // de départ, comme les colonnes d'avant)
+  if (row.home_layouts) {
+    const layouts = parsed(row.home_layouts);
+    return normalizeHome({ enabled: row.home_enabled === 1, start: row.home_start, tabbar: layouts?.tabbar, ...(layouts?.phone ?? {}), pc: layouts?.pc });
+  }
+  // Pas encore de home_layouts : les colonnes d'avant (l'ordinateur reprend
+  // la disposition du téléphone, home-tiles.js, pcFromPhone)
   const tiles = parsed(row.home_tiles); // texte abîmé : ordre de départ
   const options = parsed(row.home_options); // texte abîmé : l'Accueil d'avant
   return normalizeHome({
@@ -51,8 +63,11 @@ export function homeFromRow(row) {
 }
 
 export function createHome(db) {
-  const read = db.prepare('SELECT home_enabled, home_start, home_tiles, home_projects, home_project_id, home_options FROM users WHERE id = ?');
-  const write = db.prepare('UPDATE users SET home_enabled = ?, home_start = ?, home_tiles = ?, home_projects = ?, home_project_id = ?, home_options = ? WHERE id = ?');
+  const read = db.prepare('SELECT home_enabled, home_start, home_tiles, home_projects, home_project_id, home_options, home_layouts FROM users WHERE id = ?');
+  // (les colonnes d'avant la migration 64 remises à vide : home_layouts
+  // garde tout)
+  const write = db.prepare(`UPDATE users SET home_enabled = ?, home_start = ?, home_layouts = ?,
+    home_tiles = NULL, home_projects = 'cards', home_project_id = NULL, home_options = NULL WHERE id = ?`);
 
   // Réglage d'une personne
   const homeFor = (userId) => homeFromRow(read.get(userId));
@@ -69,14 +84,22 @@ export function createHome(db) {
   // choisies de la tuile « Listes » (même vide : la personne utilise-t-elle
   // les listes ?) ; elle lève une erreur si la personne n'utilise pas les
   // listes ou n'est pas membre d'une de ces listes (opération
-  // « account.home », server/lists.js).
-  function setHome(userId, rawChange, { checkProject = null, checkLists = null } = {}) {
+  // « account.home », server/lists.js). checkListTile(listId) et
+  // checkNote(noteId) : de même pour la liste d'une tuile « Une liste »
+  // (jamais une liste d'envies) et la note d'une tuile « Une note »
+  // nouvellement choisies (10 décembre 2026). device : 'pc' change
+  // l'Accueil de l'ordinateur (sinon celui du téléphone) ; chaque
+  // vérification lit la disposition de cet appareil.
+  function setHome(userId, rawChange, { checkProject = null, checkLists = null, checkListTile = null, checkNote = null } = {}) {
     // Identifiants enregistrés en minuscules, comme partout ailleurs (sinon
     // la tuile ne les reconnaîtrait pas)
     const tile = rawChange?.projectsTile;
     const lists = rawChange?.listsTile;
     const extra = rawChange?.projectsTiles;
     const lowered = (choice) => (typeof choice?.projectId === 'string' ? { ...choice, projectId: choice.projectId.toLowerCase() } : choice);
+    const loweredIds = (tiles, field) => (tiles && typeof tiles === 'object' && !Array.isArray(tiles)
+      ? Object.fromEntries(Object.entries(tiles).map(([name, tile]) => [name, typeof tile?.[field] === 'string' ? { ...tile, [field]: tile[field].toLowerCase() } : tile]))
+      : tiles);
     const change = {
       ...rawChange,
       ...(typeof tile?.projectId === 'string' ? { projectsTile: { ...tile, projectId: tile.projectId.toLowerCase() } } : {}),
@@ -84,10 +107,22 @@ export function createHome(db) {
         ? { listsTile: { ...lists, listIds: lists.listIds.map((listId) => listId.toLowerCase()) } } : {}),
       ...(extra && typeof extra === 'object' && !Array.isArray(extra)
         ? { projectsTiles: Object.fromEntries(Object.entries(extra).map(([name, choice]) => [name, lowered(choice)])) } : {}),
+      ...(rawChange?.listTiles !== undefined ? { listTiles: loweredIds(rawChange.listTiles, 'listId') } : {}),
+      ...(rawChange?.noteTiles !== undefined ? { noteTiles: loweredIds(rawChange.noteTiles, 'noteId') } : {}),
     };
-    const before = homeFor(userId);
-    const problem = homeChangeProblem(change, before);
+    const all = homeFor(userId);
+    const problem = homeChangeProblem(change, all);
     if (problem) return { problem };
+    // La disposition de l'appareil changé (les vérifications la lisent)
+    const before = deviceHome(all, change.device === 'pc' ? 'pc' : 'phone');
+    // Tuiles « Une liste » et « Une note » : seule une liste (ou une note)
+    // nouvellement choisie pour CETTE tuile est vérifiée (comme les projets)
+    for (const [name, tile] of Object.entries(change.listTiles ?? {})) {
+      if (before.listTiles[name]?.listId !== tile.listId) checkListTile?.(tile.listId);
+    }
+    for (const [name, tile] of Object.entries(change.noteTiles ?? {})) {
+      if (before.noteTiles[name]?.noteId !== tile.noteId) checkNote?.(tile.noteId);
+    }
     // Tuiles Projets en plus (10 décembre 2026) : envoyées toutes ensemble ;
     // seul un projet nouvellement choisi pour CETTE tuile est vérifié (une
     // tuile restée sur un projet que la personne ne voit plus n'empêche pas
@@ -102,15 +137,12 @@ export function createHome(db) {
     if (base?.mode === 'project' && before.projectsTile.projectId !== base.projectId
       && !projectsTileTakesOver(before, change)) checkProject?.(base.projectId);
     if (change.listsTile) checkLists?.(change.listsTile.listIds);
-    const next = applyHomeChange(before, change);
-    // Ordre de départ et rien de masqué : rien à garder (vide)
-    const tiles = JSON.stringify({ order: next.order, hidden: next.hidden });
-    const plain = JSON.stringify({ order: normalizeHome(null).order, hidden: [] });
-    const { mode, projectId } = next.projectsTile;
-    // « À la carte » et barre de menu : seulement ce qui diffère du départ
-    const options = homeOptionsToKeep(next);
-    write.run(next.enabled ? 1 : 0, next.start, tiles === plain ? null : tiles, mode, mode === 'project' ? projectId : null, options ? JSON.stringify(options) : null, userId);
-    return { changed: JSON.stringify(next) !== JSON.stringify(before) };
+    const next = applyHomeChange(all, change);
+    // Seulement ce qui diffère du départ (rien : vide), la disposition de
+    // l'ordinateur dès qu'elle n'est plus la copie de celle du téléphone
+    const kept = homeToKeep(next);
+    write.run(next.enabled ? 1 : 0, next.start, kept ? JSON.stringify(kept) : null, userId);
+    return { changed: JSON.stringify(next) !== JSON.stringify(all) };
   }
 
   return { homeFor, setHome };

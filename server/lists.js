@@ -1594,12 +1594,30 @@ export function createListService(ctx) {
         enabled: op.enabled, start: op.start, order: op.order, hidden: op.hidden, projectsTile: op.projectsTile,
         widths: op.widths, agendaTile: op.agendaTile, listsTile: op.listsTile, notesTile: op.notesTile, giftsTile: op.giftsTile,
         tabbar: op.tabbar, projectsTiles: op.projectsTiles,
+        // Deux Accueils, tuiles « Une liste », « Une note », emplacements
+        // vides (10 décembre 2026)
+        device: op.device, listTiles: op.listTiles, noteTiles: op.noteTiles, gaps: op.gaps,
       };
       const checkLists = (listIds) => {
         requireLists(user);
         for (const listId of listIds) listForMember(user, listId);
       };
-      const { problem, changed } = home.setHome(user.id, change, { checkProject: (projectId) => projects.projectFor(user, projectId), checkLists });
+      // Tuile « Une liste » : listes utilisées, membre de la liste, et
+      // jamais une liste d'envies (cocher n'y a pas le même sens ; la
+      // réponse d'une liste inconnue, sans rien dire de plus)
+      const checkListTile = (listId) => {
+        requireLists(user);
+        const list = listForMember(user, listId);
+        if (list.type === 'wishes') throw new OpError(404, LIST_NOT_FOUND);
+      };
+      // Tuile « Une note » : notes autorisées, et une note que la personne
+      // voit (sinon la réponse d'une note inconnue, notes.noteFor) ; jamais
+      // une note de la corbeille
+      const checkNote = (noteId) => {
+        const { note } = notes.noteFor(user, noteId);
+        if (note.deleted_at) throw new OpError(404, 'ops.noteIntrouvable');
+      };
+      const { problem, changed } = home.setHome(user.id, change, { checkProject: (projectId) => projects.projectFor(user, projectId), checkLists, checkListTile, checkNote });
       if (problem) throw new OpError(400, problem);
       if (changed) changedForMe(null);
       return {};

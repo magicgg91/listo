@@ -1,6 +1,37 @@
 {
   "entries": [
     {
+      "version": 251,
+      "date": "2026-12-10",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Le téléphone et l'ordinateur ont chacun leur Accueil : changez l'un, l'autre ne bouge pas. Choisissez l'appareil en haut de Réglages › Accueil.",
+          "en": "Your phone and your computer each have their own Home: change one, the other stays as it is. Pick the device at the top of Settings › Home."
+        },
+        {
+          "kind": "new",
+          "fr": "Nouvelle tuile « Une liste » : les prochains articles ou tâches d'une liste, à cocher directement depuis l'Accueil.",
+          "en": "New “A list” tile: the next items or tasks of a list, to tick straight from Home."
+        },
+        {
+          "kind": "new",
+          "fr": "Nouvelle tuile « Une note » : le début d'une note, qui s'ouvre d'un geste.",
+          "en": "New “A note” tile: the start of a note, which opens in one tap."
+        },
+        {
+          "kind": "new",
+          "fr": "Sur ordinateur, l'aperçu de l'Accueil se modifie directement : glissez une tuile pour la déplacer, choisissez sa largeur (1, 2 ou 3 colonnes), ajoutez un emplacement vide.",
+          "en": "On a computer, the Home preview can be edited directly: drag a tile to move it, pick its width (1, 2 or 3 columns), add an empty space."
+        },
+        {
+          "kind": "better",
+          "fr": "Sur ordinateur, la page de connexion est centrée dans l'écran.",
+          "en": "On a computer, the sign-in page is centred on the screen."
+        }
+      ]
+    },
+    {
       "version": 250,
       "date": "2026-12-10",
       "items": [

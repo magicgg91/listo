@@ -10,7 +10,7 @@ Version française : [README.fr.md](README.fr.md)
 - **Agenda**: your appointments and everything with a date, as a list or a calendar.
 - **Notes**: text that saves itself, with simple formatting and labels.
 - **Projects**: boards of cards in columns, to run a renovation or plan a party together.
-- **Home**: tiles that show what matters at a glance, chosen by each person.
+- **Home**: tiles that show what matters at a glance, chosen by each person, with one Home for the phone and another for the computer; a tile can show a list (to tick without opening it) or a note.
 - **Sharing** with Listo people (“Can edit” or “Read only”) or through a temporary link; Admin, User and Guest accounts.
 - **Notifications** in the app and, if you want, on the phone or the computer.
 - **Phone and computer**: on a computer, a two-area layout and keyboard shortcuts; it also works without a network, and everything is sent when it comes back.

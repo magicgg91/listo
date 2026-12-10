@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { startTestApp, setupAdmin, addUser, login } from './helpers.js';
 import {
-  defaultHome, normalizeHome, homeChangeProblem, applyHomeChange, homeOptionsToKeep, tilesFor, shownTiles,
+  defaultHome, normalizeHome, homeChangeProblem, applyHomeChange, homeToKeep, tilesFor, shownTiles,
   EXTRA_PROJECTS_TILES, PROJECTS_TILES_MAX, baseTile, projectsTileNames, projectsTileChoice, projectsChoicesTaken,
   addProjectsTileChange, removeProjectsTileChange, projectsTilesDuplicate, projectsTileRemovable,
 } from '../public/js/home-tiles.js';
@@ -43,7 +43,7 @@ test('règles : six tuiles Projets au plus, noms connus, la tuile de base toujou
   // Départ : une seule tuile Projets, rien en plus, rien de gardé
   assert.deepEqual(defaultHome().projectsTiles, {});
   assert.deepEqual(projectsTileNames(null), ['projects']);
-  assert.equal(homeOptionsToKeep(defaultHome()), null);
+  assert.equal(homeToKeep(defaultHome()), null);
   // Noms inconnus ou choix abîmés : écartés (pas de tuile fantôme dans
   // l'ordre, les masquées ni les largeurs)
   const home = normalizeHome({
@@ -169,7 +169,7 @@ test('règles : tuiles d\'une fonction coupée cachées ; projet plus visible = 
   assert.equal(projectsTilesShown(withCards, state).get('projects2'), null);
 });
 
-test('règles : le réglage le plus chargé tient dans users.home_options (1 000 caractères au plus)', () => {
+test('règles : le réglage le plus chargé tient dans users.home_layouts (16 000 caractères au plus, migration 64)', () => {
   // Six tuiles « Un projet », toutes les largeurs changées, quatre listes
   // choisies, toutes les autres options changées : identifiants de 36
   // caractères (le serveur n'accepte que des projets et des listes existants)
@@ -183,9 +183,9 @@ test('règles : le réglage le plus chargé tient dans users.home_options (1 000
     widths, tabbar: true, listsTile: { mode: 'chosen', listIds: [u(11), u(12), u(13), u(14)] },
     agendaTile: { appointments: false, tasks: true, counts: false, below: 'next', next: 5 }, notesTile: { count: 5 }, giftsTile: { count: 5 },
   });
-  const kept = homeOptionsToKeep(home);
-  assert.deepEqual(Object.keys(kept.projectsTiles).length, 5);
-  assert.ok(JSON.stringify(kept).length <= 1000, String(JSON.stringify(kept).length));
+  const kept = homeToKeep(home);
+  assert.deepEqual(Object.keys(kept.phone.projectsTiles).length, 5);
+  assert.ok(JSON.stringify(kept).length <= 16000, String(JSON.stringify(kept).length));
 });
 
 // --- Serveur ---
@@ -211,7 +211,7 @@ async function household(t) {
     return projectId;
   };
   const sync = async (who) => (await people[who].client.get('/api/sync')).body;
-  const kept = (who) => JSON.parse(app.db.prepare('SELECT home_options FROM users WHERE id = ?').get(people[who].id).home_options ?? 'null')?.projectsTiles;
+  const kept = (who) => JSON.parse(app.db.prepare('SELECT home_layouts FROM users WHERE id = ?').get(people[who].id).home_layouts ?? 'null')?.phone?.projectsTiles;
   return { app, people, run, project, sync, kept };
 }
 
@@ -311,27 +311,28 @@ test('copie locale : ajout et retrait appliqués tout de suite (hors ligne compr
 
 // --- Écrans et textes ---
 
-test('écrans : une ligne par tuile Projets, « Ajouter une tuile Projets », « Retirer cette tuile », textes sans HTML', () => {
+test('écrans : une ligne par tuile Projets, « Ajouter une tuile » (Projets parmi les choix), « Retirer cette tuile », textes sans HTML', () => {
   const settings = code('public/js/screens/home-settings.js');
   assert.doesNotMatch(settings, /innerHTML|insertAdjacentHTML|outerHTML|\bput\(|\bpost\(|fetch\(/);
-  // Ajout : par la file d'attente, puis la feuille de la nouvelle tuile
+  // Ajout (« Ajouter une tuile », 10 décembre 2026 : Une liste, Une note,
+  // Projets) : par la file d'attente, puis la feuille de la nouvelle tuile
   // (son réglage calculé tout de suite, la file étant asynchrone)
   assert.match(settings, /const next = addProjectsTileChange\(home, projectsInOrder\(\)\.map\(\(project\) => project\.id\)\);/);
-  assert.match(settings, /actions\.setHome\(next\.change\);/);
-  assert.match(settings, /openTileSheet\(next\.name, event\.currentTarget, applyHomeChange\(home, next\.change\)\)/);
-  // Retrait : seulement les tuiles en plus
-  assert.match(settings, /const change = removeProjectsTileChange\(app\.data\.home, name\);/);
+  assert.match(settings, /added = \{ name: choice\.next\.name, home: viewAfter\(choice\.next\.change\) \};\s*await send\(choice\.next\.change\);/);
+  assert.match(settings, /openTileSheet\(added\.name, target, added\.home\);/);
+  // Retrait : seulement les tuiles en plus (une seule règle, home-tiles.js)
+  assert.match(settings, /const change = removeTileChange\(view\(\), name\);/);
   // Choix pris par une autre tuile : grisés
   assert.match(settings, /const taken = projectsChoicesTaken\(home, name\);/);
   const home = code('public/js/screens/home.js');
   assert.match(home, /const projectsNow = Object\.fromEntries\(projectsTilesShown\(home, app\.data\)\);/);
-  assert.match(home, /const buildOf = \(name\) => \(baseTile\(name\) === 'projects' \? projectsBuild\(name\) : build\[name\]\);/);
-  for (const key of ['ajouter', 'ajouter.detail', 'ajouter.max', 'ajouter.tousPris', 'ajoutee', 'retirer', 'retiree', 'dejaPris', 'nomTuile', 'introuvable']) {
+  assert.match(home, /const buildOf = \(name\) => kinds\[baseTile\(name\)\]\?\.\(name\) \?\? build\[name\];/);
+  for (const key of ['ajouter.tousPris', 'retirer', 'dejaPris', 'nomTuile', 'introuvable']) {
     const full = `reglages.accueil.projets.${key}`;
     assert.ok(fr[full] && en[full], full);
   }
   assert.ok(fr['ops.accueilTuileProjetsEnDouble'] && en['ops.accueilTuileProjetsEnDouble']);
-  assert.equal(translate('fr', 'reglages.accueil.projets.ajouter.detail', { max: 6 }), 'Jusqu\'à 6, chacune avec son contenu');
+  assert.equal(translate('fr', 'reglages.accueil.ajouter.jusqua', { count: 6 }), 'Jusqu\'à 6 tuiles de chaque sorte.');
 });
 
 // Demande du propriétaire du 10 décembre 2026 : « OK » en bas de chaque
@@ -340,7 +341,7 @@ test('écrans : feuille « Tuile … » avec « OK » qui ferme, sur la même li
   const settings = code('public/js/screens/home-settings.js');
   assert.match(settings, /const buttons = h\('div', \{ class: 'home-sheet__sec home-sheet__actions' \}, remove, done\);/);
   assert.match(settings, /'data-key': 'ok',\n\s+onClick: \(\) => sheet\?\.close\(\),/);
-  assert.match(settings, /content: \[widthSection\(name, home\), content, buttons\],/);
+  assert.match(settings, /content: \[width\.el, content, buttons\],/);
   for (const file of ['public/css/listo.css', 'design/listo.css']) {
     assert.match(code(file), /\.home-sheet__actions \{ display: flex; gap: 10px; \}/, file);
   }
@@ -373,13 +374,14 @@ test('Accueil : toute la tuile ouvre son écran, sans fond gris, ses boutons gar
 // dans sa feuille) ; une seule fonction de retrait pour les deux
 test('Réglages › Accueil : corbeille sur la ligne de chaque tuile Projets tant qu\'il y en a plus d\'une, même retrait que la feuille', () => {
   const settings = code('public/js/screens/home-settings.js');
-  assert.match(settings, /const removable = \(name\) => projectsTileRemovable\(app\.data\.home, name\);/);
-  assert.match(settings, /removable\(name\) \? h\('button', \{\n\s+class: 'icon-btn home-row__remove', type: 'button', 'data-key': `retirer-\$\{name\}`,/);
+  // (aussi « Une liste » et « Une note », 10 décembre 2026 : tileRemovable)
+  assert.match(settings, /tileRemovable\(home, name\) \? h\('button', \{\n\s+class: 'icon-btn home-row__remove', type: 'button', 'data-key': `retirer-\$\{name\}`,/);
   assert.match(settings, /'aria-label': t\('reglages\.accueil\.projets\.retirerNom', \{ name: tileName\(home, name\) \}\),/);
   assert.match(settings, /onClick: \(\) => removeTile\(name\),/);
   assert.match(settings, /if \(await removeTile\(name, \{ fromSheet: true \}\)\) sheet\?\.close\(\);/);
   // Une seule écriture du retrait : la règle partagée, par la file d'attente
-  assert.equal(settings.match(/removeProjectsTileChange\(app\.data\.home, name\)/g).length, 1);
+  assert.equal(settings.match(/removeTileChange\(view\(\), name\)/g).length, 1);
+  assert.doesNotMatch(settings, /removeProjectsTileChange/);
   assert.equal(translate('fr', 'reglages.accueil.projets.retirerNom', { name: 'Maison' }), 'Retirer la tuile Maison');
   assert.equal(translate('en', 'reglages.accueil.projets.retirerNom', { name: 'Home' }), 'Remove the Home tile');
   for (const file of ['public/css/listo.css', 'design/listo.css']) {

@@ -63,8 +63,8 @@ async function household(t, options = {}) {
 
 test('migration 39 : table gift_bought (clé personne + souhait), effacée avec le compte, le souhait, et la participation (déclencheur)', () => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 63);
-  assert.equal(schemaVersion(db), 63);
+  assert.equal(MIGRATIONS.length, 64);
+  assert.equal(schemaVersion(db), 64);
   const columns = db.prepare('PRAGMA table_info(gift_bought)').all().map((c) => c.name);
   assert.deepEqual(columns, ['user_id', 'item_id', 'created_at']);
   db.prepare("INSERT INTO users (id, username, display_name, password_hash) VALUES (1, 'g', 'G', 'x'), (2, 'm', 'M', 'x')").run();
@@ -346,7 +346,7 @@ test('Accueil : tuile « À offrir » (toute la largeur, après l\'Agenda, Liste
   const tile = home.slice(home.indexOf('function giftsTile'), home.indexOf('function accountTile'));
   assert.match(tile, /if \(!total\) return null;/);
   // (Accueil à la carte : 2, 3 ou 5 cadeaux, 3 au départ, home-tiles.js)
-  assert.match(tile, /const recent = recentGifts\(app\.data, app\.user\.id, giftsShown\(app\.data\.home\)\);/);
+  assert.match(tile, /const recent = recentGifts\(app\.data, app\.user\.id, giftsShown\(homeNow\(\)\)\);/);
   assert.match(tile, /tile\(t\('offrir\.titre'\), 'gift', \(\) => navigate\('gifts'\)/, 'le titre ouvre la page');
   assert.match(tile, /emptyText\(t\('offrir\.tuile\.toutAchete'\)\)/);
   // Toujours toute la largeur du téléphone (WIDE_TILES, posé par tileLayout :

@@ -96,7 +96,8 @@ test('homeChangeProblem : contenu de la tuile Projets vérifié (trois choix, un
   assert.equal(homeChangeProblem({ enabled: false, projectsTile: { mode: 'x' } }), 'ops.accueilTuileProjetsInvalide');
   // Le reste du réglage est gardé
   const home = applyHomeChange({ enabled: false, start: 'notes', hidden: ['gifts'] }, { projectsTile: { mode: 'project', projectId: id(3) } });
-  assert.deepEqual(home, { ...defaultHome(), enabled: false, start: 'notes', hidden: ['gifts'], projectsTile: { mode: 'project', projectId: id(3) } });
+  // (l'ordinateur : la copie du téléphone d'avant le changement)
+  assert.deepEqual(home, { ...defaultHome(), enabled: false, start: 'notes', hidden: ['gifts'], projectsTile: { mode: 'project', projectId: id(3) }, pc: { ...defaultHome().pc, hidden: ['gifts'] } });
   assert.deepEqual(applyHomeChange(home, { hidden: [] }).projectsTile, { mode: 'project', projectId: id(3) });
   assert.ok(fr['ops.accueilTuileProjetsInvalide'] && en['ops.accueilTuileProjetsInvalide']);
 });
@@ -173,8 +174,8 @@ test('pastilles des colonnes : deux lignes au plus, « +N » pour les autres (un
 
 test('migration 50 : deux colonnes, « Mes cartes » au départ, contrôles ; une base d\'avant migre sans rien changer', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 63);
-  assert.equal(schemaVersion(db), 63);
+  assert.equal(MIGRATIONS.length, 64);
+  assert.equal(schemaVersion(db), 64);
   const userId = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.deepEqual(db.prepare('SELECT home_projects, home_project_id FROM users WHERE id = ?').get(userId), { home_projects: 'cards', home_project_id: null });
   assert.throws(() => db.prepare("UPDATE users SET home_projects = 'meteo' WHERE id = ?").run(userId), /CHECK/);
@@ -191,9 +192,9 @@ test('migration 50 : deux colonnes, « Mes cartes » au départ, contrôles ; un
   old.close();
   const migrated = openDatabase(file);
   t.after(() => migrated.close());
-  assert.equal(schemaVersion(migrated), 63);
+  assert.equal(schemaVersion(migrated), 64);
   const after = migrated.prepare('SELECT * FROM users').all();
-  assert.deepEqual(after.map(({ home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, changelog_seen, changelog_dismissed, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, home_layouts, changelog_seen, changelog_dismissed, ...rest }) => rest), before);
   const home = homeFromRow(after[0]);
   assert.deepEqual(home.projectsTile, CARDS);
   assert.deepEqual(home.hidden, ['gifts']);
@@ -221,7 +222,13 @@ async function household(t) {
     return projectId;
   };
   const sync = async (who) => (await people[who].client.get('/api/sync')).body;
-  const stored = (who) => app.db.prepare('SELECT home_projects, home_project_id FROM users WHERE id = ?').get(people[who].id);
+  // Choix gardé (home_layouts depuis la migration 64), sous la forme des
+  // colonnes d'avant
+  const stored = (who) => {
+    const kept = JSON.parse(app.db.prepare('SELECT home_layouts FROM users WHERE id = ?').pluck().get(people[who].id) ?? 'null');
+    const tile = kept?.phone?.projectsTile ?? { mode: 'cards', projectId: null };
+    return { home_projects: tile.mode, home_project_id: tile.mode === 'project' ? tile.projectId : null };
+  };
   return { app, people, run, project, sync, stored };
 }
 
@@ -354,13 +361,13 @@ test('Réglages › Accueil : ligne « Projets » à deux zones, feuille « Tuil
   assert.match(screen, /h\('div', \{ class: 'row row--split' \},/);
   // (Accueil à la carte, 1er décembre 2026 : chaque ligne de tuile a ces
   // deux zones, et sa feuille ; celle des Projets commence par « Largeur »)
-  assert.match(screen, /class: 'row__open', type: 'button', 'aria-haspopup': 'dialog', 'data-key': `open-\$\{name\}`,\s*'aria-label': t\('reglages\.accueil\.tuile\.ouvrir', \{ name: info\.name\(\), summary: parts\.join\(' · '\) \}\),/);
+  assert.match(screen, /class: 'row__open', type: 'button', 'aria-haspopup': 'dialog', 'data-key': `open-\$\{name\}`,\s*'aria-label': t\('reglages\.accueil\.tuile\.ouvrir', \{ name: title, summary: parts\.join\(' · '\) \}\),/);
   // (plusieurs tuiles Projets, 10 décembre 2026 : chacune a sa feuille ;
   // la tuile de base écrit projectsTile, les autres projectsTiles)
-  assert.match(screen, /return baseTile\(name\) === 'projects' \? \[width, choiceText\(home, name\)\] : \[width\];/);
-  assert.match(screen, /const content = projects \? projectsSheet\(name, home\) : \{/);
-  assert.match(screen, /content: \[widthSection\(name, home\), content, buttons\],/);
-  assert.match(screen, /const choice = mode === 'project' \? \{ mode, projectId \} : \{ mode \};[\s\S]{0,200}const tiles = \{ \.\.\.normalizeHome\(home\)\.projectsTiles, \.\.\.normalizeHome\(app\.data\.home\)\.projectsTiles \};\s*actions\.setHome\(name === 'projects' \? \{ projectsTile: choice \} : \{ projectsTiles: \{ \.\.\.tiles, \[name\]: choice \} \}\);/);
+  assert.match(screen, /case 'projects': return \[width, choiceText\(home, name\)\];/);
+  assert.match(screen, /const content = kind === 'projects' \? projectsSheet\(name, home, \(\) => width\?\.paint\(\)\)/);
+  assert.match(screen, /content: \[width\.el, content, buttons\],/);
+  assert.match(screen, /const choice = mode === 'project' \? \{ mode, projectId \} : \{ mode \};[\s\S]{0,200}const tiles = \{ \.\.\.normalizeHome\(home\)\.projectsTiles, \.\.\.view\(\)\.projectsTiles \};\s*paint\(\);\s*await send\(name === 'projects' \? \{ projectsTile: choice \} : \{ projectsTiles: \{ \.\.\.tiles, \[name\]: choice \} \}\);/);
   // Choix exclusifs (role="radio", aria-checked), deux groupes nommés
   assert.match(screen, /h\('div', \{ class: 'group', role: 'radiogroup', 'aria-label': t\('reglages\.accueil\.projets\.choix'\) \}, modes\)/);
   assert.match(screen, /h\('div', \{ class: 'group', role: 'radiogroup', 'aria-labelledby': sectionId \}, projectRows\)/);

@@ -62,7 +62,7 @@ test('bascule : app--pc à partir de 1 024 px, même écran redessiné, menu gar
   assert.match(app, /replace\(root, h\('div', \{ class: 'pc pc--a' \}, skipLink\(col\), pcSideFor\(app\.route\), h\('main', \{ class: 'pc-main' \}, col\)\)\);/);
   // Menu refait si le compte change (autre compte, nom, rôle), retiré hors connexion
   assert.match(app, /const owner = JSON\.stringify\(\[app\.user\?\.id, app\.user\?\.displayName, app\.user\?\.role\]\);/);
-  assert.match(app, /dropPcSide\(\);\s*replace\(root, h\('div', \{ class: 'shell' \}/);
+  assert.match(app, /dropPcSide\(\);(\s*\/\/[^\n]*)*\s*replace\(root, h\('div', \{ class: withSide \? 'shell' : 'shell shell--solo' \}/);
   // Plus de saut automatique vers la liste la plus récente sur ordinateur
   assert.doesNotMatch(read('public/js/screens/lists.js'), /recent\[0\]/);
   // Nouveau fichier gardé pour l'ouverture sans réseau

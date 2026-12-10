@@ -151,7 +151,7 @@ test('Accueil : l\'ordinateur suit pcTileSpans, le téléphone garde tileLayout 
   assert.match(home, /else present\.forEach\(\(\[, el, wide\]\) => el\.classList\.toggle\('tile--wide', wide\)\);/);
   // Ordinateur : la place de chaque tuile, et le contenu d'une tuile large dès deux colonnes
   assert.match(home, /if \(pc\) present\.forEach\(\(\[, el, , span\]\) => \{ if \(span > 1\) el\.classList\.add\(`tile--span\$\{span\}`\); \}\);/);
-  assert.match(home, /return pcTileSpans\(names, fullTiles\(home\), PC_COLUMNS\)\.map\(\(\{ name, span \}\) => \(\{ name, span, wide: span >= 2 \}\)\);/);
+  assert.match(home, /return pcTileSpans\(names, normalizeHome\(home\)\.widths, PC_COLUMNS\)\.map\(\(\{ name, span \}\) => \(\{ name, span, wide: span >= 2 \}\)\);/);
   assert.match(home, /const present = layout\.map\(\(\{ name, wide, span \}\) => \[name, buildOf\(name\)\(wide\), wide, span\]\)\.filter\(\(\[, el\]\) => el\);/);
   // Toujours trois colonnes : plus de quatrième colonne ni d'écoute de la largeur
   assert.doesNotMatch(home, /matchMedia|PC_WIDE/);
@@ -185,16 +185,19 @@ test('kit : la grille de l\'ordinateur et ses classes, sans rien changer au tél
 
 test('Réglages › Accueil : l\'« Aperçu » de l\'ordinateur dessine sa grille, celui du téléphone est inchangé', () => {
   const settings = code('public/js/screens/home-settings.js');
-  assert.match(settings, /if \(isDesktop\(\)\) return pcPreviewPart\(home, names\);/);
+  // (deux Accueils, 10 décembre 2026 : l'aperçu suit l'Accueil choisi par
+  // « Téléphone | Ordinateur » ; modifiable sur l'ordinateur lui-même)
+  assert.match(settings, /if \(editingPc\(\)\) return pcEditPart\(home, names\);\s*if \(device === 'pc'\) return pcPreviewPart\(home, names\);/);
   // Téléphone : la même disposition qu'avant
   assert.match(settings, /const rows = layoutRows\(tileLayout\(names, fullTiles\(home\)\)\);/);
   assert.match(settings, /h\('div', \{ class: 'home-preview__grid', 'aria-hidden': 'true' \}/);
-  // Ordinateur : trois colonnes, lu en une phrase, dessin caché aux lecteurs d'écran
-  assert.match(settings, /const rows = pcRows\(pcTileSpans\(names, fullTiles\(home\), PC_COLUMNS\), PC_COLUMNS\);/);
+  // Ordinateur : trois colonnes, chaque tuile sur 1, 2 ou 3 colonnes, lu en
+  // une phrase, dessin caché aux lecteurs d'écran
+  assert.match(settings, /const rows = pcRows\(pcTileSpans\(names, home\.widths, PC_COLUMNS\), PC_COLUMNS\);/);
   assert.match(settings, /h\('div', \{ class: 'home-preview__grid home-preview__grid--pc', 'aria-hidden': 'true' \}/);
   // Tuile étirée : pointillé sur ses colonnes en plus (deux : --stretched2)
-  assert.match(settings, /const extraOf = \(tile\) => \(tile\.span - \(wide\.includes\(tile\.name\) \? 2 : 1\) === 2 \? ' home-preview__tile--stretched2' : ''\);/);
-  assert.match(settings, /tile\.stretched \? ` home-preview__tile--stretched\$\{extraOf\(tile\)\}` : ''/);
+  assert.match(settings, /const extra = tile\.span - Math\.min\(tileWidth\(home, tile\.name\), PC_COLUMNS\);/);
+  assert.match(settings, /tile\.stretched \? ` home-preview__tile--stretched\$\{extra === 2 \? ' home-preview__tile--stretched2' : ''\}` : ''/);
   assert.doesNotMatch(settings, /innerHTML|insertAdjacentHTML|style: /);
   const pcPart = settings.slice(settings.indexOf('const pcPreviewPart'), settings.indexOf('const choiceText'));
   assert.ok(pcPart.length > 100);

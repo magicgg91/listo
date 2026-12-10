@@ -2903,6 +2903,87 @@ span.nf-task__box::after { display: none; }
 .home-update__link { min-height: 32px; padding: 0; border: 0; background: none; color: var(--color-accent-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; text-align: left; cursor: pointer; }
 .home-update__close { flex: none; color: var(--color-text-2); }
 
+/* 16.75 Écrans sans menu de gauche, sur ordinateur (10 décembre 2026,
+   maquette A validée, carte « Ordinateur : écrans de connexion et
+   « Bienvenue sur Listo » centrés ») : connexion et ses étapes (code,
+   « Relier votre compte »), « Bienvenue sur Listo », changement de mot de
+   passe imposé, « Autoriser un assistant IA ». .shell--solo (posée par
+   app.js) : le formulaire dans une carte de 440 px au centre de l'écran,
+   le bouton dans la carte ; une carte plus haute que l'écran défile à
+   l'intérieur. En dessous de 1 024 px : rien ne change. */
+@media (min-width: 1024px) {
+  .shell--solo { display: flex; }
+  .shell--solo .shell__main { align-items: center; padding: var(--space-4) var(--space-3); }
+  .shell--solo .shell__col { flex: 0 1 auto; width: 440px; max-height: 100%; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-pop); overflow: hidden; }
+  .shell--solo .screen, .shell--solo .screen > form { flex: 0 1 auto; }
+  .shell--solo .body { padding-inline: var(--space-3); padding-bottom: 0; }
+  .shell--solo .welcome { padding-top: 40px; }
+  .shell--solo .footer { padding: var(--space-2) calc(var(--space-3) + var(--space-1)) var(--space-4); border-top: 0; background: transparent; }
+}
+
+/* 16.76 Tuiles « Une liste » et « Une note » de l'Accueil (10 décembre
+   2026, maquettes design/accueil-perso/appareils/, T1) :
+   .tile__row--check : un élément à faire, à cocher d'un appui (rond
+   .check__box du kit, 24 px, puis le nom ; nom lu « Cocher Lait ») ;
+   .tile__note : le début du texte d'une note (sans marques), cinq lignes
+   au plus coupées par « … », le tout un bouton qui ouvre la note ;
+   --empty : « Note vide » en gris. .tile-gap : un emplacement vide de
+   l'Accueil de l'ordinateur (une case de la grille, rien dedans, cachée
+   aux lecteurs d'écran). Variables du kit seulement. */
+.tile__row--check { gap: 10px; padding-left: 9px; }
+.tile__row--check .check__box { flex: none; width: 24px; height: 24px; }
+.tile__note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; width: 100%; margin: 0; padding: 8px 12px; border: 0; border-radius: var(--radius-sm); background: var(--color-neutral-soft); color: var(--color-text-2); font-size: var(--text-sm); line-height: 1.4; text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
+.tile__note:active { background: var(--color-border); }
+.tile__note--empty { font-style: italic; }
+.tile-gap { min-width: 0; min-height: 1px; }
+
+/* 16.77 Réglages › Accueil : deux Accueils et aperçu modifiable de
+   l'ordinateur (10 décembre 2026, maquettes design/accueil-perso/appareils/,
+   T4, P1, P2, P4) :
+   .home-device : choix « Téléphone | Ordinateur » en haut de l'« Aperçu » ;
+   .home-preview--phone : aperçu du téléphone réglé depuis l'ordinateur
+   (étroit, centré) ; .home-preview__lock : cadenas d'une tuile « Un
+   projet » (téléphone) ; .home-preview__tile--gap : emplacement vide
+   (pointillé) ;
+   aperçu modifiable : .home-preview__head (choix de l'appareil et
+   « + Emplacement vide »), .home-preview__grid--edit, une tuile
+   .home-preview__tile--edit (bouton .home-preview__pick : poignée
+   .home-preview__grip, nom .home-preview__name, sorte .home-preview__kind ;
+   .is-selected : choisie, bord d'accent ET aria-pressed ; .is-placeholder :
+   sa place pendant qu'on la glisse) ; .home-preview__ghost : la copie qui
+   suit le pointeur ; .home-preview__remove : croix d'un emplacement vide ;
+   .home-preview__bar : la tuile choisie, sa largeur, « Contenu… » ;
+   .home-sheet__lock : « Largeur » verrouillée (feuille d'une tuile « Un
+   projet », téléphone). */
+.home-device { margin-bottom: 10px; }
+.home-device .segmented { max-width: 360px; }
+.home-preview__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.home-preview__head .home-device { flex: 1 1 auto; margin-bottom: 0; }
+.home-preview__head > .btn { flex: none; }
+.home-preview--phone [role="img"] { max-width: 320px; margin: 0 auto; padding: 10px; border: 1px solid var(--color-border); border-radius: 18px; }
+.home-preview__tile .home-preview__lock { width: 14px; height: 14px; margin-left: auto; color: var(--color-text-2); }
+.home-preview__hint > .icon { flex: none; color: var(--color-text-2); }
+.home-preview__tile--gap { border-style: dashed; border-color: var(--color-control); background: transparent; color: var(--color-text-2); font-weight: 500; }
+.home-preview__grid--edit { gap: 8px; }
+.home-preview__tile--edit { height: 44px; padding: 0; }
+.home-preview__pick { display: flex; flex: 1 1 auto; align-items: center; gap: 6px; min-width: 0; height: 100%; padding: 0 10px; border: 0; border-radius: inherit; background: transparent; color: inherit; font: inherit; text-align: left; cursor: grab; touch-action: none; }
+.home-preview__tile .home-preview__grip { width: 14px; height: 14px; color: var(--color-text-2); }
+.home-preview__kind { font-weight: 400; color: var(--color-text-2); }
+.home-preview__kind::before { content: "· "; }
+.home-preview__tile--edit.is-selected { border: 2px solid var(--color-accent); background: var(--color-accent-soft); }
+.home-preview__tile.is-placeholder { border: 1.5px dashed var(--color-accent); background: transparent; }
+.home-preview__tile.is-placeholder > * { visibility: hidden; }
+.home-preview--edit { position: relative; }
+.home-preview__ghost { position: absolute; top: 0; left: 0; z-index: 50; background: var(--color-surface); box-shadow: var(--shadow-pop); opacity: 0.95; pointer-events: none; }
+.home-preview__remove { flex: none; width: 36px; height: 36px; color: var(--color-text-2); }
+.home-preview__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.home-preview__bar-name { font-weight: 600; }
+.home-preview__bar-label { font-size: var(--text-sm); color: var(--color-text-2); }
+.home-preview__bar .segmented__opt { flex: none; flex-wrap: nowrap; padding: 0 12px; white-space: nowrap; }
+.home-preview__bar > .btn { margin-left: auto; }
+.home-sheet__lock { display: flex; align-items: center; gap: 8px; margin: 0 4px; font-size: var(--text-sm); color: var(--color-text-2); line-height: 1.3; }
+.home-sheet__lock > .icon { flex: none; }
+.home-sheet__lock[hidden], .home-sheet__sec .segmented[hidden] { display: none; }
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }
 .stage__row[data-theme="dark"] { --stage: #060A12; }

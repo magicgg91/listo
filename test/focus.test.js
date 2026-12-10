@@ -95,6 +95,7 @@ const ALLOWED_FOCUS = new Map([
   // fait pour écrire ; sur le téléphone, le projet s'ouvre sur sa première
   // colonne, curseur dans la barre d'ajout (passage de relais à usage
   // unique app.openProjectAdd ; jamais à l'ouverture ordinaire d'un projet)
+  ['public/js/screens/list.js: input', 'EXCEPTION voulue : barre d\'ajout d\'une liste, seulement après le « + » de la tuile « Une liste » de l\'Accueil (relais à usage unique app.openListAdd)'],
   ['public/js/screens/project.js: input', 'EXCEPTION voulue : barre d\'ajout du téléphone, seulement après le « + » de la tuile « Un projet » de l\'Accueil'],
   ['public/js/screens/project-card.js: input', 'EXCEPTION voulue : titre d\'une carte ouverte, après un appui sur ce titre'],
   // Description d'une carte (étape 2, 25 novembre 2026) : comme le texte

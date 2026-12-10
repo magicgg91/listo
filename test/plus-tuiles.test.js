@@ -13,7 +13,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { tileQuickAdds, notesShown, defaultHome, homeOptionsToKeep } from '../public/js/home-tiles.js';
+import { tileQuickAdds, notesShown, defaultHome, homeToKeep } from '../public/js/home-tiles.js';
 import { screenFeatures, appointmentsOn } from '../public/js/features.js';
 import { projectsTileShown } from '../public/js/projects-tile.js';
 import { translate } from '../public/js/i18n.js';
@@ -156,9 +156,9 @@ test('tuile Notes : trois notes au départ (cinq sur ordinateur) ; un choix 2, 3
     assert.equal(notesShown({ notesTile: { count } }, true), count + 2);
   }
   // Ce qui est gardé en base : seulement ce qui diffère du départ (2 et 5)
-  assert.equal(homeOptionsToKeep({ notesTile: { count: 3 } }), null);
-  assert.deepEqual(homeOptionsToKeep({ notesTile: { count: 2 } }), { notesTile: { count: 2 } });
-  assert.deepEqual(homeOptionsToKeep({ notesTile: { count: 5 } }), { notesTile: { count: 5 } });
+  assert.equal(homeToKeep({ notesTile: { count: 3 } }), null);
+  assert.deepEqual(homeToKeep({ notesTile: { count: 2 } }), { phone: { notesTile: { count: 2 } } });
+  assert.deepEqual(homeToKeep({ notesTile: { count: 5 } }), { phone: { notesTile: { count: 5 } } });
 });
 
 test('« + » de « Un projet » : le projet s\'ouvre sur sa première colonne, champ d\'ajout prêt, une seule fois', () => {

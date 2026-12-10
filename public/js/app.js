@@ -840,7 +840,10 @@ function mount(screen, { withSide = true, listId = null, board = null, tabsOf = 
     tabBar().select(tabOf(tabs));
   }
   dropPcSide();
-  replace(root, h('div', { class: 'shell' }, h('main', { class: 'shell__main' }, col)));
+  // Écrans sans menu (connexion, « Bienvenue sur Listo », changement de mot
+  // de passe imposé, « Autoriser un assistant IA ») : .shell--solo, une carte
+  // au centre sur ordinateur (kit 16.75) ; rien ne change sur le téléphone
+  replace(root, h('div', { class: withSide ? 'shell' : 'shell shell--solo' }, h('main', { class: 'shell__main' }, col)));
   screenShown(col);
 }
 

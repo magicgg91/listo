@@ -54,3 +54,7 @@ compte ») ; l'Admin peut l'annuler.
 - `relier-erreur-ordinateur-sombre` : mauvais mot de passe pour son propre compte ;
 - `relier-autre-admin-telephone-clair`, `relier-autre-admin-telephone-sombre`, `relier-autre-admin-ordinateur-clair`, `relier-autre-admin-ordinateur-sombre` : le compte d'un autre Admin (pas de mot de passe, il confirmera) ;
 - `relier-attente-telephone-clair` : la demande « Attend la confirmation de … » avec « Annuler ».
+
+## Ordinateur : formulaire au centre (10 décembre 2026)
+
+Maquettes et choix (variante A, une carte au centre) : voir [`ordinateur/README.md`](ordinateur/README.md).

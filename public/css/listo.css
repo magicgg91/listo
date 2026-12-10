@@ -2902,3 +2902,21 @@ span.nf-task__box::after { display: none; }
 .home-update__title { margin: 0; font-size: var(--text-base); font-weight: 700; }
 .home-update__link { min-height: 32px; padding: 0; border: 0; background: none; color: var(--color-accent-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; text-align: left; cursor: pointer; }
 .home-update__close { flex: none; color: var(--color-text-2); }
+
+/* 16.75 Écrans sans menu de gauche, sur ordinateur (10 décembre 2026,
+   maquette A validée, carte « Ordinateur : écrans de connexion et
+   « Bienvenue sur Listo » centrés ») : connexion et ses étapes (code,
+   « Relier votre compte »), « Bienvenue sur Listo », changement de mot de
+   passe imposé, « Autoriser un assistant IA ». .shell--solo (posée par
+   app.js) : le formulaire dans une carte de 440 px au centre de l'écran,
+   le bouton dans la carte ; une carte plus haute que l'écran défile à
+   l'intérieur. En dessous de 1 024 px : rien ne change. */
+@media (min-width: 1024px) {
+  .shell--solo { display: flex; }
+  .shell--solo .shell__main { align-items: center; padding: var(--space-4) var(--space-3); }
+  .shell--solo .shell__col { flex: 0 1 auto; width: 440px; max-height: 100%; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-pop); overflow: hidden; }
+  .shell--solo .screen, .shell--solo .screen > form { flex: 0 1 auto; }
+  .shell--solo .body { padding-inline: var(--space-3); padding-bottom: 0; }
+  .shell--solo .welcome { padding-top: 40px; }
+  .shell--solo .footer { padding: var(--space-2) calc(var(--space-3) + var(--space-1)) var(--space-4); border-top: 0; background: transparent; }
+}

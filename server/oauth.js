@@ -653,7 +653,15 @@ export function createOAuthService(ctx, { fetchMetadata = fetchClientMetadata } 
     const row = q.token.get(hashToken(token));
     if (!row || row.kind !== 'access' || row.revoked_at || row.resource !== resource) return null;
     if (Date.parse(row.expires_at) <= ctx.now()) return null;
-    const live = liveGrant(row.grant_id);
+    return accessForGrant(row.grant_id);
+  }
+
+  // Une connexion relue telle qu'elle est maintenant (niveau, listes), sous
+  // la même forme que verifyAccess, ou null si elle n'est plus utilisable
+  // (liveGrant). Sert aussi à l'envoi d'une photo par fichier
+  // (server/mcp-photo-upload.js), qui relit la connexion à la réception.
+  function accessForGrant(grantId) {
+    const live = liveGrant(grantId);
     if (!live) return null;
     const { grant, user } = live;
     return {
@@ -704,7 +712,7 @@ export function createOAuthService(ctx, { fetchMetadata = fetchClientMetadata } 
   return {
     issuer, resource,
     resolveClient, register, clientRedirect, canSendErrorTo, createRequest, findRequest, describeRequest,
-    approve, refuse, exchangeCode, refresh, revokeGrant, revokeAllForUser, revokeToken, verifyAccess, useGrant, purge,
+    approve, refuse, exchangeCode, refresh, revokeGrant, revokeAllForUser, revokeToken, verifyAccess, accessForGrant, useGrant, purge,
     listGrants, revokeOwnGrant, revokeAllOwn, describeOwnGrant, widensGrant, updateOwnGrant,
   };
 }

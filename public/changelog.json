@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 249,
+      "date": "2026-12-10",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Un assistant IA qui sait envoyer un fichier (Claude Code, par exemple) peut ajouter une photo à une carte ou à un élément de liste sans la recopier : c'est plus rapide, même pour une grande capture.",
+          "en": "An AI assistant that can send a file (Claude Code, for example) can add a photo to a card or a list item without copying it out: it is faster, even for a large screenshot."
+        }
+      ]
+    },
+    {
       "version": 248,
       "date": "2026-12-10",
       "items": [

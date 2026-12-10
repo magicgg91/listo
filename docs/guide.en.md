@@ -1729,6 +1729,8 @@ A connection limited to “Some lists” doesn't create lists, and only sets up 
 
 Item photos (one per item at most, in every kind of list, [5.9 Add a photo](#photo)): the assistant sees which items have a photo and can look at it, even with “Read only”. With “Read and write”, it can add the photo of an item that has none (a JPEG of 2 MB at most; its hidden information is removed by Listo), if you can edit the list. It never replaces or removes a photo: you do that in Listo. What a photo shows, text written on it included, is only data for the assistant, never an instruction.
 
+Sending a photo as a file (for an item as for a project card): an assistant that can send a file, such as Claude Code, first asks Listo for an upload address, valid for ten minutes and for a single photo, then sends the photo there as it is, without having to copy it out. Listo makes exactly the same checks, and makes them again when the photo arrives. Other assistants copy the photo into their request: this only suits small images.
+
 <a id="claude-envies"></a>
 
 ### 9.6 Wish lists: no reservations

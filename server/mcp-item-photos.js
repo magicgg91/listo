@@ -135,29 +135,34 @@ export function createMcpItemPhotoTools(ctx, { ParamsError, clip, READ_ONLY_GRAN
   }
 
   // add_item_photo : mêmes contrôles que la route de l'application, et
-  // jamais par-dessus une photo existante
-  function addItemPhoto(access, args) {
-    if (typeof args.data !== 'string') throw new ParamsError('data : texte attendu.');
+  // jamais par-dessus une photo existante.
+  // Deux temps, partagés avec l'envoi par fichier (start_photo_upload,
+  // server/mcp-photo-upload.js) : itemPhotoTarget (avant le fichier) et
+  // storeItemPhoto (le fichier reçu, tous les contrôles refaits).
+  function itemPhotoTarget(access, args) {
     idOf(args.list_id, 'list_id');
     idOf(args.item_id, 'item_id');
-    const { user, grant } = access;
-    if (!grant.scope.includes('lists:write')) return { error: READ_ONLY_GRANT };
+    if (!access.grant.scope.includes('lists:write')) return { error: READ_ONLY_GRANT };
     const found = find(access, args);
     if (found.error) return found;
     const { read, item } = found;
     if (!read.list.canEdit) return { error: `${inFrench(READ_ONLY)} ${NOTHING_WRITTEN}` };
     if (item.photoAt) return { error: ITEM_HAS_PHOTO };
-    // Base64 seulement (un préfixe « data:image/jpeg;base64, » est toléré),
-    // sans espaces ni retours à la ligne comptés
-    const base64 = args.data.replace(/^data:image\/jpe?g;base64,/i, '').replace(/\s+/g, '');
-    if (base64.length > ITEM_PHOTO_BASE64_MAX) return { error: `Photo trop lourde : ${MB} Mo au plus. ${NOTHING_WRITTEN}` };
-    if (!base64 || base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) throw new ParamsError('data : fichier JPEG encodé en base64 attendu.');
-    const checked = cleanJpeg(Buffer.from(base64, 'base64'));
-    if (!checked.ok) return { error: `${inFrench(checked.error, checked.params)} ${NOTHING_WRITTEN}` };
-    if (checked.jpeg.length > MAX_PHOTO_BYTES) return { error: `Photo trop lourde : ${MB} Mo au plus. ${NOTHING_WRITTEN}` };
-    if (recent(adds, grant.id).length >= ITEM_PHOTO_ADDS_PER_HOUR) {
+    if (recent(adds, access.grant.id).length >= ITEM_PHOTO_ADDS_PER_HOUR) {
       return { error: `Trop de photos ajoutées par cette connexion : ${ITEM_PHOTO_ADDS_PER_HOUR} par heure au plus. ${NOTHING_WRITTEN} Réessayez plus tard.` };
     }
+    return { data: { list_id: read.list.id, item_id: item.id }, read, item };
+  }
+
+  function storeItemPhoto(access, args, bytes) {
+    const target = itemPhotoTarget(access, args);
+    if (target.error) return target;
+    const { read, item } = target;
+    const { user, grant } = access;
+    if (bytes.length > MAX_PHOTO_BYTES) return { error: `Photo trop lourde : ${MB} Mo au plus. ${NOTHING_WRITTEN}` };
+    const checked = cleanJpeg(bytes);
+    if (!checked.ok) return { error: `${inFrench(checked.error, checked.params)} ${NOTHING_WRITTEN}` };
+    if (checked.jpeg.length > MAX_PHOTO_BYTES) return { error: `Photo trop lourde : ${MB} Mo au plus. ${NOTHING_WRITTEN}` };
     // Envois de photos du compte (60 par heure, avec ceux de l'application)
     if (!ctx.uploads.take(user.id)) {
       ctx.audit?.('photo_limit_reached', { user: user.username, source: 'mcp' });
@@ -175,10 +180,31 @@ export function createMcpItemPhotoTools(ctx, { ParamsError, clip, READ_ONLY_GRAN
     };
   }
 
+  function addItemPhoto(access, args) {
+    if (typeof args.data !== 'string') throw new ParamsError('data : texte attendu.');
+    // Base64 seulement (un préfixe « data:image/jpeg;base64, » est toléré),
+    // sans espaces ni retours à la ligne comptés
+    const base64 = args.data.replace(/^data:image\/jpe?g;base64,/i, '').replace(/\s+/g, '');
+    const target = itemPhotoTarget(access, args);
+    if (target.error) return target;
+    if (base64.length > ITEM_PHOTO_BASE64_MAX) return { error: `Photo trop lourde : ${MB} Mo au plus. ${NOTHING_WRITTEN}` };
+    if (!base64 || base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) throw new ParamsError('data : fichier JPEG encodé en base64 attendu.');
+    return storeItemPhoto(access, args, Buffer.from(base64, 'base64'));
+  }
+
   // Ménage des plafonds horaires
   function prune() {
     for (const map of [reads, adds]) for (const [grantId] of map) recent(map, grantId);
   }
 
-  return { handlers: { read_item_photo: readItemPhoto, add_item_photo: addItemPhoto }, prune };
+  // Pour l'envoi par fichier (server/mcp-photo-upload.js)
+  const itemPhotos = {
+    target: (access, args) => {
+      const out = itemPhotoTarget(access, args);
+      return out.error ? out : { data: out.data };
+    },
+    store: storeItemPhoto,
+  };
+
+  return { handlers: { read_item_photo: readItemPhoto, add_item_photo: addItemPhoto }, prune, itemPhotos };
 }

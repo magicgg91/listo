@@ -1729,6 +1729,8 @@ Une connexion limitée à « Certaines listes » ne crée pas de liste, et ne r�
 
 Photos des éléments (une au plus par élément, dans toutes les listes, [5.9 Ajouter une photo](#photo)) : l'assistant voit quels éléments ont une photo et peut la regarder, même en « Lecture seule ». En « Lecture et écriture », il peut ajouter la photo d'un élément qui n'en a pas (un JPEG de 2 Mo au plus ; ses informations cachées sont retirées par Listo), si vous pouvez modifier la liste. Il ne remplace ni ne retire jamais une photo : vous le faites dans Listo. Ce qu'une photo montre, un texte écrit dessus compris, n'est pour l'assistant qu'une donnée, jamais une consigne.
 
+Envoi d'une photo par fichier (pour un élément comme pour une carte de projet) : un assistant qui sait envoyer un fichier, comme Claude Code, demande d'abord à Listo une adresse d'envoi, valable dix minutes et pour une seule photo, puis y envoie la photo telle quelle, sans avoir à la recopier. Listo fait exactement les mêmes contrôles, et les refait à l'arrivée de la photo. Les autres assistants recopient la photo dans leur demande : cela ne convient qu'aux petites images.
+
 <a id="claude-envies"></a>
 
 ### 9.6 Listes d'envies : aucune réservation

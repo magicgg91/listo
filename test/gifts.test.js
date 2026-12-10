@@ -346,7 +346,7 @@ test('Accueil : tuile « À offrir » (toute la largeur, après l\'Agenda, Liste
   const tile = home.slice(home.indexOf('function giftsTile'), home.indexOf('function accountTile'));
   assert.match(tile, /if \(!total\) return null;/);
   // (Accueil à la carte : 2, 3 ou 5 cadeaux, 3 au départ, home-tiles.js)
-  assert.match(tile, /const recent = recentGifts\(app\.data, app\.user\.id, giftsShown\(app\.data\.home\)\);/);
+  assert.match(tile, /const recent = recentGifts\(app\.data, app\.user\.id, giftsShown\(homeNow\(\)\)\);/);
   assert.match(tile, /tile\(t\('offrir\.titre'\), 'gift', \(\) => navigate\('gifts'\)/, 'le titre ouvre la page');
   assert.match(tile, /emptyText\(t\('offrir\.tuile\.toutAchete'\)\)/);
   // Toujours toute la largeur du téléphone (WIDE_TILES, posé par tileLayout :

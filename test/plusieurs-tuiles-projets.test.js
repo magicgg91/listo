@@ -325,7 +325,7 @@ test('écrans : une ligne par tuile Projets, « Ajouter une tuile Projets », «
   assert.match(settings, /const taken = projectsChoicesTaken\(home, name\);/);
   const home = code('public/js/screens/home.js');
   assert.match(home, /const projectsNow = Object\.fromEntries\(projectsTilesShown\(home, app\.data\)\);/);
-  assert.match(home, /const buildOf = \(name\) => \(baseTile\(name\) === 'projects' \? projectsBuild\(name\) : build\[name\]\);/);
+  assert.match(home, /const buildOf = \(name\) => kinds\[baseTile\(name\)\]\?\.\(name\) \?\? build\[name\];/);
   for (const key of ['ajouter', 'ajouter.detail', 'ajouter.max', 'ajouter.tousPris', 'ajoutee', 'retirer', 'retiree', 'dejaPris', 'nomTuile', 'introuvable']) {
     const full = `reglages.accueil.projets.${key}`;
     assert.ok(fr[full] && en[full], full);

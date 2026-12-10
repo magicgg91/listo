@@ -3124,6 +3124,20 @@ export function renderList(listId, onLeave) {
     });
   }
 
+  // « + » de la tuile « Une liste » de l'Accueil (10 décembre 2026) :
+  // passage de relais à usage unique (app.openListAdd, comme
+  // app.openProjectAdd), lu une seule fois, à l'arrivée dans CETTE liste :
+  // le curseur dans la barre d'ajout (geste fait pour écrire,
+  // test/focus.test.js) ; jamais autrement (aucun autre curseur
+  // automatique) ; lecture seule ou barre cachée : rien
+  const askedAdd = app.openListAdd === listId;
+  app.openListAdd = null;
+  if (askedAdd) {
+    requestAnimationFrame(() => {
+      if (view && canEditList(view.list) && !addbar.hidden && input.isConnected) input.focus({ preventScroll: true });
+    });
+  }
+
   // Arrivée depuis « Échéances » (une tâche touchée) : sa fiche s'ouvre,
   // une fois l'écran posé ; en lecture seule, la fiche à consulter
   if (app.openItem?.listId === listId) {

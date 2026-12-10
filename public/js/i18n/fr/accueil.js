@@ -118,4 +118,15 @@ export default {
   // Tuile « Listes », « Des listes choisies » : nom et nombre qui restent
   'accueil.listes.liste.lu': '{name}, {progress}',
   'accueil.listes.liste.lu.nouveautes': '{name}, {progress}, nouveautés',
+  // Tuile « Une liste » (10 décembre 2026, maquettes
+  // design/accueil-perso/appareils/) : premiers éléments à faire, à cocher
+  'accueil.liste.plus': 'Ajouter à {name}',
+  'accueil.liste.cocher': 'Cocher {name}',
+  'accueil.liste.autres': { one: '{count} autre', other: '{count} autres' },
+  'accueil.liste.toutAchete': 'Tout est dans le panier',
+  'accueil.liste.toutFait': 'Tout est fait',
+  'accueil.liste.lu': { one: '{name}, {count} à faire', other: '{name}, {count} à faire' },
+  // Tuile « Une note » : le début de son texte
+  'accueil.note.ouvrir': 'Ouvrir la note {name}',
+  'accueil.note.vide': 'Note vide',
 };

@@ -73,10 +73,10 @@ import { h, icon, replace } from '../dom.js';
 import { navigate } from '../router.js';
 import { longToday, todayKey } from '../format.js';
 import { TYPE_LABELS } from '../list-types.js';
-import { listCountsByType, saveTypeFilter, listNews, loadListSort } from '../store.js';
+import { listCountsByType, saveTypeFilter, listNews, loadListSort, loadItemSort, canEditList } from '../store.js';
 import { app, onDataChange, refreshData, isDesktop, shownFeatures, canCreateProjects, allowedNow } from '../app.js';
 import { welcomeHint } from '../access.js';
-import { syncPill, drawWhenIdle, offlineBanner, watchNewDay, watchMinute } from '../ui.js';
+import { syncPill, toast, drawWhenIdle, offlineBanner, watchNewDay, watchMinute } from '../ui.js';
 import { effectiveMine, loadDeadlineScope, deadlineProjects, agendaAppointments } from '../deadlines.js';
 import { repeats } from '../appointments.js';
 import { tileAppointments } from '../agenda-calendar.js';
@@ -98,11 +98,20 @@ import { computeGifts, recentGifts, hasGifts } from '../gifts.js';
 import { openGift, forLabel } from './gifts.js';
 import { lockWhenFits } from '../scroll-lock.js';
 import { bell } from '../bell.js';
-import { shownTiles, tileLayout, firstScreen, fullTiles, normalizeHome, notesShown, giftsShown, pcTileSpans, PC_COLUMNS, tileQuickAdds, baseTile } from '../home-tiles.js';
+import { shownTiles, tileLayout, firstScreen, fullTiles, normalizeHome, notesShown, giftsShown, pcTileSpans, PC_COLUMNS, tileQuickAdds, baseTile, deviceHome, tilesOfKind } from '../home-tiles.js';
+import { listTileShown, noteTileShown } from '../kind-tiles.js';
+import { plainText } from '../note-format.js';
+import { typeOf } from '../list-types.js';
+import { undoRepeatSettle } from '../undo.js';
 import { openAppointmentForm } from './appointment.js';
 import { t } from '../i18n.js';
 import { changelogNews } from '../changelog.js';
 import * as actions from '../actions.js';
+
+// Réglage de l'Accueil de CET appareil (deux Accueils depuis le 10 décembre
+// 2026, home-tiles.js, deviceHome) : celui de l'ordinateur à partir de
+// 1 024 px, celui du téléphone sinon ; rien en commun entre les deux
+const homeNow = () => deviceHome(app.data.home, isDesktop() ? 'pc' : 'phone');
 
 // --- Morceaux d'une tuile (balisage de design/accueil-notes) ---
 
@@ -187,7 +196,7 @@ function deadlinesTile(wide, withQuick = false) {
   const open = () => navigate('deadlines');
   const quick = withQuick ? quickButton('agenda', t('accueil.plus.agenda'), (event) => openAppointmentForm({ date: todayKey(), returnTo: event.currentTarget }), { dialog: true }) : null;
   const options = { today: todayKey(), now: nowTime(), mine: effectiveMine(app.data, loadDeadlineScope()), me: app.user.id };
-  const choice = normalizeHome(app.data.home).agendaTile;
+  const choice = normalizeHome(homeNow()).agendaTile;
   const view = agendaTileView(app.data, choice, { ...options, appointmentsUsed: appointmentsOn(app.data, app.user?.role) });
   const { shown } = view;
   // Une ligne ouvre l'Agenda à sa section, vue « Liste » (screens/deadlines.js)
@@ -375,7 +384,7 @@ function listsTile(pc, withQuick = false) {
   // par liste (son icône, son nom, le point des nouveautés, le nombre de
   // choses qui restent) ; elle ouvre la liste. Aucune liste choisie encore
   // visible : par type, comme au départ.
-  const chosen = listsTileShown(app.data.home, app.data, { sort: loadListSort() });
+  const chosen = listsTileShown(homeNow(), app.data, { sort: loadListSort() });
   if (chosen.mode === 'chosen') {
     return tile(t('accueil.listes'), 'tasks', open, rowsOf(chosen.lists.map((list) => {
       const news = Boolean(listNews(app.data, list.id));
@@ -418,7 +427,7 @@ function listsTile(pc, withQuick = false) {
 // ouvre l'écran Notes.
 function notesTile(pc, withQuick = false) {
   const notes = sortedNotes('recent');
-  const latest = [...notes].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, notesShown(app.data.home, pc));
+  const latest = [...notes].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, notesShown(homeNow(), pc));
   const quick = withQuick ? quickButton('notes', t('accueil.plus.notes'), () => openQuickNote()) : null;
   const open = () => navigate('notes');
   if (!notes.length) return tile(t('accueil.notes'), 'note', open, emptyText(t('accueil.notes.aucune')), { quick });
@@ -444,7 +453,7 @@ function notesTile(pc, withQuick = false) {
 function giftsTile() {
   const { total, toBuy } = computeGifts(app.data, app.user.id);
   if (!total) return null;
-  const recent = recentGifts(app.data, app.user.id, giftsShown(app.data.home));
+  const recent = recentGifts(app.data, app.user.id, giftsShown(homeNow()));
   const sub = (gift) => {
     const name = gift.recipient.name ?? forLabel(gift);
     return gift.alone ? t('offrir.tuile.reserve', { name }) : t('offrir.tuile.participe', { name, count: gift.people });
@@ -639,6 +648,95 @@ function fitChips(list) {
   more.setAttribute('aria-label', t('accueil.projets.colonnes.autres', { name: more.dataset.project, count: chips.length - shown }));
 }
 
+// « Une liste » (décision du propriétaire du 10 décembre 2026, maquette T1
+// de design/accueil-perso/appareils/ ; règles dans kind-tiles.js) : le nom
+// de la liste (son icône, le nombre d'éléments à faire), ses premiers
+// éléments à faire (3, 5 ou 8 au choix), chacun à cocher d'un appui (le
+// rond ET le nom lu « Cocher Lait », jamais la couleur seule), puis « N
+// autres », qui ouvre la liste. Cocher : la même opération que dans la
+// liste (file d'attente, hors ligne compris), avec « Annuler » (checkFromHome).
+// « + » du titre : seulement pour qui peut modifier la liste ; il ouvre la
+// liste, le curseur dans sa barre d'ajout (geste fait pour écrire, relais
+// à usage unique app.openListAdd, test/focus.test.js). En « Lecture
+// seule » : les éléments sans rond, chacun ouvre la liste. Le titre ouvre
+// la liste. shown : listTileShown (null : pas de tuile).
+function listTile(shown) {
+  if (!shown) return null;
+  const { list, items, more } = shown;
+  const open = () => navigate('list', { id: list.id });
+  const editable = canEditList(list);
+  const quick = editable ? quickButton('list', t('accueil.liste.plus', { name: list.name }), () => {
+    app.openListAdd = list.id;
+    open();
+  }) : null;
+  const rows = items.map((item) => (editable
+    ? h('button', {
+      class: 'tile__row tile__row--check', type: 'button', 'aria-pressed': 'false', 'data-item': item.id,
+      'aria-label': t('accueil.liste.cocher', { name: item.name }),
+      onClick: () => checkFromHome(item),
+    }, h('span', { class: 'check__box', 'aria-hidden': 'true' }), h('span', { class: 'tile__label' }, item.name))
+    : h('button', { class: 'tile__row', type: 'button', onClick: open }, h('span', { class: 'tile__label' }, item.name))));
+  if (more > 0) rows.push(row({ label: t('accueil.liste.autres', { count: more }), onClick: open }));
+  const done = typeOf(list) === 'shopping' ? t('accueil.liste.toutAchete') : t('accueil.liste.toutFait');
+  return tile(list.name, listIcon(list), open, items.length ? rowsOf(rows) : emptyText(done), {
+    spoken: t('accueil.liste.lu', { name: list.name, count: list.remaining }),
+    count: list.remaining || null,
+    quick,
+  });
+}
+
+// Cocher un élément depuis la tuile « Une liste » : la même opération que
+// dans la liste (actions.checkItem ; une tâche qui se répète passe à sa date
+// suivante ; une principale coche ses sous-tâches à faire ; la dernière
+// sous-tâche coche sa principale), un message avec « Annuler » (comme
+// l'écran Agenda, screens/deadlines.js)
+function checkFromHome(item) {
+  const next = actions.nextDueOf(item);
+  if (next) {
+    const before = actions.undoOfRepeat(item);
+    actions.checkItem(item, true);
+    toast(t('echeances.prochaineFois', { date: dueDateLabel(next) }), {
+      action: t('echeances.annuler'),
+      onAction: () => {
+        const current = app.data.items.get(item.id);
+        if (current && current.dueDate === next) actions.updateItem(current, before);
+      },
+    });
+    return;
+  }
+  const children = actions.subtasksOfItem(item).filter((child) => !child.checked);
+  const settle = actions.settleOf(item);
+  actions.checkItem(item, true);
+  toast(t('echeances.coche', { name: item.name }), {
+    action: t('echeances.annuler'),
+    onAction: () => {
+      if (settle?.next) {
+        undoRepeatSettle(settle.undo, app.data.items, actions.undoActs);
+        return;
+      }
+      const current = app.data.items.get(item.id);
+      const cascaded = children.map((child) => app.data.items.get(child.id)).filter((child) => child?.checked);
+      for (const child of cascaded) actions.checkItem(child, false);
+      if (!cascaded.length && current?.checked) actions.checkItem(current, false);
+    },
+  });
+}
+
+// « Une note » (10 décembre 2026, maquette T1) : le titre de la note, et
+// dessous le début de son texte (sans les marques de mise en forme,
+// note-format.js, plainText ; cinq lignes au plus, coupées par « … »).
+// Le titre et le texte ouvrent la note. shown : la note (noteTileShown ;
+// null : pas de tuile).
+function noteTile(note) {
+  if (!note) return null;
+  const open = () => navigate('note', { id: note.id });
+  const text = plainText(note.body ?? '').trim();
+  return tile(titleOf(note), 'note', open, h('button', {
+    class: `tile__note${text ? '' : ' tile__note--empty'}`, type: 'button', onClick: open,
+    'aria-label': t('accueil.note.ouvrir', { name: titleOf(note) }),
+  }, text || t('accueil.note.vide')));
+}
+
 // Compte : « Mon compte », « Notifications » (la page Notifications, sans
 // son nombre : il n'est que sur la cloche), « Réglages » ; pour
 // l'Admin, « Demandes de compte » quand il y en a en attente (connexion avec
@@ -696,8 +794,10 @@ function noTiles() {
 // grille a toujours trois colonnes (PC_COLUMNS, comme .app--pc .tiles dans
 // listo.css) ; wide : la tuile prend deux colonnes ou plus (contenu d'une
 // tuile large)
+// (deux Accueils, 10 décembre 2026 : home est la vue de l'ordinateur, ses
+// largeurs de 1, 2 ou 3 colonnes)
 function pcLayout(names, home) {
-  return pcTileSpans(names, fullTiles(home), PC_COLUMNS).map(({ name, span }) => ({ name, span, wide: span >= 2 }));
+  return pcTileSpans(names, normalizeHome(home).widths, PC_COLUMNS).map(({ name, span }) => ({ name, span, wide: span >= 2 }));
 }
 
 // Bandeau « Listo a été mis à jour · Voir ce qui change » (« Quoi de neuf »,
@@ -729,6 +829,7 @@ export function renderHome(onLeave) {
   // attente (ils ne servent qu'à l'arrivée dans le projet juste après
   // l'appui)
   app.openProjectAdd = null;
+  app.openListAdd = null;
   app.openProjectColumn = null;
   const tiles = h('div', { class: 'tiles' });
   const content = h('div', { class: 'scroll home-scroll' }, tiles);
@@ -766,14 +867,21 @@ export function renderHome(onLeave) {
     // téléphone prend toute la largeur. Sur ordinateur, une ou deux
     // colonnes, et la tuile d'avant s'étire pour ne laisser aucun trou
     // (pcTileSpans). Le contenu suit la largeur qu'elle a vraiment.
-    const home = app.data.home;
+    // (l'Accueil de CET appareil : deux Accueils, 10 décembre 2026)
+    const home = homeNow();
     // (une tuile Projets qui ne montre rien, projectsTilesShown, ou une de
     // plus sans aucun projet : pas de place prise)
     const projectsNow = Object.fromEntries(projectsTilesShown(home, app.data));
     const anyProject = projectsInOrder().length > 0;
     const firstShown = Object.keys(projectsNow).find((name) => projectsNow[name] && !normalizeHome(home).hidden.includes(name));
+    // Tuiles « Une liste » et « Une note » : ce que chacune montre (une
+    // liste ou une note que je ne vois plus : pas de tuile, sans rien dire)
+    const listsNow = Object.fromEntries(tilesOfKind(home, 'list').map((name) => [name,
+      listTileShown(home, app.data, name, { sort: loadListSort(), itemSort: loadItemSort, me: app.user.id })]));
+    const notesNow = Object.fromEntries(tilesOfKind(home, 'note').map((name) => [name, noteTileShown(home, app.data, name)]));
     const names = shownTiles(home, shownFeatures()).filter((name) => (name !== 'gifts' || hasGifts(app.data, app.user.id))
-      && (baseTile(name) !== 'projects' || (projectsNow[name] && (anyProject || name === firstShown))));
+      && (baseTile(name) !== 'projects' || (projectsNow[name] && (anyProject || name === firstShown)))
+      && (baseTile(name) !== 'list' || listsNow[name]) && (baseTile(name) !== 'note' || notesNow[name]));
     const layout = pc ? pcLayout(names, home) : tileLayout(names, fullTiles(home));
     // « + » des tuiles (2 décembre 2026) : seulement ce que la personne
     // peut faire (home-tiles.js, tileQuickAdds)
@@ -798,7 +906,15 @@ export function renderHome(onLeave) {
       notes: () => notesTile(pc, quick.notes),
       account: accountTile,
     };
-    const buildOf = (name) => (baseTile(name) === 'projects' ? projectsBuild(name) : build[name]);
+    // (un emplacement vide de l'ordinateur : une case vide, cachée aux
+    // lecteurs d'écran)
+    const kinds = {
+      projects: projectsBuild,
+      list: (name) => () => listTile(listsNow[name]),
+      note: (name) => () => noteTile(notesNow[name]),
+      gap: () => () => h('div', { class: 'tile-gap', 'aria-hidden': 'true' }),
+    };
+    const buildOf = (name) => kinds[baseTile(name)]?.(name) ?? build[name];
     const present = layout.map(({ name, wide, span }) => [name, buildOf(name)(wide), wide, span]).filter(([, el]) => el);
     if (pc) present.forEach(([, el, , span]) => { if (span > 1) el.classList.add(`tile--span${span}`); });
     else present.forEach(([, el, wide]) => el.classList.toggle('tile--wide', wide));

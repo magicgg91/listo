@@ -113,4 +113,14 @@ export default {
   // Lists tile, “Chosen lists”: name and how many are left
   'accueil.listes.liste.lu': '{name}, {progress}',
   'accueil.listes.liste.lu.nouveautes': '{name}, {progress}, new updates',
+  // "A list" tile (10 December 2026): first items to do, to tick
+  'accueil.liste.plus': 'Add to {name}',
+  'accueil.liste.cocher': 'Tick {name}',
+  'accueil.liste.autres': { one: '{count} more', other: '{count} more' },
+  'accueil.liste.toutAchete': 'Everything is in the cart',
+  'accueil.liste.toutFait': 'All done',
+  'accueil.liste.lu': { one: '{name}, {count} left', other: '{name}, {count} left' },
+  // "A note" tile: the start of its text
+  'accueil.note.ouvrir': 'Open the note {name}',
+  'accueil.note.vide': 'Empty note',
 };

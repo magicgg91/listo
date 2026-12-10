@@ -2920,3 +2920,19 @@ span.nf-task__box::after { display: none; }
   .shell--solo .welcome { padding-top: 40px; }
   .shell--solo .footer { padding: var(--space-2) calc(var(--space-3) + var(--space-1)) var(--space-4); border-top: 0; background: transparent; }
 }
+
+/* 16.76 Tuiles « Une liste » et « Une note » de l'Accueil (10 décembre
+   2026, maquettes design/accueil-perso/appareils/, T1) :
+   .tile__row--check : un élément à faire, à cocher d'un appui (rond
+   .check__box du kit, 24 px, puis le nom ; nom lu « Cocher Lait ») ;
+   .tile__note : le début du texte d'une note (sans marques), cinq lignes
+   au plus coupées par « … », le tout un bouton qui ouvre la note ;
+   --empty : « Note vide » en gris. .tile-gap : un emplacement vide de
+   l'Accueil de l'ordinateur (une case de la grille, rien dedans, cachée
+   aux lecteurs d'écran). Variables du kit seulement. */
+.tile__row--check { gap: 10px; padding-left: 9px; }
+.tile__row--check .check__box { flex: none; width: 24px; height: 24px; }
+.tile__note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; width: 100%; margin: 0; padding: 8px 12px; border: 0; border-radius: var(--radius-sm); background: var(--color-neutral-soft); color: var(--color-text-2); font-size: var(--text-sm); line-height: 1.4; text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
+.tile__note:active { background: var(--color-border); }
+.tile__note--empty { font-style: italic; }
+.tile-gap { min-width: 0; min-height: 1px; }

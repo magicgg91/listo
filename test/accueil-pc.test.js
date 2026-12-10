@@ -151,7 +151,7 @@ test('Accueil : l\'ordinateur suit pcTileSpans, le téléphone garde tileLayout 
   assert.match(home, /else present\.forEach\(\(\[, el, wide\]\) => el\.classList\.toggle\('tile--wide', wide\)\);/);
   // Ordinateur : la place de chaque tuile, et le contenu d'une tuile large dès deux colonnes
   assert.match(home, /if \(pc\) present\.forEach\(\(\[, el, , span\]\) => \{ if \(span > 1\) el\.classList\.add\(`tile--span\$\{span\}`\); \}\);/);
-  assert.match(home, /return pcTileSpans\(names, fullTiles\(home\), PC_COLUMNS\)\.map\(\(\{ name, span \}\) => \(\{ name, span, wide: span >= 2 \}\)\);/);
+  assert.match(home, /return pcTileSpans\(names, normalizeHome\(home\)\.widths, PC_COLUMNS\)\.map\(\(\{ name, span \}\) => \(\{ name, span, wide: span >= 2 \}\)\);/);
   assert.match(home, /const present = layout\.map\(\(\{ name, wide, span \}\) => \[name, buildOf\(name\)\(wide\), wide, span\]\)\.filter\(\(\[, el\]\) => el\);/);
   // Toujours trois colonnes : plus de quatrième colonne ni d'écoute de la largeur
   assert.doesNotMatch(home, /matchMedia|PC_WIDE/);

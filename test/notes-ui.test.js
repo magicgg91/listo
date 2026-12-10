@@ -112,7 +112,7 @@ test('Accueil : tuile Notes entre Listes et Compte (nombre, dernières notes, «
   // (trois sur le téléphone, cinq sur ordinateur au départ depuis le
   // 2 décembre 2026 ; au choix de chacun depuis le 1er décembre 2026,
   // home-tiles.js, notesShown)
-  assert.match(home, /\.slice\(0, notesShown\(app\.data\.home, pc\)\)/);
+  assert.match(home, /\.slice\(0, notesShown\(homeNow\(\), pc\)\)/);
   // « Nouvelle note » : le « + » du titre (2 décembre 2026 ; test/plus-tuiles.test.js)
   assert.match(home, /const quick = withQuick \? quickButton\('notes', t\('accueil\.plus\.notes'\), \(\) => openQuickNote\(\)\) : null;/);
   assert.match(home, /emptyText\(t\('accueil\.notes\.aucune'\)\)/);

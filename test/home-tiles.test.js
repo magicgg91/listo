@@ -328,10 +328,15 @@ test('copie locale : synchronisation, opération hors ligne (mêmes règles), co
 
 test('Accueil : tuiles dans l\'ordre choisi, sans les masquées, une tuile seule en pleine largeur ; coupé, il mène au premier écran', () => {
   const home = code('public/js/screens/home.js');
-  assert.match(home, /import \{ shownTiles, tileLayout, firstScreen, fullTiles, normalizeHome, notesShown, giftsShown, pcTileSpans, PC_COLUMNS, tileQuickAdds, baseTile \} from '\.\.\/home-tiles\.js';/);
+  assert.match(home, /import \{ shownTiles, tileLayout, firstScreen, fullTiles, normalizeHome, notesShown, giftsShown, pcTileSpans, PC_COLUMNS, tileQuickAdds, baseTile, deviceHome, tilesOfKind \} from '\.\.\/home-tiles\.js';/);
   // (Accueil à la carte : la largeur choisie de chaque tuile ; « À offrir »
   // retirée avant la disposition quand je n'ai rien réservé)
-  assert.match(home, /const names = shownTiles\(home, shownFeatures\(\)\)\.filter\(\(name\) => \(name !== 'gifts' \|\| hasGifts\(app\.data, app\.user\.id\)\)\s*&& \(baseTile\(name\) !== 'projects' \|\| \(projectsNow\[name\] && \(anyProject \|\| name === firstShown\)\)\)\);/);
+  // (« Une liste » et « Une note » : pas de tuile pour une liste ou une
+  // note que je ne vois plus, 10 décembre 2026)
+  assert.match(home, /const names = shownTiles\(home, shownFeatures\(\)\)\.filter\(\(name\) => \(name !== 'gifts' \|\| hasGifts\(app\.data, app\.user\.id\)\)\s*&& \(baseTile\(name\) !== 'projects' \|\| \(projectsNow\[name\] && \(anyProject \|\| name === firstShown\)\)\)\s*&& \(baseTile\(name\) !== 'list' \|\| listsNow\[name\]\) && \(baseTile\(name\) !== 'note' \|\| notesNow\[name\]\)\);/);
+  // (l'Accueil de CET appareil : deux Accueils séparés, 10 décembre 2026)
+  assert.match(home, /const homeNow = \(\) => deviceHome\(app\.data\.home, isDesktop\(\) \? 'pc' : 'phone'\);/);
+  assert.match(home, /const home = homeNow\(\);/);
   // (téléphone : tileLayout, comme avant ; ordinateur : pcTileSpans, 1er décembre 2026)
   assert.match(home, /const layout = pc \? pcLayout\(names, home\) : tileLayout\(names, fullTiles\(home\)\);/);
   assert.match(home, /el\.classList\.toggle\('tile--wide', wide\)/);

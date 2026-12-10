@@ -554,6 +554,10 @@
 .about-links__link .icon { color: var(--color-text-2); }
 .about-links__link:active { background: var(--color-neutral-soft); }
 .about-links__sep { flex: none; align-self: stretch; width: 1px; margin: 6px 0; background: var(--color-border); }
+/* Page « À propos » : le cadre « Quoi de neuf » et le bloc de la version
+   sont deux cartes .group séparées par un espace (10 décembre 2026 : elles
+   se touchaient) */
+.about-page .group + .group { margin-top: var(--space-2); }
 /* 16.7 Carte du compte (Réglages et « Mon compte ») : avatar, nom, rôle.
    Dans Réglages, .account--link en fait un bouton sur toute sa surface, qui
    ouvre « Mon compte » (chevron à droite, fond grisé au toucher). */

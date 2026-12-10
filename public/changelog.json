@@ -14,6 +14,11 @@
           "admin": true,
           "fr": "Administration › Étiquettes : chaque étiquette dit seulement « Utilisée » ou « Pas utilisée », sans compter les notes des autres.",
           "en": "Administration › Labels: each label only says “In use” or “Not used”, without counting other people's notes."
+        },
+        {
+          "kind": "fix",
+          "fr": "Page « À propos » : un espace sépare maintenant « Quoi de neuf » du bloc de la version.",
+          "en": "“About” page: a space now separates “Changelog” from the version block."
         }
       ]
     },

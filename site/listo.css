@@ -1675,7 +1675,8 @@ span.nf-task__box::after { display: none; }
      une carte » en bas (.kcol__add, ou le champ .kcol__form) ; .kcol--new :
      « + Colonne » au bout.
    - .kfilters : ligne des filtres sous l'en-tête (étiquettes : 16.32,
-     .label-filter__opt, aria-pressed ; « + 2 » montre les autres ;
+     .label-filter__opt, aria-pressed ; une seule ligne, « + N » montre
+     les autres ;
      « Effacer les filtres »).
    - Menu de gauche : « Projets » après « Notes » ; sur les écrans des
      projets, les projets dessous (.pc-nav, comme les types des listes). */
@@ -1695,16 +1696,30 @@ span.nf-task__box::after { display: none; }
 .kcol--new { align-items: center; justify-content: center; flex-direction: row; min-height: 56px; padding: 0 12px; border: 2px dashed var(--color-border); background: transparent; color: var(--color-text-2); font: inherit; font-weight: 700; }
 .kfilters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 0 var(--pc-gutter) 12px; }
 .kfilters__group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.kfilters__name { margin-right: 4px; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-2); }
+/* Barre compacte (maquette A, choix du propriétaire du 9 décembre 2026) :
+   une icône par groupe à la place de son nom (Personnes, Priorité,
+   Étiquettes), un trait fin avant chaque groupe sauf le premier ; une
+   personne = son rond, « Personne » et les priorités = une icône ;
+   étiquettes un peu plus petites. Jamais la couleur seule : contour, et
+   coche pour les priorités et les étiquettes. */
+.kfilters__icon { display: inline-flex; flex: none; align-items: center; height: 28px; margin-right: 2px; color: var(--color-text-2); }
+.kfilters__icon .icon { width: 18px; height: 18px; }
+.kfilters__group:not(:first-child) > .kfilters__icon::before { content: ""; width: 1px; height: 22px; margin: 0 12px 0 6px; background: var(--color-border); }
+.kfilters .pfilter { height: 26px; font-size: 13px; }
+.kfilters .pfilter--text { padding: 0 8px; }
+.kfilters .pfilter--avatar { padding: 0 2px; }
+.kfilters .pfilter--avatar .avatar { width: 22px; height: 22px; border-width: 0; font-size: 11px; }
+.kfilters .pfilter--icon { justify-content: center; width: 30px; padding: 0; }
+.kfilters .pfilter--icon .icon { width: 16px; height: 16px; }
 /* Étiquettes (5 décembre 2026) : « Étiquettes » et ses étiquettes se
    rangent dans la ligne des filtres elle-même (display: contents), à la
    suite de « Personnes » ; quand toutes les étiquettes sont affichées,
    elles continuent à la ligne en repartant du bord gauche, au lieu que
-   tout le groupe parte sur une nouvelle ligne. Écart entre les étiquettes
-   gardé (4 px) ; 18 px avant « Étiquettes », comme avant. */
+   tout le groupe parte sur une nouvelle ligne. Écart de 4 px entre les
+   étiquettes ; l'icône des étiquettes et son trait les séparent de la
+   priorité. Repliées, seules celles de la première ligne restent. */
 .kfilters { column-gap: 4px; }
 .kfilters__group--labels { display: contents; }
-.kfilters__group--labels > .kfilters__name { margin-left: 14px; }
 .pfilter { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 4px; border: 2px solid transparent; border-radius: var(--radius-pill); background: var(--color-neutral-soft); color: var(--color-text-2); font: inherit; font-size: var(--text-sm); font-weight: 600; }
 .pfilter--text { padding-left: 10px; }
 .pfilter[aria-pressed="true"] { border-color: var(--color-accent-ink); background: var(--color-accent-soft); color: var(--color-accent-ink); }
@@ -1718,9 +1733,13 @@ span.nf-task__box::after { display: none; }
 .pfilter--high[aria-pressed="true"] { border-color: var(--color-danger-ink); }
 .kfilter__prio { display: inline-grid; place-items: center; }
 .kfilter__prio--high { background: var(--color-danger-soft); color: var(--color-danger-ink); }
-.kfilters .label-filter__opt { min-height: 32px; }
-.kfilters .label-filter__opt .label { height: 28px; padding: 0 10px; }
+.kfilters .label-filter__opt { min-height: 28px; }
+.kfilters .label-filter__opt .label { gap: 5px; height: 24px; padding: 0 8px; font-size: 13px; }
+.kfilters .label-filter__opt .label__count { font-size: 11px; }
 .kfilters__clear { margin-left: auto; }
+/* Étiquettes repliées (9 décembre 2026) : celles qui ne tiennent pas sur
+   la première ligne sont cachées (hidden), « + N » les montre toutes */
+.kfilters [hidden] { display: none; }
 
 /* 16.42 Carte ouverte (téléphone : écran #/projets/<id>/cartes/<carte> ;
    ordinateur : fenêtre au centre, .kdialog). Titre en grand (un bouton qui

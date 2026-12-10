@@ -434,9 +434,40 @@ test('Ordinateur, filtres d\'un projet (5 décembre 2026) : toutes les étiquett
     assert.match(css, /\.kfilters__group--labels \{ display: contents; \}/, file);
     // 4 px entre les étiquettes, 18 px avant « Étiquettes » (4 + 14), comme avant
     assert.match(css, /\.kfilters \{ column-gap: 4px; \}/, file);
-    assert.match(css, /\.kfilters__group--labels > \.kfilters__name \{ margin-left: 14px; \}/, file);
     assert.match(css, /\.kfilters__group \{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px; \}/, file);
   }
+});
+
+// Retour du propriétaire du 9 décembre 2026 : jamais « une ligne et demie ».
+// Une seule ligne, « + N » montre les autres étiquettes ; barre compacte
+// (maquette A : icônes à la place des mots, filtres plus petits)
+test('ordinateur, filtres d\'un projet (9 décembre 2026) : une seule ligne, « + N » pour les autres étiquettes, barre compacte', () => {
+  const code = read('public/js/screens/project.js');
+  // Plus de nombre fixe d'étiquettes : la largeur décide
+  assert.doesNotMatch(code, /labels\.slice\(0, 6\)/);
+  const fit = code.slice(code.indexOf('function fitFirstLine('), code.indexOf('function renderBoard('));
+  // Toutes affichées d'abord ; « + N » seulement si la fin ne tient pas sur la première ligne
+  assert.match(fit, /for \(const option of options\) option\.hidden = false;/);
+  assert.match(fit, /if \(!last \|\| onFirstLine\(last\)\) return;/);
+  assert.match(fit, /more\.textContent = t\('projets\.filtre\.plus', \{ count: options\.length - visible \}\);/);
+  assert.match(fit, /while \(visible > 0 && !onFirstLine\(tail\)\);/);
+  // Recompté quand la fenêtre change de largeur, arrêté en quittant l'écran
+  assert.match(code, /new ResizeObserver\(/);
+  assert.match(code, /onLeave\(\(\) => resizeWatch\?\.disconnect\(\)\)/);
+  // Icônes à la place des mots, nom gardé pour les lecteurs d'écran (groupe et boutons)
+  assert.match(code, /h\('span', \{ class: 'kfilters__icon', title: label, 'aria-hidden': 'true' \}, icon\(name\)\)/);
+  assert.doesNotMatch(code, /kfilters__name/);
+  assert.match(code, /class: `pfilter \$\{person\.initial \? 'pfilter--avatar' : 'pfilter--icon'\}`/);
+  assert.match(code, /'aria-label': choice\.name, title: choice\.name/);
+  for (const file of ['public/css/listo.css', 'design/listo.css']) {
+    const css = read(file);
+    assert.doesNotMatch(css, /kfilters__name/, file);
+    assert.match(css, /\.kfilters \[hidden\] \{ display: none; \}/, file);
+    assert.match(css, /\.kfilters \.pfilter \{ height: 26px; font-size: 13px; \}/, file);
+  }
+  // Les noms courts « Moi » / « Personne » ne servent plus
+  const fr = read('public/js/i18n/fr/projets.js');
+  assert.doesNotMatch(fr, /projets\.filtre\.(moiCourt|personneCourt)/);
 });
 
 // Retour du propriétaire du 8 décembre 2026 (ordinateur)
@@ -475,7 +506,7 @@ test('écrans : filtre « Priorité » dans la barre de l\'ordinateur et la feui
   assert.match(bar, /'aria-pressed': String\(on\)/);
   // Couleurs de la priorité, et coche quand elle est choisie (jamais la couleur seule)
   assert.match(bar, /pfilter--prio\$\{choice\.value === 'high' \? ' pfilter--high' : ''\}/);
-  assert.match(bar, /on \? icon\('check', 'icon--xs'\)/);
+  assert.match(bar, /on \? icon\('check'\)/);
   for (const file of ['public/css/listo.css', 'design/listo.css']) {
     const css = read(file);
     assert.match(css, /\.pfilter--high, \.pfilter--high\[aria-pressed="true"\] \{ background: var\(--color-danger-soft\); color: var\(--color-danger-ink\); \}/, file);

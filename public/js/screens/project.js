@@ -268,9 +268,9 @@ export function filterPeople(project) {
   const members = (project.members ?? []).filter((member) => member.active !== false);
   const me = members.find((member) => member.id === app.user?.id);
   return [
-    ...(me ? [{ id: me.id, name: t('projets.filtre.moi', { name: me.displayName }), short: t('projets.filtre.moiCourt'), initial: me.displayName, me: true }] : []),
-    ...members.filter((member) => member.id !== app.user?.id).map((member) => ({ id: member.id, name: member.displayName, short: member.displayName, initial: member.displayName })),
-    { id: NO_ONE, name: t('projets.filtre.personne'), short: t('projets.filtre.personneCourt'), initial: null },
+    ...(me ? [{ id: me.id, name: t('projets.filtre.moi', { name: me.displayName }), initial: me.displayName, me: true }] : []),
+    ...members.filter((member) => member.id !== app.user?.id).map((member) => ({ id: member.id, name: member.displayName, initial: member.displayName })),
+    { id: NO_ONE, name: t('projets.filtre.personne'), initial: null },
   ];
 }
 
@@ -728,6 +728,30 @@ function renderPhone(projectId, onLeave) {
     loupeDock);
 }
 
+// Étiquettes repliées de la barre des filtres (ordinateur, 9 décembre
+// 2026) : toutes visibles si elles tiennent sur la première ligne avec
+// « Effacer les filtres » ; sinon on retire les dernières, une à une,
+// jusqu'à ce que « + N » (et « Effacer les filtres ») tiennent sur la
+// première ligne. Jamais une ligne et demie. Rien à mesurer tant que la
+// barre n'est pas à l'écran (ResizeObserver le refait à son arrivée).
+function fitFirstLine(bar, { options, more, tail }) {
+  const first = bar.firstElementChild;
+  if (!first || !bar.isConnected || !bar.offsetWidth) return;
+  for (const option of options) option.hidden = false;
+  more.hidden = true;
+  const lineEnd = first.getBoundingClientRect().bottom;
+  const onFirstLine = (el) => el.getBoundingClientRect().top < lineEnd - 2;
+  const last = tail === more ? options[options.length - 1] : tail;
+  if (!last || onFirstLine(last)) return;
+  more.hidden = false;
+  let visible = options.length;
+  do {
+    visible -= 1;
+    options[visible].hidden = true;
+    more.textContent = t('projets.filtre.plus', { count: options.length - visible });
+  } while (visible > 0 && !onFirstLine(tail));
+}
+
 // --- Ordinateur : toute la largeur, colonnes côte à côte ---
 function renderBoard(projectId, onLeave) {
   const project = () => liveProject(projectId);
@@ -771,11 +795,26 @@ function renderBoard(projectId, onLeave) {
   }
 
   // Filtres : Personnes (Tout, Moi, chaque membre, Personne) et
-  // Étiquettes (les six premières, « + 2 » montre les autres) ; choix
-  // multiples, aria-pressed (coche ET contour, jamais la couleur seule).
-  // Toutes les étiquettes affichées : « Étiquettes » reste sur la ligne de
-  // « Personnes », les étiquettes passent à la ligne dessous
-  // (.kfilters__group--labels, demande du propriétaire du 5 décembre 2026)
+  // Étiquettes ; choix multiples, aria-pressed (coche ET contour, jamais la
+  // couleur seule). Repliées, les étiquettes remplissent la première ligne
+  // jusqu'au bout, puis « + N » (jamais une ligne et demie : choix du
+  // propriétaire du 9 décembre 2026, fitLabels) ; « + N » les montre
+  // toutes : « Étiquettes » reste sur la ligne de « Personnes », les
+  // étiquettes continuent dessous (.kfilters__group--labels, 5 décembre 2026)
+  let fitParts = null; // { options, more, tail } de la dernière barre dessinée
+  let fitWidth = -1;
+  function fitLabels() {
+    if (!fitParts || showAllLabels) return;
+    fitWidth = filters.offsetWidth;
+    fitFirstLine(filters, fitParts);
+  }
+  // Largeur de la fenêtre changée : les étiquettes sont recomptées
+  const resizeWatch = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
+    if (filters.offsetWidth !== fitWidth) fitLabels();
+  }) : null;
+  resizeWatch?.observe(filters);
+  onLeave(() => resizeWatch?.disconnect());
+
   function drawFilters(p) {
     const labels = p.labels ?? [];
     filters.hidden = false;
@@ -788,47 +827,60 @@ function renderBoard(projectId, onLeave) {
     const toggleLabel = (id) => set({ ...filter, labels: filter.labels.includes(id) ? filter.labels.filter((x) => x !== id) : [...filter.labels, id] });
     const priorities = filter.priorities ?? [];
     const togglePriority = (value) => set({ ...filter, priorities: priorities.includes(value) ? priorities.filter((x) => x !== value) : PRIORITIES.filter((x) => x === value || priorities.includes(x)) });
-    const shown = showAllLabels ? labels : labels.slice(0, 6);
     // Nombre de cartes par étiquette : celles qu'on verrait en la
     // choisissant seule, avec le filtre « Personnes » et la recherche
     // (kit 16.65 ; règle labelCounts, project-view.js)
     const counts = labelCounts(app.data, p, { people: filter.people, priorities, query: search.value });
+    // Toutes les étiquettes sont dessinées ; fitLabels cache, repliées,
+    // celles qui ne tiennent pas sur la première ligne
+    const options = labels.map((label) => {
+      const on = filter.labels.includes(label.id);
+      const count = counts.get(label.id) ?? 0;
+      return h('button', {
+        class: 'label-filter__opt', type: 'button', 'aria-pressed': String(on), 'data-label': label.id,
+        'aria-label': t('projets.filtre.etiquette', { name: label.name, count }), onClick: () => toggleLabel(label.id),
+      }, labelChip(label, { extra: on ? icon('check') : null, count }));
+    });
+    const more = labels.length && !showAllLabels ? h('button', { class: 'pfilter pfilter--text', type: 'button', hidden: true, onClick: () => {
+      showAllLabels = true;
+      draw();
+    } }) : null;
+    const clear = filterCount(filter) ? h('button', { class: 'btn btn--sm btn--ghost kfilters__clear', type: 'button', onClick: () => set(emptyFilter()) }, t('projets.filtre.effacerTout')) : null;
+    // Barre compacte (maquette A, choix du propriétaire du 9 décembre
+    // 2026) : une icône à la place des mots « Personnes », « Priorité » et
+    // « Étiquettes » (nom gardé par aria-label du groupe et en info-bulle) ;
+    // une personne = son rond (son nom en aria-label et en info-bulle),
+    // « Personne » = une silhouette, les priorités = ↑ = ↓ ; un filtre choisi
+    // garde son contour (et la coche pour les priorités et les étiquettes)
+    const groupIcon = (name, label) => h('span', { class: 'kfilters__icon', title: label, 'aria-hidden': 'true' }, icon(name));
     replace(filters,
       h('div', { class: 'kfilters__group', role: 'group', 'aria-label': t('projets.personnes') },
-        h('span', { class: 'kfilters__name', 'aria-hidden': 'true' }, t('projets.personnes')),
+        groupIcon('users', t('projets.personnes')),
         h('button', { class: 'pfilter pfilter--text', type: 'button', 'aria-pressed': String(!filter.people.length), onClick: () => set({ ...filter, people: [] }) }, t('projets.filtre.tout')),
         filterPeople(p).map((person) => h('button', {
-          class: `pfilter${person.initial ? '' : ' pfilter--text'}`, type: 'button', 'aria-pressed': String(filter.people.includes(person.id)),
-          'aria-label': person.name, onClick: () => togglePerson(person.id),
-        }, person.initial ? avatar(person.initial, { second: !person.me }) : null, person.short))),
+          class: `pfilter ${person.initial ? 'pfilter--avatar' : 'pfilter--icon'}`, type: 'button', 'aria-pressed': String(filter.people.includes(person.id)),
+          'aria-label': person.name, title: person.name, onClick: () => togglePerson(person.id),
+        }, person.initial ? avatar(person.initial, { second: !person.me }) : icon('user')))),
       // Priorité (option du projet activée) : Élevée, Normale, Basse
       p.priorityEnabled ? h('div', { class: 'kfilters__group', role: 'group', 'aria-label': t('projets.priorite') },
-        h('span', { class: 'kfilters__name', 'aria-hidden': 'true' }, t('projets.priorite')),
+        groupIcon('flag', t('projets.priorite')),
         // Couleurs de la priorité (comme la pastille des cartes) ; choisie :
-        // contour de sa couleur et coche à la place de la flèche, comme les
-        // étiquettes (jamais la couleur seule)
+        // contour de sa couleur et coche à la place de la flèche (ou du
+        // « = »), comme les étiquettes (jamais la couleur seule)
         priorityChoices().map((choice) => {
           const on = priorities.includes(choice.value);
           return h('button', {
-            class: `pfilter pfilter--text pfilter--prio${choice.value === 'high' ? ' pfilter--high' : ''}`, type: 'button', 'aria-pressed': String(on),
-            'data-priority': choice.value, onClick: () => togglePriority(choice.value),
-          }, on ? icon('check', 'icon--xs') : choice.icon ? icon(choice.icon, 'icon--xs') : null, choice.name);
+            class: `pfilter pfilter--icon pfilter--prio${choice.value === 'high' ? ' pfilter--high' : ''}`, type: 'button', 'aria-pressed': String(on),
+            'aria-label': choice.name, title: choice.name, 'data-priority': choice.value, onClick: () => togglePriority(choice.value),
+          }, on ? icon('check') : choice.icon ? icon(choice.icon) : h('span', { 'aria-hidden': 'true' }, '='));
         })) : null,
       labels.length ? h('div', { class: 'kfilters__group kfilters__group--labels', role: 'group', 'aria-label': t('projets.etiquettes') },
-        h('span', { class: 'kfilters__name', 'aria-hidden': 'true' }, t('projets.etiquettes')),
-        shown.map((label) => {
-          const on = filter.labels.includes(label.id);
-          const count = counts.get(label.id) ?? 0;
-          return h('button', {
-            class: 'label-filter__opt', type: 'button', 'aria-pressed': String(on), 'data-label': label.id,
-            'aria-label': t('projets.filtre.etiquette', { name: label.name, count }), onClick: () => toggleLabel(label.id),
-          }, labelChip(label, { extra: on ? icon('check') : null, count }));
-        }),
-        labels.length > shown.length ? h('button', { class: 'pfilter pfilter--text', type: 'button', onClick: () => {
-          showAllLabels = true;
-          draw();
-        } }, t('projets.filtre.plus', { count: labels.length - shown.length })) : null) : null,
-      filterCount(filter) ? h('button', { class: 'btn btn--sm btn--ghost kfilters__clear', type: 'button', onClick: () => set(emptyFilter()) }, t('projets.filtre.effacerTout')) : null);
+        groupIcon('tag', t('projets.etiquettes')),
+        options,
+        more) : null,
+      clear);
+    fitParts = more ? { options, more, tail: clear ?? more } : null;
+    fitLabels();
   }
 
   // Une colonne : liseré de sa couleur, nom, nombre, ⋮ (propriétaire et

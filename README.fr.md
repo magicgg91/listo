@@ -10,7 +10,7 @@ Version anglaise : [README.md](README.md)
 - **Agenda** : vos rendez-vous et tout ce qui est daté, en liste ou en calendrier.
 - **Notes** : des textes qui s'enregistrent tout seuls, avec une mise en forme simple et des étiquettes.
 - **Projets** : des tableaux de cartes en colonnes, pour mener un chantier ou préparer une fête à plusieurs.
-- **Accueil** : des tuiles qui montrent l'essentiel d'un coup d'œil, au choix de chacun.
+- **Accueil** : des tuiles qui montrent l'essentiel d'un coup d'œil, au choix de chacun, avec un Accueil pour le téléphone et un autre pour l'ordinateur ; une tuile peut montrer une liste (à cocher sans l'ouvrir) ou une note.
 - **Partage** avec les personnes de Listo (« Peut modifier » ou « Lecture seule ») ou par un lien temporaire ; comptes Admin, Utilisateur et Invité.
 - **Notifications** dans l'application et, si vous le voulez, sur le téléphone ou l'ordinateur.
 - **Téléphone et ordinateur** : sur ordinateur, une mise en page à deux zones et des raccourcis clavier ; s'utilise aussi sans réseau, tout part au retour du réseau.

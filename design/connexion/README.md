@@ -24,3 +24,13 @@ Maquettes validées par le propriétaire le **9 décembre 2026** (« si connexio
 - `4-enregistre` : réglages enregistrés : clé « Enregistrée … Jamais réaffichée. » avec « Remplacer ».
 - `5-pc-light`, `5-pc-dark` : ordinateur, deux colonnes, boutons en bas à droite.
 - `6-tel-light`, `6-tel-dark` : téléphone, clair et sombre.
+
+## Premier Admin sans code de démarrage (10 décembre 2026)
+
+Décision du propriétaire : plus de code de démarrage dans les journaux.
+L'écran « Bienvenue sur Listo » ne demande plus que l'identifiant, le mot de
+passe et sa confirmation, tant qu'aucun compte n'existe.
+
+- `premier-admin-telephone-clair`, `premier-admin-telephone-sombre` ;
+- `premier-admin-ordinateur-clair`, `premier-admin-ordinateur-sombre` (même
+  mise en page qu'avant ce changement : colonne de gauche).

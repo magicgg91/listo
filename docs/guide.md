@@ -43,7 +43,7 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 - [3.3 Les réglages (variables)](#variables)
 - [3.4 Ce que doit faire le proxy](#proxy)
 - [3.5 Exemple avec Nginx Proxy Manager](#npm)
-- [3.6 Premier démarrage et code de démarrage](#demarrage)
+- [3.6 Premier démarrage](#demarrage)
 - [3.7 Garder la clé secrète](#cle)
 - [3.8 Sauvegardes](#sauvegardes)
 - [3.9 Vérifications une fois en production](#verifications)
@@ -504,20 +504,18 @@ proxy_read_timeout 3600s;
 
 <a id="demarrage"></a>
 
-### 3.6 Premier démarrage et code de démarrage
+### 3.6 Premier démarrage
 
 Sur le serveur, dans `/opt/listo` :
 
 ```sh
 # télécharge l'image et démarre Listo
 docker compose up -d
-# affiche le code de démarrage
-docker logs listo
 ```
 
-1. Dans `docker logs listo`, repérez le code de démarrage, encadré de `====` (il ressemble à `ABCD-EFGH-JKLM`). Ne le communiquez à personne.
-2. Ouvrez `https://listo.exemple.fr` : l'écran « Bienvenue sur Listo » propose de créer le compte Admin ([4.1 Le premier Admin](#premier-admin)).
-3. Ce code ne sert qu'une fois : l'écran disparaît dès qu'un compte existe.
+1. Ouvrez aussitôt `https://listo.exemple.fr` : l'écran « Bienvenue sur Listo » propose de créer le compte Admin ([4.1 Le premier Admin](#premier-admin)). Aucun code n'est demandé.
+2. Créez-le sans attendre : tant qu'aucun compte n'existe, la première personne qui ouvre l'adresse peut le créer. Dès qu'un compte existe, l'écran disparaît pour de bon.
+3. En attendant, `docker logs listo` le rappelle par une ligne qui donne l'adresse à ouvrir.
 
 <a id="cle"></a>
 
@@ -622,8 +620,7 @@ Pour n'imposer le fournisseur qu'à certains comptes, sans `LISTO_LOCAL_LOGIN=of
 À la toute première ouverture, l'écran « Bienvenue sur Listo » demande :
 
 - « Identifiant » : 2 à 50 caractères (lettres sans accent, chiffres, . \_ -) ;
-- « Mot de passe » : au moins 10 caractères, puis « Confirmation du mot de passe » ;
-- « Code de démarrage » : celui affiché dans les journaux du serveur ([3.6 Premier démarrage et code de démarrage](#demarrage)).
+- « Mot de passe » : au moins 10 caractères, puis « Confirmation du mot de passe ».
 
 Puis « Créer le compte Admin ». Ce compte crée ensuite tous les autres. Une installation neuve n'a aucun magasin ni rayon : l'Admin les crée dans « Administration », onglet « Courses » ([8.1 Admin](#role-admin)), ou chacun au fil des listes, avec « Nouveau magasin… » et « Nouveau rayon… ».
 

@@ -48,7 +48,7 @@ Organisation du code, tests, API et vérifications à la main. Pour installer et
 | `server/db.js` | Base SQLite : réglages et schéma (migrations numérotées) |
 | `server/secrets.js` | Clé de chiffrement (créée au premier démarrage) et chiffrement AES-256-GCM |
 | `server/config.js` | Lecture des variables d'environnement |
-| `server/auth.js` | Sessions, cookies, contrôles d'accès, protection CSRF, code de démarrage |
+| `server/auth.js` | Sessions, cookies, contrôles d'accès, protection CSRF |
 | `server/passwords.js` | Hachage des mots de passe (scrypt) |
 | `server/totp.js` | Codes à 6 chiffres de la double authentification |
 | `server/twofactor.js` | Secret 2FA chiffré et codes de secours |
@@ -148,7 +148,7 @@ Le téléphone et l'ordinateur doivent être sur le même réseau Wi-Fi.
      docker compose -f docker-compose.dev.yml up --build
    ```
 
-3. Sur le téléphone, ouvrir `http://192.168.1.20:3000`. Au premier lancement, le code de démarrage s'affiche dans le terminal de l'ordinateur.
+3. Sur le téléphone, ouvrir `http://192.168.1.20:3000`. Au premier lancement, l'écran « Bienvenue sur Listo » propose de créer le compte Admin.
 4. Pour arrêter : Ctrl+C. Relancé sans ces deux réglages, Listo n'est de nouveau joignable que depuis l'ordinateur.
 
 En `http://` sur le réseau local, le navigateur n'autorise pas tout. L'installation sur l'écran d'accueil demande une adresse en HTTPS : elle se vérifie avec le vrai sous-domaine, derrière le proxy HTTPS. Tout le reste se teste normalement.
@@ -519,7 +519,7 @@ Ces points ne peuvent pas être testés automatiquement : à vérifier une fois 
 | Route | Rôle |
 | --- | --- |
 | `GET /api/setup` | Indique s'il faut créer le premier Admin (`{"needed": true}`), et le nom du fournisseur d'identité à afficher (`oidc` : `{ name }`, « SSO » par défaut, ou `null`), la langue par défaut (`lang`, LISTO_LANG) et la monnaie des envies (`currency`, LISTO_CURRENCY) |
-| `POST /api/setup` | Crée le premier Admin : `code` (code de démarrage), `username`, `displayName`, `password` |
+| `POST /api/setup` | Crée le premier Admin, tant qu'aucun compte n'existe : `username`, `displayName`, `password` |
 | `POST /api/login` | Connexion : `username`, `password`. Si la 2FA est active, répond `{"twoFactorRequired": true}` |
 | `POST /api/login/2fa` | Saisie du code à 6 chiffres (ou d'un code de secours) : `code` |
 | `POST /api/logout` | Déconnexion |
@@ -545,42 +545,39 @@ U=http://localhost:3000
 O="Origin: http://localhost:3000"
 J="Content-Type: application/json"
 
-# 1. Le code de démarrage s'affiche dans les journaux
-docker logs listo-dev
-
-# 2. Créer le compte Admin (remplacer XXXX-XXXX-XXXX par le code)
+# 1. Créer le compte Admin (tant qu'aucun compte n'existe, sans code)
 curl -c cookies.txt -b cookies.txt -H "$O" -H "$J" \
-  -d '{"code":"XXXX-XXXX-XXXX","username":"gabriel","displayName":"Gabriel","password":"un mot de passe long"}' \
+  -d '{"username":"gabriel","displayName":"Gabriel","password":"un mot de passe long"}' \
   $U/api/setup
 
-# 3. Qui suis-je ?
+# 2. Qui suis-je ?
 curl -b cookies.txt $U/api/me
 
-# 4. Une requête sans en-tête Origin est refusée (protection CSRF)
+# 3. Une requête sans en-tête Origin est refusée (protection CSRF)
 curl -b cookies.txt -X POST $U/api/logout
 
-# 5. Déconnexion, puis 6 essais avec un mauvais mot de passe : le 6e est bloqué
+# 4. Déconnexion, puis 6 essais avec un mauvais mot de passe : le 6e est bloqué
 curl -b cookies.txt -c cookies.txt -H "$O" -X POST $U/api/logout
 for i in 1 2 3 4 5 6; do
   curl -H "$O" -H "$J" -d '{"username":"gabriel","password":"mauvais mot de passe"}' $U/api/login; echo
 done
 # (attendre 15 minutes, ou redémarrer le conteneur, pour être débloqué)
 
-# 7. Se reconnecter
+# 6. Se reconnecter
 curl -c cookies.txt -b cookies.txt -H "$O" -H "$J" \
   -d '{"username":"gabriel","password":"un mot de passe long"}' $U/api/login
 
-# 8. Activer la 2FA : la réponse contient « secret » (à saisir à la main dans
+# 7. Activer la 2FA : la réponse contient « secret » (à saisir à la main dans
 #    l'application d'authentification du téléphone, compte « Listo »). Le QR
 #    code à scanner est l'image PNG renvoyée par /api/me/2fa/qr.png
 curl -b cookies.txt -H "$O" -X POST $U/api/me/2fa/enable
 curl -b cookies.txt -o qr.png $U/api/me/2fa/qr.png
 
-# 9. Confirmer avec le code affiché par le téléphone : la réponse contient
+# 8. Confirmer avec le code affiché par le téléphone : la réponse contient
 #    les 10 codes de secours (ils ne seront plus jamais affichés)
 curl -b cookies.txt -H "$O" -H "$J" -d '{"code":"123456"}' $U/api/me/2fa/verify
 
-# 10. Déconnexion puis reconnexion : après le mot de passe, le code est demandé
+# 9. Déconnexion puis reconnexion : après le mot de passe, le code est demandé
 curl -b cookies.txt -c cookies.txt -H "$O" -X POST $U/api/logout
 curl -c cookies.txt -b cookies.txt -H "$O" -H "$J" \
   -d '{"username":"gabriel","password":"un mot de passe long"}' $U/api/login
@@ -588,11 +585,11 @@ curl -b cookies.txt $U/api/me                      # refusé : pas encore de ses
 curl -c cookies.txt -b cookies.txt -H "$O" -H "$J" -d '{"code":"654321"}' $U/api/login/2fa
 curl -b cookies.txt $U/api/me                      # connecté
 
-# 11. Changer son mot de passe (les autres appareils sont déconnectés)
+# 10. Changer son mot de passe (les autres appareils sont déconnectés)
 curl -c cookies.txt -b cookies.txt -H "$O" -H "$J" \
   -d '{"currentPassword":"un mot de passe long","newPassword":"un autre mot de passe"}' $U/api/me/password
 
-# 12. Le journal de sécurité (sans aucun mot de passe, jeton ni code)
+# 11. Le journal de sécurité (sans aucun mot de passe, jeton ni code)
 docker logs listo-dev | grep journal
 cat data/journal.log
 ```

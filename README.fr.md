@@ -36,7 +36,7 @@ Il faut un serveur Linux avec Docker, un nom de domaine, et un proxy inverse HTT
 ```sh
 mkdir -p /opt/listo && cd /opt/listo     # puis y copier docker-compose.yml et le régler
 docker compose up -d                     # télécharge et démarre Listo
-docker logs listo                        # affiche le code de démarrage du premier Admin
+# puis ouvrez aussitôt l'adresse de Listo et créez le compte Admin (sans code)
 ```
 
 Le pas à pas complet (réglages, ce que doit faire le proxy avec un exemple pour Nginx Proxy Manager, clé secrète, vérifications) est dans le guide, [chapitre Installation](docs/guide.md#installation). Sauvegardes : [guide](docs/guide.md#sauvegardes). Restauration, mises à jour et dépannage du serveur : le guide d'exploitation, [docs/exploitation.md](docs/exploitation.md). Les journaux du conteneur sont plafonnés par `docker-compose.yml` à 3 fichiers de 10 Mo.

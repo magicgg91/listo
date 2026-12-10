@@ -19,7 +19,6 @@ export default {
   // Premier Admin et connexion (server/routes/auth.js)
   'comptes.tropDeTentatives': 'Trop de tentatives. Réessayez dans 15 minutes.',
   'comptes.dejaConfigure': 'Listo est déjà configuré.',
-  'comptes.codeDemarrage.incorrect': 'Code de démarrage incorrect.',
   'comptes.nomAffiche.invalide': 'Nom affiché invalide (1 à 100 caractères).',
   'comptes.connexion.motDePasseDesactive': 'La connexion par mot de passe est désactivée : utilisez « Se connecter avec {provider} ».',
   'comptes.connexion.requis': 'Identifiant et mot de passe requis.',

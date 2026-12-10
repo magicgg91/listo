@@ -576,7 +576,7 @@ Listo sera exposé sur Internet derrière un proxy inverse HTTPS (chez le propri
 **Création du premier Admin**
 
 - Tant qu'aucun compte n'existe, l'écran de connexion propose de créer le compte Admin (identifiant et mot de passe choisis à ce moment). Dès qu'un compte existe, cette route est désactivée définitivement.
-- L'application étant exposée sur Internet, un code de démarrage à usage unique est affiché dans les journaux du conteneur au premier lancement et demandé à la création, pour que personne d'autre ne prenne le compte Admin de vitesse. Les essais de code sont soumis à la même limitation des tentatives que la connexion.
+- Sans code depuis le 10 décembre 2026 (décision du propriétaire) : il n'y a plus de code de démarrage dans les journaux du conteneur. Risque accepté : tant qu'aucun compte n'existe, la première personne qui ouvre l'adresse publique crée le compte Admin ; l'installation se termine donc en ouvrant Listo aussitôt pour le créer. Les journaux le rappellent par une ligne (« Aucun compte n'existe encore : ouvrez … pour créer le compte Admin. »). Deux créations simultanées : une seule réussit.
 
 **Autorisation**
 
@@ -918,7 +918,7 @@ Le rôle de chaque variable est expliqué dans le guide, [docs/guide.md](guide.m
 - Nginx Proxy Manager étant sur une autre machine, il n'y a pas de réseau Docker partagé : Listo publie son port sur l'adresse du réseau local seulement (IP_LOCALE:13300). Dans Nginx Proxy Manager : schéma http, cette adresse et ce port ; le HTTPS s'arrête à Nginx Proxy Manager. Ouvrir Listo directement par http://adresse:port ne permet pas de se connecter (origine et cookie Secure refusés) : c'est voulu, l'accès normal passe par l'adresse publique.
 - Le dossier data contient la base, les sauvegardes, les photos des articles (data/photos), celles des cartes des projets (data/card-photos) et le journal de sécurité (data/journal.log).
 - Nginx Proxy Manager limite par défaut le corps des requêtes à 1 Mo : pour l'envoi des photos (2 Mo au plus depuis le téléphone ; jusqu'à environ 7 Mo pour une photo de carte ajoutée par un assistant IA, encodée en base64), ajouter dans l'onglet Advanced du proxy host : client_max_body_size 8m;
-- Au premier démarrage, aucun compte n'existe : le premier accès à l'adresse de l'application propose de créer le compte Admin, avec le code de démarrage visible dans les journaux (docker logs listo). Aucun mot de passe n'est stocké dans la configuration.
+- Au premier démarrage, aucun compte n'existe : le premier accès à l'adresse de l'application propose de créer le compte Admin, sans code (depuis le 10 décembre 2026). Aucun mot de passe n'est stocké dans la configuration.
 - Le schéma de la base se crée et se met à jour automatiquement au démarrage (migrations numérotées).
 - Route GET /healthz pour la surveillance (réponse simple, sans donnée) ; le conteneur l'interroge toutes les 30 secondes (HEALTHCHECK).
 - Arrêt propre : à l'arrêt du conteneur (docker stop, mise à jour), Listo termine les requêtes en cours, ferme les flux temps réel et la base avant de s'arrêter.
@@ -1132,6 +1132,7 @@ Liste courte, datée ; chaque point est décrit dans le texte ci-dessus, et sa r
 - **26 novembre 2026**
   - « Échéances » se désactive pour soi (Réglages › Fonctions, migration 52 ; décision du propriétaire, réponse A) : activée au départ pour tout le monde, sans case de l'Admin ; désactivée, ni bouton du bandeau (un de moins), ni tuile, ni entrée du menu de gauche, ni pastilles, ni premier écran, ni « Afficher dans Échéances » dans les menus des projets ; rien d'effacé, les échéances restent dans les listes et les projets ; rappels et résumé du matin inchangés (Réglages › Notifications). Avec Échéances activée, aucun écran ne change, sauf la ligne « Fonctions » des Réglages (« Échéances, Notes, Projets ») et l'écran Fonctions (la nouvelle ligne).
 - **10 décembre 2026**
+  - Premier Admin sans code de démarrage (décision du propriétaire, risque accepté) : plus de code dans les journaux du conteneur ; l'écran « Bienvenue sur Listo » ne demande que l'identifiant et le mot de passe, tant qu'aucun compte n'existe.
   - Ordinateur, filtre « Priorité » d'un projet : une priorité choisie garde sa flèche, marquée par un contour de sa couleur, sans coche (retour du propriétaire).
 - **9 décembre 2026**
   - Ordinateur, barre des filtres d'un projet sur une seule ligne et plus compacte (maquette A retenue par le propriétaire) : autant d'étiquettes que la largeur le permet, « + N » montre les autres ; icônes à la place des mots « Personnes », « Priorité », « Étiquettes » ; personnes par leur pastille, priorités par leur flèche. Téléphone inchangé.
@@ -1960,6 +1961,7 @@ Une entrée par écart ou par décision, avec sa date et sa raison ; le texte pr
   - limites inchangées (10 photos, 20 liens, 20 000 caractères) : un message le dit, rien n'est ajouté ; description « à vérifier » (conflit en attente) : le texte n'est pas collé ;
   - un message court (« Lien ajouté », « Photo ajoutée », « Texte ajouté à la description ») avec « Annuler » : retire le lien ou la photo, rend la description d'avant seulement si personne ne l'a changée entre-temps (sinon « rien n'est annulé ») ;
   - téléphone inchangé (pas de collage sans champ sur un écran tactile).
+- **Premier Admin sans code de démarrage** (décision du propriétaire du 10 décembre 2026 ; carte « Première installation : se passer du code de démarrage des journaux Docker ? »). Raison : aller chercher le code dans `docker logs` était pénible. Trois choix proposés (garder le code, le mettre dans un fichier, sans code pendant 15 minutes) ; retenu : sans code et sans limite de temps. Risque accepté et écrit dans l'aide : tant qu'aucun compte n'existe, la première personne qui ouvre l'adresse publique crée le compte Admin ; il faut donc le créer aussitôt l'installation faite. Inchangé : la création est refusée pour de bon dès qu'un compte existe, deux créations simultanées n'en donnent qu'une, journal `first_admin_created` ; `first_admin_creation_refused` n'existe plus.
 - **Barre des filtres d'un projet sur une seule ligne, sur ordinateur** (9 décembre 2026, demande du propriétaire : « soit 1 ligne, soit 2 lignes complètes, mais pas 1 et demie » ; choix « une ligne », puis trois maquettes, **A : compacte** retenue ; carte « Projets : filtres sur une seule ligne »). Sans migration, téléphone inchangé :
   - les filtres tiennent toujours sur une ligne : autant d'étiquettes que la largeur le permet (6 à 1 440 px, 11 à 1 920 px), puis « + N » qui montre toutes les autres (sur plusieurs lignes, jusqu'à ce qu'on quitte le projet) ; recompté quand la fenêtre change de largeur ;
   - barre compacte : une icône (personnes, drapeau, étiquette) à la place des mots « Personnes », « Priorité », « Étiquettes », avec un trait entre les groupes ; les personnes par leur pastille seule (« Personne » : une icône), les priorités par leur flèche seule ; le nom est lu par les lecteurs d'écran et s'affiche au survol ; boutons et étiquettes un peu plus petits (26 px de haut, 13 px).
@@ -1988,7 +1990,7 @@ Ces points ont été tranchés par défaut pendant la rédaction, puis validés 
 - [x] Une session dure 30 jours glissants.
 - [x] Hors ligne, l'administration et le changement de partage sont indisponibles.
 - [x] Une catégorie de liste porte un indicateur « courses » qui active magasin et rayons. (Remplacé le 1er novembre 2026 par trois types de liste fixes : voir Fonctionnalités.)
-- [x] Un code de démarrage affiché dans les journaux protège la création du premier Admin.
+- [x] Un code de démarrage affiché dans les journaux protège la création du premier Admin. (Retiré le 10 décembre 2026 à la demande du propriétaire : création sans code, risque accepté.)
 - [x] La 2FA est facultative en v1 et ne peut pas être imposée par l'Admin.
 - [x] La clé de chiffrement des secrets 2FA est un fichier généré automatiquement dans un dossier séparé de data, exclu de la sauvegarde de la base.
 

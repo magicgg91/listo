@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { startTestApp, setupAdmin, ORIGIN, SETUP_CODE } from './helpers.js';
+import { startTestApp, setupAdmin, ORIGIN } from './helpers.js';
 import { CONTENT_SECURITY_POLICY, APP_CONTENT_SECURITY_POLICY, PERMISSIONS_POLICY, APP_PERMISSIONS_POLICY } from '../server/app.js';
 import { totpCode, totpStep } from '../server/totp.js';
 import { openTotpSecret } from '../server/twofactor.js';
@@ -200,7 +200,7 @@ const send = (app, method, url, cookie, body) => fetch(`${app.base}${url}`, {
 
 test('production : cookie de session __Host-listo_session (HttpOnly, Secure, SameSite=Lax, Path=/), effacé à la déconnexion', async (t) => {
   const app = await startTestApp(t, { config: { production: true } });
-  const res = await send(app, 'POST', '/api/setup', null, { code: SETUP_CODE, username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' });
+  const res = await send(app, 'POST', '/api/setup', null, { username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' });
   assert.equal(res.status, 201);
   assert.equal(setCookie(res, 'listo_session'), undefined, 'plus de cookie sans préfixe');
   const cookie = setCookie(res, '__Host-listo_session');
@@ -227,7 +227,7 @@ test('production : cookie de session __Host-listo_session (HttpOnly, Secure, Sam
 
 test('production : cookie 2FA en attente __Host-listo_2fa (HttpOnly, Secure, SameSite=Strict, Path=/), effacé après le code', async (t) => {
   const app = await startTestApp(t, { config: { production: true } });
-  const setup = await send(app, 'POST', '/api/setup', null, { code: SETUP_CODE, username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' });
+  const setup = await send(app, 'POST', '/api/setup', null, { username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' });
   const session = setCookie(setup, '__Host-listo_session').split(';')[0];
   await send(app, 'POST', '/api/me/2fa/enable', session);
   const user = app.db.prepare('SELECT * FROM users').get();
@@ -258,7 +258,7 @@ test('production : cookie 2FA en attente __Host-listo_2fa (HttpOnly, Secure, Sam
 
 test('développement (http) : noms de cookies inchangés, sans préfixe', async (t) => {
   const app = await startTestApp(t);
-  const res = await send(app, 'POST', '/api/setup', null, { code: SETUP_CODE, username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' });
+  const res = await send(app, 'POST', '/api/setup', null, { username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' });
   assert.ok(setCookie(res, 'listo_session'));
   assert.equal(setCookie(res, '__Host-listo_session'), undefined);
   assert.doesNotMatch(setCookie(res, 'listo_session'), /; Secure/i, 'pas de Secure en http');

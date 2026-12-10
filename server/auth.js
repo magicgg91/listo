@@ -336,18 +336,3 @@ export function createPendingLogins(now, config) {
     },
   };
 }
-
-// --- Code de démarrage (création du premier Admin) ---
-
-// Code à usage unique, 12 caractères faciles à recopier (ex. « K7RM-4XQP-9DHT »)
-export function generateSetupCode() {
-  const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sans I, L, O, 0, 1 (confusions)
-  let code = '';
-  for (let i = 0; i < 12; i++) code += alphabet[crypto.randomInt(alphabet.length)];
-  return code.match(/.{4}/g).join('-');
-}
-
-// Met un code saisi en forme : majuscules, sans tirets ni espaces
-export function normalizeCode(code) {
-  return String(code ?? '').toUpperCase().replace(/[\s-]/g, '');
-}

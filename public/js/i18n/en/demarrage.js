@@ -17,9 +17,8 @@ export default {
   'demarrage.oidc.secretManquant': 'LISTO_OIDC=on needs the client secret in {path} (a single line, the same as in the identity provider configuration).',
   'demarrage.oidc.active': 'Sign-in with {name} enabled: {issuer}',
   'demarrage.oidc.empechee': 'Sign-in with an identity provider is enabled but blocked (client secret missing or address refused): see Settings › Administration › Sign-in.',
-  // Encadré du code de démarrage
-  'demarrage.code.titre': '  No account exists yet. Setup code:',
-  'demarrage.code.consigne': '  Enter it on the first sign-in screen to create the\n  Admin account. It can only be used once.',
+  // No account: open Listo to create the Admin (first setup screen)
+  'demarrage.premierAdmin': 'No account exists yet: open {url} to create the Admin account.',
   'demarrage.journal': 'Security journal: {path}',
   'demarrage.port': 'Listo is running on port {port}',
   'demarrage.sauvegardes': 'Nightly backups: {path}',

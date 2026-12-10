@@ -25,9 +25,8 @@ export default {
   'demarrage.oidc.secretManquant': 'LISTO_OIDC=on demande la clé secrète du client dans {path} (une seule ligne, la même que dans la configuration du fournisseur d\'identité).',
   'demarrage.oidc.active': 'Connexion avec {name} activée : {issuer}',
   'demarrage.oidc.empechee': 'Connexion par fournisseur d\'identité activée mais empêchée (clé secrète absente ou adresse refusée) : voir Réglages › Administration › Connexion.',
-  // Encadré du code de démarrage (le code lui-même est affiché entre les deux)
-  'demarrage.code.titre': '  Aucun compte n\'existe encore. Code de démarrage :',
-  'demarrage.code.consigne': '  Saisissez-le à l\'écran de première connexion pour créer le\n  compte Admin. Il ne sert qu\'une fois.',
+  // Aucun compte : ouvrir Listo pour créer l'Admin (écran de première configuration)
+  'demarrage.premierAdmin': 'Aucun compte n\'existe encore : ouvrez {url} pour créer le compte Admin.',
   'demarrage.journal': 'Journal de sécurité : {path}',
   'demarrage.port': 'Listo est démarré sur le port {port}',
   'demarrage.sauvegardes': 'Sauvegardes nocturnes : {path}',

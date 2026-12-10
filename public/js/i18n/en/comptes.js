@@ -19,7 +19,6 @@ export default {
   // Premier Admin et connexion (server/routes/auth.js)
   'comptes.tropDeTentatives': 'Too many attempts. Try again in 15 minutes.',
   'comptes.dejaConfigure': 'Listo is already set up.',
-  'comptes.codeDemarrage.incorrect': 'Incorrect setup code.',
   'comptes.nomAffiche.invalide': 'Invalid display name (1 to 100 characters).',
   'comptes.connexion.motDePasseDesactive': 'Password sign-in is disabled: use “Sign in with {provider}”.',
   'comptes.connexion.requis': 'Username and password required.',

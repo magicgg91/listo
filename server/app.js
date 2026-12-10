@@ -122,7 +122,6 @@ export const APP_PERMISSIONS_POLICY = PERMISSIONS_POLICY.replace('microphone=()'
 // - db : base ouverte (obligatoire)
 // - config : configuration (voir config.js)
 // - masterKey : clé de secrets/secret.key
-// - setupCode : code de démarrage, si aucun compte n'existe encore
 // - now : horloge (les tests la remplacent pour « avancer le temps »)
 // - log : où écrire le journal de sécurité (par défaut : docker logs)
 // - journalFile : écriture du journal dans un fichier (voir audit.js)
@@ -152,7 +151,6 @@ export function createApp({
   db,
   config = loadConfig({}),
   masterKey = crypto.randomBytes(32),
-  setupCode = null,
   now = Date.now,
   log,
   journalFile = null,
@@ -174,7 +172,6 @@ export function createApp({
     config,
     now,
     keys: deriveKeys(masterKey),
-    setup: { code: setupCode },
     limiter: createLimiter({ now }),
     pending: createPendingLogins(now, config),
     audit: createAudit({ now, write: log, file: journalFile }),

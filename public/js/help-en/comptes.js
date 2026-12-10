@@ -10,8 +10,7 @@ export default {
         "The very first time Listo is opened, the “Welcome to Listo” screen asks for:",
         { ul: [
           "“Username”: 2 to 50 characters (letters with no accents, numbers, . _ -);",
-          "“Password”: at least 10 characters, then “Confirm password”;",
-          "“Setup code”: the one shown in the server logs ([[demarrage]]).",
+          "“Password”: at least 10 characters, then “Confirm password”.",
         ] },
         "Then “Create Admin account”. This account then creates all the others. A new installation has no stores or aisles: the Admin creates them in “Administration”, “Shopping” tab ([[role-admin]]), or everyone creates them as they go, with “New store…” and “New aisle…”.",
       ],

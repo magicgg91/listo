@@ -399,14 +399,14 @@ export const GUIDE = [
       },
       {
         id: 'demarrage',
-        title: 'Premier démarrage et code de démarrage',
+        title: 'Premier démarrage',
         blocks: [
           'Sur le serveur, dans `/opt/listo` :',
-          { code: '# télécharge l\'image et démarre Listo\ndocker compose up -d\n# affiche le code de démarrage\ndocker logs listo' },
+          { code: '# télécharge l\'image et démarre Listo\ndocker compose up -d' },
           { ol: [
-            'Dans `docker logs listo`, repérez le code de démarrage, encadré de `====` (il ressemble à `ABCD-EFGH-JKLM`). Ne le communiquez à personne.',
-            'Ouvrez `https://listo.exemple.fr` : l\'écran « Bienvenue sur Listo » propose de créer le compte Admin ([[premier-admin]]).',
-            'Ce code ne sert qu\'une fois : l\'écran disparaît dès qu\'un compte existe.',
+            'Ouvrez aussitôt `https://listo.exemple.fr` : l\'écran « Bienvenue sur Listo » propose de créer le compte Admin ([[premier-admin]]). Aucun code n\'est demandé.',
+            'Créez-le sans attendre : tant qu\'aucun compte n\'existe, la première personne qui ouvre l\'adresse peut le créer. Dès qu\'un compte existe, l\'écran disparaît pour de bon.',
+            'En attendant, `docker logs listo` le rappelle par une ligne qui donne l\'adresse à ouvrir.',
           ] },
         ],
       },
@@ -489,8 +489,7 @@ export const GUIDE = [
           'À la toute première ouverture, l\'écran « Bienvenue sur Listo » demande :',
           { ul: [
             '« Identifiant » : 2 à 50 caractères (lettres sans accent, chiffres, . _ -) ;',
-            '« Mot de passe » : au moins 10 caractères, puis « Confirmation du mot de passe » ;',
-            '« Code de démarrage » : celui affiché dans les journaux du serveur ([[demarrage]]).',
+            '« Mot de passe » : au moins 10 caractères, puis « Confirmation du mot de passe ».',
           ] },
           'Puis « Créer le compte Admin ». Ce compte crée ensuite tous les autres. Une installation neuve n\'a aucun magasin ni rayon : l\'Admin les crée dans « Administration », onglet « Courses » ([[role-admin]]), ou chacun au fil des listes, avec « Nouveau magasin… » et « Nouveau rayon… ».',
         ],

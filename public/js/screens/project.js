@@ -872,7 +872,7 @@ function renderBoard(projectId, onLeave) {
           return h('button', {
             class: `pfilter pfilter--icon pfilter--prio${choice.value === 'high' ? ' pfilter--high' : ''}`, type: 'button', 'aria-pressed': String(on),
             'aria-label': choice.name, title: choice.name, 'data-priority': choice.value, onClick: () => togglePriority(choice.value),
-          }, on ? icon('check') : choice.icon ? icon(choice.icon) : h('span', { 'aria-hidden': 'true' }, '='));
+          }, choice.icon ? icon(choice.icon) : h('span', { 'aria-hidden': 'true' }, '='));
         })) : null,
       labels.length ? h('div', { class: 'kfilters__group kfilters__group--labels', role: 'group', 'aria-label': t('projets.etiquettes') },
         groupIcon('tag', t('projets.etiquettes')),

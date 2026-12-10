@@ -93,6 +93,7 @@ export default {
   'reglages.accueil.projets.ajoutee': 'Projects tile added',
   'reglages.accueil.projets.retirer': 'Remove this tile',
   'reglages.accueil.projets.retirer.court': 'Remove',
+  'reglages.accueil.projets.retirerNom': 'Remove the {name} tile',
   'reglages.accueil.projets.retiree': 'Projects tile removed',
   'reglages.accueil.projets.dejaPris': 'Already on another tile',
   'reglages.accueil.projets.nomTuile': 'Projects · {choice}',

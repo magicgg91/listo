@@ -2470,6 +2470,8 @@ span.nf-task__box::after { display: none; }
 /* Bas des feuilles « Tuile … » : « Retirer » (tuiles Projets en plus) et « OK » sur une seule ligne, à parts égales, sans coupure du texte ; « OK » seul prend toute la largeur */
 .home-sheet__actions { display: flex; gap: 10px; }
 .home-sheet__actions > .btn { flex: 1 1 0; white-space: nowrap; }
+/* Réglages › Accueil : corbeille d'une tuile Projets ajoutée, sur sa ligne, juste avant l'interrupteur (bouton-icône du kit, 44 px) */
+.row--split > .home-row__remove { flex: none; color: var(--color-text-2); }
 .home-sheet__sec .segmented__opt { font-size: var(--text-base); }
 .home-sheet__sec .tick-row .grow { font-weight: 600; }
 .home-sheet__sec .tick-row > .icon { flex: none; color: var(--color-text-2); }

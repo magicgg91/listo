@@ -94,6 +94,7 @@ export default {
   'reglages.accueil.projets.ajoutee': 'Tuile Projets ajoutée',
   'reglages.accueil.projets.retirer': 'Retirer cette tuile',
   'reglages.accueil.projets.retirer.court': 'Retirer',
+  'reglages.accueil.projets.retirerNom': 'Retirer la tuile {name}',
   'reglages.accueil.projets.retiree': 'Tuile Projets retirée',
   'reglages.accueil.projets.dejaPris': 'Déjà sur une autre tuile',
   'reglages.accueil.projets.nomTuile': 'Projets · {choice}',

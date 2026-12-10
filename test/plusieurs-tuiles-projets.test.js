@@ -327,3 +327,22 @@ test('Accueil : toute la tuile ouvre son écran, sans fond gris, ses boutons gar
     assert.doesNotMatch(css, /\.tile__head:(active|hover) \{ background/, file);
   }
 });
+
+// Demande du propriétaire du 10 décembre 2026 : une corbeille sur la ligne
+// d'une tuile Projets ajoutée, dans Réglages › Accueil (aussi « Retirer »
+// dans sa feuille) ; une seule fonction de retrait pour les deux
+test('Réglages › Accueil : corbeille sur la ligne des tuiles Projets ajoutées, même retrait que la feuille', () => {
+  const settings = code('public/js/screens/home-settings.js');
+  assert.match(settings, /const removable = \(name\) => baseTile\(name\) === 'projects' && name !== 'projects';/);
+  assert.match(settings, /removable\(name\) \? h\('button', \{\n\s+class: 'icon-btn home-row__remove', type: 'button', 'data-key': `retirer-\$\{name\}`,/);
+  assert.match(settings, /'aria-label': t\('reglages\.accueil\.projets\.retirerNom', \{ name: tileName\(home, name\) \}\),/);
+  assert.match(settings, /onClick: \(\) => removeTile\(name\),/);
+  assert.match(settings, /if \(await removeTile\(name, \{ fromSheet: true \}\)\) sheet\?\.close\(\);/);
+  // Une seule écriture du retrait : la règle partagée, par la file d'attente
+  assert.equal(settings.match(/removeProjectsTileChange\(app\.data\.home, name\)/g).length, 1);
+  assert.equal(translate('fr', 'reglages.accueil.projets.retirerNom', { name: 'Maison' }), 'Retirer la tuile Maison');
+  assert.equal(translate('en', 'reglages.accueil.projets.retirerNom', { name: 'Home' }), 'Remove the Home tile');
+  for (const file of ['public/css/listo.css', 'design/listo.css']) {
+    assert.match(code(file), /\.row--split > \.home-row__remove \{ flex: none; color: var\(--color-text-2\); \}/, file);
+  }
+});

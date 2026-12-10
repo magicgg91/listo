@@ -186,10 +186,37 @@ export function renderHomeSettings(onLeave = () => {}) {
         // Passage à la ligne seulement entre deux morceaux du résumé
         h('span', { class: 'row__sub' }, parts.map((part, i) => [i ? ' ' : null, h('span', { class: 'home-sum__part' }, i < parts.length - 1 ? `${part} ·` : part)]))),
       icon('chev-r', 'icon--sm')),
+      // Tuile Projets ajoutée : une corbeille la retire d'un appui (10
+      // décembre 2026, demande du propriétaire ; aussi « Retirer » dans sa
+      // feuille). La première tuile « Projets » se masque seulement.
+      removable(name) ? h('button', {
+        class: 'icon-btn home-row__remove', type: 'button', 'data-key': `retirer-${name}`,
+        'aria-label': t('reglages.accueil.projets.retirerNom', { name: tileName(home, name) }),
+        'data-pc-tip': t('reglages.accueil.projets.retirer'),
+        onClick: () => removeTile(name),
+      }, icon('trash', 'icon--sm')) : null,
       h('span', { class: 'row__sep', 'aria-hidden': 'true' }),
       info.sub ? h('span', { class: 'visually-hidden', id: `accueil-${key}-aide` }, info.sub(home)) : null,
       toggle);
   };
+
+  // Une tuile Projets en plus se retire (la tuile « Projets » de base se
+  // masque seulement, par son interrupteur)
+  const removable = (name) => baseTile(name) === 'projects' && name !== 'projects';
+  // Retirer une tuile Projets en plus : par la file d'attente, annoncé, puis
+  // l'écran redessiné ; le focus va sur « Ajouter une tuile Projets » (la
+  // ligne n'existe plus). Rend false quand il n'y avait rien à retirer.
+  // (depuis la feuille : pas de focus posé derrière elle, sa fermeture
+  // s'en charge)
+  async function removeTile(name, { fromSheet = false } = {}) {
+    const change = removeProjectsTileChange(app.data.home, name);
+    if (!change) return false;
+    await actions.setHome(change);
+    announce(t('reglages.accueil.projets.retiree'));
+    if (!fromSheet) focusAfterDraw = ['[data-key="ajouter-projets"]'];
+    draw(true);
+    return true;
+  }
 
   // Résumé des choix d'une tuile, en morceaux (« Pleine largeur »,
   // « Rendez-vous et tâches », « 3 prochains »), tel qu'il s'affiche
@@ -384,19 +411,14 @@ export function renderHomeSettings(onLeave = () => {}) {
     // Une tuile Projets en plus se retire (la tuile « Projets » de base se
     // masque seulement, par son interrupteur)
     let sheet = null;
-    const remove = name !== 'projects' ? h('button', {
+    const remove = removable(name) ? h('button', {
       // (texte court « Retirer » sur la ligne de « OK » ; le lecteur d'écran
       // lit le nom entier, « Retirer cette tuile »)
       class: 'btn btn--secondary', type: 'button', 'data-key': 'retirer', 'aria-label': t('reglages.accueil.projets.retirer'),
       onClick: async () => {
-        const change = removeProjectsTileChange(app.data.home, name);
-        if (!change) return;
-        await actions.setHome(change);
-        announce(t('reglages.accueil.projets.retiree'));
         // (redessiné tout de suite : à la fermeture, le focus va sur
         // « Ajouter une tuile Projets »)
-        draw(true);
-        sheet?.close();
+        if (await removeTile(name, { fromSheet: true })) sheet?.close();
       },
     }, icon('trash', 'icon--sm'), t('reglages.accueil.projets.retirer.court')) : null;
     // « OK » en bas (10 décembre 2026, demande du propriétaire) : chaque

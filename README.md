@@ -14,7 +14,7 @@ Version française : [README.fr.md](README.fr.md)
 - **Sharing** with Listo people (“Can edit” or “Read only”) or through a temporary link; Admin, User and Guest accounts.
 - **Notifications** in the app and, if you want, on the phone or the computer.
 - **Phone and computer**: on a computer, a two-area layout and keyboard shortcuts; it also works without a network, and everything is sent when it comes back.
-- **AI assistants** (for example Claude): they read and, if you allow it, write to your lists, notes, projects and agenda.
+- **AI assistants** (for example Claude): they read and, if you allow it, write to your lists, notes, projects and agenda, and can add photos (an assistant that can send a file sends them as they are).
 
 Notes, Agenda, Projects and voice dictation are enabled or disabled for yourself in Settings › Features. After each update, “Changelog” (Settings › About) says what it brought. All the details are in **a single guide**, the same in the app (Settings › Help), online at **<https://magicgg91.github.io/listo/>** (in French: <https://magicgg91.github.io/listo/fr/>) and in the repository: [docs/guide.en.md](docs/guide.en.md).
 

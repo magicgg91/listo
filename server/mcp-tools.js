@@ -70,6 +70,7 @@ import { ITEM_PHOTO_TOOLS, ITEM_PHOTO_TOOL_NAMES, createMcpItemPhotoTools } from
 import { NOTE_TOOLS, createMcpNoteTools } from './mcp-notes.js';
 import { PROJECT_TOOLS, createMcpProjectTools } from './mcp-projects.js';
 import { AGENDA_TOOLS, createMcpAgendaTools } from './mcp-agenda.js';
+import { PHOTO_UPLOAD_TOOLS, createPhotoUploads } from './mcp-photo-upload.js';
 import { createFeatures, LISTS_OFF as FEATURE_LISTS_OFF } from './features.js';
 
 // Refus communs avec l'application (READ_ONLY, SUBTASKS_OFF… : noms de
@@ -411,6 +412,9 @@ export const TOOLS = [
   // Agenda (server/mcp-agenda.js) : list_events, read_event, create_event,
   // update_event, delete_event (section 11 du cadrage docs/cadrage-agenda.md)
   ...AGENDA_TOOLS,
+  // Envoi d'une photo par fichier (server/mcp-photo-upload.js, 10 décembre
+  // 2026) : start_photo_upload, puis PUT /mcp/photo
+  ...PHOTO_UPLOAD_TOOLS,
 ];
 
 // Argument invalide : erreur JSON-RPC -32602 (Invalid params)
@@ -1277,9 +1281,18 @@ export function createMcpTools(ctx) {
   const projects = createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT });
   // Outils de l'Agenda (server/mcp-agenda.js)
   const agenda = createMcpAgendaTools(ctx, { ParamsError, clip, READ_ONLY_GRANT });
+  // Envoi d'une photo par fichier (server/mcp-photo-upload.js) : mêmes
+  // contrôles que add_card_photo et add_item_photo, refaits à la réception
+  const listsRefusalText = (userId) => {
+    const refusal = ctx.features?.listsRefusal(userId);
+    if (!refusal) return null;
+    return refusal === FEATURE_LISTS_OFF ? LISTS_OFF : LISTS_NOT_ALLOWED;
+  };
+  const uploads = createPhotoUploads(ctx, { ParamsError, cards: projects.cardPhotos, items: itemPhotos.itemPhotos, listsRefusalText });
   const handlers = {
     list_lists: listLists, read_list: readList, add_items: addItems, set_checked: setChecked, update_items: updateItems,
     ...itemPhotos.handlers, ...listAdmin.handlers, ...notes.handlers, ...projects.handlers, ...agenda.handlers,
+    start_photo_upload: uploads.start,
   };
 
   // Appelle un outil. Renvoie { result, count } ; un nom d'outil inconnu ou
@@ -1318,7 +1331,8 @@ export function createMcpTools(ctx) {
     notes.prune();
     projects.prune();
     agenda.prune();
+    uploads.prune();
   }
 
-  return { call, prune };
+  return { call, prune, uploads };
 }

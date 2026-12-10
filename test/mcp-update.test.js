@@ -51,7 +51,7 @@ test('deux niveaux : « Lecture seule » n\'écrit rien (appel direct refusé) ;
   separateApp(h);
   const writer = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   // Puis les outils des notes (test/mcp-notes.test.js) et des projets (test/mcp-projects.test.js)
-  const all = ['list_lists', 'read_list', ...WRITE_TOOLS, 'create_list', 'update_list', 'trash_list', 'read_item_photo', 'add_item_photo', 'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', ...PROJECT_TOOL_NAMES, ...AGENDA_TOOL_NAMES];
+  const all = ['list_lists', 'read_list', ...WRITE_TOOLS, 'create_list', 'update_list', 'trash_list', 'read_item_photo', 'add_item_photo', 'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', ...PROJECT_TOOL_NAMES, ...AGENDA_TOOL_NAMES, 'start_photo_upload'];
   assert.deepEqual(await names(readOnly), all, 'outils décrits à tous ; l\'écriture est refusée à l\'appel');
   assert.deepEqual(await names(writer), all);
   assert.deepEqual(TOOLS.map((tool) => tool.name), all);

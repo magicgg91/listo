@@ -1661,25 +1661,30 @@ export function createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
   // (PUT /api/cards/:cardId/photos/:photoId, server/routes/projects.js) :
   // droit de modifier la carte, place (10 photos), envois du compte, fichier
   // contrôlé par cleanJpeg (métadonnées retirées), puis tout est revérifié
-  // à l'écriture (addCardPhoto, source 'mcp')
-  function addPhoto(access, args) {
-    text(args.card_id, 'card_id');
-    const raw = text(args.data, 'data');
+  // à l'écriture (addCardPhoto, source 'mcp').
+  // Deux temps, partagés avec l'envoi par fichier (start_photo_upload,
+  // server/mcp-photo-upload.js) : cardPhotoTarget (avant le fichier) et
+  // storeCardPhoto (le fichier reçu, tous les contrôles refaits).
+  function cardPhotoTarget(access, cardId) {
+    text(cardId, 'card_id');
     const refused = gate(access, { write: true });
     if (refused) return { error: refused };
     const { user, grant } = access;
-    const { card, role, can } = cardOf(user, args.card_id);
+    const { card, role, can } = cardOf(user, cardId);
     if (!can.edit) cardRefused(role, 'ops.carteModifierSiennes', card.id);
     if (q.countPhotos.get(card.id) >= PHOTOS_PER_CARD_MAX) refuse(`${inFrench('ops.photosCarteLimite', { max: PHOTOS_PER_CARD_MAX })} ${NOTHING_WRITTEN}`);
-    // Base64 seulement (un préfixe « data:image/jpeg;base64, » est toléré),
-    // sans espaces ni retours à la ligne comptés
-    const base64 = raw.replace(/^data:image\/jpe?g;base64,/i, '').replace(/\s+/g, '');
-    if (base64.length > PHOTO_BASE64_MAX) refuse(`Photo trop lourde : ${CARD_PHOTO_MAX_BYTES / (1024 * 1024)} Mo au plus. ${NOTHING_WRITTEN}`);
-    if (!base64 || base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) throw new ParamsError('data : fichier JPEG encodé en base64 attendu.');
-    const checked = cleanJpeg(Buffer.from(base64, 'base64'));
+    checkRoom(photoAdds, grant.id, 1, PHOTO_ADDS_PER_HOUR, 'de photos ajoutées');
+    return { data: { card_id: card.id } };
+  }
+
+  function storeCardPhoto(access, cardId, bytes) {
+    const target = cardPhotoTarget(access, cardId);
+    if (target.error) return target;
+    const { user, grant } = access;
+    if (bytes.length > CARD_PHOTO_MAX_BYTES) refuse(`Photo trop lourde : ${CARD_PHOTO_MAX_BYTES / (1024 * 1024)} Mo au plus. ${NOTHING_WRITTEN}`);
+    const checked = cleanJpeg(bytes);
     if (!checked.ok) refuse(`${inFrench(checked.error, checked.params)} ${NOTHING_WRITTEN}`);
     if (checked.jpeg.length > CARD_PHOTO_MAX_BYTES) refuse(`Photo trop lourde : ${CARD_PHOTO_MAX_BYTES / (1024 * 1024)} Mo au plus. ${NOTHING_WRITTEN}`);
-    checkRoom(photoAdds, grant.id, 1, PHOTO_ADDS_PER_HOUR, 'de photos ajoutées');
     // Envois de photos du compte (60 par heure, avec ceux de l'application)
     if (!ctx.uploads.take(user.id)) {
       ctx.audit?.('photo_limit_reached', { user: user.username, source: 'mcp' });
@@ -1690,24 +1695,37 @@ export function createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
     ctx.cardPhotos.saveSync(photoId, checked.jpeg);
     let photo;
     try {
-      photo = service().addCardPhoto(user, card.id, photoId, { width: checked.width, height: checked.height, bytes: checked.jpeg.length }, 'mcp');
+      photo = service().addCardPhoto(user, target.data.card_id, photoId, { width: checked.width, height: checked.height, bytes: checked.jpeg.length }, 'mcp');
     } catch (err) {
       ctx.cardPhotos.remove(photoId); // carte supprimée ou droit retiré pendant l'envoi
       throw err;
     }
     return {
-      data: { photo: { card_id: card.id, id: photo.id, width: photo.width, height: photo.height, bytes: photo.bytes } },
+      data: { photo: { card_id: target.data.card_id, id: photo.id, width: photo.width, height: photo.height, bytes: photo.bytes } },
       count: 1,
       log: { added: 1, bytes: photo.bytes },
     };
   }
 
+  function addPhoto(access, args) {
+    text(args.card_id, 'card_id');
+    const raw = text(args.data, 'data');
+    // Base64 seulement (un préfixe « data:image/jpeg;base64, » est toléré),
+    // sans espaces ni retours à la ligne comptés
+    const base64 = raw.replace(/^data:image\/jpe?g;base64,/i, '').replace(/\s+/g, '');
+    const target = cardPhotoTarget(access, args.card_id);
+    if (target.error) return target;
+    if (base64.length > PHOTO_BASE64_MAX) refuse(`Photo trop lourde : ${CARD_PHOTO_MAX_BYTES / (1024 * 1024)} Mo au plus. ${NOTHING_WRITTEN}`);
+    if (!base64 || base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) throw new ParamsError('data : fichier JPEG encodé en base64 attendu.');
+    return storeCardPhoto(access, args.card_id, Buffer.from(base64, 'base64'));
+  }
+
   // Chaque réponse porte la ligne fixe des projets ; un refus (Refusal)
   // devient une erreur d'outil, sans rien d'écrit
-  const wrap = (handler) => (access, args) => {
+  const wrap = (handler) => (access, ...args) => {
     let out;
     try {
-      out = handler(access, args);
+      out = handler(access, ...args);
     } catch (err) {
       if (err instanceof Refusal || err instanceof OpError) return { error: err.message };
       throw err;
@@ -1741,5 +1759,9 @@ export function createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
     for (const map of [cardWrites, commentWrites, trashes, photoReads, photoAdds]) for (const grantId of [...map.keys()]) recent(map, grantId);
   }
 
-  return { handlers, prune };
+  // Pour l'envoi par fichier (server/mcp-photo-upload.js) : mêmes refus
+  // que les outils (une erreur d'outil, jamais une exception)
+  const cardPhotos = { target: wrap(cardPhotoTarget), store: wrap(storeCardPhoto) };
+
+  return { handlers, prune, cardPhotos };
 }

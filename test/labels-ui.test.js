@@ -114,9 +114,14 @@ test('administration : onglet « Étiquettes » (toujours là, même notes coup�
   assert.match(admin, /get\('\/api\/admin\/labels'\)/);
   assert.match(admin, /patch\(`\/api\/admin\/labels\/\$\{label\.id\}`, change\)/);
   assert.match(admin, /del\(`\/api\/admin\/labels\/\$\{label\.id\}`\)/);
-  assert.match(admin, /text: label\.notes \? t\('administration\.etiquettes\.supprimer\.texte', \{ count: label\.notes \}\) : t\('administration\.etiquettes\.supprimer\.texte\.aucune'\),/);
+  // « Utilisée » ou « Pas utilisée », jamais un nombre de notes (10 décembre 2026)
+  assert.match(admin, /t\(label\.used \? 'administration\.etiquettes\.utilisee' : 'administration\.etiquettes\.pasUtilisee'\)/);
+  assert.match(admin, /text: t\(label\.used \? 'administration\.etiquettes\.supprimer\.texte' : 'administration\.etiquettes\.supprimer\.texte\.aucune'\),/);
+  assert.doesNotMatch(admin, /label\.notes/);
   assert.equal(fr['administration.etiquettes.supprimer.question'], 'Supprimer l\'étiquette « {name} » ?');
-  assert.deepEqual(fr['administration.etiquettes.supprimer.texte'], { one: 'Elle sera retirée de {count} note, sans toucher à la note.', other: 'Elle sera retirée de {count} notes, sans toucher aux notes.' });
+  assert.equal(fr['administration.etiquettes.supprimer.texte'], 'Elle sera retirée des notes qui la portent, sans toucher aux notes.');
+  assert.equal(fr['administration.etiquettes.utilisee'], 'Utilisée');
+  assert.equal(en['administration.etiquettes.pasUtilisee'], 'Not used');
   // Le serveur : routes sous /api/admin, derrière requireAdmin
   assert.match(code('server/routes/admin.js'), /router\.use\(requireAdmin\);[\s\S]*router\.use\(adminLabelRoutes\(ctx\)\);/);
 });

@@ -300,7 +300,8 @@ export default {
   // Onglet « Étiquettes » (24 novembre 2026)
   'administration.onglets.etiquettes': 'Étiquettes',
   'administration.etiquettes.intro': 'Les étiquettes des notes servent à tout le monde. Un nom n\'existe qu\'une fois : « Été », « été » et « ETE » sont la même étiquette. Supprimer une étiquette la retire des notes, sans toucher aux notes.',
-  'administration.etiquettes.notes': { one: '{count} note', other: '{count} notes' },
+  'administration.etiquettes.utilisee': 'Utilisée',
+  'administration.etiquettes.pasUtilisee': 'Pas utilisée',
   'administration.etiquettes.vide': 'Aucune étiquette pour l\'instant. Elles se créent depuis une note.',
   'administration.etiquettes.edition': 'Modifier l\'étiquette',
   'administration.etiquettes.nom': 'Nom',
@@ -311,10 +312,7 @@ export default {
   'administration.etiquettes.enregistree': 'Étiquette « {name} » enregistrée',
   'administration.etiquettes.supprimer.question': 'Supprimer l\'étiquette « {name} » ?',
   'administration.etiquettes.supprimer.texte.aucune': 'Elle n\'est sur aucune note.',
-  'administration.etiquettes.supprimer.texte': {
-    one: 'Elle sera retirée de {count} note, sans toucher à la note.',
-    other: 'Elle sera retirée de {count} notes, sans toucher aux notes.',
-  },
+  'administration.etiquettes.supprimer.texte': 'Elle sera retirée des notes qui la portent, sans toucher aux notes.',
   'administration.etiquettes.supprimee': 'Étiquette « {name} » supprimée',
 
   // Case « Agenda » d'un invité (docs/cadrage-agenda.md, étape 2)

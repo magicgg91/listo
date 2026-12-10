@@ -28,7 +28,7 @@ export default {
         ] },
         { sub: "“Labels” tab" },
         { ul: [
-          "Note labels, shared by the whole household ([[notes]]), with the number of notes that carry each one (never which ones). It stays there even if you disabled notes for yourself.",
+          "Note labels, shared by the whole household ([[notes]]), each marked “In use” (on at least one note) or “Not used”: never how many notes, nor which ones. It stays there even if you disabled notes for yourself.",
           "The pencil renames the label and changes its color; a name already taken by another label (ignoring capitals and accents) is refused.",
           "The trash can deletes the label, after confirmation: it is removed from its notes, without touching the notes.",
           "Labels are created from a note, by any account.",

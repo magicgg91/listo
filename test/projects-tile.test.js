@@ -335,6 +335,9 @@ test('Accueil : les trois contenus de la tuile, textes posés sans HTML, rien de
   assert.match(home, /return tile\(project\.name, 'kanban', open, \[/);
   assert.match(home, /h\('button', \{\s*class: `colchip c-\$\{column\.color\}`, type: 'button',/);
   assert.match(home, /emptyText\(t\('accueil\.projets\.aucuneCarte'\)\)/);
+  // « Un projet » sans carte pour moi : rien sous les colonnes ; « Aucune
+  // carte pour vous » seulement sans aucune colonne (10 décembre 2026)
+  assert.match(home, /: cols\.length \? null : emptyText\(t\('accueil\.projets\.aucuneCarte'\)\),\s*\], \{ spoken, count: count \|\| null, dot: news, quick \}\);/);
   // Textes, deux langues, pluriels
   assert.equal(translate('fr', 'accueil.projets.ligne.cartes', { count: 1 }), '1 carte');
   assert.equal(translate('fr', 'accueil.projets.ligne.cartes', { count: 55 }), '55 cartes');

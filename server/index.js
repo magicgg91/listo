@@ -10,7 +10,6 @@ import { openDatabase, schemaVersion, clearStartingData } from './db.js';
 import { loadOrCreateKey } from './secrets.js';
 import { createApp } from './app.js';
 import { createJournalFile } from './audit.js';
-import { generateSetupCode } from './auth.js';
 import { preparePushKeys } from './push.js';
 import { translate } from '../public/js/i18n.js';
 import { readSecretFile } from './oidc-settings.js';
@@ -81,22 +80,13 @@ if (config.oidc && !oidcClientSecret) {
   process.exit(1);
 }
 
-// 3. Tant qu'aucun compte n'existe : code de démarrage à usage unique, à
-//    saisir pour créer le compte Admin. Il n'est affiché qu'ici, dans les
-//    journaux du conteneur (docker logs listo). Un nouveau code est tiré à
-//    chaque démarrage, tant que le compte Admin n'a pas été créé.
-let setupCode = null;
+// 3. Tant qu'aucun compte n'existe : une ligne dans les journaux pour dire
+//    d'ouvrir Listo et d'y créer le compte Admin (écran de première
+//    configuration, sans code depuis le 10 décembre 2026, décision du
+//    propriétaire : le premier venu crée l'Admin, aussi vite que possible
+//    après l'installation)
 if (db.prepare('SELECT COUNT(*) FROM users').pluck().get() === 0) {
-  setupCode = generateSetupCode();
-  console.log('');
-  console.log('==============================================================');
-  console.log(translate(lang, 'demarrage.code.titre'));
-  console.log('');
-  console.log(`      ${setupCode}`);
-  console.log('');
-  console.log(translate(lang, 'demarrage.code.consigne')); // deux lignes
-  console.log('==============================================================');
-  console.log('');
+  console.log(translate(lang, 'demarrage.premierAdmin', { url: config.publicUrl }));
 }
 
 // 4. Journal de sécurité, aussi écrit dans data/journal.log (à côté de la base)
@@ -105,7 +95,7 @@ const journalFile = createJournalFile({ path: journalPath, locale: lang });
 console.log(translate(lang, 'demarrage.journal', { path: journalPath }));
 
 // 5. Serveur web
-const app = createApp({ db, config, masterKey: key, setupCode, journalFile, vapidKeys, oidcClientSecret });
+const app = createApp({ db, config, masterKey: key, journalFile, vapidKeys, oidcClientSecret });
 const { ctx } = app.locals;
 // Connexion par fournisseur d'identité (compose ou Administration ›
 // Connexion) : active, ou activée mais empêchée (clé secrète absente,

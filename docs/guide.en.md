@@ -43,7 +43,7 @@ The complete Listo manual, the same as the app's “Help” page (Settings › �
 - [3.3 Settings (variables)](#variables)
 - [3.4 What the proxy must do](#proxy)
 - [3.5 Example with Nginx Proxy Manager](#npm)
-- [3.6 First start and setup code](#demarrage)
+- [3.6 First start](#demarrage)
 - [3.7 Keep the secret key safe](#cle)
 - [3.8 Backups](#sauvegardes)
 - [3.9 Checks once in production](#verifications)
@@ -504,20 +504,18 @@ proxy_read_timeout 3600s;
 
 <a id="demarrage"></a>
 
-### 3.6 First start and setup code
+### 3.6 First start
 
 On the server, in `/opt/listo`:
 
 ```sh
 # downloads the image and starts Listo
 docker compose up -d
-# shows the setup code
-docker logs listo
 ```
 
-1. In `docker logs listo`, find the setup code, framed by `====` (it looks like `ABCD-EFGH-JKLM`). Don't share it with anyone.
-2. Open `https://listo.exemple.fr`: the “Welcome to Listo” screen offers to create the Admin account ([4.1 The first Admin](#premier-admin)).
-3. This code only works once: the screen disappears as soon as an account exists.
+1. Open `https://listo.exemple.fr` right away: the “Welcome to Listo” screen offers to create the Admin account ([4.1 The first Admin](#premier-admin)). No code is asked for.
+2. Create it without waiting: as long as no account exists, the first person who opens the address can create it. As soon as an account exists, the screen is gone for good.
+3. Meanwhile, `docker logs listo` reminds you with one line that gives the address to open.
 
 <a id="cle"></a>
 
@@ -622,8 +620,7 @@ To require the provider for some accounts only, without `LISTO_LOCAL_LOGIN=off`:
 The very first time Listo is opened, the “Welcome to Listo” screen asks for:
 
 - “Username”: 2 to 50 characters (letters with no accents, numbers, . \_ -);
-- “Password”: at least 10 characters, then “Confirm password”;
-- “Setup code”: the one shown in the server logs ([3.6 First start and setup code](#demarrage)).
+- “Password”: at least 10 characters, then “Confirm password”.
 
 Then “Create Admin account”. This account then creates all the others. A new installation has no stores or aisles: the Admin creates them in “Administration”, “Shopping” tab ([8.1 Admin](#role-admin)), or everyone creates them as they go, with “New store…” and “New aisle…”.
 
@@ -756,7 +753,7 @@ When you're signed in through the provider, “My account” says so (“Signed 
 
 The Admin can reserve your account for the provider: “… only”. You then get in only with “Sign in with …”; with your Listo password, even the right one, the screen answers “This account signs in with” followed by the provider's name, and doesn't sign you in. “My account” has neither “Password” nor “Two-factor authentication”. If the provider is down, ask the Admin ([3.10 Sign-in with an identity provider (optional)](#sso-serveur)).
 
-No Listo account yet: “Your account request has been sent to the Admin”. The Admin sees it in Settings, “Administration” (badge), “Accounts” tab, “Account request” section: “Accept” (they can correct the username and name, and choose the role), or “Decline”. Once it's accepted, sign in again through the provider. A declined request can't be made again for 30 days.
+No Listo account yet: “Your account request has been sent to the Admin”. The Admin sees it in Settings, “Administration” (badge), “Accounts” tab, “Account request” section: “Accept”, or “Decline”. When accepting, they choose “New account” (they can correct the username and name, and choose the role) or “Existing account”: if you already have a Listo account under a different username than at the provider, they link the request to that account instead of creating a second one; the account keeps its role, its password and everything in it. For their own Admin account, the Admin types their Listo password; for another Admin's account, the link waits and that Admin confirms it with their Listo password the next time they sign in through the provider (“Link your account” screen); until then nothing is opened, and the Admin can cancel it. Once the request is accepted, sign in again through the provider. A declined request can't be made again for 30 days.
 
 <a id="quotidien"></a>
 

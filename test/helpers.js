@@ -12,7 +12,6 @@ import { hashPassword } from '../server/passwords.js';
 
 // Adresse publique utilisée par les tests (pour l'en-tête Origin)
 export const ORIGIN = 'http://listo.test';
-export const SETUP_CODE = 'K7RM-4XQP-9DHT';
 
 // Base « d'avant » pour tester une migration : un fichier où seules les
 // migrations 1 à version sont appliquées (comme une ancienne installation
@@ -51,14 +50,13 @@ const noNetwork = async () => {
   throw new Error('réseau interdit dans les tests');
 };
 
-export async function startTestApp(t, { config = {}, setupCode = SETUP_CODE, journalFile = null, photosDir = tempDir(t), cardPhotosDir = tempDir(t), eventOptions = {}, backupDir = tempDir(t), githubRequest = noNetwork, productRequest = noNetwork, clientMetadataRequest = noNetwork, pushRequest = noNetwork, vapidKeys = null, oidcRequest = noNetwork, oidcClientSecret = '' } = {}) {
+export async function startTestApp(t, { config = {}, journalFile = null, photosDir = tempDir(t), cardPhotosDir = tempDir(t), eventOptions = {}, backupDir = tempDir(t), githubRequest = noNetwork, productRequest = noNetwork, clientMetadataRequest = noNetwork, pushRequest = noNetwork, vapidKeys = null, oidcRequest = noNetwork, oidcClientSecret = '' } = {}) {
   const clock = { now: Date.UTC(2026, 9, 16, 12, 0, 0) };
   const logs = [];
   const db = openDatabase(':memory:');
   const app = createApp({
     db,
     config: { ...loadConfig({}), publicUrl: ORIGIN, ...config },
-    setupCode,
     now: () => clock.now,
     log: (line) => logs.push(line),
     journalFile,
@@ -146,7 +144,7 @@ export async function addUser(db, { username, password, role = 'user', active = 
 // Crée le premier Admin par la route /api/setup et renvoie son client connecté
 export async function setupAdmin(app, { username = 'gabriel', password = 'MotDePasseAdmin!' } = {}) {
   const client = app.client();
-  const res = await client.post('/api/setup', { code: SETUP_CODE, username, password, displayName: 'Gabriel' });
+  const res = await client.post('/api/setup', { username, password, displayName: 'Gabriel' });
   if (res.status !== 201) throw new Error(`Création de l'Admin impossible : ${res.text}`);
   return client;
 }

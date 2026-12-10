@@ -43,7 +43,7 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 - [3.3 Les réglages (variables)](#variables)
 - [3.4 Ce que doit faire le proxy](#proxy)
 - [3.5 Exemple avec Nginx Proxy Manager](#npm)
-- [3.6 Premier démarrage et code de démarrage](#demarrage)
+- [3.6 Premier démarrage](#demarrage)
 - [3.7 Garder la clé secrète](#cle)
 - [3.8 Sauvegardes](#sauvegardes)
 - [3.9 Vérifications une fois en production](#verifications)
@@ -504,20 +504,18 @@ proxy_read_timeout 3600s;
 
 <a id="demarrage"></a>
 
-### 3.6 Premier démarrage et code de démarrage
+### 3.6 Premier démarrage
 
 Sur le serveur, dans `/opt/listo` :
 
 ```sh
 # télécharge l'image et démarre Listo
 docker compose up -d
-# affiche le code de démarrage
-docker logs listo
 ```
 
-1. Dans `docker logs listo`, repérez le code de démarrage, encadré de `====` (il ressemble à `ABCD-EFGH-JKLM`). Ne le communiquez à personne.
-2. Ouvrez `https://listo.exemple.fr` : l'écran « Bienvenue sur Listo » propose de créer le compte Admin ([4.1 Le premier Admin](#premier-admin)).
-3. Ce code ne sert qu'une fois : l'écran disparaît dès qu'un compte existe.
+1. Ouvrez aussitôt `https://listo.exemple.fr` : l'écran « Bienvenue sur Listo » propose de créer le compte Admin ([4.1 Le premier Admin](#premier-admin)). Aucun code n'est demandé.
+2. Créez-le sans attendre : tant qu'aucun compte n'existe, la première personne qui ouvre l'adresse peut le créer. Dès qu'un compte existe, l'écran disparaît pour de bon.
+3. En attendant, `docker logs listo` le rappelle par une ligne qui donne l'adresse à ouvrir.
 
 <a id="cle"></a>
 
@@ -622,8 +620,7 @@ Pour n'imposer le fournisseur qu'à certains comptes, sans `LISTO_LOCAL_LOGIN=of
 À la toute première ouverture, l'écran « Bienvenue sur Listo » demande :
 
 - « Identifiant » : 2 à 50 caractères (lettres sans accent, chiffres, . \_ -) ;
-- « Mot de passe » : au moins 10 caractères, puis « Confirmation du mot de passe » ;
-- « Code de démarrage » : celui affiché dans les journaux du serveur ([3.6 Premier démarrage et code de démarrage](#demarrage)).
+- « Mot de passe » : au moins 10 caractères, puis « Confirmation du mot de passe ».
 
 Puis « Créer le compte Admin ». Ce compte crée ensuite tous les autres. Une installation neuve n'a aucun magasin ni rayon : l'Admin les crée dans « Administration », onglet « Courses » ([8.1 Admin](#role-admin)), ou chacun au fil des listes, avec « Nouveau magasin… » et « Nouveau rayon… ».
 
@@ -756,7 +753,7 @@ Connecté par le fournisseur, « Mon compte » le dit (« Connecté avec … »)
 
 L'Admin peut réserver votre compte au fournisseur : « … seulement ». Vous entrez alors uniquement avec « Se connecter avec … » ; avec votre mot de passe Listo, même juste, l'écran répond « Ce compte se connecte avec … », sans vous connecter. « Mon compte » n'a ni « Mot de passe » ni « Double authentification ». Si le fournisseur est en panne, demandez à l'Admin ([3.10 Connexion avec un fournisseur d'identité (facultative)](#sso-serveur)).
 
-Pas encore de compte Listo : « Votre demande de compte est envoyée à l'Admin ». L'Admin la voit dans Réglages, « Administration » (pastille), onglet « Comptes », section « Demande de compte » : « Accepter » (il peut corriger l'identifiant et le nom, et choisir le rôle), ou « Refuser ». Une fois acceptée, reconnectez-vous par le fournisseur. Une demande refusée ne peut pas être refaite avant 30 jours.
+Pas encore de compte Listo : « Votre demande de compte est envoyée à l'Admin ». L'Admin la voit dans Réglages, « Administration » (pastille), onglet « Comptes », section « Demande de compte » : « Accepter », ou « Refuser ». En acceptant, il choisit « Nouveau compte » (il peut corriger l'identifiant et le nom, et choisir le rôle) ou « Compte existant » : si vous avez déjà un compte Listo sous un autre identifiant que chez le fournisseur, il relie la demande à ce compte au lieu d'en créer un deuxième ; le compte garde son rôle, son mot de passe et tout son contenu. Pour son propre compte Admin, l'Admin tape son mot de passe Listo ; pour le compte d'un autre Admin, le lien reste en attente et cet Admin le confirme avec son mot de passe Listo à sa prochaine connexion par le fournisseur (écran « Relier votre compte ») ; d'ici là, rien n'est ouvert et l'Admin peut l'annuler. Une fois la demande acceptée, reconnectez-vous par le fournisseur. Une demande refusée ne peut pas être refaite avant 30 jours.
 
 <a id="quotidien"></a>
 

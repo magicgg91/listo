@@ -51,13 +51,10 @@ export default {
   // Création du premier Admin
   'connexion.admin.identifiant.aide': '2 à 50 caractères : lettres sans accent, chiffres, . _ -',
   'connexion.admin.confirmation': 'Confirmation du mot de passe',
-  'connexion.admin.code': 'Code de démarrage',
-  'connexion.admin.code.aide': 'Code indiqué au démarrage du serveur (docker logs listo).',
   'connexion.admin.titre': 'Bienvenue sur Listo',
   'connexion.admin.texte': 'Créez le compte Admin pour démarrer.',
   'connexion.admin.creer': 'Créer le compte Admin',
   'connexion.admin.identifiant.invalide': 'Identifiant invalide',
-  'connexion.admin.code.erreurVide': 'Saisissez le code de démarrage',
   'connexion.admin.dejaConfigure': 'Listo est déjà configuré : connectez-vous.',
 
   // Changement de mot de passe imposé par l'Admin

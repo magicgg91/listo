@@ -66,14 +66,16 @@ test('arrêt propre sur SIGTERM : flux temps réel fermés, base fermée intacte
   const listo = launch(t, { NODE_ENV: 'production', LISTO_PUBLIC_URL: 'https://listo.exemple.fr' });
   const base = await listo.started;
   const origin = 'https://listo.exemple.fr';
-  const code = listo.out.stdout.match(/[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
+  // Aucun compte : une ligne invite à ouvrir Listo (plus de code de démarrage depuis le 10 décembre 2026)
+  assert.match(listo.out.stdout, /Aucun compte n'existe encore : ouvrez https:\/\/listo\.exemple\.fr pour créer le compte Admin\./);
+  assert.doesNotMatch(listo.out.stdout, /[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}/);
   assert.match(listo.out.stdout, /Sauvegardes nocturnes : .*backups/);
 
   // Création de l'Admin et d'une liste, puis un flux temps réel ouvert
   const setup = await fetch(`${base}/api/setup`, {
     method: 'POST',
     headers: { origin, 'content-type': 'application/json' },
-    body: JSON.stringify({ code, username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' }),
+    body: JSON.stringify({ username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' }),
   });
   assert.equal(setup.status, 201);
   const cookie = setup.headers.getSetCookie()[0].split(';')[0];

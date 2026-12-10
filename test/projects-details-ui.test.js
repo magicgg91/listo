@@ -506,7 +506,11 @@ test('écrans : filtre « Priorité » dans la barre de l\'ordinateur et la feui
   assert.match(bar, /'aria-pressed': String\(on\)/);
   // Couleurs de la priorité, et coche quand elle est choisie (jamais la couleur seule)
   assert.match(bar, /pfilter--prio\$\{choice\.value === 'high' \? ' pfilter--high' : ''\}/);
-  assert.match(bar, /on \? icon\('check'\)/);
+  // Choisie : sa flèche reste, un liseré de sa couleur la marque (plus de coche,
+  // qui cachait laquelle était choisie ; retour du propriétaire du 10 décembre 2026)
+  assert.match(bar, /\}, choice\.icon \? icon\(choice\.icon\) : h\('span', \{ 'aria-hidden': 'true' \}, '='\)\);/);
+  const prio = bar.slice(bar.indexOf('priorityChoices().map('), bar.indexOf("labels.length ? h('div'"));
+  assert.doesNotMatch(prio, /icon\('check'/);
   for (const file of ['public/css/listo.css', 'design/listo.css']) {
     const css = read(file);
     assert.match(css, /\.pfilter--high, \.pfilter--high\[aria-pressed="true"\] \{ background: var\(--color-danger-soft\); color: var\(--color-danger-ink\); \}/, file);

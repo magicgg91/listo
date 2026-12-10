@@ -19,7 +19,6 @@ export default {
   // Premier Admin et connexion (server/routes/auth.js)
   'comptes.tropDeTentatives': 'Trop de tentatives. Réessayez dans 15 minutes.',
   'comptes.dejaConfigure': 'Listo est déjà configuré.',
-  'comptes.codeDemarrage.incorrect': 'Code de démarrage incorrect.',
   'comptes.nomAffiche.invalide': 'Nom affiché invalide (1 à 100 caractères).',
   'comptes.connexion.motDePasseDesactive': 'La connexion par mot de passe est désactivée : utilisez « Se connecter avec {provider} ».',
   'comptes.connexion.requis': 'Identifiant et mot de passe requis.',
@@ -46,6 +45,10 @@ export default {
   'comptes.demande.introuvable': 'Demande introuvable ou déjà traitée.',
   'comptes.identifiant.pris': 'Cet identifiant est déjà pris.',
   'comptes.fournisseur.dejaRelie': 'Ce compte {provider} est déjà relié à un compte Listo.',
+  // Demande reliée à un compte existant (10 décembre 2026)
+  'comptes.relier.compteDejaRelie': 'Ce compte Listo est déjà relié à un compte {provider}. Déliez-le d\'abord.',
+  'comptes.relier.motDePasseRequis': 'Tapez votre mot de passe Listo.',
+  'comptes.relier.dejaEnAttente': 'Une autre demande attend déjà la confirmation de {name}.',
   'comptes.role.invalide': 'Rôle invalide (user, guest ou admin).',
   // Rôles (docs/cadrage-comptes.md) : jamais Admin ↔ Invité directement
   'comptes.role.inviteVersAdmin': 'Un invité ne devient pas Admin directement : faites-en d\'abord un utilisateur.',

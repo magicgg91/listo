@@ -25,3 +25,11 @@ d'étiquettes affichées », trois maquettes pour gagner de la place.
 
 Le nombre d'étiquettes est recalculé quand la fenêtre change de largeur.
 Téléphone inchangé (feuille « Filtrer les cartes »).
+
+## Priorités choisies (10 décembre 2026)
+
+Retour du propriétaire : deux coches côte à côte ne disaient plus quelles
+priorités étaient choisies. Une priorité choisie garde maintenant sa flèche
+(ou « = »), marquée seulement par un contour de sa couleur :
+`construit/priorites-choisies-clair` et `-sombre` (« Élevée » et « Basse »
+choisies, « Normale » non).

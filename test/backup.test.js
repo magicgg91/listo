@@ -9,7 +9,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { once } from 'node:events';
 import Database from 'better-sqlite3';
-import { startTestApp, setupAdmin, tempDir, createClient, login, ORIGIN, SETUP_CODE } from './helpers.js';
+import { startTestApp, setupAdmin, tempDir, createClient, login, ORIGIN } from './helpers.js';
 import { openDatabase } from '../server/db.js';
 import { loadConfig } from '../server/config.js';
 import { createApp } from '../server/app.js';
@@ -107,7 +107,7 @@ test('restauration réelle : arrêter, remplacer listo.db, remettre la clé, red
     const db = openDatabase(dbPath);
     const { key } = loadOrCreateKey(keyPath);
     const hasUsers = db.prepare('SELECT COUNT(*) FROM users').pluck().get() > 0;
-    const app = createApp({ db, config, masterKey: key, setupCode: hasUsers ? null : SETUP_CODE, log: () => {} });
+    const app = createApp({ db, config, masterKey: key, log: () => {} });
     const server = app.listen(0);
     await once(server, 'listening');
     const base = `http://127.0.0.1:${server.address().port}`;
@@ -122,7 +122,7 @@ test('restauration réelle : arrêter, remplacer listo.db, remettre la clé, red
   // 1. Listo tourne : compte Admin (avec 2FA), une liste ; sauvegarde de la nuit
   let listo = await start();
   const admin = createClient(listo.base);
-  await admin.post('/api/setup', { code: SETUP_CODE, username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' });
+  await admin.post('/api/setup', { username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' });
   const listId = uuid();
   await admin.post('/api/ops', { ops: [{ id: uuid(), type: 'list.create', listId, name: 'Liste à retrouver', listType: 'shopping' }] });
   const enable = await admin.post('/api/me/2fa/enable', { password: 'MotDePasseAdmin!' });

@@ -287,39 +287,33 @@ function codeStep(show, info) {
   });
 }
 
-// Création du premier Admin (connexion-4)
+// Création du premier Admin (connexion-4 ; sans code de démarrage depuis
+// le 10 décembre 2026, décision du propriétaire)
 function setupStep(show) {
   const username = h('input', { class: 'input', type: 'text', id: 'identifiant', name: 'username', autocomplete: 'username', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', required: true });
   const password = passwordInput({ id: 'nouveau-mot-de-passe', name: 'new-password', autocomplete: 'new-password', required: true });
   const confirmation = h('input', { class: 'input', type: 'password', id: 'confirmation', name: 'confirm-password', autocomplete: 'new-password', required: true });
-  const code = h('input', { class: 'input input--mono', type: 'text', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false' });
   const usernameField = field(t('connexion.identifiant'), username, { hint: t('connexion.admin.identifiant.aide') });
   const passwordField = field(t('connexion.motDePasse'), password.wrap, { hint: t('connexion.motDePasse.minimum', { min: MIN_PASSWORD }) });
   const confirmField = field(t('connexion.admin.confirmation'), confirmation);
-  const codeField = field(t('connexion.admin.code'), code, { hint: t('connexion.admin.code.aide') });
   const error = errorNote();
 
   return screen({
     content: [
       brandHead(t('connexion.admin.titre'), t('connexion.admin.texte')),
-      h('div', { class: 'welcome__fields' }, usernameField.field, passwordField.field, confirmField.field, codeField.field, error.note),
+      h('div', { class: 'welcome__fields' }, usernameField.field, passwordField.field, confirmField.field, error.note),
     ],
     submitLabel: t('connexion.admin.creer'),
     async onSubmit() {
       error.show('');
       usernameField.setError(null);
-      codeField.setError(null);
       if (!/^[A-Za-z0-9._-]{2,50}$/.test(username.value.trim())) {
         usernameField.setError(t('connexion.admin.identifiant.invalide'));
         return;
       }
       if (!checkNewPassword(password.input.value, confirmation.value, passwordField, confirmField)) return;
-      if (!code.value.trim()) {
-        codeField.setError(t('connexion.admin.code.erreurVide'));
-        return;
-      }
       try {
-        const result = await post('/api/setup', { username: username.value.trim(), displayName: defaultDisplayName(username.value), password: password.input.value, code: code.value }, { auth: false });
+        const result = await post('/api/setup', { username: username.value.trim(), displayName: defaultDisplayName(username.value), password: password.input.value }, { auth: false });
         loggedIn(result.user);
       } catch (err) {
         // Un compte existe déjà (créé entre-temps) : retour à la connexion

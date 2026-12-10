@@ -1,6 +1,6 @@
 // Routes publiques de connexion :
 //   GET  /api/setup      faut-il créer le premier Admin ?
-//   POST /api/setup      créer le premier Admin (avec le code de démarrage)
+//   POST /api/setup      créer le premier Admin (tant qu'aucun compte n'existe)
 //   POST /api/login      se connecter (identifiant + mot de passe)
 //   POST /api/login/2fa  saisir le code 2FA, si le compte l'a activée
 // et la déconnexion (réservée à un visiteur connecté) :
@@ -9,7 +9,7 @@
 import express from 'express';
 import { hashPassword, verifyPassword, getDummyHash, passwordProblem } from '../passwords.js';
 import {
-  startSession, endSession, requireAuth, attemptKeys, publicUser, safeEqual, normalizeCode, passwordLoginAllowed,
+  startSession, endSession, requireAuth, attemptKeys, publicUser, safeEqual, passwordLoginAllowed,
 } from '../auth.js';
 import { checkSecondFactor } from '../twofactor.js';
 import { oncePer } from '../audit.js';
@@ -54,20 +54,14 @@ export function publicAuthRoutes(ctx) {
   });
 
   // Création du premier Admin. Possible seulement tant qu'aucun compte
-  // n'existe, et avec le code de démarrage affiché dans les journaux.
+  // n'existe ; sans code depuis le 10 décembre 2026 (décision du
+  // propriétaire) : la première personne qui ouvre Listo crée l'Admin.
   router.post('/setup', async (req, res) => {
-    const { code, username, displayName, password } = req.body ?? {};
-    const keys = [`setup:${req.ip}`];
+    const { username, displayName, password } = req.body ?? {};
 
     // code : reconnu par l'écran de création (retour à la connexion), quelle que soit la langue
-    if (countUsers(db) > 0 || !ctx.setup.code) {
+    if (countUsers(db) > 0) {
       return res.status(403).json({ error: req.t('comptes.dejaConfigure'), code: 'comptes.dejaConfigure' });
-    }
-    if (limiter.isBlocked(keys)) return res.status(429).json({ error: req.t(BLOCKED) });
-    if (!safeEqual(normalizeCode(code), normalizeCode(ctx.setup.code))) {
-      limiter.fail(keys);
-      audit('first_admin_creation_refused', { reason: 'wrong setup code', ip: req.ip });
-      return res.status(403).json({ error: req.t('comptes.codeDemarrage.incorrect') });
     }
     if (!isValidUsername(username)) return res.status(400).json({ error: req.t(USERNAME_RULE) });
     const problem = passwordProblem(password);
@@ -87,7 +81,6 @@ export function publicAuthRoutes(ctx) {
     })();
     if (!created) return res.status(403).json({ error: req.t('comptes.dejaConfigure'), code: 'comptes.dejaConfigure' });
 
-    ctx.setup.code = null; // le code de démarrage ne servira plus jamais
     audit('first_admin_created', { user: username, ip: req.ip });
     startSession(ctx, res, created);
     res.status(201).json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(created), ctx.config, { method: 'password' }) });

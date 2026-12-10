@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
-import { startTestApp, setupAdmin, addUser, login, tempDir, SETUP_CODE, ORIGIN } from './helpers.js';
+import { startTestApp, setupAdmin, addUser, login, tempDir, ORIGIN } from './helpers.js';
 import { createJournalFile } from '../server/audit.js';
 import { totpCode, totpStep } from '../server/totp.js';
 import { openTotpSecret } from '../server/twofactor.js';
@@ -43,56 +43,50 @@ async function withUser(t) {
 
 // --- Création du premier Admin ---
 
-test('/api/setup est refusé sans le bon code de démarrage', async (t) => {
+test('/api/setup : le premier Admin se crée sans code (décision du 10 décembre 2026), connecté d\'office', async (t) => {
   const app = await startTestApp(t);
   const client = app.client();
   assert.deepEqual((await client.get('/api/setup')).body, { needed: true, oidc: null, localLogin: true, lang: 'fr', currency: 'EUR' });
-
-  for (const code of [undefined, '', 'AAAA-BBBB-CCCC']) {
-    const res = await client.post('/api/setup', { code, username: 'pirate', password: 'MotDePassePirate' });
-    assert.equal(res.status, 403);
-    assert.equal(res.setCookies.length, 0);
-  }
-  assert.equal(app.db.prepare('SELECT COUNT(*) FROM users').pluck().get(), 0);
-
-  // Le bon code est accepté (insensible aux tirets et aux minuscules)
-  const ok = await client.post('/api/setup', {
-    code: SETUP_CODE.toLowerCase().replaceAll('-', ''), username: 'gabriel', password: 'MotDePasseAdmin!',
-  });
+  const ok = await client.post('/api/setup', { username: 'gabriel', password: 'MotDePasseAdmin!' });
   assert.equal(ok.status, 201);
   assert.equal(ok.body.user.role, 'admin');
   assert.equal((await client.get('/api/me')).body.user.username, 'gabriel'); // connecté d'office
+  assert.equal((await client.get('/api/setup')).body.needed, false);
+  assert.match(app.logs.join('\n'), /first_admin_created/);
 });
 
-test('/api/setup est refusé dès qu\'un compte existe (même avec le bon code)', async (t) => {
+test('/api/setup est refusé dès qu\'un compte existe (un seul premier Admin)', async (t) => {
   const app = await startTestApp(t);
   await setupAdmin(app);
   const client = app.client();
   assert.deepEqual((await client.get('/api/setup')).body, { needed: false, oidc: null, localLogin: true, lang: 'fr', currency: 'EUR' });
-  const res = await client.post('/api/setup', { code: SETUP_CODE, username: 'pirate', password: 'MotDePassePirate' });
+  const res = await client.post('/api/setup', { username: 'pirate', password: 'MotDePassePirate' });
   assert.equal(res.status, 403);
+  assert.equal(res.body.code, 'comptes.dejaConfigure');
+  assert.equal(res.setCookies.length, 0);
+  assert.equal(app.db.prepare('SELECT COUNT(*) FROM users').pluck().get(), 1);
+});
+
+test('/api/setup : deux créations en même temps, une seule réussit', async (t) => {
+  const app = await startTestApp(t);
+  const [a, b] = await Promise.all([
+    app.client().post('/api/setup', { username: 'gabriel', password: 'MotDePasseAdmin!' }),
+    app.client().post('/api/setup', { username: 'pirate', password: 'MotDePassePirate' }),
+  ]);
+  assert.deepEqual([a.status, b.status].sort(), [201, 403]);
   assert.equal(app.db.prepare('SELECT COUNT(*) FROM users').pluck().get(), 1);
 });
 
 test('/api/setup est refusé si un compte existe déjà au démarrage', async (t) => {
-  // Cas d'un redémarrage : index.js ne crée pas de code s'il y a des comptes
-  const app = await startTestApp(t, { setupCode: null });
-  await addUser(app.db, { username: 'gabriel', password: PASSWORD, role: 'admin' });
-  const res = await app.client().post('/api/setup', { code: '', username: 'x', password: 'MotDePassePirate' });
-  assert.equal(res.status, 403);
-});
-
-test('/api/setup : le code de démarrage est limité à 5 essais faux', async (t) => {
   const app = await startTestApp(t);
-  const client = app.client();
-  for (let i = 0; i < 5; i++) await client.post('/api/setup', { code: 'FAUX', username: 'x', password: 'MotDePassePirate' });
-  const res = await client.post('/api/setup', { code: SETUP_CODE, username: 'gabriel', password: 'MotDePasseAdmin!' });
-  assert.equal(res.status, 429);
+  await addUser(app.db, { username: 'gabriel', password: PASSWORD, role: 'admin' });
+  const res = await app.client().post('/api/setup', { username: 'x', password: 'MotDePassePirate' });
+  assert.equal(res.status, 403);
 });
 
 test('/api/setup : mot de passe de 10 caractères minimum', async (t) => {
   const app = await startTestApp(t);
-  const res = await app.client().post('/api/setup', { code: SETUP_CODE, username: 'gabriel', password: 'court' });
+  const res = await app.client().post('/api/setup', { username: 'gabriel', password: 'court' });
   assert.equal(res.status, 400);
   assert.match(res.body.error, /10 caractères/);
 });
@@ -116,7 +110,7 @@ test('connexion réussie : identifiant insensible à la casse, cookie de session
 test('en production, le cookie de session est « Secure » (HTTPS seulement)', async (t) => {
   const app = await startTestApp(t, { config: { production: true } });
   const admin = app.client();
-  const res = await admin.post('/api/setup', { code: SETUP_CODE, username: 'gabriel', password: 'MotDePasseAdmin!' });
+  const res = await admin.post('/api/setup', { username: 'gabriel', password: 'MotDePasseAdmin!' });
   assert.match(res.setCookies.find((c) => c.startsWith('__Host-listo_session=')), /Secure/);
 });
 
@@ -445,7 +439,7 @@ test('une requête de modification avec un mauvais en-tête Origin est refusée'
     assert.equal((await other.post('/api/me/password', { currentPassword: PASSWORD, newPassword: 'PirateMotDePasse' })).status, 403);
     assert.equal((await other.post('/api/logout')).status, 403);
     assert.equal((await login(app.client({ origin }), 'marie', PASSWORD)).status, 403);
-    assert.equal((await other.post('/api/setup', { code: SETUP_CODE })).status, 403);
+    assert.equal((await other.post('/api/setup', { username: 'pirate', password: 'MotDePassePirate' })).status, 403);
   }
   // La session de Marie est intacte et son mot de passe inchangé
   assert.equal((await marie.get('/api/me')).status, 200);
@@ -460,7 +454,7 @@ test('une requête de modification avec un mauvais en-tête Origin est refusée'
 test('le journal (docker logs et fichier) ne contient ni mot de passe, ni jeton, ni code', async (t) => {
   const journalPath = path.join(tempDir(t), 'journal.log');
   const app = await startTestApp(t, { journalFile: createJournalFile({ path: journalPath }) });
-  const secrets = [SETUP_CODE, SETUP_CODE.replaceAll('-', ''), 'MotDePasseAdmin!', PASSWORD, 'NouveauMotDePasse', 'MauvaisMotDePasse'];
+  const secrets = ['MotDePasseAdmin!', PASSWORD, 'NouveauMotDePasse', 'MauvaisMotDePasse'];
 
   // Un parcours complet : création de l'Admin, connexions ratées et réussies,
   // 2FA, code de secours, changement de mot de passe, action d'administration

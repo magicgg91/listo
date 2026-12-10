@@ -111,14 +111,14 @@ export default {
     },
     {
       id: 'demarrage',
-      title: 'First start and setup code',
+      title: 'First start',
       blocks: [
         "On the server, in `/opt/listo`:",
-        { code: "# downloads the image and starts Listo\ndocker compose up -d\n# shows the setup code\ndocker logs listo" },
+        { code: "# downloads the image and starts Listo\ndocker compose up -d" },
         { ol: [
-          "In `docker logs listo`, find the setup code, framed by `====` (it looks like `ABCD-EFGH-JKLM`). Don't share it with anyone.",
-          "Open `https://listo.exemple.fr`: the “Welcome to Listo” screen offers to create the Admin account ([[premier-admin]]).",
-          "This code only works once: the screen disappears as soon as an account exists.",
+          "Open `https://listo.exemple.fr` right away: the “Welcome to Listo” screen offers to create the Admin account ([[premier-admin]]). No code is asked for.",
+          "Create it without waiting: as long as no account exists, the first person who opens the address can create it. As soon as an account exists, the screen is gone for good.",
+          "Meanwhile, `docker logs listo` reminds you with one line that gives the address to open.",
         ] },
       ],
     },

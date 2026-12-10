@@ -9,7 +9,7 @@ import crypto from 'node:crypto';
 import { once } from 'node:events';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { tempDir, createClient, login, ORIGIN, SETUP_CODE } from './helpers.js';
+import { tempDir, createClient, login, ORIGIN } from './helpers.js';
 import { openDatabase } from '../server/db.js';
 import { loadConfig } from '../server/config.js';
 import { createApp } from '../server/app.js';
@@ -39,7 +39,7 @@ async function start(t, dbPath, masterKey) {
   const db = openDatabase(dbPath);
   const logs = [];
   const hasUsers = db.prepare('SELECT COUNT(*) FROM users').pluck().get() > 0;
-  const app = createApp({ db, config: { ...loadConfig({}), publicUrl: ORIGIN, dbPath }, masterKey, setupCode: hasUsers ? null : SETUP_CODE, log: (l) => logs.push(l) });
+  const app = createApp({ db, config: { ...loadConfig({}), publicUrl: ORIGIN, dbPath }, masterKey, log: (l) => logs.push(l) });
   const server = app.listen(0);
   await once(server, 'listening');
   const stop = () => {
@@ -58,7 +58,7 @@ test('clé perdue puis recréée : 2FA refusée sans erreur interne, lien public
   // Avant : Admin avec 2FA active, une liste partagée par lien
   let listo = await start(t, dbPath, oldKey);
   const admin = createClient(listo.base);
-  await admin.post('/api/setup', { code: SETUP_CODE, username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' });
+  await admin.post('/api/setup', { username: 'gabriel', password: 'MotDePasseAdmin!', displayName: 'Gabriel' });
   await admin.post('/api/me/2fa/enable');
   const user = listo.db.prepare('SELECT * FROM users').get();
   const code = totpCode(openTotpSecret(listo.ctx, user), totpStep(Date.now()));

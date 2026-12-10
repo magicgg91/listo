@@ -287,8 +287,8 @@ const run = async (client, op) => {
 
 test('migration 56 : colonne home_options, vide au départ, 1 000 caractères au plus ; texte abîmé = l\'Accueil d\'avant', () => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 62);
-  assert.equal(schemaVersion(db), 62);
+  assert.equal(MIGRATIONS.length, 63);
+  assert.equal(schemaVersion(db), 63);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.equal(db.prepare('SELECT home_options FROM users WHERE id = ?').pluck().get(id), null);
   assert.throws(() => db.prepare('UPDATE users SET home_options = ? WHERE id = ?').run('x'.repeat(1001), id), /CHECK/);
@@ -413,7 +413,7 @@ test('écrans : textes posés sans HTML, aucun curseur, tout par la file d\'atte
   // Pastilles du bandeau, résumé du matin et écran Agenda : inchangés
   for (const file of ['public/js/tabbar.js', 'server/notify.js', 'public/js/screens/deadlines.js', 'public/js/deadlines.js']) assert.doesNotMatch(read(file), /agendaTile|agenda-tile/, file);
   // Réglages : une feuille par tuile, « Largeur » en tête, appliquée tout de suite
-  assert.match(settings, /content: \[widthSection\(name, home\), content, remove\],/);
+  assert.match(settings, /content: \[widthSection\(name, home\), content, buttons\],/);
   assert.match(settings, /actions\.setHome\(\{ widths: \{ \[name\]: value \} \}\);/);
   assert.match(settings, /actions\.setHome\(\{ agendaTile: \{ \.\.\.value \} \}\);/);
   assert.match(settings, /actions\.setHome\(\{ listsTile: \{ mode: value\.mode, listIds: \[\.\.\.value\.listIds\] \} \}\);/);

@@ -26,6 +26,7 @@ const PARENTS = {
   projectTrash: 'project',
   account: 'settings',
   about: 'settings',
+  changelog: 'about',
   password: 'account',
   twoFactor: 'account',
   claudeConnections: 'account',
@@ -85,6 +86,7 @@ const BACK_LABELS = {
   account: 'navigation.retour.compte',
   claudeConnections: 'navigation.retour.assistants',
   admin: 'navigation.retour.comptes',
+  about: 'navigation.retour.aPropos',
 };
 export const backLabelKey = (target) => BACK_LABELS[target?.name] ?? BACK_LABELS.home;
 

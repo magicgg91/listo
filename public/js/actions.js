@@ -239,6 +239,9 @@ export const setHome = (change) => perform({ type: 'account.home', ...change });
 // Réglage « Fonctions » (Réglages › Fonctions, features.js) : { notes }, { projects } ;
 // même file d'attente, hors ligne compris
 export const setFeatures = (change) => perform({ type: 'account.features', ...change });
+// « Quoi de neuf » (changelog.js) : page ouverte ({ seen }) ou bandeau de
+// l'Accueil fermé ({ dismissed }), jusqu'à la mise à jour « latest »
+export const setChangelog = (change) => perform({ type: 'account.changelog', ...change });
 export const deleteList = (listId) => perform({ type: 'list.delete', listId });
 
 // --- Réservations (listes d'envies) ---

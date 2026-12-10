@@ -1061,15 +1061,22 @@
 
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 10px; padding: 4px var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom, 0px)); }
 @media (max-width: 339.98px) { .tiles { grid-template-columns: minmax(0, 1fr); } }
-.tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 4px var(--space-1) 6px; }
+.tile { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 4px var(--space-1) 6px; }
 /* Titre condensé (décision du 25 novembre 2026, avec la tuile « Projets »
    au choix) : un peu moins haut (38 px, 30 px à la souris) et un peu plus
-   petit (17 px, 16 px sur ordinateur) ; la zone qu'on touche garde 44 px
-   (36 px à la souris) grâce à ::after, qui déborde dans la marge du haut
-   de la tuile et l'espace sous le titre. */
-.tile__head { position: relative; display: flex; align-items: center; gap: var(--space-1); width: 100%; min-height: calc(var(--tap-min) - 6px); padding: 0 6px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-text); font-size: var(--text-item); font-weight: 700; line-height: var(--lh-tight); text-align: left; text-decoration: none; }
-.tile__head::after { content: ""; position: absolute; inset: -4px 0 -2px; }
-.tile__head:active { background: var(--color-neutral-soft); }
+   petit (17 px, 16 px sur ordinateur) ; depuis le 10 décembre 2026, la
+   zone qu'on touche est toute la tuile (::after, plus bas). */
+.tile__head { display: flex; align-items: center; gap: var(--space-1); width: 100%; min-height: calc(var(--tap-min) - 6px); padding: 0 6px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-text); font-size: var(--text-item); font-weight: 700; line-height: var(--lh-tight); text-align: left; text-decoration: none; }
+/* Toute la tuile est cliquable (10 décembre 2026, demande du propriétaire,
+   comme les cartes des écrans Listes et Projets) : la zone du bouton du
+   titre (::after) couvre la tuile entière, sans fond gris au survol ni à
+   l'appui ; les lignes, le « + » et les pastilles des colonnes passent
+   au-dessus et gardent leur propre action. Le contour du clavier entoure
+   la tuile. */
+.tile__head::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-md); }
+.tile:has(.tile__head:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.tile__head:focus-visible { outline: none; }
+.tile :is(button, a):not(.tile__head) { position: relative; z-index: 1; }
 .tile__head .icon { color: var(--color-accent-ink); }
 .tile__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile__rows { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
@@ -1126,7 +1133,6 @@
 .app--pc .tile__row { min-height: var(--tap); }
 .app--pc .tile__row:hover { background: var(--color-border); }
 .app--pc .tile__row--add:hover { background: var(--color-accent-soft); filter: brightness(0.96); }
-.app--pc .tile__head:hover { background: var(--color-neutral-soft); }
 
 /* 16.22 Pastille sur un bouton-icône (maquettes design/accueil-notes) :
    nombre posé sur le coin de l'icône (corbeille des notes « 2 notes » ;
@@ -2461,6 +2467,11 @@ span.nf-task__box::after { display: none; }
 .home-sheet__sec .group { margin: 0; }
 .home-sheet__hint { margin: 6px 4px 0; font-size: var(--text-sm); color: var(--color-text-2); line-height: 1.3; }
 .home-sheet__hint[hidden], .home-sheet__sec[hidden] { display: none; }
+/* Bas des feuilles « Tuile … » : « Retirer » (tuiles Projets en plus) et « OK » sur une seule ligne, à parts égales, sans coupure du texte ; « OK » seul prend toute la largeur */
+.home-sheet__actions { display: flex; gap: 10px; }
+.home-sheet__actions > .btn { flex: 1 1 0; white-space: nowrap; }
+/* Réglages › Accueil : corbeille d'une tuile Projets ajoutée, sur sa ligne, juste avant l'interrupteur (bouton-icône du kit, 44 px) */
+.row--split > .home-row__remove { flex: none; color: var(--color-text-2); }
 .home-sheet__sec .segmented__opt { font-size: var(--text-base); }
 .home-sheet__sec .tick-row .grow { font-weight: 600; }
 .home-sheet__sec .tick-row > .icon { flex: none; color: var(--color-text-2); }
@@ -2858,3 +2869,32 @@ span.nf-task__box::after { display: none; }
 .app--pc .oidc-col--side { padding-top: 34px; }
 .app--pc .footer.oidc-footer { flex-direction: row-reverse; justify-content: flex-start; }
 .app--pc .footer.oidc-footer .btn--block { width: auto; min-width: 160px; }
+
+/* 16.74 « Quoi de neuf » (10 décembre 2026, décisions du propriétaire,
+   carte « Journal des versions « Quoi de neuf » à chaque mise à jour ») :
+   page Réglages › À propos › Quoi de neuf (une section par mise à jour,
+   pastille du genre avec icône ET mot, « Admin », « Votre version ») ;
+   pour l'Admin, la version suivante en tête ; bandeau de l'Accueil
+   « Listo a été mis à jour · Voir ce qui change », fermé par la croix. */
+.cl__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); padding-right: var(--space-2); }
+.cl__head .chip { flex: none; }
+.cl__list { list-style: none; margin: 0; padding: 0; }
+.cl__item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 12px var(--space-2); border-top: 1px solid var(--color-border); }
+.cl__item:first-child { border-top: 0; }
+.cl__kind { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--color-neutral-soft); color: var(--color-text-2); font-size: 12px; font-weight: 700; }
+.cl__kind--new { background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.cl__kind--fix { background: color-mix(in srgb, var(--color-success-ink) 14%, transparent); color: var(--color-success-ink); }
+.cl__who { height: 24px; font-size: 12px; }
+.cl__text { flex: 1 1 100%; margin: 0; line-height: var(--lh-base); }
+.cl__status { padding: var(--space-3) var(--space-2); }
+.cl__next { margin: var(--space-2); }
+.cl__next-title { margin: 0; font-weight: 700; }
+.cl__next-how { margin: 2px 0 var(--space-1); color: var(--color-text-2); }
+.cl__next-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cl__next-item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.home-update { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 10px 6px 10px 12px; }
+.home-update__icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-sm); background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.home-update__body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; min-width: 0; }
+.home-update__title { margin: 0; font-size: var(--text-base); font-weight: 700; }
+.home-update__link { min-height: 32px; padding: 0; border: 0; background: none; color: var(--color-accent-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; text-align: left; cursor: pointer; }
+.home-update__close { flex: none; color: var(--color-text-2); }

@@ -1,0 +1,979 @@
+{
+  "entries": [
+    {
+      "version": 248,
+      "date": "2026-12-10",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "« Quoi de neuf » : ce qui change à chaque mise à jour, dans Réglages › À propos, avec un bandeau sur l'Accueil après une mise à jour.",
+          "en": "“Changelog”: what changes with each update, in Settings › About, with a banner on Home after an update."
+        },
+        {
+          "kind": "new",
+          "admin": true,
+          "fr": "Quand une nouvelle version existe, « Quoi de neuf » montre déjà ce qu'elle apporte.",
+          "en": "When a new version exists, “Changelog” already shows what it brings."
+        },
+        {
+          "kind": "better",
+          "fr": "Les réglages d'une tuile de l'Accueil ont maintenant un bouton « OK » pour refermer la fenêtre.",
+          "en": "The settings of a Home tile now have an “OK” button to close the window."
+        },
+        {
+          "kind": "better",
+          "fr": "Réglages › Accueil : chaque tuile Projets a une corbeille pour la retirer, tant qu'il y en a plus d'une.",
+          "en": "Settings › Home: each Projects tile has a bin to remove it, as long as there is more than one."
+        },
+        {
+          "kind": "better",
+          "fr": "Sur l'Accueil, toucher une tuile n'importe où l'ouvre, comme son titre, sans fond gris.",
+          "en": "On Home, tapping anywhere on a tile opens it, like its title, with no grey background."
+        }
+      ]
+    },
+    {
+      "version": 247,
+      "date": "2026-12-10",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Accueil : vous pouvez ajouter jusqu'à six tuiles Projets, chacune avec son contenu (« Mes cartes », « Mes projets » ou un projet), depuis Réglages › Accueil.",
+          "en": "Home: you can add up to six Projects tiles, each with its own content (“My cards”, “My projects” or one project), from Settings › Home."
+        }
+      ]
+    },
+    {
+      "version": 246,
+      "date": "2026-12-10",
+      "items": [
+        {
+          "kind": "new",
+          "admin": true,
+          "fr": "En acceptant une demande de compte venue du fournisseur d'identité, l'Admin peut la relier à un compte existant au lieu d'en créer un nouveau.",
+          "en": "When accepting an account request from the identity provider, the Admin can link it to an existing account instead of creating a new one."
+        },
+        {
+          "kind": "better",
+          "fr": "Projets sur ordinateur : une priorité choisie dans les filtres garde sa flèche et prend un contour de sa couleur, pour voir d'un coup d'œil lesquelles sont choisies.",
+          "en": "Projects on computer: a priority chosen in the filters keeps its arrow and gets an outline in its colour, so you can see at a glance which ones are chosen."
+        },
+        {
+          "kind": "better",
+          "admin": true,
+          "fr": "Première installation plus simple : le premier Admin se crée directement sur l'écran « Bienvenue sur Listo », sans code à chercher.",
+          "en": "Simpler first install: the first Admin is created directly on the “Welcome to Listo” screen, with no code to look up."
+        }
+      ]
+    },
+    {
+      "version": 242,
+      "date": "2026-12-10",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Projets sur ordinateur : la barre des filtres tient sur une seule ligne, avec des icônes, et « + N » montre les autres étiquettes.",
+          "en": "Projects on computer: the filter bar fits on a single line, with icons, and “+ N” shows the other labels."
+        }
+      ]
+    },
+    {
+      "version": 241,
+      "date": "2026-12-10",
+      "items": [
+        {
+          "kind": "new",
+          "admin": true,
+          "fr": "Administration : la connexion par un fournisseur d'identité (Authelia, Authentik…) se règle maintenant depuis l'écran « Connexion », avec un bouton « Tester », sans redémarrer.",
+          "en": "Administration: sign-in through an identity provider (Authelia, Authentik…) can now be set up from the “Sign-in” screen, with a “Test” button, without restarting."
+        }
+      ]
+    },
+    {
+      "version": 240,
+      "date": "2026-12-09",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Projets sur ordinateur : collez directement dans une carte ouverte. Une adresse devient un lien, une image une photo, un autre texte s'ajoute à la description, avec « Annuler ».",
+          "en": "Projects on computer: paste straight into an open card. A web address becomes a link, an image becomes a photo, other text is added to the description, with “Undo”."
+        },
+        {
+          "kind": "better",
+          "fr": "Projets : la carte ouverte est plus compacte. Photos et liens sont réunis dans « Pièces jointes », avec un seul bouton « + Ajouter ».",
+          "en": "Projects: the open card is more compact. Photos and links are grouped under “Attachments”, with a single “+ Add” button."
+        }
+      ]
+    },
+    {
+      "version": 238,
+      "date": "2026-12-09",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Un assistant IA peut maintenant regarder la photo d'un élément de liste, et en ajouter une à un élément qui n'en a pas. Il ne remplace ni ne retire jamais une photo.",
+          "en": "An AI assistant can now look at the photo of a list item, and add one to an item that has none. It never replaces or removes a photo."
+        },
+        {
+          "kind": "new",
+          "fr": "Projets : ajoutez jusqu'à dix photos à une carte. Tous les membres les voient ; elles attendent le retour du réseau si vous êtes hors ligne.",
+          "en": "Projects: add up to ten photos to a card. All members can see them; they wait for the network to come back if you are offline."
+        },
+        {
+          "kind": "new",
+          "fr": "Un assistant IA peut regarder les photos d'une carte et en ajouter, sans jamais en retirer.",
+          "en": "An AI assistant can look at a card's photos and add new ones, but never removes any."
+        },
+        {
+          "kind": "new",
+          "fr": "Listes de tâches : « Masquer les terminés » dans le menu ⋮ cache les tâches et sous-tâches cochées. Le choix est gardé pour chaque liste.",
+          "en": "Task lists: “Hide completed” in the ⋮ menu hides checked tasks and subtasks. The choice is kept for each list."
+        },
+        {
+          "kind": "better",
+          "fr": "Écran Projets : chaque projet affiche son nombre total de cartes et la date de sa dernière activité.",
+          "en": "Projects screen: each project shows its total number of cards and the date of its latest activity."
+        },
+        {
+          "kind": "better",
+          "fr": "Listes : la note d'un élément s'arrête après deux lignes dans la liste ; ouvrez l'élément pour la lire en entier.",
+          "en": "Lists: an item's note stops after two lines in the list; open the item to read it in full."
+        },
+        {
+          "kind": "better",
+          "admin": true,
+          "fr": "Sécurité : à sa première connexion par le fournisseur d'identité, un compte Admin doit taper une fois son mot de passe Listo avant d'être relié.",
+          "en": "Security: the first time an Admin account signs in through the identity provider, it must type its Listo password once before being linked."
+        }
+      ]
+    },
+    {
+      "version": 233,
+      "date": "2026-12-08",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Écran Projets : les initiales des membres se placent au bout de la ligne des colonnes, les cartes des projets sont plus compactes.",
+          "en": "Projects screen: members' initials sit at the end of the column row, making project cards more compact."
+        }
+      ]
+    },
+    {
+      "version": 232,
+      "date": "2026-12-08",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Projets : quand l'option « Priorité » est activée, filtrez les cartes par priorité (Élevée, Normale, Basse).",
+          "en": "Projects: when the “Priority” option is enabled, filter cards by priority (High, Normal, Low)."
+        },
+        {
+          "kind": "better",
+          "fr": "Sécurité : activer la double authentification demande maintenant votre mot de passe actuel.",
+          "en": "Security: enabling two-factor authentication now asks for your current password."
+        },
+        {
+          "kind": "better",
+          "admin": true,
+          "fr": "Installation : les exemples de configuration limitent la taille des journaux du serveur, pour ne pas remplir le disque.",
+          "en": "Installation: the example configuration files now limit the size of the server logs, so the disk does not fill up."
+        },
+        {
+          "kind": "fix",
+          "fr": "Ordinateur : la fenêtre « Partager » d'un projet défile de nouveau quand il y a beaucoup de personnes.",
+          "en": "Computer: a project's “Share” window scrolls again when there are many people."
+        },
+        {
+          "kind": "fix",
+          "fr": "Téléphone : la feuille « Filtrer » d'un projet ne coupe plus ses dernières lignes.",
+          "en": "Phone: a project's “Filter” sheet no longer cuts off its last lines."
+        }
+      ]
+    },
+    {
+      "version": 229,
+      "date": "2026-12-08",
+      "items": [
+        {
+          "kind": "fix",
+          "fr": "Plusieurs fenêtres, feuilles et menus coupés, mal placés ou qui ne défilaient pas sont corrigés, sur ordinateur comme sur téléphone.",
+          "en": "Several windows, sheets and menus that were cut off, misplaced or did not scroll are fixed, on computer and on phone."
+        },
+        {
+          "kind": "fix",
+          "fr": "Sécurité : une relecture complète de l'application a corrigé plusieurs petits défauts, sans rien changer à son utilisation.",
+          "en": "Security: a full review of the app fixed several small issues, without changing how you use it."
+        }
+      ]
+    },
+    {
+      "version": 228,
+      "date": "2026-12-08",
+      "items": [
+        {
+          "kind": "fix",
+          "fr": "Ordinateur : le menu ⋮ d'un lien dans une carte, et celui d'un rendez-vous, s'ouvrent juste sous leur bouton.",
+          "en": "Computer: the ⋮ menu of a link in a card, and of an appointment, now opens right under its button."
+        }
+      ]
+    },
+    {
+      "version": 227,
+      "date": "2026-12-07",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Étiquettes et personnes d'une carte, étiquettes d'une note : choisissez-les en touchant des pastilles rangées sur plusieurs colonnes, sans faire défiler.",
+          "en": "Labels and people on a card, labels on a note: pick them by tapping chips laid out in several columns, without scrolling."
+        },
+        {
+          "kind": "fix",
+          "fr": "Ordinateur : « + Ajouter une carte » reste visible pendant une recherche dans un projet.",
+          "en": "Computer: “+ Add a card” stays visible while searching in a project."
+        },
+        {
+          "kind": "fix",
+          "fr": "Ordinateur : la fenêtre « Étiquettes » d'une carte, et les fenêtres du même genre, défilent de nouveau quand la liste est longue.",
+          "en": "Computer: a card's “Labels” window, and similar windows, scroll again when the list is long."
+        }
+      ]
+    },
+    {
+      "version": 225,
+      "date": "2026-12-07",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Sous-tâches : une tâche principale se coche toute seule quand toutes ses sous-tâches le sont, et elle ne compte plus en plus dans les nombres.",
+          "en": "Subtasks: a main task checks itself once all its subtasks are checked, and it no longer counts as an extra task in the totals."
+        }
+      ]
+    },
+    {
+      "version": 224,
+      "date": "2026-12-06",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Ordinateur : « Mon compte » profite de la largeur sur deux colonnes, et la Corbeille se présente en tableau.",
+          "en": "Computer: “My account” uses the full width with two columns, and the Trash is shown as a table."
+        }
+      ]
+    },
+    {
+      "version": 223,
+      "date": "2026-12-06",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Projets sur ordinateur : quand toutes les étiquettes sont affichées, la barre des filtres prend une ligne de moins.",
+          "en": "Projects on computer: when all labels are shown, the filter bar takes one line less."
+        }
+      ]
+    },
+    {
+      "version": 222,
+      "date": "2026-12-05",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Téléphone : dans « Déplacer vers… », toucher une colonne déplace la carte tout de suite, sans bouton « Déplacer » à toucher en plus.",
+          "en": "Phone: in “Move to…”, tapping a column moves the card right away, with no extra “Move” button to tap."
+        }
+      ]
+    },
+    {
+      "version": 220,
+      "date": "2026-12-05",
+      "items": [
+        {
+          "kind": "fix",
+          "fr": "Listes d'envies : les réservations faites par des visiteurs du lien public envoient moins de notifications, pour éviter d'en être inondé.",
+          "en": "Wish lists: reservations made by visitors through the public link send fewer notifications, so you are not flooded with them."
+        },
+        {
+          "kind": "fix",
+          "fr": "Projets : une carte créée par un assistant IA avec sa description n'affiche plus qu'une ligne « a créé la carte » dans son historique.",
+          "en": "Projects: a card created by an AI assistant with its description now shows a single “created the card” line in its history."
+        },
+        {
+          "kind": "fix",
+          "fr": "Notifications : un texte trop long n'est plus coupé au milieu d'un emoji, qui s'affichait alors comme un carré.",
+          "en": "Notifications: long text is no longer cut in the middle of an emoji, which then showed up as a square."
+        },
+        {
+          "kind": "fix",
+          "fr": "Notifications : les modifications faites juste avant une mise à jour de Listo ne sont plus oubliées, leur notification part avant l'arrêt.",
+          "en": "Notifications: changes made just before a Listo update are no longer forgotten; their notification is sent before shutdown."
+        }
+      ]
+    },
+    {
+      "version": 219,
+      "date": "2026-12-05",
+      "items": [
+        {
+          "kind": "fix",
+          "fr": "Ordinateur : dans le menu des colonnes d'une carte, « En haut » et « En bas » tiennent sur une seule ligne.",
+          "en": "Computer: in a card's column menu, “Top” and “Bottom” fit on a single line."
+        }
+      ]
+    },
+    {
+      "version": 218,
+      "date": "2026-12-05",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Projets : « Déplacer vers… » ne répète plus le titre de la carte, la feuille est plus courte.",
+          "en": "Projects: “Move to…” no longer repeats the card's title, so the sheet is shorter."
+        },
+        {
+          "kind": "better",
+          "fr": "Projets sur ordinateur : changez une carte ouverte de colonne par un menu déroulant, en choisissant de la placer en haut ou en bas.",
+          "en": "Projects on computer: move an open card to another column from a drop-down menu, choosing to place it at the top or bottom."
+        }
+      ]
+    },
+    {
+      "version": 217,
+      "date": "2026-12-05",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Projets : dans « Déplacer vers… », les colonnes s'affichent deux par ligne, toutes visibles d'un coup.",
+          "en": "Projects: in “Move to…”, columns are shown two per row, all visible at once."
+        },
+        {
+          "kind": "better",
+          "fr": "Écran Projets : touchez une colonne d'un projet pour l'ouvrir directement sur cette colonne.",
+          "en": "Projects screen: tap one of a project's columns to open the project right on that column."
+        }
+      ]
+    },
+    {
+      "version": 215,
+      "date": "2026-12-04",
+      "items": [
+        {
+          "kind": "fix",
+          "fr": "Ordinateur : une carte ouverte avec une longue description défile de nouveau jusqu'à la fin.",
+          "en": "Computer: an open card with a long description scrolls all the way to the end again."
+        }
+      ]
+    },
+    {
+      "version": 214,
+      "date": "2026-12-04",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Projets : les filtres montrent le nombre de cartes de chaque étiquette.",
+          "en": "Projects: the filters show how many cards carry each label."
+        }
+      ]
+    },
+    {
+      "version": 213,
+      "date": "2026-12-04",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Assistants IA : « Modifier » une connexion pour changer son niveau ou ses listes. Retirer des accès est libre ; en donner plus demande de vous reconfirmer.",
+          "en": "AI assistants: “Edit” a connection to change its level or its lists. Removing access is free; granting more asks you to confirm again."
+        }
+      ]
+    },
+    {
+      "version": 211,
+      "date": "2026-12-04",
+      "items": [
+        {
+          "kind": "new",
+          "admin": true,
+          "fr": "Connexion par un fournisseur d'identité (Authelia, Authentik, Pocket ID…) : bouton « Se connecter avec … », désactivé au départ. Une personne inconnue fait une demande de compte que l'Admin valide.",
+          "en": "Sign-in through an identity provider (Authelia, Authentik, Pocket ID…): a “Sign in with …” button, disabled by default. An unknown person sends an account request that the Admin approves."
+        },
+        {
+          "kind": "new",
+          "admin": true,
+          "fr": "L'Admin peut désactiver la connexion par mot de passe, pour tous ou compte par compte.",
+          "en": "The Admin can disable password sign-in, for everyone or account by account."
+        }
+      ]
+    },
+    {
+      "version": 210,
+      "date": "2026-12-04",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Rappels : jusqu'à deux rappels par tâche, carte ou rendez-vous, avec les mêmes choix partout et un rappel « Personnalisé… ».",
+          "en": "Reminders: up to two reminders per task, card or appointment, with the same choices everywhere and a “Custom…” reminder."
+        },
+        {
+          "kind": "new",
+          "fr": "Un assistant IA peut lire vos listes, ajouter, cocher et modifier des éléments (priorité, échéance, rayon, magasin).",
+          "en": "An AI assistant can read your lists, and add, check and edit items (priority, due date, aisle, store)."
+        },
+        {
+          "kind": "new",
+          "fr": "Un assistant IA peut aussi créer une liste, la régler et la mettre à la corbeille, et reprendre un article déjà coché au lieu d'en créer un second.",
+          "en": "An AI assistant can also create a list, change its settings and move it to the trash, and reuse an item already checked instead of adding a second one."
+        }
+      ]
+    },
+    {
+      "version": 208,
+      "date": "2026-12-04",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Tâches qui se répètent : chaque jour, semaine, mois ou an, « le 1er lundi du mois », « le dernier vendredi »…",
+          "en": "Repeating tasks: every day, week, month or year, “the 1st Monday of the month”, “the last Friday”…"
+        },
+        {
+          "kind": "better",
+          "fr": "Répétition « Tous les N jours, semaines, mois ou ans », pour les tâches comme pour les rendez-vous.",
+          "en": "Repeat “Every N days, weeks, months or years”, for tasks and appointments alike."
+        }
+      ]
+    },
+    {
+      "version": 207,
+      "date": "2026-12-04",
+      "items": [
+        {
+          "kind": "fix",
+          "fr": "Téléphone : le clavier ne s'ouvre plus tout seul, seulement quand vous touchez un champ, et l'écran ne saute plus quand il s'ouvre ou se ferme.",
+          "en": "Phone: the keyboard no longer opens on its own, only when you tap a field, and the screen no longer jumps when it opens or closes."
+        },
+        {
+          "kind": "fix",
+          "fr": "Téléphone : hauteur de l'écran juste sur Android, barre du haut fixe sur iPhone, plus de zoom par double appui.",
+          "en": "Phone: correct screen height on Android, fixed top bar on iPhone, no more zoom on double tap."
+        }
+      ]
+    },
+    {
+      "version": 205,
+      "date": "2026-12-03",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Téléphone : une barre de menu en bas de l'écran et une loupe flottante. Option « Barre de menu sur l'Accueil » dans Réglages › Accueil.",
+          "en": "Phone: a menu bar at the bottom of the screen and a floating search button. “Menu bar on Home” option in Settings › Home."
+        },
+        {
+          "kind": "better",
+          "fr": "La flèche « ‹ » en haut à gauche ramène toujours à l'écran parent, d'où que vous veniez.",
+          "en": "The “‹” arrow at the top left always takes you to the parent screen, wherever you came from."
+        }
+      ]
+    },
+    {
+      "version": 203,
+      "date": "2026-12-02",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Accueil à la carte : chaque tuile en « Moitié » ou « Pleine largeur », avec le contenu de votre choix (listes choisies, projets, agenda).",
+          "en": "Home your way: each tile in “Half” or “Full width”, with the content you choose (chosen lists, projects, agenda)."
+        },
+        {
+          "kind": "new",
+          "fr": "Un « + » dans le titre des tuiles de l'Accueil pour ajouter vite une liste, une note, un rendez-vous ou une carte.",
+          "en": "A “+” in the title of Home tiles to quickly add a list, a note, an appointment or a card."
+        }
+      ]
+    },
+    {
+      "version": 200,
+      "date": "2026-12-01",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "« Échéances » devient « Agenda », avec des rendez-vous à partager, qui peuvent se répéter et avoir des rappels.",
+          "en": "“Deadlines” becomes “Agenda”, with appointments you can share, which can repeat and have reminders."
+        },
+        {
+          "kind": "new",
+          "fr": "Agenda : vue « Calendrier » du mois avec des repères par jour, et le détail du jour choisi en dessous.",
+          "en": "Agenda: a monthly “Calendar” view with markers for each day, and the chosen day's details below."
+        }
+      ]
+    },
+    {
+      "version": 195,
+      "date": "2026-12-01",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Un assistant IA peut aussi lire et écrire vos notes, travailler dans vos projets (colonnes, cartes, étiquettes, commentaires) et gérer vos rendez-vous de l'Agenda.",
+          "en": "An AI assistant can also read and write your notes, work in your projects (columns, cards, labels, comments) and manage your Agenda appointments."
+        }
+      ]
+    },
+    {
+      "version": 191,
+      "date": "2026-12-01",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Dictée vocale : activez-la dans Réglages › Fonctions, puis dictez un élément de liste ou une note rapide avec le micro. Rien n'est ajouté avant « + ».",
+          "en": "Voice dictation: enable it in Settings › Features, then dictate a list item or a quick note with the microphone. Nothing is added before “+”."
+        }
+      ]
+    },
+    {
+      "version": 187,
+      "date": "2026-11-26",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Un écran rassemble les tâches et cartes datées, avec « Les miennes », et des pastilles signalent ce qui est en retard (rouge) ou pour aujourd'hui (verte).",
+          "en": "One screen gathers dated tasks and cards, with “Mine”, and badges show what is overdue (red) or due today (green)."
+        },
+        {
+          "kind": "new",
+          "fr": "Réglages › Fonctions : chacun active ou désactive Notes, Projets, Agenda et Dictée. Rien n'est effacé : tout revient en réactivant.",
+          "en": "Settings › Features: everyone can enable or disable Notes, Projects, Agenda and Dictation. Nothing is deleted: everything comes back when you enable it again."
+        },
+        {
+          "kind": "better",
+          "fr": "Cette fonction peut être désactivée dans Réglages › Fonctions.",
+          "en": "This feature can be disabled in Settings › Features."
+        }
+      ]
+    },
+    {
+      "version": 186,
+      "date": "2026-11-25",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Projets : options « Priorité » et « Échéances » pour chaque projet, et réglages du projet en deux onglets, Projet et Étiquettes.",
+          "en": "Projects: “Priority” and “Deadlines” options for each project, and project settings in two tabs, Project and Labels."
+        },
+        {
+          "kind": "new",
+          "fr": "Tuile « Projets » de l'Accueil au choix : mes cartes, mes projets ou un projet.",
+          "en": "“Projects” tile on Home, your choice: my cards, my projects or one project."
+        }
+      ]
+    },
+    {
+      "version": 184,
+      "date": "2026-11-25",
+      "items": [
+        {
+          "kind": "new",
+          "admin": true,
+          "fr": "Comptes invités : un troisième rôle, « Invité », discret, qui ne voit que ce qu'on partage avec lui.",
+          "en": "Guest accounts: a third role, “Guest”, kept discreet, who only sees what is shared with them."
+        },
+        {
+          "kind": "new",
+          "admin": true,
+          "fr": "L'Admin choisit, compte par compte, les fonctions autorisées : Listes, Notes, Projets, Agenda, assistants IA, et « Peut créer ses propres projets ».",
+          "en": "The Admin chooses, account by account, which features are allowed: Lists, Notes, Projects, Agenda, AI assistants, and “Can create their own projects”."
+        }
+      ]
+    },
+    {
+      "version": 177,
+      "date": "2026-11-25",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Projets : des tableaux à partager, avec des colonnes de couleur et des cartes à glisser. Activez-les dans Réglages › Fonctions.",
+          "en": "Projects: boards to share, with coloured columns and cards you can drag. Enable them in Settings › Features."
+        },
+        {
+          "kind": "new",
+          "fr": "Chaque carte peut avoir des personnes, une échéance, des rappels, une priorité, une description et des liens.",
+          "en": "Each card can have people, a due date, reminders, a priority, a description and links."
+        },
+        {
+          "kind": "new",
+          "fr": "Cartes : commentaires, historique, « Suivre » pour être prévenu, et « Cartes supprimées » pour les retrouver.",
+          "en": "Cards: comments, history, “Follow” to be notified, and “Deleted cards” to get them back."
+        }
+      ]
+    },
+    {
+      "version": 170,
+      "date": "2026-11-25",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Notes : étiquettes communes à toute la famille pour les ranger.",
+          "en": "Notes: labels shared by the whole family to sort them."
+        },
+        {
+          "kind": "new",
+          "fr": "Notes : mise en forme (titres, gras, puces, cases à cocher, liens) avec une barre de boutons, et note ouverte en grand sur ordinateur.",
+          "en": "Notes: formatting (headings, bold, bullets, checkboxes, links) with a button bar, and notes open full size on a computer."
+        }
+      ]
+    },
+    {
+      "version": 168,
+      "date": "2026-11-24",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Partagez une liste avec des personnes de Listo, en « Peut modifier » ou « Lecture seule », depuis une seule entrée « Partager ».",
+          "en": "Share a list with people on Listo, as “Can edit” or “Read only”, from a single “Share” entry."
+        },
+        {
+          "kind": "new",
+          "fr": "Dupliquez une liste, quittez une liste partagée, et choisissez une icône pour chaque liste.",
+          "en": "Duplicate a list, leave a shared list, and pick an icon for each list."
+        },
+        {
+          "kind": "new",
+          "fr": "Une seule « Corbeille » dans Réglages, avec un onglet par sorte (listes, notes, projets, rendez-vous) : 30 jours pour tout restaurer.",
+          "en": "A single “Trash” in Settings, with one tab per kind (lists, notes, projects, appointments): 30 days to restore anything."
+        }
+      ]
+    },
+    {
+      "version": 159,
+      "date": "2026-11-24",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Sur un ordinateur, Listo profite du grand écran : menu à gauche qui suit l'écran, réglages rangés comme sur le téléphone.",
+          "en": "On a computer, Listo makes use of the big screen: a left-hand menu that follows the screen, settings arranged as on the phone."
+        },
+        {
+          "kind": "new",
+          "fr": "Ordinateur : raccourcis clavier à une touche, que vous pouvez désactiver.",
+          "en": "Computer: one-key keyboard shortcuts, which you can disable."
+        }
+      ]
+    },
+    {
+      "version": 156,
+      "date": "2026-11-24",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Une aide complète dans l'application, en chapitres numérotés avec une recherche, aussi lisible en ligne sur le site du guide.",
+          "en": "Full help inside the app, in numbered chapters with a search, also readable online on the guide's website."
+        },
+        {
+          "kind": "new",
+          "fr": "Un Accueil à tuiles comme premier écran : Agenda, Listes, Notes, À offrir, Compte, Projets.",
+          "en": "A Home screen made of tiles as the first screen: Agenda, Lists, Notes, To give, Account, Projects."
+        },
+        {
+          "kind": "new",
+          "fr": "Réglages › Accueil : masquez des tuiles, changez leur ordre, ou désactivez l'Accueil pour choisir un autre premier écran.",
+          "en": "Settings › Home: hide tiles, change their order, or disable Home to choose another first screen."
+        },
+        {
+          "kind": "new",
+          "fr": "Nouveautés : des pastilles montrent ce qui a changé dans vos listes, et les éléments nouveaux sont mis en valeur.",
+          "en": "What's new: badges show what changed in your lists, and new items are highlighted."
+        },
+        {
+          "kind": "new",
+          "fr": "Page Notifications : tout ce qui vous concerne sur 30 jours ; glissez pour marquer comme lu. Réglages › Notifications range « Dans l'application » et « Sur cet appareil ».",
+          "en": "Notifications page: everything about you over 30 days; swipe to mark as read. Settings › Notifications groups “In the app” and “On this device”."
+        }
+      ]
+    },
+    {
+      "version": 151,
+      "date": "2026-11-23",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "« À offrir » rassemble tout ce que vous avez réservé dans les listes d'envies, avec une case « Acheté » que le bénéficiaire ne voit jamais. Aussi en tuile sur l'Accueil.",
+          "en": "“To give” gathers everything you have reserved in wish lists, with a “Bought” box the recipient never sees. Also as a tile on Home."
+        }
+      ]
+    },
+    {
+      "version": 148,
+      "date": "2026-11-23",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Notes : écrivez des notes enregistrées toute seules, sans jamais perdre un texte si deux personnes écrivent en même temps.",
+          "en": "Notes: write notes that save themselves, without ever losing text if two people write at the same time."
+        },
+        {
+          "kind": "new",
+          "fr": "Partagez une note en « Peut modifier » ou « Lecture seule », ou par un lien public en lecture seule. Épingle et sourdines propres à chacun.",
+          "en": "Share a note as “Can edit” or “Read only”, or through a read-only public link. Pin and mute settings belong to each person."
+        }
+      ]
+    },
+    {
+      "version": 138,
+      "date": "2026-11-21",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Assistants IA : autorisez un assistant comme Claude à accéder à Listo avec votre mot de passe et votre code ; l'écran « Assistants IA » montre les connexions et permet de les retirer.",
+          "en": "AI assistants: allow an assistant such as Claude to access Listo with your password and code; the “AI assistants” screen shows connections and lets you remove them."
+        }
+      ]
+    },
+    {
+      "version": 137,
+      "date": "2026-11-21",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Listes de courses : articles avec quantité, rangés par rayon ou par ordre alphabétique, avec des rayons propres à chaque magasin.",
+          "en": "Shopping lists: items with a quantity, sorted by aisle or alphabetically, with aisles specific to each store."
+        },
+        {
+          "kind": "better",
+          "fr": "Ajoutez plusieurs articles d'un coup, la quantité est lue dans le texte ; créez un magasin ou un rayon sans passer par l'Admin.",
+          "en": "Add several items at once, with the quantity read from the text; create a store or an aisle without going through the Admin."
+        }
+      ]
+    },
+    {
+      "version": 135,
+      "date": "2026-11-20",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Listo parle français et anglais : chacun choisit sa langue dans « Mon compte », interface et aide comprises.",
+          "en": "Listo speaks French and English: everyone picks their language in “My account”, interface and help included."
+        }
+      ]
+    },
+    {
+      "version": 121,
+      "date": "2026-11-18",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Ajoutez une photo à un article ; elle est réduite sur le téléphone et la position GPS est retirée. Touchez-la pour l'agrandir.",
+          "en": "Add a photo to an item; it is shrunk on the phone and its GPS location is removed. Tap it to enlarge it."
+        }
+      ]
+    },
+    {
+      "version": 120,
+      "date": "2026-11-17",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Notifications sur le téléphone : modifications, partages, envies, rappels et résumé du matin, avec un contenu discret par défaut.",
+          "en": "Phone notifications: changes, shares, wishes, reminders and a morning summary, with discreet content by default."
+        },
+        {
+          "kind": "better",
+          "fr": "« Couper les notifications » pour une liste précise, sans toucher aux autres.",
+          "en": "“Mute notifications” for one particular list, without affecting the others."
+        }
+      ]
+    },
+    {
+      "version": 119,
+      "date": "2026-11-17",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Listes de tâches : option « Sous-tâches » pour découper une tâche en étapes, et « Réordonner » pour ranger les tâches à la main.",
+          "en": "Task lists: a “Subtasks” option to break a task into steps, and “Reorder” to arrange tasks by hand."
+        }
+      ]
+    },
+    {
+      "version": 117,
+      "date": "2026-11-17",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Trois types de listes, plus simples que les anciennes catégories : courses, tâches et envies.",
+          "en": "Three list types, simpler than the old categories: shopping, tasks and wishes."
+        }
+      ]
+    },
+    {
+      "version": 108,
+      "date": "2026-11-15",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Accessibilité : chaque bouton a un nom lu par VoiceOver, et tout Listo s'utilise au clavier sur ordinateur.",
+          "en": "Accessibility: every button has a name read by VoiceOver, and all of Listo can be used with the keyboard on a computer."
+        },
+        {
+          "kind": "better",
+          "fr": "Sécurité renforcée contre l'injection de contenu malveillant dans les pages.",
+          "en": "Stronger security against malicious content being injected into pages."
+        }
+      ]
+    },
+    {
+      "version": 103,
+      "date": "2026-11-11",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Listes de tâches : priorité et échéance à activer liste par liste, avec une heure facultative ; une tâche passe « En retard » dès l'heure passée.",
+          "en": "Task lists: priority and due date to enable list by list, with an optional time; a task becomes “Overdue” as soon as the time has passed."
+        }
+      ]
+    },
+    {
+      "version": 101,
+      "date": "2026-11-11",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Listes de tâches : attribuez une tâche à une personne, à plusieurs, ou chacun son tour, avec « Passer cette fois » et la notification « C'est votre tour ».",
+          "en": "Task lists: assign a task to one person, to several, or take turns, with “Skip this time” and an “It's your turn” notification."
+        }
+      ]
+    },
+    {
+      "version": 99,
+      "date": "2026-11-11",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Listes de courses : « Souvent ajoutés » propose vos articles habituels, et Listo se souvient du nom et du rayon de chaque article.",
+          "en": "Shopping lists: “Often added” suggests your usual items, and Listo remembers each item's name and aisle."
+        }
+      ]
+    },
+    {
+      "version": 84,
+      "date": "2026-11-11",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Une interface pensée pour le téléphone, avec de grands boutons faciles à toucher et un thème clair, sombre ou automatique.",
+          "en": "An interface designed for the phone, with large buttons that are easy to tap and a light, dark or automatic theme."
+        }
+      ]
+    },
+    {
+      "version": 62,
+      "date": "2026-11-03",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Listes d'envies : réservez un cadeau ou participez, sans que le bénéficiaire ne le voie jamais.",
+          "en": "Wish lists: reserve a gift or chip in, without the recipient ever seeing it."
+        },
+        {
+          "kind": "new",
+          "fr": "Par le lien public, un proche sans compte peut aussi réserver. Une liste de courses ou de tâches peut devenir une liste d'envies.",
+          "en": "Through the public link, someone without an account can reserve too. A shopping or task list can be turned into a wish list."
+        }
+      ]
+    },
+    {
+      "version": 41,
+      "date": "2026-10-20",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Partagez une liste par un lien temporaire en lecture seule, avec un mot de passe si vous le souhaitez, pour quelqu'un qui n'a pas de compte.",
+          "en": "Share a list through a temporary read-only link, with a password if you wish, for someone who has no account."
+        }
+      ]
+    },
+    {
+      "version": 39,
+      "date": "2026-10-19",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Cherchez dans une liste ou dans Listes, triez vos listes, et voyez combien d'éléments sont faits (X/Y).",
+          "en": "Search within a list or in Lists, sort your lists, and see how many items are done (X/Y)."
+        }
+      ]
+    },
+    {
+      "version": 32,
+      "date": "2026-10-19",
+      "items": [
+        {
+          "kind": "new",
+          "admin": true,
+          "fr": "Administration : l'Admin crée, désactive et supprime les comptes, et gère les magasins, les rayons et les articles (onglet « Courses »).",
+          "en": "Administration: the Admin creates, disables and deletes accounts, and manages stores, aisles and items (“Shopping” tab)."
+        }
+      ]
+    },
+    {
+      "version": 17,
+      "date": "2026-10-18",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Listes de courses : photographiez un code-barres pour trouver le nom du produit, ou scannez un article pour le cocher en magasin.",
+          "en": "Shopping lists: take a photo of a barcode to find the product's name, or scan an item to check it off in the shop."
+        }
+      ]
+    },
+    {
+      "version": 5,
+      "date": "2026-10-18",
+      "items": [
+        {
+          "kind": "new",
+          "admin": true,
+          "fr": "L'Admin voit quand une nouvelle version de Listo est disponible.",
+          "en": "The Admin can see when a new version of Listo is available."
+        },
+        {
+          "kind": "better",
+          "fr": "Après une mise à jour, les téléphones passent tout seuls à la nouvelle version.",
+          "en": "After an update, phones switch to the new version on their own."
+        }
+      ]
+    },
+    {
+      "version": 3,
+      "date": "2026-10-17",
+      "items": [
+        {
+          "kind": "new",
+          "admin": true,
+          "fr": "Listo est prêt à installer sur votre propre serveur, avec des protections de sécurité renforcées pour être ouvert sur Internet.",
+          "en": "Listo is ready to install on your own server, with strengthened security protections so it can be opened to the Internet."
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "date": "2026-10-17",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Installez Listo sur votre téléphone et utilisez-le même sans réseau : vos changements partent dès que le réseau revient.",
+          "en": "Install Listo on your phone and use it even without a connection: your changes are sent as soon as the network is back."
+        },
+        {
+          "kind": "new",
+          "fr": "Les changements des autres s'affichent tout seuls, sans recharger la page.",
+          "en": "Other people's changes appear on their own, without reloading the page."
+        },
+        {
+          "kind": "new",
+          "fr": "Une liste de courses pour plusieurs magasins : chaque article a son magasin.",
+          "en": "One shopping list for several stores: each item has its own store."
+        },
+        {
+          "kind": "new",
+          "fr": "Chacun a son compte, protégé par un mot de passe, avec la double authentification par code en option.",
+          "en": "Everyone has their own account, protected by a password, with optional two-factor authentication by code."
+        }
+      ]
+    }
+  ]
+}

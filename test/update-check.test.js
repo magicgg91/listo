@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { startTestApp, setupAdmin, addUser, login } from './helpers.js';
 import { loadConfig } from '../server/config.js';
-import { createUpdateCheck, fetchGithub, latestCommitFrom, RUNS_PATH, CACHE_MS, FORCE_MS } from '../server/update-check.js';
+import { createUpdateCheck, fetchGithub, latestCommitFrom, RUNS_PATH, CACHE_MS, FORCE_MS, changelogPath } from '../server/update-check.js';
 import fr from '../public/js/i18n/fr.js';
 
 const INSTALLED = '3a1b2c4d5e6f708192a3b4c5d6e7f8091a2b3c4d';
@@ -44,33 +44,37 @@ test('update-check : refusé sans connexion (401) et aux comptes non Admin (403)
   assert.equal(github.calls.length, 0, 'aucune demande à GitHub pour eux');
 });
 
-test('update-check : nouvelle version disponible, puis à jour ; cinq champs seulement, jamais en cache', async (t) => {
+test('update-check : nouvelle version disponible, puis à jour ; six champs seulement, jamais en cache', async (t) => {
   let latest = NEWER;
   const { app, check, github } = await adminApp(t, { reply: () => runs(latest) });
   const res = await check();
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(res.body, { current: INSTALLED, latest: NEWER, upToDate: false, checkedAt: '2026-10-16T12:00:00.000Z', state: 'ok' });
-  assert.deepEqual(github.calls, [RUNS_PATH]);
+  // (« upcoming » : le journal de la version suivante, demandé une fois avec
+  // elle ; ce faux GitHub ne le donne pas : null, sans erreur)
+  assert.deepEqual(res.body, { current: INSTALLED, latest: NEWER, upToDate: false, checkedAt: '2026-10-16T12:00:00.000Z', state: 'ok', upcoming: null });
+  assert.deepEqual(github.calls, [RUNS_PATH, changelogPath(NEWER)]);
   assert.equal(RUNS_PATH, '/repos/magicgg91/listo/actions/workflows/docker.yml/runs?branch=main&status=success&per_page=1');
 
   latest = INSTALLED;
   app.clock.now += CACHE_MS;
   const after = await check();
-  assert.deepEqual(after.body, { current: INSTALLED, latest: INSTALLED, upToDate: true, checkedAt: '2026-10-16T13:00:00.000Z', state: 'ok' });
+  assert.deepEqual(after.body, { current: INSTALLED, latest: INSTALLED, upToDate: true, checkedAt: '2026-10-16T13:00:00.000Z', state: 'ok', upcoming: null });
+  // À jour : le journal n'est pas demandé
+  assert.deepEqual(github.calls, [RUNS_PATH, changelogPath(NEWER), RUNS_PATH]);
 });
 
-test('update-check : une seule demande à GitHub par heure, quel que soit le nombre de visites', async (t) => {
+test('update-check : une seule vérification par heure (deux demandes à GitHub avec le journal), quel que soit le nombre de visites', async (t) => {
   const { app, check, github } = await adminApp(t);
   await Promise.all([check(), check(), check()]); // visites simultanées
   for (let i = 0; i < 5; i++) {
     app.clock.now += 11 * 60 * 1000; // 55 minutes en tout
     assert.equal((await check()).body.state, 'ok');
   }
-  assert.equal(github.calls.length, 1);
+  assert.equal(github.calls.length, 2);
   app.clock.now += 5 * 60 * 1000; // une heure après la demande
   await check();
-  assert.equal(github.calls.length, 2);
+  assert.equal(github.calls.length, 4);
 });
 
 test('update-check : « Vérifier maintenant » force une demande, une fois par minute au plus', async (t) => {
@@ -78,14 +82,14 @@ test('update-check : « Vérifier maintenant » force une demande, une fois par 
   await check();
   await check(true);
   await check(true);
-  assert.equal(github.calls.length, 1, 'moins d\'une minute : la réponse gardée');
+  assert.equal(github.calls.length, 2, 'moins d\'une minute : la réponse gardée');
   app.clock.now += FORCE_MS;
   const res = await check(true);
-  assert.equal(github.calls.length, 2);
+  assert.equal(github.calls.length, 4);
   assert.equal(res.body.checkedAt, '2026-10-16T12:01:00.000Z');
   await check(true);
   await check();
-  assert.equal(github.calls.length, 2);
+  assert.equal(github.calls.length, 4);
 });
 
 test('update-check : pannes et réponses inattendues → « indisponible », jamais une erreur', async (t) => {
@@ -105,7 +109,7 @@ test('update-check : pannes et réponses inattendues → « indisponible », jam
     const { check } = await adminApp(t, { reply });
     const res = await check();
     assert.equal(res.status, 200, name);
-    assert.deepEqual(res.body, { current: INSTALLED, latest: null, upToDate: null, checkedAt: '2026-10-16T12:00:00.000Z', state: 'indisponible' }, name);
+    assert.deepEqual(res.body, { current: INSTALLED, latest: null, upToDate: null, checkedAt: '2026-10-16T12:00:00.000Z', state: 'indisponible', upcoming: null }, name);
   }
 });
 
@@ -131,14 +135,14 @@ test('update-check : LISTO_UPDATE_CHECK=off → aucune demande à GitHub', async
   assert.equal(loadConfig({ LISTO_UPDATE_CHECK: ' OFF ' }).updateCheck, false);
   assert.equal(loadConfig({ LISTO_UPDATE_CHECK: 'on' }).updateCheck, true);
   const { check, github } = await adminApp(t, { config: { updateCheck: false } });
-  assert.deepEqual((await check()).body, { current: INSTALLED, latest: null, upToDate: null, checkedAt: null, state: 'desactive' });
+  assert.deepEqual((await check()).body, { current: INSTALLED, latest: null, upToDate: null, checkedAt: null, state: 'desactive', upcoming: null });
   assert.deepEqual((await check(true)).body.state, 'desactive');
   assert.equal(github.calls.length, 0);
 });
 
 test('update-check : commit installé « non précisé » → « developpement », aucune demande', async (t) => {
   const { check, github } = await adminApp(t, { config: { commit: null } });
-  assert.deepEqual((await check(true)).body, { current: null, latest: null, upToDate: null, checkedAt: null, state: 'developpement' });
+  assert.deepEqual((await check(true)).body, { current: null, latest: null, upToDate: null, checkedAt: null, state: 'developpement', upcoming: null });
   assert.equal(github.calls.length, 0);
 });
 

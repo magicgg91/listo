@@ -22,7 +22,7 @@
 // cela n'est montré aux autres comptes, aux assistants IA ni sur le lien
 // public, et rien n'est écrit dans les journaux.
 
-import { normalizeHome, homeChangeProblem, applyHomeChange, homeOptionsToKeep } from '../public/js/home-tiles.js';
+import { normalizeHome, homeChangeProblem, applyHomeChange, homeOptionsToKeep, projectsTileTakesOver } from '../public/js/home-tiles.js';
 
 // Texte JSON gardé, lu sans jamais lever d'erreur (texte abîmé : rien)
 function parsed(text) {
@@ -88,13 +88,19 @@ export function createHome(db) {
     const before = homeFor(userId);
     const problem = homeChangeProblem(change, before);
     if (problem) return { problem };
-    if (change.projectsTile?.mode === 'project') checkProject?.(change.projectsTile.projectId);
     // Tuiles Projets en plus (10 décembre 2026) : envoyées toutes ensemble ;
-    // seul un projet nouvellement choisi est vérifié (une tuile restée sur un
-    // projet que la personne ne voit plus n'empêche pas d'en ajouter une autre)
+    // seul un projet nouvellement choisi pour CETTE tuile est vérifié (une
+    // tuile restée sur un projet que la personne ne voit plus n'empêche pas
+    // d'en ajouter une autre ; ce projet ne passe pas sur une autre tuile)
     for (const [name, choice] of Object.entries(change.projectsTiles ?? {})) {
       if (choice.mode === 'project' && before.projectsTiles[name]?.projectId !== choice.projectId) checkProject?.(choice.projectId);
     }
+    // Tuile « Projets » de base : de même, sauf quand elle reprend le projet
+    // d'une tuile en plus retirée par la même modification (retirer la
+    // première tuile : la suivante prend sa place avec son projet)
+    const base = change.projectsTile;
+    if (base?.mode === 'project' && before.projectsTile.projectId !== base.projectId
+      && !projectsTileTakesOver(before, change)) checkProject?.(base.projectId);
     if (change.listsTile) checkLists?.(change.listsTile.listIds);
     const next = applyHomeChange(before, change);
     // Ordre de départ et rien de masqué : rien à garder (vide)

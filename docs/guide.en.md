@@ -188,9 +188,10 @@ The complete Listo manual, the same as the app's “Help” page (Settings › �
 - [10.6 I can't sign in](#faq-connexion)
 - [10.7 Two-factor authentication: locked out](#faq-double-auth)
 - [10.8 The secret key was lost](#cle-perdue)
-- [10.9 Knowing a new version exists](#version)
-- [10.10 A typo keeps coming back in the suggestions](#faq-suggestion)
-- [10.11 Wish list: a participant has left](#faq-orphelin)
+- [10.9 The changelog: what has changed in Listo](#quoi-de-neuf)
+- [10.10 Knowing a new version exists](#version)
+- [10.11 A typo keeps coming back in the suggestions](#faq-suggestion)
+- [10.12 Wish list: a participant has left](#faq-orphelin)
 
 </details>
 
@@ -219,7 +220,7 @@ Accounts are created by the Admin, the person who manages Listo: there's no publ
 - In French or English, as each person chooses in “My account” ([5.21 Language: French or English](#langue)); this help is available in both languages too.
 - The Notifications page (the bell on Home) keeps what Listo tells you about. Notifications on your phone or computer are optional: disabled by default on the server, then enabled by each person on their own devices ([6. Notifications](#notifications)).
 - No payments: for a group gift, Listo shows who's chipping in, never how much.
-- No data is sent anywhere other than your server, with four exceptions you can disable: checking for a new version (GitHub, [10.9 Knowing a new version exists](#version)), the name of a scanned product (Open Food Facts, [operations guide in the repository, in French](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)), notifications, turned off by default (the device's notification service sees the time, the size and the device, never the text: [6.7 What Apple, Google, Mozilla and Microsoft see](#notif-confidentialite)), and voice dictation, disabled at first (your voice goes to Apple's, Google's or Microsoft's recognition service, never to Listo: [5.7 Dictate instead of typing](#dictee)). If you connect an AI assistant (Claude, for example), the content of the lists and notes you allow is sent to it when you ask it something ([9. AI assistants (MCP)](#claude)).
+- No data is sent anywhere other than your server, with four exceptions you can disable: checking for a new version (GitHub, [10.10 Knowing a new version exists](#version)), the name of a scanned product (Open Food Facts, [operations guide in the repository, in French](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)), notifications, turned off by default (the device's notification service sees the time, the size and the device, never the text: [6.7 What Apple, Google, Mozilla and Microsoft see](#notif-confidentialite)), and voice dictation, disabled at first (your voice goes to Apple's, Google's or Microsoft's recognition service, never to Listo: [5.7 Dictate instead of typing](#dictee)). If you connect an AI assistant (Claude, for example), the content of the lists and notes you allow is sent to it when you ask it something ([9. AI assistants (MCP)](#claude)).
 
 <a id="types"></a>
 
@@ -445,7 +446,7 @@ The `environment:` part of the file, as shipped (the commented-out lines, starti
 | `LISTO_LANG` | not set: `fr` | Default language, `fr` or `en`: the one used by an account set to “Automatic” when the browser doesn't give a known language, and for that account's notifications. Any other value: Listo doesn't start and explains why in `docker logs`. |
 | `LISTO_CURRENCY` | not set: `EUR` | Currency for wish prices, as a three-letter code (`EUR`, `USD`, `CHF`, `GBP`…), with two decimals. Only the display changes: prices already entered are not converted. Any other value: Listo doesn't start and explains why in `docker logs`. |
 | `LISTO_COMMIT` | set by the image | Installed version, shown in Settings › “About”. Don't fill it in. |
-| `LISTO_UPDATE_CHECK` | not set: on | `off` disables the update check on GitHub ([10.9 Knowing a new version exists](#version)). |
+| `LISTO_UPDATE_CHECK` | not set: on | `off` disables the update check on GitHub ([10.10 Knowing a new version exists](#version)). |
 | `LISTO_PRODUCT_LOOKUP` | not set: on | `off` disables scan mode: button hidden, no more requests to Open Food Facts ([operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_PRODUCT_CONTACT` | not set | Optional: contact email address or web address sent to Open Food Facts ([operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_MCP` | not set: off | `on` turns on access for AI assistants, for example Claude ([9.17 Turn on access on the server](#mcp-serveur)). Any other value: off. |
@@ -929,7 +930,7 @@ In an item's details, “Add a photo” takes a photo or picks one. It is made s
 
 ### 5.12 Getting around: Home, Agenda
 
-Listo opens on “Home” (unless you have disabled it, see below): ‘Hello’ and your first name, today's date, the status badge and the notification bell (with the number of unread ones: [6.1 The Notifications page](#notif-page)), then tiles that show at a glance what is waiting. They work offline and update by themselves.
+Listo opens on “Home” (unless you have disabled it, see below): ‘Hello’ and your first name, today's date, the status badge and the notification bell (with the number of unread ones: [6.1 The Notifications page](#notif-page)), then tiles that show at a glance what is waiting. Tapping a tile anywhere other than its rows and its “+” does the same as its title: it opens its screen. They work offline and update by themselves.
 
 - “Agenda” tile, first and full width on the phone: “Overdue”, “Today” and “Later” side by side, each with its number of tasks above it, the same as in the “Agenda” (with its “All” or “Mine” choice). A number opens the “Agenda” at that spot, in the “List” view; with no task to do: “No due tasks”. Below, “Today's appointments”: today's next two appointments, with their time and place ([5.13 Appointments](#rendez-vous)). That is the tile at first: what it counts and what it shows below can be chosen (see below). Its “+”, at the end of the title, opens the “New appointment” sheet for today, without leaving Home. It is not there if you have disabled the “Agenda” (see below).
 - “Lists” tile: one row per type of list you have (“Shopping”, “Tasks”, “Wishes”), with the number of lists, and a blue dot if one of them has new updates. The tile's title opens “Lists” on “All”; a row opens “Lists” on that type; with no list: “No lists”. Its “+”, at the end of the title, opens “New list” over Home (the cross takes you back to Home). Or, if you prefer, up to four chosen lists (see below).
@@ -954,12 +955,12 @@ Settings, “Home” (the first row of “General”) sets up the Home screen fo
 
 - “Preview”: Home in miniature, with its tiles in their order and width. Two “Half” tiles in a row share a line; a “Half” tile alone on its line takes the full width (a dotted outline shows it, with “Alone on its row: takes the full width”). On a computer, the “Preview” draws the computer's grid, in three columns: a tile stretched to leave no gap has a dotted outline on its extra columns, with “Stretched to leave no gap”.
 - “Tiles shown”: one row per tile, with a summary of its choices below (‘Full width · Appointments and tasks · Next 3’). The switch, on the right, hides or shows the tile (“To give” only appears anyway when you have reserved a gift). Without the menu bar on Home, the “Account” tile is always shown (greyed-out switch): it is the tile that leads to Settings. Enabling “Menu bar on Home” hides it straight away, since the bar leads to Settings; you can show it again. Disabling the bar brings it back, in its place. If all tiles are hidden, Home says “No tiles shown”, with “Choose tiles”, which opens this setting.
-- Tap the row itself (not its switch): the tile's sheet opens (“Agenda tile”, “Lists tile”…), and each choice applies straight away. They all start with “Width”: “Half” or “Full width”. At first, “Agenda”, “To give” and “Projects” are full width, “Lists”, “Notes” and “Account” half: the Home screen as before. On a computer, “Half” takes one column and “Full width” two, in the three-column grid (whatever the width of the window), always in the order you chose. Never a gap: when a two-column tile doesn't fit at the end of a row, the tile before it stretches to the end and the two-column tile starts the next row; the last tile of the last row stretches the same way to the end, even a “Half” tile on its own. A tile two columns wide or more shows what a full-width tile shows. At first, in three columns: “Agenda” and “Lists”, then “Notes” and “To give”, then “Account” and “Projects”.
+- Tap the row itself (not its switch): the tile's sheet opens (“Agenda tile”, “Lists tile”…), and each choice applies straight away; “OK”, at the bottom, closes the sheet. They all start with “Width”: “Half” or “Full width”. At first, “Agenda”, “To give” and “Projects” are full width, “Lists”, “Notes” and “Account” half: the Home screen as before. On a computer, “Half” takes one column and “Full width” two, in the three-column grid (whatever the width of the window), always in the order you chose. Never a gap: when a two-column tile doesn't fit at the end of a row, the tile before it stretches to the end and the two-column tile starts the next row; the last tile of the last row stretches the same way to the end, even a “Half” tile on its own. A tile two columns wide or more shows what a full-width tile shows. At first, in three columns: “Agenda” and “Lists”, then “Notes” and “To give”, then “Account” and “Projects”.
 - “Agenda” tile: “Show” “Appointments” and “Tasks and cards” (at least one of the two); “The three numbers”, to enable or disable; “Below”: “Nothing”, “Today's appointments” (at first), or “The next ones”, 2, 3 or 5, appointments, tasks and cards mixed, by date and time, with the day at the start of the second line (‘Today · Dr Martin's office’, ‘Thu, Nov 26 · Jules-Ferry school’). With “Appointments” only, the numbers become “Today”, “Tomorrow” and “Later” (an appointment is never overdue). With “Tasks and cards” only, they count only tasks and cards, and “Today's appointments” becomes “Today's tasks”. With “Nothing” below, the three numbers stay shown. At half width, the three numbers are one under the other, and each row below fits on one line. The “Agenda” number in the menu bar, the morning summary and the “Agenda” screen don't change.
 - “Lists” tile: “By type” (Shopping, Tasks, Wishes; at first) or “Chosen lists”: tick up to four of your lists; the tile shows them in the order of the “Lists” screen, each with its icon and the number of things left. A list you no longer see disappears from the tile; when none is left, the tile goes back to “By type”.
 - “Notes” and “To give” tiles: how many rows, 2, 3 or 5 (at first, three notes, five on a computer, where there are always two more; and three gifts). “Account” tile: the width only.
 - “Projects” tile (when you have enabled projects): after the width, what the tile shows. “My cards” (the default): your three most urgent cards, across all projects. “My projects”: one row per project, most recent activity first, with the number of cards, those for you and those overdue (in red), or “read only”; beyond three projects, the first two and “All projects”. “One project”, chosen from the list of your projects: the tile's title is its name (it opens the project), then its columns with their number of cards (on two lines at most, ‘+2’ for the others) and your two most urgent cards in that project; tapping a column opens the project on that column (on a computer, it scrolls into view), ‘+2’ opens the project; with no card for you in that project, all its columns are shown. If you can create cards there (not with “Read only”), a “+” at the end of the title (read ‘New card in House projects’) opens the project on its first column, with the add field ready and the cursor in it. “My cards” and “My projects” have no “+”. If you no longer see that project (left, deleted, projects disabled), the tile goes back to “My cards” on its own. At half width: two cards (or two projects), shorter.
-- Several “Projects” tiles: below the tiles, “Add a Projects tile” adds one, up to six in all, each with its own content and width; its sheet opens straight away, on the first free choice. “My cards” and “My projects” go on one tile each, and each “One project” tile shows a different project: a choice already taken by another tile is greyed out, with “Already on another tile”. With several tiles, the row of a “One project” tile carries the project's name. An added tile is hidden, moved and set up like the others; “Remove this tile”, at the bottom of its sheet, removes it (the first “Projects” tile cannot be removed, it is hidden). If you no longer see a tile's project, it shows “My cards” when no other tile shows them, otherwise it is hidden (“Project no longer available: tile hidden” in Settings).
+- Several “Projects” tiles: below the tiles, “Add a Projects tile” adds one, up to six in all, each with its own content and width; its sheet opens straight away, on the first free choice. “My cards” and “My projects” go on one tile each, and each “One project” tile shows a different project: a choice already taken by another tile is greyed out, with “Already on another tile”. With several tiles, the row of a “One project” tile carries the project's name. An added tile is hidden, moved and set up like the others. As long as there is more than one “Projects” tile, each one can be removed, the first one included, with “Remove”, at the bottom of its sheet next to “OK”, or with the bin on its row; when you remove the first one, the next one takes its place. When only one is left, it can no longer be removed: its switch hides it. If you no longer see a tile's project, it shows “My cards” when no other tile shows them, otherwise it is hidden (“Project no longer available: tile hidden” in Settings).
 - “Reorder”: drag a tile by its handle, or use the up and down arrows; “Done” closes this mode. Home follows this order; on the phone, a “Half” tile left alone on its row takes the full width (on a computer, it shares the row when it fits). At first: “Agenda”, “Lists” and “Notes”, “To give”, “Account”, then “Projects”.
 - “Show the Home screen” disabled: Listo opens on the “First screen” you chose (“Agenda” when it is enabled, “Lists”, “Notes”, or “Projects” when they are enabled; “Lists” at first), and the “Home” button leaves the menu bar (“Menu bar on Home” is then hidden; your choice is kept). The notification bell then moves to the top of the “Agenda”, “Lists” and “Notes” ([6.1 The Notifications page](#notif-page)). On a computer, the “Home” entry of the menu on the left goes away, and the logo leads to the first screen you chose.
 
@@ -1532,7 +1533,7 @@ Settings, “Administration” (visible only to an Admin).
 - Can: manage accounts, stores, aisles, items and note labels, and set up sign-in with an identity provider; see whether a new version exists (Settings › “About”).
 - Can't: see the content, the name or the members of other people's lists. An Admin sees a list only if it's shared with them, with the permission chosen by its owner. The same goes for notes ([5.14 Notes](#notes)) and projects ([7.9 Sharing a project, the four roles](#projets-roles)).
 - Other accounts' AI assistant connections: see [9.12 See, edit and disconnect an AI assistant](#claude-connexions).
-- Finding out that a new version exists: [10.9 Knowing a new version exists](#version).
+- Finding out that a new version exists: [10.10 Knowing a new version exists](#version).
 
 <a id="creer"></a>
 
@@ -1580,7 +1581,7 @@ A wish list gathers gift ideas for one person, the recipient. The people close t
 - If the list is for another account, that person is automatically part of it, with “Can edit”: they add their wishes themselves. In “Share with people”, their row is checked, “Recipient · Can edit”, and can't be unchecked.
 - A wish has a name and, if you want, a link (“Open link”), an “Approximate price” (in the currency set on the server, euros by default), a note and a photo.
 - Checking a wish moves it to “Received”: only the recipient and the owner can do this; reservations are no longer shown there.
-- When the list is for someone else, its owner sees who's chipping in and can “Remove” a participant or “Release” the wish (for example if someone has left the list). On a list for yourself (“Me”), nobody can remove a participant who has left ([10.11 Wish list: a participant has left](#faq-orphelin)).
+- When the list is for someone else, its owner sees who's chipping in and can “Remove” a participant or “Release” the wish (for example if someone has left the list). On a list for yourself (“Me”), nobody can remove a participant who has left ([10.12 Wish list: a participant has left](#faq-orphelin)).
 - A wish list can't be copied (“Duplicate” isn't offered in its menu).
 
 <a id="lien-public"></a>
@@ -2001,9 +2002,21 @@ Without a copy of `secrets/secret.key`, Listo creates a new key at startup. List
 - public links already created still work, but their address can no longer be shown again: stop them and create new ones;
 - this time, keep a copy of the new key ([3.7 Keep the secret key safe](#cle)).
 
+<a id="quoi-de-neuf"></a>
+
+### 10.9 The changelog: what has changed in Listo
+
+Settings › “About” › “Changelog” shows what each Listo update brought, the most recent at the top: one section per update, with its date, and a badge on each line, “New”, “Improved” or “Fixed”. “Your version” marks the update installed on your server.
+
+After an update, Home shows the “Listo has been updated” banner once: “See the changelog” opens “Changelog”, the cross closes it (on all your devices). Until you open “Changelog”, the “Changelog” badge stays on the “About” line in Settings. A new account doesn't see the banner.
+
+Lines marked “Admin” are shown to the Admin only (they only concern administration). When a newer version exists but isn't installed yet, the Admin also sees, at the top of “Changelog”, what it brings ([10.10 Knowing a new version exists](#version)).
+
+Not to be confused with “What's new” ([5.18 What's new](#nouveautes)), which shows what the others have added or changed in your lists, notes and projects. “Changelog” can also be read offline.
+
 <a id="version"></a>
 
-### 10.9 Knowing a new version exists
+### 10.10 Knowing a new version exists
 
 In Settings, the “About” line shows the installed version, or the “Update” badge when a newer version exists. Tap it: on the “About” page, on the version line, the Admin sees the status of the check:
 
@@ -2012,16 +2025,16 @@ In Settings, the “About” line shows the installed version, or the “Update�
 - “Couldn't check”: GitHub didn't answer. No consequence: Listo works normally;
 - the refresh button, at the end of the line, asks again right away (once a minute at most).
 
-It's the server (not the phone) that asks GitHub, at most once an hour, with no account or token, which is the latest commit whose image was built. Listo never updates itself. Other accounts only see the version. To disable the check: `LISTO_UPDATE_CHECK=off` in `docker-compose.yml` (the line is already there, commented out), then `docker compose up -d`.
+It's the server (not the phone) that asks GitHub, at most once an hour, with no account or token, which is the latest commit whose image was built. Listo never updates itself. Other accounts only see the version. When a new version exists, “Changelog” also shows the Admin what it brings, read from that version's log on GitHub ([10.9 The changelog: what has changed in Listo](#quoi-de-neuf)). To disable the check: `LISTO_UPDATE_CHECK=off` in `docker-compose.yml` (the line is already there, commented out), then `docker compose up -d`.
 
 <a id="faq-suggestion"></a>
 
-### 10.10 A typo keeps coming back in the suggestions
+### 10.11 A typo keeps coming back in the suggestions
 
 The Admin: Settings, “Administration”, “Shopping” tab, “Items”. Search for the name and “Correct”: Listo says how many items and in how many shopping lists it will be corrected, then corrects it everywhere (if it already exists, the two are merged). “Remove” only takes it out of the suggestions, without touching the lists. A corrected or removed name can come back if someone types it again.
 
 <a id="faq-orphelin"></a>
 
-### 10.11 Wish list: a participant has left
+### 10.12 Wish list: a participant has left
 
 A relative reserved, then left the list or had their account disabled: they remain a participant. On a list created for someone else, the owner sees them and can “Remove” them, or “Release” the whole wish. On a ‘for me’ list, nobody can (the owner is the recipient and doesn't see reservations, that's on purpose): the other participants can only open or close the reservation. If the relative was only disabled, the Admin can turn their account back on long enough for them to “Leave”; otherwise, delete the wish and create it again.

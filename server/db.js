@@ -1530,6 +1530,21 @@ export const MIGRATIONS = [
   (db) => {
     db.exec('ALTER TABLE account_requests ADD COLUMN link_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;');
   },
+
+  // Migration 63 (10 décembre 2026) : journal « Quoi de neuf »
+  // (public/changelog.json, server/changelog.js). Pour chaque compte, le
+  // numéro de la dernière mise à jour vue dans « Quoi de neuf »
+  // (changelog_seen) et celui du bandeau de l'Accueil fermé
+  // (changelog_dismissed). Les comptes existants partent de 0 : ils verront
+  // une fois tout le journal comme nouveau ; un compte créé ensuite reçoit
+  // la dernière mise à jour à sa première synchronisation (vide jusque-là).
+  (db) => {
+    db.exec(`
+      ALTER TABLE users ADD COLUMN changelog_seen INTEGER CHECK (changelog_seen IS NULL OR changelog_seen >= 0);
+      ALTER TABLE users ADD COLUMN changelog_dismissed INTEGER CHECK (changelog_dismissed IS NULL OR changelog_dismissed >= 0);
+      UPDATE users SET changelog_seen = 0, changelog_dismissed = 0;
+    `);
+  },
 ];
 
 // Migration 60 : la table card_events recréée pour accepter les types

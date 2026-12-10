@@ -73,6 +73,16 @@ export default {
       ],
     },
     {
+      id: 'quoi-de-neuf',
+      title: 'The changelog: what has changed in Listo',
+      blocks: [
+        'Settings › “About” › “Changelog” shows what each Listo update brought, the most recent at the top: one section per update, with its date, and a badge on each line, “New”, “Improved” or “Fixed”. “Your version” marks the update installed on your server.',
+        'After an update, Home shows the “Listo has been updated” banner once: “See the changelog” opens “Changelog”, the cross closes it (on all your devices). Until you open “Changelog”, the “Changelog” badge stays on the “About” line in Settings. A new account doesn\'t see the banner.',
+        'Lines marked “Admin” are shown to the Admin only (they only concern administration). When a newer version exists but isn\'t installed yet, the Admin also sees, at the top of “Changelog”, what it brings ([[version]]).',
+        'Not to be confused with “What\'s new” ([[nouveautes]]), which shows what the others have added or changed in your lists, notes and projects. “Changelog” can also be read offline.',
+      ],
+    },
+    {
       id: 'version',
       title: 'Knowing a new version exists',
       blocks: [
@@ -83,7 +93,7 @@ export default {
           '“Couldn\'t check”: GitHub didn\'t answer. No consequence: Listo works normally;',
           'the refresh button, at the end of the line, asks again right away (once a minute at most).',
         ] },
-        'It\'s the server (not the phone) that asks GitHub, at most once an hour, with no account or token, which is the latest commit whose image was built. Listo never updates itself. Other accounts only see the version. To disable the check: `LISTO_UPDATE_CHECK=off` in `docker-compose.yml` (the line is already there, commented out), then `docker compose up -d`.',
+        'It\'s the server (not the phone) that asks GitHub, at most once an hour, with no account or token, which is the latest commit whose image was built. Listo never updates itself. Other accounts only see the version. When a new version exists, “Changelog” also shows the Admin what it brings, read from that version\'s log on GitHub ([[quoi-de-neuf]]). To disable the check: `LISTO_UPDATE_CHECK=off` in `docker-compose.yml` (the line is already there, commented out), then `docker compose up -d`.',
       ],
     },
     {

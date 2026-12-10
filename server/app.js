@@ -39,6 +39,8 @@ import { labelRoutes } from './routes/labels.js';
 import { publicRoutes } from './routes/public.js';
 import { createBackups } from './backup.js';
 import { createUpdateCheck, fetchGithub } from './update-check.js';
+import { loadChangelog } from './changelog.js';
+import { newestVersion } from '../public/js/changelog.js';
 import { createProductLookup, fetchProduct } from './products.js';
 import { productRoutes } from './routes/products.js';
 import { referenceRoutes } from './routes/references.js';
@@ -217,7 +219,8 @@ export function createApp({
   // Sauvegarde nocturne de la base (voir backup.js)
   ctx.backups = createBackups({ db, dir: backupDir, now, audit: ctx.audit });
   // Vérification de mise à jour sur GitHub (Admin, voir update-check.js)
-  ctx.updates = createUpdateCheck({ config, now, request: githubRequest });
+  // (et, pour « Quoi de neuf », ce qu'apporte la version suivante)
+  ctx.updates = createUpdateCheck({ config, now, request: githubRequest, installed: newestVersion(loadChangelog()) });
   // Nom d'un produit à partir de son code-barres (mode scan, voir products.js)
   ctx.products = createProductLookup({ config, now, request: productRequest });
   // Autorisation OAuth pour les assistants IA (voir oauth.js). Le service existe

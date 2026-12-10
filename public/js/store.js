@@ -24,6 +24,7 @@ import { aislesForStore, offeredAisles, rematchAisle } from './aisles.js';
 import { NOTE_TITLE_MAX, NOTE_BODY_MAX } from './notes.js';
 import { cleanLabelIds } from './labels.js';
 import { normalizeHome, homeChangeProblem, applyHomeChange } from './home-tiles.js';
+import { changelogChangeProblem, applyChangelogChange } from './changelog.js';
 import { normalizeFeatures, featuresChangeProblem, applyFeaturesChange, notesOn, projectsOn, listsOn, deadlinesFeatureOn } from './features.js';
 import { emptyProjects, projectsSnapshot, projectsFromSnapshot, loadProjects, applyProjectOp, PROJECT_OP_TYPES } from './project-store.js';
 import { emptyAppointments, appointmentsSnapshot, appointmentsFromSnapshot, loadAppointments, applyAppointmentOp, APPOINTMENT_OP_TYPES } from './appointment-store.js';
@@ -56,6 +57,10 @@ export function emptyState() {
     // sur tous mes appareils ; valeurs de départ avant la première
     // synchronisation (Accueil affiché, toutes les tuiles, ordre de départ)
     home: normalizeHome(null),
+    // Mon « Quoi de neuf » (changelog.js) : { latest, date, seen, dismissed },
+    // donné par la synchronisation ; null avant la première (ni bandeau ni
+    // pastille)
+    changelog: null,
     // Mon réglage « Fonctions » (Réglages › Fonctions, features.js), de
     // même ; valeurs de départ : tout est utilisé. Ce sont les fonctions
     // UTILISÉES (autorisées par l'Admin et allumées), calculées par le serveur
@@ -150,6 +155,7 @@ export function toSnapshot(state, savedAt = new Date().toISOString()) {
     users: state.users,
     news: state.news,
     home: state.home,
+    changelog: state.changelog,
     features: state.features,
     allowed: state.allowed,
     reservations: state.reservations,
@@ -184,6 +190,7 @@ export function fromSnapshot(snapshot) {
     // (copie d'avant le réglage « Accueil » : valeurs de départ, remplacées
     // à la synchronisation suivante)
     state.home = normalizeHome(snapshot.home);
+    state.changelog = cleanChangelogState(snapshot.changelog);
     // (copie d'avant le réglage « Fonctions » : tout est utilisé)
     state.features = normalizeFeatures(snapshot.features);
     // (copie d'avant les fonctions autorisées : inconnues, données par la
@@ -257,6 +264,7 @@ export function loadSync(state, data) {
   if (data.users) state.users = data.users;
   if (data.news) state.news = data.news;
   if (data.home) state.home = normalizeHome(data.home);
+  if (data.changelog) state.changelog = cleanChangelogState(data.changelog);
   if (data.features) state.features = normalizeFeatures(data.features);
   if (data.allowed) state.allowed = { ...data.allowed };
   loadNotes(state, data, { full: true });
@@ -308,6 +316,8 @@ export function mergeSync(state, data) {
   if (data.news) state.news = data.news;
   // Réglage « Accueil » : de même
   if (data.home) state.home = normalizeHome(data.home);
+  // « Quoi de neuf » : de même
+  if (data.changelog) state.changelog = cleanChangelogState(data.changelog);
   // Réglage « Fonctions » : de même. Projets rallumés (sur un autre
   // appareil, ou autorisés de nouveau par l'Admin), notes autorisées de
   // nouveau : tout recharger, le serveur n'en envoyait rien
@@ -478,6 +488,12 @@ export function applyOp(state, op, { user, now, hint = {} } = {}) {
     case 'account.home':
       if (homeChangeProblem(op, state.home)) return;
       state.home = applyHomeChange(state.home, op);
+      return;
+    // « Quoi de neuf » (mêmes règles que le serveur, changelog.js) : la
+    // page ouverte ou le bandeau fermé, effet tout de suite, hors ligne compris
+    case 'account.changelog':
+      if (!state.changelog || changelogChangeProblem(op)) return;
+      state.changelog = applyChangelogChange(state.changelog, op, state.changelog.latest);
       return;
     // Réglage « Fonctions » (mêmes règles que le serveur, features.js) :
     // effet tout de suite, hors ligne compris
@@ -1625,4 +1641,13 @@ export function knownItemForEan(state, ean, { exceptListId = null } = {}) {
     if (!best || (item.updatedAt ?? '') > (best.updatedAt ?? '')) best = item;
   }
   return best;
+}
+
+// « Quoi de neuf » reçu ou gardé : trois entiers positifs ou nuls et la
+// date de la dernière mise à jour, sinon null (ni bandeau ni pastille)
+function cleanChangelogState(value) {
+  const ok = (n) => Number.isInteger(n) && n >= 0;
+  if (!value || !ok(value.latest) || !ok(value.seen) || !ok(value.dismissed)) return null;
+  const date = typeof value.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.date) ? value.date : null;
+  return { latest: value.latest, date, seen: value.seen, dismissed: value.dismissed };
 }

@@ -2,6 +2,10 @@
 // Chaque nom commence par « accueil. ».
 
 export default {
+  // Bandeau « Listo a été mis à jour » (« Quoi de neuf », 10 décembre 2026)
+  'accueil.miseAJour.titre': 'Listo a été mis à jour',
+  'accueil.miseAJour.voir': 'Voir ce qui change',
+  'accueil.miseAJour.fermer': 'Fermer ce message',
   // En-tête : « Bonjour Gabriel », puis la date du jour (format.js)
   'accueil.bonjour': 'Bonjour {name}',
   // Toutes les tuiles masquées (barre de menu sur l'Accueil)

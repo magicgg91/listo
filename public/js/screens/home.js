@@ -101,6 +101,8 @@ import { bell } from '../bell.js';
 import { shownTiles, tileLayout, firstScreen, fullTiles, normalizeHome, notesShown, giftsShown, pcTileSpans, PC_COLUMNS, tileQuickAdds, baseTile } from '../home-tiles.js';
 import { openAppointmentForm } from './appointment.js';
 import { t } from '../i18n.js';
+import { changelogNews } from '../changelog.js';
+import * as actions from '../actions.js';
 
 // --- Morceaux d'une tuile (balisage de design/accueil-notes) ---
 
@@ -696,6 +698,29 @@ function pcLayout(names, home) {
   return pcTileSpans(names, fullTiles(home), PC_COLUMNS).map(({ name, span }) => ({ name, span, wide: span >= 2 }));
 }
 
+// Bandeau « Listo a été mis à jour · Voir ce qui change » (« Quoi de neuf »,
+// décisions du propriétaire du 10 décembre 2026, kit 16.74 .home-update) :
+// en tête des tuiles, une fois par mise à jour qui a une ligne pour ce
+// compte (changelogNews : ni la page ouverte, ni le bandeau fermé depuis).
+// « Voir ce qui change » ouvre la page (qui marque tout comme vu) ; la croix
+// ferme le bandeau sur tous les appareils (account.changelog { dismissed },
+// file d'attente, hors ligne compris). Jamais de curseur posé.
+function updateBanner() {
+  const state = app.data.changelog;
+  if (!changelogNews(state).banner) return null;
+  return h('section', { class: 'card home-update', 'aria-labelledby': 'accueil-mise-a-jour' },
+    h('span', { class: 'home-update__icon', 'aria-hidden': 'true' }, icon('star')),
+    h('div', { class: 'home-update__body' },
+      h('h2', { class: 'home-update__title', id: 'accueil-mise-a-jour' }, t('accueil.miseAJour.titre')),
+      h('button', { class: 'home-update__link', type: 'button', 'data-key': 'quoi-de-neuf', onClick: () => navigate('changelog') }, t('accueil.miseAJour.voir'))),
+    h('button', {
+      class: 'icon-btn home-update__close', type: 'button', 'data-key': 'fermer-mise-a-jour',
+      'aria-label': t('accueil.miseAJour.fermer'),
+      // (jamais de focus posé par l'Accueil : test/focus.test.js)
+      onClick: () => actions.setChangelog({ dismissed: state.latest }),
+    }, icon('close', 'icon--sm')));
+}
+
 export function renderHome(onLeave) {
   const pc = isDesktop();
   // Relais du « + » et des pastilles de « Un projet » jamais laissés en
@@ -779,7 +804,7 @@ export function renderHome(onLeave) {
     const hint = welcomeHint(shownFeatures(), allowedNow());
     // Aucune tuile (toutes masquées, la barre de menu sur l'Accueil) : une
     // phrase et le chemin vers Réglages › Accueil
-    replace(tiles, hint ? welcomeCard(hint) : null, present.length || hint ? present.map(([, el]) => el) : noTiles());
+    replace(tiles, updateBanner(), hint ? welcomeCard(hint) : null, present.length || hint ? present.map(([, el]) => el) : noTiles());
     // Pastilles des colonnes de la tuile « Un projet » : deux lignes au plus
     tiles.querySelectorAll('.tile__cols').forEach(fitChips);
     fit.update();

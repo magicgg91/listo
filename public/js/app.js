@@ -42,6 +42,7 @@ import { createPcSide } from './screens/pc-side.js';
 import { renderList } from './screens/list.js';
 import { openListFormPanel } from './screens/list-form.js';
 import { renderSettings, renderAbout, renderPassword, renderTwoFactor } from './screens/settings.js';
+import { renderChangelog } from './screens/changelog.js';
 import { renderAccount } from './screens/account.js';
 import { renderAdmin, renderAdminAccount } from './screens/admin.js';
 import { renderHelp } from './screens/help.js';
@@ -1007,6 +1008,7 @@ function show(route) {
     case 'settings': mount(() => renderSettings()); break;
     case 'account': mount((onLeave) => renderAccount(onLeave)); break;
     case 'about': mount(() => renderAbout()); break;
+    case 'changelog': mount(() => renderChangelog()); break;
     // Session ouverte avec le fournisseur d'identité : mot de passe et double authentification
     // gérés chez le fournisseur d'identité ; ces écrans mènent à « Mon compte »
     case 'password':

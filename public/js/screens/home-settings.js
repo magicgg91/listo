@@ -47,7 +47,7 @@
 //   2026) : sous les tuiles, « Ajouter une tuile Projets » (six au plus en
 //   tout) ajoute une tuile au premier choix libre, juste après la dernière
 //   tuile Projets, et ouvre sa feuille ; dans la feuille d'une tuile en
-//   plus, « Retirer cette tuile ». Un choix déjà sur une autre tuile
+//   plus, « Retirer ». Un choix déjà sur une autre tuile
 //   Projets est grisé, avec « Déjà sur une autre tuile » (home-tiles.js,
 //   projectsChoicesTaken). Avec plus d'une tuile Projets, l'« Aperçu » et
 //   « Réordonner » les nomment par leur contenu (« Projets · Mes cartes »).
@@ -70,7 +70,7 @@ import { screenAllowed } from '../features.js';
 import { projectsInOrder } from './projects.js';
 import {
   normalizeHome, applyHomeChange, ALWAYS_SHOWN, accountLocked, tilesFor, startScreens, firstScreen, mergeTileOrder, shownTiles, tileLayout, layoutRows, fullTiles, tileWidth,
-  pcTileSpans, pcRows, PC_COLUMNS, baseTile, projectsTileNames, projectsTileChoice, projectsChoicesTaken, addProjectsTileChange, removeProjectsTileChange, PROJECTS_TILES_MAX,
+  pcTileSpans, pcRows, PC_COLUMNS, baseTile, projectsTileNames, projectsTileChoice, projectsChoicesTaken, addProjectsTileChange, removeProjectsTileChange, projectsTileRemovable, PROJECTS_TILES_MAX,
   TILE_WIDTHS, AGENDA_NEXT, TILE_COUNTS, LISTS_TILE_MAX,
 } from '../home-tiles.js';
 import { agendaTileShown } from '../agenda-tile.js';
@@ -186,10 +186,38 @@ export function renderHomeSettings(onLeave = () => {}) {
         // Passage à la ligne seulement entre deux morceaux du résumé
         h('span', { class: 'row__sub' }, parts.map((part, i) => [i ? ' ' : null, h('span', { class: 'home-sum__part' }, i < parts.length - 1 ? `${part} ·` : part)]))),
       icon('chev-r', 'icon--sm')),
+      // Tuile Projets : une corbeille la retire d'un appui (10 décembre 2026,
+      // demande du propriétaire ; aussi « Retirer » dans sa feuille), sur
+      // toutes les tuiles Projets tant qu'il y en a plus d'une ; la dernière
+      // qui reste se masque seulement, par son interrupteur.
+      removable(name) ? h('button', {
+        class: 'icon-btn home-row__remove', type: 'button', 'data-key': `retirer-${name}`,
+        'aria-label': t('reglages.accueil.projets.retirerNom', { name: tileName(home, name) }),
+        'data-pc-tip': t('reglages.accueil.projets.retirer'),
+        onClick: () => removeTile(name),
+      }, icon('trash', 'icon--sm')) : null,
       h('span', { class: 'row__sep', 'aria-hidden': 'true' }),
       info.sub ? h('span', { class: 'visually-hidden', id: `accueil-${key}-aide` }, info.sub(home)) : null,
       toggle);
   };
+
+  // Une tuile Projets se retire tant qu'il y en a plus d'une (la dernière
+  // se masque seulement, par son interrupteur ; règle projectsTileRemovable)
+  const removable = (name) => projectsTileRemovable(app.data.home, name);
+  // Retirer une tuile Projets : par la file d'attente, annoncé, puis
+  // l'écran redessiné ; le focus va sur « Ajouter une tuile Projets » (la
+  // ligne n'existe plus). Rend false quand il n'y avait rien à retirer.
+  // (depuis la feuille : pas de focus posé derrière elle, sa fermeture
+  // s'en charge)
+  async function removeTile(name, { fromSheet = false } = {}) {
+    const change = removeProjectsTileChange(app.data.home, name);
+    if (!change) return false;
+    await actions.setHome(change);
+    announce(t('reglages.accueil.projets.retiree'));
+    if (!fromSheet) focusAfterDraw = ['[data-key="ajouter-projets"]'];
+    draw(true);
+    return true;
+  }
 
   // Résumé des choix d'une tuile, en morceaux (« Pleine largeur »,
   // « Rendez-vous et tâches », « 3 prochains »), tel qu'il s'affiche
@@ -381,25 +409,30 @@ export function renderHomeSettings(onLeave = () => {}) {
       gifts: () => countSheet('giftsTile', 'reglages.accueil.offrir.combien', t('reglages.accueil.offrir.detail')),
       account: () => [sheetHint(TILE_INFO.account.sub(app.data.home))],
     }[name]();
-    // Une tuile Projets en plus se retire (la tuile « Projets » de base se
-    // masque seulement, par son interrupteur)
+    // Une tuile Projets se retire tant qu'il y en a plus d'une
     let sheet = null;
-    const remove = name !== 'projects' ? h('div', { class: 'home-sheet__sec' }, h('button', {
-      class: 'btn btn--secondary btn--block', type: 'button', 'data-key': 'retirer',
+    const remove = removable(name) ? h('button', {
+      // (texte court « Retirer » sur la ligne de « OK » ; le lecteur d'écran
+      // lit le nom entier, « Retirer cette tuile »)
+      class: 'btn btn--secondary', type: 'button', 'data-key': 'retirer', 'aria-label': t('reglages.accueil.projets.retirer'),
       onClick: async () => {
-        const change = removeProjectsTileChange(app.data.home, name);
-        if (!change) return;
-        await actions.setHome(change);
-        announce(t('reglages.accueil.projets.retiree'));
         // (redessiné tout de suite : à la fermeture, le focus va sur
         // « Ajouter une tuile Projets »)
-        draw(true);
-        sheet?.close();
+        if (await removeTile(name, { fromSheet: true })) sheet?.close();
       },
-    }, icon('trash', 'icon--sm'), t('reglages.accueil.projets.retirer'))) : null;
+    }, icon('trash', 'icon--sm'), t('reglages.accueil.projets.retirer.court')) : null;
+    // « OK » en bas (10 décembre 2026, demande du propriétaire) : chaque
+    // choix est déjà enregistré au moment où on le touche ; ce bouton ferme
+    // la feuille, pour qu'on ne cherche pas comment valider. Sur la même
+    // ligne que « Retirer » (une seule ligne de boutons)
+    const done = h('button', {
+      class: 'btn btn--primary', type: 'button', 'data-key': 'ok',
+      onClick: () => sheet?.close(),
+    }, t('reglages.accueil.tuile.ok'));
+    const buttons = h('div', { class: 'home-sheet__sec home-sheet__actions' }, remove, done);
     sheet = openSheet({
       title: projects ? t('reglages.accueil.projets.titre') : t('reglages.accueil.tuile.titre', { name: TILE_INFO[name].name() }),
-      content: [widthSection(name, home), content, remove],
+      content: [widthSection(name, home), content, buttons],
       scroll: true,
       pc: 'modal',
       size: 'sm',

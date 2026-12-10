@@ -36,6 +36,7 @@ const TABLE = [
   [route('projectTrash', { id: 'p1' }), route('project', { id: 'p1' })],
   [route('account'), route('settings')],
   [route('about'), route('settings')],
+  [route('changelog'), route('about')],
   [route('password'), route('account')],
   [route('twoFactor'), route('account')],
   [route('claudeConnections'), route('account')],

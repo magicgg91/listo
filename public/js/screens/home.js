@@ -90,7 +90,7 @@ import { setPcListType } from './pc-side.js';
 import { sortedNotes, titleOf, openQuickNote } from './notes.js';
 import { projectsInOrder, openNewProject, compareNames } from './projects.js';
 import { myCards, urgentCards, projectUnread, columnCounts } from '../project-view.js';
-import { projectsTileShown, projectRows, projectTileCards, chipsShown, TILE_ROWS, HALF_TILE_ROWS } from '../projects-tile.js';
+import { projectsTilesShown, projectRows, projectTileCards, chipsShown, TILE_ROWS, HALF_TILE_ROWS } from '../projects-tile.js';
 import { cardDue, cardIsNew } from './project.js';
 import { nowTime, timeLabel } from '../due-time.js';
 import { isNoteUnread } from '../store.js';
@@ -98,7 +98,7 @@ import { computeGifts, recentGifts, hasGifts } from '../gifts.js';
 import { openGift, forLabel } from './gifts.js';
 import { lockWhenFits } from '../scroll-lock.js';
 import { bell } from '../bell.js';
-import { shownTiles, tileLayout, firstScreen, fullTiles, normalizeHome, notesShown, giftsShown, pcTileSpans, PC_COLUMNS, tileQuickAdds } from '../home-tiles.js';
+import { shownTiles, tileLayout, firstScreen, fullTiles, normalizeHome, notesShown, giftsShown, pcTileSpans, PC_COLUMNS, tileQuickAdds, baseTile } from '../home-tiles.js';
 import { openAppointmentForm } from './appointment.js';
 import { t } from '../i18n.js';
 
@@ -467,16 +467,21 @@ function giftsTile() {
 // HALF_TILE_ROWS). withQuick : le « + » de « Un projet » (seulement pour
 // qui peut y créer des cartes, home-tiles.js, tileQuickAdds) ; jamais en
 // « Mes cartes » ni en « Mes projets ».
-function projectsTile(wide, withQuick = false) {
+// Plusieurs tuiles Projets (décision du propriétaire du 10 décembre 2026) :
+// shown est ce que montre CETTE tuile (projects-tile.js, projectsTilesShown ;
+// null : rien) ; first : c'est la première tuile Projets montrée (sans
+// aucun projet, elle seule dit « Aucun projet »).
+function projectsTile(wide, shown, withQuick = false, first = true) {
+  if (!shown) return null;
   const projects = projectsInOrder();
   const open = () => navigate('projects');
   if (!projects.length) {
+    if (!first) return null;
     return tile(t('accueil.projets'), 'kanban', open,
       // (« Nouveau projet » : seulement avec « Peut créer ses propres
       // projets », case de l'Admin)
       [emptyText(t('accueil.projets.aucun')), canCreateProjects() ? rowsOf([addRow(t('accueil.projets.nouveau'), () => openNewProject())]) : null]);
   }
-  const shown = projectsTileShown(app.data.home, app.data);
   if (shown.mode === 'projects') return myProjectsTile(open, wide);
   if (shown.mode === 'project') return oneProjectTile(shown.project, wide, withQuick);
   return myCardsTile(projects, open, wide);
@@ -735,24 +740,39 @@ export function renderHome(onLeave) {
     // colonnes, et la tuile d'avant s'étire pour ne laisser aucun trou
     // (pcTileSpans). Le contenu suit la largeur qu'elle a vraiment.
     const home = app.data.home;
-    const names = shownTiles(home, shownFeatures()).filter((name) => name !== 'gifts' || hasGifts(app.data, app.user.id));
+    // (une tuile Projets qui ne montre rien, projectsTilesShown, ou une de
+    // plus sans aucun projet : pas de place prise)
+    const projectsNow = Object.fromEntries(projectsTilesShown(home, app.data));
+    const anyProject = projectsInOrder().length > 0;
+    const firstShown = Object.keys(projectsNow).find((name) => projectsNow[name] && !normalizeHome(home).hidden.includes(name));
+    const names = shownTiles(home, shownFeatures()).filter((name) => (name !== 'gifts' || hasGifts(app.data, app.user.id))
+      && (baseTile(name) !== 'projects' || (projectsNow[name] && (anyProject || name === firstShown))));
     const layout = pc ? pcLayout(names, home) : tileLayout(names, fullTiles(home));
     // « + » des tuiles (2 décembre 2026) : seulement ce que la personne
     // peut faire (home-tiles.js, tileQuickAdds)
-    const quick = tileQuickAdds({
+    // (une règle par tuile Projets : celle de son projet en « Un projet »)
+    const quickFor = (project = null) => tileQuickAdds({
       features: shownFeatures(),
       appointments: appointmentsOn(app.data, app.user?.role),
-      project: projectsTileShown(home, app.data).project,
+      project,
     });
+    const quick = quickFor();
+    // Tuiles Projets (une ou plusieurs) : ce que chacune montre
+    const projectsShown = projectsNow;
+    const firstProjects = names.find((name) => baseTile(name) === 'projects' && projectsShown[name]);
+    const projectsBuild = (name) => (wide) => {
+      const shown = projectsShown[name];
+      return projectsTile(wide, shown, quickFor(shown?.project).projects, name === firstProjects);
+    };
     const build = {
       deadlines: (wide) => deadlinesTile(wide, quick.deadlines),
       lists: () => listsTile(pc, quick.lists),
       gifts: giftsTile,
       notes: () => notesTile(pc, quick.notes),
       account: accountTile,
-      projects: (wide) => projectsTile(wide, quick.projects),
     };
-    const present = layout.map(({ name, wide, span }) => [name, build[name](wide), wide, span]).filter(([, el]) => el);
+    const buildOf = (name) => (baseTile(name) === 'projects' ? projectsBuild(name) : build[name]);
+    const present = layout.map(({ name, wide, span }) => [name, buildOf(name)(wide), wide, span]).filter(([, el]) => el);
     if (pc) present.forEach(([, el, , span]) => { if (span > 1) el.classList.add(`tile--span${span}`); });
     else present.forEach(([, el, wide]) => el.classList.toggle('tile--wide', wide));
     // Aucune fonction utilisée : l'invitation en tête (access.js, welcomeHint)

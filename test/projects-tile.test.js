@@ -318,7 +318,9 @@ test('copie locale : choix appliqué tout de suite, hors ligne compris (mêmes r
 test('Accueil : les trois contenus de la tuile, textes posés sans HTML, rien demandé au serveur', () => {
   const home = code('public/js/screens/home.js');
   assert.doesNotMatch(home, /innerHTML|insertAdjacentHTML|outerHTML|\.focus\(/);
-  assert.match(home, /const shown = projectsTileShown\(app\.data\.home, app\.data\);\s*if \(shown\.mode === 'projects'\) return myProjectsTile\(open, wide\);\s*if \(shown\.mode === 'project'\) return oneProjectTile\(shown\.project, wide, withQuick\);\s*return myCardsTile\(projects, open, wide\);/);
+  // (plusieurs tuiles Projets, 10 décembre 2026 : « shown » est ce que montre
+  // CETTE tuile, calculé une fois pour toutes par projectsTilesShown)
+  assert.match(home, /if \(!shown\) return null;[\s\S]*?if \(shown\.mode === 'projects'\) return myProjectsTile\(open, wide\);\s*if \(shown\.mode === 'project'\) return oneProjectTile\(shown\.project, wide, withQuick\);\s*return myCardsTile\(projects, open, wide\);/);
   // « Mes cartes » : trois cartes (deux courtes en « Moitié », Accueil à la
   // carte) ; « Un projet » : sans le nom du projet
   assert.match(home, /urgentCards\(app\.data, app\.user\.id, todayKey\(\), nowTime\(\), wide \? TILE_ROWS : HALF_TILE_ROWS\)/);
@@ -350,17 +352,19 @@ test('Réglages › Accueil : ligne « Projets » à deux zones, feuille « Tuil
   // (Accueil à la carte, 1er décembre 2026 : chaque ligne de tuile a ces
   // deux zones, et sa feuille ; celle des Projets commence par « Largeur »)
   assert.match(screen, /class: 'row__open', type: 'button', 'aria-haspopup': 'dialog', 'data-key': `open-\$\{name\}`,\s*'aria-label': t\('reglages\.accueil\.tuile\.ouvrir', \{ name: info\.name\(\), summary: parts\.join\(' · '\) \}\),/);
-  assert.match(screen, /case 'projects': return \[width, choiceText\(home\)\];/);
-  assert.match(screen, /projects: projectsSheet,/);
-  assert.match(screen, /content: \[widthSection\(name\), content\],/);
-  assert.match(screen, /actions\.setHome\(\{ projectsTile: mode === 'project' \? \{ mode, projectId \} : \{ mode \} \}\);/);
+  // (plusieurs tuiles Projets, 10 décembre 2026 : chacune a sa feuille ;
+  // la tuile de base écrit projectsTile, les autres projectsTiles)
+  assert.match(screen, /return baseTile\(name\) === 'projects' \? \[width, choiceText\(home, name\)\] : \[width\];/);
+  assert.match(screen, /const content = projects \? projectsSheet\(name, home\) : \{/);
+  assert.match(screen, /content: \[widthSection\(name, home\), content, remove\],/);
+  assert.match(screen, /const choice = mode === 'project' \? \{ mode, projectId \} : \{ mode \};[\s\S]{0,200}const tiles = \{ \.\.\.normalizeHome\(home\)\.projectsTiles, \.\.\.normalizeHome\(app\.data\.home\)\.projectsTiles \};\s*actions\.setHome\(name === 'projects' \? \{ projectsTile: choice \} : \{ projectsTiles: \{ \.\.\.tiles, \[name\]: choice \} \}\);/);
   // Choix exclusifs (role="radio", aria-checked), deux groupes nommés
   assert.match(screen, /h\('div', \{ class: 'group', role: 'radiogroup', 'aria-label': t\('reglages\.accueil\.projets\.choix'\) \}, modes\)/);
   assert.match(screen, /h\('div', \{ class: 'group', role: 'radiogroup', 'aria-labelledby': sectionId \}, projectRows\)/);
   assert.match(screen, /row\.setAttribute\('aria-checked', String\(on\)\);/);
   // Projets de la personne seulement (copie locale), et le choix affiché suit la règle de l'Accueil
   assert.match(screen, /const projects = projectsInOrder\(\);/);
-  assert.match(screen, /const shown = projectsTileShown\(home, app\.data\);/);
+  assert.match(screen, /const shown = projectsTileShown\(home, app\.data, name\);/);
   // « Un projet » sans carte pour moi : pas de pastille « +N », toutes les
   // colonnes restent visibles (fitChips ne cache rien sans elle)
   const homeScreen = code('public/js/screens/home.js');

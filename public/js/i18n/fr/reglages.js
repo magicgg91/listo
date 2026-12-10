@@ -70,6 +70,17 @@ export default {
   'reglages.accueil.projets.titre': 'Tuile Projets',
   'reglages.accueil.projets.choix': 'Contenu de la tuile',
   'reglages.accueil.projets.section': 'Projet',
+  // Plusieurs tuiles Projets (10 décembre 2026)
+  'reglages.accueil.projets.ajouter': 'Ajouter une tuile Projets',
+  'reglages.accueil.projets.ajouter.detail': 'Jusqu\'à {max}, chacune avec son contenu',
+  'reglages.accueil.projets.ajouter.max': '{max} tuiles Projets au plus',
+  'reglages.accueil.projets.ajouter.tousPris': 'Chaque choix est déjà sur une tuile',
+  'reglages.accueil.projets.ajoutee': 'Tuile Projets ajoutée',
+  'reglages.accueil.projets.retirer': 'Retirer cette tuile',
+  'reglages.accueil.projets.retiree': 'Tuile Projets retirée',
+  'reglages.accueil.projets.dejaPris': 'Déjà sur une autre tuile',
+  'reglages.accueil.projets.nomTuile': 'Projets · {choice}',
+  'reglages.accueil.projets.introuvable': 'Projet plus disponible : tuile cachée',
   // Accueil à la carte (1er décembre 2026, docs/cadrage-accueil-perso.md) :
   // « Aperçu », une ligne à deux zones par tuile, une feuille par tuile
   'reglages.accueil.apercu': 'Aperçu',

@@ -87,6 +87,7 @@ export default {
   'ops.accueilCompteToujours': 'La tuile Compte est toujours affichée sans la barre de menu sur l\'Accueil.',
   'ops.accueilBarreInvalide': 'Réglage de la barre de menu invalide.',
   'ops.accueilTuileProjetsInvalide': 'Contenu de la tuile Projets invalide : Mes cartes, Mes projets ou Un projet.',
+  'ops.accueilTuileProjetsEnDouble': 'Ce choix est déjà sur une autre tuile Projets.',
   'ops.accueilTuileInvalide': 'Réglage de la tuile invalide : largeur ou contenu inconnu.',
   'ops.fonctionInconnue': 'Fonction inconnue : seulement les notes et les projets.',
   // Fonctions autorisées par l'Admin (docs/cadrage-comptes.md, étape 2)

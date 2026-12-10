@@ -97,7 +97,9 @@ test('balisage : le « + » est un bouton à côté du titre (.tile__top), jamai
   assert.match(home, /class: 'tile__quick', type: 'button', 'aria-label': label, 'data-pc-tip': label, 'data-quick': key,/);
   assert.match(home, /h\('span', \{ class: 'tile__disc' \}, icon\('plus'\)\)/);
   // Chaque tuile reçoit son « + » de la règle, et seulement d'elle
-  assert.match(home, /const quick = tileQuickAdds\(\{\s*features: shownFeatures\(\),\s*appointments: appointmentsOn\(app\.data, app\.user\?\.role\),\s*project: projectsTileShown\(home, app\.data\)\.project,\s*\}\);/);
+  // (une règle par tuile Projets, 10 décembre 2026 : celle de son projet)
+  assert.match(home, /const quickFor = \(project = null\) => tileQuickAdds\(\{\s*features: shownFeatures\(\),\s*appointments: appointmentsOn\(app\.data, app\.user\?\.role\),\s*project,\s*\}\);/);
+  assert.match(home, /return projectsTile\(wide, shown, quickFor\(shown\?\.project\)\.projects, name === firstProjects\);/);
   assert.equal((home.match(/withQuick \? quickButton\(/g) ?? []).length, 4);
   // Agenda : la feuille « Nouveau rendez-vous » du jour, sur l'Accueil (aucun curseur)
   assert.match(home, /quickButton\('agenda', t\('accueil\.plus\.agenda'\), \(event\) => openAppointmentForm\(\{ date: todayKey\(\), returnTo: event\.currentTarget \}\), \{ dialog: true \}\)/);

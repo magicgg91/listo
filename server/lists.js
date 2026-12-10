@@ -1590,7 +1590,7 @@ export function createListService(ctx) {
       const change = {
         enabled: op.enabled, start: op.start, order: op.order, hidden: op.hidden, projectsTile: op.projectsTile,
         widths: op.widths, agendaTile: op.agendaTile, listsTile: op.listsTile, notesTile: op.notesTile, giftsTile: op.giftsTile,
-        tabbar: op.tabbar,
+        tabbar: op.tabbar, projectsTiles: op.projectsTiles,
       };
       const checkLists = (listIds) => {
         requireLists(user);

@@ -4,6 +4,8 @@
 // projets » ou « Un projet »), et, depuis le 1er décembre 2026 (« Accueil à
 // la carte », docs/cadrage-accueil-perso.md), la largeur de chaque tuile et
 // ce que montrent les tuiles Agenda, Listes, Notes et « À offrir », et,
+// depuis le 10 décembre 2026, les tuiles Projets en plus (« projectsTiles »
+// de home_options, sans migration ; six tuiles Projets au plus), et,
 // depuis le 3 décembre 2026 (docs/cadrage-barre-retour.md), la barre de
 // menu aussi sur l'Accueil (« tabbar » de home_options, sans migration ;
 // l'activer masque la tuile « Compte » d'office). Le même
@@ -44,7 +46,7 @@ export function homeFromRow(row) {
     enabled: row.home_enabled === 1, start: row.home_start, order: tiles?.order, hidden: tiles?.hidden,
     projectsTile: { mode: row.home_projects, projectId: row.home_project_id },
     widths: options?.widths, agendaTile: options?.agendaTile, listsTile: options?.listsTile, notesTile: options?.notesTile, giftsTile: options?.giftsTile,
-    tabbar: options?.tabbar,
+    tabbar: options?.tabbar, projectsTiles: options?.projectsTiles,
   });
 }
 
@@ -73,16 +75,26 @@ export function createHome(db) {
     // la tuile ne les reconnaîtrait pas)
     const tile = rawChange?.projectsTile;
     const lists = rawChange?.listsTile;
+    const extra = rawChange?.projectsTiles;
+    const lowered = (choice) => (typeof choice?.projectId === 'string' ? { ...choice, projectId: choice.projectId.toLowerCase() } : choice);
     const change = {
       ...rawChange,
       ...(typeof tile?.projectId === 'string' ? { projectsTile: { ...tile, projectId: tile.projectId.toLowerCase() } } : {}),
       ...(Array.isArray(lists?.listIds) && lists.listIds.every((listId) => typeof listId === 'string')
         ? { listsTile: { ...lists, listIds: lists.listIds.map((listId) => listId.toLowerCase()) } } : {}),
+      ...(extra && typeof extra === 'object' && !Array.isArray(extra)
+        ? { projectsTiles: Object.fromEntries(Object.entries(extra).map(([name, choice]) => [name, lowered(choice)])) } : {}),
     };
     const before = homeFor(userId);
     const problem = homeChangeProblem(change, before);
     if (problem) return { problem };
     if (change.projectsTile?.mode === 'project') checkProject?.(change.projectsTile.projectId);
+    // Tuiles Projets en plus (10 décembre 2026) : envoyées toutes ensemble ;
+    // seul un projet nouvellement choisi est vérifié (une tuile restée sur un
+    // projet que la personne ne voit plus n'empêche pas d'en ajouter une autre)
+    for (const [name, choice] of Object.entries(change.projectsTiles ?? {})) {
+      if (choice.mode === 'project' && before.projectsTiles[name]?.projectId !== choice.projectId) checkProject?.(choice.projectId);
+    }
     if (change.listsTile) checkLists?.(change.listsTile.listIds);
     const next = applyHomeChange(before, change);
     // Ordre de départ et rien de masqué : rien à garder (vide)

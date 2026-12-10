@@ -216,7 +216,7 @@ test('serveur : barre activée puis désactivée, Compte masquée d\'office et r
   assert.equal((await lea.get('/api/sync')).body.home.tabbar, true);
   assert.equal((await admin.get('/api/sync')).body.home.tabbar, false);
   // Le compte vient de la session (user.id), jamais de l'opération
-  assert.match(read('server/lists.js'), /giftsTile: op\.giftsTile,\s*tabbar: op\.tabbar,\s*\};/);
+  assert.match(read('server/lists.js'), /giftsTile: op\.giftsTile,\s*tabbar: op\.tabbar, projectsTiles: op\.projectsTiles,\s*\};/);
   assert.match(code('server/home.js'), /const before = homeFor\(userId\);\s*const problem = homeChangeProblem\(change, before\);/);
 });
 

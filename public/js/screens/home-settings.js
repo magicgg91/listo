@@ -529,7 +529,6 @@ export function renderHomeSettings(onLeave = () => {}) {
     const onMove = (moveEvent) => {
       if (!ghost) {
         if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 6) return;
-        pick.setPointerCapture?.(moveEvent.pointerId);
         const box = tileEl.getBoundingClientRect();
         ghost = tileEl.cloneNode(true);
         ghost.classList.add('home-preview__ghost');
@@ -548,9 +547,9 @@ export function renderHomeSettings(onLeave = () => {}) {
       repaint();
     };
     const finish = () => {
-      pick.removeEventListener('pointermove', onMove);
-      pick.removeEventListener('pointerup', finish);
-      pick.removeEventListener('pointercancel', finish);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', finish);
+      window.removeEventListener('pointercancel', finish);
       if (!ghost) return;
       ghost.remove();
       tileEl.classList.remove('is-placeholder');
@@ -562,9 +561,11 @@ export function renderHomeSettings(onLeave = () => {}) {
       focusAfterDraw = [`[data-pick="${name}"]`];
       saveOrder(home, order, name);
     };
-    pick.addEventListener('pointermove', onMove);
-    pick.addEventListener('pointerup', finish);
-    pick.addEventListener('pointercancel', finish);
+    // (suivi sur toute la fenêtre : la tuile change de place dans la page
+    // pendant qu'on la glisse, elle perdrait le pointeur)
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', finish);
+    window.addEventListener('pointercancel', finish);
   }
 
   // Choix actuel d'une tuile Projets, tel qu'il s'affiche (un projet que je

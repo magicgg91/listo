@@ -188,9 +188,10 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 - [10.6 Je ne peux pas me connecter](#faq-connexion)
 - [10.7 Double authentification : plus d'accès](#faq-double-auth)
 - [10.8 La clé secrète a été perdue](#cle-perdue)
-- [10.9 Savoir qu'une nouvelle version existe](#version)
-- [10.10 Une faute de frappe revient dans les suggestions](#faq-suggestion)
-- [10.11 Liste d'envies : un participant est parti](#faq-orphelin)
+- [10.9 Voir ce qui a changé dans Listo](#quoi-de-neuf)
+- [10.10 Savoir qu'une nouvelle version existe](#version)
+- [10.11 Une faute de frappe revient dans les suggestions](#faq-suggestion)
+- [10.12 Liste d'envies : un participant est parti](#faq-orphelin)
 
 </details>
 
@@ -219,7 +220,7 @@ Les comptes sont créés par l'Admin, la personne qui gère Listo : il n'y a pas
 - En français ou en anglais, au choix de chacun dans « Mon compte » ([5.21 Langue : français ou anglais](#langue)) ; cette aide aussi.
 - La page Notifications (la cloche de l'Accueil) garde ce que Listo vous signale. Les notifications sur le téléphone ou l'ordinateur sont facultatives : désactivées par défaut sur le serveur, puis activées par chacun sur ses appareils ([6. Notifications](#notifications)).
 - Pas de paiement : pour un cadeau commun, Listo dit qui participe, jamais combien.
-- Aucune donnée envoyée ailleurs que sur votre serveur, sauf quatre exceptions que l'on peut désactiver : la vérification d'une nouvelle version (GitHub, [10.9 Savoir qu'une nouvelle version existe](#version)), le nom d'un produit scanné (Open Food Facts, [guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)), les notifications, désactivées par défaut (le service de notification de l'appareil voit l'heure, la taille et l'appareil, jamais le texte : [6.7 Ce que voient Apple, Google, Mozilla et Microsoft](#notif-confidentialite)), et la dictée vocale, désactivée au départ (votre voix va au service de reconnaissance d'Apple, de Google ou de Microsoft, jamais à Listo : [5.7 Dicter au lieu de taper](#dictee)). Si vous connectez un assistant IA (Claude, par exemple), le contenu des listes et des notes autorisées lui est envoyé quand vous l'interrogez ([9. Assistants IA (MCP)](#claude)).
+- Aucune donnée envoyée ailleurs que sur votre serveur, sauf quatre exceptions que l'on peut désactiver : la vérification d'une nouvelle version (GitHub, [10.10 Savoir qu'une nouvelle version existe](#version)), le nom d'un produit scanné (Open Food Facts, [guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)), les notifications, désactivées par défaut (le service de notification de l'appareil voit l'heure, la taille et l'appareil, jamais le texte : [6.7 Ce que voient Apple, Google, Mozilla et Microsoft](#notif-confidentialite)), et la dictée vocale, désactivée au départ (votre voix va au service de reconnaissance d'Apple, de Google ou de Microsoft, jamais à Listo : [5.7 Dicter au lieu de taper](#dictee)). Si vous connectez un assistant IA (Claude, par exemple), le contenu des listes et des notes autorisées lui est envoyé quand vous l'interrogez ([9. Assistants IA (MCP)](#claude)).
 
 <a id="types"></a>
 
@@ -445,7 +446,7 @@ La partie `environment:` du fichier, telle qu'elle est livrée (les lignes en co
 | `LISTO_LANG` | absente : `fr` | Langue par défaut, `fr` ou `en` : celle d'un compte en « Automatique » quand le navigateur ne donne pas une langue connue, et celle des notifications d'un tel compte. Une autre valeur : Listo ne démarre pas et l'explique dans `docker logs`. |
 | `LISTO_CURRENCY` | absente : `EUR` | Monnaie du prix des envies, en code de trois lettres (`EUR`, `USD`, `CHF`, `GBP`…), à deux décimales. Seul l'affichage change : les prix déjà saisis ne sont pas convertis. Une autre valeur : Listo ne démarre pas et l'explique dans `docker logs`. |
 | `LISTO_COMMIT` | posée par l'image | Version installée, affichée dans Réglages › « À propos ». Ne pas la remplir. |
-| `LISTO_UPDATE_CHECK` | absente : activée | `off` désactive la vérification de mise à jour sur GitHub ([10.9 Savoir qu'une nouvelle version existe](#version)). |
+| `LISTO_UPDATE_CHECK` | absente : activée | `off` désactive la vérification de mise à jour sur GitHub ([10.10 Savoir qu'une nouvelle version existe](#version)). |
 | `LISTO_PRODUCT_LOOKUP` | absente : activé | `off` désactive le mode scan : bouton masqué, plus aucune demande vers Open Food Facts ([guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_PRODUCT_CONTACT` | absente | Facultative : adresse e-mail ou adresse web de contact envoyée à Open Food Facts ([guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_MCP` | absente : désactivé | `on` active l'accès des assistants IA, par exemple Claude ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Toute autre valeur : désactivé. |
@@ -1532,7 +1533,7 @@ Réglages, « Administration » (visible seulement pour un Admin).
 - Peut : gérer les comptes, les magasins, les rayons, les articles et les étiquettes des notes, et régler la connexion par un fournisseur d'identité ; voir s'il existe une nouvelle version (Réglages › « À propos »).
 - Ne peut pas : voir le contenu, le nom ou les membres des listes des autres. Un Admin voit une liste seulement si elle est partagée avec lui, avec le droit choisi par son propriétaire. De même pour les notes ([5.14 Les notes](#notes)) et les projets ([7.9 Partager un projet, les quatre rôles](#projets-roles)).
 - Connexions d'assistants IA des autres comptes : voir [9.12 Voir, modifier et déconnecter un assistant IA](#claude-connexions).
-- Savoir qu'une nouvelle version existe : [10.9 Savoir qu'une nouvelle version existe](#version).
+- Savoir qu'une nouvelle version existe : [10.10 Savoir qu'une nouvelle version existe](#version).
 
 <a id="creer"></a>
 
@@ -1580,7 +1581,7 @@ Une liste d'envies rassemble des idées de cadeaux pour une personne, le bénéf
 - Si la liste est pour un autre compte, cette personne en fait partie d'office, avec « Peut modifier » : elle ajoute ses souhaits elle-même. Dans « Partager avec des personnes », sa ligne est cochée, « Destinataire · Peut modifier », et ne se décoche pas.
 - Un souhait a un nom, et si l'on veut un lien (« Ouvrir le lien »), un « Prix indicatif » (dans la monnaie réglée sur le serveur, l'euro par défaut), une note et une photo.
 - Cocher un souhait le range dans « Reçus » : seuls le bénéficiaire et le propriétaire le peuvent ; les réservations n'y sont plus affichées.
-- Quand la liste est pour quelqu'un d'autre, son propriétaire voit qui participe et peut « Retirer » un participant ou « Libérer » le souhait (par exemple si quelqu'un a quitté la liste). Sur une liste « pour moi », personne ne peut retirer un participant parti ([10.11 Liste d'envies : un participant est parti](#faq-orphelin)).
+- Quand la liste est pour quelqu'un d'autre, son propriétaire voit qui participe et peut « Retirer » un participant ou « Libérer » le souhait (par exemple si quelqu'un a quitté la liste). Sur une liste « pour moi », personne ne peut retirer un participant parti ([10.12 Liste d'envies : un participant est parti](#faq-orphelin)).
 - Une liste d'envies n'a pas de copie (« Dupliquer » n'est pas proposé dans son menu).
 
 <a id="lien-public"></a>
@@ -2001,9 +2002,21 @@ Sans copie de `secrets/secret.key`, Listo crée une nouvelle clé au démarrage.
 - les liens publics déjà créés marchent encore, mais leur adresse ne peut plus être réaffichée : les arrêter et en créer de nouveaux ;
 - gardez cette fois une copie de la nouvelle clé ([3.7 Garder la clé secrète](#cle)).
 
+<a id="quoi-de-neuf"></a>
+
+### 10.9 Voir ce qui a changé dans Listo
+
+Réglages › « À propos » › « Quoi de neuf » montre ce que chaque mise à jour de Listo a apporté, la plus récente en haut : une section par mise à jour, avec sa date, et une pastille par ligne, « Nouveau », « Amélioré » ou « Corrigé ». « Votre version » marque la mise à jour installée sur votre serveur.
+
+Après une mise à jour, l'Accueil montre une fois le bandeau « Listo a été mis à jour » : « Voir ce qui change » ouvre « Quoi de neuf », la croix le ferme (sur tous vos appareils). Tant que vous n'avez pas ouvert « Quoi de neuf », la pastille « Quoi de neuf » reste sur la ligne « À propos » des Réglages. Un nouveau compte ne voit pas le bandeau.
+
+Les lignes marquées « Admin » ne sont montrées qu'à l'Admin (elles ne concernent que l'administration). Quand une version plus récente existe mais n'est pas encore installée, l'Admin voit en plus, en tête de « Quoi de neuf », ce qu'elle apporte ([10.10 Savoir qu'une nouvelle version existe](#version)).
+
+Ne pas confondre avec les « Nouveautés » ([5.18 Nouveautés](#nouveautes)), qui montrent ce que les autres ont ajouté ou changé dans vos listes, notes et projets. « Quoi de neuf » se lit aussi hors ligne.
+
 <a id="version"></a>
 
-### 10.9 Savoir qu'une nouvelle version existe
+### 10.10 Savoir qu'une nouvelle version existe
 
 Dans Réglages, la ligne « À propos » montre la version installée, ou la pastille « Mise à jour » quand une version plus récente existe. Touchez-la : sur la page « À propos », à la ligne de la version, l'Admin voit l'état de la vérification :
 
@@ -2012,16 +2025,16 @@ Dans Réglages, la ligne « À propos » montre la version installée, ou la pas
 - « Vérification impossible » : GitHub n'a pas répondu. Sans conséquence : Listo marche normalement ;
 - le bouton d'actualisation, au bout de la ligne, refait la demande tout de suite (une fois par minute au plus).
 
-C'est le serveur (pas le téléphone) qui demande à GitHub, au plus une fois par heure, sans compte ni jeton, quel est le dernier commit dont l'image a été construite. Listo ne se met jamais à jour tout seul. Les autres comptes ne voient que la version. Pour désactiver la vérification : `LISTO_UPDATE_CHECK=off` dans `docker-compose.yml` (la ligne est déjà prête, en commentaire), puis `docker compose up -d`.
+C'est le serveur (pas le téléphone) qui demande à GitHub, au plus une fois par heure, sans compte ni jeton, quel est le dernier commit dont l'image a été construite. Listo ne se met jamais à jour tout seul. Les autres comptes ne voient que la version. Quand une nouvelle version existe, « Quoi de neuf » montre aussi à l'Admin ce qu'elle apporte, lu dans le journal de cette version sur GitHub ([10.9 Voir ce qui a changé dans Listo](#quoi-de-neuf)). Pour désactiver la vérification : `LISTO_UPDATE_CHECK=off` dans `docker-compose.yml` (la ligne est déjà prête, en commentaire), puis `docker compose up -d`.
 
 <a id="faq-suggestion"></a>
 
-### 10.10 Une faute de frappe revient dans les suggestions
+### 10.11 Une faute de frappe revient dans les suggestions
 
 L'Admin : Réglages, « Administration », onglet « Courses », « Articles ». Cherchez le nom et « Corriger » : Listo dit combien d'articles et dans combien de listes de courses il sera corrigé, puis le corrige partout (s'il existe déjà, les deux sont réunis). « Retirer » l'enlève seulement des suggestions, sans toucher aux listes. Un nom corrigé ou retiré peut revenir si quelqu'un le saisit de nouveau.
 
 <a id="faq-orphelin"></a>
 
-### 10.11 Liste d'envies : un participant est parti
+### 10.12 Liste d'envies : un participant est parti
 
 Un proche a réservé, puis a quitté la liste ou son compte a été désactivé : il reste participant. Sur une liste créée pour quelqu'un d'autre, le propriétaire le voit et peut le « Retirer », ou « Libérer » tout le souhait. Sur une liste “pour moi”, personne ne le peut (le propriétaire est le bénéficiaire et ne voit pas les réservations, c'est voulu) : les autres participants peuvent seulement ouvrir ou fermer la réservation. Si le proche a seulement été désactivé, l'Admin peut le réactiver le temps qu'il « Quitte » ; sinon, supprimez le souhait puis recréez-le.

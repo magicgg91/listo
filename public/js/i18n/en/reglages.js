@@ -27,10 +27,10 @@ export default {
   'reglages.version': 'Version {version}',
   'reglages.aPropos.titre': 'About',
   // “What's new” (10 December 2026)
-  'reglages.quoiDeNeuf.titre': 'What\'s new',
+  'reglages.quoiDeNeuf.titre': 'What\'s changed',
   'reglages.quoiDeNeuf.ligne.detail': 'Update of {date}',
   'reglages.quoiDeNeuf.ligne.nouveau': 'New',
-  'reglages.quoiDeNeuf.pastille': 'What\'s new',
+  'reglages.quoiDeNeuf.pastille': 'What\'s changed',
   'reglages.quoiDeNeuf.genre.new': 'New',
   'reglages.quoiDeNeuf.genre.better': 'Improved',
   'reglages.quoiDeNeuf.genre.fix': 'Fixed',

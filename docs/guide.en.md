@@ -188,9 +188,10 @@ The complete Listo manual, the same as the app's “Help” page (Settings › �
 - [10.6 I can't sign in](#faq-connexion)
 - [10.7 Two-factor authentication: locked out](#faq-double-auth)
 - [10.8 The secret key was lost](#cle-perdue)
-- [10.9 Knowing a new version exists](#version)
-- [10.10 A typo keeps coming back in the suggestions](#faq-suggestion)
-- [10.11 Wish list: a participant has left](#faq-orphelin)
+- [10.9 Seeing what has changed in Listo](#quoi-de-neuf)
+- [10.10 Knowing a new version exists](#version)
+- [10.11 A typo keeps coming back in the suggestions](#faq-suggestion)
+- [10.12 Wish list: a participant has left](#faq-orphelin)
 
 </details>
 
@@ -219,7 +220,7 @@ Accounts are created by the Admin, the person who manages Listo: there's no publ
 - In French or English, as each person chooses in “My account” ([5.21 Language: French or English](#langue)); this help is available in both languages too.
 - The Notifications page (the bell on Home) keeps what Listo tells you about. Notifications on your phone or computer are optional: disabled by default on the server, then enabled by each person on their own devices ([6. Notifications](#notifications)).
 - No payments: for a group gift, Listo shows who's chipping in, never how much.
-- No data is sent anywhere other than your server, with four exceptions you can disable: checking for a new version (GitHub, [10.9 Knowing a new version exists](#version)), the name of a scanned product (Open Food Facts, [operations guide in the repository, in French](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)), notifications, turned off by default (the device's notification service sees the time, the size and the device, never the text: [6.7 What Apple, Google, Mozilla and Microsoft see](#notif-confidentialite)), and voice dictation, disabled at first (your voice goes to Apple's, Google's or Microsoft's recognition service, never to Listo: [5.7 Dictate instead of typing](#dictee)). If you connect an AI assistant (Claude, for example), the content of the lists and notes you allow is sent to it when you ask it something ([9. AI assistants (MCP)](#claude)).
+- No data is sent anywhere other than your server, with four exceptions you can disable: checking for a new version (GitHub, [10.10 Knowing a new version exists](#version)), the name of a scanned product (Open Food Facts, [operations guide in the repository, in French](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)), notifications, turned off by default (the device's notification service sees the time, the size and the device, never the text: [6.7 What Apple, Google, Mozilla and Microsoft see](#notif-confidentialite)), and voice dictation, disabled at first (your voice goes to Apple's, Google's or Microsoft's recognition service, never to Listo: [5.7 Dictate instead of typing](#dictee)). If you connect an AI assistant (Claude, for example), the content of the lists and notes you allow is sent to it when you ask it something ([9. AI assistants (MCP)](#claude)).
 
 <a id="types"></a>
 
@@ -445,7 +446,7 @@ The `environment:` part of the file, as shipped (the commented-out lines, starti
 | `LISTO_LANG` | not set: `fr` | Default language, `fr` or `en`: the one used by an account set to “Automatic” when the browser doesn't give a known language, and for that account's notifications. Any other value: Listo doesn't start and explains why in `docker logs`. |
 | `LISTO_CURRENCY` | not set: `EUR` | Currency for wish prices, as a three-letter code (`EUR`, `USD`, `CHF`, `GBP`…), with two decimals. Only the display changes: prices already entered are not converted. Any other value: Listo doesn't start and explains why in `docker logs`. |
 | `LISTO_COMMIT` | set by the image | Installed version, shown in Settings › “About”. Don't fill it in. |
-| `LISTO_UPDATE_CHECK` | not set: on | `off` disables the update check on GitHub ([10.9 Knowing a new version exists](#version)). |
+| `LISTO_UPDATE_CHECK` | not set: on | `off` disables the update check on GitHub ([10.10 Knowing a new version exists](#version)). |
 | `LISTO_PRODUCT_LOOKUP` | not set: on | `off` disables scan mode: button hidden, no more requests to Open Food Facts ([operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_PRODUCT_CONTACT` | not set | Optional: contact email address or web address sent to Open Food Facts ([operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_MCP` | not set: off | `on` turns on access for AI assistants, for example Claude ([9.17 Turn on access on the server](#mcp-serveur)). Any other value: off. |
@@ -1532,7 +1533,7 @@ Settings, “Administration” (visible only to an Admin).
 - Can: manage accounts, stores, aisles, items and note labels, and set up sign-in with an identity provider; see whether a new version exists (Settings › “About”).
 - Can't: see the content, the name or the members of other people's lists. An Admin sees a list only if it's shared with them, with the permission chosen by its owner. The same goes for notes ([5.14 Notes](#notes)) and projects ([7.9 Sharing a project, the four roles](#projets-roles)).
 - Other accounts' AI assistant connections: see [9.12 See, edit and disconnect an AI assistant](#claude-connexions).
-- Finding out that a new version exists: [10.9 Knowing a new version exists](#version).
+- Finding out that a new version exists: [10.10 Knowing a new version exists](#version).
 
 <a id="creer"></a>
 
@@ -1580,7 +1581,7 @@ A wish list gathers gift ideas for one person, the recipient. The people close t
 - If the list is for another account, that person is automatically part of it, with “Can edit”: they add their wishes themselves. In “Share with people”, their row is checked, “Recipient · Can edit”, and can't be unchecked.
 - A wish has a name and, if you want, a link (“Open link”), an “Approximate price” (in the currency set on the server, euros by default), a note and a photo.
 - Checking a wish moves it to “Received”: only the recipient and the owner can do this; reservations are no longer shown there.
-- When the list is for someone else, its owner sees who's chipping in and can “Remove” a participant or “Release” the wish (for example if someone has left the list). On a list for yourself (“Me”), nobody can remove a participant who has left ([10.11 Wish list: a participant has left](#faq-orphelin)).
+- When the list is for someone else, its owner sees who's chipping in and can “Remove” a participant or “Release” the wish (for example if someone has left the list). On a list for yourself (“Me”), nobody can remove a participant who has left ([10.12 Wish list: a participant has left](#faq-orphelin)).
 - A wish list can't be copied (“Duplicate” isn't offered in its menu).
 
 <a id="lien-public"></a>
@@ -2001,9 +2002,21 @@ Without a copy of `secrets/secret.key`, Listo creates a new key at startup. List
 - public links already created still work, but their address can no longer be shown again: stop them and create new ones;
 - this time, keep a copy of the new key ([3.7 Keep the secret key safe](#cle)).
 
+<a id="quoi-de-neuf"></a>
+
+### 10.9 Seeing what has changed in Listo
+
+Settings › “About” › “What's changed” shows what each Listo update brought, the most recent at the top: one section per update, with its date, and a badge on each line, “New”, “Improved” or “Fixed”. “Your version” marks the update installed on your server.
+
+After an update, Home shows the “Listo has been updated” banner once: “See what's changed” opens “What's changed”, the cross closes it (on all your devices). Until you open “What's changed”, the “What's changed” badge stays on the “About” line in Settings. A new account doesn't see the banner.
+
+Lines marked “Admin” are shown to the Admin only (they only concern administration). When a newer version exists but isn't installed yet, the Admin also sees, at the top of “What's changed”, what it brings ([10.10 Knowing a new version exists](#version)).
+
+Not to be confused with “What's new” ([5.18 What's new](#nouveautes)), which shows what the others have added or changed in your lists, notes and projects. “What's changed” can also be read offline.
+
 <a id="version"></a>
 
-### 10.9 Knowing a new version exists
+### 10.10 Knowing a new version exists
 
 In Settings, the “About” line shows the installed version, or the “Update” badge when a newer version exists. Tap it: on the “About” page, on the version line, the Admin sees the status of the check:
 
@@ -2012,16 +2025,16 @@ In Settings, the “About” line shows the installed version, or the “Update�
 - “Couldn't check”: GitHub didn't answer. No consequence: Listo works normally;
 - the refresh button, at the end of the line, asks again right away (once a minute at most).
 
-It's the server (not the phone) that asks GitHub, at most once an hour, with no account or token, which is the latest commit whose image was built. Listo never updates itself. Other accounts only see the version. To disable the check: `LISTO_UPDATE_CHECK=off` in `docker-compose.yml` (the line is already there, commented out), then `docker compose up -d`.
+It's the server (not the phone) that asks GitHub, at most once an hour, with no account or token, which is the latest commit whose image was built. Listo never updates itself. Other accounts only see the version. When a new version exists, “What's changed” also shows the Admin what it brings, read from that version's log on GitHub ([10.9 Seeing what has changed in Listo](#quoi-de-neuf)). To disable the check: `LISTO_UPDATE_CHECK=off` in `docker-compose.yml` (the line is already there, commented out), then `docker compose up -d`.
 
 <a id="faq-suggestion"></a>
 
-### 10.10 A typo keeps coming back in the suggestions
+### 10.11 A typo keeps coming back in the suggestions
 
 The Admin: Settings, “Administration”, “Shopping” tab, “Items”. Search for the name and “Correct”: Listo says how many items and in how many shopping lists it will be corrected, then corrects it everywhere (if it already exists, the two are merged). “Remove” only takes it out of the suggestions, without touching the lists. A corrected or removed name can come back if someone types it again.
 
 <a id="faq-orphelin"></a>
 
-### 10.11 Wish list: a participant has left
+### 10.12 Wish list: a participant has left
 
 A relative reserved, then left the list or had their account disabled: they remain a participant. On a list created for someone else, the owner sees them and can “Remove” them, or “Release” the whole wish. On a ‘for me’ list, nobody can (the owner is the recipient and doesn't see reservations, that's on purpose): the other participants can only open or close the reservation. If the relative was only disabled, the Admin can turn their account back on long enough for them to “Leave”; otherwise, delete the wish and create it again.

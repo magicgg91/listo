@@ -2870,6 +2870,35 @@ span.nf-task__box::after { display: none; }
 .app--pc .footer.oidc-footer { flex-direction: row-reverse; justify-content: flex-start; }
 .app--pc .footer.oidc-footer .btn--block { width: auto; min-width: 160px; }
 
+/* 16.74 « Quoi de neuf » (10 décembre 2026, décisions du propriétaire,
+   carte « Journal des versions « Quoi de neuf » à chaque mise à jour ») :
+   page Réglages › À propos › Quoi de neuf (une section par mise à jour,
+   pastille du genre avec icône ET mot, « Admin », « Votre version ») ;
+   pour l'Admin, la version suivante en tête ; bandeau de l'Accueil
+   « Listo a été mis à jour · Voir ce qui change », fermé par la croix. */
+.cl__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); padding-right: var(--space-2); }
+.cl__head .chip { flex: none; }
+.cl__list { list-style: none; margin: 0; padding: 0; }
+.cl__item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 12px var(--space-2); border-top: 1px solid var(--color-border); }
+.cl__item:first-child { border-top: 0; }
+.cl__kind { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--color-neutral-soft); color: var(--color-text-2); font-size: 12px; font-weight: 700; }
+.cl__kind--new { background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.cl__kind--fix { background: color-mix(in srgb, var(--color-success-ink) 14%, transparent); color: var(--color-success-ink); }
+.cl__who { height: 24px; font-size: 12px; }
+.cl__text { flex: 1 1 100%; margin: 0; line-height: var(--lh-base); }
+.cl__status { padding: var(--space-3) var(--space-2); }
+.cl__next { margin: var(--space-2); }
+.cl__next-title { margin: 0; font-weight: 700; }
+.cl__next-how { margin: 2px 0 var(--space-1); color: var(--color-text-2); }
+.cl__next-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cl__next-item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.home-update { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 10px 6px 10px 12px; }
+.home-update__icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-sm); background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.home-update__body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; min-width: 0; }
+.home-update__title { margin: 0; font-size: var(--text-base); font-weight: 700; }
+.home-update__link { min-height: 32px; padding: 0; border: 0; background: none; color: var(--color-accent-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; text-align: left; cursor: pointer; }
+.home-update__close { flex: none; color: var(--color-text-2); }
+
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }
 .stage__row[data-theme="dark"] { --stage: #060A12; }

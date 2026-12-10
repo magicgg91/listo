@@ -1928,6 +1928,16 @@ export const GUIDE = [
         ],
       },
       {
+        id: 'quoi-de-neuf',
+        title: 'Voir ce qui a changé dans Listo',
+        blocks: [
+          'Réglages › « À propos » › « Quoi de neuf » montre ce que chaque mise à jour de Listo a apporté, la plus récente en haut : une section par mise à jour, avec sa date, et une pastille par ligne, « Nouveau », « Amélioré » ou « Corrigé ». « Votre version » marque la mise à jour installée sur votre serveur.',
+          'Après une mise à jour, l\'Accueil montre une fois le bandeau « Listo a été mis à jour » : « Voir ce qui change » ouvre « Quoi de neuf », la croix le ferme (sur tous vos appareils). Tant que vous n\'avez pas ouvert « Quoi de neuf », la pastille « Quoi de neuf » reste sur la ligne « À propos » des Réglages. Un nouveau compte ne voit pas le bandeau.',
+          'Les lignes marquées « Admin » ne sont montrées qu\'à l\'Admin (elles ne concernent que l\'administration). Quand une version plus récente existe mais n\'est pas encore installée, l\'Admin voit en plus, en tête de « Quoi de neuf », ce qu\'elle apporte ([[version]]).',
+          'Ne pas confondre avec les « Nouveautés » ([[nouveautes]]), qui montrent ce que les autres ont ajouté ou changé dans vos listes, notes et projets. « Quoi de neuf » se lit aussi hors ligne.',
+        ],
+      },
+      {
         id: 'version',
         title: 'Savoir qu\'une nouvelle version existe',
         blocks: [
@@ -1938,7 +1948,7 @@ export const GUIDE = [
             '« Vérification impossible » : GitHub n\'a pas répondu. Sans conséquence : Listo marche normalement ;',
             'le bouton d\'actualisation, au bout de la ligne, refait la demande tout de suite (une fois par minute au plus).',
           ] },
-          'C\'est le serveur (pas le téléphone) qui demande à GitHub, au plus une fois par heure, sans compte ni jeton, quel est le dernier commit dont l\'image a été construite. Listo ne se met jamais à jour tout seul. Les autres comptes ne voient que la version. Pour désactiver la vérification : `LISTO_UPDATE_CHECK=off` dans `docker-compose.yml` (la ligne est déjà prête, en commentaire), puis `docker compose up -d`.',
+          'C\'est le serveur (pas le téléphone) qui demande à GitHub, au plus une fois par heure, sans compte ni jeton, quel est le dernier commit dont l\'image a été construite. Listo ne se met jamais à jour tout seul. Les autres comptes ne voient que la version. Quand une nouvelle version existe, « Quoi de neuf » montre aussi à l\'Admin ce qu\'elle apporte, lu dans le journal de cette version sur GitHub ([[quoi-de-neuf]]). Pour désactiver la vérification : `LISTO_UPDATE_CHECK=off` dans `docker-compose.yml` (la ligne est déjà prête, en commentaire), puis `docker compose up -d`.',
         ],
       },
       {

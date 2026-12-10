@@ -7,18 +7,23 @@
         {
           "kind": "new",
           "fr": "« Quoi de neuf » : ce qui change à chaque mise à jour, dans Réglages › À propos, avec un bandeau sur l'Accueil après une mise à jour.",
-          "en": "“What's new”: what changes with each update, in Settings › About, with a banner on Home after an update."
+          "en": "“What's changed”: what changes with each update, in Settings › About, with a banner on Home after an update."
         },
         {
           "kind": "new",
           "admin": true,
           "fr": "Quand une nouvelle version existe, « Quoi de neuf » montre déjà ce qu'elle apporte.",
-          "en": "When a new version exists, “What's new” already shows what it brings."
+          "en": "When a new version exists, “What's changed” already shows what it brings."
         },
         {
           "kind": "better",
           "fr": "Les réglages d'une tuile de l'Accueil ont maintenant un bouton « OK » pour refermer la fenêtre.",
           "en": "The settings of a Home tile now have an “OK” button to close the window."
+        },
+        {
+          "kind": "better",
+          "fr": "Réglages › Accueil : chaque tuile Projets a une corbeille pour la retirer, tant qu'il y en a plus d'une.",
+          "en": "Settings › Home: each Projects tile has a bin to remove it, as long as there is more than one."
         },
         {
           "kind": "better",

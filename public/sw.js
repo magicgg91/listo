@@ -52,7 +52,7 @@
 // VERSION quand un fichier de l'application ou leur liste change.
 
 const BUILD = null; // remplacé par le serveur (null : développement)
-const VERSION = `v247-${BUILD ?? 'dev'}`;
+const VERSION = `v248-${BUILD ?? 'dev'}`;
 const APP_CACHE = `listo-app-${VERSION}`;
 const PHOTO_CACHE = 'listo-photos';
 // Lecteur de codes-barres : le nom du cache suit le dossier de sa version
@@ -221,6 +221,8 @@ const APP_FILES = [
   '/js/search-row.js',
   '/js/gifts.js',
   '/js/home-tiles.js',
+  '/js/changelog.js',
+  '/changelog.json',
   '/js/agenda-tile.js',
   '/js/lists-tile.js',
   '/js/features.js',
@@ -286,6 +288,7 @@ const APP_FILES = [
   '/js/screens/list.js',
   '/js/screens/lists.js',
   '/js/screens/home.js',
+  '/js/screens/changelog.js',
   '/js/screens/notes.js',
   '/js/screens/note.js',
   '/js/screens/note-trash.js',

@@ -638,11 +638,47 @@ export function addProjectsTileChange(home, projectIds = []) {
   return { name, change: { projectsTiles: { ...value.projectsTiles, [name]: choice }, order } };
 }
 
-// Modification qui retire une tuile Projets en plus (« Retirer cette
-// tuile ») ; la tuile « Projets » de base ne se retire pas (elle se masque)
+// Modification qui retire une tuile Projets (« Retirer », ou la corbeille de
+// sa ligne dans Réglages › Accueil). Décision du 10 décembre 2026 : tant
+// qu'il y a plus d'une tuile Projets, chacune peut être retirée, la
+// première comprise ; la dernière qui reste ne se retire jamais (elle se
+// masque). Retirer la tuile « Projets » de base : la tuile Projets qui la
+// suit dans l'ordre (sinon celle d'avant) prend sa place et son nom
+// « projects », avec son choix, sa largeur, sa position et son état masqué.
+// Renvoie null quand rien n'est à retirer.
 export function removeProjectsTileChange(home, name) {
   const value = normalizeHome(home);
-  if (!value.projectsTiles[name]) return null;
-  const { [name]: removed, ...rest } = value.projectsTiles;
-  return { projectsTiles: rest };
+  const names = projectsTileNames(value);
+  if (names.length < 2 || !names.includes(name)) return null;
+  if (name !== 'projects') {
+    const { [name]: removed, ...rest } = value.projectsTiles;
+    return { projectsTiles: rest };
+  }
+  const at = names.indexOf('projects');
+  const next = names[at + 1] ?? names[at - 1];
+  const { [next]: promoted, ...rest } = value.projectsTiles;
+  const rename = (list) => list.filter((other) => other !== 'projects').map((other) => (other === next ? 'projects' : other));
+  return {
+    projectsTile: promoted,
+    projectsTiles: rest,
+    order: rename(value.order),
+    hidden: rename(value.hidden),
+    widths: { projects: value.widths[next] },
+  };
+}
+
+// Une tuile Projets peut-elle être retirée ? (plus d'une tuile Projets)
+export function projectsTileRemovable(home, name) {
+  return baseTile(name) === 'projects' && projectsTileNames(home).length > 1;
+}
+
+// La tuile « Projets » de base reprend-elle, par cette modification, le
+// choix d'une tuile en plus qui disparaît ? (retirer la première tuile :
+// le serveur ne revérifie pas un projet qui reste sur sa tuile)
+export function projectsTileTakesOver(home, change) {
+  const value = normalizeHome(home);
+  const choice = change?.projectsTile;
+  if (!choice || !change.projectsTiles) return false;
+  return Object.entries(value.projectsTiles).some(([name, old]) => !(name in change.projectsTiles)
+    && old.mode === choice.mode && String(old.projectId).toLowerCase() === String(choice.projectId).toLowerCase());
 }

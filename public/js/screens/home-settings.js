@@ -70,7 +70,7 @@ import { screenAllowed } from '../features.js';
 import { projectsInOrder } from './projects.js';
 import {
   normalizeHome, applyHomeChange, ALWAYS_SHOWN, accountLocked, tilesFor, startScreens, firstScreen, mergeTileOrder, shownTiles, tileLayout, layoutRows, fullTiles, tileWidth,
-  pcTileSpans, pcRows, PC_COLUMNS, baseTile, projectsTileNames, projectsTileChoice, projectsChoicesTaken, addProjectsTileChange, removeProjectsTileChange, PROJECTS_TILES_MAX,
+  pcTileSpans, pcRows, PC_COLUMNS, baseTile, projectsTileNames, projectsTileChoice, projectsChoicesTaken, addProjectsTileChange, removeProjectsTileChange, projectsTileRemovable, PROJECTS_TILES_MAX,
   TILE_WIDTHS, AGENDA_NEXT, TILE_COUNTS, LISTS_TILE_MAX,
 } from '../home-tiles.js';
 import { agendaTileShown } from '../agenda-tile.js';
@@ -186,9 +186,10 @@ export function renderHomeSettings(onLeave = () => {}) {
         // Passage à la ligne seulement entre deux morceaux du résumé
         h('span', { class: 'row__sub' }, parts.map((part, i) => [i ? ' ' : null, h('span', { class: 'home-sum__part' }, i < parts.length - 1 ? `${part} ·` : part)]))),
       icon('chev-r', 'icon--sm')),
-      // Tuile Projets ajoutée : une corbeille la retire d'un appui (10
-      // décembre 2026, demande du propriétaire ; aussi « Retirer » dans sa
-      // feuille). La première tuile « Projets » se masque seulement.
+      // Tuile Projets : une corbeille la retire d'un appui (10 décembre 2026,
+      // demande du propriétaire ; aussi « Retirer » dans sa feuille), sur
+      // toutes les tuiles Projets tant qu'il y en a plus d'une ; la dernière
+      // qui reste se masque seulement, par son interrupteur.
       removable(name) ? h('button', {
         class: 'icon-btn home-row__remove', type: 'button', 'data-key': `retirer-${name}`,
         'aria-label': t('reglages.accueil.projets.retirerNom', { name: tileName(home, name) }),
@@ -200,10 +201,10 @@ export function renderHomeSettings(onLeave = () => {}) {
       toggle);
   };
 
-  // Une tuile Projets en plus se retire (la tuile « Projets » de base se
-  // masque seulement, par son interrupteur)
-  const removable = (name) => baseTile(name) === 'projects' && name !== 'projects';
-  // Retirer une tuile Projets en plus : par la file d'attente, annoncé, puis
+  // Une tuile Projets se retire tant qu'il y en a plus d'une (la dernière
+  // se masque seulement, par son interrupteur ; règle projectsTileRemovable)
+  const removable = (name) => projectsTileRemovable(app.data.home, name);
+  // Retirer une tuile Projets : par la file d'attente, annoncé, puis
   // l'écran redessiné ; le focus va sur « Ajouter une tuile Projets » (la
   // ligne n'existe plus). Rend false quand il n'y avait rien à retirer.
   // (depuis la feuille : pas de focus posé derrière elle, sa fermeture
@@ -408,8 +409,7 @@ export function renderHomeSettings(onLeave = () => {}) {
       gifts: () => countSheet('giftsTile', 'reglages.accueil.offrir.combien', t('reglages.accueil.offrir.detail')),
       account: () => [sheetHint(TILE_INFO.account.sub(app.data.home))],
     }[name]();
-    // Une tuile Projets en plus se retire (la tuile « Projets » de base se
-    // masque seulement, par son interrupteur)
+    // Une tuile Projets se retire tant qu'il y en a plus d'une
     let sheet = null;
     const remove = removable(name) ? h('button', {
       // (texte court « Retirer » sur la ligne de « OK » ; le lecteur d'écran

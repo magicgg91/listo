@@ -18,7 +18,7 @@ import { startTestApp, setupAdmin, addUser, login } from './helpers.js';
 import {
   defaultHome, normalizeHome, homeChangeProblem, applyHomeChange, homeOptionsToKeep, tilesFor, shownTiles,
   EXTRA_PROJECTS_TILES, PROJECTS_TILES_MAX, baseTile, projectsTileNames, projectsTileChoice, projectsChoicesTaken,
-  addProjectsTileChange, removeProjectsTileChange, projectsTilesDuplicate,
+  addProjectsTileChange, removeProjectsTileChange, projectsTilesDuplicate, projectsTileRemovable,
 } from '../public/js/home-tiles.js';
 import { projectsTilesShown, projectsTileShown } from '../public/js/projects-tile.js';
 import { emptyState, applyOp, toSnapshot, fromSnapshot } from '../public/js/store.js';
@@ -83,17 +83,50 @@ test('règles : ajouter prend le premier choix libre et se place après la derni
   for (let i = 0; i < 3; i += 1) home = applyHomeChange(home, addProjectsTileChange(home, projects).change);
   assert.equal(projectsTileNames(home).length, 6);
   assert.equal(addProjectsTileChange(home, projects), null);
-  // Retirer : la tuile en plus disparaît (ordre, largeur, masquée) ; la
-  // tuile de base ne se retire jamais
-  assert.equal(removeProjectsTileChange(home, 'projects'), null);
+  // Retirer : la tuile en plus disparaît (ordre, largeur, masquée)
   const removed = applyHomeChange(home, removeProjectsTileChange(home, 'projects4'));
   assert.ok(!removed.order.includes('projects4'));
   assert.equal(removed.widths.projects4, undefined);
   assert.equal(removeProjectsTileChange(removed, 'projects4'), null);
+  // Une seule tuile Projets : elle ne se retire pas (elle se masque)
+  assert.equal(removeProjectsTileChange(defaultHome(), 'projects'), null);
+  assert.equal(projectsTileRemovable(defaultHome(), 'projects'), false);
+  assert.equal(projectsTileRemovable(removed, 'projects'), true);
+  assert.equal(projectsTileRemovable(removed, 'notes'), false);
   // Tous les choix pris (pas de projet libre) : rien à ajouter
   const few = applyHomeChange(defaultHome(), addProjectsTileChange(defaultHome(), []).change);
   assert.equal(addProjectsTileChange(few, []), null);
   assert.deepEqual(addProjectsTileChange(few, [id(1)]).change.projectsTiles.projects3, { mode: 'project', projectId: id(1) });
+});
+
+// Décision du 10 décembre 2026 : tant qu'il y a plus d'une tuile Projets,
+// la première se retire aussi ; la suivante prend sa place et son nom
+test('règles : retirer la première tuile Projets, la suivante prend sa place (choix, largeur, position, masquée)', () => {
+  let home = applyHomeChange(defaultHome(), {
+    projectsTile: { mode: 'cards' },
+    projectsTiles: { projects2: { mode: 'project', projectId: id(1) }, projects3: { mode: 'projects' } },
+    order: ['projects', 'deadlines', 'lists', 'projects3', 'notes', 'gifts', 'account', 'projects2'],
+    hidden: ['projects3'],
+    widths: { projects: 'full', projects3: 'half' },
+  });
+  // La suivante dans l'ordre (projects3, masquée, en moitié) prend la place
+  const change = removeProjectsTileChange(home, 'projects');
+  assert.equal(homeChangeProblem(change, home), null);
+  home = applyHomeChange(home, change);
+  assert.deepEqual(home.projectsTile, { mode: 'projects', projectId: null });
+  assert.deepEqual(home.projectsTiles, { projects2: { mode: 'project', projectId: id(1) } });
+  assert.deepEqual(home.order, ['deadlines', 'lists', 'projects', 'notes', 'gifts', 'account', 'projects2']);
+  assert.deepEqual(home.hidden, ['projects']);
+  assert.equal(home.widths.projects, 'half');
+  assert.equal(home.widths.projects3, undefined);
+  // La première est maintenant la dernière de l'ordre : celle d'avant la remplace
+  home = applyHomeChange(home, { order: ['deadlines', 'lists', 'projects2', 'notes', 'gifts', 'account', 'projects'] });
+  home = applyHomeChange(home, removeProjectsTileChange(home, 'projects'));
+  assert.deepEqual(home.projectsTile, { mode: 'project', projectId: id(1) });
+  assert.deepEqual(home.projectsTiles, {});
+  assert.deepEqual(home.order, ['deadlines', 'lists', 'projects', 'notes', 'gifts', 'account']);
+  // Il n'en reste qu'une : plus rien à retirer
+  assert.equal(removeProjectsTileChange(home, 'projects'), null);
 });
 
 test('règles : jamais deux fois le même choix (majuscules comprises) ; choix pris par les autres tuiles', () => {
@@ -231,6 +264,13 @@ test('serveur : « Un projet » seulement pour un projet que la personne voit ; 
   // … mais pas déplacer ce projet sur une autre tuile
   const moved = await h.run('gabriel', { type: 'account.home', projectsTiles: { projects4: { mode: 'project', projectId: hers } } });
   assert.deepEqual([moved.status, moved.code], [404, 'ops.projetIntrouvable']);
+  // Retirer la première tuile : la suivante (sur ce projet devenu invisible)
+  // prend sa place, sans refus ; la même modification avec un projet jamais
+  // choisi est revérifiée
+  const before = await h.run('gabriel', { type: 'account.home', projectsTile: { mode: 'project', projectId: hers }, projectsTiles: { projects3: { mode: 'project', projectId: mine } }, order: ['projects', 'deadlines', 'lists', 'notes', 'gifts', 'account', 'projects3'] });
+  assert.deepEqual(before, { status: 200 });
+  const fresh = await h.run('gabriel', { type: 'account.home', projectsTile: { mode: 'project', projectId: uuid() } });
+  assert.deepEqual([fresh.status, fresh.code], [404, 'ops.projetIntrouvable']);
   // Projets désactivés : « Un projet » refusé, « Mes projets » accepté
   const off = await h.run('zoe', { type: 'account.home', projectsTiles: { projects2: { mode: 'project', projectId: mine } } });
   assert.deepEqual([off.status, off.code], [403, 'ops.projetsCoupes']);
@@ -331,9 +371,9 @@ test('Accueil : toute la tuile ouvre son écran, sans fond gris, ses boutons gar
 // Demande du propriétaire du 10 décembre 2026 : une corbeille sur la ligne
 // d'une tuile Projets ajoutée, dans Réglages › Accueil (aussi « Retirer »
 // dans sa feuille) ; une seule fonction de retrait pour les deux
-test('Réglages › Accueil : corbeille sur la ligne des tuiles Projets ajoutées, même retrait que la feuille', () => {
+test('Réglages › Accueil : corbeille sur la ligne de chaque tuile Projets tant qu\'il y en a plus d\'une, même retrait que la feuille', () => {
   const settings = code('public/js/screens/home-settings.js');
-  assert.match(settings, /const removable = \(name\) => baseTile\(name\) === 'projects' && name !== 'projects';/);
+  assert.match(settings, /const removable = \(name\) => projectsTileRemovable\(app\.data\.home, name\);/);
   assert.match(settings, /removable\(name\) \? h\('button', \{\n\s+class: 'icon-btn home-row__remove', type: 'button', 'data-key': `retirer-\$\{name\}`,/);
   assert.match(settings, /'aria-label': t\('reglages\.accueil\.projets\.retirerNom', \{ name: tileName\(home, name\) \}\),/);
   assert.match(settings, /onClick: \(\) => removeTile\(name\),/);

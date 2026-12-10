@@ -757,43 +757,21 @@ export function layoutRows(layout) {
 export const PC_COLUMNS = 3;
 
 // Place de chaque tuile sur l'ordinateur : pour chaque tuile présente (dans
-// l'ordre choisi), { name, span, stretched }, span étant le nombre de
-// colonnes qu'elle prend.
-// - « Moitié » = une colonne, « Pleine largeur » (wideTiles, fullTiles(home))
-//   = deux colonnes ;
-// - jamais de trou : quand la tuile suivante ne tient pas au bout de la
-//   ligne (une tuile de deux colonnes, une seule colonne libre), la tuile
-//   d'avant, sur cette ligne, s'étire jusqu'au bout, et la suivante commence
-//   la ligne d'après (stretched : vrai pour la tuile étirée) ;
-// - la dernière ligne aussi : sa dernière tuile s'étire jusqu'au bout, même
-//   une « Moitié » seule (décision du propriétaire du 1er décembre 2026 :
-//   « jamais de trou ») ; la règle du téléphone (une « Moitié » suivie d'une
-//   tuile large prend toute la ligne) ne vaut pas pour les lignes du milieu.
+// l'ordre choisi), { name, span }, span étant le nombre de colonnes
+// qu'elle prend : exactement la largeur choisie (1, 2 ou 3 colonnes ; une
+// liste de noms : ces tuiles sur deux colonnes, les autres sur une).
+// Largeur exacte partout (décision du propriétaire du 10 décembre 2026,
+// qui remplace « jamais de trou » du 1er décembre) : plus aucune tuile ne
+// s'étire ; quand la tuile suivante ne tient pas au bout de la ligne, la
+// place reste vide et elle commence la ligne d'après (la grille fait de
+// même, sans « dense »). La dernière ligne aussi peut finir par une case
+// vide. Ce que montre l'aperçu de Réglages › Accueil est ce qui est réglé.
 // columns : PC_COLUMNS (3) au départ ; toute autre valeur entière d'au
 // moins 1 marche aussi.
-// Deux Accueils (10 décembre 2026) : widths peut aussi être les largeurs
-// d'une vue de l'ordinateur ({ nom: 1, 2 ou 3 colonnes }) ; une liste de
-// noms : ces tuiles sur deux colonnes, les autres sur une.
 export function pcTileSpans(names, widths = WIDE_TILES, columns = PC_COLUMNS) {
   const count = Number.isInteger(columns) && columns > 0 ? columns : PC_COLUMNS;
   const spanOf = Array.isArray(widths) ? (name) => (widths.includes(name) ? 2 : 1) : (name) => (PC_WIDTHS.includes(widths?.[name]) ? widths[name] : 1);
-  const placed = names.map((name) => ({ name, span: Math.min(spanOf(name), count), stretched: false }));
-  const stretch = (tile, extra) => {
-    if (extra > 0) Object.assign(tile, { span: tile.span + extra, stretched: true });
-  };
-  let used = 0; // colonnes déjà prises sur cette ligne
-  placed.forEach((tile, i) => {
-    // Ne tient pas au bout de la ligne : la tuile d'avant s'étire
-    if (used + tile.span > count) {
-      stretch(placed[i - 1], count - used);
-      used = 0;
-    }
-    used += tile.span;
-    if (used === count) used = 0;
-  });
-  // Dernière ligne pas remplie : sa dernière tuile s'étire jusqu'au bout
-  if (used > 0) stretch(placed.at(-1), count - used);
-  return placed;
+  return names.map((name) => ({ name, span: Math.min(spanOf(name), count) }));
 }
 
 // Lignes de la grille de l'ordinateur (« Aperçu » de Réglages › Accueil sur

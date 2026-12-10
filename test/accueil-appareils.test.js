@@ -149,7 +149,7 @@ test('règles : téléphone et ordinateur séparés ; au départ, l\'ordinateur 
   assert.deepEqual(pcFromPhone({ widths: { lists: 'full', notes: 'half' } }).widths, { lists: 2, notes: 1 });
 });
 
-test('règles : « Un projet » en pleine largeur sur le téléphone seulement ; trous comblés sur l\'ordinateur', () => {
+test('règles : « Un projet » en pleine largeur sur le téléphone seulement ; largeur exacte sur l\'ordinateur', () => {
   let home = applyHomeChange(defaultHome(), { projectsTile: { mode: 'project', projectId: id(1) }, widths: { projects: 'half' } });
   assert.ok(widthLocked(home, 'projects'));
   assert.equal(tileWidth(home, 'projects'), 'full');
@@ -158,9 +158,10 @@ test('règles : « Un projet » en pleine largeur sur le téléphone seulement ;
   home = applyHomeChange(home, { device: 'pc', projectsTile: { mode: 'project', projectId: id(1) }, widths: { projects: 1 } });
   assert.ok(!widthLocked(deviceHome(home, 'pc'), 'projects'));
   assert.equal(tileWidth(deviceHome(home, 'pc'), 'projects'), 1);
-  // Grille de 3 colonnes : la tuile d'avant s'étire, jamais de trou
+  // Grille de 3 colonnes : chaque tuile garde exactement sa largeur (une
+  // case peut rester vide)
   const placed = pcTileSpans(['lists', 'gap1', 'notes', 'deadlines'], { lists: 1, gap1: 1, notes: 2, deadlines: 1 }, PC_COLUMNS);
-  assert.deepEqual(placed.map((tile) => tile.span), [1, 2, 2, 1]);
+  assert.deepEqual(placed.map((tile) => tile.span), [1, 1, 2, 1]);
 });
 
 // --- Ce que montrent les tuiles (copie locale) ---

@@ -2441,13 +2441,12 @@ span.nf-task__box::after { display: none; }
      grille de trois colonnes, à toutes les largeurs (plus de quatrième
      colonne à partir de 1 441 px) ; .tile--span2, .tile--span3, posées par
      l'Accueil d'après pcTileSpans
-     (home-tiles.js) : la tuile d'avant s'étire pour ne laisser aucun trou
-     (la dernière tuile aussi, jusqu'au bout de la dernière ligne).
+     (home-tiles.js) : exactement la largeur choisie, 1, 2 ou 3 colonnes
+     (depuis le 10 décembre 2026 : plus d'étirement, une case peut rester
+     vide quand la tuile suivante ne tient pas au bout de la ligne).
      Sans effet sur le téléphone (.tile--wide y reste seule). « Aperçu » de
      l'ordinateur : .home-preview__grid--pc (trois colonnes),
-     .home-preview__tile--span2, --span3 ; .home-preview__tile--stretched :
-     une tuile étirée, pointillé sur sa colonne en plus (--stretched2 : deux
-     colonnes en plus, une « Moitié » seule sur la dernière ligne). */
+     .home-preview__tile--span2, --span3. */
 .home-preview { padding: 12px; }
 .home-preview__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .home-preview__tile { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-neutral-soft); color: var(--color-text); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
@@ -2462,9 +2461,6 @@ span.nf-task__box::after { display: none; }
 .home-preview__grid--pc { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .home-preview__tile--span2 { grid-column: span 2; }
 .home-preview__tile--span3 { grid-column: span 3; }
-.home-preview__tile--span2.home-preview__tile--stretched::after { content: ""; position: absolute; top: 4px; bottom: 4px; right: 4px; left: calc(50% + 3px); border: 1.5px dashed var(--color-control); border-radius: 7px; }
-.home-preview__tile--span3.home-preview__tile--stretched::after { content: ""; position: absolute; top: 4px; bottom: 4px; right: 4px; left: calc(66.67% + 2px); border: 1.5px dashed var(--color-control); border-radius: 7px; }
-.home-preview__tile--span3.home-preview__tile--stretched2::after { left: calc(33.33% + 4px); }
 .row__open .row__sub { line-height: 1.3; }
 .home-sum__part { white-space: nowrap; }
 .home-sheet__sec > .sheet__section { margin: 0 4px 8px; }

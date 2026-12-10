@@ -35,8 +35,8 @@
 //   « Moitié » seule sur sa ligne prend toute la largeur, et le contenu
 //   d'une tuile large). Sur ordinateur (décision du 1er décembre 2026,
 //   option « A ») : « Moitié » = une colonne, « Pleine largeur » = deux,
-//   dans la grille de trois colonnes (à toutes les largeurs) ; la tuile
-//   d'avant s'étire pour ne laisser aucun trou (pcTileSpans) ; une
+//   dans la grille de trois colonnes (à toutes les largeurs) ; chaque
+//   tuile garde exactement sa largeur (pcTileSpans, 10 décembre 2026) ; une
 //   tuile de deux colonnes ou plus montre le contenu d'une tuile large.
 // - « + » dans le titre des tuiles (décision du propriétaire du 2 décembre
 //   2026 ; maquettes design/accueil-perso/plus, kit 16.59) : Agenda
@@ -864,9 +864,9 @@ export function renderHome(onLeave) {
     // seulement si j'ai des réservations ; pas de tuile d'une fonction
     // coupée (Notes) ; chacune dans sa largeur (« Moitié » ou « Pleine
     // largeur », au choix de chacun) ; une « Moitié » seule sur sa ligne du
-    // téléphone prend toute la largeur. Sur ordinateur, une ou deux
-    // colonnes, et la tuile d'avant s'étire pour ne laisser aucun trou
-    // (pcTileSpans). Le contenu suit la largeur qu'elle a vraiment.
+    // téléphone prend toute la largeur. Sur ordinateur, 1, 2 ou 3
+    // colonnes, exactement (pcTileSpans ; une case peut rester vide). Le
+    // contenu suit la largeur qu'elle a vraiment.
     // (l'Accueil de CET appareil : deux Accueils, 10 décembre 2026)
     const home = homeNow();
     // (une tuile Projets qui ne montre rien, projectsTilesShown, ou une de

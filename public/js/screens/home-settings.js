@@ -319,7 +319,7 @@ export function renderHomeSettings(onLeave = () => {}) {
     const spoken = rows.map((row) => (row.length === 2
       ? t('reglages.accueil.apercu.cote', { names: formatList(row.map(nameOf)) })
       : t(row[0].alone ? 'reglages.accueil.apercu.etiree' : 'reglages.accueil.apercu.pleine', { name: nameOf(row[0]) })));
-    const stretched = rows.some((row) => row[0].alone);
+    const aloneRow = rows.some((row) => row[0].alone);
     // Téléphone : « Un projet » toujours en pleine largeur (cadenas)
     const locked = names.some((name) => widthLocked(home, name));
     return [
@@ -330,20 +330,16 @@ export function renderHomeSettings(onLeave = () => {}) {
           h('div', { class: 'home-preview__grid', 'aria-hidden': 'true' }, rows.flat().map((tile) => h('div', {
             class: `home-preview__tile${tile.alone ? ' home-preview__tile--alone' : tile.wide ? ' home-preview__tile--wide' : ''}`,
           }, previewIcon(home, tile.name), h('span', {}, nameOf(tile)), widthLocked(home, tile.name) ? icon('lock', 'home-preview__lock') : null)))),
-        stretched ? h('p', { class: 'home-preview__hint', 'aria-hidden': 'true' }, h('span', { class: 'home-preview__swatch' }), t('reglages.accueil.apercu.seule')) : null,
+        aloneRow ? h('p', { class: 'home-preview__hint', 'aria-hidden': 'true' }, h('span', { class: 'home-preview__swatch' }), t('reglages.accueil.apercu.seule')) : null,
         locked ? h('p', { class: 'home-preview__hint' }, icon('lock', 'icon--sm'), t('reglages.accueil.apercu.verrou')) : null),
     ];
   };
   const previewIcon = (home, name) => (iconOf(home, name) ? icon(iconOf(home, name)) : null);
 
-  // Classes de la place d'une tuile dans la grille de l'ordinateur : ses
-  // colonnes (--span2, --span3) et, étirée pour ne laisser aucun trou, le
-  // pointillé sur ses colonnes en plus (--stretched : une ; --stretched2 :
-  // deux)
-  const spanClasses = (home, tile) => {
-    const extra = tile.span - Math.min(tileWidth(home, tile.name), PC_COLUMNS);
-    return `${tile.span > 1 ? ` home-preview__tile--span${tile.span}` : ''}${tile.stretched ? ` home-preview__tile--stretched${extra === 2 ? ' home-preview__tile--stretched2' : ''}` : ''}`;
-  };
+  // Classe de la place d'une tuile dans la grille de l'ordinateur : ses
+  // colonnes (--span2, --span3), exactement la largeur choisie (plus
+  // d'étirement depuis le 10 décembre 2026 : une case peut rester vide)
+  const spanClasses = (tile) => (tile.span > 1 ? ` home-preview__tile--span${tile.span}` : '');
   // Phrase lue de l'aperçu de l'ordinateur : « Agenda sur 2 colonnes et
   // Listes sur 1 colonne côte à côte ; … »
   const pcSpoken = (home, rows) => {
@@ -361,16 +357,14 @@ export function renderHomeSettings(onLeave = () => {}) {
   // feuilles des tuiles)
   const pcPreviewPart = (home, names) => {
     const rows = pcRows(pcTileSpans(names, home.widths, PC_COLUMNS), PC_COLUMNS);
-    const stretched = rows.flat().some((tile) => tile.stretched);
     return [
       h('h2', { class: 'section-title' }, t('reglages.accueil.apercu')),
       h('div', { class: 'group home-preview' },
         deviceSwitch(),
         h('div', { role: 'img', 'aria-label': t('reglages.accueil.apercu.lu', { rows: pcSpoken(home, rows) }) },
           h('div', { class: 'home-preview__grid home-preview__grid--pc', 'aria-hidden': 'true' }, rows.flat().map((tile) => h('div', {
-            class: `home-preview__tile${baseTile(tile.name) === 'gap' ? ' home-preview__tile--gap' : ''}${spanClasses(home, tile)}`,
-          }, previewIcon(home, tile.name), h('span', {}, tileName(home, tile.name)))))),
-        stretched ? h('p', { class: 'home-preview__hint', 'aria-hidden': 'true' }, h('span', { class: 'home-preview__swatch' }), t('reglages.accueil.apercu.etireePc')) : null),
+            class: `home-preview__tile${baseTile(tile.name) === 'gap' ? ' home-preview__tile--gap' : ''}${spanClasses(tile)}`,
+          }, previewIcon(home, tile.name), h('span', {}, tileName(home, tile.name))))))),
     ];
   };
 
@@ -450,7 +444,7 @@ export function renderHomeSettings(onLeave = () => {}) {
     sub ? h('span', { class: 'home-preview__kind' }, sub) : null);
     pick.addEventListener('pointerdown', (event) => startPreviewDrag(event, pick, home, names, name));
     return h('div', {
-      class: `home-preview__tile home-preview__tile--edit${gap ? ' home-preview__tile--gap' : ''}${selected === name ? ' is-selected' : ''}${spanClasses(home, tile)}`,
+      class: `home-preview__tile home-preview__tile--edit${gap ? ' home-preview__tile--gap' : ''}${selected === name ? ' is-selected' : ''}${spanClasses(tile)}`,
       role: 'listitem', 'data-tile': name,
     },
     pick,
@@ -523,7 +517,7 @@ export function renderHomeSettings(onLeave = () => {}) {
       const els = [...grid.children];
       const placed = pcTileSpans(els.map((el) => el.dataset.tile), home.widths, PC_COLUMNS);
       els.forEach((el, i) => {
-        el.className = el.className.replace(/ home-preview__tile--(span\d|stretched2?)/g, '') + spanClasses(home, placed[i]);
+        el.className = el.className.replace(/ home-preview__tile--span\d/g, '') + spanClasses(placed[i]);
       });
     };
     const onMove = (moveEvent) => {

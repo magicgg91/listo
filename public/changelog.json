@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 252,
+      "date": "2026-12-10",
+      "items": [
+        {
+          "kind": "fix",
+          "fr": "Sur ordinateur, chaque tuile de l'Accueil garde exactement la largeur choisie (1, 2 ou 3 colonnes) : elle ne s'élargit plus toute seule. Une case peut rester vide ; déplacez une tuile ou changez une largeur pour la remplir.",
+          "en": "On a computer, each Home tile keeps exactly the width you chose (1, 2 or 3 columns): it no longer widens on its own. A box may stay empty; move a tile or change a width to fill it."
+        }
+      ]
+    },
+    {
       "version": 251,
       "date": "2026-12-10",
       "items": [

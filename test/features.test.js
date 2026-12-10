@@ -447,8 +447,8 @@ test('Accueil, bandeau, menu de gauche, raccourcis : rien des notes quand elles 
   const homeSettings = code('public/js/screens/home-settings.js');
   assert.match(homeSettings, /const tiles = tilesFor\(home, features\);/);
   assert.match(homeSettings, /startScreens\(features\)\.map\(/);
-  assert.match(homeSettings, /actions\.setHome\(\{ order: mergeTileOrder\(home\.order, order\) \}\);/);
-  assert.match(homeSettings, /const key = JSON\.stringify\(\[home, features, reordering, tilesFor\(home, features\)\.map\(\(name\) => summaryOf\(home, name\)\), hasGifts\(app\.data, app\.user\.id\)\]\);/);
+  assert.match(homeSettings, /send\(\{ order: mergeTileOrder\(home\.order, order\) \}\);/);
+  assert.match(homeSettings, /const key = JSON\.stringify\(\[home, device, selected, features, reordering, isDesktop\(\), tilesFor\(home, features\)\.map\(\(name\) => \[tileName\(home, name\), summaryOf\(home, name\)\]\), hasGifts\(app\.data, app\.user\.id\)\]\);/);
 });
 
 test('Réglages : « Fonctions » juste après « Accueil » (téléphone et ordinateur) ; une seule ligne « Corbeille » (24 novembre 2026)', () => {

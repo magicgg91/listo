@@ -416,17 +416,20 @@ test('écrans : textes posés sans HTML, aucun curseur, tout par la file d\'atte
   assert.doesNotMatch(home, /deadlineCounts|computeDeadlines/);
   // Pastilles du bandeau, résumé du matin et écran Agenda : inchangés
   for (const file of ['public/js/tabbar.js', 'server/notify.js', 'public/js/screens/deadlines.js', 'public/js/deadlines.js']) assert.doesNotMatch(read(file), /agendaTile|agenda-tile/, file);
-  // Réglages : une feuille par tuile, « Largeur » en tête, appliquée tout de suite
-  assert.match(settings, /content: \[widthSection\(name, home\), content, buttons\],/);
-  assert.match(settings, /actions\.setHome\(\{ widths: \{ \[name\]: value \} \}\);/);
-  assert.match(settings, /actions\.setHome\(\{ agendaTile: \{ \.\.\.value \} \}\);/);
-  assert.match(settings, /actions\.setHome\(\{ listsTile: \{ mode: value\.mode, listIds: \[\.\.\.value\.listIds\] \} \}\);/);
-  assert.match(settings, /actions\.setHome\(\{ \[key\]: \{ count: n \} \}\);/);
+  // Réglages : une feuille par tuile, « Largeur » en tête, appliquée tout
+  // de suite, à l'Accueil choisi (« Téléphone | Ordinateur », 10 décembre
+  // 2026 : device: 'pc' pour l'ordinateur)
+  assert.match(settings, /const send = \(change\) => actions\.setHome\(device === 'pc' \? \{ device: 'pc', \.\.\.change \} : change\);/);
+  assert.match(settings, /content: \[width\.el, content, buttons\],/);
+  assert.match(settings, /send\(\{ widths: \{ \[name\]: value \} \}\);/);
+  assert.match(settings, /send\(\{ agendaTile: \{ \.\.\.value \} \}\);/);
+  assert.match(settings, /send\(\{ listsTile: \{ mode: value\.mode, listIds: \[\.\.\.value\.listIds\] \} \}\);/);
+  assert.match(settings, /send\(\{ \[key\]: \{ count: n \} \}\);/);
   // Aperçu lu en une phrase, le dessin caché aux lecteurs d'écran
-  assert.match(settings, /h\('div', \{ class: 'group home-preview', role: 'img', 'aria-label': t\('reglages\.accueil\.apercu\.lu'/);
+  assert.match(settings, /h\('div', \{ role: 'img', 'aria-label': t\('reglages\.accueil\.apercu\.lu'/);
   assert.match(settings, /h\('div', \{ class: 'home-preview__grid', 'aria-hidden': 'true' \}/);
   // Listes choisies : seulement celles que je vois encore
-  assert.match(settings, /listIds: chosenListIds\(app\.data\.home, app\.data\)/);
+  assert.match(settings, /listIds: chosenListIds\(view\(\), app\.data\)/);
   // Textes
   assert.equal(translate('fr', 'reglages.accueil.apercu.cote', { names: 'Listes et Notes' }), 'Listes et Notes côte à côte');
   assert.equal(translate('fr', 'accueil.agenda.prochains', { count: 3 }), 'Les 3 prochains');

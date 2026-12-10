@@ -452,8 +452,11 @@ test('écran Réglages › Accueil : interrupteurs reliés, Compte grisé, Réor
   // (Accueil affiché, tuile masquée, ordre, premier écran, contenu de la
   // tuile « Projets » ; Accueil à la carte : largeur, Agenda, Listes, Notes
   // et « À offrir » ; barre de menu sur l'Accueil, 3 décembre 2026)
-  // (12 depuis le 10 décembre 2026 : ajouter et retirer une tuile Projets)
-  assert.equal((screen.match(/actions\.setHome\(/g) ?? []).length, 12);
+  // (deux Accueils, 10 décembre 2026 : tout changement de la disposition
+  // passe par send, qui envoie aussi device: 'pc' pour l'ordinateur ;
+  // directement : Afficher l'Accueil, barre de menu, premier écran, et send)
+  assert.equal((screen.match(/actions\.setHome\(/g) ?? []).length, 4);
+  assert.ok((screen.match(/\bsend\(/g) ?? []).length >= 12);
   assert.doesNotMatch(screen, /\bput\(|\bpost\(|fetch\(/);
   // Textes
   assert.equal(translate('fr', 'reglages.accueil.monter', { name: 'Notes' }), 'Monter Notes');

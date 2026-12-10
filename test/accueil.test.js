@@ -214,7 +214,7 @@ test('Accueil : ni barre de menu ni loupe au départ ; nombres lus avec leur lib
   assert.match(home, /const build = \{\s*deadlines: \(wide\) => deadlinesTile\(wide, quick\.deadlines\),\s*lists: \(\) => listsTile\(pc, quick\.lists\),\s*gifts: giftsTile,\s*notes: \(\) => notesTile\(pc, quick\.notes\),\s*account: accountTile,\s*\};/);
   // (tuiles Projets, une ou plusieurs : projectsBuild, 10 décembre 2026)
   assert.match(home, /const buildOf = \(name\) => kinds\[baseTile\(name\)\]\?\.\(name\) \?\? build\[name\];/);
-  assert.match(home, /const names = shownTiles\(home, shownFeatures\(\)\)\.filter\(\(name\) => \(name !== 'gifts' \|\| hasGifts\(app\.data, app\.user\.id\)\)\s*&& \(baseTile\(name\) !== 'projects' \|\| \(projectsNow\[name\] && \(anyProject \|\| name === firstShown\)\)\)\);/);
+  assert.match(home, /const names = shownTiles\(home, shownFeatures\(\)\)\.filter\(\(name\) => \(name !== 'gifts' \|\| hasGifts\(app\.data, app\.user\.id\)\)\s*&& \(baseTile\(name\) !== 'projects' \|\| \(projectsNow\[name\] && \(anyProject \|\| name === firstShown\)\)\)\s*&& \(baseTile\(name\) !== 'list' \|\| listsNow\[name\]\) && \(baseTile\(name\) !== 'note' \|\| notesNow\[name\]\)\);/);
   // (ordinateur, 1er décembre 2026 : la largeur qu'elle a vraiment, pcTileSpans ; test/accueil-pc.test.js)
   assert.match(home, /const present = layout\.map\(\(\{ name, wide, span \}\) => \[name, buildOf\(name\)\(wide\), wide, span\]\)\.filter\(\(\[, el\]\) => el\);/);
   // « Demandes de compte » : Admin seulement, et seulement s'il y en a

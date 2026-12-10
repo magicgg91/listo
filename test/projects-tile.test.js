@@ -361,13 +361,13 @@ test('Réglages › Accueil : ligne « Projets » à deux zones, feuille « Tuil
   assert.match(screen, /h\('div', \{ class: 'row row--split' \},/);
   // (Accueil à la carte, 1er décembre 2026 : chaque ligne de tuile a ces
   // deux zones, et sa feuille ; celle des Projets commence par « Largeur »)
-  assert.match(screen, /class: 'row__open', type: 'button', 'aria-haspopup': 'dialog', 'data-key': `open-\$\{name\}`,\s*'aria-label': t\('reglages\.accueil\.tuile\.ouvrir', \{ name: info\.name\(\), summary: parts\.join\(' · '\) \}\),/);
+  assert.match(screen, /class: 'row__open', type: 'button', 'aria-haspopup': 'dialog', 'data-key': `open-\$\{name\}`,\s*'aria-label': t\('reglages\.accueil\.tuile\.ouvrir', \{ name: title, summary: parts\.join\(' · '\) \}\),/);
   // (plusieurs tuiles Projets, 10 décembre 2026 : chacune a sa feuille ;
   // la tuile de base écrit projectsTile, les autres projectsTiles)
-  assert.match(screen, /return baseTile\(name\) === 'projects' \? \[width, choiceText\(home, name\)\] : \[width\];/);
-  assert.match(screen, /const content = projects \? projectsSheet\(name, home\) : \{/);
-  assert.match(screen, /content: \[widthSection\(name, home\), content, buttons\],/);
-  assert.match(screen, /const choice = mode === 'project' \? \{ mode, projectId \} : \{ mode \};[\s\S]{0,200}const tiles = \{ \.\.\.normalizeHome\(home\)\.projectsTiles, \.\.\.normalizeHome\(app\.data\.home\)\.projectsTiles \};\s*actions\.setHome\(name === 'projects' \? \{ projectsTile: choice \} : \{ projectsTiles: \{ \.\.\.tiles, \[name\]: choice \} \}\);/);
+  assert.match(screen, /case 'projects': return \[width, choiceText\(home, name\)\];/);
+  assert.match(screen, /const content = kind === 'projects' \? projectsSheet\(name, home, \(\) => width\?\.paint\(\)\)/);
+  assert.match(screen, /content: \[width\.el, content, buttons\],/);
+  assert.match(screen, /const choice = mode === 'project' \? \{ mode, projectId \} : \{ mode \};[\s\S]{0,200}const tiles = \{ \.\.\.normalizeHome\(home\)\.projectsTiles, \.\.\.view\(\)\.projectsTiles \};\s*paint\(\);\s*await send\(name === 'projects' \? \{ projectsTile: choice \} : \{ projectsTiles: \{ \.\.\.tiles, \[name\]: choice \} \}\);/);
   // Choix exclusifs (role="radio", aria-checked), deux groupes nommés
   assert.match(screen, /h\('div', \{ class: 'group', role: 'radiogroup', 'aria-label': t\('reglages\.accueil\.projets\.choix'\) \}, modes\)/);
   assert.match(screen, /h\('div', \{ class: 'group', role: 'radiogroup', 'aria-labelledby': sectionId \}, projectRows\)/);

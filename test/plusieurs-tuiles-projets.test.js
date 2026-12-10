@@ -311,27 +311,28 @@ test('copie locale : ajout et retrait appliqués tout de suite (hors ligne compr
 
 // --- Écrans et textes ---
 
-test('écrans : une ligne par tuile Projets, « Ajouter une tuile Projets », « Retirer cette tuile », textes sans HTML', () => {
+test('écrans : une ligne par tuile Projets, « Ajouter une tuile » (Projets parmi les choix), « Retirer cette tuile », textes sans HTML', () => {
   const settings = code('public/js/screens/home-settings.js');
   assert.doesNotMatch(settings, /innerHTML|insertAdjacentHTML|outerHTML|\bput\(|\bpost\(|fetch\(/);
-  // Ajout : par la file d'attente, puis la feuille de la nouvelle tuile
+  // Ajout (« Ajouter une tuile », 10 décembre 2026 : Une liste, Une note,
+  // Projets) : par la file d'attente, puis la feuille de la nouvelle tuile
   // (son réglage calculé tout de suite, la file étant asynchrone)
   assert.match(settings, /const next = addProjectsTileChange\(home, projectsInOrder\(\)\.map\(\(project\) => project\.id\)\);/);
-  assert.match(settings, /actions\.setHome\(next\.change\);/);
-  assert.match(settings, /openTileSheet\(next\.name, event\.currentTarget, applyHomeChange\(home, next\.change\)\)/);
-  // Retrait : seulement les tuiles en plus
-  assert.match(settings, /const change = removeProjectsTileChange\(app\.data\.home, name\);/);
+  assert.match(settings, /added = \{ name: choice\.next\.name, home: viewAfter\(choice\.next\.change\) \};\s*await send\(choice\.next\.change\);/);
+  assert.match(settings, /openTileSheet\(added\.name, target, added\.home\);/);
+  // Retrait : seulement les tuiles en plus (une seule règle, home-tiles.js)
+  assert.match(settings, /const change = removeTileChange\(view\(\), name\);/);
   // Choix pris par une autre tuile : grisés
   assert.match(settings, /const taken = projectsChoicesTaken\(home, name\);/);
   const home = code('public/js/screens/home.js');
   assert.match(home, /const projectsNow = Object\.fromEntries\(projectsTilesShown\(home, app\.data\)\);/);
   assert.match(home, /const buildOf = \(name\) => kinds\[baseTile\(name\)\]\?\.\(name\) \?\? build\[name\];/);
-  for (const key of ['ajouter', 'ajouter.detail', 'ajouter.max', 'ajouter.tousPris', 'ajoutee', 'retirer', 'retiree', 'dejaPris', 'nomTuile', 'introuvable']) {
+  for (const key of ['ajouter.tousPris', 'retirer', 'dejaPris', 'nomTuile', 'introuvable']) {
     const full = `reglages.accueil.projets.${key}`;
     assert.ok(fr[full] && en[full], full);
   }
   assert.ok(fr['ops.accueilTuileProjetsEnDouble'] && en['ops.accueilTuileProjetsEnDouble']);
-  assert.equal(translate('fr', 'reglages.accueil.projets.ajouter.detail', { max: 6 }), 'Jusqu\'à 6, chacune avec son contenu');
+  assert.equal(translate('fr', 'reglages.accueil.ajouter.jusqua', { count: 6 }), 'Jusqu\'à 6 tuiles de chaque sorte.');
 });
 
 // Demande du propriétaire du 10 décembre 2026 : « OK » en bas de chaque
@@ -340,7 +341,7 @@ test('écrans : feuille « Tuile … » avec « OK » qui ferme, sur la même li
   const settings = code('public/js/screens/home-settings.js');
   assert.match(settings, /const buttons = h\('div', \{ class: 'home-sheet__sec home-sheet__actions' \}, remove, done\);/);
   assert.match(settings, /'data-key': 'ok',\n\s+onClick: \(\) => sheet\?\.close\(\),/);
-  assert.match(settings, /content: \[widthSection\(name, home\), content, buttons\],/);
+  assert.match(settings, /content: \[width\.el, content, buttons\],/);
   for (const file of ['public/css/listo.css', 'design/listo.css']) {
     assert.match(code(file), /\.home-sheet__actions \{ display: flex; gap: 10px; \}/, file);
   }
@@ -373,13 +374,14 @@ test('Accueil : toute la tuile ouvre son écran, sans fond gris, ses boutons gar
 // dans sa feuille) ; une seule fonction de retrait pour les deux
 test('Réglages › Accueil : corbeille sur la ligne de chaque tuile Projets tant qu\'il y en a plus d\'une, même retrait que la feuille', () => {
   const settings = code('public/js/screens/home-settings.js');
-  assert.match(settings, /const removable = \(name\) => projectsTileRemovable\(app\.data\.home, name\);/);
-  assert.match(settings, /removable\(name\) \? h\('button', \{\n\s+class: 'icon-btn home-row__remove', type: 'button', 'data-key': `retirer-\$\{name\}`,/);
+  // (aussi « Une liste » et « Une note », 10 décembre 2026 : tileRemovable)
+  assert.match(settings, /tileRemovable\(home, name\) \? h\('button', \{\n\s+class: 'icon-btn home-row__remove', type: 'button', 'data-key': `retirer-\$\{name\}`,/);
   assert.match(settings, /'aria-label': t\('reglages\.accueil\.projets\.retirerNom', \{ name: tileName\(home, name\) \}\),/);
   assert.match(settings, /onClick: \(\) => removeTile\(name\),/);
   assert.match(settings, /if \(await removeTile\(name, \{ fromSheet: true \}\)\) sheet\?\.close\(\);/);
   // Une seule écriture du retrait : la règle partagée, par la file d'attente
-  assert.equal(settings.match(/removeProjectsTileChange\(app\.data\.home, name\)/g).length, 1);
+  assert.equal(settings.match(/removeTileChange\(view\(\), name\)/g).length, 1);
+  assert.doesNotMatch(settings, /removeProjectsTileChange/);
   assert.equal(translate('fr', 'reglages.accueil.projets.retirerNom', { name: 'Maison' }), 'Retirer la tuile Maison');
   assert.equal(translate('en', 'reglages.accueil.projets.retirerNom', { name: 'Home' }), 'Remove the Home tile');
   for (const file of ['public/css/listo.css', 'design/listo.css']) {

@@ -173,8 +173,8 @@ test('pastilles des colonnes : deux lignes au plus, « +N » pour les autres (un
 
 test('migration 50 : deux colonnes, « Mes cartes » au départ, contrôles ; une base d\'avant migre sans rien changer', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 62);
-  assert.equal(schemaVersion(db), 62);
+  assert.equal(MIGRATIONS.length, 63);
+  assert.equal(schemaVersion(db), 63);
   const userId = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.deepEqual(db.prepare('SELECT home_projects, home_project_id FROM users WHERE id = ?').get(userId), { home_projects: 'cards', home_project_id: null });
   assert.throws(() => db.prepare("UPDATE users SET home_projects = 'meteo' WHERE id = ?").run(userId), /CHECK/);
@@ -191,9 +191,9 @@ test('migration 50 : deux colonnes, « Mes cartes » au départ, contrôles ; un
   old.close();
   const migrated = openDatabase(file);
   t.after(() => migrated.close());
-  assert.equal(schemaVersion(migrated), 62);
+  assert.equal(schemaVersion(migrated), 63);
   const after = migrated.prepare('SELECT * FROM users').all();
-  assert.deepEqual(after.map(({ home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, changelog_seen, changelog_dismissed, ...rest }) => rest), before);
   const home = homeFromRow(after[0]);
   assert.deepEqual(home.projectsTile, CARDS);
   assert.deepEqual(home.hidden, ['gifts']);
@@ -356,7 +356,7 @@ test('Réglages › Accueil : ligne « Projets » à deux zones, feuille « Tuil
   // la tuile de base écrit projectsTile, les autres projectsTiles)
   assert.match(screen, /return baseTile\(name\) === 'projects' \? \[width, choiceText\(home, name\)\] : \[width\];/);
   assert.match(screen, /const content = projects \? projectsSheet\(name, home\) : \{/);
-  assert.match(screen, /content: \[widthSection\(name, home\), content, remove\],/);
+  assert.match(screen, /content: \[widthSection\(name, home\), content, buttons\],/);
   assert.match(screen, /const choice = mode === 'project' \? \{ mode, projectId \} : \{ mode \};[\s\S]{0,200}const tiles = \{ \.\.\.normalizeHome\(home\)\.projectsTiles, \.\.\.normalizeHome\(app\.data\.home\)\.projectsTiles \};\s*actions\.setHome\(name === 'projects' \? \{ projectsTile: choice \} : \{ projectsTiles: \{ \.\.\.tiles, \[name\]: choice \} \}\);/);
   // Choix exclusifs (role="radio", aria-checked), deux groupes nommés
   assert.match(screen, /h\('div', \{ class: 'group', role: 'radiogroup', 'aria-label': t\('reglages\.accueil\.projets\.choix'\) \}, modes\)/);
@@ -383,8 +383,9 @@ test('kit : section 16.52 et titres des tuiles condensés, identiques dans les d
   const css = read('public/css/listo.css');
   for (const rule of ['/* 16.52 Tuile « Projets » au choix', '.tile__cols {', '.colchip--more {', '.row--split {', '.row__open {', '.radio-row--two {', '.sheet__section {']) assert.ok(css.includes(rule), rule);
   // Titre plus bas, zone touchée de 44 px gardée
-  assert.match(css, /\.tile__head \{ position: relative; [^}]*min-height: calc\(var\(--tap-min\) - 6px\);[^}]*font-size: var\(--text-item\);/);
-  assert.match(css, /\.tile__head::after \{ content: ""; position: absolute; inset: -4px 0 -2px; \}/);
+  assert.match(css, /\.tile__head \{ display: flex; [^}]*min-height: calc\(var\(--tap-min\) - 6px\);[^}]*font-size: var\(--text-item\);/);
+  // Toute la tuile est la zone du titre (10 décembre 2026)
+  assert.match(css, /\.tile__head::after \{ content: ""; position: absolute; inset: 0; border-radius: var\(--radius-md\); \}/);
   const sw = read('public/sw.js');
   assert.ok(sw.includes("'/js/projects-tile.js'"));
   assert.ok(Number(/const VERSION = `v(\d+)-/.exec(sw)?.[1]) >= 183);

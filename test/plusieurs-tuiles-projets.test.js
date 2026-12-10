@@ -293,3 +293,37 @@ test('écrans : une ligne par tuile Projets, « Ajouter une tuile Projets », «
   assert.ok(fr['ops.accueilTuileProjetsEnDouble'] && en['ops.accueilTuileProjetsEnDouble']);
   assert.equal(translate('fr', 'reglages.accueil.projets.ajouter.detail', { max: 6 }), 'Jusqu\'à 6, chacune avec son contenu');
 });
+
+// Demande du propriétaire du 10 décembre 2026 : « OK » en bas de chaque
+// feuille « Tuile … », sur la même ligne que « Retirer » (texte court)
+test('écrans : feuille « Tuile … » avec « OK » qui ferme, sur la même ligne que « Retirer »', () => {
+  const settings = code('public/js/screens/home-settings.js');
+  assert.match(settings, /const buttons = h\('div', \{ class: 'home-sheet__sec home-sheet__actions' \}, remove, done\);/);
+  assert.match(settings, /'data-key': 'ok',\n\s+onClick: \(\) => sheet\?\.close\(\),/);
+  assert.match(settings, /content: \[widthSection\(name, home\), content, buttons\],/);
+  for (const file of ['public/css/listo.css', 'design/listo.css']) {
+    assert.match(code(file), /\.home-sheet__actions \{ display: flex; gap: 10px; \}/, file);
+  }
+  assert.equal(fr['reglages.accueil.tuile.ok'], 'OK');
+  assert.equal(en['reglages.accueil.tuile.ok'], 'OK');
+  // « Retirer » en texte court, le nom entier pour le lecteur d'écran
+  assert.equal(fr['reglages.accueil.projets.retirer.court'], 'Retirer');
+  assert.equal(en['reglages.accueil.projets.retirer.court'], 'Remove');
+  assert.match(settings, /'data-key': 'retirer', 'aria-label': t\('reglages\.accueil\.projets\.retirer'\),/);
+  assert.match(settings, /icon\('trash', 'icon--sm'\), t\('reglages\.accueil\.projets\.retirer\.court'\)\) : null;/);
+});
+
+// Demande du propriétaire du 10 décembre 2026 : toute la tuile de l'Accueil
+// est cliquable (comme les cartes des écrans Listes et Projets), sans fond
+// gris au survol ni à l'appui ; les boutons de la tuile passent au-dessus
+test('Accueil : toute la tuile ouvre son écran, sans fond gris, ses boutons gardent leur action', () => {
+  for (const file of ['public/css/listo.css', 'design/listo.css']) {
+    const css = code(file);
+    assert.match(css, /\.tile \{ position: relative; display: flex;/, file);
+    assert.match(css, /\.tile__head \{ display: flex;/, file);
+    assert.match(css, /\.tile__head::after \{ content: ""; position: absolute; inset: 0; border-radius: var\(--radius-md\); \}/, file);
+    assert.match(css, /\.tile:has\(\.tile__head:focus-visible\) \{ outline: 2px solid var\(--color-accent\); outline-offset: 2px; \}/, file);
+    assert.match(css, /\.tile :is\(button, a\):not\(\.tile__head\) \{ position: relative; z-index: 1; \}/, file);
+    assert.doesNotMatch(css, /\.tile__head:(active|hover) \{ background/, file);
+  }
+});

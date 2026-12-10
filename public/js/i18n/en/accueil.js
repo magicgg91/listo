@@ -2,6 +2,10 @@
 // Mêmes noms que public/js/i18n/fr/accueil.js.
 
 export default {
+  // “Listo has been updated” banner (“What's new”, 10 December 2026)
+  'accueil.miseAJour.titre': 'Listo has been updated',
+  'accueil.miseAJour.voir': 'See what\'s changed',
+  'accueil.miseAJour.fermer': 'Dismiss this message',
   // En-tête : « Bonjour Gabriel », puis la date du jour (format.js)
   'accueil.bonjour': 'Hello {name}',
   // Toutes les tuiles masquées (barre de menu sur l'Accueil)

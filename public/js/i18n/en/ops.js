@@ -110,6 +110,7 @@ export default {
   'ops.compteOuPersonne': 'Choose an account or a person without an account, not both.',
   'ops.destinataireFixe': "The person the list is for can't be changed.",
   'ops.rienAModifier': 'Nothing to change.',
+  'ops.quoiDeNeufInvalide': 'Invalid update number.',
   'ops.souventAjoutesPasIci': '“Often added” only exists in shopping lists.',
 
   // Éléments

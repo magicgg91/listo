@@ -13,7 +13,8 @@ import { h, icon, iconButton, field, passwordInput, errorNote, avatar, replace }
 import { post, get, errorMessage } from '../api.js';
 import { navigate, goParent, backLabelNow } from '../router.js';
 import { app, allowedNow } from '../app.js';
-import { aboutVersion } from '../format.js';
+import { aboutVersion, changelogDate } from '../format.js';
+import { changelogNews } from '../changelog.js';
 import { toast, onPc } from '../ui.js';
 import { singleKeysOn, setSingleKeys, openShortcuts } from '../shortcuts.js';
 import { t } from '../i18n.js';
@@ -157,7 +158,12 @@ function aboutRow(isAdmin) {
   let result = null;
   const paint = () => {
     const line = aboutVersion({ commit: isCommit(commit) ? commit : null, isAdmin, result, online: navigator.onLine });
-    replace(value, line.update ? h('span', { class: 'chip chip--accent' }, t('reglages.miseAJour')) : line.version.commit ? t('reglages.version', { version: line.version.text }) : null);
+    // (« Quoi de neuf » : pastille tant que la page n'a pas été ouverte
+    // depuis la dernière mise à jour qui a une ligne pour ce compte)
+    const news = changelogNews(app.data?.changelog);
+    replace(value, line.update ? h('span', { class: 'chip chip--accent' }, t('reglages.miseAJour'))
+      : news.chip ? h('span', { class: 'chip chip--accent' }, t('reglages.quoiDeNeuf.pastille'))
+        : line.version.commit ? t('reglages.version', { version: line.version.text }) : null);
   };
   paint();
   get('/api/about').then((about) => {
@@ -173,15 +179,31 @@ function aboutRow(isAdmin) {
   return row({ iconName: 'help', title: t('reglages.aPropos.titre'), end: h('span', { class: 'row__end' }, value, icon('chev-r')), onClick: () => navigate('about') });
 }
 
-// Page « À propos » (#/reglages/a-propos, téléphone et ordinateur) : ce
-// qui était en bas des Réglages, sans changement : version (et, pour
-// l'Admin, la vérification de mise à jour), le projet sur GitHub, les
-// données du mode scan
+// Page « À propos » (#/reglages/a-propos, téléphone et ordinateur) : en
+// tête, « Quoi de neuf » (10 décembre 2026) ; puis ce qui était en bas des
+// Réglages, sans changement : version (et, pour l'Admin, la vérification
+// de mise à jour), le projet sur GitHub, les données du mode scan
 export function renderAbout() {
   const isAdmin = app.user.role === 'admin';
   return h('div', { class: 'screen' },
     topbar(t('reglages.aPropos.titre'), goParent),
-    h('div', { class: 'body' }, aboutGroup(isAdmin)));
+    h('div', { class: 'body' }, h('div', { class: 'group' }, changelogRow()), aboutGroup(isAdmin)));
+}
+
+// Ligne « Quoi de neuf » : ouvre le journal des mises à jour
+// (screens/changelog.js) ; dessous, la date de la dernière mise à jour qui
+// a une ligne pour ce compte ; « Nouveau » tant que la page n'a pas été
+// ouverte depuis
+function changelogRow() {
+  const state = app.data?.changelog;
+  const news = changelogNews(state);
+  return row({
+    iconName: 'star',
+    title: t('reglages.quoiDeNeuf.titre'),
+    sub: state?.date ? t('reglages.quoiDeNeuf.ligne.detail', { date: changelogDate(state.date) }) : null,
+    end: news.chip ? [h('span', { class: 'row__end' }, h('span', { class: 'chip chip--accent' }, t('reglages.quoiDeNeuf.ligne.nouveau'))), icon('chev-r')] : undefined,
+    onClick: () => navigate('changelog'),
+  });
 }
 
 // --- Réglages sur ordinateur (design/maquettes/pc-A, capture 08a) ---

@@ -19,16 +19,31 @@
 //   discrète dans les journaux ;
 // - LISTO_UPDATE_CHECK=off : aucune demande, jamais ;
 // - Listo ne se met jamais à jour tout seul : il affiche seulement l'info.
+//
+// « Quoi de neuf » de la version suivante (10 décembre 2026) : quand une
+// version plus récente existe, le serveur lit aussi son journal
+// (public/changelog.json de ce commit, par l'API « contents » de GitHub,
+// même site, mêmes garde-fous, dans la même heure) et donne à l'Admin les
+// mises à jour qu'elle apporte (« upcoming »), contrôlées par la même règle
+// que le journal installé (cleanChangelog : rien d'autre que les champs
+// attendus, du texte simple, des longueurs bornées). Un journal introuvable
+// ou abîmé : upcoming vaut null, sans erreur.
 
 import { validCommit, consoleLocale } from './config.js';
 import { translate, DEFAULT_LOCALE } from '../public/js/i18n.js';
 import { readJson } from './http-json.js';
+import { cleanChangelog, upcomingEntries } from '../public/js/changelog.js';
 
 // Projet sur GitHub : défini ici seulement (côté serveur)
 export const GITHUB_OWNER = 'magicgg91';
 export const GITHUB_REPO = 'listo';
 const API_ORIGIN = 'https://api.github.com';
 export const RUNS_PATH = `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/actions/workflows/docker.yml/runs?branch=main&status=success&per_page=1`;
+
+// Journal d'un commit (chemin de l'API « contents » de GitHub)
+export const changelogPath = (commit) => `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/public/changelog.json?ref=${commit}`;
+const CHANGELOG_MAX_BYTES = 1024 * 1024; // le journal, en base64, dans la réponse
+export const UPCOMING_MAX = 10;          // mises à jour montrées au plus
 
 export const CACHE_MS = 60 * 60 * 1000;  // résultat gardé une heure
 export const FORCE_MS = 60 * 1000;       // « Vérifier maintenant » : une fois par minute
@@ -72,12 +87,30 @@ export function latestCommitFrom(data) {
   return validCommit(run.head_sha);
 }
 
+// Mises à jour de la version suivante, lues dans la réponse de l'API
+// « contents » (fichier en base64) : celles plus récentes que la version
+// installée (« installed », numéro de sa dernière mise à jour), dix au
+// plus ; null si la réponse n'a pas la forme attendue
+export function upcomingFrom(data, installed) {
+  if (!data || data.type !== 'file' || data.encoding !== 'base64' || typeof data.content !== 'string') return null;
+  let parsed;
+  try {
+    parsed = JSON.parse(Buffer.from(data.content, 'base64').toString('utf8'));
+  } catch {
+    return null;
+  }
+  const entries = cleanChangelog(parsed);
+  return entries ? upcomingEntries(entries, installed).slice(0, UPCOMING_MAX) : null;
+}
+
 // Options :
 // - config : commit installé (config.commit) et interrupteur (config.updateCheck)
 // - now : horloge
 // - request : fonction qui demande le chemin à GitHub (par défaut fetchGithub)
 // - log : ligne discrète en cas d'échec
-export function createUpdateCheck({ config, now = Date.now, request = fetchGithub, log = (line) => console.warn(line) }) {
+// - installed : numéro de la dernière mise à jour du journal installé
+//   (« Quoi de neuf » ; 0 : rien à comparer)
+export function createUpdateCheck({ config, now = Date.now, request = fetchGithub, log = (line) => console.warn(line), installed = 0 }) {
   let last = null;      // dernier résultat : { latest, state, at }
   let running = null;   // demande en cours (partagée par les appels simultanés)
   const lang = consoleLocale(config); // langue de la ligne écrite en cas d'échec
@@ -87,10 +120,20 @@ export function createUpdateCheck({ config, now = Date.now, request = fetchGithu
     try {
       const latest = latestCommitFrom(await request(RUNS_PATH, { locale: lang }));
       if (!latest) throw new Error(translate(lang, 'demarrage.raison.inattendue'));
-      return { latest, state: 'ok', at };
+      const upcoming = latest !== config.commit ? await readUpcoming(latest) : null;
+      return { latest, state: 'ok', at, upcoming };
     } catch (err) {
       log(translate(lang, 'demarrage.majImpossible', { reason: err?.message ?? err }));
       return { latest: null, state: 'indisponible', at };
+    }
+  }
+
+  // Journal de la version suivante (sans erreur : null en cas de panne)
+  async function readUpcoming(commit) {
+    try {
+      return upcomingFrom(await request(changelogPath(commit), { locale: lang, maxBytes: CHANGELOG_MAX_BYTES }), installed);
+    } catch {
+      return null;
     }
   }
 
@@ -101,6 +144,8 @@ export function createUpdateCheck({ config, now = Date.now, request = fetchGithu
     upToDate: state === 'ok' ? result.latest === current : null,
     checkedAt: result ? new Date(result.at).toISOString() : null,
     state,
+    // Ce qu'apporte la version suivante (« Quoi de neuf »), ou null
+    upcoming: state === 'ok' && result.latest !== current ? result.upcoming ?? null : null,
   });
 
   // force : « Vérifier maintenant » (une fois par minute au plus)

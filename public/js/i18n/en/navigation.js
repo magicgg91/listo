@@ -25,6 +25,7 @@ export default {
   'navigation.retour.compte': 'Back to My account',
   'navigation.retour.assistants': 'Back to AI assistants',
   'navigation.retour.comptes': 'Back to accounts',
+  'navigation.retour.aPropos': 'Back to About',
 
   // Menu de gauche : recherche
   'navigation.recherche.placeholder': 'Search',

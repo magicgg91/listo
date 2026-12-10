@@ -36,6 +36,7 @@ import { createProjectService } from './projects.js';
 import { createAppointmentService } from './appointments.js';
 import { createInbox, inboxHandlers } from './inbox.js';
 import { createHome } from './home.js';
+import { createChangelog } from './changelog.js';
 import { createFeatures } from './features.js';
 import { createDirectory } from './directory.js';
 import { accountRole, mayShareOwn } from '../public/js/access.js';
@@ -347,6 +348,8 @@ export function createListService(ctx) {
   const inbox = ctx.inbox ?? (ctx.inbox = createInbox(ctx));
   // Réglage « Accueil » de chaque compte (server/home.js, migration 40)
   const home = createHome(db);
+  // Journal « Quoi de neuf » : ce que chaque compte a vu (server/changelog.js, migration 63)
+  const changelog = createChangelog(db);
   // Réglage « Fonctions » de chaque compte (server/features.js, migrations
   // 41 et 48 : fonctions utilisées = autorisées par l'Admin et allumées)
   const features = ctx.features ?? (ctx.features = createFeatures(db));
@@ -1602,6 +1605,17 @@ export function createListService(ctx) {
       return {};
     },
 
+    // « Quoi de neuf » (server/changelog.js) : { seen } quand la page est
+    // ouverte, { dismissed } quand le bandeau de l'Accueil est fermé. Des
+    // entiers (400 sinon) ; les numéros ne font que monter. Toujours le
+    // compte de la session ; seuls ses autres appareils sont prévenus.
+    'account.changelog'(user, op) {
+      const { problem, changed } = changelog.setState(user.id, { seen: op.seen, dismissed: op.dismissed });
+      if (problem) throw new OpError(400, problem);
+      if (changed) changedForMe(null);
+      return {};
+    },
+
     // Réglage « Fonctions » (Réglages › Fonctions) : { notes } (booléen),
     // rien d'autre. Toujours celui de la personne connectée (le compte vient
     // de la session ; un autre champ, « userId » par exemple, est refusé) ;
@@ -1843,6 +1857,9 @@ export function createListService(ctx) {
       news: lists ? myNews : { ...myNews, lists: {} },
       // Mon réglage « Accueil » (server/home.js), en entier à chaque synchronisation
       home: home.homeFor(user.id),
+      // Mon « Quoi de neuf » (server/changelog.js) : la dernière mise à jour
+      // qui a une ligne pour moi, et ce que j'ai vu ou fermé
+      changelog: changelog.stateFor(user),
       // Mon réglage « Fonctions » (server/features.js), de même : les
       // fonctions que j'utilise (autorisées et allumées)…
       features: features.featuresFor(user.id),

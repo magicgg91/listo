@@ -1061,15 +1061,22 @@
 
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 10px; padding: 4px var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom, 0px)); }
 @media (max-width: 339.98px) { .tiles { grid-template-columns: minmax(0, 1fr); } }
-.tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 4px var(--space-1) 6px; }
+.tile { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 4px var(--space-1) 6px; }
 /* Titre condensé (décision du 25 novembre 2026, avec la tuile « Projets »
    au choix) : un peu moins haut (38 px, 30 px à la souris) et un peu plus
-   petit (17 px, 16 px sur ordinateur) ; la zone qu'on touche garde 44 px
-   (36 px à la souris) grâce à ::after, qui déborde dans la marge du haut
-   de la tuile et l'espace sous le titre. */
-.tile__head { position: relative; display: flex; align-items: center; gap: var(--space-1); width: 100%; min-height: calc(var(--tap-min) - 6px); padding: 0 6px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-text); font-size: var(--text-item); font-weight: 700; line-height: var(--lh-tight); text-align: left; text-decoration: none; }
-.tile__head::after { content: ""; position: absolute; inset: -4px 0 -2px; }
-.tile__head:active { background: var(--color-neutral-soft); }
+   petit (17 px, 16 px sur ordinateur) ; depuis le 10 décembre 2026, la
+   zone qu'on touche est toute la tuile (::after, plus bas). */
+.tile__head { display: flex; align-items: center; gap: var(--space-1); width: 100%; min-height: calc(var(--tap-min) - 6px); padding: 0 6px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-text); font-size: var(--text-item); font-weight: 700; line-height: var(--lh-tight); text-align: left; text-decoration: none; }
+/* Toute la tuile est cliquable (10 décembre 2026, demande du propriétaire,
+   comme les cartes des écrans Listes et Projets) : la zone du bouton du
+   titre (::after) couvre la tuile entière, sans fond gris au survol ni à
+   l'appui ; les lignes, le « + » et les pastilles des colonnes passent
+   au-dessus et gardent leur propre action. Le contour du clavier entoure
+   la tuile. */
+.tile__head::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-md); }
+.tile:has(.tile__head:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.tile__head:focus-visible { outline: none; }
+.tile :is(button, a):not(.tile__head) { position: relative; z-index: 1; }
 .tile__head .icon { color: var(--color-accent-ink); }
 .tile__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile__rows { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
@@ -1126,7 +1133,6 @@
 .app--pc .tile__row { min-height: var(--tap); }
 .app--pc .tile__row:hover { background: var(--color-border); }
 .app--pc .tile__row--add:hover { background: var(--color-accent-soft); filter: brightness(0.96); }
-.app--pc .tile__head:hover { background: var(--color-neutral-soft); }
 
 /* 16.22 Pastille sur un bouton-icône (maquettes design/accueil-notes) :
    nombre posé sur le coin de l'icône (corbeille des notes « 2 notes » ;
@@ -2461,6 +2467,9 @@ span.nf-task__box::after { display: none; }
 .home-sheet__sec .group { margin: 0; }
 .home-sheet__hint { margin: 6px 4px 0; font-size: var(--text-sm); color: var(--color-text-2); line-height: 1.3; }
 .home-sheet__hint[hidden], .home-sheet__sec[hidden] { display: none; }
+/* Bas des feuilles « Tuile … » : « Retirer » (tuiles Projets en plus) et « OK » sur une seule ligne, à parts égales, sans coupure du texte ; « OK » seul prend toute la largeur */
+.home-sheet__actions { display: flex; gap: 10px; }
+.home-sheet__actions > .btn { flex: 1 1 0; white-space: nowrap; }
 .home-sheet__sec .segmented__opt { font-size: var(--text-base); }
 .home-sheet__sec .tick-row .grow { font-weight: 600; }
 .home-sheet__sec .tick-row > .icon { flex: none; color: var(--color-text-2); }

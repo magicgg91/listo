@@ -192,7 +192,7 @@ test('kit 16.59 : mêmes règles dans les deux feuilles de style ; zone touchée
   const css = section(app);
   // Hauteur de la ligne du titre gardée : comme .tile__head (tap-min - 6 px)
   assert.match(css, /\.tile__quick \{ position: relative; display: flex; align-items: center; justify-content: center; flex: none; width: var\(--tap-min\); height: calc\(var\(--tap-min\) - 6px\);/);
-  assert.match(app, /\.tile__head \{ position: relative; display: flex; align-items: center; gap: var\(--space-1\); width: 100%; min-height: calc\(var\(--tap-min\) - 6px\);/);
+  assert.match(app, /\.tile__head \{ display: flex; align-items: center; gap: var\(--space-1\); width: 100%; min-height: calc\(var\(--tap-min\) - 6px\);/);
   // Zone touchée : 4 px au-dessus, 2 px dessous (44 px)
   assert.match(css, /\.tile__quick::after \{ content: ""; position: absolute; inset: -4px 0 -2px; \}/);
   // Disque de 32 px (28 px sur ordinateur), fond bleu clair du kit

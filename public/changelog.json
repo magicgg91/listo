@@ -1,0 +1,120 @@
+{
+  "entries": [
+    {
+      "version": 248,
+      "date": "2026-12-10",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "« Quoi de neuf » : ce qui change à chaque mise à jour, dans Réglages › À propos, avec un bandeau sur l'Accueil après une mise à jour.",
+          "en": "“What's new”: what changes with each update, in Settings › About, with a banner on Home after an update."
+        },
+        {
+          "kind": "new",
+          "admin": true,
+          "fr": "Quand une nouvelle version existe, « Quoi de neuf » montre déjà ce qu'elle apporte.",
+          "en": "When a new version exists, “What's new” already shows what it brings."
+        },
+        {
+          "kind": "better",
+          "fr": "Les réglages d'une tuile de l'Accueil ont maintenant un bouton « OK » pour refermer la fenêtre.",
+          "en": "The settings of a Home tile now have an “OK” button to close the window."
+        },
+        {
+          "kind": "better",
+          "fr": "Sur l'Accueil, toucher une tuile n'importe où l'ouvre, comme son titre, sans fond gris.",
+          "en": "On Home, tapping anywhere on a tile opens it, like its title, with no grey background."
+        }
+      ]
+    },
+    {
+      "version": 247,
+      "date": "2026-12-10",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Plusieurs tuiles Projets sur l'Accueil : jusqu'à six, chacune avec son contenu (par exemple une tuile par projet). Réglages › Accueil, « Ajouter une tuile Projets ».",
+          "en": "Several Projects tiles on Home: up to six, each with its own content (for example one tile per project). Settings › Home, “Add a Projects tile”."
+        }
+      ]
+    },
+    {
+      "version": 246,
+      "date": "2026-12-10",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Projets sur ordinateur : une priorité choisie dans les filtres garde sa flèche, entourée de sa couleur.",
+          "en": "Projects on a computer: a priority chosen in the filters keeps its arrow, outlined in its colour."
+        },
+        {
+          "kind": "new",
+          "admin": true,
+          "fr": "Une demande de compte venue du fournisseur d'identité peut être reliée à un compte Listo qui existe déjà, au lieu d'en créer un deuxième.",
+          "en": "An account request from the identity provider can be linked to an existing Listo account, instead of creating a second one."
+        },
+        {
+          "kind": "better",
+          "admin": true,
+          "fr": "Première installation : le compte Admin se crée sans code de démarrage.",
+          "en": "First installation: the Admin account is created without a start-up code."
+        }
+      ]
+    },
+    {
+      "version": 242,
+      "date": "2026-12-10",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Projets sur ordinateur : la barre des filtres tient sur une seule ligne.",
+          "en": "Projects on a computer: the filter bar fits on a single line."
+        }
+      ]
+    },
+    {
+      "version": 241,
+      "date": "2026-12-09",
+      "items": [
+        {
+          "kind": "new",
+          "admin": true,
+          "fr": "La connexion par un fournisseur d'identité se règle depuis l'écran : Réglages › Administration › Connexion.",
+          "en": "Sign-in with an identity provider is set up from the screen: Settings › Administration › Sign-in."
+        }
+      ]
+    },
+    {
+      "version": 240,
+      "date": "2026-12-09",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Une carte de projet ouverte est plus compacte : photos et liens ensemble, sous « Pièces jointes ».",
+          "en": "An open project card is more compact: photos and links together, under “Attachments”."
+        },
+        {
+          "kind": "new",
+          "fr": "Sur ordinateur, coller une image, une adresse ou un texte dans une carte ouverte l'ajoute à la carte.",
+          "en": "On a computer, pasting an image, an address or a text into an open card adds it to the card."
+        }
+      ]
+    },
+    {
+      "version": 238,
+      "date": "2026-12-09",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Des photos dans les cartes des projets.",
+          "en": "Photos in project cards."
+        },
+        {
+          "kind": "new",
+          "fr": "Listes de tâches : « Masquer les terminés ».",
+          "en": "Task lists: “Hide done items”."
+        }
+      ]
+    }
+  ]
+}

@@ -47,7 +47,7 @@
 //   2026) : sous les tuiles, « Ajouter une tuile Projets » (six au plus en
 //   tout) ajoute une tuile au premier choix libre, juste après la dernière
 //   tuile Projets, et ouvre sa feuille ; dans la feuille d'une tuile en
-//   plus, « Retirer cette tuile ». Un choix déjà sur une autre tuile
+//   plus, « Retirer ». Un choix déjà sur une autre tuile
 //   Projets est grisé, avec « Déjà sur une autre tuile » (home-tiles.js,
 //   projectsChoicesTaken). Avec plus d'une tuile Projets, l'« Aperçu » et
 //   « Réordonner » les nomment par leur contenu (« Projets · Mes cartes »).
@@ -384,8 +384,10 @@ export function renderHomeSettings(onLeave = () => {}) {
     // Une tuile Projets en plus se retire (la tuile « Projets » de base se
     // masque seulement, par son interrupteur)
     let sheet = null;
-    const remove = name !== 'projects' ? h('div', { class: 'home-sheet__sec' }, h('button', {
-      class: 'btn btn--secondary btn--block', type: 'button', 'data-key': 'retirer',
+    const remove = name !== 'projects' ? h('button', {
+      // (texte court « Retirer » sur la ligne de « OK » ; le lecteur d'écran
+      // lit le nom entier, « Retirer cette tuile »)
+      class: 'btn btn--secondary', type: 'button', 'data-key': 'retirer', 'aria-label': t('reglages.accueil.projets.retirer'),
       onClick: async () => {
         const change = removeProjectsTileChange(app.data.home, name);
         if (!change) return;
@@ -396,10 +398,19 @@ export function renderHomeSettings(onLeave = () => {}) {
         draw(true);
         sheet?.close();
       },
-    }, icon('trash', 'icon--sm'), t('reglages.accueil.projets.retirer'))) : null;
+    }, icon('trash', 'icon--sm'), t('reglages.accueil.projets.retirer.court')) : null;
+    // « OK » en bas (10 décembre 2026, demande du propriétaire) : chaque
+    // choix est déjà enregistré au moment où on le touche ; ce bouton ferme
+    // la feuille, pour qu'on ne cherche pas comment valider. Sur la même
+    // ligne que « Retirer » (une seule ligne de boutons)
+    const done = h('button', {
+      class: 'btn btn--primary', type: 'button', 'data-key': 'ok',
+      onClick: () => sheet?.close(),
+    }, t('reglages.accueil.tuile.ok'));
+    const buttons = h('div', { class: 'home-sheet__sec home-sheet__actions' }, remove, done);
     sheet = openSheet({
       title: projects ? t('reglages.accueil.projets.titre') : t('reglages.accueil.tuile.titre', { name: TILE_INFO[name].name() }),
-      content: [widthSection(name, home), content, remove],
+      content: [widthSection(name, home), content, buttons],
       scroll: true,
       pc: 'modal',
       size: 'sm',

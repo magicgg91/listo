@@ -54,6 +54,8 @@ export const ROUTES = [
   { name: 'settings', path: '/reglages' },
   { name: 'account', path: '/reglages/compte' },
   { name: 'about', path: '/reglages/a-propos' },
+  // « Quoi de neuf » (10 décembre 2026) : le journal des mises à jour
+  { name: 'changelog', path: '/reglages/a-propos/quoi-de-neuf' },
   { name: 'password', path: '/reglages/mot-de-passe' },
   { name: 'twoFactor', path: '/reglages/double-authentification' },
   // Corbeille (24 novembre 2026) : une seule page, onglets « Listes »,

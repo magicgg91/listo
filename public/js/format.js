@@ -112,6 +112,10 @@ export function aboutVersion({ commit, isAdmin = false, result = null, busy = fa
   return { version, upToDate, checked, chip, update, button: true, busy };
 }
 
+// Date d'une mise à jour de « Quoi de neuf » (« 2026-12-10 ») : « 10
+// décembre 2026 » (“December 10, 2026” en anglais)
+export const changelogDate = (key) => formatDate(new Date(`${key}T12:00:00`), { day: 'numeric', month: 'long', year: 'numeric' });
+
 // Bouton de tri de « Mes listes » : icône du tri ACTIF, libellé pour les
 // lecteurs d'écran (tri actuel et effet d'un appui), message après un appui
 export function listSortButton(sort) {

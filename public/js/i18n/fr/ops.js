@@ -110,6 +110,7 @@ export default {
   'ops.compteOuPersonne': 'Choisissez un compte ou une personne sans compte, pas les deux.',
   'ops.destinataireFixe': 'La personne à qui la liste est destinée ne change pas.',
   'ops.rienAModifier': 'Rien à modifier.',
+  'ops.quoiDeNeufInvalide': 'Numéro de mise à jour invalide.',
   'ops.souventAjoutesPasIci': '« Souvent ajoutés » n\'existe que dans les listes de courses.',
 
   // Éléments

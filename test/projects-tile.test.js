@@ -355,18 +355,16 @@ test('Accueil : les trois contenus de la tuile, textes posés sans HTML, rien de
   assert.equal(en['accueil.projets.tous'], 'All projects');
 });
 
-test('Réglages › Accueil : ligne « Projets » à deux zones, feuille « Tuile Projets » appliquée tout de suite par la file d\'attente', () => {
+test('Réglages › Accueil : tuile Projets choisie dans l\'aperçu, son contenu dessous, appliqué tout de suite par la file d\'attente', () => {
   const screen = code('public/js/screens/home-settings.js');
   assert.doesNotMatch(screen, /innerHTML|insertAdjacentHTML|outerHTML|\bput\(|\bpost\(|fetch\(/);
-  assert.match(screen, /h\('div', \{ class: 'row row--split' \},/);
-  // (Accueil à la carte, 1er décembre 2026 : chaque ligne de tuile a ces
-  // deux zones, et sa feuille ; celle des Projets commence par « Largeur »)
-  assert.match(screen, /class: 'row__open', type: 'button', 'aria-haspopup': 'dialog', 'data-key': `open-\$\{name\}`,\s*'aria-label': t\('reglages\.accueil\.tuile\.ouvrir', \{ name: title, summary: parts\.join\(' · '\) \}\),/);
-  // (plusieurs tuiles Projets, 10 décembre 2026 : chacune a sa feuille ;
-  // la tuile de base écrit projectsTile, les autres projectsTiles)
+  // (10 décembre 2026 : plus de ligne ni de feuille par tuile ; la tuile
+  // choisie dans l'aperçu montre sa largeur, puis son contenu. Plusieurs
+  // tuiles Projets : la tuile de base écrit projectsTile, les autres
+  // projectsTiles)
   assert.match(screen, /case 'projects': return \[width, choiceText\(home, name\)\];/);
-  assert.match(screen, /const content = kind === 'projects' \? projectsSheet\(name, home, \(\) => width\?\.paint\(\)\)/);
-  assert.match(screen, /content: \[width\.el, content, buttons\],/);
+  assert.match(screen, /case 'projects': return projectsSheet\(name, home, onProjectsChange\);/);
+  assert.match(screen, /const content = gap \? \[\] : contentOf\(name, home, \(\) => width\?\.paint\(\)\);/);
   assert.match(screen, /const choice = mode === 'project' \? \{ mode, projectId \} : \{ mode \};[\s\S]{0,200}const tiles = \{ \.\.\.normalizeHome\(home\)\.projectsTiles, \.\.\.view\(\)\.projectsTiles \};\s*paint\(\);\s*await send\(name === 'projects' \? \{ projectsTile: choice \} : \{ projectsTiles: \{ \.\.\.tiles, \[name\]: choice \} \}\);/);
   // Choix exclusifs (role="radio", aria-checked), deux groupes nommés
   assert.match(screen, /h\('div', \{ class: 'group', role: 'radiogroup', 'aria-label': t\('reglages\.accueil\.projets\.choix'\) \}, modes\)/);
@@ -380,18 +378,17 @@ test('Réglages › Accueil : ligne « Projets » à deux zones, feuille « Tuil
   const homeScreen = code('public/js/screens/home.js');
   assert.match(homeScreen, /urgent\.length \? h\('button', \{ class: 'colchip colchip--more', type: 'button', hidden: true, 'data-project': project\.name, onClick: open \}\) : null/);
   assert.match(homeScreen, /const more = list\.querySelector\('\.colchip--more'\);\n  if \(!more\) return;/);
-  for (const key of ['reglages.accueil.projets.cartes', 'reglages.accueil.projets.projets', 'reglages.accueil.projets.projet', 'reglages.accueil.projets.titre', 'reglages.accueil.projets.section', 'reglages.accueil.projets.aucun']) {
+  for (const key of ['reglages.accueil.projets.cartes', 'reglages.accueil.projets.projets', 'reglages.accueil.projets.projet', 'reglages.accueil.projets.section', 'reglages.accueil.projets.aucun']) {
     assert.ok(fr[key] && en[key], key);
   }
   assert.equal(translate('fr', 'reglages.accueil.projets.projetNomme', { name: 'Bricolab' }), 'Un projet : Bricolab');
-  assert.equal(translate('en', 'reglages.accueil.tuile.ouvrir', { name: 'Projects', summary: 'Full width · My cards' }), 'Projects, tile settings: Full width · My cards');
 });
 
 test('kit : section 16.52 et titres des tuiles condensés, identiques dans les deux feuilles de style ; service worker à jour', () => {
   const kit = (file) => read(file).slice(read(file).indexOf('/* 16.1 Photo'), read(file).indexOf('/* ---------- 17') > 0 ? read(file).indexOf('/* ---------- 17') : undefined).trim();
   assert.equal(kit('public/css/listo.css'), kit('design/listo.css'));
   const css = read('public/css/listo.css');
-  for (const rule of ['/* 16.52 Tuile « Projets » au choix', '.tile__cols {', '.colchip--more {', '.row--split {', '.row__open {', '.radio-row--two {', '.sheet__section {']) assert.ok(css.includes(rule), rule);
+  for (const rule of ['/* 16.52 Tuile « Projets » au choix', '.tile__cols {', '.colchip--more {', '.radio-row--two {', '.sheet__section {']) assert.ok(css.includes(rule), rule);
   // Titre plus bas, zone touchée de 44 px gardée
   assert.match(css, /\.tile__head \{ display: flex; [^}]*min-height: calc\(var\(--tap-min\) - 6px\);[^}]*font-size: var\(--text-item\);/);
   // Toute la tuile est la zone du titre (10 décembre 2026)

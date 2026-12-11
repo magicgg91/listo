@@ -2441,13 +2441,12 @@ span.nf-task__box::after { display: none; }
      grille de trois colonnes, à toutes les largeurs (plus de quatrième
      colonne à partir de 1 441 px) ; .tile--span2, .tile--span3, posées par
      l'Accueil d'après pcTileSpans
-     (home-tiles.js) : la tuile d'avant s'étire pour ne laisser aucun trou
-     (la dernière tuile aussi, jusqu'au bout de la dernière ligne).
+     (home-tiles.js) : exactement la largeur choisie, 1, 2 ou 3 colonnes
+     (depuis le 10 décembre 2026 : plus d'étirement, une case peut rester
+     vide quand la tuile suivante ne tient pas au bout de la ligne).
      Sans effet sur le téléphone (.tile--wide y reste seule). « Aperçu » de
      l'ordinateur : .home-preview__grid--pc (trois colonnes),
-     .home-preview__tile--span2, --span3 ; .home-preview__tile--stretched :
-     une tuile étirée, pointillé sur sa colonne en plus (--stretched2 : deux
-     colonnes en plus, une « Moitié » seule sur la dernière ligne). */
+     .home-preview__tile--span2, --span3. */
 .home-preview { padding: 12px; }
 .home-preview__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .home-preview__tile { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-neutral-soft); color: var(--color-text); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
@@ -2462,9 +2461,6 @@ span.nf-task__box::after { display: none; }
 .home-preview__grid--pc { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .home-preview__tile--span2 { grid-column: span 2; }
 .home-preview__tile--span3 { grid-column: span 3; }
-.home-preview__tile--span2.home-preview__tile--stretched::after { content: ""; position: absolute; top: 4px; bottom: 4px; right: 4px; left: calc(50% + 3px); border: 1.5px dashed var(--color-control); border-radius: 7px; }
-.home-preview__tile--span3.home-preview__tile--stretched::after { content: ""; position: absolute; top: 4px; bottom: 4px; right: 4px; left: calc(66.67% + 2px); border: 1.5px dashed var(--color-control); border-radius: 7px; }
-.home-preview__tile--span3.home-preview__tile--stretched2::after { left: calc(33.33% + 4px); }
 .row__open .row__sub { line-height: 1.3; }
 .home-sum__part { white-space: nowrap; }
 .home-sheet__sec > .sheet__section { margin: 0 4px 8px; }
@@ -2474,8 +2470,6 @@ span.nf-task__box::after { display: none; }
 /* Bas des feuilles « Tuile … » : « Retirer » (tuiles Projets en plus) et « OK » sur une seule ligne, à parts égales, sans coupure du texte ; « OK » seul prend toute la largeur */
 .home-sheet__actions { display: flex; gap: 10px; }
 .home-sheet__actions > .btn { flex: 1 1 0; white-space: nowrap; }
-/* Réglages › Accueil : corbeille d'une tuile Projets ajoutée, sur sa ligne, juste avant l'interrupteur (bouton-icône du kit, 44 px) */
-.row--split > .home-row__remove { flex: none; color: var(--color-text-2); }
 .home-sheet__sec .segmented__opt { font-size: var(--text-base); }
 .home-sheet__sec .tick-row .grow { font-weight: 600; }
 .home-sheet__sec .tick-row > .icon { flex: none; color: var(--color-text-2); }
@@ -2951,8 +2945,7 @@ span.nf-task__box::after { display: none; }
    .home-preview__grip, nom .home-preview__name, sorte .home-preview__kind ;
    .is-selected : choisie, bord d'accent ET aria-pressed ; .is-placeholder :
    sa place pendant qu'on la glisse) ; .home-preview__ghost : la copie qui
-   suit le pointeur ; .home-preview__remove : croix d'un emplacement vide ;
-   .home-preview__bar : la tuile choisie, sa largeur, « Contenu… » ;
+   suit le pointeur ; .home-preview__bar : la tuile choisie (16.78) ;
    .home-sheet__lock : « Largeur » verrouillée (feuille d'une tuile « Un
    projet », téléphone). */
 .home-device { margin-bottom: 10px; }
@@ -2960,7 +2953,6 @@ span.nf-task__box::after { display: none; }
 .home-preview__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .home-preview__head .home-device { flex: 1 1 auto; margin-bottom: 0; }
 .home-preview__head > .btn { flex: none; }
-.home-preview--phone [role="img"] { max-width: 320px; margin: 0 auto; padding: 10px; border: 1px solid var(--color-border); border-radius: 18px; }
 .home-preview__tile .home-preview__lock { width: 14px; height: 14px; margin-left: auto; color: var(--color-text-2); }
 .home-preview__hint > .icon { flex: none; color: var(--color-text-2); }
 .home-preview__tile--gap { border-style: dashed; border-color: var(--color-control); background: transparent; color: var(--color-text-2); font-weight: 500; }
@@ -2975,15 +2967,57 @@ span.nf-task__box::after { display: none; }
 .home-preview__tile.is-placeholder > * { visibility: hidden; }
 .home-preview--edit { position: relative; }
 .home-preview__ghost { position: absolute; top: 0; left: 0; z-index: 50; background: var(--color-surface); box-shadow: var(--shadow-pop); opacity: 0.95; pointer-events: none; }
-.home-preview__remove { flex: none; width: 36px; height: 36px; color: var(--color-text-2); }
 .home-preview__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
 .home-preview__bar-name { font-weight: 600; }
 .home-preview__bar-label { font-size: var(--text-sm); color: var(--color-text-2); }
 .home-preview__bar .segmented__opt { flex: none; flex-wrap: nowrap; padding: 0 12px; white-space: nowrap; }
-.home-preview__bar > .btn { margin-left: auto; }
 .home-sheet__lock { display: flex; align-items: center; gap: 8px; margin: 0 4px; font-size: var(--text-sm); color: var(--color-text-2); line-height: 1.3; }
 .home-sheet__lock > .icon { flex: none; }
 .home-sheet__lock[hidden], .home-sheet__sec .segmented[hidden] { display: none; }
+
+/* 16.78 Réglages › Accueil : une seule façon de régler les tuiles
+   (décisions du propriétaire du 10 décembre 2026) : l'« Aperçu » se
+   modifie pour les deux Accueils, sur les deux appareils ; plus de
+   « Tuiles affichées », de « Réordonner » ni de feuille par tuile.
+   .home-preview__head : choix de l'appareil et « + Ajouter » (passe à la
+   ligne quand la place manque) ; .home-preview--phone : sur l'ordinateur,
+   la grille du téléphone étroite et centrée ; .home-preview__tile--off :
+   tuile que l'Accueil ne montre pas en ce moment (« À offrir » sans
+   cadeau réservé…), bord en pointillé ET sa raison écrite ;
+   .home-preview__empty : aucune tuile ; .home-preview__panel : sous
+   l'aperçu, la tuile choisie : sa ligne .home-preview__bar (nom, largeur
+   .home-preview__width, ou le cadenas .home-preview__locked, et
+   .home-preview__tools : « Avant », « Après », « Retirer »), puis son
+   contenu .home-preview__content (sections .home-sheet__sec ; deux
+   colonnes sur ordinateur). */
+.home-preview__head { flex-wrap: wrap; }
+.home-preview--phone .home-preview__grid { max-width: 360px; margin: 0 auto; }
+.home-preview__tile--off { border-style: dashed; }
+.home-preview__tile--off .home-preview__kind { font-style: italic; }
+.home-preview__empty { margin: 4px 2px; font-size: var(--text-sm); color: var(--color-text-2); }
+.home-preview__panel { margin-top: 10px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.home-preview__panel > .home-preview__bar { margin-top: 0; border: 0; border-radius: 12px; background: transparent; }
+.home-preview__panel > .home-preview__content { border-top: 1px solid var(--color-border); }
+.home-preview__width { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+.home-preview__width .segmented[hidden], .home-preview__locked[hidden] { display: none; }
+.home-preview__locked { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); color: var(--color-text-2); line-height: 1.3; }
+.home-preview__locked > .icon { flex: none; }
+.home-preview__tools { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.home-preview__content { display: grid; gap: 16px; padding: 14px 10px; }
+.app--pc .home-preview__content { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+/* Place étroite : la sorte d'une tuile « Moitié » du téléphone n'est pas
+   écrite (elle est lue avec son nom) ; sur le téléphone, l'Accueil de
+   l'ordinateur n'écrit pas les sortes, une case d'une colonne n'y a pas
+   de poignée, et la ligne de la
+   tuile choisie met son nom et ses boutons d'abord, puis la largeur sur
+   toute la ligne. */
+.home-preview__grid:not(.home-preview__grid--pc) .home-preview__tile--edit:not(.home-preview__tile--wide):not(.home-preview__tile--alone) .home-preview__kind,
+.app:not(.app--pc) .home-preview__grid--pc .home-preview__kind,
+.app:not(.app--pc) .home-preview__grid--pc .home-preview__tile--edit:not(.home-preview__tile--span2):not(.home-preview__tile--span3) .home-preview__grip { display: none; }
+.app:not(.app--pc) .home-preview__width { order: 2; flex: 1 1 100%; }
+.app:not(.app--pc) .home-preview__width .home-preview__bar-label { display: none; }
+.app:not(.app--pc) .home-preview__width .segmented { flex: 1 1 auto; }
+.app:not(.app--pc) .home-preview__bar .segmented__opt { flex: 1 1 0; padding: 0 4px; font-size: var(--text-sm); }
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }
 .stage__row[data-theme="dark"] { --stage: #060A12; }

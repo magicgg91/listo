@@ -416,18 +416,20 @@ test('écrans : textes posés sans HTML, aucun curseur, tout par la file d\'atte
   assert.doesNotMatch(home, /deadlineCounts|computeDeadlines/);
   // Pastilles du bandeau, résumé du matin et écran Agenda : inchangés
   for (const file of ['public/js/tabbar.js', 'server/notify.js', 'public/js/screens/deadlines.js', 'public/js/deadlines.js']) assert.doesNotMatch(read(file), /agendaTile|agenda-tile/, file);
-  // Réglages : une feuille par tuile, « Largeur » en tête, appliquée tout
-  // de suite, à l'Accueil choisi (« Téléphone | Ordinateur », 10 décembre
-  // 2026 : device: 'pc' pour l'ordinateur)
+  // Réglages : sous l'aperçu, la tuile choisie, « Largeur » sur sa ligne,
+  // puis son contenu à la suite (plus de feuille par tuile, 10 décembre
+  // 2026), appliqué tout de suite, à l'Accueil choisi (« Téléphone |
+  // Ordinateur » : device: 'pc' pour l'ordinateur)
   assert.match(settings, /const send = \(change\) => actions\.setHome\(device === 'pc' \? \{ device: 'pc', \.\.\.change \} : change\);/);
-  assert.match(settings, /content: \[width\.el, content, buttons\],/);
+  assert.match(settings, /h\('div', \{ class: 'home-preview__bar' \}, nameEl, width\.el, h\('span', \{ class: 'home-preview__tools' \}, before, after, remove\)\),/);
+  assert.match(settings, /content\.length \? h\('div', \{ class: 'home-preview__content' \}, content\) : null/);
+  assert.doesNotMatch(settings, /openTileSheet|reglages\.accueil\.contenu/);
   assert.match(settings, /send\(\{ widths: \{ \[name\]: value \} \}\);/);
   assert.match(settings, /send\(\{ agendaTile: \{ \.\.\.value \} \}\);/);
   assert.match(settings, /send\(\{ listsTile: \{ mode: value\.mode, listIds: \[\.\.\.value\.listIds\] \} \}\);/);
   assert.match(settings, /send\(\{ \[key\]: \{ count: n \} \}\);/);
-  // Aperçu lu en une phrase, le dessin caché aux lecteurs d'écran
-  assert.match(settings, /h\('div', \{ role: 'img', 'aria-label': t\('reglages\.accueil\.apercu\.lu'/);
-  assert.match(settings, /h\('div', \{ class: 'home-preview__grid', 'aria-hidden': 'true' \}/);
+  // Aperçu : une liste de tuiles (boutons), lue en une phrase
+  assert.match(settings, /class: `home-preview__grid\$\{onPc\(\) \? ' home-preview__grid--pc' : ''\} home-preview__grid--edit`, role: 'list',\s*'aria-label': t\('reglages\.accueil\.apercu\.lu', \{ rows: spoken \}\),/);
   // Listes choisies : seulement celles que je vois encore
   assert.match(settings, /listIds: chosenListIds\(view\(\), app\.data\)/);
   // Textes

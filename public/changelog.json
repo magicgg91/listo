@@ -1,6 +1,33 @@
 {
   "entries": [
     {
+      "version": 253,
+      "date": "2026-12-10",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Réglages › Accueil : tout se règle dans l'aperçu, sur le téléphone comme sur l'ordinateur. Touchez une tuile : sa largeur, sa place et son contenu s'affichent juste dessous.",
+          "en": "Settings › Home: everything is set in the preview, on the phone as on the computer. Tap a tile: its width, its place and its content show just below."
+        },
+        {
+          "kind": "better",
+          "fr": "Un seul bouton « Ajouter » pour remettre une tuile retirée, ajouter une liste, une note, des projets, ou une case vide sur l'ordinateur.",
+          "en": "A single “Add” button to bring back a removed tile, add a list, a note, projects, or an empty box on the computer."
+        }
+      ]
+    },
+    {
+      "version": 252,
+      "date": "2026-12-10",
+      "items": [
+        {
+          "kind": "fix",
+          "fr": "Sur ordinateur, chaque tuile de l'Accueil garde exactement la largeur choisie (1, 2 ou 3 colonnes) : elle ne s'élargit plus toute seule. Une case peut rester vide ; déplacez une tuile ou changez une largeur pour la remplir.",
+          "en": "On a computer, each Home tile keeps exactly the width you chose (1, 2 or 3 columns): it no longer widens on its own. A box may stay empty; move a tile or change a width to fill it."
+        }
+      ]
+    },
+    {
       "version": 251,
       "date": "2026-12-10",
       "items": [

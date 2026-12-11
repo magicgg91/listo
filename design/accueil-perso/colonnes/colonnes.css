@@ -8,7 +8,9 @@
    colonne (on lit la première colonne de haut en bas, puis la suivante).
    --rows : le nombre de lignes de chaque colonne ; --cols : le nombre de
    colonnes vraiment remplies (jamais une colonne vide : avec peu de
-   lignes, les colonnes remplies se partagent la largeur). */
+   lignes, les colonnes remplies se partagent la largeur). « 3 autres » et « Tous les
+   projets » prennent la dernière case, jamais une ligne sur toute la
+   largeur. « Une note » ne change pas. */
 .app--pc .tile__rows--cols {
   display: grid;
   grid-auto-flow: column;
@@ -16,27 +18,3 @@
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   gap: 4px 16px;
 }
-/* « 3 autres », « Tous les projets » : sous les colonnes, sur toute la
-   largeur (jamais à la place d'un élément) */
-.app--pc .tile__rows--foot { margin-top: 4px; }
-
-/* « Une note » : le texte en colonnes, comme un journal ; cinq lignes par
-   colonne, la colonne suivante continue le texte */
-.app--pc .tile__note--cols {
-  display: block;
-  column-count: var(--cols);
-  column-gap: 24px;
-  column-fill: auto;
-  height: calc(5 * 1.4em + 16px);
-  -webkit-line-clamp: unset;
-  orphans: 1;
-  widows: 1;
-}
-
-/* La sixième ligne ne doit pas dépasser dans la marge du bas : le
-   débordement est coupé au bord du fond (padding), pas du texte. La marge
-   du bas devient une bordure de la couleur du fond, hors de la zone
-   visible du texte. (Défaut aussi présent dans Listo aujourd'hui avec une
-   note de plus de cinq lignes : carte à part dans « Dév Listo ».) */
-.app--pc .tile__note { padding-bottom: 0; border-bottom: 8px solid var(--color-neutral-soft); }
-.app--pc .tile__note--cols { height: calc(5 * 1.4em + 16px); }

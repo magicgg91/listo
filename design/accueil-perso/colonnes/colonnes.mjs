@@ -4,7 +4,8 @@
 // le balisage réel des tuiles (public/js/screens/home.js) et le kit tel
 // quel (public/css/listo.css), plus colonnes.css. Une planche claire et une
 // sombre par sorte de tuile. Les prénoms, listes et projets sont des
-// exemples.
+// exemples. Version 2 (11 décembre 2026) : « N autres » et « Tous les
+// projets » dans la dernière case ; « Une note » inchangée.
 // node colonnes.mjs   (Playwright installé à part, pas une dépendance de Listo)
 import fs from 'node:fs';
 import os from 'node:os';
@@ -47,13 +48,13 @@ const entry = (e) => (e.length === 2 ? task(e) : rdv(e));
 const caption = (text) => `<p class="rdv-tile__caption">${esc(text)}</p>`;
 
 // Lignes : aujourd'hui (cols = 0, l'une sous l'autre) ou en colonnes
-function rows(list, cols) {
+function rows(list, cols, { fixed = false } = {}) {
   const items = list.map((r) => `<li>${r}</li>`).join('');
   if (!cols || cols < 2) return `<ul class="tile__rows">${items}</ul>`;
-  const { rows: r, cols: c } = layout(list.length, cols);
+  // fixed : variante, les colonnes gardent leur largeur (place vide à droite)
+  const { rows: r, cols: c } = fixed ? { rows: Math.ceil(list.length / cols), cols } : layout(list.length, cols);
   return `<ul class="tile__rows tile__rows--cols" style="--rows:${r};--cols:${c}">${items}</ul>`;
 }
-const foot = (row) => `<ul class="tile__rows tile__rows--foot"><li>${row}</li></ul>`;
 const tile = (span, label, body) => `<section class="card tile tile--span${span}" aria-label="${esc(label)}">${body}</section>`;
 
 // --- Exemples ---
@@ -116,17 +117,18 @@ Bon appétit !`;
 // Chaque fonction reçoit cols (2 ou 3 : proposé ; today = true : comme
 // aujourd'hui, l'une sous l'autre) et rend la tuile ; elle dit aussi ce
 // qu'elle montre (légende).
-function listTile(cols, { count, todo = COURSES.length, today = false }) {
-  const shown = Math.min(todo, today ? count : filled(count, cols));
+function listTile(cols, { count, todo = COURSES.length, today = false, fixed = false }) {
+  // Proposé : le réglage arrondi pour finir la dernière rangée donne le
+  // nombre de cases ; s'il reste des éléments, la dernière case est
+  // « N autres » (jamais une grande ligne sous les colonnes)
+  const slots = today ? count : filled(count, cols);
+  const shown = todo > slots ? (today ? count : slots - 1) : todo;
   const more = todo - shown;
+  const label = `${more} autre${more > 1 ? 's' : ''}`;
+  const list = [...COURSES.slice(0, shown).map(check), ...(more > 0 ? [simple(label)] : [])];
   const body = head('Courses', 'cart', { count: todo, quick: true })
-    + (todo === 0 ? '<p class="tile__empty">Rien à faire</p>'
-      : rows(COURSES.slice(0, shown).map(check), today ? 0 : cols) + (more > 0 ? (today ? '' : foot(simple(`${more} autre${more > 1 ? 's' : ''}`))) : ''));
-  // Aujourd'hui, « N autres » est la dernière ligne de la liste
-  const html = today && more > 0
-    ? body.replace(/<\/ul>$/, `<li>${simple(`${more} autre${more > 1 ? 's' : ''}`)}</li></ul>`)
-    : body;
-  return { html: tile(cols, 'Courses', html), note: shown === 0 ? 'rien à faire' : `${shown} élément${shown > 1 ? 's' : ''}${more > 0 ? ` + « ${more} autre${more > 1 ? 's' : ''} »` : ''}` };
+    + (todo === 0 ? '<p class="tile__empty">Rien à faire</p>' : rows(list, today ? 0 : cols, { fixed }));
+  return { html: tile(cols, 'Courses', body), note: shown === 0 ? 'rien à faire' : `${shown} élément${shown > 1 ? 's' : ''}${more > 0 ? ` + « ${label} »` : ''}` };
 }
 
 function agendaTile(cols, { below, next = 3, counts = true, mixed = false, today = false }) {
@@ -155,17 +157,14 @@ function cardsTile(cols, { today = false }) {
 }
 
 function projectsTile(cols, { today = false, total = 5 }) {
-  // Aujourd'hui : trois lignes (trois projets, ou deux et « Tous les
-  // projets ») ; proposé : la tuile remplie (4 en 2 colonnes, 3 ou 6 en 3)
-  const lines = today ? 3 : filled(3, cols);
-  const more = total > lines;
-  const shown = more ? lines - 1 : Math.min(lines, total);
-  const list = PROJECTS.slice(0, shown).map(([a, b]) => two(a, b, { lead: 'kanban' }));
-  const html = head('Projets', 'kanban')
-    + (today ? rows([...list, ...(more ? [simple('Tous les projets')] : [])], 0)
-      : rows(PROJECTS.slice(0, more ? lines : shown).map(([a, b]) => two(a, b, { lead: 'kanban' })), cols) + (total > lines ? foot(simple('Tous les projets')) : ''));
-  const count = today ? shown : Math.min(lines, total);
-  return { html: tile(cols, 'Projets', html), note: `${count} projet${count > 1 ? 's' : ''}${(today ? more : total > lines) ? ' + « Tous les projets »' : ''}` };
+  // Trois lignes aujourd'hui ; proposé : le nombre arrondi pour finir la
+  // dernière rangée (4 en 2 colonnes, 3 en 3). Plus de projets que de
+  // cases : la dernière case est « Tous les projets ».
+  const slots = today ? 3 : filled(3, cols);
+  const more = total > slots;
+  const shown = more ? slots - 1 : total;
+  const list = [...PROJECTS.slice(0, shown).map(([a, b]) => two(a, b, { lead: 'kanban' })), ...(more ? [simple('Tous les projets')] : [])];
+  return { html: tile(cols, 'Projets', head('Projets', 'kanban') + rows(list, today ? 0 : cols)), note: `${shown} projet${shown > 1 ? 's' : ''}${more ? ' + « Tous les projets »' : ''}` };
 }
 
 function oneProjectTile(cols, { today = false, columns = 3 }) {
@@ -200,21 +199,19 @@ function accountTile(cols, { admin = false, today = false }) {
   return { html: tile(cols, 'Compte', head('Compte', 'user') + rows(list, today ? 0 : cols)), note: admin ? '4 lignes (Admin, demandes de compte)' : '3 lignes' };
 }
 
-function noteTile(cols, { today = false }) {
-  const text = esc(NOTE_TEXT);
-  return { html: tile(cols, 'Recette des crêpes', head('Recette des crêpes', 'note') + (today ? `<button class="tile__note" type="button">${text}</button>` : `<button class="tile__note tile__note--cols" type="button" style="--cols:${cols}">${text}</button>`)), note: today ? '5 lignes' : `${cols} × 5 lignes` };
-}
-
 // --- Les planches ---
 // [titre de la ligne, fonction, réglage] ; today: true = la ligne
 // « Aujourd'hui » (en haut de chaque planche, pour comparer)
 const PLANCHES = [
-  ['1-une-liste', 'Tuile « Une liste »', "Les éléments à faire, cochés depuis l'Accueil. Le réglage (3, 5 ou 8 éléments) est rempli jusqu'au bout de la dernière ligne ; « N autres » reste sous les colonnes.", [
+  ['1-une-liste', 'Tuile « Une liste »', "Les éléments à faire, cochés depuis l'Accueil. Le réglage (3, 5 ou 8 éléments) est arrondi pour finir la dernière rangée ; s'il reste des éléments, « N autres » prend la dernière case (jamais une grande ligne sur toute la largeur).", [
     ["5 éléments", listTile, { count: 5, today: true }],
     ['3 éléments', listTile, { count: 3 }],
     ['5 éléments (au départ)', listTile, { count: 5 }],
     ['8 éléments', listTile, { count: 8 }],
     ['Peu à faire : 2 éléments, rien de plus', listTile, { count: 5, todo: 2 }],
+    ['Peu à faire, variante : colonnes de largeur fixe', listTile, { count: 5, todo: 2, fixed: true }],
+    ['Peu à faire : 4 éléments', listTile, { count: 5, todo: 4 }],
+    ['Peu à faire, variante : colonnes de largeur fixe', listTile, { count: 5, todo: 4, fixed: true }],
     ['Rien à faire', listTile, { count: 5, todo: 0 }],
   ]],
   ['2-agenda', 'Tuile « Agenda »', 'Les trois nombres sont déjà côte à côte : rien ne change. Ce qui est dessous (rendez-vous du jour, les prochains) passe en colonnes et se remplit.', [
@@ -227,7 +224,7 @@ const PLANCHES = [
     ['Sans les nombres, les 3 prochains', agendaTile, { below: 'next', next: 3, counts: false }],
     ['Les nombres seulement (rien dessous)', agendaTile, { below: 'none' }],
   ]],
-  ['3-projets', 'Tuiles « Projets »', '« Mes cartes », « Mes projets » et « Un projet » : les lignes passent en colonnes et se remplissent ; « Tous les projets » reste sous les colonnes. Les colonnes d\'un projet (pastilles) tiennent déjà sur la largeur.', [
+  ['3-projets', 'Tuiles « Projets »', '« Mes cartes », « Mes projets » et « Un projet » : les lignes passent en colonnes et se remplissent ; « Tous les projets » prend la dernière case. Les colonnes d\'un projet (pastilles) tiennent déjà sur la largeur.', [
     ["Mes cartes", cardsTile, { today: true }],
     ['Mes cartes', cardsTile, {}],
     ["Mes projets", projectsTile, { today: true }],
@@ -247,7 +244,7 @@ const PLANCHES = [
     ['À offrir, 3 (au départ)', giftsTile, { count: 3 }],
     ['À offrir, 5', giftsTile, { count: 5 }],
   ]],
-  ['5-listes-compte-note', 'Tuiles « Listes », « Compte » et « Une note »', 'Contenu fixe (Listes, Compte) : rien à remplir, les lignes se partagent les colonnes, jamais de colonne vide. « Une note » : le texte continue de colonne en colonne, cinq lignes chacune.', [
+  ['5-listes-compte', 'Tuiles « Listes » et « Compte »', 'Contenu fixe : rien à remplir, les lignes se partagent les colonnes, jamais de colonne vide (validé le 11 décembre 2026). « Une note » ne change pas : son texte reste sur une seule colonne.', [
     ["Listes par type", listsTile, { today: true }],
     ['Listes par type (3 lignes)', listsTile, {}],
     ['Listes choisies : 3', listsTile, { chosen: 3 }],
@@ -255,8 +252,6 @@ const PLANCHES = [
     ["Compte", accountTile, { today: true }],
     ['Compte', accountTile, {}],
     ['Compte, Admin avec des demandes de compte', accountTile, { admin: true }],
-    ["Une note", noteTile, { today: true }],
-    ['Une note', noteTile, {}],
   ]],
 ];
 

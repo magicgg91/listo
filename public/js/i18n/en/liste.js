@@ -32,6 +32,8 @@ export default {
   'liste.envies.visibles.cache': 'Reservations are visible. {name}, who this list is for, can\'t see them.',
   'liste.envies.visibles': 'Reservations are visible to the people sharing this list.',
   'liste.lectureSeule': 'Read only',
+  'liste.archivee': 'Archived · read only',
+  'liste.archivee.par': 'Archived by {name} · read only',
 
   // Compteur d'avancement de l'ordinateur (« 5/6 left ») : le nombre
   // « 5/6 » prend la place de {progress} ; pluriel selon les restants

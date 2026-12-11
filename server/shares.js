@@ -69,14 +69,16 @@ export function createShareService(ctx) {
 
   const q = {
     // Liste non supprimée dont le compte est le propriétaire
-    ownedList: db.prepare('SELECT * FROM lists WHERE id = ? AND owner_id = ? AND deleted_at IS NULL'),
+    // Liste archivée (migration 65) : lien ni créé, ni montré, ni arrêté tant
+    // qu'elle l'est ; le lien existant est suspendu (validByHash), puis revient
+    ownedList: db.prepare('SELECT * FROM lists WHERE id = ? AND owner_id = ? AND deleted_at IS NULL AND archived_at IS NULL'),
     // Lien non arrêté d'une liste (il peut être expiré)
     openShare: db.prepare('SELECT * FROM public_shares WHERE list_id = ? AND revoked_at IS NULL'),
     // Lien VALABLE retrouvé par l'empreinte de son jeton : non arrêté, non
     // expiré, liste non supprimée, propriétaire actif (et créateur du lien)
     validByHash: db.prepare(`
       SELECT public_shares.* FROM public_shares
-      JOIN lists ON lists.id = public_shares.list_id AND lists.deleted_at IS NULL
+      JOIN lists ON lists.id = public_shares.list_id AND lists.deleted_at IS NULL AND lists.archived_at IS NULL
       JOIN users ON users.id = lists.owner_id AND users.active = 1
       WHERE public_shares.token_hash = :hash
         AND public_shares.revoked_at IS NULL

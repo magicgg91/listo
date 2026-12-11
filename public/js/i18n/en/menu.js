@@ -21,6 +21,17 @@ export default {
   'menu.notifications.reactiver': 'Turn notifications back on',
   'menu.notifications.couper': 'Turn off notifications',
 
+  // Archiver la liste
+  'menu.archiver': 'Archive',
+  'menu.archiver.question': 'Archive the list “{name}”?',
+  'menu.archiver.texte': "It disappears from Lists for everyone and becomes read-only: no more reminders, notifications or place in the Agenda.",
+  'menu.archiver.retrouver': "You'll find it in Settings › Archives, and you can unarchive it at any time.",
+  'menu.archiver.confirmer': 'Archive',
+  'menu.archiver.fait': 'List “{name}” archived',
+  'menu.archiver.annuler': 'Undo',
+  'menu.desarchiver': 'Unarchive',
+  'menu.desarchiver.fait': 'List “{name}” unarchived',
+
   // Supprimer la liste
   'menu.supprimer.question': 'Delete the list “{name}”?',
   'menu.supprimer.confirmer': 'Delete',

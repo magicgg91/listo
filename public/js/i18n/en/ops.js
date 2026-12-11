@@ -7,6 +7,9 @@ export default {
   'ops.introuvable': 'Not found: it may have been deleted in the meantime.',
   'ops.proprietaireSeulement': 'Only the list owner can do this.',
   'ops.lectureSeule': 'You have read-only access to this list.',
+  // Liste archivée (migration 65) : lecture seule pour tout le monde
+  'ops.listeArchivee': 'This list is archived, so it is read-only.',
+  'ops.archivageInvalide': 'Invalid archive request.',
   'ops.proprietaireNePeutPasQuitter': "The owner can't leave their own list. Delete it instead.",
 
   // « Vider la corbeille » : demande mal formée

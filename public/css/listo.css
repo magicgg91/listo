@@ -3046,3 +3046,15 @@ span.nf-task__box::after { display: none; }
 .app--pc .tile__rows--r8 { grid-template-rows: repeat(8, auto); }
 .app--pc .tile__rows--c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .app--pc .tile__rows--c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* 16.80 Réglages › Archives (11 décembre 2026, maquettes design/archives/) :
+   les listes archivées, en lignes .trash-row de la Corbeille. Toute la
+   ligne ouvre la liste (.archive-row__open, le nom, étiré sur la ligne
+   par ::after) ; à droite, « Désarchiver » (propriétaire) au-dessus de
+   cette zone, ou un chevron. Bandeau de la liste archivée : .readonly-banner
+   et son bouton .cart__action. Variables du kit seulement. */
+.archive-row { position: relative; }
+.archive-row:active { background: var(--color-neutral-soft); }
+.archive-row__open { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; text-align: start; }
+.archive-row__open::after { content: ""; position: absolute; inset: 0; }
+.archive-row .trash-row__actions { position: relative; z-index: 1; min-height: var(--tap-min); color: var(--color-text-2); }
+.readonly-banner .cart__action { margin-left: var(--space-1); }

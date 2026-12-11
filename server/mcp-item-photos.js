@@ -34,7 +34,7 @@
 //   nombres, voir server/mcp.js).
 
 import { cleanJpeg, MAX_PHOTO_BYTES, MAX_PHOTO_SIDE } from './photos.js';
-import { READ_ONLY } from './lists.js';
+import { READ_ONLY, ARCHIVED } from './lists.js';
 import { translate } from '../public/js/i18n.js';
 
 const inFrench = (key, params) => translate('fr', key, params);
@@ -146,6 +146,7 @@ export function createMcpItemPhotoTools(ctx, { ParamsError, clip, READ_ONLY_GRAN
     const found = find(access, args);
     if (found.error) return found;
     const { read, item } = found;
+    if (read.list.archivedAt) return { error: `${inFrench(ARCHIVED)} ${NOTHING_WRITTEN}` };
     if (!read.list.canEdit) return { error: `${inFrench(READ_ONLY)} ${NOTHING_WRITTEN}` };
     if (item.photoAt) return { error: ITEM_HAS_PHOTO };
     if (recent(adds, access.grant.id).length >= ITEM_PHOTO_ADDS_PER_HOUR) {

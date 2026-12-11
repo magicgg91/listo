@@ -61,7 +61,7 @@ export function createNewsService(ctx) {
              (SELECT COALESCE(MAX(id), 0) FROM list_events WHERE list_events.list_id = list_reads.list_id) AS last_event
       FROM list_reads
       JOIN list_members ON list_members.list_id = list_reads.list_id AND list_members.user_id = list_reads.user_id
-      JOIN lists ON lists.id = list_reads.list_id AND lists.deleted_at IS NULL
+      JOIN lists ON lists.id = list_reads.list_id AND lists.deleted_at IS NULL AND lists.archived_at IS NULL
       WHERE list_reads.user_id = ?
     `),
     // Événements des autres depuis mon repère, sur des éléments encore là,
@@ -72,7 +72,7 @@ export function createNewsService(ctx) {
       FROM list_events
       JOIN list_reads ON list_reads.list_id = list_events.list_id AND list_reads.user_id = :me
       JOIN list_members ON list_members.list_id = list_events.list_id AND list_members.user_id = :me
-      JOIN lists ON lists.id = list_events.list_id AND lists.deleted_at IS NULL
+      JOIN lists ON lists.id = list_events.list_id AND lists.deleted_at IS NULL AND lists.archived_at IS NULL
       JOIN items ON items.id = list_events.item_id AND items.deleted_at IS NULL AND items.list_id = list_events.list_id
       LEFT JOIN users ON users.id = list_events.user_id
       WHERE list_events.id > list_reads.last_seen AND list_reads.muted = 0

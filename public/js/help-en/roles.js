@@ -134,6 +134,23 @@ export default {
       ],
     },
     {
+      id: 'archives',
+      title: "Owner: archiving a list",
+      blocks: [
+        "A list you don't need for now (the gifts of a past Christmas, the work on a finished house…) can be put away without deleting it.",
+        { ul: [
+          "The list's ⋮ menu (or its card's ⋯ menu in “Lists”), “Archive”, then “Archive” in the confirmation. Only the owner archives a list.",
+          "It disappears from “Lists” for everyone (you and the people it's shared with) and becomes read-only for all: nobody checks, adds or edits anything any more, you included.",
+          "It no longer counts anywhere: not in the Agenda, the Home tiles, the badges, what's new, notifications or reminders. In a wish list, nobody can reserve any more.",
+          "Its public link is suspended: the page says the link doesn't exist. It works again as it was when you unarchive the list, unless it has expired in the meantime.",
+          "You'll find it in Settings, “Archives” (just above “Trash”): each row shows its type, its number of items, the day it was archived and by whom; tapping the row opens the list, read-only, with the “Archived · read only” banner.",
+          "“Unarchive” (in Archives, in the list's banner or in its ⋮ menu) puts it back in “Lists”, for everyone, as it was: each person's permission, settings, public link. Reminders that came due while it was archived aren't sent late.",
+          "You can still “Duplicate” an archived list (or someone who could edit it can): handy to start again from last year's list. You can also move it to the trash; the other people can “Leave” it. Its people don't change while it's archived.",
+          "An AI assistant sees an archived list (flagged as such) but writes nothing to it, and never archives or unarchives it ([[claude]]).",
+        ] },
+      ],
+    },
+    {
       id: 'role-contributeur',
       title: "Contributor (“Can edit”)",
       blocks: [

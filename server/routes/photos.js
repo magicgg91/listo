@@ -12,7 +12,7 @@
 
 import express from 'express';
 import { cleanJpeg, sendPhoto, MAX_PHOTO_BYTES } from '../photos.js';
-import { canEdit, READ_ONLY } from '../lists.js';
+import { canEdit, isArchived, READ_ONLY, ARCHIVED } from '../lists.js';
 
 const ITEM_NOT_FOUND = 'photos.elementIntrouvable'; // sans « article » (voir lists.js)
 
@@ -31,6 +31,8 @@ export function photoRoutes(ctx) {
 
   // Envoyer ou retirer : droit de modification sur la liste (après findItem)
   const mayEdit = (req, res, next) => {
+    // Liste archivée : lecture seule pour tout le monde (migration 65)
+    if (isArchived(req.item)) return res.status(403).json({ error: req.t(ARCHIVED), code: ARCHIVED });
     if (!canEdit(req.user, req.item)) return res.status(403).json({ error: req.t(READ_ONLY), code: READ_ONLY });
     next();
   };

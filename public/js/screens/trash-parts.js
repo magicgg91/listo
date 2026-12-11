@@ -76,13 +76,14 @@ export const deletedLine = (text) => ({ text, deleted: true });
 
 // La carte des lignes. Ordinateur : une ligne de titres en tête (Nom,
 // Détails, Suppression), cachée aux lecteurs d'écran (chaque ligne dit
-// déjà tout). Téléphone : la carte seule, comme avant.
-export function trashGroup(rows) {
+// déjà tout). Téléphone : la carte seule, comme avant. dateTitle : le titre
+// de la troisième colonne (« Archivage » pour Réglages › Archives).
+export function trashGroup(rows, dateTitle = t('corbeille.colonne.suppression')) {
   const head = onPc()
     ? h('div', { class: 'trash-row trash-row--head', 'aria-hidden': 'true' },
       h('span', { class: 'trash-row__title' }, t('corbeille.colonne.nom')),
       h('span', { class: 'trash-row__meta' }, t('corbeille.colonne.details')),
-      h('span', { class: 'trash-row__meta trash-row__meta--deleted' }, t('corbeille.colonne.suppression')))
+      h('span', { class: 'trash-row__meta trash-row__meta--deleted' }, dateTitle))
     : null;
   return h('div', { class: 'group' }, head, rows);
 }

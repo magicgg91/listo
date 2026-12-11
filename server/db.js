@@ -1562,6 +1562,15 @@ export const MIGRATIONS = [
   (db) => {
     db.exec('ALTER TABLE users ADD COLUMN home_layouts TEXT CHECK (home_layouts IS NULL OR length(home_layouts) <= 16000);');
   },
+
+  // Migration 65 (11 décembre 2026) : archiver une liste (décisions du
+  // propriétaire, maquettes design/archives/). archived_at : date de
+  // l'archivage (NULL : liste active). Seul le propriétaire archive (et une
+  // liste ne change jamais de propriétaire) : « archivée par » est donc
+  // toujours lui, sans colonne de plus. Une liste archivée est en lecture
+  // seule pour tout le monde (canEdit, server/lists.js) et ne compte plus
+  // nulle part ; rien n'est effacé.
+  'ALTER TABLE lists ADD COLUMN archived_at TEXT;',
 ];
 
 // Migration 60 : la table card_events recréée pour accepter les types

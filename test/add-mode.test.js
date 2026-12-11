@@ -82,9 +82,9 @@ test('migration 15 : courses → rester ; autre liste avec priorité ou échéan
   } finally {
     console.log = log;
   }
-  assert.equal(schemaVersion(db), 64);
+  assert.equal(schemaVersion(db), 65);
   const after = db.prepare('SELECT * FROM lists ORDER BY id').all();
-  assert.deepEqual(after.map(({ add_mode: mode, type, for_user_id: forUser, for_name: forName, assign_enabled: assign, subtasks_enabled: subtasks, ...rest }) => rest), before.map(({ category_id: category, ...rest }) => rest), 'rien d\'autre ne change (type : migration 18)');
+  assert.deepEqual(after.map(({ add_mode: mode, type, for_user_id: forUser, for_name: forName, assign_enabled: assign, subtasks_enabled: subtasks, archived_at: archived, ...rest }) => rest), before.map(({ category_id: category, ...rest }) => rest), 'rien d\'autre ne change (type : migration 18)');
   assert.deepEqual(Object.fromEntries(after.map((l) => [l.id, l.add_mode])), {
     courses: 'quick',
     'courses-reglee': 'quick',
@@ -100,7 +100,7 @@ test('migration 15 : courses → rester ; autre liste avec priorité ou échéan
   // Une seule fois : un second démarrage ne refait rien
   db.close();
   db = openDatabase(file);
-  assert.equal(schemaVersion(db), 64);
+  assert.equal(schemaVersion(db), 65);
   // Contrainte : 'quick' ou 'detail' seulement ; nouvelle ligne sans valeur : 'quick'
   for (const bad of ['rapide', 'QUICK', '', 1]) assert.throws(() => db.prepare("UPDATE lists SET add_mode = ? WHERE id = 'courses'").run(bad), /CHECK/);
   db.prepare("INSERT INTO lists (id, name, type, owner_id) VALUES ('neuve', 'Brico', 'tasks', 1)").run();

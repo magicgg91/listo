@@ -462,6 +462,18 @@ export function applyOp(state, op, { user, now, hint = {} } = {}) {
     case 'list.delete':
       removeList(state, op.listId);
       return;
+    // Archiver ou désarchiver (propriétaire, migration 65) : effet tout de
+    // suite, hors ligne compris ; le serveur revérifie et refait de même.
+    // Archivée : lecture seule pour tout le monde (canEdit) ; désarchivée :
+    // le droit d'avant revient (canCopy, le droit hors archivage)
+    case 'list.archive': {
+      const list = state.lists.get(op.listId);
+      if (!list || !list.isOwner || typeof op.archived !== 'boolean') return;
+      state.lists.set(list.id, op.archived
+        ? { ...list, archivedAt: list.archivedAt ?? op.at ?? new Date().toISOString(), archivedByMe: true, archivedBy: list.archivedBy ?? null, canEdit: false }
+        : { ...list, archivedAt: null, archivedByMe: undefined, archivedBy: undefined, canEdit: list.canCopy !== false });
+      return;
+    }
     // Nouveautés (propres à chaque personne) : effet local tout de suite,
     // hors ligne compris ; le serveur fait de même à l'envoi
     case 'list.seen': {
@@ -1274,6 +1286,12 @@ export function canEditList(list) {
   return Boolean(list) && list.canEdit !== false;
 }
 
+// Liste archivée (migration 65) : elle ne compte plus nulle part (Listes,
+// Agenda, tuiles, menu de gauche) ; on la retrouve dans Réglages › Archives
+export const isArchivedList = (list) => Boolean(list?.archivedAt);
+// Dupliquer reste permis sur une liste archivée (propriétaire ou contributeur)
+export const canCopyList = (list) => Boolean(list) && (list.canCopy ?? list.canEdit) !== false;
+
 // --- Nouveautés (server/news.js) ---
 // Ce que les autres membres ont ajouté ou modifié depuis ma dernière visite,
 // calculé par le serveur et gardé tel quel dans la copie locale.
@@ -1422,8 +1440,9 @@ export function listProgress(state, listId) {
 
 // Cartes de « Mes listes » : nombre d'éléments, restants, dernière activité,
 // triées selon le choix (sort : 'recent' par défaut, ou 'alpha')
+// Les listes archivées n'y sont pas (voir computeArchived).
 export function computeSummaries(state, { sort = DEFAULT_LIST_SORT } = {}) {
-  return sortSummaries([...state.lists.values()]
+  return sortSummaries([...state.lists.values()].filter((list) => !isArchivedList(list))
     .map((list) => {
       const items = itemsOf(state, list.id);
       const lastItem = items.reduce((max, item) => (item.updatedAt > max ? item.updatedAt : max), '');
@@ -1435,13 +1454,21 @@ export function computeSummaries(state, { sort = DEFAULT_LIST_SORT } = {}) {
     }), sort);
 }
 
+// Réglages › Archives : les listes archivées, de la plus récemment archivée
+// à la plus ancienne, avec leur nombre d'éléments (comme la Corbeille)
+export function computeArchived(state) {
+  return [...state.lists.values()].filter(isArchivedList)
+    .map((list) => ({ ...list, itemCount: itemsOf(state, list.id).length }))
+    .sort((a, b) => (b.archivedAt ?? '').localeCompare(a.archivedAt ?? '') || compareNames(a.name, b.name));
+}
+
 // Listes par type (tuile « Listes » de l'Accueil, types du menu de gauche
 // de l'ordinateur) : [{ type, count, news }], dans l'ordre Courses, Tâches,
 // Envies, seulement les types que la personne a. news : une liste de ce
 // type a des nouveautés à montrer (listNews : hors sourdine, « Nouveautés »
 // activé). Les mêmes listes que l'écran « Listes » (toute la copie locale).
 export function listCountsByType(state) {
-  const lists = [...state.lists.values()];
+  const lists = [...state.lists.values()].filter((list) => !isArchivedList(list));
   return LIST_TYPES.map((type) => {
     const ofType = lists.filter((list) => typeOf(list) === type);
     return { type, count: ofType.length, news: ofType.some((list) => Boolean(listNews(state, list.id))) };

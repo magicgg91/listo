@@ -67,7 +67,7 @@ import { splitItems, planBulkAdd, joinPastedLines, BULK_INPUT_MAX, ITEM_NAME_MAX
 import { quantityFor } from '../quantity.js';
 import { openCreateReference } from '../create-reference.js';
 import { takeTidy } from '../tidy-aisles.js';
-import { listActions } from './list-actions.js';
+import { listActions, unarchiveList } from './list-actions.js';
 import { openListShare } from './share-panel.js';
 import { recordUndo, forgetUndo, beforeOf, undoRepeatSettle } from '../undo.js';
 import { keycap, singleKeysOn } from '../shortcuts.js';
@@ -275,7 +275,8 @@ export function renderList(listId, onLeave) {
     const people = h('div', { class: 'avatars', role: 'img', 'aria-label': t('liste.pc.partageeAvec', { names: namesList(members.map((m) => m.displayName)) }) },
       members.slice(0, 4).map((m, i) => avatar(m.displayName, { second: i > 0 })));
     // Un propriétaire invité ne partage jamais : « Personnes »
-    const sharer = list.isOwner && mayShareOwn(app.user?.role);
+    // Liste archivée : plus de partage, « Personnes » pour tout le monde
+    const sharer = list.isOwner && mayShareOwn(app.user?.role) && !list.archivedAt;
     replace(shareSlot, h('button', { class: 'btn btn--secondary btn--sm', type: 'button', 'aria-haspopup': 'dialog', 'aria-keyshortcuts': 'P', 'data-action': 'share', 'data-pc-tip': `${sharer ? t('liste.pc.partager') : t('liste.pc.personnes')} · P`, onClick: () => openListShare(list.id) },
       icon('users', 'icon--sm'), sharer ? t('liste.pc.partager') : t('liste.pc.personnes'), people));
     shareSlot.hidden = false;
@@ -297,6 +298,18 @@ export function renderList(listId, onLeave) {
   const editable = () => canEditList(app.data.lists.get(listId));
   // Bandeau discret sous la barre du haut (même composant que la page publique)
   const readOnlyBanner = h('p', { class: 'readonly-banner', hidden: true }, icon('eye', 'icon--sm'), t('liste.lectureSeule'));
+  // Liste archivée (11 décembre 2026) : « Archivée · lecture seule » (ou
+  // « Archivée par Léa · lecture seule ») et, pour le propriétaire, le bouton
+  // « Désarchiver » ; sinon le bandeau « Lecture seule » d'avant
+  function drawReadOnlyBanner(list) {
+    if (!list.archivedAt) {
+      replace(readOnlyBanner, [icon('eye', 'icon--sm'), t('liste.lectureSeule')]);
+      return;
+    }
+    const by = list.archivedByMe || !list.archivedBy ? t('liste.archivee') : t('liste.archivee.par', { name: list.archivedBy });
+    replace(readOnlyBanner, [icon('archive', 'icon--sm'), h('span', {}, by),
+      list.isOwner ? h('button', { class: 'cart__action', type: 'button', onClick: () => unarchiveList(list) }, t('menu.desarchiver')) : null]);
+  }
 
   // --- Groupes repliables (rayons, magasins, priorités, zone des cochés) ---
   // Repliés ou dépliés sur ce téléphone, pour cette liste (store.js) ; tout
@@ -489,6 +502,7 @@ export function renderList(listId, onLeave) {
     // est activée
     sortButton.hidden = availableSorts(list).length < 2;
     showSort();
+    drawReadOnlyBanner(list);
     readOnlyBanner.hidden = canEdit;
     showAddbar(); // lecture seule : aucun ajout
     // Bouton « Scanner » : listes de courses seulement (recherche activée)

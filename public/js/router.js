@@ -62,6 +62,8 @@ export const ROUTES = [
   // « Notes » et « Projets » (trash-page.js, trash-tabs.js) ; sans onglet
   // dans l'adresse, l'onglet de départ ; sinon l'onglet choisi (listes,
   // notes ou projets)
+  // Archives (11 décembre 2026) : les listes archivées (archives.js)
+  { name: 'archives', path: '/reglages/archives' },
   { name: 'trash', path: '/reglages/corbeille' },
   { name: 'trashTab', path: '/reglages/corbeille/:tab' },
   // Réglages › Notifications (Nouveautés, cet appareil, catégories)

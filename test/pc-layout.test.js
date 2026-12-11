@@ -93,7 +93,7 @@ test('liste : actions de ligne seulement si modifiable ; « Réserver » seuleme
   assert.equal(fr['liste.supprimer.nom'], 'Supprimer {name}');
   assert.equal(fr['liste.pc.supprimer.astuce'], 'Supprimer · Suppr');
   // « Partager » (propriétaire) ou « Personnes » (les autres) : le tiroir du partage
-  assert.match(list, /const sharer = list\.isOwner && mayShareOwn\(app\.user\?\.role\);[\s\S]*sharer \? t\('liste\.pc\.partager'\) : t\('liste\.pc\.personnes'\), people\)\);/);
+  assert.match(list, /const sharer = list\.isOwner && mayShareOwn\(app\.user\?\.role\) && !list\.archivedAt;[\s\S]*sharer \? t\('liste\.pc\.partager'\) : t\('liste\.pc\.personnes'\), people\)\);/);
   assert.equal(fr['liste.pc.partager'], 'Partager');
   assert.equal(fr['liste.pc.personnes'], 'Personnes');
   // Bandeau du bénéficiaire : il ne voit jamais les réservations

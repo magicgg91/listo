@@ -206,7 +206,7 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
       FROM lists
       JOIN list_members ON list_members.list_id = lists.id AND list_members.user_id = :userId
       JOIN users ON users.id = list_members.user_id AND users.active = 1
-      WHERE lists.id = :listId AND lists.deleted_at IS NULL`),
+      WHERE lists.id = :listId AND lists.deleted_at IS NULL AND lists.archived_at IS NULL`),
     access: db.prepare('SELECT access FROM list_members WHERE list_id = ? AND user_id = ?').pluck(),
     members: db.prepare(`SELECT list_members.user_id FROM list_members JOIN users ON users.id = list_members.user_id
       WHERE list_members.list_id = ? AND users.active = 1`).pluck(),
@@ -219,7 +219,7 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
     stillMine: db.prepare(`SELECT 1 FROM items JOIN lists ON lists.id = items.list_id AND lists.type = 'tasks' AND lists.assign_enabled = 1
       WHERE items.id = :itemId AND items.list_id = :listId AND items.deleted_at IS NULL AND items.checked = 0
         AND (items.assigned_to = :userId OR (items.assign_mode = 'all' AND instr(',' || COALESCE(items.assign_people, '') || ',', ',' || CAST(:userId AS INTEGER) || ',') > 0))`).pluck(),
-    isMember: db.prepare(`SELECT 1 FROM list_members JOIN lists ON lists.id = list_members.list_id AND lists.deleted_at IS NULL
+    isMember: db.prepare(`SELECT 1 FROM list_members JOIN lists ON lists.id = list_members.list_id AND lists.deleted_at IS NULL AND lists.archived_at IS NULL
       WHERE list_members.list_id = ? AND list_members.user_id = ?`).pluck(),
     // Résumé des échéances : comptes actifs pas encore examinés aujourd'hui
     digestUsers: db.prepare(`SELECT users.id FROM users WHERE users.active = 1
@@ -232,7 +232,7 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
     // supprimée, non cochée, échéance aujourd'hui ou passée
     dueTasks: db.prepare(`SELECT items.name, items.due_date, items.due_time, lists.id AS list_id, lists.name AS list_name
       FROM items
-      JOIN lists ON lists.id = items.list_id AND lists.deleted_at IS NULL AND lists.type = 'tasks' AND lists.due_enabled = 1
+      JOIN lists ON lists.id = items.list_id AND lists.deleted_at IS NULL AND lists.archived_at IS NULL AND lists.type = 'tasks' AND lists.due_enabled = 1
       JOIN list_members ON list_members.list_id = lists.id AND list_members.user_id = :userId
       WHERE items.deleted_at IS NULL AND items.checked = 0 AND items.due_date IS NOT NULL AND items.due_date <> '' AND items.due_date <= :today
         AND (lists.assign_enabled = 0
@@ -271,7 +271,7 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
     reminderTasks: db.prepare(`SELECT items.id, items.name, items.due_date, items.due_time, items.reminders, items.reminders_set_at, items.assigned_to, items.assign_mode, items.assign_people,
         lists.id AS list_id, lists.assign_enabled
       FROM items
-      JOIN lists ON lists.id = items.list_id AND lists.deleted_at IS NULL AND lists.type = 'tasks' AND lists.due_enabled = 1
+      JOIN lists ON lists.id = items.list_id AND lists.deleted_at IS NULL AND lists.archived_at IS NULL AND lists.type = 'tasks' AND lists.due_enabled = 1
       WHERE items.deleted_at IS NULL AND items.checked = 0 AND items.reminders IS NOT NULL
         AND items.due_date BETWEEN :from AND :to`),
     // « Ce moment envoyé » : noté avant l'envoi ; changes = 0 : déjà fait

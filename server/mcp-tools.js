@@ -55,7 +55,7 @@
 
 import crypto from 'node:crypto';
 import { normalizeItemName } from '../public/js/history.js';
-import { READ_ONLY, PRIORITIES, MULTI_NO_AISLE, REPEAT_NEEDS_DUE, ASSIGN_NOT_HERE, ASSIGN_OFF, TURN_NEEDS_REPEAT, TIME_NEEDS_DUE, itemOptionsError, checkItemEdit, serverToday } from './lists.js';
+import { READ_ONLY, ARCHIVED, PRIORITIES, MULTI_NO_AISLE, REPEAT_NEEDS_DUE, ASSIGN_NOT_HERE, ASSIGN_OFF, TURN_NEEDS_REPEAT, TIME_NEEDS_DUE, itemOptionsError, checkItemEdit, serverToday } from './lists.js';
 import { modeOf, peopleOf, PEOPLE_MIN, PEOPLE_MAX } from '../public/js/assign.js';
 import { typeOf, isShoppingList, usesPriority, usesDue, usesAssign, isWishList } from '../public/js/list-types.js';
 import { repeatSentence, makeRepeat, isOccurrence, firstOccurrence, withoutInterval, weekdayOf, REPEAT_INTERVAL_MAX } from '../public/js/repeat.js';
@@ -271,7 +271,7 @@ export const TOOLS = [
   {
     name: 'list_lists',
     title: 'Mes listes',
-    description: 'Liste les listes Listo accessibles par cette connexion : identifiant, nom, type (shopping : liste de courses, tasks : liste de tâches, wishes : liste d\'envies, des idées cadeaux), nombre d\'éléments, nombre d\'éléments cochés et droit du compte (owner : propriétaire, editor : peut modifier, reader : lecture seule). À appeler d\'abord pour obtenir l\'identifiant d\'une liste.',
+    description: 'Liste les listes Listo accessibles par cette connexion : identifiant, nom, type (shopping : liste de courses, tasks : liste de tâches, wishes : liste d\'envies, des idées cadeaux), nombre d\'éléments, nombre d\'éléments cochés et droit du compte (owner : propriétaire, editor : peut modifier, reader : lecture seule) ; archived: true pour une liste archivée par son propriétaire (lecture seule pour tout le monde : rien ne peut y être écrit, et seul le propriétaire la désarchive, dans Listo). À appeler d\'abord pour obtenir l\'identifiant d\'une liste.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { title: 'Mes listes', readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   },
@@ -456,6 +456,8 @@ export function createMcpTools(ctx) {
     const id = listId.toLowerCase();
     const read = inGrant(grant, id) ? ctx.lists.readList(user, id) : null;
     if (!read) return { error: LIST_NOT_FOUND };
+    // Liste archivée (migration 65) : lecture seule pour tout le monde
+    if (read.list.archivedAt) return { error: inFrench(ARCHIVED) };
     if (!read.list.canEdit) return { error: inFrench(READ_ONLY) };
     return { read, id };
   }
@@ -487,6 +489,7 @@ export function createMcpTools(ctx) {
         item_count: totals.get(list.id)?.total ?? 0,
         checked_count: totals.get(list.id)?.checked ?? 0,
         access: accessOf(list),
+        ...(list.archivedAt ? { archived: true } : {}),
       }));
     return { data: { lists }, count: lists.length };
   }
@@ -591,6 +594,7 @@ export function createMcpTools(ctx) {
         // Option « Sous-tâches » activée (parent_id dans les éléments)
         ...(nest ? { subtasks: true } : {}),
         access: accessOf(list),
+        ...(list.archivedAt ? { archived: true } : {}),
       },
       items,
       total: all.length,

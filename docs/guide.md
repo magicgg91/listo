@@ -143,10 +143,11 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 - [8.5 Propriétaire : liste d'envies](#envies)
 - [8.6 Propriétaire : le lien public](#lien-public)
 - [8.7 Propriétaire : dupliquer, supprimer, restaurer](#corbeille)
-- [8.8 Contributeur (« Peut modifier »)](#role-contributeur)
-- [8.9 Lecture seule](#role-lecture)
-- [8.10 Visiteur du lien public](#role-visiteur)
-- [8.11 Bénéficiaire d'une liste d'envies](#role-beneficiaire)
+- [8.8 Propriétaire : archiver une liste](#archives)
+- [8.9 Contributeur (« Peut modifier »)](#role-contributeur)
+- [8.10 Lecture seule](#role-lecture)
+- [8.11 Visiteur du lien public](#role-visiteur)
+- [8.12 Bénéficiaire d'une liste d'envies](#role-beneficiaire)
 
 </details>
 
@@ -290,8 +291,8 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 
 - Pour soi, pour un autre compte ou pour une personne sans compte ; lien, prix indicatif, priorité et photo ([8.5 Propriétaire : liste d'envies](#envies)).
 - Les proches réservent un souhait, éventuellement à plusieurs (cotisation) ([5.16 Réserver un souhait, cotiser](#reserver)).
-- La personne à qui la liste est destinée ne voit jamais les réservations ([8.11 Bénéficiaire d'une liste d'envies](#role-beneficiaire)).
-- Par le lien public, un visiteur sans compte peut aussi réserver ou participer ([8.10 Visiteur du lien public](#role-visiteur)).
+- La personne à qui la liste est destinée ne voit jamais les réservations ([8.12 Bénéficiaire d'une liste d'envies](#role-beneficiaire)).
+- Par le lien public, un visiteur sans compte peut aussi réserver ou participer ([8.11 Visiteur du lien public](#role-visiteur)).
 
 <a id="p-saisie"></a>
 
@@ -341,6 +342,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 ### 2.9 Hors ligne, corbeille, lien public
 
 - Hors ligne : Listo s'ouvre et s'utilise sans réseau ; les changements partent au retour du réseau ([5.19 Hors ligne et synchronisation](#hors-ligne)).
+- Archives : une liste dont on n'a plus besoin se range, en lecture seule, sans la supprimer, et se désarchive à tout moment ([8.8 Propriétaire : archiver une liste](#archives)).
 - Corbeille : une liste supprimée se restaure pendant 30 jours ([8.7 Propriétaire : dupliquer, supprimer, restaurer](#corbeille)) ; une note aussi ([5.14 Les notes](#notes)). Une seule « Corbeille », dans Réglages, avec deux onglets : « Listes » et « Notes » (et « Projets » quand vous les utilisez : [7.10 Corbeilles des projets](#projets-corbeilles) ; « Rendez-vous » pour ceux de l'Agenda : [5.13 Les rendez-vous](#rendez-vous)).
 - Lien public : montrer une liste à quelqu'un sans compte, pour une durée choisie, avec un mot de passe si besoin ([8.6 Propriétaire : le lien public](#lien-public)) ; une note aussi ([5.15 Partager une note](#notes-partage)).
 
@@ -1495,6 +1497,7 @@ Sur chaque liste, chacun a un rôle : propriétaire, contributeur (« Peut modif
 | Modifier la liste (titre, type, magasin, icône, options) | Oui | Non | Non | Non | Non |
 | Partager la liste et choisir le droit de chaque personne | Oui | Non | Non | Non | Non |
 | Créer un lien public | Oui | Non | Non | Non | Non |
+| Archiver la liste ou la désarchiver (lecture seule pour tous) | Oui | Non | Non | Non | Non |
 | Supprimer la liste, la restaurer ou l'effacer pour de bon depuis la corbeille (30 jours) | Oui | Non | Non | Non | Non |
 | Quitter la liste | Non | Oui | Oui | Non | Non |
 | Gérer les comptes, les magasins, les rayons et les articles | Non | Non | Non | Non | Oui |
@@ -1571,8 +1574,8 @@ Menu ⋮ de la liste (ou ⋯ de sa carte), « Partager » : un petit choix s'ouv
 
 « Avec des personnes de Listo » ouvre « Partager avec des personnes » : une ligne par personne. Cochez une personne, puis choisissez son droit au bout de sa ligne ; décochez-la pour la retirer. « OK » enregistre tout d'un coup et ramène au choix ; la croix ferme sans rien changer. Il faut du réseau.
 
-- « Modifier » (droit « Peut modifier ») : la personne est contributeur ([8.8 Contributeur (« Peut modifier »)](#role-contributeur)).
-- « Lire » (droit « Lecture seule ») : la personne peut seulement lire ([8.9 Lecture seule](#role-lecture)). C'est le choix de départ.
+- « Modifier » (droit « Peut modifier ») : la personne est contributeur ([8.9 Contributeur (« Peut modifier »)](#role-contributeur)).
+- « Lire » (droit « Lecture seule ») : la personne peut seulement lire ([8.10 Lecture seule](#role-lecture)). C'est le choix de départ.
 - Vous pouvez changer le droit ou retirer une personne à tout moment.
 - Les autres membres voient « Personnes » à la place de « Partager » : qui partage la liste, avec quel droit, sans rien pouvoir changer.
 
@@ -1580,7 +1583,7 @@ Menu ⋮ de la liste (ou ⋯ de sa carte), « Partager » : un petit choix s'ouv
 
 ### 8.5 Propriétaire : liste d'envies
 
-Une liste d'envies rassemble des idées de cadeaux pour une personne, le bénéficiaire. Ses proches peuvent réserver un souhait ([5.16 Réserver un souhait, cotiser](#reserver)). La surprise est préservée : le bénéficiaire ne voit jamais qu'un souhait est réservé, ni par qui, ni combien de personnes participent, même si c'est lui qui a créé la liste ([8.11 Bénéficiaire d'une liste d'envies](#role-beneficiaire)).
+Une liste d'envies rassemble des idées de cadeaux pour une personne, le bénéficiaire. Ses proches peuvent réserver un souhait ([5.16 Réserver un souhait, cotiser](#reserver)). La surprise est préservée : le bénéficiaire ne voit jamais qu'un souhait est réservé, ni par qui, ni combien de personnes participent, même si c'est lui qui a créé la liste ([8.12 Bénéficiaire d'une liste d'envies](#role-beneficiaire)).
 
 - « Pour qui ? » se choisit à la création : « Moi », un autre compte, ou « Une personne sans compte » (un enfant, par exemple). Il ne change plus ensuite, et la liste ne change plus de type.
 - Une liste de courses ou de tâches peut devenir une liste d'envies : dans « Modifier la liste », choisissez « Envies », puis « Pour qui ? ». C'est définitif, il faut du réseau, et rien n'est effacé : les quantités et échéances sont gardées sans être affichées, les éléments cochés deviennent « Reçus », et un lien public en cours est arrêté.
@@ -1594,7 +1597,7 @@ Une liste d'envies rassemble des idées de cadeaux pour une personne, le bénéf
 
 ### 8.6 Propriétaire : le lien public
 
-« Partager » (menu ⋮), puis « Par un lien temporaire », ouvre « Partager par un lien temporaire » : « Créer le lien » crée une adresse que vous envoyez à une personne sans compte. Elle voit la liste en lecture seule ([8.10 Visiteur du lien public](#role-visiteur)). Une note a aussi son lien public, avec les mêmes règles : « Partager » dans son menu ⋮ ([5.15 Partager une note](#notes-partage)).
+« Partager » (menu ⋮), puis « Par un lien temporaire », ouvre « Partager par un lien temporaire » : « Créer le lien » crée une adresse que vous envoyez à une personne sans compte. Elle voit la liste en lecture seule ([8.11 Visiteur du lien public](#role-visiteur)). Une note a aussi son lien public, avec les mêmes règles : « Partager » dans son menu ⋮ ([5.15 Partager une note](#notes-partage)).
 
 - Durée : 1 heure, 24 heures, 7 jours, 30 jours, « Personnalisée » ou « Illimitée ». « Changer la durée » la modifie.
 - « Protéger par mot de passe » : le mot de passe n'est affiché qu'une fois. Notez-le.
@@ -1615,9 +1618,24 @@ Une liste d'envies rassemble des idées de cadeaux pour une personne, le bénéf
 - « Supprimer définitivement » (la poubelle rouge d'une ligne) efface la liste tout de suite, avec ses éléments et ses photos ; « Vider la corbeille », en haut, efface toutes les listes affichées. Les deux demandent une confirmation et du réseau, et rien ne revient ensuite : la liste ne peut plus être restaurée.
 - Le propriétaire ne quitte pas sa liste : il la supprime, ou la laisse.
 
+<a id="archives"></a>
+
+### 8.8 Propriétaire : archiver une liste
+
+Une liste dont on n'a plus besoin pour l'instant (les cadeaux d'un Noël passé, les travaux d'une maison finis…) peut être rangée sans la supprimer.
+
+- Menu ⋮ de la liste (ou « ⋯ » de sa carte dans « Listes »), « Archiver », puis « Archiver » dans la confirmation. Seul le propriétaire archive une liste.
+- Elle disparaît de « Listes » pour tout le monde (vous et les personnes avec qui elle est partagée) et passe en lecture seule pour tous : plus personne ne coche, n'ajoute ni ne modifie rien, vous non plus.
+- Elle ne compte plus nulle part : ni dans l'Agenda, ni dans les tuiles de l'Accueil, ni dans les pastilles, les nouveautés, les notifications ou les rappels. Dans une liste d'envies, plus personne ne réserve.
+- Son lien public est suspendu : la page dit que le lien n'existe pas. Il remarche tel quel au désarchivage, s'il n'a pas expiré entre-temps.
+- On la retrouve dans Réglages, « Archives » (juste au-dessus de « Corbeille ») : chaque ligne donne son type, son nombre d'éléments, le jour où elle a été archivée et par qui ; toucher la ligne ouvre la liste, en lecture seule, avec le bandeau « Archivée · lecture seule ».
+- « Désarchiver » (dans les Archives, dans le bandeau de la liste ou dans son menu ⋮) la remet dans « Listes », pour tout le monde, telle qu'elle était : droits de chacun, réglages, lien public. Les rappels passés pendant l'archivage ne sont pas envoyés en retard.
+- On peut encore « Dupliquer » une liste archivée (vous, ou une personne qui pouvait la modifier) : pratique pour repartir d'une liste de l'an dernier. Vous pouvez aussi la mettre à la corbeille ; les autres personnes peuvent la « Quitter ». Ses personnes ne changent pas tant qu'elle est archivée.
+- Un assistant IA voit une liste archivée (marquée comme telle) mais n'y écrit rien, et ne l'archive ni ne la désarchive jamais ([9. Assistants IA (MCP)](#claude)).
+
 <a id="role-contributeur"></a>
 
-### 8.8 Contributeur (« Peut modifier »)
+### 8.9 Contributeur (« Peut modifier »)
 
 - Peut : cocher, ajouter, modifier et supprimer des articles et leur photo ([5. Au quotidien](#quotidien)) ; créer un magasin ou un rayon manquant ; « Dupliquer » la liste (la copie lui appartient) ; réserver sur une liste d'envies (sauf s'il en est le bénéficiaire).
 - Ne peut pas : changer le titre, le type ou les options, partager, créer un lien public, supprimer la liste.
@@ -1626,7 +1644,7 @@ Quitter : menu ⋮ de la liste, « Quitter ». La liste disparaît de vos listes
 
 <a id="role-lecture"></a>
 
-### 8.9 Lecture seule
+### 8.10 Lecture seule
 
 La carte de la liste et le haut de la liste portent la mention « Lecture seule ».
 
@@ -1635,7 +1653,7 @@ La carte de la liste et le haut de la liste portent la mention « Lecture seule 
 
 <a id="role-visiteur"></a>
 
-### 8.10 Visiteur du lien public
+### 8.11 Visiteur du lien public
 
 Une personne sans compte ouvre le lien qu'on lui a envoyé, sans rien installer.
 
@@ -1646,7 +1664,7 @@ Une personne sans compte ouvre le lien qu'on lui a envoyé, sans rien installer.
 
 <a id="role-beneficiaire"></a>
 
-### 8.11 Bénéficiaire d'une liste d'envies
+### 8.12 Bénéficiaire d'une liste d'envies
 
 La personne à qui la liste d'envies est destinée ajoute ses souhaits (si elle a un compte) et les marque « Reçus ».
 

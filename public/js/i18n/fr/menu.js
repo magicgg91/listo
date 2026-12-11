@@ -22,6 +22,17 @@ export default {
   'menu.notifications.reactiver': 'Réactiver les notifications',
   'menu.notifications.couper': 'Couper les notifications',
 
+  // Archiver la liste (propriétaire ; 11 décembre 2026)
+  'menu.archiver': 'Archiver',
+  'menu.archiver.question': 'Archiver la liste « {name} » ?',
+  'menu.archiver.texte': 'Elle disparaît de Listes pour tout le monde et passe en lecture seule : plus de rappels, ni de notifications, ni de place dans l\'Agenda.',
+  'menu.archiver.retrouver': 'Vous la retrouverez dans Réglages › Archives, et pourrez la désarchiver à tout moment.',
+  'menu.archiver.confirmer': 'Archiver',
+  'menu.archiver.fait': 'Liste « {name} » archivée',
+  'menu.archiver.annuler': 'Annuler',
+  'menu.desarchiver': 'Désarchiver',
+  'menu.desarchiver.fait': 'Liste « {name} » désarchivée',
+
   // Supprimer la liste
   'menu.supprimer.question': 'Supprimer la liste « {name} » ?',
   'menu.supprimer.confirmer': 'Supprimer',

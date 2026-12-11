@@ -18,7 +18,7 @@ import { changelogNews } from '../changelog.js';
 import { toast, onPc } from '../ui.js';
 import { singleKeysOn, setSingleKeys, openShortcuts } from '../shortcuts.js';
 import { t } from '../i18n.js';
-import { offeredFeatures } from '../features.js';
+import { offeredFeatures, listsOn } from '../features.js';
 
 const MIN_PASSWORD = 10;
 
@@ -132,9 +132,13 @@ const FEATURE_DETAIL = {
 };
 const featuresDetail = () => t(FEATURE_DETAIL[offeredFeatures(allowedNow(), app.user?.role).join(',')]);
 const featuresRow = () => row({ iconName: 'layers', title: t('reglages.fonctions'), sub: featuresDetail(), onClick: () => navigate('features') });
+// Listes utilisées (un invité peut ne pas les avoir) : sinon, pas d'Archives
+const listsUsed = () => app.user?.role !== 'guest' || listsOn(app.data.features);
 function generalRows(isAdmin) {
   return [
     notificationsRow(),
+    // Archives (11 décembre 2026) : les listes archivées, juste avant la Corbeille
+    listsUsed() ? row({ iconName: 'archive', title: t('reglages.archives'), onClick: () => navigate('archives') }) : null,
     row({ iconName: 'trash', title: t('reglages.corbeille'), onClick: () => navigate('trash') }),
     // Pastille : demandes de compte en attente (connexion avec le fournisseur d'identité)
     isAdmin ? row({ iconName: 'shield', title: t('reglages.administration'), end: app.user.accountRequests ? [requestsBadge(app.user.accountRequests), icon('chev-r')] : undefined, onClick: () => navigate('admin', { tab: 'comptes' }) }) : null,

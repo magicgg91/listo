@@ -94,8 +94,9 @@ export function deadlineGroup(dueDate, today, dueTime = null, now = nowTime()) {
 }
 
 // La liste compte-t-elle pour « Échéances » ?
+// Une liste archivée n'est jamais dans l'Agenda (migration 65)
 export function listHasDeadlines(list) {
-  return Boolean(list) && typeOf(list) === 'tasks' && listOptions(list).due;
+  return Boolean(list) && !list.archivedAt && typeOf(list) === 'tasks' && listOptions(list).due;
 }
 
 // Personnes à qui la tâche est en ce moment ([] : personne, ou attribution

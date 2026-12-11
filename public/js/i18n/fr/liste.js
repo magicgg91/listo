@@ -32,6 +32,9 @@ export default {
   'liste.envies.visibles.cache': 'Réservations visibles. {name}, à qui la liste est destinée, ne les voit pas.',
   'liste.envies.visibles': 'Réservations visibles par les personnes qui partagent la liste.',
   'liste.lectureSeule': 'Lecture seule',
+  // Liste archivée (bandeau ; 11 décembre 2026)
+  'liste.archivee': 'Archivée · lecture seule',
+  'liste.archivee.par': 'Archivée par {name} · lecture seule',
 
   // Compteur d'avancement de l'ordinateur (« 5/6 restants ») : le nombre
   // « 5/6 » prend la place de {progress} ; pluriel selon les restants

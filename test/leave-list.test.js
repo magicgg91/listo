@@ -152,8 +152,8 @@ test('file hors ligne : les opérations de la personne partie sont refusées et 
 
 test('menus : mêmes actions, même ordre, aux deux endroits, pour chaque profil ; pas de « ⋯ » sans action', () => {
   const source = read('public/js/screens/list-actions.js');
-  // Propriétaire : Modifier, Dupliquer, Partager, sourdine (nouveautés), silence (notifications), — Supprimer
-  assert.match(source, /return \[\s*\{ icon: 'pencil', label: t\('menu\.modifier'\)[^\n]*\n\s*\/\/[^\n]*\n\s*wishes \? null : duplicate,\s*share,\s*mute,\s*pushMute,\s*\{ icon: 'trash', label: t\('menu\.supprimer'\), danger: true, separated: true,/);
+  // Propriétaire : Modifier, Dupliquer, Partager, sourdine (nouveautés), silence (notifications), Archiver, — Supprimer
+  assert.match(source, /return \[\s*\{ icon: 'pencil', label: t\('menu\.modifier'\)[^\n]*\n\s*\/\/[^\n]*\n\s*wishes \? null : duplicate,\s*share,\s*mute,\s*pushMute,\s*\{ icon: 'archive', label: t\('menu\.archiver'\)[^\n]*\n[^\n]*\n\s*\} \},\s*\{ icon: 'trash', label: t\('menu\.supprimer'\), danger: true, separated: true,/);
   assert.equal(fr['menu.modifier'], 'Modifier');
   assert.equal(fr['partage.menu.partager'], 'Partager');
   assert.equal(fr['menu.supprimer'], 'Supprimer');

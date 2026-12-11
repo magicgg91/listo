@@ -243,6 +243,8 @@ export const setFeatures = (change) => perform({ type: 'account.features', ...ch
 // l'Accueil fermé ({ dismissed }), jusqu'à la mise à jour « latest »
 export const setChangelog = (change) => perform({ type: 'account.changelog', ...change });
 export const deleteList = (listId) => perform({ type: 'list.delete', listId });
+// Archiver (archived: true) ou désarchiver une liste (propriétaire, Réglages › Archives)
+export const archiveList = (listId, archived) => perform({ type: 'list.archive', listId, archived });
 
 // --- Réservations (listes d'envies) ---
 // En ligne seulement, jamais par la file d'attente : la réponse dit tout de

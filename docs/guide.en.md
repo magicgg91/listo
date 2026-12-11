@@ -143,10 +143,11 @@ The complete Listo manual, the same as the app's “Help” page (Settings › �
 - [8.5 Owner: wish list](#envies)
 - [8.6 Owner: the public link](#lien-public)
 - [8.7 Owner: duplicating, deleting, restoring](#corbeille)
-- [8.8 Contributor (“Can edit”)](#role-contributeur)
-- [8.9 Read only](#role-lecture)
-- [8.10 Public link visitor](#role-visiteur)
-- [8.11 Recipient of a wish list](#role-beneficiaire)
+- [8.8 Owner: archiving a list](#archives)
+- [8.9 Contributor (“Can edit”)](#role-contributeur)
+- [8.10 Read only](#role-lecture)
+- [8.11 Public link visitor](#role-visiteur)
+- [8.12 Recipient of a wish list](#role-beneficiaire)
 
 </details>
 
@@ -290,8 +291,8 @@ What Listo offers today, by topic. Each point links to the section that explains
 
 - For yourself, for another account or for someone without an account; link, approximate price, priority and photo ([8.5 Owner: wish list](#envies)).
 - The people close to the recipient reserve a wish, possibly several of them together (chipping in) ([5.16 Reserve a wish, chip in](#reserver)).
-- The person the list is for never sees the reservations ([8.11 Recipient of a wish list](#role-beneficiaire)).
-- Through the public link, a visitor without an account can also reserve or chip in ([8.10 Public link visitor](#role-visiteur)).
+- The person the list is for never sees the reservations ([8.12 Recipient of a wish list](#role-beneficiaire)).
+- Through the public link, a visitor without an account can also reserve or chip in ([8.11 Public link visitor](#role-visiteur)).
 
 <a id="p-saisie"></a>
 
@@ -341,6 +342,7 @@ What Listo offers today, by topic. Each point links to the section that explains
 ### 2.9 Offline, trash, public link
 
 - Offline: Listo opens and works without a network; changes are sent when the network comes back ([5.19 Offline and sync](#hors-ligne)).
+- Archives: a list you no longer need can be put away, read-only, without deleting it, and unarchived at any time ([8.8 Owner: archiving a list](#archives)).
 - Trash: a deleted list can be restored for 30 days ([8.7 Owner: duplicating, deleting, restoring](#corbeille)); so can a note ([5.14 Notes](#notes)). A single “Trash”, in Settings, with two tabs: “Lists” and “Notes” (and “Projects” when you use them: [7.10 Project trash](#projets-corbeilles); “Appointments” for those of the Agenda: [5.13 Appointments](#rendez-vous)).
 - Public link: show a list to someone without an account, for a length of time you choose, with a password if needed ([8.6 Owner: the public link](#lien-public)); a note too ([5.15 Sharing a note](#notes-partage)).
 
@@ -1495,6 +1497,7 @@ On each list, everyone has a role: owner, contributor (“Can edit”), read onl
 | Edit the list (title, type, store, icon, options) | Yes | No | No | No | No |
 | Share the list and choose each person's permission | Yes | No | No | No | No |
 | Create a public link | Yes | No | No | No | No |
+| Archive or unarchive the list (read-only for all) | Yes | No | No | No | No |
 | Delete the list, restore it or erase it for good from the trash (30 days) | Yes | No | No | No | No |
 | Leave the list | No | Yes | Yes | No | No |
 | Manage accounts, stores, aisles and items | No | No | No | No | Yes |
@@ -1571,8 +1574,8 @@ The list's ⋮ menu (or its card's ⋯ menu), “Share”: a small choice opens,
 
 “With people on Listo” opens “Share with people”: one row per person. Check a person, then choose their permission at the end of their row; uncheck them to remove them. “OK” saves everything at once and takes you back to the choice; the cross closes without changing anything. You need a network connection.
 
-- “Edit” (“Can edit” permission): the person is a contributor ([8.8 Contributor (“Can edit”)](#role-contributeur)).
-- “View” (“Read only” permission): the person can only read ([8.9 Read only](#role-lecture)). This is the starting choice.
+- “Edit” (“Can edit” permission): the person is a contributor ([8.9 Contributor (“Can edit”)](#role-contributeur)).
+- “View” (“Read only” permission): the person can only read ([8.10 Read only](#role-lecture)). This is the starting choice.
 - You can change the permission or remove a person at any time.
 - The other members see “People” instead of “Share”: who the list is shared with, with which permission, without being able to change anything.
 
@@ -1580,7 +1583,7 @@ The list's ⋮ menu (or its card's ⋯ menu), “Share”: a small choice opens,
 
 ### 8.5 Owner: wish list
 
-A wish list gathers gift ideas for one person, the recipient. The people close to them can reserve a wish ([5.16 Reserve a wish, chip in](#reserver)). The surprise is kept: the recipient never sees that a wish is reserved, nor by whom, nor how many people are chipping in, even if they created the list themselves ([8.11 Recipient of a wish list](#role-beneficiaire)).
+A wish list gathers gift ideas for one person, the recipient. The people close to them can reserve a wish ([5.16 Reserve a wish, chip in](#reserver)). The surprise is kept: the recipient never sees that a wish is reserved, nor by whom, nor how many people are chipping in, even if they created the list themselves ([8.12 Recipient of a wish list](#role-beneficiaire)).
 
 - “Who is it for?” is chosen when the list is created: “Me”, another account, or “Someone without an account” (a child, for example). It can't be changed afterwards, and the list can't change type anymore.
 - A shopping or task list can become a wish list: in “Edit list”, choose “Wishes”, then “Who is it for?”. This is permanent, it needs a network connection, and nothing is erased: quantities and due dates are kept without being shown, checked items become “Received”, and an active public link is stopped.
@@ -1594,7 +1597,7 @@ A wish list gathers gift ideas for one person, the recipient. The people close t
 
 ### 8.6 Owner: the public link
 
-“Share” (⋮ menu), then “With a temporary link”, opens “Share with a temporary link”: “Create link” creates an address that you send to a person without an account. They see the list as read only ([8.10 Public link visitor](#role-visiteur)). A note has its own public link too, with the same rules: “Share” in its ⋮ menu ([5.15 Sharing a note](#notes-partage)).
+“Share” (⋮ menu), then “With a temporary link”, opens “Share with a temporary link”: “Create link” creates an address that you send to a person without an account. They see the list as read only ([8.11 Public link visitor](#role-visiteur)). A note has its own public link too, with the same rules: “Share” in its ⋮ menu ([5.15 Sharing a note](#notes-partage)).
 
 - Duration: 1 hour, 24 hours, 7 days, 30 days, “Custom” or “Unlimited”. “Change duration” changes it.
 - “Protect with a password”: the password is shown only once. Write it down.
@@ -1615,9 +1618,24 @@ A wish list gathers gift ideas for one person, the recipient. The people close t
 - “Delete for good” (a row's red trash can) erases the list right away, with its items and photos; “Empty the trash”, at the top, erases all the lists shown. Both ask for confirmation and need a network connection, and nothing comes back afterwards: the list can no longer be restored.
 - The owner doesn't leave their list: they delete it, or keep it.
 
+<a id="archives"></a>
+
+### 8.8 Owner: archiving a list
+
+A list you don't need for now (the gifts of a past Christmas, the work on a finished house…) can be put away without deleting it.
+
+- The list's ⋮ menu (or its card's ⋯ menu in “Lists”), “Archive”, then “Archive” in the confirmation. Only the owner archives a list.
+- It disappears from “Lists” for everyone (you and the people it's shared with) and becomes read-only for all: nobody checks, adds or edits anything any more, you included.
+- It no longer counts anywhere: not in the Agenda, the Home tiles, the badges, what's new, notifications or reminders. In a wish list, nobody can reserve any more.
+- Its public link is suspended: the page says the link doesn't exist. It works again as it was when you unarchive the list, unless it has expired in the meantime.
+- You'll find it in Settings, “Archives” (just above “Trash”): each row shows its type, its number of items, the day it was archived and by whom; tapping the row opens the list, read-only, with the “Archived · read only” banner.
+- “Unarchive” (in Archives, in the list's banner or in its ⋮ menu) puts it back in “Lists”, for everyone, as it was: each person's permission, settings, public link. Reminders that came due while it was archived aren't sent late.
+- You can still “Duplicate” an archived list (or someone who could edit it can): handy to start again from last year's list. You can also move it to the trash; the other people can “Leave” it. Its people don't change while it's archived.
+- An AI assistant sees an archived list (flagged as such) but writes nothing to it, and never archives or unarchives it ([9. AI assistants (MCP)](#claude)).
+
 <a id="role-contributeur"></a>
 
-### 8.8 Contributor (“Can edit”)
+### 8.9 Contributor (“Can edit”)
 
 - Can: check, add, edit and delete items and their photo ([5. Everyday use](#quotidien)); create a missing store or aisle; “Duplicate” the list (the copy belongs to them); reserve on a wish list (unless they're its recipient).
 - Can't: change the title, the type or the options, share, create a public link, delete the list.
@@ -1626,7 +1644,7 @@ Leaving: the list's ⋮ menu, “Leave”. The list disappears from your lists; 
 
 <a id="role-lecture"></a>
 
-### 8.9 Read only
+### 8.10 Read only
 
 The list's card and the top of the list show “Read only”.
 
@@ -1635,7 +1653,7 @@ The list's card and the top of the list show “Read only”.
 
 <a id="role-visiteur"></a>
 
-### 8.10 Public link visitor
+### 8.11 Public link visitor
 
 A person without an account opens the link they were sent, without installing anything.
 
@@ -1646,7 +1664,7 @@ A person without an account opens the link they were sent, without installing an
 
 <a id="role-beneficiaire"></a>
 
-### 8.11 Recipient of a wish list
+### 8.12 Recipient of a wish list
 
 The person the wish list is for adds their wishes (if they have an account) and marks them “Received”.
 

@@ -126,7 +126,7 @@ export function listRoutes(ctx) {
     try {
       // Droit vérifié d'abord (un non-membre reçoit « Liste introuvable »),
       // puis le plafond de duplications du compte
-      const source = service.listForEditor(req.user, req.params.id);
+      const source = service.listForCopier(req.user, req.params.id);
       if (source.type === 'wishes') return res.status(400).json({ error: req.t('ops.enviesNonDupliquees') });
       if (!ctx.duplicates.take(req.user.id)) {
         return res.status(429).json({ error: req.t('ops.tropDeDuplications') });

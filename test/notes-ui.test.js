@@ -108,11 +108,11 @@ test('Accueil : tuile Notes entre Listes et Compte (nombre, dernières notes, «
   // et Compte ; chacun peut le changer (Réglages › Accueil) ; « Projets »
   // (25 novembre 2026) vient après, quand la fonction est allumée
   assert.deepEqual(HOME_TILES, ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects']);
-  assert.match(home, /notes: \(\) => notesTile\(pc, quick\.notes\)/);
+  assert.match(home, /notes: \(wide, columns\) => notesTile\(pc, quick\.notes, columns\)/);
   // (trois sur le téléphone, cinq sur ordinateur au départ depuis le
   // 2 décembre 2026 ; au choix de chacun depuis le 1er décembre 2026,
   // home-tiles.js, notesShown)
-  assert.match(home, /\.slice\(0, notesShown\(homeNow\(\), pc\)\)/);
+  assert.match(home, /\.slice\(0, filledCount\(notesShown\(homeNow\(\), pc\), columns\)\)/);
   // « Nouvelle note » : le « + » du titre (2 décembre 2026 ; test/plus-tuiles.test.js)
   assert.match(home, /const quick = withQuick \? quickButton\('notes', t\('accueil\.plus\.notes'\), \(\) => openQuickNote\(\)\) : null;/);
   assert.match(home, /emptyText\(t\('accueil\.notes\.aucune'\)\)/);

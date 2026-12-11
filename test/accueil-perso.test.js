@@ -213,6 +213,10 @@ test('Agenda, « Les prochains » : 2, 3 ou 5, mêlés par date et heure (toute 
   // Directement : jamais plus que demandé
   const shown = agendaTileShown({ ...defaultAgendaTile(), below: 'next' });
   assert.equal(nextEntries(state, shown, agendaTileEntries(state, shown, at), 2, at).length, 2);
+  // Tuile de 2 ou 3 colonnes de l'ordinateur (11 décembre 2026,
+  // tile-columns.js) : le nombre arrondi pour finir la dernière rangée
+  const wide = (n, columns) => agendaTileView(state, { ...defaultAgendaTile(), below: 'next', next: n }, { ...at, columns }).below.entries.length;
+  assert.deepEqual([wide(2, 1), wide(3, 2), wide(5, 2), wide(2, 3), wide(5, 3)], [2, 4, 6, 3, 6]);
   assert.equal(dayOf(TODAY, TODAY), 'today');
   assert.equal(dayOf('2026-11-24', TODAY), 'tomorrow');
   assert.equal(dayOf('2026-11-26', TODAY), 'date');
@@ -412,7 +416,7 @@ test('écrans : textes posés sans HTML, aucun curseur, tout par la file d\'atte
   for (const source of [home, settings]) assert.doesNotMatch(source, /innerHTML|insertAdjacentHTML|outerHTML|style: |\bput\(|\bpost\(|fetch\(/);
   assert.doesNotMatch(home, /\.focus\(/);
   // La tuile lit agenda-tile.js, jamais un calcul à part
-  assert.match(home, /const view = agendaTileView\(app\.data, choice, \{ \.\.\.options, appointmentsUsed: appointmentsOn\(app\.data, app\.user\?\.role\) \}\);/);
+  assert.match(home, /const view = agendaTileView\(app\.data, choice, \{ \.\.\.options, appointmentsUsed: appointmentsOn\(app\.data, app\.user\?\.role\), columns \}\);/);
   assert.doesNotMatch(home, /deadlineCounts|computeDeadlines/);
   // Pastilles du bandeau, résumé du matin et écran Agenda : inchangés
   for (const file of ['public/js/tabbar.js', 'server/notify.js', 'public/js/screens/deadlines.js', 'public/js/deadlines.js']) assert.doesNotMatch(read(file), /agendaTile|agenda-tile/, file);

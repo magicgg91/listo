@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "version": 255,
+      "date": "2026-12-11",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Accueil sur l'ordinateur : une tuile de 2 ou 3 colonnes range son contenu sur 2 ou 3 colonnes (éléments d'une liste, cartes, notes, rendez-vous…). Plus de place perdue, et plus de lignes visibles.",
+          "en": "Home on the computer: a tile 2 or 3 columns wide lays out its content in 2 or 3 columns (list items, cards, notes, appointments…). No more wasted space, and more lines shown."
+        },
+        {
+          "kind": "fix",
+          "fr": "Tuile « Une note » : le haut d'une sixième ligne ne dépasse plus en bas du texte.",
+          "en": "“A note” tile: the top of a sixth line no longer peeks out below the text."
+        }
+      ]
+    },
+    {
       "version": 254,
       "date": "2026-12-11",
       "items": [

@@ -118,10 +118,11 @@ Bon appétit !`;
 // aujourd'hui, l'une sous l'autre) et rend la tuile ; elle dit aussi ce
 // qu'elle montre (légende).
 function listTile(cols, { count, todo = COURSES.length, today = false, fixed = false }) {
-  // Proposé : le réglage arrondi pour finir la dernière rangée donne le
-  // nombre de cases ; s'il reste des éléments, la dernière case est
-  // « N autres » (jamais une grande ligne sous les colonnes)
-  const slots = today ? count : filled(count, cols);
+  // Retenu (11 décembre 2026) : au moins le nombre choisi, puis les cases
+  // remplies ; s'il reste des éléments, la dernière case est « N autres »
+  // (jamais une grande ligne sous les colonnes). « 8 éléments » en
+  // 2 colonnes : 10 cases, 9 éléments et « N autres ».
+  const slots = today ? count : filled(count + 1, cols);
   const shown = todo > slots ? (today ? count : slots - 1) : todo;
   const more = todo - shown;
   const label = `${more} autre${more > 1 ? 's' : ''}`;
@@ -203,15 +204,13 @@ function accountTile(cols, { admin = false, today = false }) {
 // [titre de la ligne, fonction, réglage] ; today: true = la ligne
 // « Aujourd'hui » (en haut de chaque planche, pour comparer)
 const PLANCHES = [
-  ['1-une-liste', 'Tuile « Une liste »', "Les éléments à faire, cochés depuis l'Accueil. Le réglage (3, 5 ou 8 éléments) est arrondi pour finir la dernière rangée ; s'il reste des éléments, « N autres » prend la dernière case (jamais une grande ligne sur toute la largeur).", [
+  ['1-une-liste', 'Tuile « Une liste »', "Les éléments à faire, cochés depuis l'Accueil. Au moins le nombre choisi (3, 5 ou 8 éléments), puis les cases remplies ; s'il reste des éléments, « N autres » prend la dernière case (jamais une grande ligne sur toute la largeur).", [
     ["5 éléments", listTile, { count: 5, today: true }],
     ['3 éléments', listTile, { count: 3 }],
     ['5 éléments (au départ)', listTile, { count: 5 }],
     ['8 éléments', listTile, { count: 8 }],
     ['Peu à faire : 2 éléments, rien de plus', listTile, { count: 5, todo: 2 }],
-    ['Peu à faire, variante : colonnes de largeur fixe', listTile, { count: 5, todo: 2, fixed: true }],
     ['Peu à faire : 4 éléments', listTile, { count: 5, todo: 4 }],
-    ['Peu à faire, variante : colonnes de largeur fixe', listTile, { count: 5, todo: 4, fixed: true }],
     ['Rien à faire', listTile, { count: 5, todo: 0 }],
   ]],
   ['2-agenda', 'Tuile « Agenda »', 'Les trois nombres sont déjà côte à côte : rien ne change. Ce qui est dessous (rendez-vous du jour, les prochains) passe en colonnes et se remplit.', [

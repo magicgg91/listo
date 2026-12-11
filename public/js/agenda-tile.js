@@ -32,6 +32,7 @@
 import { deadlineEntries, entryGroup, compareEntries, todayAppointments, agendaAppointments, countedInDeadlines } from './deadlines.js';
 import { occurrencesBetween, isFinished, plusDays } from './appointments.js';
 import { TILE_APPOINTMENTS } from './agenda-calendar.js';
+import { filledCount } from './tile-columns.js';
 import { normalizeAgendaTile } from './home-tiles.js';
 import { todayKey } from './format.js';
 import { nowTime } from './due-time.js';
@@ -107,20 +108,23 @@ export function nextEntries(state, shown, entries, count, { today = todayKey(), 
 // - 'tasks-today' : les tâches et cartes du jour pas en retard (deux au
 //   plus, comme les rendez-vous du jour) ;
 // - 'next' : les prochains (nextEntries).
-export function agendaTileBelow(state, shown, entries, { today = todayKey(), now = nowTime() } = {}) {
+// columns : colonnes de contenu de la tuile (tile-columns.js) ; sur 2 ou 3
+// colonnes de l'ordinateur, le nombre est arrondi pour finir la dernière
+// rangée (filledCount ; les rendez-vous du jour : home.js, tileAppointments)
+export function agendaTileBelow(state, shown, entries, { today = todayKey(), now = nowTime(), columns = 1 } = {}) {
   if (shown.below === 'none') return { kind: 'none', entries: [] };
-  if (shown.below === 'next') return { kind: 'next', entries: nextEntries(state, shown, entries, shown.next, { today, now }) };
+  if (shown.below === 'next') return { kind: 'next', entries: nextEntries(state, shown, entries, filledCount(shown.next, columns), { today, now }) };
   if (shown.todayOf === 'appointments') {
     return { kind: 'appointments-today', entries: shown.appointments ? todayAppointments(state, { today, now }) : [] };
   }
   return {
     kind: 'tasks-today',
-    entries: entries.filter((entry) => !entry.appointment && entryGroup(entry, today, now) === 'today').slice(0, TILE_APPOINTMENTS),
+    entries: entries.filter((entry) => !entry.appointment && entryGroup(entry, today, now) === 'today').slice(0, filledCount(TILE_APPOINTMENTS, columns)),
   };
 }
 
 // Tout ce que montre la tuile : { shown, entries, counts, below }
-export function agendaTileView(state, choice, { today = todayKey(), now = nowTime(), mine = false, me = null, appointmentsUsed = true } = {}) {
+export function agendaTileView(state, choice, { today = todayKey(), now = nowTime(), mine = false, me = null, appointmentsUsed = true, columns = 1 } = {}) {
   const shown = agendaTileShown(choice, { appointmentsUsed });
   const entries = agendaTileEntries(state, shown, { today, mine, me });
   return {
@@ -129,7 +133,7 @@ export function agendaTileView(state, choice, { today = todayKey(), now = nowTim
     // (une principale dont une sous-tâche à faire a une échéance : montrée,
     // pas comptée ; deadlines.js, countedInDeadlines)
     counts: shown.counts ? agendaTileCounts(entries.filter(countedInDeadlines(state)), shown, { today, now }) : [],
-    below: agendaTileBelow(state, shown, entries, { today, now }),
+    below: agendaTileBelow(state, shown, entries, { today, now, columns }),
   };
 }
 

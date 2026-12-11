@@ -22,6 +22,7 @@ import { kindTileChoice } from './home-tiles.js';
 import { computeSummaries, computeListView, DEFAULT_LIST_SORT } from './store.js';
 import { typeOf } from './list-types.js';
 import { liveNotes } from './notes.js';
+import { countBeforeMore } from './tile-columns.js';
 
 // Une liste peut-elle aller sur une tuile « Une liste » ? (courses, tâches)
 export const listTileAllowed = (list) => Boolean(list) && typeOf(list) !== 'wishes';
@@ -38,15 +39,20 @@ export function listTileChoices(state, { sort = DEFAULT_LIST_SORT } = {}) {
 // icône, remaining, total) ; items, ses premiers éléments à faire (count au
 // plus ; les tâches principales, comme le compteur « X/Y ») ; more, combien
 // d'autres restent à faire. sort : le tri de l'écran Listes ; itemSort(listId) :
-// le tri choisi pour cette liste sur l'appareil (store.js, loadItemSort).
-export function listTileShown(home, state, name, { sort = DEFAULT_LIST_SORT, itemSort = () => null, me = null } = {}) {
+// le tri choisi pour cette liste sur l'appareil (store.js, loadItemSort) ;
+// columns : colonnes de contenu de la tuile (tile-columns.js).
+export function listTileShown(home, state, name, { sort = DEFAULT_LIST_SORT, itemSort = () => null, me = null, columns = 1 } = {}) {
   const choice = kindTileChoice(home, name);
   if (!choice) return null;
   const list = computeSummaries(state, { sort }).find((summary) => summary.id === choice.listId);
   if (!listTileAllowed(list)) return null;
   const view = computeListView(state, list.id, { sort: itemSort(list.id), me });
   const toDo = (view?.groups ?? []).flatMap((group) => group.items).filter((item) => !item.checked);
-  return { list, items: toDo.slice(0, choice.count), more: Math.max(0, toDo.length - choice.count), count: choice.count };
+  // Sur une tuile de 2 ou 3 colonnes de l'ordinateur : au moins le nombre
+  // choisi, les cases remplies, « N autres » dans la dernière
+  // (tile-columns.js, countBeforeMore ; 1 colonne : comme avant)
+  const shown = countBeforeMore(choice.count, columns, toDo.length);
+  return { list, items: toDo.slice(0, shown), more: toDo.length - shown, count: choice.count };
 }
 
 // Ce que montre une tuile « Une note » : la note (hors corbeille), ou null

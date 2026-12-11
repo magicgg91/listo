@@ -79,7 +79,7 @@ import { welcomeHint } from '../access.js';
 import { syncPill, toast, drawWhenIdle, offlineBanner, watchNewDay, watchMinute } from '../ui.js';
 import { effectiveMine, loadDeadlineScope, deadlineProjects, agendaAppointments } from '../deadlines.js';
 import { repeats } from '../appointments.js';
-import { tileAppointments } from '../agenda-calendar.js';
+import { tileAppointments, TILE_APPOINTMENTS } from '../agenda-calendar.js';
 import { agendaTileView, agendaTileSection, dayOf } from '../agenda-tile.js';
 import { appointmentsOn } from '../features.js';
 import { listsTileShown } from '../lists-tile.js';
@@ -90,7 +90,8 @@ import { setPcListType } from './pc-side.js';
 import { sortedNotes, titleOf, openQuickNote } from './notes.js';
 import { projectsInOrder, openNewProject, compareNames } from './projects.js';
 import { myCards, urgentCards, projectUnread, columnCounts } from '../project-view.js';
-import { projectsTilesShown, projectRows, projectTileCards, chipsShown, TILE_ROWS, HALF_TILE_ROWS } from '../projects-tile.js';
+import { projectsTilesShown, projectRows, projectTileCards, chipsShown, TILE_ROWS, HALF_TILE_ROWS, PROJECT_TILE_CARDS } from '../projects-tile.js';
+import { contentColumns, filledCount, linesWithMore, columnsLayout } from '../tile-columns.js';
 import { cardDue, cardIsNew } from './project.js';
 import { nowTime, timeLabel } from '../due-time.js';
 import { isNoteUnread } from '../store.js';
@@ -150,8 +151,17 @@ function quickButton(key, label, onClick, { dialog = false } = {}) {
   }, h('span', { class: 'tile__disc' }, icon('plus')));
 }
 
-// Lignes d'une tuile (liste à puces sans puces)
-const rowsOf = (rows) => h('ul', { class: 'tile__rows' }, rows.map((row) => h('li', {}, row)));
+// Lignes d'une tuile (liste à puces sans puces). columns : colonnes de
+// contenu d'une tuile large de l'ordinateur (11 décembre 2026,
+// tile-columns.js) : sur 2 ou 3, les lignes se rangent colonne par
+// colonne (.tile__rows--cols, kit 16.79 ; --r1 à --r8 : lignes par
+// colonne, --c2 ou --c3 : colonnes remplies, jamais une colonne vide).
+// Des classes du kit seulement, jamais de style posé par le code.
+function rowsOf(rows, columns = 1) {
+  const layout = columnsLayout(rows.length, columns);
+  const cls = layout ? `tile__rows tile__rows--cols tile__rows--r${layout.rows} tile__rows--c${layout.cols}` : 'tile__rows';
+  return h('ul', { class: cls }, rows.map((row) => h('li', {}, row)));
+}
 
 // Ligne : libellé, puis (à droite) le point des nouveautés et un nombre, ou
 // un chevron. Le nombre et le point sont cachés aux lecteurs d'écran : ils
@@ -192,12 +202,12 @@ const emptyText = (text) => h('p', { class: 'tile__empty' }, text);
 // appointmentsOn, case « Agenda » de l'Admin pour un invité comprise) : la
 // feuille « Nouveau rendez-vous » du jour, sur l'Accueil, comme le « + »
 // de l'Agenda (aucun curseur mis tout seul).
-function deadlinesTile(wide, withQuick = false) {
+function deadlinesTile(wide, withQuick = false, columns = 1) {
   const open = () => navigate('deadlines');
   const quick = withQuick ? quickButton('agenda', t('accueil.plus.agenda'), (event) => openAppointmentForm({ date: todayKey(), returnTo: event.currentTarget }), { dialog: true }) : null;
   const options = { today: todayKey(), now: nowTime(), mine: effectiveMine(app.data, loadDeadlineScope()), me: app.user.id };
   const choice = normalizeHome(homeNow()).agendaTile;
-  const view = agendaTileView(app.data, choice, { ...options, appointmentsUsed: appointmentsOn(app.data, app.user?.role) });
+  const view = agendaTileView(app.data, choice, { ...options, appointmentsUsed: appointmentsOn(app.data, app.user?.role), columns });
   const { shown } = view;
   // Une ligne ouvre l'Agenda à sa section, vue « Liste » (screens/deadlines.js)
   const openAt = (row) => () => {
@@ -206,7 +216,7 @@ function deadlinesTile(wide, withQuick = false) {
   };
   const lines = countLines(shown.kinds);
   const counts = view.counts.map((row) => ({ ...row, ...lines[row.key], onClick: openAt(row) }));
-  const below = belowRows(view.below, shown, wide);
+  const below = belowRows(view.below, shown, wide, columns);
   // Rien du tout : « Aucune échéance » (« Aucun rendez-vous » avec les
   // rendez-vous seulement)
   if (counts.every((row) => row.count === 0) && !below) {
@@ -260,17 +270,18 @@ function countLines(kinds) {
 
 // Ce qui est sous les nombres (agenda-tile.js, agendaTileBelow) : la
 // légende, puis les lignes ; rien (null) quand il n'y a rien à montrer
-function belowRows(below, shown, wide) {
+function belowRows(below, shown, wide, columns = 1) {
   if (below.kind === 'appointments-today') {
-    // Rendez-vous du jour : deux au plus (agenda-calendar.js, tileAppointments)
-    const shownToday = tileAppointments(below.entries.map(({ appointment, occurrence }) => appointmentInfo(appointment, occurrence)));
+    // Rendez-vous du jour : deux au plus (agenda-calendar.js,
+    // tileAppointments) ; sur 2 ou 3 colonnes, de quoi finir la rangée
+    const shownToday = tileAppointments(below.entries.map(({ appointment, occurrence }) => appointmentInfo(appointment, occurrence)), filledCount(TILE_APPOINTMENTS, columns));
     if (!shownToday.length) return null;
-    return [caption(t('accueil.agenda.rendezVous')), rowsOf(shownToday.map((info) => entryRow(info, wide)))];
+    return [caption(t('accueil.agenda.rendezVous')), rowsOf(shownToday.map((info) => entryRow(info, wide)), columns)];
   }
   if (!below.entries.length) return null;
   const title = below.kind === 'next' ? t('accueil.agenda.prochains', { count: below.entries.length }) : t('accueil.agenda.tachesDuJour');
   const withDay = below.kind === 'next';
-  return [caption(title), rowsOf(below.entries.map((entry) => entryRow(entryInfo(entry, { withDay }), wide)))];
+  return [caption(title), rowsOf(below.entries.map((entry) => entryRow(entryInfo(entry, { withDay }), wide)), columns)];
 }
 
 const caption = (text) => h('p', { class: 'rdv-tile__caption', 'aria-hidden': 'true' }, text);
@@ -366,7 +377,7 @@ function entryRow(info, wide) {
 // Listes utilisées) : le formulaire « Nouvelle liste », comme le « + » de
 // l'écran Listes (sa croix ramène à l'Accueil) ; il remplace la ligne
 // « Nouvelle liste » d'une tuile sans liste (« Aucune liste » reste).
-function listsTile(pc, withQuick = false) {
+function listsTile(pc, withQuick = false, columns = 1) {
   const quick = withQuick ? quickButton('lists', t('accueil.plus.listes'), () => navigate('newList')) : null;
   const pick = (type) => {
     if (pc) setPcListType(type);
@@ -397,7 +408,7 @@ function listsTile(pc, withQuick = false) {
         dot: news,
         onClick: () => navigate('list', { id: list.id }),
       });
-    })), { quick });
+    }), columns), { quick });
   }
   const types = listCountsByType(app.data);
   return tile(t('accueil.listes'), 'tasks', open, types.length === 0
@@ -411,7 +422,7 @@ function listsTile(pc, withQuick = false) {
         pick(type);
         navigate('lists');
       },
-    }))), { quick });
+    })), columns), { quick });
 }
 
 // Notes : le nombre de notes (pastille au bout du titre, « Notes, 12 notes »
@@ -425,9 +436,9 @@ function listsTile(pc, withQuick = false) {
 // l'Accueil : elle reste dans Notes et dans les listes), et la place
 // libérée montre une note de plus. Une note ouvre son écran ; le titre
 // ouvre l'écran Notes.
-function notesTile(pc, withQuick = false) {
+function notesTile(pc, withQuick = false, columns = 1) {
   const notes = sortedNotes('recent');
-  const latest = [...notes].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, notesShown(homeNow(), pc));
+  const latest = [...notes].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, filledCount(notesShown(homeNow(), pc), columns));
   const quick = withQuick ? quickButton('notes', t('accueil.plus.notes'), () => openQuickNote()) : null;
   const open = () => navigate('notes');
   if (!notes.length) return tile(t('accueil.notes'), 'note', open, emptyText(t('accueil.notes.aucune')), { quick });
@@ -440,7 +451,7 @@ function notesTile(pc, withQuick = false) {
         return h('button', { class: 'tile__row', type: 'button', 'aria-label': news ? t('notes.tuile.nouveautes', { name: titleOf(note) }) : null, onClick: () => navigate('note', { id: note.id }) },
           h('span', { class: 'tile__label' }, titleOf(note)),
           news ? h('span', { class: 'tile__dot', 'aria-hidden': 'true' }) : null);
-      })),
+      }), columns),
   ], { spoken: t('accueil.notes.lu', { count: notes.length }), count: notes.length, quick });
 }
 
@@ -450,10 +461,10 @@ function notesTile(pc, withQuick = false) {
 // achetés (2, 3 ou 5 au choix depuis le 1er décembre 2026, giftsShown ;
 // « Lego Technic grue » / « Pour Zoé · réservé »), chacun ouvre le
 // souhait dans sa liste. Tout acheté : « Tout est acheté ».
-function giftsTile() {
+function giftsTile(columns = 1) {
   const { total, toBuy } = computeGifts(app.data, app.user.id);
   if (!total) return null;
-  const recent = recentGifts(app.data, app.user.id, giftsShown(homeNow()));
+  const recent = recentGifts(app.data, app.user.id, filledCount(giftsShown(homeNow()), columns));
   const sub = (gift) => {
     const name = gift.recipient.name ?? forLabel(gift);
     return gift.alone ? t('offrir.tuile.reserve', { name }) : t('offrir.tuile.participe', { name, count: gift.people });
@@ -463,7 +474,7 @@ function giftsTile() {
       h('span', { class: 'tile__label' },
         h('span', { class: 'tile__strong' }, gift.item.name),
         h('span', { class: 'tile__sub' }, sub(gift))),
-      icon('chev-r', 'icon--sm'))))
+      icon('chev-r', 'icon--sm'))), columns)
     : emptyText(t('offrir.tuile.toutAchete')),
   { spoken: toBuy ? t('offrir.tuile.lu', { count: toBuy }) : t('offrir.tuile.lu.toutAchete'), count: toBuy || null });
 }
@@ -482,7 +493,7 @@ function giftsTile() {
 // shown est ce que montre CETTE tuile (projects-tile.js, projectsTilesShown ;
 // null : rien) ; first : c'est la première tuile Projets montrée (sans
 // aucun projet, elle seule dit « Aucun projet »).
-function projectsTile(wide, shown, withQuick = false, first = true) {
+function projectsTile(wide, shown, withQuick = false, first = true, columns = 1) {
   if (!shown) return null;
   const projects = projectsInOrder();
   const open = () => navigate('projects');
@@ -493,9 +504,9 @@ function projectsTile(wide, shown, withQuick = false, first = true) {
       // projets », case de l'Admin)
       [emptyText(t('accueil.projets.aucun')), canCreateProjects() ? rowsOf([addRow(t('accueil.projets.nouveau'), () => openNewProject())]) : null]);
   }
-  if (shown.mode === 'projects') return myProjectsTile(open, wide);
-  if (shown.mode === 'project') return oneProjectTile(shown.project, wide, withQuick);
-  return myCardsTile(projects, open, wide);
+  if (shown.mode === 'projects') return myProjectsTile(open, wide, columns);
+  if (shown.mode === 'project') return oneProjectTile(shown.project, wide, withQuick, columns);
+  return myCardsTile(projects, open, wide, columns);
 }
 
 // Ligne d'une de mes cartes : titre, et dessous « projet · colonne ·
@@ -527,7 +538,7 @@ function cardRow(card, project, { withProject = true, short = false } = {}) {
 // dans la pastille du titre, puis les trois plus urgentes (en retard
 // d'abord, puis par échéance, puis les plus récemment modifiées). Aucune
 // carte pour moi : « Aucune carte pour vous » et « Projets ».
-function myCardsTile(projects, open, wide = true) {
+function myCardsTile(projects, open, wide = true, columns = 1) {
   // Point des nouveautés (étape 3) : un projet a du nouveau pour moi
   const news = projects.some((project) => projectUnread(app.data, project.id));
   const mine = myCards(app.data, app.user.id);
@@ -537,7 +548,7 @@ function myCardsTile(projects, open, wide = true) {
       { spoken: news ? t('accueil.projets.lu.nouveautes') : null, dot: news });
   }
   return tile(t('accueil.projets'), 'kanban', open,
-    rowsOf(urgentCards(app.data, app.user.id, todayKey(), nowTime(), wide ? TILE_ROWS : HALF_TILE_ROWS).map((card) => cardRow(card, projects.find((p) => p.id === card.projectId), { short: !wide }))),
+    rowsOf(urgentCards(app.data, app.user.id, todayKey(), nowTime(), wide ? filledCount(TILE_ROWS, columns) : HALF_TILE_ROWS).map((card) => cardRow(card, projects.find((p) => p.id === card.projectId), { short: !wide })), columns),
     { spoken: t(news ? 'accueil.projets.cartes.lu.nouveautes' : 'accueil.projets.cartes.lu', { count: mine.length }), count: mine.length, dot: news });
 }
 
@@ -548,8 +559,8 @@ function myCardsTile(projects, open, wide = true) {
 // ligne ouvre le projet. Trois lignes au plus : au-delà de trois projets,
 // deux projets et « Tous les projets ». Pas de nombre sur le titre (le
 // point seulement).
-function myProjectsTile(open, wide = true) {
-  const { rows, more } = projectRows(app.data, app.user.id, todayKey(), nowTime(), compareNames, wide ? TILE_ROWS : HALF_TILE_ROWS);
+function myProjectsTile(open, wide = true, columns = 1) {
+  const { rows, more } = projectRows(app.data, app.user.id, todayKey(), nowTime(), compareNames, wide ? linesWithMore(TILE_ROWS, columns) : HALF_TILE_ROWS);
   const news = projectsInOrder().some((project) => projectUnread(app.data, project.id));
   return tile(t('accueil.projets'), 'kanban', open, rowsOf([
     ...rows.map(({ project, cards, mine, late, readOnly, unread }) => h('button', {
@@ -568,7 +579,7 @@ function myProjectsTile(open, wide = true) {
     unread ? h('span', { class: 'tile__dot', 'aria-hidden': 'true' }) : null,
     icon('chev-r', 'icon--sm'))),
     more ? row({ label: t('accueil.projets.tous'), onClick: open }) : null,
-  ].filter(Boolean)), { spoken: news ? t('accueil.projets.lu.nouveautes') : null, dot: news });
+  ].filter(Boolean), columns), { spoken: news ? t('accueil.projets.lu.nouveautes') : null, dot: news });
 }
 
 // « Un projet » : le titre est le nom du projet (il ouvre le projet), avec
@@ -591,13 +602,13 @@ function myProjectsTile(open, wide = true) {
 // première colonne, le champ d'ajout ouvert, curseur dedans, comme « + Ajouter
 // une carte » (passage de relais à usage unique app.openProjectAdd, lu par
 // screens/project.js).
-function oneProjectTile(project, wide = true, withQuick = false) {
+function oneProjectTile(project, wide = true, withQuick = false, columns = 1) {
   const open = () => navigate('project', { id: project.id });
   const quick = withQuick ? quickButton('card', t('accueil.plus.carte', { name: project.name }), () => {
     app.openProjectAdd = project.id;
     navigate('project', { id: project.id });
   }) : null;
-  const { count, urgent } = projectTileCards(app.data, app.user.id, project.id, todayKey(), nowTime());
+  const { count, urgent } = projectTileCards(app.data, app.user.id, project.id, todayKey(), nowTime(), filledCount(PROJECT_TILE_CARDS, columns));
   const news = projectUnread(app.data, project.id);
   const cols = columnCounts(app.data, project);
   const spoken = count
@@ -621,7 +632,7 @@ function oneProjectTile(project, wide = true, withQuick = false) {
       // le projet, comme son titre
       urgent.length ? h('button', { class: 'colchip colchip--more', type: 'button', hidden: true, 'data-project': project.name, onClick: open }) : null) : null,
     urgent.length
-      ? rowsOf(urgent.map((card) => cardRow(card, project, { withProject: false, short: !wide })))
+      ? rowsOf(urgent.map((card) => cardRow(card, project, { withProject: false, short: !wide })), columns)
       : cols.length ? null : emptyText(t('accueil.projets.aucuneCarte')),
   ], { spoken, count: count || null, dot: news, quick });
 }
@@ -660,7 +671,7 @@ function fitChips(list) {
 // à usage unique app.openListAdd, test/focus.test.js). En « Lecture
 // seule » : les éléments sans rond, chacun ouvre la liste. Le titre ouvre
 // la liste. shown : listTileShown (null : pas de tuile).
-function listTile(shown) {
+function listTile(shown, columns = 1) {
   if (!shown) return null;
   const { list, items, more } = shown;
   const open = () => navigate('list', { id: list.id });
@@ -678,7 +689,7 @@ function listTile(shown) {
     : h('button', { class: 'tile__row', type: 'button', onClick: open }, h('span', { class: 'tile__label' }, item.name))));
   if (more > 0) rows.push(row({ label: t('accueil.liste.autres', { count: more }), onClick: open }));
   const done = typeOf(list) === 'shopping' ? t('accueil.liste.toutAchete') : t('accueil.liste.toutFait');
-  return tile(list.name, listIcon(list), open, items.length ? rowsOf(rows) : emptyText(done), {
+  return tile(list.name, listIcon(list), open, items.length ? rowsOf(rows, columns) : emptyText(done), {
     spoken: t('accueil.liste.lu', { name: list.name, count: list.remaining }),
     count: list.remaining || null,
     quick,
@@ -742,7 +753,7 @@ function noteTile(note) {
 // l'Admin, « Demandes de compte » quand il y en a en attente (connexion avec
 // le fournisseur d'identité, LISTO_OIDC=on : nombre donné par /api/me). Le
 // nombre de notifications non lues ne sera que sur la cloche.
-function accountTile() {
+function accountTile(columns = 1) {
   const requests = app.user.role === 'admin' ? app.user.accountRequests ?? 0 : 0;
   return tile(t('accueil.compte'), 'user', () => navigate('account'), rowsOf([
     row({ label: t('accueil.compte.monCompte'), onClick: () => navigate('account') }),
@@ -754,7 +765,7 @@ function accountTile() {
       count: requests,
       onClick: () => navigate('admin', { tab: 'comptes' }),
     }) : null,
-  ].filter(Boolean)));
+  ].filter(Boolean), columns));
 }
 
 // Invitation (docs/cadrage-comptes.md 4.4, maquette design/comptes
@@ -895,27 +906,32 @@ export function renderHome(onLeave) {
     // Tuiles Projets (une ou plusieurs) : ce que chacune montre
     const projectsShown = projectsNow;
     const firstProjects = names.find((name) => baseTile(name) === 'projects' && projectsShown[name]);
-    const projectsBuild = (name) => (wide) => {
+    // columns : colonnes de contenu (tile-columns.js ; 1 sur le téléphone
+    // et pour une tuile d'une colonne)
+    const projectsBuild = (name) => (wide, columns) => {
       const shown = projectsShown[name];
-      return projectsTile(wide, shown, quickFor(shown?.project).projects, name === firstProjects);
+      return projectsTile(wide, shown, quickFor(shown?.project).projects, name === firstProjects, columns);
     };
     const build = {
-      deadlines: (wide) => deadlinesTile(wide, quick.deadlines),
-      lists: () => listsTile(pc, quick.lists),
-      gifts: giftsTile,
-      notes: () => notesTile(pc, quick.notes),
-      account: accountTile,
+      deadlines: (wide, columns) => deadlinesTile(wide, quick.deadlines, columns),
+      lists: (wide, columns) => listsTile(pc, quick.lists, columns),
+      gifts: (wide, columns) => giftsTile(columns),
+      notes: (wide, columns) => notesTile(pc, quick.notes, columns),
+      account: (wide, columns) => accountTile(columns),
     };
     // (un emplacement vide de l'ordinateur : une case vide, cachée aux
     // lecteurs d'écran)
     const kinds = {
       projects: projectsBuild,
-      list: (name) => () => listTile(listsNow[name]),
+      // (sur 2 ou 3 colonnes : de quoi remplir les cases, kind-tiles.js)
+      list: (name) => (wide, columns) => listTile(columns > 1
+        ? listTileShown(home, app.data, name, { sort: loadListSort(), itemSort: loadItemSort, me: app.user.id, columns })
+        : listsNow[name], columns),
       note: (name) => () => noteTile(notesNow[name]),
       gap: () => () => h('div', { class: 'tile-gap', 'aria-hidden': 'true' }),
     };
     const buildOf = (name) => kinds[baseTile(name)]?.(name) ?? build[name];
-    const present = layout.map(({ name, wide, span }) => [name, buildOf(name)(wide), wide, span]).filter(([, el]) => el);
+    const present = layout.map(({ name, wide, span }) => [name, buildOf(name)(wide, contentColumns(span, pc)), wide, span]).filter(([, el]) => el);
     if (pc) present.forEach(([, el, , span]) => { if (span > 1) el.classList.add(`tile--span${span}`); });
     else present.forEach(([, el, wide]) => el.classList.toggle('tile--wide', wide));
     // Aucune fonction utilisée : l'invitation en tête (access.js, welcomeHint)

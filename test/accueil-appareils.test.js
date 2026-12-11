@@ -192,6 +192,14 @@ test('tuiles : « Une liste » montre les éléments à faire (le nombre choisi)
   assert.equal(listTileShown(home, state, 'list2'), null);
   home = applyHomeChange(home, kindTileContentChange(home, 'list1', { listId: id(1), count: 8 }));
   assert.deepEqual([listTileShown(home, state, 'list1').items.length, listTileShown(home, state, 'list1').more], [6, 0]);
+  // Tuile de 2 ou 3 colonnes de l'ordinateur (11 décembre 2026) : au moins
+  // le nombre choisi, les cases remplies, « N autres » dans la dernière ;
+  // ce qui reste tient dans les cases : tout, sans « N autres »
+  home = applyHomeChange(home, kindTileContentChange(home, 'list1', { listId: id(1), count: 3 }));
+  const wide = (columns) => { const v = listTileShown(home, state, 'list1', { columns }); return [v.items.length, v.more]; };
+  assert.deepEqual([wide(1), wide(2), wide(3)], [[3, 3], [3, 3], [6, 0]]);
+  home = applyHomeChange(home, kindTileContentChange(home, 'list1', { listId: id(1), count: 5 }));
+  assert.deepEqual([wide(1), wide(2), wide(3)], [[5, 1], [6, 0], [6, 0]]);
   // Liste qui n'est plus là : rien (le choix gardé ne change pas)
   state.lists.delete(id(1));
   assert.equal(listTileShown(home, state, 'list1'), null);

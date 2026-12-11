@@ -90,11 +90,13 @@ export function projectRows(state, meId, today, now, compare, max = TILE_ROWS) {
 }
 
 // « Un projet » : mes cartes de ce projet (le nombre de la pastille du
-// titre) et les deux plus urgentes (même ordre que « Mes cartes »)
-export function projectTileCards(state, meId, projectId, today, now) {
+// titre) et les deux plus urgentes (même ordre que « Mes cartes ») ; max :
+// plus de deux sur une tuile de 2 ou 3 colonnes de l'ordinateur
+// (tile-columns.js, filledCount)
+export function projectTileCards(state, meId, projectId, today, now, max = PROJECT_TILE_CARDS) {
   return {
     count: myCards(state, meId, projectId).length,
-    urgent: urgentCards(state, meId, today, now, PROJECT_TILE_CARDS, projectId),
+    urgent: urgentCards(state, meId, today, now, max, projectId),
   };
 }
 

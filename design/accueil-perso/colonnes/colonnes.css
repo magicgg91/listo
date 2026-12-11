@@ -1,0 +1,20 @@
+/* Maquettes « Contenu des tuiles larges sur 2 ou 3 colonnes » (11 décembre
+   2026) : le seul ajout au kit pour les maquettes. Variables du kit
+   uniquement (clair et sombre sans rien de plus) ; le reste vient de
+   public/css/listo.css tel quel.
+
+   Règle montrée : sur l'ordinateur, une tuile de 2 ou 3 colonnes range ses
+   lignes en autant de colonnes, dans l'ordre de lecture colonne par
+   colonne (on lit la première colonne de haut en bas, puis la suivante).
+   --rows : le nombre de lignes de chaque colonne ; --cols : le nombre de
+   colonnes vraiment remplies (jamais une colonne vide : avec peu de
+   lignes, les colonnes remplies se partagent la largeur). « 3 autres » et « Tous les
+   projets » prennent la dernière case, jamais une ligne sur toute la
+   largeur. « Une note » ne change pas. */
+.app--pc .tile__rows--cols {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--rows), auto);
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 4px 16px;
+}

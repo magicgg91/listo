@@ -64,6 +64,13 @@ services:
       - ./secrets:/secrets
     ports:
       - "${LISTO_DEV_BIND:-127.0.0.1}:3000:3000"
+    # Health check: built into the image, as in docker-compose.yml
+    # (docker ps: healthy / unhealthy). Redefine it only to change a value:
+    # healthcheck:
+    #   interval: 30s
+    #   timeout: 5s
+    #   start_period: 15s
+    #   retries: 3
     # Logs capped at 3 files of 10 MB, as in docker-compose.yml
     logging:
       driver: json-file

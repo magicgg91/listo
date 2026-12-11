@@ -2923,10 +2923,13 @@ span.nf-task__box::after { display: none; }
    au plus coupées par « … », le tout un bouton qui ouvre la note ;
    --empty : « Note vide » en gris. .tile-gap : un emplacement vide de
    l'Accueil de l'ordinateur (une case de la grille, rien dedans, cachée
-   aux lecteurs d'écran). Variables du kit seulement. */
+   aux lecteurs d'écran). Variables du kit seulement. Le texte est coupé
+   au bord de son fond, pas de sa marge : la marge du bas est une
+   bordure transparente (le fond passe dessous), pour que le haut d'une
+   sixième ligne ne s'y montre jamais (correction du 11 décembre 2026). */
 .tile__row--check { gap: 10px; padding-left: 9px; }
 .tile__row--check .check__box { flex: none; width: 24px; height: 24px; }
-.tile__note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; width: 100%; margin: 0; padding: 8px 12px; border: 0; border-radius: var(--radius-sm); background: var(--color-neutral-soft); color: var(--color-text-2); font-size: var(--text-sm); line-height: 1.4; text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
+.tile__note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; width: 100%; margin: 0; padding: 8px 12px 0; border: 0; border-bottom: 8px solid transparent; border-radius: var(--radius-sm); background: var(--color-neutral-soft); color: var(--color-text-2); font-size: var(--text-sm); line-height: 1.4; text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
 .tile__note:active { background: var(--color-border); }
 .tile__note--empty { font-style: italic; }
 .tile-gap { min-width: 0; min-height: 1px; }
@@ -3018,6 +3021,31 @@ span.nf-task__box::after { display: none; }
 .app:not(.app--pc) .home-preview__width .home-preview__bar-label { display: none; }
 .app:not(.app--pc) .home-preview__width .segmented { flex: 1 1 auto; }
 .app:not(.app--pc) .home-preview__bar .segmented__opt { flex: 1 1 0; padding: 0 4px; font-size: var(--text-sm); }
+
+/* 16.79 Contenu des tuiles larges de l'Accueil de l'ordinateur (11 décembre
+   2026, décisions du propriétaire, maquettes design/accueil-perso/colonnes/) :
+   .tile__rows--cols : dans une tuile de 2 ou 3 colonnes, les lignes se
+   rangent sur autant de colonnes, lues colonne par colonne (la première de
+   haut en bas, puis la suivante). --r1 à --r8 : les lignes de chaque
+   colonne ; --c2, --c3 : les colonnes remplies (jamais une colonne vide :
+   avec peu de lignes, elles se partagent la largeur). Les classes sont
+   choisies par l'écran (tile-columns.js, columnsLayout), sans style posé
+   par le code. Une ligne garde sa hauteur la
+   plus grande de sa rangée (un sous-titre peut passer sur deux lignes).
+   « N autres » et « Tous les projets » prennent la dernière case. Le
+   téléphone et les tuiles d'une colonne ne changent pas ; « Une note »
+   non plus. Variables du kit seulement. */
+.app--pc .tile__rows--cols { display: grid; grid-auto-flow: column; gap: 4px 16px; }
+.app--pc .tile__rows--r1 { grid-template-rows: repeat(1, auto); }
+.app--pc .tile__rows--r2 { grid-template-rows: repeat(2, auto); }
+.app--pc .tile__rows--r3 { grid-template-rows: repeat(3, auto); }
+.app--pc .tile__rows--r4 { grid-template-rows: repeat(4, auto); }
+.app--pc .tile__rows--r5 { grid-template-rows: repeat(5, auto); }
+.app--pc .tile__rows--r6 { grid-template-rows: repeat(6, auto); }
+.app--pc .tile__rows--r7 { grid-template-rows: repeat(7, auto); }
+.app--pc .tile__rows--r8 { grid-template-rows: repeat(8, auto); }
+.app--pc .tile__rows--c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.app--pc .tile__rows--c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }
 .stage__row[data-theme="dark"] { --stage: #060A12; }

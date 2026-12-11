@@ -148,6 +148,8 @@ test('« Un projet » : mes deux cartes les plus urgentes de ce projet, et leur 
   assert.deepEqual(projectTileCards(state, 1, id(3), TODAY, '10:30').urgent.map((card) => card.id), ['off']);
   assert.deepEqual(projectTileCards(state, 1, id(2), TODAY, '10:30'), { count: 0, urgent: [] });
   assert.deepEqual(projectTileCards(state, 2, id(1), TODAY, '10:30').urgent.map((card) => card.id), ['other']);
+  // Tuile de 3 colonnes de l'ordinateur : jusqu'à trois cartes (max)
+  assert.deepEqual(projectTileCards(state, 1, id(1), TODAY, '10:30', 3).urgent.map((card) => card.id).length, 3);
 });
 
 test('pastilles des colonnes : deux lignes au plus, « +N » pour les autres (une pastille au moins)', () => {
@@ -327,10 +329,10 @@ test('Accueil : les trois contenus de la tuile, textes posés sans HTML, rien de
   assert.doesNotMatch(home, /innerHTML|insertAdjacentHTML|outerHTML|\.focus\(/);
   // (plusieurs tuiles Projets, 10 décembre 2026 : « shown » est ce que montre
   // CETTE tuile, calculé une fois pour toutes par projectsTilesShown)
-  assert.match(home, /if \(!shown\) return null;[\s\S]*?if \(shown\.mode === 'projects'\) return myProjectsTile\(open, wide\);\s*if \(shown\.mode === 'project'\) return oneProjectTile\(shown\.project, wide, withQuick\);\s*return myCardsTile\(projects, open, wide\);/);
+  assert.match(home, /if \(!shown\) return null;[\s\S]*?if \(shown\.mode === 'projects'\) return myProjectsTile\(open, wide, columns\);\s*if \(shown\.mode === 'project'\) return oneProjectTile\(shown\.project, wide, withQuick, columns\);\s*return myCardsTile\(projects, open, wide, columns\);/);
   // « Mes cartes » : trois cartes (deux courtes en « Moitié », Accueil à la
   // carte) ; « Un projet » : sans le nom du projet
-  assert.match(home, /urgentCards\(app\.data, app\.user\.id, todayKey\(\), nowTime\(\), wide \? TILE_ROWS : HALF_TILE_ROWS\)/);
+  assert.match(home, /urgentCards\(app\.data, app\.user\.id, todayKey\(\), nowTime\(\), wide \? filledCount\(TILE_ROWS, columns\) : HALF_TILE_ROWS\)/);
   assert.match(home, /cardRow\(card, project, \{ withProject: false, short: !wide \}\)/);
   // « Mes projets » : « pour vous » seulement s'il y en a, « en retard » écrit et en rouge, lecture seule ; pas de nombre sur le titre
   assert.match(home, /wide && !readOnly && mine \? \[' · ', t\('accueil\.projets\.ligne\.pourVous', \{ count: mine \}\)\] : null,/);

@@ -82,6 +82,20 @@ services:
     volumes:
       - ./data:/data         # listo.db database, backups (backups/), photos, journal.log
       - ./secrets:/secrets   # encryption key, kept apart from the database (never in data/backups)
+    # Health check: built into the image (Dockerfile HEALTHCHECK), so it runs
+    # even without anything here. Every 30 s, Docker asks Listo whether it
+    # answers (/healthz: server and database, no data returned); “docker ps”
+    # shows (healthy) or (unhealthy). Docker does not restart an “unhealthy”
+    # container by itself (“restart” above only acts when it stops).
+    # Only redefine it to change a value: uncomment the whole block
+    # (the image's values are shown), or turn it off with
+    # “healthcheck: { disable: true }”.
+    # healthcheck:
+    #   test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/healthz').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+    #   interval: 30s       # time between two checks
+    #   timeout: 5s         # a check that takes longer fails
+    #   start_period: 15s   # time to start: failures do not count yet
+    #   retries: 3          # failed checks in a row before “unhealthy”
     # Container logs (docker logs listo) capped at 3 files of 10 MB:
     # the oldest is deleted, the disk never fills up
     logging:

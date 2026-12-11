@@ -180,8 +180,8 @@ test('Accueil et premier écran : tuile « Projets » en dernier, toute la large
   // (une ligne ouvre la carte), « Aucune carte pour vous », « Nouveau
   // projet » sans projet
   const home = code('public/js/screens/home.js');
-  assert.match(home, /function projectsTile\(wide, shown, withQuick = false, first = true\) \{/);
-  assert.match(home, /urgentCards\(app\.data, app\.user\.id, todayKey\(\), nowTime\(\), wide \? TILE_ROWS : HALF_TILE_ROWS\)/);
+  assert.match(home, /function projectsTile\(wide, shown, withQuick = false, first = true, columns = 1\) \{/);
+  assert.match(home, /urgentCards\(app\.data, app\.user\.id, todayKey\(\), nowTime\(\), wide \? filledCount\(TILE_ROWS, columns\) : HALF_TILE_ROWS\)/);
   assert.match(home, /navigate\('projectCard', \{ id: card\.projectId, cardId: card\.id \}\)/);
   assert.match(home, /tile__sub\$\{late \? ' tile__sub--late' : ''\}/);
   assert.match(home, /emptyText\(t\('accueil\.projets\.aucuneCarte'\)\)/);

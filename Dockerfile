@@ -55,7 +55,11 @@ ENV PORT=3000 \
 # docker-compose.yml qui publie le port, sur l'adresse du réseau local)
 EXPOSE 3000
 
-# Docker vérifie toutes les 30 secondes que Listo répond sur /healthz
+# Docker vérifie toutes les 30 secondes que Listo répond sur /healthz.
+# Le contrôle est ici, dans l'image : un compose qui l'oublie ne laisse pas
+# Listo sans surveillance. docker-compose.yml ne le redéfinit que pour changer
+# une valeur (exemple en commentaire) ou le désactiver (healthcheck: { disable: true })
+# (recommandation du propriétaire du 11 décembre 2026).
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/healthz').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 

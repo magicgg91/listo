@@ -1,6 +1,18 @@
 {
   "entries": [
     {
+      "version": 254,
+      "date": "2026-12-11",
+      "items": [
+        {
+          "kind": "better",
+          "admin": true,
+          "fr": "Contrôle de santé du conteneur expliqué dans docker-compose.yml : il est dans l'image, et le fichier montre comment changer ses durées ou le désactiver.",
+          "en": "Container health check explained in docker-compose.yml: it is built into the image, and the file shows how to change its timings or turn it off."
+        }
+      ]
+    },
+    {
       "version": 253,
       "date": "2026-12-10",
       "items": [

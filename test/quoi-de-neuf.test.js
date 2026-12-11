@@ -160,10 +160,14 @@ test('serveur : page ouverte et bandeau fermé, sur ce compte seulement ; numér
   assert.deepEqual(await run(lea, { type: 'account.changelog', seen: before.latest }), { status: 200 });
   assert.deepEqual(changelogNews(await sync(lea)), { latest: before.latest, banner: false, chip: false });
   // Jamais en arrière, jamais au-delà de la dernière mise à jour installée
+  // (la plus récente de tout le journal : celle de Léa, ou une plus récente
+  // qui ne concerne que l'Admin)
+  const installed = newestVersion(loadChangelog());
   assert.deepEqual(await run(lea, { type: 'account.changelog', seen: 0 }), { status: 200 });
   assert.equal((await sync(lea)).seen, before.latest);
   assert.deepEqual(await run(lea, { type: 'account.changelog', seen: 1_000_000 }), { status: 200 });
-  assert.equal((await sync(lea)).seen, before.latest);
+  assert.equal((await sync(lea)).seen, installed);
+  assert.ok(installed >= before.latest);
   // Formes refusées, rien d'écrit
   for (const op of [{}, { seen: -1 }, { dismissed: 'x' }, { seen: 2.5 }]) {
     const answer = await run(lea, { type: 'account.changelog', ...op });

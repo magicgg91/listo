@@ -394,6 +394,8 @@ Les dossiers `data/` (base, sauvegardes, photos, journal) et `secrets/` (clé de
 
 Les journaux du conteneur (`docker logs listo`) sont plafonnés par le fichier à 3 fichiers de 10 Mo : le plus ancien est effacé, le disque ne se remplit jamais. Si votre `docker-compose.yml` date d'avant le 8 décembre 2026, recopiez son bloc `logging:`.
 
+Le contrôle de santé est dans l'image elle-même : toutes les 30 secondes, Docker demande à Listo s'il répond (`/healthz` : le serveur et la base, sans aucune donnée). `docker ps` affiche alors `(healthy)`, ou `(unhealthy)` après trois échecs de suite ; les 15 premières secondes du démarrage ne comptent pas. Rien à écrire dans `docker-compose.yml` : il marche même si le fichier n'en parle pas. Pour changer une durée (`interval`, `timeout`, `start_period`, `retries`), décommentez le bloc `healthcheck:` donné en exemple dans le fichier ; pour désactiver le contrôle, écrivez `healthcheck: { disable: true }`. Docker seul ne redémarre pas un conteneur `(unhealthy)` : `restart: unless-stopped` n'agit que s'il s'arrête ; un outil de surveillance (Uptime Kuma, par exemple) peut lire cet état ou `/healthz`.
+
 <a id="variables"></a>
 
 ### 3.3 Les réglages (variables)

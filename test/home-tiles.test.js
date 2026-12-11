@@ -426,24 +426,26 @@ test('Réglages : « Accueil » en première ligne de « Général » (télépho
   assert.equal(en['reglages.accueil'], 'Home');
 });
 
-test('écran Réglages › Accueil : interrupteurs reliés, Compte grisé, Réordonner (flèches nommées, grisées aux bouts), premier écran à choix unique', () => {
+test('écran Réglages › Accueil : interrupteurs reliés, « Retirer » de Compte grisé, « Avant » / « Après » (nommés, grisés aux bouts), premier écran à choix unique', () => {
   const screen = code('public/js/screens/home-settings.js');
   assert.doesNotMatch(screen, /innerHTML|insertAdjacentHTML|outerHTML|setAttribute\('style'|style: /);
   // Interrupteurs : role="switch", titre et description reliés
   assert.match(screen, /role: 'switch',\s*'aria-checked': String\(on\),\s*'aria-labelledby': `accueil-\$\{key\}-titre`,\s*'aria-describedby': help \? `accueil-\$\{key\}-aide` : null,/);
-  // Compte : allumé et grisé
-  // (verrouillée sans la barre de menu sur l'Accueil seulement, 3 décembre 2026)
-  assert.match(screen, /const always = name === ALWAYS_SHOWN && accountLocked\(home\);\s*const shown = always \|\| !home\.hidden\.includes\(name\);/);
-  assert.match(screen, /disabled: always,/);
-  // Réordonner / Terminé
-  assert.match(screen, /'btn btn--sm btn--primary', type: 'button', 'data-key': 'reorder', onClick: \(\) => setReordering\(false\) \}, t\('reglages\.accueil\.termine'\)/);
-  assert.match(screen, /'btn btn--sm btn--secondary', type: 'button', 'data-key': 'reorder', onClick: \(\) => setReordering\(true\) \}, icon\('menu-lines', 'icon--sm'\), t\('reglages\.accueil\.reordonner'\)/);
-  // Monter / Descendre : nommés, grisés aux bouts, focus gardé, place annoncée
-  assert.match(screen, /'aria-label': label\(step < 0\),/);
-  assert.match(screen, /disabled: step < 0 \? index === 0 : index === tiles\.length - 1,/);
-  assert.match(screen, /focusAfterDraw = \[`\[data-key="\$\{step < 0 \? 'up' : 'down'\}-\$\{name\}"\]`, `\[data-key="\$\{step < 0 \? 'down' : 'up'\}-\$\{name\}"\]`\];/);
+  // Plus de « Tuiles affichées » ni de « Réordonner » (10 décembre 2026) :
+  // tout se fait dans l'aperçu
+  assert.doesNotMatch(screen, /setReordering|reordering|orderRow|tileRow|reglages\.accueil\.(tuiles|reordonner|termine|monter|descendre)'/);
+  // Compte : « Retirer » grisé sans la barre de menu sur l'Accueil
+  // (accountLocked, 3 décembre 2026) ; une tuile de base se masque, une
+  // tuile en plus se supprime
+  assert.match(screen, /const canRetire = \(home, name\) => !\(name === ALWAYS_SHOWN && accountLocked\(home\)\);/);
+  assert.match(screen, /const change = tileRemovable\(home, name\) \? removeTileChange\(home, name\) : \{ hidden: \[\.\.\.home\.hidden, name\] \};/);
+  assert.match(screen, /remove\.disabled = !canRetire\(now, name\);/);
+  // « Avant » / « Après » : nommés, grisés aux bouts, focus gardé, place annoncée
+  assert.match(screen, /before\.disabled = index <= 0;\s*after\.disabled = index >= names\.length - 1;/);
+  assert.match(screen, /before\.setAttribute\('aria-label', t\('reglages\.accueil\.avant', \{ name: title \}\)\);/);
+  assert.match(screen, /focusAfterDraw = \[`\[data-key="\$\{step < 0 \? 'avant' : 'apres'\}"\]`, `\[data-key="\$\{step < 0 \? 'apres' : 'avant'\}"\]`\];/);
   assert.match(screen, /announce\(t\('reglages\.accueil\.position'/);
-  assert.match(screen, /handle\.addEventListener\('pointerdown', \(event\) => startDrag\(event, row, home, tiles, name\)\);/);
+  assert.match(screen, /pick\.addEventListener\('pointerdown', \(event\) => startPreviewDrag\(event, pick, home, names, name\)\);/);
   // Premier écran : role="radiogroup", role="radio", coche sur le choisi
   assert.match(screen, /h\('div', \{ class: 'group', role: 'radiogroup', 'aria-labelledby': 'accueil-premier' \}/);
   assert.match(screen, /role: 'radio', 'aria-checked': String\(chosen\)/);
@@ -456,18 +458,18 @@ test('écran Réglages › Accueil : interrupteurs reliés, Compte grisé, Réor
   // passe par send, qui envoie aussi device: 'pc' pour l'ordinateur ;
   // directement : Afficher l'Accueil, barre de menu, premier écran, et send)
   assert.equal((screen.match(/actions\.setHome\(/g) ?? []).length, 4);
-  assert.ok((screen.match(/\bsend\(/g) ?? []).length >= 12);
+  assert.ok((screen.match(/\bsend\(/g) ?? []).length >= 10);
   assert.doesNotMatch(screen, /\bput\(|\bpost\(|fetch\(/);
   // Textes
-  assert.equal(translate('fr', 'reglages.accueil.monter', { name: 'Notes' }), 'Monter Notes');
-  assert.equal(translate('en', 'reglages.accueil.descendre', { name: 'Notes' }), 'Move Notes down');
+  assert.equal(translate('fr', 'reglages.accueil.avant', { name: 'Notes' }), 'Mettre Notes avant');
+  assert.equal(translate('en', 'reglages.accueil.apres', { name: 'Notes' }), 'Move Notes later');
   assert.equal(translate('fr', 'reglages.accueil.position', { name: 'Notes', position: 2, total: 5 }), '« Notes » en position 2 sur 5');
   assert.equal(fr['reglages.accueil.compte.detail'], 'Toujours affichée : elle mène aux réglages');
   assert.equal(en['reglages.accueil.offrir.detail'], 'Only when you\'ve reserved a gift');
-  assert.equal(en['reglages.accueil.note.ordre'], 'Drag a tile by its handle, or use the arrows. The Home screen follows this order.');
   // Mise en page : classes de app.css, aucune règle en ligne
   const css = read('public/css/app.css');
-  for (const rule of ['.section-head {', '.home-order {', '.row > .icon.home-start__check {']) assert.ok(css.includes(rule), rule);
+  for (const rule of ['.section-head {', '.row > .icon.home-start__check {']) assert.ok(css.includes(rule), rule);
+  assert.ok(!css.includes('.home-order'));
 });
 
 test('service worker : nouveaux fichiers gardés pour le hors-ligne, version changée', () => {

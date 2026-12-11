@@ -445,10 +445,11 @@ test('Accueil, bandeau, menu de gauche, raccourcis : rien des notes quand elles 
   assert.doesNotMatch(read('public/js/search.js'), /notes/i);
   // Réglages › Accueil : tuiles et premiers écrans des fonctions utilisées
   const homeSettings = code('public/js/screens/home-settings.js');
-  assert.match(homeSettings, /const tiles = tilesFor\(home, features\);/);
+  assert.match(homeSettings, /const previewNames = \(home, features\) => shownTiles\(home, features\);/);
+  assert.match(homeSettings, /\.\.\.tilesFor\(home, features\)\.filter\(\(name\) => home\.hidden\.includes\(name\)\)/);
   assert.match(homeSettings, /startScreens\(features\)\.map\(/);
   assert.match(homeSettings, /send\(\{ order: mergeTileOrder\(home\.order, order\) \}\);/);
-  assert.match(homeSettings, /const key = JSON\.stringify\(\[home, device, selected, features, reordering, isDesktop\(\), tilesFor\(home, features\)\.map\(\(name\) => \[tileName\(home, name\), summaryOf\(home, name\)\]\), hasGifts\(app\.data, app\.user\.id\)\]\);/);
+  assert.match(homeSettings, /const key = JSON\.stringify\(\[home, device, selected, features, isDesktop\(\), tilesFor\(home, features\)\.map\(\(name\) => \[tileName\(home, name\), summaryOf\(home, name\)\]\), hasGifts\(app\.data, app\.user\.id\)\]\);/);
 });
 
 test('Réglages : « Fonctions » juste après « Accueil » (téléphone et ordinateur) ; une seule ligne « Corbeille » (24 novembre 2026)', () => {

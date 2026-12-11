@@ -15,36 +15,36 @@
 //   chacun ses tuiles, leur ordre, leurs largeurs et leurs contenus ; rien
 //   en commun. Le choix « Téléphone | Ordinateur », en haut de l'« Aperçu »,
 //   dit lequel on règle (au départ : celui de l'appareil) ; tout ce qui suit
-//   (aperçu, tuiles, feuilles) règle cet Accueil-là (device: 'pc' envoyé
+//   (aperçu et panneau de la tuile) règle cet Accueil-là (device: 'pc' envoyé
 //   avec chaque changement de l'ordinateur).
-// - « Aperçu » : un schéma de l'Accueil choisi, lu en une phrase courte.
-//   Téléphone : deux colonnes (« Moitié », « Pleine largeur » ; une
-//   « Moitié » seule sur sa ligne prend toute la largeur, pointillé ; une
-//   tuile Projets en « Un projet » toujours en pleine largeur, cadenas).
-//   Ordinateur : trois colonnes, chaque tuile sur 1, 2 ou 3 colonnes
-//   (pcTileSpans) ; sur l'ordinateur lui-même, l'aperçu se modifie (maquettes
-//   P1 et P2) : toucher une tuile la choisit (sa largeur « 1, 2 ou 3
-//   colonnes » et « Contenu… » dessous), on la glisse par sa poignée, ou,
-//   au clavier, on la choisit puis on la déplace avec les flèches ;
-//   « + Emplacement vide » ajoute une case vide (six au plus, × pour la
-//   retirer) ; « Réordonner » disparaît alors (l'aperçu le remplace).
-// - « Tuiles affichées » : une ligne par tuile (icône, nom, résumé de ses
-//   choix, interrupteur), dans l'ordre de l'Accueil choisi. La partie gauche
-//   ouvre la feuille de la tuile ; l'interrupteur reste à part. Sans la
-//   barre de menu sur l'Accueil, « Compte » ne se masque pas (allumé et
-//   grisé ; accountLocked). « Réordonner » : poignée à glisser, boutons
-//   « Monter » / « Descendre », nouvelle place annoncée ; « Terminé » ferme
-//   le mode.
-// - Feuilles des tuiles : « Largeur » d'abord (téléphone « Moitié | Pleine
-//   largeur », ou un cadenas pour « Un projet » ; ordinateur « 1 colonne |
-//   2 colonnes | 3 colonnes »), puis le contenu : Agenda, Listes, Notes,
-//   « À offrir », Projets comme avant ; « Une liste » : la liste (courses ou
-//   tâches, jamais d'envies) et « Éléments affichés » 3, 5 ou 8 ; « Une
-//   note » : la note. « Retirer » (tuiles en plus) et « OK » en bas.
-// - « Ajouter une tuile » (remplace « Ajouter une tuile Projets ») : une
-//   feuille « Une liste », « Une note », « Projets », puis « Continuer » ;
-//   six tuiles de chaque sorte au plus ; la nouvelle tuile prend la
-//   première liste (ou note, ou choix Projets) libre et sa feuille s'ouvre.
+// - « Aperçu » : un schéma de l'Accueil choisi, lu en une phrase courte,
+//   et la seule façon de régler les tuiles (décision du propriétaire du
+//   10 décembre 2026 : plus de liste « Tuiles affichées », de feuilles par
+//   tuile ni de « Réordonner »), sur le téléphone comme sur l'ordinateur,
+//   pour l'un ou l'autre Accueil. Téléphone : deux colonnes (« Moitié »,
+//   « Pleine largeur » ; une « Moitié » seule sur sa ligne prend toute la
+//   largeur, pointillé ; « Un projet » toujours en pleine largeur, cadenas).
+//   Ordinateur : trois colonnes, chaque tuile sur exactement 1, 2 ou 3
+//   colonnes (pcTileSpans). « À offrir » y est toujours (« si un cadeau est
+//   réservé ») ; une tuile qui ne s'affiche pas en ce moment a un bord en
+//   pointillé (notOnHome).
+// - Toucher une tuile la sélectionne ; son panneau s'ouvre juste dessous,
+//   dans l'aperçu (tilePanel, buildPanel) : barre avec son nom, « Largeur »
+//   (widthControl), « Avant » / « Après » (moveSelected) et « Retirer »
+//   (removeTile), puis son contenu (contentOf : Agenda, Listes, Notes,
+//   « À offrir », Compte, Projets, « Une liste », « Une note » ; rien pour
+//   un emplacement vide). Glisser une tuile la déplace (startPreviewDrag) ;
+//   au clavier : Entrée la sélectionne, les flèches la déplacent, Échap la
+//   désélectionne.
+// - « Retirer » : une tuile en plus (Une liste, Une note, Projets en plus,
+//   emplacement vide) disparaît (removeTileChange) ; les autres sont
+//   masquées. Sans la barre de menu sur l'Accueil, « Compte » ne se retire
+//   pas (bouton grisé ; accountLocked).
+// - « Ajouter » (en haut de l'aperçu) : une feuille avec les tuiles masquées
+//   (elles reviennent à leur place), « Une liste », « Une note », « Projets »
+//   et, pour l'ordinateur, « Emplacement vide » (juste après la tuile
+//   sélectionnée, six au plus) ; six tuiles de chaque sorte au plus. La
+//   tuile ajoutée est sélectionnée, son panneau ouvert.
 // - Accueil désactivé : « Premier écran », à la place des tuiles.
 // - Fonction coupée (Réglages › Fonctions, features.js) : ses tuiles ne sont
 //   pas dans la liste (leur place et leur état sont gardés).
@@ -60,7 +60,7 @@ import { projectsTileShown } from '../projects-tile.js';
 import { screenAllowed } from '../features.js';
 import { projectsInOrder } from './projects.js';
 import {
-  normalizeHome, applyHomeChange, deviceHome, ALWAYS_SHOWN, accountLocked, tilesFor, startScreens, firstScreen, mergeTileOrder, shownTiles, tileLayout, layoutRows, fullTiles, tileWidth, widthLocked,
+  normalizeHome, deviceHome, ALWAYS_SHOWN, accountLocked, tilesFor, startScreens, firstScreen, mergeTileOrder, shownTiles, tileLayout, layoutRows, fullTiles, tileWidth, widthLocked,
   pcTileSpans, pcRows, PC_COLUMNS, PC_WIDTHS, baseTile, projectsTileNames, projectsTileChoice, projectsChoicesTaken, addProjectsTileChange,
   TILE_WIDTHS, AGENDA_NEXT, TILE_COUNTS, LISTS_TILE_MAX, LIST_TILE_COUNTS, TILE_KIND_MAX,
   tilesOfKind, kindTileChoice, kindIdsTaken, addKindTileChange, kindTileContentChange, removeTileChange, tileRemovable,
@@ -108,11 +108,12 @@ const infoOf = (name) => TILE_INFO[baseTile(name)];
 
 export function renderHomeSettings(onLeave = () => {}) {
   const body = h('div', { class: 'body' });
-  let reordering = false;
   // Accueil réglé : celui de l'appareil au départ (10 décembre 2026)
   let device = isDesktop() ? 'pc' : 'phone';
-  // Tuile choisie dans l'aperçu modifiable de l'ordinateur
+  // Tuile choisie dans l'aperçu modifiable, et le panneau de ses réglages
+  // affiché dessous (gardé d'un dessin à l'autre : tilePanel)
   let selected = null;
+  let panel = null;
   // Boutons à remettre sous le focus après le prochain dessin (le premier
   // actif trouvé) : le focus reste sur le bouton touché
   let focusAfterDraw = null;
@@ -123,11 +124,6 @@ export function renderHomeSettings(onLeave = () => {}) {
   // l'ordinateur ; enabled, start et tabbar valent pour les deux)
   const view = (home = app.data.home) => deviceHome(home, device);
   const send = (change) => actions.setHome(device === 'pc' ? { device: 'pc', ...change } : change);
-  // Le réglage obtenu par un changement, avant même que la copie locale
-  // l'ait enregistré (une tuile tout juste ajoutée : sa feuille)
-  const viewAfter = (change) => view(applyHomeChange(app.data.home, device === 'pc' ? { device: 'pc', ...change } : change));
-  // L'aperçu se modifie seulement sur l'ordinateur, pour son propre Accueil
-  const editingPc = () => isDesktop() && device === 'pc';
 
   // Interrupteur (role="switch") avec son titre et sa description reliés
   // (help : la ligne a une phrase sous son titre)
@@ -160,19 +156,6 @@ export function renderHomeSettings(onLeave = () => {}) {
         switchButton('tabbar', home.tabbar, { onToggle: () => actions.setHome({ tabbar: !home.tabbar }) })) : null),
   ];
 
-  // Titre de section avec son bouton à droite (« Réordonner » / « Terminé ») ;
-  // pas de « Réordonner » quand l'aperçu de l'ordinateur se modifie
-  const tilesHead = () => h('div', { class: 'section-head' },
-    h('h2', { class: 'section-title', id: 'accueil-tuiles' }, t('reglages.accueil.tuiles')),
-    editingPc() ? null : reordering
-      ? h('button', { class: 'btn btn--sm btn--primary', type: 'button', 'data-key': 'reorder', onClick: () => setReordering(false) }, t('reglages.accueil.termine'))
-      : h('button', { class: 'btn btn--sm btn--secondary', type: 'button', 'data-key': 'reorder', onClick: () => setReordering(true) }, icon('menu-lines', 'icon--sm'), t('reglages.accueil.reordonner')));
-  const setReordering = (on) => {
-    reordering = on;
-    focusAfterDraw = ['[data-key="reorder"]'];
-    draw(true);
-  };
-
   // Icône d'une tuile : celle de sa liste pour « Une liste »
   const iconOf = (home, name) => {
     if (baseTile(name) !== 'list') return infoOf(name).iconName;
@@ -180,64 +163,25 @@ export function renderHomeSettings(onLeave = () => {}) {
     return list ? listIcon(list) : 'tasks';
   };
 
-  // Une tuile : deux zones (Accueil à la carte, 1er décembre 2026). La
-  // partie gauche (icône, nom, résumé de ses choix dessous, chevron) ouvre
-  // la feuille de la tuile ; l'interrupteur « affichée » reste à part
-  // (« Compte » : allumé et grisé ; « À offrir » et « Compte » gardent leur
-  // phrase, lue avec l'interrupteur)
-  const tileRow = (home, name) => {
-    const info = infoOf(name);
-    // « Compte » : verrouillée sans la barre de menu sur l'Accueil
-    const always = name === ALWAYS_SHOWN && accountLocked(home);
-    const shown = always || !home.hidden.includes(name);
-    const key = `tile-${name}`;
-    const toggle = switchButton(key, shown, {
-      disabled: always,
-      help: Boolean(info.sub),
-      onToggle: () => send({ hidden: shown ? [...home.hidden, name] : home.hidden.filter((other) => other !== name) }),
-    });
-    const parts = summaryOf(home, name);
-    const title = tileName(home, name, { full: true });
-    return h('div', { class: 'row row--split' },
-      h('button', {
-        class: 'row__open', type: 'button', 'aria-haspopup': 'dialog', 'data-key': `open-${name}`,
-        'aria-label': t('reglages.accueil.tuile.ouvrir', { name: title, summary: parts.join(' · ') }),
-        onClick: (event) => openTileSheet(name, event.currentTarget),
-      },
-      h('span', { class: 'row__icon', 'aria-hidden': 'true' }, icon(iconOf(home, name))),
-      h('span', { class: 'row__body' },
-        h('span', { class: 'row__title', id: `accueil-${key}-titre` }, title),
-        // Passage à la ligne seulement entre deux morceaux du résumé
-        h('span', { class: 'row__sub' }, parts.map((part, i) => [i ? ' ' : null, h('span', { class: 'home-sum__part' }, i < parts.length - 1 ? `${part} ·` : part)]))),
-      icon('chev-r', 'icon--sm')),
-      // Tuile en plus (Projets, Une liste, Une note) : une corbeille la
-      // retire d'un appui (aussi « Retirer » dans sa feuille) ; la dernière
-      // tuile Projets se masque seulement, par son interrupteur.
-      tileRemovable(home, name) ? h('button', {
-        class: 'icon-btn home-row__remove', type: 'button', 'data-key': `retirer-${name}`,
-        'aria-label': t('reglages.accueil.projets.retirerNom', { name: tileName(home, name) }),
-        'data-pc-tip': t('reglages.accueil.projets.retirer'),
-        onClick: () => removeTile(name),
-      }, icon('trash', 'icon--sm')) : null,
-      h('span', { class: 'row__sep', 'aria-hidden': 'true' }),
-      info.sub ? h('span', { class: 'visually-hidden', id: `accueil-${key}-aide` }, info.sub(home)) : null,
-      toggle);
-  };
-
-  // Retirer une tuile en plus : par la file d'attente, annoncé, puis
-  // l'écran redessiné ; le focus va sur « Ajouter une tuile » (la ligne
-  // n'existe plus). Rend false quand il n'y avait rien à retirer.
-  // (depuis la feuille : pas de focus posé derrière elle, sa fermeture
-  // s'en charge)
-  async function removeTile(name, { fromSheet = false } = {}) {
-    const change = removeTileChange(view(), name);
-    if (!change) return false;
-    if (selected === name) selected = null;
+  // « Retirer » (sous l'aperçu ; une seule façon de régler les tuiles,
+  // décision du propriétaire du 10 décembre 2026) : une tuile en plus (Une
+  // liste, Une note, Projets en plus, emplacement vide) est supprimée ; une
+  // tuile de base (et la dernière tuile Projets) est masquée et revient par
+  // « + Ajouter ». « Compte » ne se retire pas sans la barre de menu sur
+  // l'Accueil (accountLocked). Par la file d'attente, annoncé, puis l'écran
+  // redessiné ; le focus va sur « + Ajouter » (la tuile n'est plus là).
+  const canRetire = (home, name) => !(name === ALWAYS_SHOWN && accountLocked(home));
+  async function removeTile(name) {
+    const home = view();
+    if (!canRetire(home, name)) return;
+    const change = tileRemovable(home, name) ? removeTileChange(home, name) : { hidden: [...home.hidden, name] };
+    if (!change) return;
+    selected = null;
+    panel = null;
     await send(change);
     announce(t(baseTile(name) === 'gap' ? 'reglages.accueil.vide.retire' : 'reglages.accueil.tuile.retiree'));
-    if (!fromSheet) focusAfterDraw = ['[data-key="ajouter-tuile"]', '[data-key="ajouter-vide"]'];
+    focusAfterDraw = ['[data-key="ajouter"]'];
     draw(true);
-    return true;
   }
 
   // Largeur d'une tuile, telle qu'elle s'écrit (« Pleine largeur »,
@@ -280,12 +224,17 @@ export function renderHomeSettings(onLeave = () => {}) {
   };
   const appointmentsUsed = () => appointmentsOn(app.data, app.user?.role);
 
-  // Tuiles de l'aperçu : celles qui sont vraiment sur l'Accueil (« À
-  // offrir » seulement avec un cadeau réservé ; une liste ou une note que
-  // je ne vois plus : pas de tuile), dans leur ordre
-  const previewNames = (home, features) => shownTiles(home, features).filter((name) => (name !== 'gifts' || hasGifts(app.data, app.user.id))
-    && (baseTile(name) !== 'list' || listTileShown(home, app.data, name))
-    && (baseTile(name) !== 'note' || noteTileShown(home, app.data, name)));
+  // Tuiles de l'aperçu : toutes celles qui ne sont pas masquées, dans leur
+  // ordre, même celles que l'Accueil ne montre pas en ce moment (« À
+  // offrir » sans cadeau réservé, une liste ou une note que je ne vois
+  // plus, un projet plus visible) : elles se règlent, se déplacent et se
+  // retirent quand même (décision du propriétaire du 10 décembre 2026)
+  const previewNames = (home, features) => shownTiles(home, features);
+  // Tuile que l'Accueil ne montre pas en ce moment (marquée dans l'aperçu)
+  const notOnHome = (home, name) => (name === 'gifts' && !hasGifts(app.data, app.user.id))
+    || (baseTile(name) === 'list' && !listTileShown(home, app.data, name))
+    || (baseTile(name) === 'note' && !noteTileShown(home, app.data, name))
+    || (baseTile(name) === 'projects' && !projectsTileShown(home, app.data, name));
 
   // « Téléphone | Ordinateur » (10 décembre 2026) : l'Accueil réglé ; celui
   // de l'appareil en premier. Changer de choix redessine l'écran, le focus
@@ -300,46 +249,38 @@ export function renderHomeSettings(onLeave = () => {}) {
       set: (value) => {
         device = value;
         selected = null;
-        reordering = false;
         focusAfterDraw = [`.home-device [data-value="${value}"]`];
         draw(true);
       },
     }).el);
   };
 
-  // « Aperçu » : l'Accueil en petit. Une « Moitié » seule sur sa ligne :
-  // pointillé sur son côté vide, et la phrase dessous. Lu en une phrase
-  // (role="img") ; le dessin lui-même est caché aux lecteurs d'écran.
-  const previewPart = (home, features) => {
-    const names = previewNames(home, features);
-    if (editingPc()) return pcEditPart(home, names);
-    if (device === 'pc') return pcPreviewPart(home, names);
-    const rows = layoutRows(tileLayout(names, fullTiles(home)));
-    const nameOf = (tile) => tileName(home, tile.name);
-    const spoken = rows.map((row) => (row.length === 2
-      ? t('reglages.accueil.apercu.cote', { names: formatList(row.map(nameOf)) })
-      : t(row[0].alone ? 'reglages.accueil.apercu.etiree' : 'reglages.accueil.apercu.pleine', { name: nameOf(row[0]) })));
-    const aloneRow = rows.some((row) => row[0].alone);
-    // Téléphone : « Un projet » toujours en pleine largeur (cadenas)
-    const locked = names.some((name) => widthLocked(home, name));
-    return [
-      h('h2', { class: 'section-title' }, t('reglages.accueil.apercu')),
-      h('div', { class: `group home-preview${isDesktop() ? ' home-preview--phone' : ''}` },
-        deviceSwitch(),
-        h('div', { role: 'img', 'aria-label': t('reglages.accueil.apercu.lu', { rows: spoken.join(t('reglages.accueil.apercu.separateur')) }) },
-          h('div', { class: 'home-preview__grid', 'aria-hidden': 'true' }, rows.flat().map((tile) => h('div', {
-            class: `home-preview__tile${tile.alone ? ' home-preview__tile--alone' : tile.wide ? ' home-preview__tile--wide' : ''}`,
-          }, previewIcon(home, tile.name), h('span', {}, nameOf(tile)), widthLocked(home, tile.name) ? icon('lock', 'home-preview__lock') : null)))),
-        aloneRow ? h('p', { class: 'home-preview__hint', 'aria-hidden': 'true' }, h('span', { class: 'home-preview__swatch' }), t('reglages.accueil.apercu.seule')) : null,
-        locked ? h('p', { class: 'home-preview__hint' }, icon('lock', 'icon--sm'), t('reglages.accueil.apercu.verrou')) : null),
-    ];
-  };
-  const previewIcon = (home, name) => (iconOf(home, name) ? icon(iconOf(home, name)) : null);
-
+  // --- « Aperçu » modifiable, téléphone et ordinateur (maquettes P1 et P2 ;
+  // seule façon de régler les tuiles depuis le 10 décembre 2026) ---
+  // L'Accueil choisi en petit. Téléphone : deux colonnes (une « Moitié »
+  // seule sur sa ligne prend toute la largeur, pointillé ; une tuile
+  // Projets en « Un projet » toujours en pleine largeur, cadenas).
+  // Ordinateur : trois colonnes, chaque tuile sur exactement 1, 2 ou 3
+  // colonnes (pcTileSpans). Chaque tuile est un bouton (« Courses, Une
+  // liste, 1 colonne, position 2 sur 6 », aria-pressed quand elle est
+  // choisie). Toucher la choisit : dessous, son nom, sa largeur, « Avant »,
+  // « Après », « Retirer », puis son contenu, à la suite. La glisser
+  // (souris, doigt) : une copie suit le pointeur, sa place est marquée en
+  // pointillé, les autres se décalent ; au lâcher, un seul enregistrement.
+  // Au clavier : la choisir, puis les flèches (← ↑ avant, → ↓ après),
+  // nouvelle place annoncée. « + Ajouter » : une tuile masquée, une
+  // nouvelle tuile (Une liste, Une note, Projets) ou, sur l'Accueil de
+  // l'ordinateur, un emplacement vide.
+  const onPc = () => device === 'pc';
   // Classe de la place d'une tuile dans la grille de l'ordinateur : ses
   // colonnes (--span2, --span3), exactement la largeur choisie (plus
   // d'étirement depuis le 10 décembre 2026 : une case peut rester vide)
   const spanClasses = (tile) => (tile.span > 1 ? ` home-preview__tile--span${tile.span}` : '');
+  // Place de chaque tuile : { name, span (ordinateur), wide, alone
+  // (téléphone), cls : les classes de sa case }
+  const placeTiles = (home, names) => (onPc()
+    ? pcTileSpans(names, home.widths, PC_COLUMNS).map((tile) => ({ ...tile, wide: tile.span >= 2, cls: spanClasses(tile) }))
+    : tileLayout(names, fullTiles(home)).map((tile) => ({ ...tile, cls: tile.alone ? ' home-preview__tile--alone' : tile.wide ? ' home-preview__tile--wide' : '' })));
   // Phrase lue de l'aperçu de l'ordinateur : « Agenda sur 2 colonnes et
   // Listes sur 1 colonne côte à côte ; … »
   const pcSpoken = (home, rows) => {
@@ -350,71 +291,70 @@ export function renderHomeSettings(onLeave = () => {}) {
       return row[0].span === PC_COLUMNS ? t('reglages.accueil.apercu.pleine', { name: nameOf(row[0]) }) : partOf(row[0]);
     }).join(t('reglages.accueil.apercu.separateur'));
   };
+  // Phrase lue de l'aperçu du téléphone : « Agenda sur toute la largeur ;
+  // Listes et Notes côte à côte ; … »
+  const phoneSpoken = (home, layout) => layoutRows(layout).map((row) => (row.length === 2
+    ? t('reglages.accueil.apercu.cote', { names: formatList(row.map((tile) => tileName(home, tile.name))) })
+    : t(row[0].alone ? 'reglages.accueil.apercu.etiree' : 'reglages.accueil.apercu.pleine', { name: tileName(home, row[0].name) }))).join(t('reglages.accueil.apercu.separateur'));
+  const previewIcon = (home, name) => (iconOf(home, name) ? icon(iconOf(home, name)) : null);
 
-  // « Aperçu » de l'Accueil de l'ordinateur, réglé depuis le téléphone :
-  // la grille de l'ordinateur, trois colonnes (pcTileSpans), sans
-  // modification sur place (le téléphone règle par « Réordonner » et les
-  // feuilles des tuiles)
-  const pcPreviewPart = (home, names) => {
-    const rows = pcRows(pcTileSpans(names, home.widths, PC_COLUMNS), PC_COLUMNS);
+  const previewPart = (home, features) => {
+    const names = previewNames(home, features);
+    if (selected && !names.includes(selected)) {
+      selected = null;
+      panel = null;
+    }
+    const layout = placeTiles(home, names);
+    const spoken = onPc() ? pcSpoken(home, pcRows(layout, PC_COLUMNS)) : phoneSpoken(home, layout);
+    const grid = names.length
+      ? h('div', {
+        class: `home-preview__grid${onPc() ? ' home-preview__grid--pc' : ''} home-preview__grid--edit`, role: 'list',
+        'aria-label': t('reglages.accueil.apercu.lu', { rows: spoken }),
+      }, layout.map((tile, index) => editTile(home, names, tile, index)))
+      : h('p', { class: 'home-preview__empty' }, t('reglages.accueil.apercu.aucune'));
+    // Téléphone : une « Moitié » seule sur sa ligne (pointillé), « Un
+    // projet » toujours en pleine largeur (cadenas)
+    const aloneRow = !onPc() && layout.some((tile) => tile.alone);
+    const locked = !onPc() && names.some((name) => widthLocked(home, name));
+    const canAdd = addChoices(home, features).some((choice) => choice.next);
     return [
       h('h2', { class: 'section-title' }, t('reglages.accueil.apercu')),
-      h('div', { class: 'group home-preview' },
-        deviceSwitch(),
-        h('div', { role: 'img', 'aria-label': t('reglages.accueil.apercu.lu', { rows: pcSpoken(home, rows) }) },
-          h('div', { class: 'home-preview__grid home-preview__grid--pc', 'aria-hidden': 'true' }, rows.flat().map((tile) => h('div', {
-            class: `home-preview__tile${baseTile(tile.name) === 'gap' ? ' home-preview__tile--gap' : ''}${spanClasses(tile)}`,
-          }, previewIcon(home, tile.name), h('span', {}, tileName(home, tile.name))))))),
-    ];
-  };
-
-  // --- Aperçu modifiable de l'ordinateur (maquettes P1 et P2) ---
-  // Chaque tuile est un bouton (« Courses, Une liste, 1 colonne, position 2
-  // sur 6 », aria-pressed quand elle est choisie). Toucher la choisit ;
-  // dessous, sa largeur (1, 2 ou 3 colonnes) et « Contenu… » (sa feuille).
-  // La glisser (souris, doigt) : une copie suit le pointeur, sa place est
-  // marquée en pointillé, les autres se décalent ; au lâcher, un seul
-  // enregistrement. Au clavier : la choisir, puis les flèches (← ↑ avant,
-  // → ↓ après), nouvelle place annoncée. Un emplacement vide a sa croix.
-  const pcEditPart = (home, names) => {
-    if (selected && !names.includes(selected)) selected = null;
-    const placed = pcTileSpans(names, home.widths, PC_COLUMNS);
-    const rows = pcRows(placed, PC_COLUMNS);
-    const grid = h('div', { class: 'home-preview__grid home-preview__grid--pc home-preview__grid--edit', role: 'list', 'aria-label': t('reglages.accueil.apercu.lu', { rows: pcSpoken(home, rows) }) },
-      placed.map((tile, index) => pcEditTile(home, names, tile, index)));
-    const gaps = tilesOfKind(home, 'gap').length;
-    return [
-      h('h2', { class: 'section-title' }, t('reglages.accueil.apercu')),
-      h('div', { class: 'group home-preview home-preview--edit' },
+      h('div', { class: `group home-preview home-preview--edit${!onPc() && isDesktop() ? ' home-preview--phone' : ''}` },
         h('div', { class: 'home-preview__head' },
           deviceSwitch(),
           h('button', {
-            class: 'btn btn--sm btn--secondary', type: 'button', 'data-key': 'ajouter-vide', disabled: gaps >= TILE_KIND_MAX,
-            'data-pc-tip': gaps >= TILE_KIND_MAX ? t('reglages.accueil.vide.max', { count: TILE_KIND_MAX }) : null,
-            onClick: () => addGap(home),
-          }, icon('plus', 'icon--sm'), t('reglages.accueil.vide.ajouter'))),
+            class: 'btn btn--sm btn--secondary', type: 'button', 'data-key': 'ajouter', 'aria-haspopup': 'dialog', disabled: !canAdd,
+            'data-pc-tip': canAdd ? null : t('reglages.accueil.ajouter.rien'),
+            onClick: (event) => openAddSheet(event.currentTarget),
+          }, icon('plus', 'icon--sm'), t('reglages.accueil.ajouter.court'))),
         grid,
-        selected ? selectedBar(home, selected) : null,
-        h('p', { class: 'home-preview__hint' }, icon('grip', 'icon--sm'), t('reglages.accueil.apercu.modifier'))),
+        selected ? tilePanel(home, names, selected) : null,
+        aloneRow ? h('p', { class: 'home-preview__hint', 'aria-hidden': 'true' }, h('span', { class: 'home-preview__swatch' }), t('reglages.accueil.apercu.seule')) : null,
+        locked ? h('p', { class: 'home-preview__hint' }, icon('lock', 'icon--sm'), t('reglages.accueil.apercu.verrou')) : null,
+        names.length ? h('p', { class: 'home-preview__hint' }, icon('grip', 'icon--sm'), t('reglages.accueil.apercu.modifier')) : null),
     ];
   };
 
-  // Une tuile de l'aperçu modifiable
-  const pcEditTile = (home, names, tile, index) => {
+  // Une tuile de l'aperçu modifiable (une tuile que l'Accueil ne montre
+  // pas en ce moment : bord en pointillé et sa raison à la place du contenu)
+  const editTile = (home, names, tile, index) => {
     const { name } = tile;
     const gap = baseTile(name) === 'gap';
     const sub = gap ? null : kindText(home, name);
+    const off = !gap && notOnHome(home, name);
     const pick = h('button', {
       class: 'home-preview__pick', type: 'button', 'data-pick': name, 'aria-pressed': String(selected === name),
-      'aria-label': t('reglages.accueil.apercu.tuile', {
-        name: tileName(home, name, { full: true }), kind: sub ?? t('reglages.accueil.vide'), width: widthText(home, name), position: index + 1, total: names.length,
-      }),
+      // (« Compte », un emplacement vide : sans sorte)
+      'aria-label': sub
+        ? t('reglages.accueil.apercu.tuile', { name: tileName(home, name, { full: true }), kind: sub, width: widthText(home, name), position: index + 1, total: names.length })
+        : t('reglages.accueil.apercu.tuile.seule', { name: gap ? t('reglages.accueil.vide') : tileName(home, name, { full: true }), width: widthText(home, name), position: index + 1, total: names.length }),
       onClick: () => {
         if (pick.dataset.dragged) {
           delete pick.dataset.dragged;
           return;
         }
         selected = selected === name ? null : name;
+        panel = null;
         focusAfterDraw = [`[data-pick="${name}"]`];
         draw(true);
       },
@@ -424,6 +364,7 @@ export function renderHomeSettings(onLeave = () => {}) {
           event.preventDefault();
           event.stopPropagation();
           selected = null;
+          panel = null;
           focusAfterDraw = [`[data-pick="${name}"]`];
           draw(true);
           return;
@@ -441,69 +382,93 @@ export function renderHomeSettings(onLeave = () => {}) {
     icon('grip', 'icon--sm home-preview__grip'),
     gap ? null : previewIcon(home, name),
     h('span', { class: 'home-preview__name' }, gap ? t('reglages.accueil.vide') : tileName(home, name)),
-    sub ? h('span', { class: 'home-preview__kind' }, sub) : null);
+    sub ? h('span', { class: 'home-preview__kind' }, sub) : null,
+    !onPc() && widthLocked(home, name) ? icon('lock', 'home-preview__lock') : null);
     pick.addEventListener('pointerdown', (event) => startPreviewDrag(event, pick, home, names, name));
     return h('div', {
-      class: `home-preview__tile home-preview__tile--edit${gap ? ' home-preview__tile--gap' : ''}${selected === name ? ' is-selected' : ''}${spanClasses(tile)}`,
+      class: `home-preview__tile home-preview__tile--edit${gap ? ' home-preview__tile--gap' : ''}${off ? ' home-preview__tile--off' : ''}${selected === name ? ' is-selected' : ''}${tile.cls}`,
       role: 'listitem', 'data-tile': name,
-    },
-    pick,
-    gap ? h('button', {
-      class: 'icon-btn home-preview__remove', type: 'button', 'data-key': `retirer-${name}`,
-      'aria-label': t('reglages.accueil.vide.retirer'), 'data-pc-tip': t('reglages.accueil.vide.retirer'),
-      onClick: () => removeTile(name),
-    }, icon('close', 'icon--sm')) : null);
+    }, pick);
   };
 
-  // Sorte d'une tuile, sous son nom dans l'aperçu modifiable (« Une
-  // liste », « Par type », « Rendez-vous et tâches »…) : son résumé sans
-  // la largeur
-  const kindText = (home, name) => summaryOf(home, name).slice(1, 2)[0] ?? null;
+  // Sorte d'une tuile, sous son nom dans l'aperçu (« Une liste », « Par
+  // type », « Rendez-vous et tâches »…) : son résumé sans la largeur ;
+  // « À offrir » sans cadeau réservé : « Si un cadeau est réservé »
+  const kindText = (home, name) => (name === 'gifts' && !hasGifts(app.data, app.user.id)
+    ? t('reglages.accueil.apercu.sansCadeau')
+    : summaryOf(home, name).slice(1, 2)[0] ?? null);
 
-  // Sous l'aperçu : la tuile choisie, sa largeur, « Contenu… »
-  const selectedBar = (home, name) => {
+  // Sous l'aperçu, la tuile choisie (demande du propriétaire du 10 décembre
+  // 2026 : plus de feuille ni de « Contenu… ») : son nom, sa largeur,
+  // « Avant », « Après » et « Retirer » sur une ligne, puis son contenu à la
+  // suite (les choix des anciennes feuilles « Tuile … »). Chaque choix part
+  // tout de suite. Le même panneau est gardé d'un dessin à l'autre tant que
+  // la même tuile reste choisie (ses choix en cours et le focus ne se
+  // perdent pas) ; seuls son nom et ses boutons sont repeints.
+  const tilePanel = (home, names, name) => {
+    if (!panel || panel.name !== name || panel.device !== device || panel.tabbar !== home.tabbar) panel = buildPanel(home, name);
+    panel.paint(home, names);
+    return panel.el;
+  };
+  function buildPanel(home, name) {
     const gap = baseTile(name) === 'gap';
-    const width = segmented({
-      label: t('reglages.accueil.largeur.de', { name: tileName(home, name) }), options: PC_WIDTHS.map((n) => [n, t('reglages.accueil.largeur.colonnes', { count: n })]),
-      get: () => tileWidth(home, name),
-      set: async (value) => {
-        await send({ widths: { [name]: value } });
-        focusAfterDraw = [`.home-preview__bar [data-value="${value}"]`];
-        draw(true);
-      },
-    });
-    return h('div', { class: 'home-preview__bar' },
-      h('span', { class: 'home-preview__bar-name' }, gap ? t('reglages.accueil.vide') : tileName(home, name)),
-      h('span', { class: 'home-preview__bar-label', 'aria-hidden': 'true' }, t('reglages.accueil.largeur')),
-      width.el,
-      gap ? null : h('button', {
-        class: 'btn btn--sm btn--secondary', type: 'button', 'aria-haspopup': 'dialog', 'data-key': 'contenu',
-        onClick: (event) => openTileSheet(name, event.currentTarget),
-      }, icon('sliders', 'icon--sm'), t('reglages.accueil.contenu')));
-  };
-
-  // « + Emplacement vide » : une case vide juste après la tuile choisie
-  // (sinon à la fin), choisie à son tour
-  async function addGap(home) {
-    const next = addKindTileChange(home, 'gap');
-    if (!next) return;
-    const { order } = next.change;
-    if (selected && order.includes(selected)) {
-      order.splice(order.indexOf(next.name), 1);
-      order.splice(order.indexOf(selected) + 1, 0, next.name);
-    }
-    selected = next.name;
-    await send(next.change);
-    announce(t('reglages.accueil.vide.ajoute'));
-    focusAfterDraw = [`[data-pick="${next.name}"]`];
-    draw(true);
+    let width = null;
+    const content = gap ? [] : contentOf(name, home, () => width?.paint());
+    // (« Un projet » choisi dessous : le cadenas du téléphone suit le choix)
+    width = widthControl(name, home, baseTile(name) === 'projects' ? () => projectsTileChoice(view(), name)?.mode === 'project' : undefined);
+    const nameEl = h('span', { class: 'home-preview__bar-name' });
+    const move = (step) => h('button', {
+      class: 'icon-btn', type: 'button', 'data-key': step < 0 ? 'avant' : 'apres',
+      onClick: () => moveSelected(step),
+    }, icon(step < 0 ? 'chev-l' : 'chev-r', 'icon--sm'));
+    const before = move(-1);
+    const after = move(1);
+    const remove = h('button', {
+      class: 'btn btn--sm btn--secondary', type: 'button', 'data-key': 'retirer',
+      onClick: () => removeTile(name),
+    }, icon('trash', 'icon--sm'), t('reglages.accueil.projets.retirer.court'));
+    const el = h('div', { class: 'home-preview__panel', role: 'group' },
+      h('div', { class: 'home-preview__bar' }, nameEl, width.el, h('span', { class: 'home-preview__tools' }, before, after, remove)),
+      content.length ? h('div', { class: 'home-preview__content' }, content) : null);
+    const paint = (now, names) => {
+      const title = gap ? t('reglages.accueil.vide') : tileName(now, name);
+      nameEl.textContent = title;
+      el.setAttribute('aria-label', t('reglages.accueil.tuile.titre', { name: title }));
+      const index = names.indexOf(name);
+      before.disabled = index <= 0;
+      after.disabled = index >= names.length - 1;
+      before.setAttribute('aria-label', t('reglages.accueil.avant', { name: title }));
+      after.setAttribute('aria-label', t('reglages.accueil.apres', { name: title }));
+      before.dataset.pcTip = t('reglages.accueil.avant.court');
+      after.dataset.pcTip = t('reglages.accueil.apres.court');
+      remove.disabled = !canRetire(now, name);
+      remove.setAttribute('aria-label', t('reglages.accueil.projets.retirerNom', { name: title }));
+      if (remove.disabled) remove.dataset.pcTip = t('reglages.accueil.compte.detail');
+      else delete remove.dataset.pcTip;
+      width.paint();
+    };
+    return { name, device, tabbar: home.tabbar, el, paint };
   }
 
-  // Glisser une tuile de l'aperçu de l'ordinateur : au-delà de 6 px, une
-  // copie (posée dans l'aperçu) suit le pointeur et la tuile laisse sa
-  // place en pointillé ; elle passe devant ou derrière la tuile survolée
-  // (selon la moitié), les
-  // autres se décalent (largeurs recalculées) ; au lâcher, un seul
+  // « Avant » / « Après » : la tuile choisie change de place d'un cran ; le
+  // focus reste sur le bouton (ou passe à l'autre quand la tuile arrive au
+  // bout)
+  function moveSelected(step) {
+    const home = view();
+    const names = previewNames(home, shownFeatures());
+    const index = names.indexOf(selected);
+    const target = index + step;
+    if (index < 0 || target < 0 || target >= names.length) return;
+    const order = names.filter((other) => other !== selected);
+    order.splice(target, 0, selected);
+    focusAfterDraw = [`[data-key="${step < 0 ? 'avant' : 'apres'}"]`, `[data-key="${step < 0 ? 'apres' : 'avant'}"]`];
+    saveOrder(home, order, selected);
+  }
+
+  // Glisser une tuile de l'aperçu : au-delà de 6 px, une copie (posée dans
+  // l'aperçu) suit le pointeur et la tuile laisse sa place en pointillé ;
+  // elle passe devant ou derrière la tuile survolée (selon la moitié), les
+  // autres se décalent (places recalculées) ; au lâcher, un seul
   // enregistrement (rien si l'ordre n'a pas changé). Un simple appui reste
   // un appui (choisir).
   function startPreviewDrag(event, pick, home, names, name) {
@@ -515,9 +480,9 @@ export function renderHomeSettings(onLeave = () => {}) {
     let ghost = null;
     const repaint = () => {
       const els = [...grid.children];
-      const placed = pcTileSpans(els.map((el) => el.dataset.tile), home.widths, PC_COLUMNS);
+      const layout = placeTiles(home, els.map((el) => el.dataset.tile));
       els.forEach((el, i) => {
-        el.className = el.className.replace(/ home-preview__tile--span\d/g, '') + spanClasses(placed[i]);
+        el.className = el.className.replace(/ home-preview__tile--(?:span\d|wide|alone)\b/g, '') + layout[i].cls;
       });
     };
     const onMove = (moveEvent) => {
@@ -572,13 +537,12 @@ export function renderHomeSettings(onLeave = () => {}) {
     if (shown.mode === 'project') return t('reglages.accueil.projets.projetNomme', { name: shown.project.name });
     return t(shown.mode === 'projects' ? 'reglages.accueil.projets.projets' : 'reglages.accueil.projets.cartes');
   };
-  // Nom d'une tuile dans l'« Aperçu », « Réordonner », les lignes et les
-  // annonces : son nom (« Projets »), ou, avec plus d'une tuile Projets,
+  // Nom d'une tuile dans l'« Aperçu », son panneau et les annonces : son nom (« Projets »), ou, avec plus d'une tuile Projets,
   // son contenu (« Projets · Mes cartes », « Un projet » : le nom du projet
   // seul, la place manque dans l'« Aperçu ») ; « Une liste » et « Une
   // note » : le nom de la liste, le titre de la note (plus visible : « Une
-  // liste », « Une note »). full : le nom des lignes de « Tuiles
-  // affichées » (une tuile Projets y garde « Projets », son choix est dessous).
+  // liste », « Une note »). full : le nom lu d'une tuile de
+  // l'aperçu (une tuile Projets y garde « Projets », son choix est lu à part).
   const tileName = (home, name, { full = false } = {}) => {
     const kind = baseTile(name);
     if (kind === 'list') return listTileShown(home, app.data, name)?.list.name ?? infoOf(name).name();
@@ -591,11 +555,10 @@ export function renderHomeSettings(onLeave = () => {}) {
     return shown?.mode === 'project' ? shown.project.name : t('reglages.accueil.projets.nomTuile', { choice: choiceText(home, name) });
   };
 
-  // --- Feuilles des tuiles (petite fenêtre sur ordinateur) ---
+  // --- Contenu des tuiles (panneau sous la tuile sélectionnée) ---
   // Chaque appui part tout de suite par la file d'attente (hors ligne
-  // compris) ; la feuille garde sa propre copie du choix et se repeint sur
-  // place (le focus reste sur le bouton touché). L'écran est redessiné
-  // derrière : à la fermeture, le focus revient sur la nouvelle ligne.
+  // compris) ; le contenu garde sa propre copie du choix et se repeint sur
+  // place (le focus reste sur le bouton touché ; draw le garantit).
 
   const radio = () => h('span', { class: 'radio', 'aria-hidden': 'true' });
   const sheetSection = (title, ...content) => {
@@ -656,15 +619,16 @@ export function renderHomeSettings(onLeave = () => {}) {
     return { el: button, paint };
   };
 
-  // « Largeur » : téléphone « Moitié | Pleine largeur » ; ordinateur « 1
-  // colonne | 2 colonnes | 3 colonnes ». Téléphone, tuile Projets en « Un
-  // projet » : pas de choix, un cadenas et sa phrase (locked() : relu à
-  // chaque dessin, la feuille Projets change de choix sur place)
-  const widthSection = (name, home, locked = () => widthLocked(home, name)) => {
+  // « Largeur » de la tuile choisie, sur la ligne de son nom : téléphone
+  // « Moitié | Pleine largeur » ; ordinateur « 1 colonne | 2 colonnes |
+  // 3 colonnes ». Téléphone, tuile Projets en « Un projet » : pas de choix,
+  // un cadenas et sa phrase (locked() : relu à chaque dessin, le choix
+  // « Un projet » se fait juste dessous)
+  const widthControl = (name, home, locked = () => widthLocked(view(), name)) => {
     let width = tileWidth(home, name);
     const pc = home.device === 'pc';
     const control = segmented({
-      label: t('reglages.accueil.largeur'),
+      label: t('reglages.accueil.largeur.de', { name: baseTile(name) === 'gap' ? t('reglages.accueil.vide') : tileName(home, name) }),
       options: pc ? PC_WIDTHS.map((n) => [n, t('reglages.accueil.largeur.colonnes', { count: n })])
         : TILE_WIDTHS.map((value) => [value, t(value === 'full' ? 'reglages.accueil.largeur.pleine' : 'reglages.accueil.largeur.moitie')]),
       get: () => width,
@@ -674,73 +638,40 @@ export function renderHomeSettings(onLeave = () => {}) {
         control.paint();
       },
     });
-    const lock = h('div', { class: 'home-sheet__lock' }, icon('lock', 'icon--sm'), h('span', {}, t('reglages.accueil.largeur.verrou')));
+    const lock = h('span', { class: 'home-preview__locked' }, icon('lock', 'icon--sm'), h('span', {}, t('reglages.accueil.largeur.verrou')));
     const paint = () => {
       const on = !pc && locked();
       control.el.hidden = on;
       lock.hidden = !on;
     };
     paint();
-    return { el: sheetSection(t('reglages.accueil.largeur'), control.el, lock).el, paint };
+    return {
+      el: h('span', { class: 'home-preview__width' }, h('span', { class: 'home-preview__bar-label', 'aria-hidden': 'true' }, t('reglages.accueil.largeur')), control.el, lock),
+      paint,
+    };
   };
 
-  // Ouvre la feuille d'une tuile
-  // home : le réglage à montrer (une tuile tout juste ajoutée : le réglage
-  // obtenu, avant même que la copie locale l'ait enregistré)
-  function openTileSheet(name, opener, home = view()) {
-    const kind = baseTile(name);
-    let width = null;
-    const content = kind === 'projects' ? projectsSheet(name, home, () => width?.paint())
-      : kind === 'list' ? listTileSheet(name, home)
-        : kind === 'note' ? noteTileSheet(name, home)
-          : {
-            deadlines: agendaSheet, lists: listsSheet, notes: () => countSheet('notesTile', 'reglages.accueil.notes.combien', t('reglages.accueil.notes.detail')),
-            gifts: () => countSheet('giftsTile', 'reglages.accueil.offrir.combien', t('reglages.accueil.offrir.detail')),
-            account: () => [sheetHint(TILE_INFO.account.sub(home))],
-          }[name]();
-    // (« Un projet » choisi dans la feuille : le cadenas suit le choix)
-    width = widthSection(name, home, kind === 'projects' ? () => projectsTileChoice(view(), name)?.mode === 'project' : undefined);
-    // Une tuile en plus se retire (une tuile Projets : tant qu'il y en a
-    // plus d'une)
-    let sheet = null;
-    const remove = tileRemovable(home, name) ? h('button', {
-      // (texte court « Retirer » sur la ligne de « OK » ; le lecteur d'écran
-      // lit le nom entier, « Retirer cette tuile »)
-      class: 'btn btn--secondary', type: 'button', 'data-key': 'retirer', 'aria-label': t('reglages.accueil.projets.retirer'),
-      onClick: async () => {
-        // (redessiné tout de suite : à la fermeture, le focus va sur
-        // « Ajouter une tuile »)
-        if (await removeTile(name, { fromSheet: true })) sheet?.close();
-      },
-    }, icon('trash', 'icon--sm'), t('reglages.accueil.projets.retirer.court')) : null;
-    // « OK » en bas (10 décembre 2026, demande du propriétaire) : chaque
-    // choix est déjà enregistré au moment où on le touche ; ce bouton ferme
-    // la feuille, pour qu'on ne cherche pas comment valider. Sur la même
-    // ligne que « Retirer » (une seule ligne de boutons)
-    const done = h('button', {
-      class: 'btn btn--primary', type: 'button', 'data-key': 'ok',
-      onClick: () => sheet?.close(),
-    }, t('reglages.accueil.tuile.ok'));
-    const buttons = h('div', { class: 'home-sheet__sec home-sheet__actions' }, remove, done);
-    sheet = openSheet({
-      title: kind === 'projects' ? t('reglages.accueil.projets.titre') : t('reglages.accueil.tuile.titre', { name: infoOf(name).name() }),
-      content: [width.el, content, buttons],
-      scroll: true,
-      pc: 'modal',
-      size: 'sm',
-      returnTo: opener,
-      // L'écran a été redessiné derrière (choix changé) : le focus revient
-      // sur la nouvelle ligne de la tuile (ou la tuile de l'aperçu)
-      // (tuile retirée : sur « Ajouter une tuile »)
-      onClose: () => {
-        if (opener.isConnected) return;
-        const tileRowEl = body.querySelector(`[data-key="open-${name}"]`) ?? body.querySelector(`[data-pick="${name}"]`) ?? body.querySelector('[data-key="ajouter-tuile"]');
-        tileRowEl?.focus({ preventScroll: true });
-      },
-    });
-  }
+  // Contenu de la tuile choisie, sous sa largeur : les choix des anciennes
+  // feuilles « Tuile … » (Agenda, Listes, Notes, « À offrir », Projets,
+  // « Une liste », « Une note » ; « Compte » : sa phrase). onProjectsChange :
+  // appelée quand une tuile Projets change de choix (le cadenas de la
+  // largeur suit « Un projet »).
+  const contentOf = (name, home, onProjectsChange) => {
+    switch (baseTile(name)) {
+      case 'projects': return projectsSheet(name, home, onProjectsChange);
+      case 'list': return listTileSheet(name, home);
+      case 'note': return noteTileSheet(name, home);
+      default: return {
+        deadlines: agendaSheet,
+        lists: listsSheet,
+        notes: () => countSheet('notesTile', 'reglages.accueil.notes.combien', t('reglages.accueil.notes.detail')),
+        gifts: () => countSheet('giftsTile', 'reglages.accueil.offrir.combien', t('reglages.accueil.offrir.detail')),
+        account: () => [sheetHint(TILE_INFO.account.sub(home))],
+      }[name]();
+    }
+  };
 
-  // Feuille « Tuile Agenda » : « Afficher » (« Rendez-vous », « Tâches et
+  // Contenu de la tuile Agenda : « Afficher » (« Rendez-vous », « Tâches et
   // cartes », au moins un ; seulement quand les rendez-vous sont utilisés),
   // « Les trois nombres » (interrupteur ; leurs noms suivent ce qui est
   // affiché), « En dessous » (« Rien », « Les rendez-vous du jour » ou
@@ -817,7 +748,7 @@ export function renderHomeSettings(onLeave = () => {}) {
     return parts;
   }
 
-  // Feuille « Tuile Listes » : « Par type » ou « Des listes choisies », puis
+  // Contenu de la tuile Listes : « Par type » ou « Des listes choisies », puis
   // mes listes (dans l'ordre de l'écran Listes) à cocher, quatre au plus
   // (les autres grisées une fois quatre cochées)
   function listsSheet() {
@@ -860,7 +791,7 @@ export function renderHomeSettings(onLeave = () => {}) {
     return [content.el, chosen.el];
   }
 
-  // Feuilles « Tuile Notes » et « Tuile À offrir » : combien de lignes
+  // Contenu des tuiles Notes et À offrir : combien de lignes
   function countSheet(key, title, hint) {
     let count = view()[key].count;
     const control = segmented({
@@ -875,7 +806,7 @@ export function renderHomeSettings(onLeave = () => {}) {
     return [sheetSection(t(title), control.el, sheetHint(hint)).el];
   }
 
-  // Feuille « Tuile Une liste » (maquette T3) : la liste (mes listes de
+  // Contenu d'une tuile « Une liste » (maquette T3) : la liste (mes listes de
   // courses et de tâches, dans l'ordre de l'écran Listes ; celle d'une autre
   // tuile « Une liste » grisée, « Déjà sur une autre tuile »), puis
   // « Éléments affichés » 3, 5 ou 8. Appliqué tout de suite.
@@ -912,7 +843,7 @@ export function renderHomeSettings(onLeave = () => {}) {
     return [listPart.el, sheetSection(t('reglages.accueil.liste.elementsAffiches'), count.el, sheetHint(t('reglages.accueil.liste.detail'))).el];
   }
 
-  // Feuille « Tuile Une note » : la note (mes notes, la plus récemment
+  // Contenu d'une tuile « Une note » : la note (mes notes, la plus récemment
   // modifiée d'abord ; celle d'une autre tuile « Une note » grisée)
   function noteTileSheet(name, home) {
     const notes = noteTileChoices(app.data);
@@ -938,8 +869,7 @@ export function renderHomeSettings(onLeave = () => {}) {
     return [part.el];
   }
 
-  // Feuille « Tuile Projets » (petite fenêtre sur ordinateur) : la largeur
-  // (openTileSheet), puis trois choix exclusifs (rond plein ET texte en
+  // Contenu de la tuile Projets (sous sa largeur, contentOf) : trois choix exclusifs (rond plein ET texte en
   // gras sur le choix actif, jamais la couleur seule), puis, pour « Un
   // projet », un choix parmi mes projets (la plus récente activité
   // d'abord). Chaque appui part tout de suite par la file d'attente (hors
@@ -1010,26 +940,6 @@ export function renderHomeSettings(onLeave = () => {}) {
       projectPart)];
   }
 
-  // Mode « Réordonner » : poignée, icône, nom, Monter, Descendre
-  // (tiles : les tuiles montrées, dans leur ordre)
-  const orderRow = (home, tiles, name, index) => {
-    const label = (up) => t(up ? 'reglages.accueil.monter' : 'reglages.accueil.descendre', { name: tileName(home, name) });
-    const move = (step) => h('button', {
-      class: 'icon-btn', type: 'button', 'aria-label': label(step < 0),
-      'data-key': `${step < 0 ? 'up' : 'down'}-${name}`,
-      disabled: step < 0 ? index === 0 : index === tiles.length - 1,
-      onClick: () => moveStep(home, tiles, name, index, step),
-    }, icon(step < 0 ? 'arrow-up' : 'arrow-down', 'icon--sm'));
-    const handle = h('span', { class: 'reorder__handle', 'aria-hidden': 'true', title: t('reglages.accueil.glisser') }, icon('menu-lines', 'icon--sm'));
-    const row = h('li', { class: 'item reorder', 'data-tile': name },
-      handle,
-      h('span', { class: 'row__icon', 'aria-hidden': 'true' }, previewIcon(home, name)),
-      h('span', { class: 'reorder__name item__name' }, tileName(home, name)),
-      move(-1), move(1));
-    handle.addEventListener('pointerdown', (event) => startDrag(event, row, home, tiles, name));
-    return row;
-  };
-
   // Nouvel ordre des tuiles montrées : enregistré (file d'attente ; les
   // tuiles d'une fonction coupée gardent leur place), puis la place annoncée
   const saveOrder = (home, order, name) => {
@@ -1037,87 +947,24 @@ export function renderHomeSettings(onLeave = () => {}) {
     announce(t('reglages.accueil.position', { name: tileName(home, name), position: order.indexOf(name) + 1, total: order.length }));
   };
 
-  // Monter / Descendre d'un cran ; le focus reste sur le bouton (ou passe
-  // à l'autre flèche quand la tuile arrive au bout)
-  function moveStep(home, tiles, name, index, step) {
-    const target = index + step;
-    if (target < 0 || target >= tiles.length) return;
-    const order = tiles.filter((other) => other !== name);
-    order.splice(target, 0, name);
-    focusAfterDraw = [`[data-key="${step < 0 ? 'up' : 'down'}-${name}"]`, `[data-key="${step < 0 ? 'down' : 'up'}-${name}"]`];
-    saveOrder(home, order, name);
-  }
+  // Accueil affiché : l'« Aperçu » modifiable (la seule façon de régler
+  // les tuiles depuis le 10 décembre 2026 ; plus de « Tuiles affichées »
+  // ni de « Réordonner »), puis la phrase sur l'Accueil réglé
+  const tilesPart = (home, features) => [
+    previewPart(home, features),
+    h('div', { class: 'group-after' }, h('p', { class: 'muted' }, t(onPc() ? 'reglages.accueil.note.ordinateur' : 'reglages.accueil.note.telephone'))),
+  ];
 
-  // Glisser la poignée : la ligne suit le doigt (ou la souris) et passe
-  // devant ou derrière ses voisines à mi-hauteur ; au lâcher, un seul
-  // enregistrement (rien si la place n'a pas changé)
-  function startDrag(event, row, home, tiles, name) {
-    if (event.button !== 0) return;
-    event.preventDefault();
-    const handle = event.currentTarget;
-    handle.setPointerCapture?.(event.pointerId);
-    const list = row.parentElement;
-    const startIndex = tiles.indexOf(name);
-    let originY = event.clientY;
-    row.classList.add('is-dragging');
-    const follow = (y) => {
-      row.style.transform = `translateY(${y - originY}px)`;
-      const next = row.nextElementSibling;
-      const prev = row.previousElementSibling;
-      const box = row.getBoundingClientRect();
-      if (next) {
-        const nextBox = next.getBoundingClientRect();
-        if (box.bottom > nextBox.top + nextBox.height / 2) {
-          list.insertBefore(next, row);
-          originY += nextBox.height;
-          row.style.transform = `translateY(${y - originY}px)`;
-          return;
-        }
-      }
-      if (prev) {
-        const prevBox = prev.getBoundingClientRect();
-        if (box.top < prevBox.top + prevBox.height / 2) {
-          list.insertBefore(row, prev);
-          originY -= prevBox.height;
-          row.style.transform = `translateY(${y - originY}px)`;
-        }
-      }
-    };
-    const onMove = (moveEvent) => follow(moveEvent.clientY);
-    const finish = () => {
-      handle.removeEventListener('pointermove', onMove);
-      handle.removeEventListener('pointerup', finish);
-      handle.removeEventListener('pointercancel', finish);
-      row.style.transform = '';
-      row.classList.remove('is-dragging');
-      const order = [...list.children].map((el) => el.dataset.tile);
-      if (order.indexOf(name) === startIndex) return;
-      saveOrder(home, order, name);
-    };
-    handle.addEventListener('pointermove', onMove);
-    handle.addEventListener('pointerup', finish);
-    handle.addEventListener('pointercancel', finish);
-  }
-
-  // Accueil affiché : les tuiles (ou leur ordre), sans celles d'une
-  // fonction coupée ; les emplacements vides de l'ordinateur ne sont que
-  // dans l'aperçu (et dans « Réordonner »)
-  const tilesPart = (home, features) => {
-    const tiles = tilesFor(home, features);
-    const ordering = reordering && !editingPc();
-    return [
-      previewPart(home, features),
-      tilesHead(),
-      ordering
-        ? h('ul', { class: 'group home-order', 'aria-labelledby': 'accueil-tuiles' }, tiles.map((name, index) => orderRow(home, tiles, name, index)))
-        : h('div', { class: 'group' }, tiles.filter((name) => baseTile(name) !== 'gap').map((name) => tileRow(home, name)), addTileRow(home, features)),
-      h('div', { class: 'group-after' }, h('p', { class: 'muted' }, ordering ? t('reglages.accueil.note.ordre') : t(device === 'pc' ? 'reglages.accueil.note.ordinateur' : 'reglages.accueil.note.telephone'))),
-    ];
-  };
-
-  // Ce que « Ajouter une tuile » propose (fonctions utilisées seulement) :
-  // pour chaque sorte, la modification (null : rien à ajouter) et sa phrase
+  // Ce que « + Ajouter » propose (fonctions utilisées seulement) : les
+  // tuiles masquées (elles reviennent à leur place), « Une liste », « Une
+  // note », « Projets » et, sur l'Accueil de l'ordinateur, « Emplacement
+  // vide » ; pour chacune, la modification (null : rien à ajouter) et sa
+  // phrase
   const addChoices = (home, features) => [
+    ...tilesFor(home, features).filter((name) => home.hidden.includes(name)).map((name) => ({
+      kind: `tuile-${name}`, iconName: iconOf(home, name), title: tileName(home, name), sub: t('reglages.accueil.ajouter.masquee'),
+      next: { name, change: { hidden: home.hidden.filter((other) => other !== name) } },
+    })),
     screenAllowed('lists', features) ? (() => {
       const next = addKindTileChange(home, 'list', listTileChoices(app.data, { sort: loadListSort() }).map((list) => list.id));
       const full = tilesOfKind(home, 'list').length >= TILE_KIND_MAX;
@@ -1136,26 +983,19 @@ export function renderHomeSettings(onLeave = () => {}) {
       return { kind: 'projects', iconName: 'kanban', title: t('accueil.projets'), next,
         sub: next ? t('reglages.accueil.ajouter.projets.detail') : full ? t('reglages.accueil.ajouter.max', { count: TILE_KIND_MAX }) : t('reglages.accueil.projets.ajouter.tousPris') };
     })() : null,
+    home.device === 'pc' ? (() => {
+      const next = addKindTileChange(home, 'gap');
+      return { kind: 'gap', iconName: 'layers', title: t('reglages.accueil.vide'), next,
+        sub: next ? t('reglages.accueil.ajouter.vide.detail') : t('reglages.accueil.vide.max', { count: TILE_KIND_MAX }) };
+    })() : null,
   ].filter(Boolean);
 
-  // « Ajouter une tuile » (maquette T2 ; remplace « Ajouter une tuile
-  // Projets ») : grisée quand aucune sorte n'a de place
-  const addTileRow = (home, features) => {
-    const choices = addChoices(home, features);
-    if (!choices.length) return null;
-    const any = choices.some((choice) => choice.next);
-    return h('button', {
-      class: 'row', type: 'button', 'data-key': 'ajouter-tuile', disabled: !any, 'aria-haspopup': 'dialog',
-      onClick: (event) => openAddSheet(event.currentTarget),
-    },
-    h('span', { class: 'row__icon', 'aria-hidden': 'true' }, icon('plus')),
-    h('span', { class: 'row__body' }, h('span', { class: 'row__title' }, t('reglages.accueil.ajouter')),
-      h('span', { class: 'row__sub' }, any ? t('reglages.accueil.ajouter.detail') : t('reglages.accueil.ajouter.rien'))));
-  };
-
-  // Feuille « Ajouter une tuile » : « Une liste », « Une note », « Projets »
-  // (une sorte sans place : grisée, avec sa raison) ; « Continuer » ajoute
-  // la tuile (premier contenu libre), l'annonce, puis ouvre sa feuille
+  // Feuille « Ajouter une tuile » (une sorte sans place : grisée, avec sa
+  // raison) ; son bouton « Ajouter » ajoute la tuile (une tuile masquée : à
+  // sa place ; une nouvelle : après les autres de sa sorte, avec le premier
+  // contenu libre ; un emplacement vide : juste après la tuile choisie,
+  // sinon à la fin), l'annonce, puis la choisit dans l'aperçu : ses
+  // réglages s'affichent dessous.
   function openAddSheet(opener) {
     const home = view();
     const choices = addChoices(home, shownFeatures());
@@ -1173,12 +1013,17 @@ export function renderHomeSettings(onLeave = () => {}) {
       onClick: async () => {
         const choice = choices.find((other) => other.kind === kind);
         if (!choice?.next) return;
-        added = { name: choice.next.name, home: viewAfter(choice.next.change) };
-        await send(choice.next.change);
-        announce(t('reglages.accueil.ajoutee'));
+        const { change } = choice.next;
+        if (choice.kind === 'gap' && selected && change.order?.includes(selected)) {
+          change.order.splice(change.order.indexOf(choice.next.name), 1);
+          change.order.splice(change.order.indexOf(selected) + 1, 0, choice.next.name);
+        }
+        added = choice.next.name;
+        await send(change);
+        announce(t(choice.kind === 'gap' ? 'reglages.accueil.vide.ajoute' : 'reglages.accueil.ajoutee'));
         sheet?.close();
       },
-    }, t('reglages.accueil.ajouter.continuer'));
+    }, t('reglages.accueil.ajouter.court'));
     sheet = openSheet({
       title: t('reglages.accueil.ajouter'),
       content: [
@@ -1191,12 +1036,14 @@ export function renderHomeSettings(onLeave = () => {}) {
       pc: 'modal',
       size: 'sm',
       returnTo: opener,
-      // La tuile ajoutée : sa feuille s'ouvre (l'écran est déjà redessiné)
+      // La tuile ajoutée est choisie dans l'aperçu (ses réglages dessous),
+      // le focus sur elle
       onClose: () => {
         if (!added) return;
+        selected = added;
+        panel = null;
+        focusAfterDraw = [`[data-pick="${added}"]`];
         draw(true);
-        const target = body.querySelector(`[data-key="open-${added.name}"]`) ?? body.querySelector('[data-key="ajouter-tuile"]') ?? opener;
-        openTileSheet(added.name, target, added.home);
       },
     });
   }
@@ -1228,12 +1075,21 @@ export function renderHomeSettings(onLeave = () => {}) {
     const features = shownFeatures();
     // (les résumés et l'« Aperçu » dépendent aussi des données : nom du
     // projet choisi, listes et notes choisies encore visibles, cadeau réservé)
-    const key = JSON.stringify([home, device, selected, features, reordering, isDesktop(), tilesFor(home, features).map((name) => [tileName(home, name), summaryOf(home, name)]), hasGifts(app.data, app.user.id)]);
+    const key = JSON.stringify([home, device, selected, features, isDesktop(), tilesFor(home, features).map((name) => [tileName(home, name), summaryOf(home, name)]), hasGifts(app.data, app.user.id)]);
     if (!force && key === drawn) return;
     drawn = key;
-    const held = body.contains(document.activeElement) ? document.activeElement.dataset?.key ?? null : null;
-    const heldPick = body.contains(document.activeElement) ? document.activeElement.dataset?.pick ?? null : null;
+    const active = body.contains(document.activeElement) ? document.activeElement : null;
+    const held = active?.dataset?.key ?? null;
+    const heldPick = active?.dataset?.pick ?? null;
+    // (le panneau de la tuile choisie est gardé tel quel : un de ses
+    // boutons qui avait le focus le retrouve, sans faire défiler l'écran ;
+    // un bouton seulement, jamais un champ)
+    const inPanel = Boolean(active && active.tagName === 'BUTTON' && panel?.el.contains(active));
     replace(body, enabledPart(home), home.enabled ? tilesPart(home, features) : startPart(home, features));
+    if (!focusAfterDraw && inPanel && active.isConnected) {
+      active.focus({ preventScroll: true });
+      return;
+    }
     const wanted = focusAfterDraw ?? (held ? [`[data-key="${held}"]`] : heldPick ? [`[data-pick="${heldPick}"]`] : []);
     focusAfterDraw = null;
     const target = wanted.map((selector) => body.querySelector(selector)).find((el) => el && !el.disabled);

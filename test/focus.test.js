@@ -119,8 +119,8 @@ const ALLOWED_FOCUS = new Map([
   ['public/js/screens/deadlines.js: mineToggle', '« Tout afficher » de l\'Agenda : le bandeau disparaît, retour au bouton « personne » (un bouton, jamais un champ)'],
   ['public/js/screens/list.js: row', 'retour d\'une sous-page : la ligne résumée qui l\'a ouverte (un bouton, jamais un champ)'],
   ['public/js/screens/list.js: moveTarget', '« Réordonner » des sous-tâches : après Monter, Descendre, Réordonner ou Terminé, le focus reste sur le bouton touché (un bouton, jamais un champ)'],
-  ['public/js/screens/home-settings.js: target', 'Réglages › Accueil : après un interrupteur, un choix, Monter, Descendre, Réordonner ou Terminé, le focus reste sur le bouton touché (data-key : des boutons seulement, jamais un champ)'],
-  ['public/js/screens/home-settings.js: tileRowEl', 'Réglages › Accueil : feuille d\'une tuile (« Tuile Agenda », « Tuile Projets »…) fermée après un choix (écran redessiné derrière), le focus revient sur la nouvelle ligne de la tuile (un bouton, jamais un champ)'],
+  ['public/js/screens/home-settings.js: target', 'Réglages › Accueil : après un interrupteur, un choix, « Avant », « Après », « Retirer », « Ajouter » ou une flèche dans l\'aperçu, le focus reste sur le bouton touché ou va sur la tuile (data-key, data-pick : des boutons seulement, jamais un champ)'],
+  ['public/js/screens/home-settings.js: active', 'Réglages › Accueil : un choix dans les réglages de la tuile choisie (sous l\'aperçu, panneau gardé d\'un dessin à l\'autre), le focus reste sur le bouton touché (un bouton seulement, jamais un champ)'],
   ['public/js/screens/list.js: target', 'ordinateur : focus clavier gardé sur la même ligne après un redessin (un bouton de la ligne, jamais un champ)'],
   ['public/js/shortcuts.js: link', 'touche S : une entrée du sommaire de l\'aide (un lien, jamais un champ)'],
   // iPhone, champ d'une ligne en bas de l'écran touché par la personne (3

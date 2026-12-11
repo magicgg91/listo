@@ -162,7 +162,7 @@ test('tuiles : ni la tuile Échéances ni sa ligne dans Réglages › Accueil ; 
   // L'Accueil et Réglages › Accueil lisent ce qui est montré
   assert.match(code('public/js/screens/home.js'), /const names = shownTiles\(home, shownFeatures\(\)\)/);
   assert.match(code('public/js/screens/home-settings.js'), /const features = shownFeatures\(\);/);
-  assert.match(code('public/js/screens/home-settings.js'), /const tiles = tilesFor\(home, features\);/);
+  assert.match(code('public/js/screens/home-settings.js'), /const previewNames = \(home, features\) => shownTiles\(home, features\);/);
 });
 
 test('premier écran : « Échéances » ni proposé ni ouvert quand il est désactivé ; repli silencieux sur l\'écran suivant', () => {

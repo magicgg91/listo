@@ -164,25 +164,23 @@ test('kit : la grille de l\'ordinateur et ses classes, sans rien changer au tél
   assert.ok(Number(/const VERSION = `v(\d+)-/.exec(sw)?.[1]) >= 199);
 });
 
-test('Réglages › Accueil : l\'« Aperçu » de l\'ordinateur dessine sa grille, celui du téléphone est inchangé', () => {
+test('Réglages › Accueil : l\'« Aperçu » modifiable dessine la grille de l\'Accueil choisi (téléphone ou ordinateur)', () => {
   const settings = code('public/js/screens/home-settings.js');
-  // (deux Accueils, 10 décembre 2026 : l'aperçu suit l'Accueil choisi par
-  // « Téléphone | Ordinateur » ; modifiable sur l'ordinateur lui-même)
-  assert.match(settings, /if \(editingPc\(\)\) return pcEditPart\(home, names\);\s*if \(device === 'pc'\) return pcPreviewPart\(home, names\);/);
-  // Téléphone : la même disposition qu'avant
-  assert.match(settings, /const rows = layoutRows\(tileLayout\(names, fullTiles\(home\)\)\);/);
-  assert.match(settings, /h\('div', \{ class: 'home-preview__grid', 'aria-hidden': 'true' \}/);
-  // Ordinateur : trois colonnes, chaque tuile sur 1, 2 ou 3 colonnes, lu en
-  // une phrase, dessin caché aux lecteurs d'écran
-  assert.match(settings, /const rows = pcRows\(pcTileSpans\(names, home\.widths, PC_COLUMNS\), PC_COLUMNS\);/);
-  assert.match(settings, /h\('div', \{ class: 'home-preview__grid home-preview__grid--pc', 'aria-hidden': 'true' \}/);
+  // (une seule façon de régler les tuiles, 10 décembre 2026 : l'aperçu se
+  // modifie pour les deux Accueils, sur les deux appareils)
+  assert.doesNotMatch(settings, /editingPc|pcEditPart|pcPreviewPart|role: 'img'/);
+  // Téléphone : la même disposition que l'Accueil (tileLayout) ;
+  // ordinateur : trois colonnes, chaque tuile sur exactement 1, 2 ou 3
+  // colonnes (pcTileSpans)
+  assert.match(settings, /const placeTiles = \(home, names\) => \(onPc\(\)\s*\? pcTileSpans\(names, home\.widths, PC_COLUMNS\)\.map\(\(tile\) => \(\{ \.\.\.tile, wide: tile\.span >= 2, cls: spanClasses\(tile\) \}\)\)\s*: tileLayout\(names, fullTiles\(home\)\)\.map\(/);
+  assert.match(settings, /const spoken = onPc\(\) \? pcSpoken\(home, pcRows\(layout, PC_COLUMNS\), PC_COLUMNS\) : phoneSpoken\(home, layout\);|const spoken = onPc\(\) \? pcSpoken\(home, pcRows\(layout, PC_COLUMNS\)\) : phoneSpoken\(home, layout\);/);
   // Chaque tuile sur exactement ses colonnes, plus de tuile étirée
   assert.match(settings, /const spanClasses = \(tile\) => \(tile\.span > 1 \? ` home-preview__tile--span\$\{tile\.span\}` : ''\);/);
   assert.doesNotMatch(settings, /stretched|etireePc/);
   assert.doesNotMatch(settings, /innerHTML|insertAdjacentHTML|style: /);
-  const pcPart = settings.slice(settings.indexOf('const pcPreviewPart'), settings.indexOf('const choiceText'));
-  assert.ok(pcPart.length > 100);
-  assert.doesNotMatch(pcPart, /\.focus\(|scrollTo|scrollIntoView/);
+  const part = settings.slice(settings.indexOf('const previewPart'), settings.indexOf('const choiceText'));
+  assert.ok(part.length > 100);
+  assert.doesNotMatch(part, /scrollTo|scrollIntoView/);
 });
 
 test('textes : l\'« Aperçu » de l\'ordinateur, en français et en anglais', () => {

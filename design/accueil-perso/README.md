@@ -11,6 +11,7 @@ Maquettes validées par le propriétaire le **1er décembre 2026** pour le cadra
 | `planches.mjs` | Assemble les deux planches à partir des captures |
 | `plus/` | « + » dans le titre des tuiles (maquettes validées le 2 décembre 2026, kit 16.59) : planches et captures, voir [`plus/README.md`](plus/README.md) |
 | `appareils/` | Accueil du téléphone et de l'ordinateur séparés, aperçu modifiable sur ordinateur (1 à 3 colonnes, emplacement vide), tuiles « Une liste » et « Une note » (maquettes validées le 10 décembre 2026), voir [`appareils/README.md`](appareils/README.md) |
+| `colonnes/` | Accueil de l'ordinateur : contenu des tuiles de 2 ou 3 colonnes rangé sur autant de colonnes, toutes les tuiles et tous leurs réglages (maquettes du 11 décembre 2026, à valider), voir [`colonnes/README.md`](colonnes/README.md) |
 
 `perso.mjs` puis `planches.mjs` se lancent avec Node et Playwright (installé à part, ce n'est pas une dépendance de Listo) : `node perso.mjs && node planches.mjs`. Rien n'est changé dans le dépôt en dehors de ce dossier.
 

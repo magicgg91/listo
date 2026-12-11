@@ -31,6 +31,7 @@ const PARENTS = {
   twoFactor: 'account',
   claudeConnections: 'account',
   claudeConnection: 'claudeConnections',
+  archives: 'settings',
   trash: 'settings',
   trashTab: 'settings',
   notifications: 'settings',

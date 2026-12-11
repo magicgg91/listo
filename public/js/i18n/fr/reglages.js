@@ -20,6 +20,7 @@ export default {
   'reglages.compte': 'Mon compte',
   'reglages.general': 'Général',
   'reglages.informations': 'Informations',
+  'reglages.archives': 'Archives',
   'reglages.corbeille': 'Corbeille',
   'reglages.administration': 'Administration',
   'reglages.aide': 'Aide',

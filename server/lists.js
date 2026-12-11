@@ -16,6 +16,11 @@
 //   leurs photos, reçoit le temps réel ; toute écriture est refusée (403,
 //   READ_ONLY). Une seule fonction décide : canEdit (plus bas) ;
 // - un Admin n'a aucun droit particulier sur les listes des autres.
+// - liste archivée (migration 65, 11 décembre 2026) : lecture seule pour
+//   TOUT le monde, propriétaire compris (canEdit) ; le propriétaire peut
+//   seulement la désarchiver (« list.archive »), la mettre à la corbeille ou
+//   la dupliquer ; les autres membres peuvent la quitter ou la dupliquer.
+//   Ni modification de la liste, ni partage, ni lien public, ni conversion.
 //
 // Magasin « multi » (étape 6) : une liste de courses dont le magasin est
 // « multi » n'a pas de rayon. Chaque article y a son propre magasin, choisi
@@ -112,6 +117,8 @@ const LIST_NOT_FOUND = 'ops.listeIntrouvable';
 // (l'élément n'existe plus, ou la requête est mal formée).
 const ITEM_NOT_FOUND = 'ops.introuvable';
 const OWNER_ONLY = 'ops.proprietaireSeulement';
+// Écriture refusée sur une liste archivée (pour tout le monde)
+export const ARCHIVED = 'ops.listeArchivee';
 export const READ_ONLY = 'ops.lectureSeule';
 export const OWNER_CANNOT_LEAVE = 'ops.proprietaireNePeutPasQuitter';
 // Priorité ou échéance désactivée par le propriétaire pour cette liste
@@ -199,7 +206,10 @@ const journalAccess = (access) => JOURNAL_ACCESS[access] ?? access;
 // de l'appartenance du compte (owner_id ou list_owner_id, member_access).
 // Le propriétaire a toujours tous les droits ; un membre, seulement en
 // « modification » (contributeur). Jamais d'après ce que dit le téléphone.
+// Liste archivée (archived_at, ou list_archived_at pour un élément) :
+// personne n'écrit, propriétaire compris.
 export function canEdit(user, row) {
+  if (isArchived(row)) return false;
   const ownerId = row.owner_id ?? row.list_owner_id;
   return ownerId === user.id || row.member_access === 'modification';
 }
@@ -211,6 +221,10 @@ export function canEdit(user, row) {
 // Opérations des listes (types qui commencent ainsi) : listes, articles,
 // « Acheté » (« À offrir »), « Souvent ajoutés »
 export const LIST_OPS = ['list.', 'item.', 'gift.', 'habitual.'];
+
+// Liste archivée ? row : une liste (archived_at) ou un élément lu avec sa
+// liste (list_archived_at)
+export const isArchived = (row) => Boolean(row.archived_at ?? row.list_archived_at);
 
 function requireUuid(value, key = 'ops.identifiantInvalide') {
   if (!isUuid(value)) throw new OpError(400, key);
@@ -392,6 +406,7 @@ export function createListService(ctx) {
         lists.for_user_id AS list_for_user_id, lists.for_name AS list_for_name,
         lists.priority_enabled AS list_priority_enabled, lists.due_enabled AS list_due_enabled,
         lists.assign_enabled AS list_assign_enabled, lists.subtasks_enabled AS list_subtasks_enabled,
+        lists.archived_at AS list_archived_at,
         (lists.type = 'shopping' AND COALESCE(stores.is_multi, 0) = 1) AS is_multi
       FROM items
       JOIN lists ON lists.id = items.list_id AND lists.deleted_at IS NULL
@@ -401,7 +416,7 @@ export function createListService(ctx) {
     `),
     // Un article supprimé (pas encore effacé) d'une liste dont le compte est membre
     deletedItemForMember: db.prepare(`
-      SELECT items.*, lists.owner_id AS list_owner_id, list_members.access AS member_access FROM items
+      SELECT items.*, lists.owner_id AS list_owner_id, list_members.access AS member_access, lists.archived_at AS list_archived_at FROM items
       JOIN lists ON lists.id = items.list_id AND lists.deleted_at IS NULL
       JOIN list_members ON list_members.list_id = lists.id AND list_members.user_id = :userId
       WHERE items.id = :itemId AND items.deleted_at IS NOT NULL
@@ -555,12 +570,28 @@ export function createListService(ctx) {
 
   // Écritures : membre ET droit de modification (canEdit), sinon 403. Un
   // non-membre reçoit toujours le même 404 qu'avant (aucune fuite).
+  // Liste archivée : « Cette liste est archivée. » (le même refus pour tous)
   function requireEdit(user, row) {
+    if (isArchived(row)) throw new OpError(403, ARCHIVED);
     if (!canEdit(user, row)) throw new OpError(403, READ_ONLY);
     return row;
   }
   const listForEditor = (user, listId) => requireEdit(user, listForMember(user, listId));
   const itemForEditor = (user, itemId) => requireEdit(user, itemForMember(user, itemId));
+  // Changer la liste elle-même (réglages, partage, conversion) : propriétaire
+  // d'une liste qui n'est pas archivée
+  function listForActiveOwner(user, listId) {
+    const list = listForOwner(user, listId);
+    if (isArchived(list)) throw new OpError(403, ARCHIVED);
+    return list;
+  }
+  // Dupliquer : propriétaire ou contributeur, liste archivée comprise (on
+  // repart d'une ancienne liste ; décision du 11 décembre 2026)
+  function listForCopier(user, listId) {
+    const list = listForMember(user, listId);
+    if (!canEdit(user, { ...list, archived_at: null })) throw new OpError(403, READ_ONLY);
+    return list;
+  }
 
   // L'historique d'un article (toutes ses lignes), sous la forme utilisée par
   // les règles partagées (public/js/history.js)
@@ -961,7 +992,13 @@ export function createListService(ctx) {
       ...(!shopping && store && list.owner_id === user.id ? { keptStore: store } : {}),
       ownerId: list.owner_id,
       isOwner: list.owner_id === user.id,
-      canEdit: canEdit(user, { owner_id: list.owner_id, member_access: mine?.access }),
+      canEdit: canEdit(user, { owner_id: list.owner_id, member_access: mine?.access, archived_at: list.archived_at }),
+      // Archivée (migration 65) : date et prénom de qui l'a archivée ;
+      // canCopy : dupliquer reste permis (propriétaire ou contributeur)
+      archivedAt: list.archived_at ?? null,
+      // « Archivée par » : toujours le propriétaire (seul à pouvoir archiver)
+      ...(list.archived_at ? { archivedBy: q.userName.get(list.owner_id) ?? null, archivedByMe: list.owner_id === user.id } : {}),
+      canCopy: canEdit(user, { owner_id: list.owner_id, member_access: mine?.access }),
       // Priorité et échéance activées pour cette liste (seule une liste de
       // tâches s'en sert ; les autres types les gardent, ignorées)
       priorityEnabled: list.priority_enabled === 1,
@@ -1110,7 +1147,7 @@ export function createListService(ctx) {
     // ni changement de bénéficiaire (l'ancien bénéficiaire verrait d'un coup
     // toutes les réservations).
     'list.update'(user, op) {
-      const list = listForOwner(user, op.listId);
+      const list = listForActiveOwner(user, op.listId);
       if (op.forUserId !== undefined || op.forName !== undefined) {
         throw new OpError(400, 'ops.destinataireFixe');
       }
@@ -1172,6 +1209,33 @@ export function createListService(ctx) {
       // Son lien public s'arrête avec elle
       const share = ctx.shares?.stopForList(list.id);
       if (share) ctx.audit('public_link_stopped', { user: user.username, list: list.id, share: share.id, reason: 'list deleted' });
+      return {};
+    },
+
+    // Archiver ou désarchiver une liste (propriétaire seulement ; décisions
+    // du 11 décembre 2026, migration 65). { listId, archived: true | false }.
+    // Archivée : elle quitte « Listes » chez tous les membres, passe en
+    // lecture seule pour tout le monde et ne compte plus nulle part (Agenda,
+    // Accueil, pastilles, nouveautés, notifications, rappels) ; son lien
+    // public est suspendu (server/shares.js), pas arrêté. Rien n'est effacé.
+    // Désarchivée : tout revient ; les rappels dont le moment est passé
+    // pendant l'archivage ne partent pas (reminders_set_at remis à
+    // maintenant : public/js/reminders.js n'envoie jamais un moment
+    // antérieur). Rejouable sans effet (file d'attente hors ligne). Ni
+    // nouveauté, ni notification ; journal : identifiants seulement.
+    'list.archive'(user, op) {
+      const list = listForOwner(user, op.listId);
+      if (typeof op.archived !== 'boolean') throw new OpError(400, 'ops.archivageInvalide');
+      if (op.archived === isArchived(list)) return {};
+      const now = nowIso();
+      if (op.archived) {
+        db.prepare('UPDATE lists SET archived_at = ?, updated_at = ? WHERE id = ?').run(now, now, list.id);
+      } else {
+        db.prepare('UPDATE lists SET archived_at = NULL, updated_at = ? WHERE id = ?').run(now, list.id);
+        db.prepare('UPDATE items SET reminders_set_at = ? WHERE list_id = ? AND reminders IS NOT NULL AND deleted_at IS NULL').run(now, list.id);
+      }
+      changed(list.id);
+      ctx.audit(op.archived ? 'list_archived' : 'list_unarchived', { user: user.username, list: list.id });
       return {};
     },
 
@@ -1909,7 +1973,7 @@ export function createListService(ctx) {
   // présent sans droit précisé garde le sien. Le propriétaire ne peut pas
   // recevoir de droit (il les a tous).
   function setMembers(user, listId, userIds, access = {}) {
-    const list = listForOwner(user, listId);
+    const list = listForActiveOwner(user, listId);
     // Un invité ne partage jamais ce qu'il possède (l'Admin partage avec lui)
     if (!mayShareOwn(accountRole(user))) throw new OpError(403, 'ops.invitePartageInterdit');
     if (!Array.isArray(userIds) || userIds.length > 50 || !userIds.every((id) => parseId(id))) {
@@ -2009,7 +2073,7 @@ export function createListService(ctx) {
   // devient « Reçu ». Un lien public en cours est arrêté (une liste d'envies
   // n'en a jamais). Aucune réservation n'existe encore.
   function convertToWishes(user, listId, body = {}) {
-    const list = listForOwner(user, listId);
+    const list = listForActiveOwner(user, listId);
     if (isWishList(typeOf(list))) throw new OpError(400, 'ops.dejaEnvies');
     if (body === null || typeof body !== 'object' || Array.isArray(body)) throw new OpError(400, 'ops.demandeInvalide');
     let forUserId = null;
@@ -2090,7 +2154,7 @@ export function createListService(ctx) {
   // noms suit la création d'éléments habituelle (listes de courses).
   // Journal : identifiants seulement, jamais de nom de liste ni de contenu.
   function duplicateList(user, listId, { name, withItems = true } = {}) {
-    const source = listForEditor(user, listId);
+    const source = listForCopier(user, listId);
     if (isWishList(source)) throw new OpError(400, 'ops.enviesNonDupliquees');
     const title = listName(name);
     if (typeof withItems !== 'boolean') throw new OpError(400, 'ops.reglageCopierInvalide');
@@ -2330,7 +2394,7 @@ export function createListService(ctx) {
   return {
     applyOps, myLists, readList, suggestions, changesSince, setMembers, convertToWishes, duplicateList, leaveList, purgeDeleted, directoryFor, news,
     deletedLists, restoreList, purgeList, purgeTrash, activeAisles, activeStoreChoices, activeStores,
-    photoItem, setPhotoDate, nowIso, OpError, listForMember, listForEditor, knownProduct, notes,
+    photoItem, setPhotoDate, nowIso, OpError, listForMember, listForEditor, listForCopier, knownProduct, notes,
   };
 }
 

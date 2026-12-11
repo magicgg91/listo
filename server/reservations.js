@@ -90,11 +90,12 @@ export function createReservationService(ctx) {
   const nowIso = () => new Date(ctx.now()).toISOString();
 
   const q = {
-    // Un souhait (non supprimé) d'une liste (non supprimée) dont le compte est membre
+    // Un souhait (non supprimé) d'une liste (non supprimée ni archivée : plus
+    // de réservation sur une liste archivée, migration 65) dont le compte est membre
     memberItem: db.prepare(`
       SELECT items.id, items.list_id, items.checked, lists.type, lists.owner_id, lists.for_user_id, lists.for_name
       FROM items
-      JOIN lists ON lists.id = items.list_id AND lists.deleted_at IS NULL
+      JOIN lists ON lists.id = items.list_id AND lists.deleted_at IS NULL AND lists.archived_at IS NULL
       JOIN list_members ON list_members.list_id = lists.id AND list_members.user_id = :userId
       WHERE items.id = :itemId AND items.deleted_at IS NULL
     `),
@@ -157,7 +158,7 @@ export function createReservationService(ctx) {
     // Un souhait (non supprimé) de CETTE liste (celle du lien public)
     listItem: db.prepare(`
       SELECT items.id, items.list_id, items.checked FROM items
-      JOIN lists ON lists.id = items.list_id AND lists.deleted_at IS NULL AND lists.type = 'wishes'
+      JOIN lists ON lists.id = items.list_id AND lists.deleted_at IS NULL AND lists.archived_at IS NULL AND lists.type = 'wishes'
       WHERE items.id = ? AND items.list_id = ? AND items.deleted_at IS NULL
     `),
     // État de chaque souhait réservé d'une liste (page publique) : ouvert ou non
@@ -181,7 +182,7 @@ export function createReservationService(ctx) {
         (gift_bought.item_id IS NOT NULL) AS bought
       FROM reservations
       JOIN items ON items.id = reservations.item_id AND items.deleted_at IS NULL
-      JOIN lists ON lists.id = items.list_id AND lists.deleted_at IS NULL AND lists.type = 'wishes'
+      JOIN lists ON lists.id = items.list_id AND lists.deleted_at IS NULL AND lists.archived_at IS NULL AND lists.type = 'wishes'
       JOIN list_members ON list_members.list_id = lists.id AND list_members.user_id = reservations.user_id
       LEFT JOIN gift_bought ON gift_bought.user_id = reservations.user_id AND gift_bought.item_id = reservations.item_id
       WHERE reservations.user_id = ?

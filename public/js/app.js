@@ -21,6 +21,7 @@ import { renderClaudeConsent } from './screens/claude-consent.js';
 import { renderClaudeConnections } from './screens/claude-connections.js';
 import { renderClaudeConnection } from './screens/claude-connection.js';
 import { renderTrash } from './screens/trash-page.js';
+import { renderArchives } from './screens/archives.js';
 import { renderLists } from './screens/lists.js';
 import { renderGifts } from './screens/gifts.js';
 import { renderHome } from './screens/home.js';
@@ -1035,6 +1036,7 @@ function show(route) {
     // Corbeille (24 novembre 2026) : une page, onglets « Listes »,
     // « Notes » et « Projets » (trash-page.js). Onglet inconnu, ou d'une
     // fonction coupée : la Corbeille sans onglet dans l'adresse
+    case 'archives': mount((onLeave) => renderArchives(onLeave)); break;
     case 'trash': mount((onLeave) => renderTrash(null, onLeave)); break;
     case 'trashTab': {
       const tab = askedTrashTab(params.tab, notesOn(app.data.features), projectsOn(app.data.features), shownFeatures().lists, appointmentsOn(app.data, app.user?.role));

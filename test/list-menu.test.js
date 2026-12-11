@@ -21,13 +21,13 @@ const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), '
 test('actions d\'une liste : Modifier, Dupliquer, Partager, Supprimer, dans cet ordre, pour le propriétaire', () => {
   const source = read('public/js/screens/list-actions.js');
   assert.match(source, /const duplicate = \{ icon: 'copy', label: t\('menu\.dupliquer'\), onSelect: \(\) => openDuplicateSheet\(list\) \};/);
-  assert.match(source, /return \[\s*\{ icon: 'pencil', label: t\('menu\.modifier'\), onSelect: \(\) => navigate\('editList', \{ id: list\.id \}\) \},\s*\/\/[^\n]*\n\s*wishes \? null : duplicate,\s*share,\s*mute,\s*pushMute,\s*\{ icon: 'trash', label: t\('menu\.supprimer'\), danger: true, separated: true, onSelect: async \(\) => \{\s*if \(await deleteListWithConfirm\(list\)\) onDeleted\?\.\(\);/);
+  assert.match(source, /return \[\s*\{ icon: 'pencil', label: t\('menu\.modifier'\), onSelect: \(\) => navigate\('editList', \{ id: list\.id \}\) \},\s*\/\/[^\n]*\n\s*wishes \? null : duplicate,\s*share,\s*mute,\s*pushMute,\s*\{ icon: 'archive', label: t\('menu\.archiver'\), onSelect: async \(\) => \{\s*if \(await archiveListWithConfirm\(list\)\) onDeleted\?\.\(\);\s*\} \},\s*\{ icon: 'trash', label: t\('menu\.supprimer'\), danger: true, separated: true, onSelect: async \(\) => \{\s*if \(await deleteListWithConfirm\(list\)\) onDeleted\?\.\(\);/);
   assert.equal(fr['menu.dupliquer'], 'Dupliquer');
   assert.equal(fr['menu.modifier'], 'Modifier');
   assert.equal(fr['partage.menu.partager'], 'Partager');
   assert.equal(fr['menu.supprimer'], 'Supprimer');
   // « Partager » (propriétaire) ou « Personnes » (les autres) : le choix ou la vue des personnes
-  assert.match(source, /const share = \{ \.\.\.shareEntry\(\{ owner: Boolean\(list\.isOwner\) && mayShareOwn\(app\.user\?\.role\) \}\), onSelect: \(\) => openListShare\(list\.id\) \};/);
+  assert.match(source, /const share = \{ \.\.\.shareEntry\(\{ owner: Boolean\(list\.isOwner\) && mayShareOwn\(app\.user\?\.role\) && !isArchivedList\(list\) \}\), onSelect: \(\) => openListShare\(list\.id\) \};/);
   // Les deux menus utilisent cette même fonction (mêmes écrans, même ordre)
   const lists = read('public/js/screens/lists.js');
   const list = read('public/js/screens/list.js');

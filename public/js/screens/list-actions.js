@@ -20,6 +20,12 @@
 // « Masquer les nouveautés » (Nouveautés) et « Couper les notifications »
 // (page Notifications et téléphone) : pour tout membre, juste avant
 // « Supprimer » ou « Quitter ».
+// « Archiver » (propriétaire, 11 décembre 2026) : juste avant « Supprimer »,
+// avec sa confirmation ; la liste disparaît de Listes pour tout le monde et
+// passe en lecture seule (Réglages › Archives). Liste archivée : propriétaire
+// « Dupliquer », « Personnes », « Désarchiver », puis « Supprimer » ; autres
+// membres « Dupliquer » (s'ils pouvaient modifier), « Personnes », puis
+// « Quitter » ; ni « Modifier », ni sourdines (elle ne compte plus nulle part).
 // Chaque action n'est proposée qu'à qui y a droit ; le serveur le revérifie
 // à chaque requête. Aucune action : pas de bouton de menu.
 //
@@ -36,7 +42,7 @@ import { app, refreshData } from '../app.js';
 import { mayShareOwn } from '../access.js';
 import { h, field, errorNote, LABEL_INPUT } from '../dom.js';
 import { navigate } from '../router.js';
-import { canEditList, isListMuted } from '../store.js';
+import { canEditList, canCopyList, isArchivedList, isListMuted } from '../store.js';
 import { confirmDialog, openSheet, toast } from '../ui.js';
 import { itemWords, deleteListText } from '../words.js';
 import { copyName } from '../format.js';
@@ -57,7 +63,8 @@ export function listActions(list, { onDeleted } = {}) {
   const pushMute = pushMuteAction(list);
   // « Partager » (propriétaire) ou « Personnes » (les autres, et un
   // propriétaire invité, qui ne partage jamais : docs/cadrage-comptes.md)
-  const share = { ...shareEntry({ owner: Boolean(list.isOwner) && mayShareOwn(app.user?.role) }), onSelect: () => openListShare(list.id) };
+  const share = { ...shareEntry({ owner: Boolean(list.isOwner) && mayShareOwn(app.user?.role) && !isArchivedList(list) }), onSelect: () => openListShare(list.id) };
+  if (isArchivedList(list)) return archivedActions(list, { duplicate, share, wishes, onDeleted });
   if (!list.isOwner) {
     const canEdit = canEditList(list);
     const leave = { icon: 'logout', label: t('menu.quitter'), danger: true, separated: canEdit, onSelect: async () => {
@@ -80,10 +87,64 @@ export function listActions(list, { onDeleted } = {}) {
     share,
     mute,
     pushMute,
+    { icon: 'archive', label: t('menu.archiver'), onSelect: async () => {
+      if (await archiveListWithConfirm(list)) onDeleted?.();
+    } },
     { icon: 'trash', label: t('menu.supprimer'), danger: true, separated: true, onSelect: async () => {
       if (await deleteListWithConfirm(list)) onDeleted?.();
     } },
   ].filter(Boolean);
+}
+
+// Menu d'une liste archivée (lecture seule pour tout le monde)
+function archivedActions(list, { duplicate, share, wishes, onDeleted }) {
+  const copy = !wishes && canCopyList(list) ? duplicate : null;
+  if (!list.isOwner) {
+    const leave = { icon: 'logout', label: t('menu.quitter'), danger: true, separated: true, onSelect: async () => {
+      if (!(await leaveListWithConfirm(list))) return;
+      const message = t('menu.quitter.fait', { name: list.name });
+      if (!onDeleted) return toast(message, { low: true });
+      onDeleted();
+      setTimeout(() => toast(message, { low: true }), 400);
+    } };
+    return [copy, share, leave].filter(Boolean);
+  }
+  return [
+    copy,
+    share,
+    { icon: 'archive', label: t('menu.desarchiver'), onSelect: () => unarchiveList(list) },
+    { icon: 'trash', label: t('menu.supprimer'), danger: true, separated: true, onSelect: async () => {
+      if (await deleteListWithConfirm(list)) onDeleted?.();
+    } },
+  ].filter(Boolean);
+}
+
+// --- Archiver une liste (propriétaire) ---
+// Confirmation, puis l'archivage tout de suite sur ce téléphone et par la
+// file d'attente (avec ou sans réseau). Le message propose « Annuler », qui
+// désarchive. Renvoie true si la liste a été archivée (la liste ouverte
+// retourne alors à Listes).
+export async function archiveListWithConfirm(list) {
+  const ok = await confirmDialog({
+    title: t('menu.archiver.question', { name: list.name }),
+    text: [t('menu.archiver.texte'), t('menu.archiver.retrouver')],
+    confirmLabel: t('menu.archiver.confirmer'),
+    danger: false,
+  });
+  if (!ok) return false;
+  await actions.archiveList(list.id, true);
+  // Le message s'affiche sur l'écran suivant (Listes) quand la liste était ouverte
+  setTimeout(() => toast(t('menu.archiver.fait', { name: list.name }), {
+    action: t('menu.archiver.annuler'),
+    onAction: () => actions.archiveList(list.id, false),
+  }), 400);
+  return true;
+}
+
+// Désarchiver (propriétaire) : sans confirmation, la liste revient dans Listes
+export async function unarchiveList(list) {
+  await actions.archiveList(list.id, false);
+  toast(t('menu.desarchiver.fait', { name: list.name }), { low: true });
 }
 
 // Sourdine des nouveautés d'une liste, pour moi seulement (sur tous mes

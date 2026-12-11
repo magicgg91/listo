@@ -242,7 +242,7 @@ test('migration 12 : les membres existants gardent la modification ; ensuite, le
   db.close();
   // Redémarrage : la migration 12 s'applique
   db = openDatabase(file);
-  assert.equal(schemaVersion(db), 64);
+  assert.equal(schemaVersion(db), 65);
   assert.deepEqual(db.prepare('SELECT user_id, access FROM list_members ORDER BY user_id').all().map((r) => [r.user_id, r.access]), [[1, 'modification'], [2, 'modification'], [3, 'modification']]);
   db.prepare("INSERT INTO users (username, display_name, password_hash) VALUES ('d', 'd', 'x')").run();
   db.prepare("INSERT INTO list_members (list_id, user_id) VALUES ('l1', 4)").run();
@@ -253,7 +253,7 @@ test('migration 12 : les membres existants gardent la modification ; ensuite, le
   db.prepare('DELETE FROM users WHERE id = 3').run();
   assert.equal(db.prepare('SELECT COUNT(*) FROM list_members').pluck().get(), 3);
   migrate(db); // second démarrage : rien
-  assert.equal(schemaVersion(db), 64);
+  assert.equal(schemaVersion(db), 65);
   db.close();
   fs.rmSync(dir, { recursive: true, force: true });
 });
@@ -261,7 +261,7 @@ test('migration 12 : les membres existants gardent la modification ; ensuite, le
 test('une seule fonction décide : canEdit, utilisée par les opérations, les photos et le mode scan', () => {
   const lists = fs.readFileSync(new URL('../server/lists.js', import.meta.url), 'utf8');
   assert.equal((lists.match(/export function canEdit\(/g) ?? []).length, 1);
-  assert.match(lists, /function requireEdit\(user, row\) \{\s*if \(!canEdit\(user, row\)\) throw new OpError\(403, READ_ONLY\);/);
+  assert.match(lists, /function requireEdit\(user, row\) \{\s*if \(isArchived\(row\)\) throw new OpError\(403, ARCHIVED\);\s*if \(!canEdit\(user, row\)\) throw new OpError\(403, READ_ONLY\);/);
   for (const op of ['list.removeChecked', 'list.uncheckAll', 'item.create']) assert.match(lists, new RegExp(`'${op.replace('.', '\\.')}'\\(user, op\\) \\{\\s*const list = listForEditor\\(`), op);
   for (const op of ['item.update', 'item.check', 'item.delete']) assert.match(lists, new RegExp(`'${op.replace('.', '\\.')}'\\(user, op\\) \\{\\s*const item = itemForEditor\\(`), op);
   assert.match(lists, /if \(!item\) throw new OpError\(404, ITEM_NOT_FOUND\);\s*requireEdit\(user, item\);/);

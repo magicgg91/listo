@@ -7,6 +7,9 @@ export default {
   'ops.introuvable': 'Introuvable, peut-être supprimé entre-temps.',
   'ops.proprietaireSeulement': 'Seul le propriétaire de la liste peut faire cela.',
   'ops.lectureSeule': 'Vous avez un accès en lecture seule à cette liste.',
+  // Liste archivée (migration 65) : lecture seule pour tout le monde
+  'ops.listeArchivee': 'Cette liste est archivée : elle est en lecture seule.',
+  'ops.archivageInvalide': 'Demande d\'archivage invalide.',
   'ops.proprietaireNePeutPasQuitter': 'Le propriétaire ne peut pas quitter sa liste. Supprimez-la à la place.',
 
   // « Vider la corbeille » : demande mal formée

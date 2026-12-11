@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 257,
+      "date": "2026-12-11",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Archiver une liste : son propriétaire peut la ranger sans la supprimer (menu ⋮, « Archiver »). Elle quitte Listes pour tout le monde et passe en lecture seule ; on la retrouve dans Réglages › Archives, où l'on peut la désarchiver.",
+          "en": "Archive a list: its owner can put it away without deleting it (⋮ menu, “Archive”). It leaves Lists for everyone and becomes read-only; you'll find it in Settings › Archives, where you can unarchive it."
+        }
+      ]
+    },
+    {
       "version": 256,
       "date": "2026-12-11",
       "items": [

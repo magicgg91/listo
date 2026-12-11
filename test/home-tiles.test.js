@@ -422,7 +422,7 @@ test('Réglages : « Accueil » en première ligne de « Général » (télépho
   assert.match(settings, /h\('div', \{ class: 'group' \}, homeRow\(\), featuresRow\(\), generalRows\(isAdmin\)\),/);
   assert.match(settings, /h\('div', \{ class: 'group' \}, homeRow\(\), featuresRow\(\), keysRow\(\), generalRows\(isAdmin\)\)/);
   assert.equal(fr['reglages.accueil'], 'Accueil');
-  assert.equal(fr['reglages.accueil.detail'], 'Tuiles affichées, premier écran');
+  assert.equal(fr['reglages.accueil.detail'], 'Tuiles, disposition, premier écran');
   assert.equal(en['reglages.accueil'], 'Home');
 });
 

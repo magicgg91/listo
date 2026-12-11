@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 258,
+      "date": "2026-12-11",
+      "items": [
+        {
+          "kind": "fix",
+          "fr": "Réglages : la ligne « Accueil » décrit maintenant ce qu'on y règle (« Tuiles, disposition, premier écran »).",
+          "en": "Settings: the “Home” row now describes what you set there (“Tiles, layout, first screen”)."
+        }
+      ]
+    },
+    {
       "version": 257,
       "date": "2026-12-11",
       "items": [

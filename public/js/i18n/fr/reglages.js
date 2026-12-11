@@ -54,7 +54,7 @@ export default {
 
   // Réglages › Accueil (screens/home-settings.js ; home-tiles.js)
   'reglages.accueil': 'Accueil',
-  'reglages.accueil.detail': 'Tuiles affichées, premier écran',
+  'reglages.accueil.detail': 'Tuiles, disposition, premier écran',
   'reglages.accueil.ecran': 'Écran d\'accueil',
   'reglages.accueil.afficher': 'Afficher l\'Accueil',
   'reglages.accueil.afficher.oui': 'Le premier écran à l\'ouverture, avec ses tuiles.',

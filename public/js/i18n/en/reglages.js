@@ -53,7 +53,7 @@ export default {
 
   // Réglages › Accueil (screens/home-settings.js ; home-tiles.js)
   'reglages.accueil': 'Home',
-  'reglages.accueil.detail': 'Tiles shown, first screen',
+  'reglages.accueil.detail': 'Tiles, layout, first screen',
   'reglages.accueil.ecran': 'Home screen',
   'reglages.accueil.afficher': 'Show the Home screen',
   'reglages.accueil.afficher.oui': 'The first screen when Listo opens, with its tiles.',

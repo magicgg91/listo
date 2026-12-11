@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 256,
+      "date": "2026-12-11",
+      "items": [
+        {
+          "kind": "fix",
+          "fr": "Réglages › Accueil : une tuile masquée avec l'ancien réglage ne bloque plus son projet, sa liste ou sa note (« Déjà sur une autre tuile »). Ces anciennes tuiles invisibles sont effacées.",
+          "en": "Settings › Home: a tile hidden with the old setting no longer blocks its project, list or note (“Already on another tile”). These old invisible tiles are cleared."
+        }
+      ]
+    },
+    {
       "version": 255,
       "date": "2026-12-11",
       "items": [

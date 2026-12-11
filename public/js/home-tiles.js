@@ -447,8 +447,58 @@ export function homeChangeProblem(change, current = null) {
 // de l'ordre ajoutées à la fin, dans l'ordre de départ ; « Compte » jamais
 // masqué sans la barre de menu sur l'Accueil (tabbar) ; un emplacement
 // vide jamais masqué ; contenu de la tuile « Projets » inconnu : « Mes
-// cartes ».
+// cartes ». Les restes de l'ancien réglage « Tuiles affichées » (retiré le
+// 10 décembre 2026) sont effacés : voir dropHiddenExtras.
 function normalizeLayout(raw, device, tabbar = false) {
+  return dropHiddenExtras(readLayout(raw, device, tabbar));
+}
+
+// Restes de l'ancienne configuration de l'Accueil (11 décembre 2026,
+// demande du propriétaire : « complètement effacer les traces de l'ancienne
+// configuration ») : avant l'aperçu, « Tuiles affichées » masquait aussi les
+// tuiles en plus ; depuis, elles se retirent (« Retirer »), et une tuile
+// masquée gardait sa liste, sa note ou son projet « déjà sur une autre
+// tuile » sans se voir dans l'aperçu.
+// - Une tuile « Une liste » ou « Une note » masquée est effacée.
+// - Une tuile Projets masquée est effacée dès qu'une autre tuile Projets
+//   est affichée (une tuile « Projets » de base masquée : la première
+//   tuile Projets affichée prend son nom « projects », avec son choix, sa
+//   largeur et sa place, comme « Retirer », removeProjectsTileChange).
+// - Toutes masquées : seule la tuile « Projets » de base reste, masquée
+//   (elle revient par « Ajouter », comme avant).
+function dropHiddenExtras(layout) {
+  const hidden = new Set(layout.hidden);
+  const listTiles = Object.fromEntries(Object.entries(layout.listTiles).filter(([name]) => !hidden.has(name)));
+  const noteTiles = Object.fromEntries(Object.entries(layout.noteTiles).filter(([name]) => !hidden.has(name)));
+  const projectsNames = layout.order.filter((name) => baseTile(name) === 'projects');
+  const shownProjects = projectsNames.filter((name) => !hidden.has(name));
+  // (une tuile en plus masquée : effacée ; la tuile de base masquée alors
+  // qu'une autre est affichée : remplacée par la première affichée)
+  const promoted = hidden.has('projects') && shownProjects.length ? shownProjects[0] : null;
+  const projectsTiles = Object.fromEntries(Object.entries(layout.projectsTiles)
+    .filter(([name]) => !hidden.has(name) && name !== promoted));
+  const gone = (name) => (name in layout.listTiles && !(name in listTiles))
+    || (name in layout.noteTiles && !(name in noteTiles))
+    || (name in layout.projectsTiles && !(name in projectsTiles) && name !== promoted)
+    || (name === 'projects' && promoted);
+  if (![...Object.keys(layout.listTiles), ...Object.keys(layout.noteTiles), ...Object.keys(layout.projectsTiles), 'projects'].some(gone)) return layout;
+  const rename = (name) => (name === promoted ? 'projects' : name);
+  const widths = Object.fromEntries(Object.entries(layout.widths)
+    .filter(([name]) => !gone(name)).map(([name, width]) => [rename(name), width]));
+  return {
+    ...layout,
+    order: layout.order.filter((name) => !gone(name)).map(rename),
+    hidden: layout.hidden.filter((name) => !gone(name)).map(rename),
+    projectsTile: promoted ? layout.projectsTiles[promoted] : layout.projectsTile,
+    projectsTiles,
+    widths,
+    listTiles,
+    noteTiles,
+  };
+}
+
+// Disposition lue telle quelle (normalizeLayout, avant le nettoyage)
+function readLayout(raw, device, tabbar) {
   const value = isObject(raw) ? raw : {};
   const layout = {
     projectsTiles: normalizeProjectsTiles(value.projectsTiles),
@@ -805,10 +855,13 @@ export function projectsTileChoice(home, name) {
 }
 
 // Choix pris par les AUTRES tuiles Projets que « name » : { cards, projects,
-// projectIds } (pour griser ces choix dans la feuille de la tuile)
+// projectIds } (pour griser ces choix dans la feuille de la tuile). Une
+// tuile masquée ne prend rien (11 décembre 2026 : elle ne se voit pas dans
+// l'aperçu ; dès qu'une autre tuile Projets est affichée, elle est effacée,
+// dropHiddenExtras).
 export function projectsChoicesTaken(home, name) {
   const value = normalizeHome(home);
-  const others = projectsChoices(value).filter(([other]) => other !== name).map(([, choice]) => choice);
+  const others = projectsChoices(value).filter(([other]) => other !== name && !value.hidden.includes(other)).map(([, choice]) => choice);
   return {
     cards: others.some((choice) => choice.mode === 'cards'),
     projects: others.some((choice) => choice.mode === 'projects'),

@@ -48,12 +48,14 @@ test('règles : six tuiles Projets au plus, noms connus, la tuile de base toujou
   // l'ordre, les masquées ni les largeurs)
   const home = normalizeHome({
     projectsTiles: { projects2: { mode: 'projects' }, projects9: { mode: 'cards' }, projects3: 'x', __proto__: null },
-    order: ['projects3', 'projects2', 'projects9', 'notes'], hidden: ['projects3', 'projects2'], widths: { projects2: 'half', projects3: 'full' },
+    order: ['projects3', 'projects2', 'projects9', 'notes'], hidden: ['projects3'], widths: { projects2: 'half', projects3: 'full' },
   });
   assert.deepEqual(Object.keys(home.projectsTiles), ['projects2']);
   assert.deepEqual(home.order.slice(0, 2), ['projects2', 'notes']);
   assert.ok(!home.order.includes('projects3') && !home.order.includes('projects9'));
-  assert.deepEqual(home.hidden, ['projects2']);
+  assert.deepEqual(home.hidden, []);
+  // (une tuile en plus masquée, reste de l'ancien réglage : effacée,
+  // test/accueil-restes.test.js)
   assert.equal(home.widths.projects2, 'half');
   assert.equal(home.widths.projects3, undefined);
   // Choix inconnu d'une tuile en plus : « Mes cartes » (comme la tuile de base)
@@ -101,22 +103,21 @@ test('règles : ajouter prend le premier choix libre et se place après la derni
 
 // Décision du 10 décembre 2026 : tant qu'il y a plus d'une tuile Projets,
 // la première se retire aussi ; la suivante prend sa place et son nom
-test('règles : retirer la première tuile Projets, la suivante prend sa place (choix, largeur, position, masquée)', () => {
+test('règles : retirer la première tuile Projets, la suivante prend sa place (choix, largeur, position)', () => {
   let home = applyHomeChange(defaultHome(), {
     projectsTile: { mode: 'cards' },
     projectsTiles: { projects2: { mode: 'project', projectId: id(1) }, projects3: { mode: 'projects' } },
     order: ['projects', 'deadlines', 'lists', 'projects3', 'notes', 'gifts', 'account', 'projects2'],
-    hidden: ['projects3'],
     widths: { projects: 'full', projects3: 'half' },
   });
-  // La suivante dans l'ordre (projects3, masquée, en moitié) prend la place
+  // La suivante dans l'ordre (projects3, en moitié) prend la place
   const change = removeProjectsTileChange(home, 'projects');
   assert.equal(homeChangeProblem(change, home), null);
   home = applyHomeChange(home, change);
   assert.deepEqual(home.projectsTile, { mode: 'projects', projectId: null });
   assert.deepEqual(home.projectsTiles, { projects2: { mode: 'project', projectId: id(1) } });
   assert.deepEqual(home.order, ['deadlines', 'lists', 'projects', 'notes', 'gifts', 'account', 'projects2']);
-  assert.deepEqual(home.hidden, ['projects']);
+  assert.deepEqual(home.hidden, []);
   assert.equal(home.widths.projects, 'half');
   assert.equal(home.widths.projects3, undefined);
   // La première est maintenant la dernière de l'ordre : celle d'avant la remplace

@@ -1,0 +1,821 @@
+/* ==========================================================================
+   LISTO — ajustements propres à l'application.
+   Le design (couleurs, composants) est dans listo.css, repris tel quel du kit.
+   Ce fichier ne contient que ce qui sert à « monter » les écrans dans la page :
+   hauteur plein écran, sprite caché, colonnes, quelques espacements.
+   ========================================================================== */
+
+html, body { height: 100%; margin: 0; }
+
+/* Pas de zoom par double appui (décision du 11 novembre 2026) : deux
+   appuis rapides sur des boutons (jours d'une répétition, coches) ne
+   doivent pas agrandir la page. Le pincement reste possible (accessibilité).
+   Posé sur chaque élément, car une zone qui défile (fiche, liste) ne reprend
+   pas la règle de ses parents ; :where() garde une priorité nulle, pour
+   qu'une règle plus précise (balayage d'une ligne : pan-y) l'emporte. */
+:where(*) { touch-action: manipulation; }
+
+/* Un élément masqué (attribut hidden) reste masqué, même si sa classe du kit
+   lui donne un affichage (ex. .note { display: flex }) */
+[hidden] { display: none !important; }
+
+/* Correction du kit : dans listo.css, la règle « .app button { font: inherit;
+   color: inherit } » l'emporte sur les couleurs et graisses prévues pour les
+   boutons (texte bleu nuit sur bouton bleu : contraste insuffisant). On rétablit
+   ici les valeurs des variables du kit (texte blanc en gras sur l'accent en
+   clair, texte sombre sur l'accent clair en sombre, contraste AA). Décision
+   validée par le propriétaire. */
+.app .btn { font-size: var(--text-base); font-weight: 600; line-height: 1.2; }
+.app .btn--primary { color: var(--color-on-accent); }
+.app .btn--danger { color: var(--color-on-danger); }
+.app .btn--danger-outline { color: var(--color-danger-ink); }
+.app .btn[disabled] { color: var(--color-text-2); }
+.app .fab { color: var(--color-on-accent); font-size: var(--text-base); font-weight: 700; }
+.app .toast__action { color: var(--color-inverse-accent); font-weight: 700; }
+.app .suggest__item { font-size: var(--text-item); }
+.app .suggest__item--new { color: var(--color-accent-ink); font-weight: 600; }
+/* Fiche d'une tâche : lignes résumées et sous-pages (Échéance, Se répète,
+   Pour). Dans une sous-page, le reste de la fiche est caché (.is-sub) ;
+   la sous-page prend toute la fenêtre sur ordinateur (.pc-cols, kit 16.94). */
+.subpage:not(.is-current) { display: none; }
+.is-sub > :not(.subpage) { display: none !important; }
+.subpage__bar { display: flex; align-items: center; gap: 4px; margin-left: -10px; }
+.subpage__title { margin: 0; font-size: 20px; font-weight: 700; }
+.subpage__title:focus { outline: none; }
+/* « Rappel personnalisé » dans la sous-page « Échéance » d'une tâche
+   (screens/list.js, kit 16.64) : seule la feuille personnalisée reste */
+.subpage.is-custom > :not(.reminder-sub) { display: none !important; }
+/* Raccourcis de date : trois boutons de même largeur, une ligne (texte un
+   peu plus petit sur les très petits écrans) */
+.due-shortcuts--row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }
+.due-shortcuts--row .btn { padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+@media (max-width: 359px) { .due-shortcuts--row .btn { font-size: var(--text-sm); } }
+/* « Pour » d'une tâche : plusieurs personnes ou chacun son tour, prénoms en
+   pastilles (style .weekdays__opt du kit), sur plusieurs lignes si besoin */
+.people-picker { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
+.people-picker .weekdays__opt { padding: 0 var(--space-2); }
+/* « Souvent ajoutés » : titre de l'encart des suggestions et sa croix (Fermer) */
+.suggest__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); padding: 0 4px 0 var(--space-2); border-bottom: 1px solid var(--color-border); }
+.suggest__title { font-size: var(--text-sm); font-weight: 700; color: var(--color-text-2); }
+/* Lignes de « Souvent ajoutés » : téléphone, la ligne glisse vers la gauche
+   et révèle « Retirer » (même mécanisme que .item.swipe) ; ordinateur,
+   bouton au bout de la ligne, au survol et au clavier */
+.suggest__row { position: relative; display: flex; align-items: stretch; border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
+.suggest__row:last-child { border-bottom: 0; }
+.suggest__row .suggest__item { flex: 1; min-width: 0; border-bottom: 0; background: var(--color-surface); }
+.suggest__row.swipe { touch-action: pan-y; overflow: hidden; }
+.suggest__row.swipe .swipe__slide { align-items: center; padding-right: var(--space-2); }
+.suggest__row.is-swiping .swipe__delete, .suggest__row.is-open .swipe__delete { visibility: visible; }
+.suggest__actions { display: none; align-items: center; padding-right: 8px; }
+.suggest__row:hover .suggest__actions, .suggest__row:focus-within .suggest__actions { display: flex; }
+.app .menu__item { font-size: var(--text-base); }
+.app .menu__item--danger { color: var(--color-danger-ink); }
+.app .tab { color: var(--color-text-2); font-size: var(--text-base); font-weight: 600; }
+.app .tab[aria-selected="true"], .app .tab[aria-current="page"] { color: var(--color-text); }
+.app .segmented__opt { color: var(--color-text-2); font-weight: 600; }
+.app .segmented__opt[aria-checked="true"] { color: var(--color-text); }
+.app .choice__opt { font-weight: 600; }
+.app .radio-row.is-on { font-weight: 700; }
+.app .sync { font-size: var(--text-sm); font-weight: 600; }
+.app .sync--ok { color: var(--color-success-ink); }
+.app .sync--busy { color: var(--color-accent-ink); }
+.app .sync--off { color: var(--color-inverse-text); }
+/* Fond du thème sur <html> et <body> aussi (pas seulement .app) : la zone
+   de sécurité du haut (encoche, îlot dynamique) ne montre jamais une autre
+   couleur, au démarrage, pendant un rebond de défilement ou clavier ouvert */
+html, body { background: var(--color-bg); }
+/* Hauteur réelle de l'écran sur téléphone : hauteur visible mesurée par
+   js/app-height.js (remesurée au retour dans l'application) ; 100dvh si le
+   script n'a pas encore mesuré.
+   L'application est posée sur l'écran (position fixe) : la page elle-même ne
+   défile jamais, seules les zones prévues pour (liste, formulaire, feuille)
+   défilent ; la barre du haut, hors de ces zones, reste donc collée en haut,
+   y compris pendant le rebond de défilement de l'iPhone. Clavier ouvert sur
+   iPhone, quand la zone visible remonte, js/app-height.js pose --app-top (sa
+   position) et --app-h (sa hauteur) : l'application recouvre exactement la
+   zone visible. Ailleurs, --app-top reste 0. Les feuilles, menus et
+   messages se placent par rapport à .app : ils suivent.
+   Marge de sécurité du haut (encoche, îlot dynamique) : la zone de sécurité
+   donnée par le téléphone (0 quand il n'y en a pas besoin). */
+.app {
+  position: fixed;
+  top: var(--app-top, 0px);
+  left: 0;
+  right: 0;
+  height: var(--app-h, 100dvh);
+  padding-top: env(safe-area-inset-top, 0px);
+  /* Téléphone tenu à l'horizontale : l'encoche ou l'îlot dynamique est sur
+     un côté ; le contenu, les fiches et les messages restent à côté (0 en
+     portrait : rien ne change) */
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  overflow: hidden;
+}
+
+/* Zone de sécurité du bas : la page s'affiche aussi sous la barre système
+   d'Android et sous l'indicateur d'accueil de l'iPhone (viewport-fit=cover).
+   Une zone qui défile sans barre en dessous (Administration, onglets sans
+   bouton en bas) garde donc cette place libre, pour que sa dernière ligne ne
+   passe jamais sous la barre. Les barres du bas (.addbar, .footer, .sheet),
+   les messages et le bouton « Nouvelle liste » en tiennent déjà compte. */
+.body:last-child, .body:has(+ .footer[hidden]) { padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px)); }
+
+/* Clavier ouvert sur l'iPhone (data-keyboard="open" sur <html>, posé par
+   js/app-height.js quand l'application recouvre exactement la zone visible
+   au-dessus du clavier) : le trait de l'iPhone est caché derrière le
+   clavier, la marge de sécurité du bas n'a plus de raison d'être (sinon,
+   bande vide d'environ 34 px entre la barre d'ajout et le clavier). Mêmes
+   marges que sans zone de sécurité ; elles reviennent à la fermeture du
+   clavier. */
+html[data-keyboard] .addbar { padding-bottom: 12px; }
+/* Barre d'ajout en verre et loupe d'une liste (16.15) : flottantes, posées
+   à 12 px du bas ; clavier ouvert, sans la marge de sécurité */
+html[data-keyboard] .addbar--glass { bottom: 12px; }
+html[data-keyboard] .addbar.addbar--glass { padding-bottom: 5px; }
+html[data-keyboard] .list-dock { bottom: 12px; }
+html[data-keyboard] .list-dock--high { bottom: 90px; }
+html[data-keyboard] .sheet,
+html[data-keyboard] .footer { padding-bottom: var(--space-3); }
+html[data-keyboard] .body:last-child,
+html[data-keyboard] .body:has(+ .footer[hidden]) { padding-bottom: var(--space-3); }
+html[data-keyboard] .public-foot { padding-bottom: 0; }
+/* « Nouvelle liste » en feuille du bas (kit 16.61) : la feuille reste sans
+   marge en bas, son pied perd la zone de sécurité */
+html[data-keyboard] .sheet:has(> .screen) { padding-bottom: 0; }
+html[data-keyboard] .sheet > .screen > form > .footer { padding-bottom: calc(12px + var(--space-2)); }
+/* Barre de mise en forme d'une note (16.33), posée sur le clavier */
+html[data-keyboard] .note-tools--dock { padding-bottom: 8px; }
+
+/* Sprite d'icônes : présent dans la page, mais invisible */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* Message de chargement au tout premier affichage */
+.boot { margin: auto; padding: var(--space-4); text-align: center; }
+
+/* Un écran occupe toute la hauteur de sa colonne */
+.screen { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+.screen > form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+
+/* Écrans d'accueil (connexion…) : marges du kit */
+.welcome { display: flex; flex-direction: column; gap: var(--space-3); padding: 88px var(--space-1) var(--space-3); }
+.welcome--top { padding-top: var(--space-1); }
+.welcome__head { display: flex; flex-direction: column; gap: var(--space-1); }
+.welcome__fields { display: flex; flex-direction: column; gap: var(--space-2); }
+.welcome .display + .muted { font-size: var(--text-item); }
+.welcome .btn--ghost { align-self: flex-start; }
+
+/* Un texte d'étape (« Étape 1 sur 2 ») */
+.step { font-weight: 700; color: var(--color-text-2); }
+
+/* Contenu centré (QR code) */
+.center { display: flex; justify-content: center; }
+.qr img { width: 160px; height: 160px; image-rendering: pixelated; }
+
+/* Clé 2FA à recopier */
+.secret-key { display: flex; align-items: center; gap: var(--space-1); padding: 12px var(--space-2); }
+.secret-key__value { font: 700 var(--text-lg) var(--font-mono); letter-spacing: 0.08em; overflow-wrap: anywhere; }
+
+.sync { border: 1px solid var(--color-border); }
+button.sync { cursor: pointer; }
+
+/* Listes de cartes (Mes listes) */
+/* Pas de marge en bas : la zone qui défile garde déjà la place du bandeau
+   du bas et de la loupe (règle .shell__col--tabs plus bas). L'ancienne
+   marge de 112 px (pour l'ancien bouton « Nouvelle liste » en bas)
+   s'ajoutait à celle-ci et laissait un grand vide sous la dernière carte. */
+.cards { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-1) var(--space-2) 0; }
+
+/* Note d'un article : le champ grandit avec le texte (field-sizing, iOS 26.2
+   et après ; avant, il garde sa hauteur et défile comme aujourd'hui), de
+   88 px (vide : rien ne change) à environ 10 lignes, puis il défile */
+.input--area { field-sizing: content; max-height: 260px; }
+
+/* Formulaires en pleine page (nouvelle liste, mot de passe…) */
+.form-body { display: flex; flex-direction: column; gap: var(--space-3); }
+.choice__opt { color: inherit; }
+.share { overflow: hidden; }
+.share__hint { margin-left: auto; font-size: var(--text-sm); color: var(--color-text-2); }
+
+/* Fiche d'une tâche : l'heure (champ qui ouvre le sélecteur du téléphone) et
+   « Effacer » sur la même ligne (heure d'échéance, 11 novembre 2026) */
+.time-row { display: flex; align-items: center; gap: var(--space-1); }
+.time-row .due-picker { flex: 1; min-width: 0; }
+
+/* Réglages : valeur à droite d'une ligne (« Version 536d95c » sur « À propos »),
+   avant le chevron
+   (sur un petit écran, c'est la valeur qui se réduit, jamais le titre) */
+.row__end { display: flex; flex: 0 1 auto; min-width: 0; align-items: center; gap: var(--space-1); }
+.row__end > .icon { flex: none; }
+.row__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-2); font-size: var(--text-sm); white-space: nowrap; }
+.row:has(> .row__end) .row__title { white-space: nowrap; }
+
+/* « Mon compte » : « Se déconnecter » tout en bas, séparé des blocs */
+.account__logout { margin: var(--space-3) var(--space-2) 0; }
+.app--pc .account__logout .btn { width: auto; }
+
+/* « Échéances » : choix « Toutes / Les miennes » (attribution, 11 novembre
+   2026), sous la barre du haut sur le téléphone, dans la barre d'outils
+   sur ordinateur */
+.deadlines-scope { margin: 0 var(--space-2) var(--space-1); }
+.app--pc .deadlines-scope { flex: none; margin: 0; width: auto; }
+.deadlines-scope .segmented__opt { white-space: nowrap; }
+.app--pc .deadlines-scope .segmented__opt { padding: 0 16px; }
+
+/* Feuille du bas : défilement si le contenu est long, de haut en bas
+   seulement. Sans overflow-x, un défilement vertical rend aussi possible le
+   défilement de côté : sur iPhone, la fiche glissait de gauche à droite
+   (constat du 11 novembre 2026). */
+.sheet { overflow-y: auto; overflow-x: hidden; }
+/* « Partager la note » sur le téléphone (feuille du bas, 23 novembre 2026) :
+   la rangée « Ajouter » passe sur deux lignes ; sans ceci, la feuille (une
+   colonne flexible qui défile) la tassait à sa hauteur minimale (56 px) et
+   le bouton « Ajouter » passait sur le titre « Lien public ». .sheet__keep :
+   un enfant de la feuille qui garde toujours sa hauteur */
+.sheet > .sheet__keep { flex-shrink: 0; }
+/* Les vrais champs de date et de choix posés, invisibles, sur l'échéance et
+   sur « Se répète » : jamais plus larges que leur case (Safari sur iPhone
+   leur donne sinon une largeur minimale à lui) */
+.due-picker__input { box-sizing: border-box; min-width: 0; max-width: 100%; }
+.sheet .group { margin: 0; }
+.sheet__actions { display: flex; flex-direction: column; gap: var(--space-1); }
+
+/* Administration */
+.admin-list { padding-top: var(--space-1); }
+.manage__actions { display: flex; align-items: center; gap: 2px; }
+.manage.is-editing { gap: var(--space-1); padding-right: var(--space-1); background: var(--color-accent-soft); }
+.manage.is-editing .input { height: 48px; }
+
+/* Message d'erreur général d'un formulaire */
+.form-error { margin: 0; }
+
+/* Barre du bas d'une liste : champ d'ajout. Les toasts s'affichent au-dessus. */
+.toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.toast--low { bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px)); }
+html[data-keyboard] .toast { bottom: 96px; }
+html[data-keyboard] .toast--low { bottom: var(--space-3); }
+/* Ordinateur, fiche ouverte dans sa grande fenêtre : le message se pose
+   tout en bas, sous la fenêtre (.toast--under, kit 16.94, classe posée
+   par toast() de ui.js) */
+
+/* Ordinateur : le bouton Retour vers « Mes listes » est inutile (colonne de gauche) */
+@media (min-width: 1024px) {
+  .mobile-only { display: none; }
+  .shell__side .fab { display: none; }
+}
+@media (max-width: 1023.98px) {
+  .desktop-only { display: none; }
+}
+
+/* Élément masqué visuellement mais lu par les lecteurs d'écran */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Lettres des boutons de mise en forme des notes (« H1 », « 1. », « ab »),
+   dessinées comme des icônes : le nom lu du bouton reste « Titre »
+   (note-toolbar.js, audit A11Y-01) */
+.note-tool [data-glyph]::before { content: attr(data-glyph); }
+
+/* Type de liste : trois cartes de même largeur sur une seule ligne, même à
+   320 px (icône au-dessus, libellé centré dessous, qui ne déborde pas) */
+.choice--row .choice__opt { flex: 1 1 0; min-width: 0; align-items: center; padding-inline: 6px; text-align: center; overflow-wrap: anywhere; }
+.choice--row .choice__opt[aria-checked="true"] { padding-inline: 5px; }
+.choice--row .choice__opt .icon-end { top: 6px; right: 6px; }
+
+/* Le champ d'ajout a déjà son propre cadre bleu quand il est actif : pas de
+   second contour autour du texte */
+.app .addbar__input:focus-visible { outline: none; }
+/* Onglets de l'Administration : une navigation (aria-current="page", voir
+   admin.js), même aspect que l'onglet choisi du kit (.tab[aria-selected]) */
+.tab[aria-current="page"] { border-bottom-color: var(--color-accent); color: var(--color-text); }
+/* « Aller au contenu » (ordinateur, app.js) : hors de l'écran tant qu'il n'a
+   pas le focus clavier, puis en haut à gauche, par-dessus le menu */
+.skip-link { position: absolute; left: -10000px; top: 12px; z-index: 30; min-height: var(--tap-min); padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-on-accent); font-weight: 700; }
+.skip-link:focus { left: 12px; }
+/* Contraste élevé de Windows (ordinateur) : les ombres disparaissent, et
+   avec elles le signe du champ qui a le curseur ; un contour système le
+   remplace. Sans effet ailleurs. */
+@media (forced-colors: active) {
+  .input:focus, .addbar__field:focus-within, .searchfield:focus-within { outline: 2px solid Highlight; outline-offset: 1px; }
+}
+/* Titre d'un écran qui reçoit le focus après un changement d'écran (app.js,
+   pour les lecteurs d'écran ; marqué data-screen-focus jusqu'à ce qu'il le
+   perde) : ce n'est pas un bouton, aucun contour */
+.app h1[data-screen-focus]:focus { outline: none; }
+
+/* Zone qui défile : en colonne, pour qu'un message « vide » soit centré */
+.scroll { display: flex; flex-direction: column; }
+
+/* Choix dans une longue liste (rayons, magasins) : seule la liste défile,
+   le titre et le bouton restent visibles */
+.picker { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.sheet:has(.picker) { overflow: hidden; }
+
+/* Réglages : groupe avec marge intérieure (carte du compte : section 16.7 de listo.css) */
+.group--pad { padding: 12px; }
+.body > .section-title:first-child { margin-top: var(--space-1); }
+.row__icon .icon, .row > .icon { flex: none; }
+.row > .icon:last-child { color: var(--color-text-2); }
+/* Nom lu complété (speakAs, dom.js, audit A11Y-01) : le texte caché
+   .speak-as est ajouté en dernier ; la flèche « › » juste avant lui garde
+   sa couleur de flèche */
+.row > .icon:has(+ .speak-as:last-child),
+.account--link > .icon:has(+ .speak-as:last-child) { flex: none; color: var(--color-text-2); }
+.body:has(> .group) { padding-left: 0; padding-right: 0; }
+/* Contenu placé sous une carte, dans un écran de cartes (marges de la carte) :
+   état expliqué et notification test de l'écran Notifications */
+.group-after { margin: var(--space-2) var(--space-2) 0; }
+.group-after > [role="status"]:empty { display: none; }
+
+/* Administration : ajout en tête de liste, renommage sur place */
+.add-inline--flush { padding: var(--space-1) var(--space-2) var(--space-2); }
+.btn--add { min-height: 52px; }
+.manage__edit { display: flex; align-items: center; gap: var(--space-1); }
+.manage__edit .input { flex: 1; min-width: 0; }
+.btn--edit { width: 48px; min-height: 48px; }
+.manage .switch { margin-right: var(--space-1); }
+.row .avatar { flex: none; }
+.row--menu .icon { flex: none; }
+.toggle-row { display: flex; align-items: center; gap: var(--space-2); padding: 12px var(--space-2); }
+.admin-list { padding-left: 0; padding-right: 0; }
+.admin-list > .empty__text { padding: 0 var(--space-2); }
+
+/* Hors ligne : partage d'une liste grisé (il demande le serveur) */
+.share.is-off { opacity: 0.55; }
+/* Personne grisée dans « Partager » : elle n'utilise pas les notes (ou les
+   projets), l'Admin ne les lui a pas autorisés (docs/cadrage-comptes.md
+   7.3) ; la phrase sous le prénom le dit (jamais la couleur seule) */
+.share__person.is-off .row__title { color: var(--color-text-2); }
+.share__person.is-off .tick { opacity: 0.45; }
+.share__person.is-off .tick-row { cursor: not-allowed; }
+/* « Fonctions autorisées » dans « Nouveau compte » (maquette design/comptes
+   nouveau-compte-1) : la carte des interrupteurs, sans marges, sous le
+   libellé du champ */
+.acct-allowed .group { margin: 0; }
+
+/* Bandeau « Nouvelle version disponible » (voir freshness.js) : composant
+   .note du kit, posé en haut de l'écran, au-dessus de la barre de titre ; il
+   ne recouvre rien (la barre d'ajout reste visible en bas) */
+.update-banner { flex: none; align-items: center; margin: var(--space-1) var(--space-2) 0; padding-top: 6px; padding-bottom: 6px; }
+
+/* Sélecteur de thème (Mon compte) : avec un texte agrandi, la place manque
+   pour « Clair · Sombre · Auto » sur une ligne ; chaque choix peut alors
+   passer l'icône au-dessus du mot au lieu de déborder de l'écran */
+.segmented__opt { min-width: 0; flex-wrap: wrap; text-align: center; }
+
+/* Article tout juste ajouté (liste de courses) : brève mise en évidence, le
+   fond accentué du kit s'efface en 1,6 s. Sans animation si le téléphone
+   demande moins de mouvements. */
+.item.item--added { animation: item-added 1.6s ease-out; }
+@keyframes item-added { from { background: var(--color-accent-soft); } }
+@media (prefers-reduced-motion: reduce) { .item.item--added { animation: none; } }
+
+/* Fiche d'un article : aide courte à côté du titre d'un champ, en texte
+   discret ; champ et bouton sur une même ligne (Code-barres : champ avec sa
+   croix, puis le bouton de scan) */
+.field__aside { font-size: 0.93em; font-weight: 400; color: var(--color-text-2); }
+.field__row { display: flex; align-items: center; gap: var(--space-1); }
+.field__row .input-wrap, .field__row > .input { flex: 1; min-width: 0; }
+
+/* Fiche d'un article : en-tête avec les boutons-icônes (poubelle, espace,
+   coche « Enregistrer » pleine, croix), toujours visible quand la feuille
+   défile ; le titre tient sur une ligne et se tronque si la place manque */
+.sheet__head--tools { position: sticky; top: calc(-1 * var(--space-1)); z-index: 2; margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0; padding: var(--space-1) var(--space-2); background: var(--color-surface); }
+.sheet__heading { flex: 1; min-width: 0; }
+.sheet__head--tools .sheet__title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sheet__tools { display: flex; flex: none; align-items: center; gap: var(--space-0); }
+.sheet__delete { margin-right: var(--space-2); }
+.icon-btn--danger { color: var(--color-danger-ink); }
+.icon-btn--primary { background: var(--color-accent); color: var(--color-on-accent); }
+.icon-btn--primary:active { background: var(--color-accent); opacity: 0.85; }
+.icon-btn:disabled { opacity: 0.45; }
+
+/* Glissement d'une ligne vers la gauche (raccourci « Supprimer ») : le
+   contenu (.swipe__slide) suit le doigt et révèle derrière lui la zone rouge
+   .swipe__delete (icône ET texte « Supprimer »), visible seulement pendant
+   le glissement ou quand la ligne est ouverte. Défilement vertical gardé. */
+.item.swipe { position: relative; padding-right: 0; touch-action: pan-y; }
+.swipe__slide { position: relative; z-index: 1; display: flex; flex: 1; align-items: stretch; min-width: 0; padding-right: var(--space-2); background: inherit; transition: transform var(--dur-fast) var(--ease); }
+.swipe__slide--moving { transition: none; }
+.swipe__delete { position: absolute; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 104px; min-height: var(--tap-min); padding: 0; border: 0; background: var(--color-danger); color: var(--color-on-danger); font-size: var(--text-sm); font-weight: 700; visibility: hidden; }
+.item.is-swiping .swipe__delete, .item.is-open .swipe__delete { visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .swipe__slide { transition: none; } }
+
+/* Carte de « Mes listes » avec le bouton « ⋯ » (actions de la liste) posé
+   dans son coin haut droit, à côté du lien (jamais dedans) ; le nom et l'heure
+   lui laissent la place. Menu : trait avant une action séparée. */
+.list-card-wrap { position: relative; }
+.list-card-wrap .list-card__head { padding-right: 36px; }
+.list-card__menu { position: absolute; top: 6px; right: 4px; color: var(--color-text-2); }
+.menu__sep { height: 1px; margin: var(--space-0) 12px; background: var(--color-border); }
+
+/* Feuille « Partager avec des personnes » (share-picker.js, autrefois
+   fenêtre « Partager avec » du formulaire de liste) : une ligne par
+   personne, cochée ou non */
+.share__person { border-bottom: 1px solid var(--color-border); }
+.share__person:last-child { border-bottom: 0; }
+.share__person .tick-row { border-bottom: 0; }
+/* Une ligne par personne (case, pastille,
+   prénom, puis son droit « Modifier / Lire » au bout de la ligne ; place
+   réservée quand la personne n'est pas cochée). Le prénom passe à la ligne
+   plutôt que d'être coupé. */
+.share__person { display: flex; align-items: center; gap: var(--space-1); }
+.share__person .tick-row { flex: 1; min-width: 0; padding: 0; gap: var(--space-1); }
+.share__name { overflow-wrap: break-word; hyphens: auto; }
+.share__access { flex: none; gap: 2px; padding: 2px; }
+.share__access .segmented__opt { flex: none; min-width: var(--tap-min); padding: 0 6px; }
+.share__access.is-off { visibility: hidden; }
+/* Choix « Partager « Maison » » (share-panel.js, 24 novembre 2026) : deux
+   lignes (icône, titre, état actuel, chevron) dans un groupe, puis une
+   phrase. Le lien actif : son état en vert, et toujours écrit (« Lien
+   actif · … » : jamais la couleur seule). Le groupe garde sa hauteur dans
+   la feuille du bas (sheet__keep). */
+.share-choice { margin: 0 0 var(--space-1); }
+.share-choice__row { gap: 14px; min-height: 72px; cursor: pointer; }
+.share-choice__row > .icon { flex: none; color: var(--color-text-2); }
+.share-choice__on { color: var(--color-success-ink); }
+.share-choice__hint { margin: 4px 4px var(--space-1); font-size: var(--text-sm); color: var(--color-text-2); }
+/* « Personnes » (les autres membres) : qui partage, en lecture */
+.share-view { margin: 0; padding: 0; list-style: none; }
+
+/* Liste en lecture seule : bandeau sous la barre du haut (.readonly-banner,
+   section 16.4), pastille sur la carte de « Mes listes », valeurs en texte
+   dans la fiche à consulter */
+.list-card__left .chip--readonly { height: 22px; padding: 0 8px; }
+.field__value { margin: 0; font-size: var(--text-base); overflow-wrap: anywhere; white-space: pre-line; }
+
+/* Priorité et échéance d'une liste (formulaire de liste) : deux
+   .toggle-row dans une carte, séparées par un trait */
+.list-options { overflow: hidden; }
+.list-options .toggle-row + .toggle-row { border-top: 1px solid var(--color-border); }
+
+/* Liste tout juste créée par « Dupliquer la liste » : sa carte de « Mes
+   listes » est brièvement mise en évidence (même effet qu'un article ajouté) */
+.list-card.list-card--fresh { animation: item-added 1.6s ease-out; }
+@media (prefers-reduced-motion: reduce) { .list-card.list-card--fresh { animation: none; } }
+
+/* « Nouveau rayon… » / « Nouveau magasin… » : dernière ligne d'un choix de
+   rayon ou de magasin (create-reference.js), séparée des choix par un trait */
+.picker__new { border-top: 1px solid var(--color-border); color: var(--color-accent-ink); font-weight: 600; }
+.picker__new .icon { color: var(--color-accent-ink); }
+
+/* Icône d'une liste (formulaire de liste) : grille de choix, cases de 44 px
+   au moins (rôle radio). L'icône choisie est entourée ET marquée d'une
+   petite coche dans son coin (jamais la couleur seule). */
+.icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tap-min), 1fr)); gap: 6px; }
+.icon-grid__opt { position: relative; display: grid; place-items: center; min-width: var(--tap-min); min-height: var(--tap-min); padding: 0; border: 1px solid var(--color-control); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); }
+.icon-grid__opt[aria-checked="true"] { border: 2px solid var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.icon-grid__check { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); }
+.icon-grid__check .icon { width: 14px; height: 14px; stroke-width: 3; }
+/* Fenêtre de choix : première case « Par défaut » (icône du type), sur
+   toute la largeur, avec son texte */
+.icon-grid__opt--default { grid-column: 1 / -1; display: flex; justify-content: center; gap: var(--space-1); font-weight: 600; }
+
+/* En-tête d'une liste : son icône juste avant le titre, discrète (couleur
+   secondaire, 20 px) ; le titre garde ses points de suspension */
+.topbar__head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.topbar__head .topbar__title { min-width: 0; }
+.topbar__icon { display: inline-flex; flex: none; color: var(--color-text-2); }
+.topbar__icon:empty { display: none; }
+
+/* Carte compacte de « Mes listes » (lists.js) : ligne 1, icône de la liste,
+   titre (deux lignes au besoin) et heure, alignées sur la première ligne du
+   titre (deux lignes au plus, puis « … » : le nom entier reste lu par les
+   lecteurs d'écran) ; ligne 2, compteur « X/Y » (chiffres alignés) et
+   pastille « Lecture seule » à gauche, symbole du lien public collé aux
+   pastilles des personnes à droite. */
+.list-card__head { align-items: flex-start; }
+.list-card__icon { display: inline-flex; align-items: center; flex: none; height: calc(var(--text-lg) * var(--lh-tight)); color: var(--color-accent-ink); }
+.list-card__head .list-card__name { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
+.list-card__head .list-card__time { line-height: calc(var(--text-lg) * var(--lh-tight)); }
+.list-card__foot { gap: var(--space-1); margin-top: 10px; }
+.list-card__left { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
+.list-card__count--progress { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.list-card__people { display: flex; flex: none; align-items: center; gap: 6px; }
+.list-card__link { display: inline-flex; color: var(--color-text-2); }
+
+/* Onglets de l'Administration : si la place manque (petit écran, texte
+   agrandi), la barre défile de côté au lieu de déborder de l'écran ; aucun
+   libellé n'est coupé. L'onglet actif est ramené en vue (admin.js). */
+.tabs { overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: 1 0 auto; white-space: nowrap; }
+/* Très petit écran (320 px, ou zoom à 400 % sur ordinateur ; audit
+   A11Y-02) : onglets plus serrés et texte un cran plus petit, pour que les
+   onglets de l'Administration tiennent sans défiler (le défilement
+   reste possible avec un texte agrandi) */
+@media (max-width: 359px) {
+  .tabs:not(.tabs--sub) .tab { padding: 0 2px; font-size: var(--text-sm); }
+}
+/* Corbeille (trash-page.js, 24 novembre 2026) : les onglets de
+   l'Administration, deux de même largeur quel que soit leur nombre
+   (« Listes », « Notes (2) ») ; la phrase de l'onglet ne colle pas à leur
+   trait */
+.trash-tabs .tab { flex: 1 1 0; }
+.trash-tabs + .body--flush { padding-top: var(--space-2); }
+
+/* Administration, onglet « Courses » : choix Magasins / Rayons / Articles,
+   même composant que les onglets (.tabs, .tab), en plus petit ; 44 px de
+   haut, le choix actif souligné ET plus foncé (jamais la couleur seule) */
+.tabs--sub { padding: 0 var(--space-2); }
+.tabs--sub .tab { min-height: var(--tap-min); font-size: var(--text-sm); }
+
+/* Page « Aide » (help.js) : le guide numéroté. Chapitres repliables (même
+   composant que les groupes d'une liste), sections en cartes ; « Qui peut
+   quoi » et les tableaux en blocs empilés (lisibles à 320 px) ; oui / non
+   en icône ET en texte, jamais la couleur seule. Bouton « Sommaire »
+   flottant (.fab) : le bas de la page garde la place de ce bouton. */
+.help-screen { position: relative; }
+/* Pas de marge en haut : l'en-tête collé d'un chapitre touche la barre du haut (rien ne défile au-dessus) */
+.help { padding-top: 0; padding-bottom: calc(var(--help-fab) * 3 + 12px * 2 + var(--space-3) * 2 + env(safe-area-inset-bottom, 0px)); }
+.help-who__row { padding: 12px var(--space-2); border-bottom: 1px solid var(--color-border); }
+.help-who__row:last-child { border-bottom: 0; }
+.help-who__action { margin: 0 0 8px; font-weight: 600; }
+.help-who__roles { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.help-who__role { height: 26px; padding: 0 8px; }
+.help-who__role--yes { background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.help-who__role--no { background: transparent; border: 1px dashed var(--color-control); color: var(--color-text-2); }
+.help-who { margin: var(--space-1) 0; }
+.help__note { margin: var(--space-1) var(--space-1) 0; font-size: var(--text-sm); color: var(--color-text-2); }
+.help__part { margin-top: 4px; }
+.help__part:first-child { margin-top: var(--space-0); }
+.help__part h2:focus, .help__title:focus, .topbar__title:focus { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.help__section { display: flex; flex-direction: column; gap: var(--space-1); }
+.help__topic { padding: 12px var(--space-2); overflow-wrap: anywhere; }
+/* Après un saut, le titre s'arrête sous l'en-tête collé du chapitre (.aisle : 44 px au moins) */
+.help__title { margin: 0 0 6px; font-size: var(--text-base); font-weight: 700; scroll-margin-top: calc(var(--tap-min) + var(--space-3)); }
+.help__sub { margin: 10px 0 4px; font-size: var(--text-base); font-weight: 600; }
+.help__server { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: var(--text-sm); color: var(--color-text-2); }
+.help__section > .help__server { margin: 0 var(--space-1); }
+.help__text { margin: 0 0 6px; }
+.help__text:last-child { margin-bottom: 0; }
+.help__list { margin: 0 0 6px; padding-left: 1.2em; list-style: disc; }
+.help__list--steps { list-style: decimal; }
+.help__list:last-child { margin-bottom: 0; }
+.help__list li + li { margin-top: 4px; }
+/* Commandes : retour à la ligne plutôt qu'un défilement de côté (téléphone) */
+.help__code { margin: 0 0 6px; padding: 10px 12px; overflow-x: auto; border-radius: var(--radius-sm); background: var(--color-bg); font-family: var(--font-mono); font-size: var(--text-sm); white-space: break-spaces; overflow-wrap: anywhere; }
+.help__code-inline { padding: 0 3px; border-radius: 4px; background: var(--color-bg); font-family: var(--font-mono); font-size: 0.92em; overflow-wrap: anywhere; }
+.help__ref { color: var(--color-accent-ink); text-decoration: underline; }
+.help__note-box { margin: 0 0 6px; }
+.help__note-box p { margin: 0; }
+.help-table { display: flex; flex-direction: column; margin: 0 0 6px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+.help-table__row { padding: 8px 12px; border-bottom: 1px solid var(--color-border); }
+.help-table__row:last-child { border-bottom: 0; }
+.help-table__key { margin: 0 0 2px; font-weight: 600; }
+.help-table__cell { margin: 0; font-size: var(--text-sm); }
+.help-table__head { color: var(--color-text-2); }
+/* Boutons flottants du guide (application et site) : trois ronds de même
+   taille, icône seule, en pile en bas à droite, au-dessus de la zone de
+   sécurité ; de bas en haut : Sommaire, Recherche, Retour en haut (ce
+   dernier après un certain défilement). Cibles de 48 px (44 au moins).
+   Info-bulle (data-tip) au survol et au focus, seulement avec une souris. */
+.help-screen, .site, .help-fabs { --help-fab: 48px; }
+.help-fabs { position: absolute; right: var(--space-2); bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.help-fab { position: relative; display: grid; place-items: center; width: var(--help-fab); height: var(--help-fab); padding: 0; border: 0; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); box-shadow: var(--shadow-fab); }
+.help-fab[hidden] { display: none; }
+.help-fab:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.help-fab[aria-expanded="true"] { background: var(--color-accent-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .help-fab::after { content: attr(data-tip); position: absolute; right: calc(100% + 10px); top: 50%; display: none; padding: 6px 10px; border-radius: 8px; background: var(--color-inverse-bg); color: var(--color-inverse-text); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; transform: translateY(-50%); box-shadow: var(--shadow-pop); pointer-events: none; }
+  .help-fab:hover::after, .help-fab:focus-visible::after { display: block; }
+}
+/* Recherche dans le guide : barre ouverte par la loupe, collée sous la barre
+   du haut (hors de la zone qui défile) : le champ du kit (.searchfield,
+   48 px), « Fermer la recherche », le compteur annoncé dessous ; un message
+   quand rien n'est trouvé */
+.help-search { display: flex; flex-direction: column; gap: 4px; padding: var(--space-1) 0; }
+.help-search--bar { flex: none; padding: 0 var(--space-2) var(--space-1); border-bottom: 1px solid var(--color-border); background: var(--color-bg); }
+.help-search--bar[hidden] { display: none; }
+.help-search__row { display: flex; align-items: center; gap: var(--space-0); }
+.help-search .help-search__row .searchfield { flex: 1; min-width: 0; }
+/* Dans une colonne, « flex: 1 » du champ du kit écraserait sa hauteur de 48 px */
+.help-search .searchfield { flex: none; }
+.help-search__status { margin: 0 var(--space-1); min-height: 1.4em; font-size: var(--text-sm); color: var(--color-text-2); }
+.help-search__status:empty { min-height: 0; }
+.help-search__empty { padding: var(--space-3) var(--space-2); }
+/* Feuille « Sommaire » : deux niveaux, entrées de 44 px ; la section en
+   cours a une flèche ET un texte en gras (pas seulement une couleur) */
+.help-toc { display: flex; flex-direction: column; padding-bottom: var(--space-2); }
+.help-toc__list { margin: 0; padding: 0; list-style: none; }
+.help-toc__entry { display: flex; align-items: center; gap: 6px; width: 100%; min-height: var(--tap-min); padding: 6px var(--space-1); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text); font: inherit; text-align: left; }
+.help-toc__entry--1 { font-weight: 700; }
+.help-toc__entry.is-current { background: var(--color-accent-soft); color: var(--color-accent-ink); font-weight: 700; }
+.help-toc__top { color: var(--color-accent-ink); font-weight: 600; }
+/* Chapitres du sommaire : boutons qui déplient leurs sections (un seul à la
+   fois), chevron qui tourne comme celui des groupes */
+.help-toc__chapter > .icon { flex: none; transition: transform 160ms var(--ease); }
+.help-toc__chapter[aria-expanded="false"] > .icon { transform: rotate(-90deg); }
+.help-toc__list--sub { padding-left: calc(var(--space-2) + 20px); }
+
+/* Recherche (search-row.js, section 16.12 de listo.css) */
+/* Champ de type « search » : ni la croix ni l'arrondi du navigateur (la
+   croix « Effacer la saisie » est un vrai bouton de 44 px) */
+.searchfield__input { -webkit-appearance: none; appearance: none; }
+/* Le champ a déjà son cadre bleu quand il est actif : pas de second contour */
+.app .searchfield__input:focus-visible { outline: none; }
+.searchfield__input::-webkit-search-cancel-button, .searchfield__input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+.searchfield > .icon { flex: none; }
+/* Nombre de résultats, en tête des résultats */
+.scroll > .search-meta { flex: none; padding: 0 var(--space-2) var(--space-1); }
+.scroll > .search-meta:empty { padding: 0; }
+
+/* Fiche d'un article de la page du lien public (public.js) : la feuille ne
+   dépasse jamais la zone visible (94 % de .app, dont la hauteur suit la
+   barre d'adresse : --app-h mesurée, sinon 100dvh) ; l'en-tête (titre,
+   croix) reste en haut ; seul le contenu défile, à l'intérieur, sans faire
+   défiler la page derrière. La marge du bas de la feuille (zone de
+   sécurité comprise) reste sous le dernier champ. */
+.sheet--fixed-head { overflow: hidden; }
+.sheet--fixed-head > .sheet__grab, .sheet--fixed-head > .sheet__head { flex: none; }
+/* (petite marge intérieure : le contour du focus clavier n'est pas coupé) */
+.sheet__scroll { flex: 1 1 auto; min-height: 0; margin: 0 -4px; padding: 0 4px 4px; overflow-y: auto; overscroll-behavior: contain; }
+
+/* « Après l'ajout » (formulaire d'une liste) : titre et explication, puis
+   les deux choix côte à côte (.segmented), dans la carte des options */
+.toggle-row--stack { flex-direction: column; align-items: stretch; gap: var(--space-1); }
+
+/* Écran « Autoriser Claude » : une carte du kit (.card) qui contient des
+   lignes .radio-row ou .tick-row les garde dans ses coins arrondis (le fond
+   accent-soft du choix actif ne dépasse pas) */
+.card--clip { overflow: hidden; }
+
+/* Écran « Connexions Claude » : seulement la mise en place des composants
+   du kit (texte d'introduction aligné sur les cartes, pastille du droit,
+   bouton « Déconnecter » sous chaque connexion, « Tout déconnecter » en
+   bas) ; aucune couleur nouvelle */
+.claude-connections__intro { margin: var(--space-1) var(--space-2) 0; }
+.claude-connections__address { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2); border-bottom: 1px solid var(--color-border); }
+.claude-connections__url { font-weight: 600; overflow-wrap: anywhere; }
+.claude-connections .row { align-items: flex-start; }
+.claude-connections__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+/* « Modifier » et « Déconnecter » côte à côte (4 décembre 2026) */
+.claude-connections__buttons { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
+.claude-connections__all { margin: var(--space-3) var(--space-2) 0; }
+/* Téléphone : rien de changé (les deux enveloppes ne comptent pas dans la mise en page) */
+.claude-connections__address-text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.claude-connections__all-pc { display: none; }
+/* Ordinateur : l'adresse et « Copier » sur une ligne, les connexions en
+   cartes côte à côte (deux par ligne dans la colonne de 1 040 px),
+   « Tout déconnecter » à droite du titre des connexions */
+.app--pc .claude-connections__address { flex-direction: row; align-items: center; gap: var(--space-3); }
+.app--pc .claude-connections__address-text { flex: 1; }
+.app--pc .claude-connections__address > .btn { width: auto; flex: none; }
+.app--pc .claude-connections__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: var(--space-3) var(--space-2) var(--space-1); }
+.app--pc .claude-connections__head .section-title { margin: 0; padding: 0 var(--space-1); }
+.app--pc .claude-connections__all-pc { display: inline-flex; }
+.app--pc .claude-connections__all { display: none; }
+.app--pc .claude-connections__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 16px; overflow: visible; border: 0; background: none; box-shadow: none; }
+.app--pc .claude-connections__list > .row { height: 100%; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-1); }
+/* Modifier une connexion (claude-connection.js) : sur ordinateur, les choix sur deux colonnes */
+.claude-connection__confirm:empty { display: none; }
+.app--pc .claude-connection__form .form-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--space-3); }
+.app--pc .claude-connection__form .form-body > :not(.field) { grid-column: 1 / -1; }
+.app--pc .claude-connection__form > .footer { display: flex; flex-direction: row-reverse; justify-content: flex-start; gap: var(--space-1); }
+.app--pc .claude-connection__form > .footer > .btn { width: auto; min-width: 180px; margin: 0; }
+
+/* Page publique d'une liste d'envies (visiteur) : état et bouton de
+   réservation sous la ligne du souhait (texte ET bouton de 44 px) */
+.item--reserve { flex-wrap: wrap; }
+.item__reserve { display: flex; flex-basis: 100%; align-items: center; justify-content: flex-end; gap: var(--space-1); padding: 0 0 8px; }
+
+
+/* Bandeau du bas du téléphone (tabbar.js, section 16.15 de listo.css) : posé
+   en bas de la colonne, la loupe flottant au-dessus. Ce qui défile garde une
+   marge pour passer dessous (bandeau et loupe) ;
+   « Se déconnecter » (Réglages) reste juste au-dessus. */
+.shell__col--tabs > .screen > .scroll, .shell__col--tabs > .screen > .body:last-child { padding-bottom: calc(164px + env(safe-area-inset-bottom, 0px)); }
+.shell__col--tabs > .screen > .footer { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); border-top: 0; background: transparent; }
+.shell__col--tabs .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
+/* --- Sous-tâches (public/js/subtasks.js, décisions du 17 novembre 2026) ---
+   Une tâche principale porte au bout de sa ligne un bouton « 3/10 » et un
+   chevron (zone tactile de 44 px) qui déplie ses sous-tâches juste en
+   dessous : mêmes lignes que les autres, en retrait, puis « Ajouter une
+   sous-tâche ». Le chevron se retourne quand elles sont dépliées ; l'état
+   s'annonce par aria-expanded (jamais l'icône seule). */
+.subtasks__toggle { display: inline-flex; align-items: center; gap: 2px; flex: none; align-self: center; min-width: var(--tap-min); min-height: var(--tap-min); padding: 0 var(--space-1) 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-2); font: inherit; font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.subtasks__toggle .icon { flex: none; transition: transform var(--dur-fast) var(--ease); }
+.subtasks__toggle[aria-expanded="true"] { color: var(--color-accent-ink); }
+.subtasks__toggle[aria-expanded="true"] .icon { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .subtasks__toggle .icon { transition: none; } }
+.subtasks, .subtasks__list { margin: 0; padding: 0; list-style: none; }
+.subtasks__list > .item, .subtasks__add { padding-left: 28px; }
+.subtasks__add { background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.subtasks__add-btn { display: flex; align-items: center; flex: 1; min-width: 0; width: 100%; white-space: nowrap; min-height: var(--tap-min); padding: 0; border: 0; background: transparent; color: var(--color-accent-ink); font: inherit; font-weight: 600; text-align: left; }
+.subtasks__plus { display: grid; place-items: center; flex: none; width: 52px; }
+.app--pc .subtasks__plus { width: 44px; }
+/* « Réordonner » (ordre manuel des sous-tâches) : poignée à glisser (le
+   défilement ne la prend pas ; le pincement pour agrandir reste permis :
+   pinch-zoom, jamais none), nom, « Monter » et « Descendre » de 44 px ;
+   la ligne tenue au doigt passe au-dessus des autres, avec une ombre.
+   « Réordonner » (deux flèches) et « Terminé » : à droite de la dernière
+   ligne du groupe. */
+.subtasks__add { display: flex; align-items: center; }
+.subtasks__add--done { justify-content: flex-end; padding-right: var(--space-2); min-height: var(--tap-min); }
+.subtasks__reorder-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 0; margin-right: var(--space-1); color: var(--color-accent-ink); }
+.subtasks__reorder-btn .icon { margin: 0 -2px; }
+.item.reorder { align-items: center; gap: 2px; padding-right: var(--space-1); }
+.reorder__handle { display: grid; place-items: center; flex: none; align-self: stretch; width: 52px; color: var(--color-text-2); cursor: grab; touch-action: pinch-zoom; }
+.app--pc .reorder__handle { width: 44px; }
+.reorder__name { flex: 1; min-width: 0; padding: var(--space-1) 0; }
+.item.reorder.is-dragging { position: relative; z-index: 2; box-shadow: var(--shadow-pop); cursor: grabbing; }
+.item.reorder .icon-btn:disabled { opacity: 0.35; }
+
+/* Réglages › Accueil (screens/home-settings.js, maquettes du 23 novembre
+   2026) :
+   - titre de section avec son bouton à droite (« Réordonner », « Terminé »),
+     aligné sur le bord droit des cartes ;
+   - (plus de mode « Réordonner » depuis le 10 décembre 2026 : l'aperçu
+     se modifie, kit 16.78) ;
+   - « Premier écran » : la coche du choix, en couleur d'accent (le choix
+     est aussi dit par aria-checked, jamais la couleur seule). */
+.section-head { display: flex; align-items: center; gap: var(--space-1); padding-right: var(--space-2); }
+.section-head > .section-title { flex: 1; min-width: 0; }
+.section-head > .btn { flex: none; }
+.row > .icon.home-start__check { flex: none; color: var(--color-accent); }
+
+/* Photo agrandie (application et lien public) : la zone de la photo prend
+   toute la place restante et a donc une hauteur définie, pour que la règle
+   « pas plus haute que la zone » (max-height: 100%) s'applique. Sans cela,
+   sur un écran large, une photo en hauteur débordait sous la légende et
+   « Fermer » (constat du 18 novembre 2026 sur ordinateur). Téléphone en
+   portrait : rien ne change, la photo tenait déjà. */
+.lightbox__stage { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+
+/* --- Page Notifications (screens/inbox.js, section 16.29 de listo.css) ---
+   Ligne glissable (.inbox-item.swipe) : la ligne (.inbox-row, qui est
+   aussi .swipe__slide) suit le doigt et révèle « Effacer » (même mécanisme
+   que .item.swipe). Le bouton ⋮ (.inbox-row__more) est toujours dans
+   l'ordre du clavier et des lecteurs d'écran, mais ne se voit qu'au focus
+   du clavier (et au survol sur ordinateur) : le téléphone garde la ligne
+   de la maquette. */
+.inbox-item { position: relative; display: flex; overflow: hidden; background: var(--color-surface); }
+.inbox-item.swipe { touch-action: pan-y; }
+.inbox-item .swipe__slide { padding-right: var(--space-2); }
+.inbox-item.is-swiping .swipe__delete, .inbox-item.is-open .swipe__delete { visibility: visible; }
+/* Glisser vers la droite : zone verte « Lue » derrière la ligne (non lue) */
+.swipe__right { position: absolute; top: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 104px; background: var(--color-success-ink); color: var(--color-surface); font-size: var(--text-sm); font-weight: 700; visibility: hidden; }
+.inbox-item.is-swiping-right .swipe__right { visibility: visible; }
+.inbox-item.is-swiping-right .swipe__delete { visibility: hidden; }
+.inbox-row__more { position: absolute; z-index: 2; top: 50%; right: 4px; transform: translateY(-50%); background: var(--color-surface); opacity: 0; pointer-events: none; }
+.inbox-row__more:focus-visible, .app--pc .inbox-item:hover .inbox-row__more { opacity: 1; pointer-events: auto; }
+.inbox-tools .cart__action[hidden] { display: none; }
+/* Le ⋮ prend la place de l'heure et du point (sinon il les recouvrirait) */
+.app--pc .inbox-item:hover .inbox-row__end, .inbox-item:has(.inbox-row__more:focus-visible) .inbox-row__end { visibility: hidden; }
+
+/* --- Compteur d'avancement d'une liste ouverte (screens/list.js, décision
+   du 24 novembre 2026) ---
+   Sous le titre, à gauche : petite barre (36 px sur le téléphone, 56 px sur
+   ordinateur, 6 px de haut) dont le remplissage est la part cochée (largeur
+   posée par le script), puis « 5/6 » en gras (« 5/6 restants » sur
+   ordinateur, le mot en gris). Tout coché : remplissage vert, chiffres en
+   vert et coche (jamais la couleur seule), comme la carte de « Listes ».
+   Téléphone : la ligne reste sur une seule ligne (« Tout replier » ne passe
+   jamais dessous) ; si la place manque (texte agrandi, « Hors ligne · 3 en
+   attente »), la pastille se réduit d'abord à son icône, puis, en dernier
+   recours, la petite barre rétrécit. */
+.list-progress { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 0; min-height: 32px; margin: 0; padding: 0 4px; overflow: hidden; font-size: var(--text-sm); color: var(--color-text-2); white-space: nowrap; }
+.list-progress[hidden] { display: none; }
+.list-progress__track { display: block; flex: 0 1 auto; width: 36px; min-width: 0; height: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--color-neutral-soft); }
+.app--pc .list-progress__track { width: 56px; }
+.list-progress__fill { display: block; width: 0; height: 100%; border-radius: var(--radius-pill); background: var(--color-accent); }
+.list-progress__text { flex: none; }
+.list-progress__count { font-weight: 700; color: var(--color-text); }
+.list-progress > .icon { flex: none; }
+.list-progress--done .list-progress__fill { background: var(--color-success-ink); }
+.list-progress--done .list-progress__count, .list-progress--done > .icon { color: var(--color-success-ink); }
+.statusbar--progress { flex-wrap: nowrap; }
+/* La place qui manque est prise d'abord à la pastille (qui se réduit alors
+   à son icône, voir fitPill dans ui.js), presque jamais au compteur */
+.statusbar--progress > .topbar__status { flex: 0 100 auto; }
+.statusbar--progress > .fold-all { flex: none; }
+.statusbar--progress > .list-progress { margin-right: auto; }
+
+/* Projets (screens/projects.js, project-settings.js, project-card.js) :
+   formulaires des feuilles (nom, couleur, place) et bouton sous une liste
+   de choix */
+.kform { display: flex; flex-direction: column; gap: var(--space-2); }
+.kform__more { margin-top: var(--space-2); }
+
+/* Ordinateur : « Mon compte » en deux colonnes (décision du propriétaire du
+   6 décembre 2026, variante A) : l'identité en haut, puis à gauche ce qui
+   ouvre une autre page, à droite les choix faits sur place et « Se
+   déconnecter ». Le téléphone n'a pas ces blocs (account.js). En dessous de
+   1 200 px, les colonnes seraient trop étroites pour les choix « Clair,
+   Sombre, Auto » : les blocs restent les uns sous les autres. */
+@media (min-width: 1200px) {
+  .app--pc .account__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; align-items: start; }
+}
+
+/* Ordinateur : la Corbeille en tableau (décision du propriétaire du
+   6 décembre 2026, variante A) : une ligne par élément, colonnes Nom,
+   Détails (les autres lignes d'information, jointes par « · »), Suppression
+   (« Supprimée le … · encore … ») et les boutons, d'une largeur fixe pour que
+   les colonnes restent alignées d'une ligne à l'autre ; ligne de titres en
+   tête (.trash-row--head, trashGroup). Le téléphone ne change pas. */
+.app--pc .trash-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 2.5fr) 152px; column-gap: var(--space-2); min-height: 56px; padding: 8px 12px 8px var(--space-2); }
+.app--pc .trash-row > * { grid-row: 1; }
+.app--pc .trash-row__title { grid-column: 1; }
+.app--pc .trash-row__meta { grid-column: 2; }
+.app--pc .trash-row__meta--deleted { grid-column: 3; }
+.app--pc .trash-row__actions { grid-column: 4; justify-content: flex-end; }
+.app--pc .trash-row--head { min-height: 0; padding-top: 10px; padding-bottom: 8px; }
+.app--pc .trash-row--head > * { font-size: var(--text-sm); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-text-2); }

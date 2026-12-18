@@ -447,7 +447,7 @@ export const PROJECT_TOOLS = [
   {
     name: 'add_comments',
     title: 'Ajouter des commentaires',
-    description: `Ajoute 1 à ${BATCH_MAX} commentaires (texte simple, 1 à ${COMMENT_MAX} caractères ; ${COMMENTS_PER_CARD_MAX} au plus par carte), au nom du compte, sur toute carte des projets où il n'est pas en lecture seule. Pour reprendre un commentaire d'un autre outil (import) : imported_author (l'auteur d'origine, 1 à ${IMPORTED_AUTHOR_MAX} caractères, gardé comme simple texte, jamais relié à un compte) et imported_at (sa date d'origine, passée : AAAA-MM-JJ ou date et heure ISO) ; Listo l'affiche « importé par » le compte. N'écrivez jamais l'auteur d'origine dans text. ${COMMENT_WRITES_PER_HOUR} commentaires par heure au plus. ${WRITE_NOTE}`,
+    description: `Ajoute 1 à ${BATCH_MAX} commentaires (marques de mise en forme des notes, 1 à ${COMMENT_MAX} caractères ; ${COMMENTS_PER_CARD_MAX} au plus par carte), au nom du compte, sur toute carte des projets où il n'est pas en lecture seule. Pour reprendre un commentaire d'un autre outil (import) : imported_author (l'auteur d'origine, 1 à ${IMPORTED_AUTHOR_MAX} caractères, gardé comme simple texte, jamais relié à un compte) et imported_at (sa date d'origine, passée : AAAA-MM-JJ ou date et heure ISO) ; Listo l'affiche « importé par » le compte. N'écrivez jamais l'auteur d'origine dans text. ${COMMENT_WRITES_PER_HOUR} commentaires par heure au plus. ${WRITE_NOTE}`,
     inputSchema: {
       type: 'object',
       properties: {

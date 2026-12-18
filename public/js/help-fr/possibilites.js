@@ -64,7 +64,7 @@ export default {
       title: 'Notes',
       blocks: [{ ul: [
         'Des notes en texte libre, qui s\'enregistrent toutes seules, avec des liens cliquables, une épingle et leur corbeille ([[notes]]).',
-        'Une mise en forme simple dans les notes : titres, gras, italique, souligné, surligné, listes, cases à cocher et liens, avec une barre de boutons au-dessus du clavier ([[notes]]).',
+        'Une mise en forme simple dans les notes : titres, gras, italique, souligné, surligné, code, listes, cases à cocher et liens, avec une barre de boutons au-dessus du clavier ([[notes]]).',
         'Une note se partage comme une liste (« Peut modifier » ou « Lecture seule »), ou par un lien public en lecture seule ([[notes-partage]]).',
         'Une note rapide depuis l\'Accueil, même hors ligne ([[notes]]).',
         'Un assistant IA peut lire vos notes et, si vous le permettez, en créer ou les compléter ([[claude-notes]]).',

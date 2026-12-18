@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   parseNoteText, plainText, applyFormat, insertLink, toggleTask, formatsAt, renderNoteText,
-  sourceOffset, linkAddress, lineInfo, linkAround, TOOLBAR,
+  sourceOffset, linkAddress, lineInfo, linkAround, TOOLBAR, TOOLBAR_PC, taskCount, setTaskAt,
 } from '../public/js/note-format.js';
 import { noteTitle, noteExcerpt, linkParts, safeLink } from '../public/js/notes.js';
 import { noteMatches } from '../public/js/labels.js';
@@ -17,7 +17,7 @@ import fr from '../public/js/i18n/fr.js';
 import en from '../public/js/i18n/en.js';
 
 // Morceaux d'une ligne, en abrégé : [sorte, texte] ou [sorte, [morceaux]]
-const brief = (parts) => parts.map((p) => (p.children ? [p.type, brief(p.children)] : p.type === 'link' ? ['link', p.text, p.href] : ['text', p.text]));
+const brief = (parts) => parts.map((p) => (p.children ? [p.type, brief(p.children)] : p.type === 'link' ? ['link', p.text, p.href] : [p.type, p.text]));
 const line = (source) => brief(parseNoteText(source)[0].parts);
 
 test('marques de début de ligne : titres, puces, numéros, cases', () => {
@@ -298,7 +298,7 @@ test('écran d\'une note : barre pour qui peut modifier, cases cochables seuleme
   assert.match(note, /function tick\(box\) \{\s*if \(readOnly\(\)\) return;/);
   assert.match(note, /onInsert: \(text, address\) => \{\s*if \(readOnly\(\)\) return;/);
   // Cases : boutons seulement si la note est modifiable
-  assert.match(note, /renderNoteText\(body, \{ h, icon, editable: !readOnly\(\) \}\)/);
+  assert.match(note, /renderNoteText\(body, \{ h, icon, editable: !readOnly\(\), copy: codeCopy\(\) \}\)/);
   // Chaque changement passe par changed() : enregistrement automatique (version, file hors ligne, conflits)
   for (const fn of ['pick', 'tick']) {
     const start = note.indexOf(`function ${fn}(`);
@@ -333,7 +333,7 @@ test('barre : role="toolbar", noms lus en français et en anglais, flèches, ari
 
 test('page publique d\'une note : mise en forme, cases jamais cochables, liens nofollow', () => {
   const pub = code('public/js/public.js');
-  assert.match(pub, /renderNoteText\(note\.body, \{ h, icon, editable: false, rel: 'noopener noreferrer nofollow' \}\)/);
+  assert.match(pub, /renderNoteText\(note\.body, \{ h, icon, editable: false, rel: 'noopener noreferrer nofollow', copy: codeCopy\(\) \}\)/);
   assert.ok(!pub.includes('nf-task__box'), 'aucun écouteur de case sur la page publique');
 });
 
@@ -380,4 +380,118 @@ test('domPoint : retrouve dans l\'affichage l\'endroit d\'une position du texte 
   const code = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '../public/js/screens/note.js'), 'utf8');
   assert.match(code, /drawView\(\);\s*\/\/ Le texte mis en forme reste choisi[^\n]*\n\s*selectInView\(out\.start, out\.end\);/);
   assert.match(code, /function selectInView\(start, end\) \{/);
+});
+
+// --- Code (décision du 18 décembre 2026) : `code` dans la ligne et blocs
+// entre deux lignes « ``` » ; rien n'est interprété dedans ---
+
+test('code dans la ligne : rien d\'interprété dedans, jamais vide, une marque autour reste une marque', () => {
+  assert.deepEqual(line('a `**x** [t](https://a.fr) <b>` b'), [['text', 'a '], ['code', '**x** [t](https://a.fr) <b>'], ['text', ' b']]);
+  assert.deepEqual(line('**a `b` c**'), [['bold', [['text', 'a '], ['code', 'b'], ['text', ' c']]]]);
+  assert.deepEqual(line('*a `*` b*'), [['italic', [['text', 'a '], ['code', '*'], ['text', ' b']]]], 'une marque dans du code ne ferme rien');
+  for (const literal of ['a ` b', '``', 'x `` y', '`']) assert.equal(plainText(literal), literal, literal);
+  assert.equal(plainText('lancer `npm test`'), 'lancer npm test');
+});
+
+test('bloc de code : lignes « ``` » non affichées, rien d\'interprété, bloc non fermé tel quel', () => {
+  const lines = parseNoteText('avant\n```js\n- [ ] pas une case\n# pas un titre\n\n**x** https://a.fr\n```\naprès');
+  assert.deepEqual(lines.map((l) => l.kind), ['text', 'fence', 'code', 'code', 'code', 'code', 'fence', 'text']);
+  assert.deepEqual(brief(lines[5].parts), [['text', '**x** https://a.fr']]);
+  assert.equal(plainText('a\n```\n  b `c`\n```\nd'), 'a\n  b `c`\nd');
+  // Sans fermeture, ou fermeture avec du texte : du texte ordinaire
+  assert.deepEqual(parseNoteText('```\n- [ ] case\nfin').map((l) => l.kind), ['text', 'task', 'text']);
+  assert.deepEqual(parseNoteText('```\nx\n```js').map((l) => l.kind), ['text', 'text', 'text']);
+  assert.deepEqual(parseNoteText('``` js x\ny\n```').map((l) => l.kind), ['text', 'text', 'text'], 'langage : un seul mot');
+});
+
+test('bloc de code : ses cases ne comptent pas (description d\'une carte) et ne se cochent pas', () => {
+  const source = '- [ ] vraie\n```\n- [x] exemple\n```\n- [x] faite';
+  assert.deepEqual(taskCount(source), { done: 1, total: 2 });
+  assert.equal(toggleTask(source, source.indexOf('- [x] exemple')), source);
+  assert.equal(setTaskAt(source, 1, 'faite', false), '- [ ] vraie\n```\n- [x] exemple\n```\n- [ ] faite');
+});
+
+test('affichage du code : code.nf-code, bloc div.nf-codeblock d\'une ligne par div, texte tel quel', () => {
+  const nodes = renderNoteText('a `b`\n- x\n```\n  if (a) {\n\n<i>\n```\n- y', { h: fakeH, icon: fakeIcon });
+  assert.deepEqual(nodes.map((n) => n.tagName), ['div', 'ul', 'div', 'ul'], 'le bloc coupe la liste');
+  const code = nodes[0].childNodes[1];
+  assert.deepEqual([code.tagName, code.attrs, textOf(code)], ['code', { class: 'nf-code', 'data-at': '3' }, 'b']);
+  assert.equal(nodes[2].attrs.class, 'nf-codeblock');
+  assert.deepEqual(nodes[2].childNodes.map((n) => n.attrs.class), ['nf-codeblock__code'], 'sans copy : pas de barre');
+  const block = nodes[2].childNodes[0];
+  assert.deepEqual(block.childNodes.map((n) => n.attrs.class), ['nf-codeblock__line', 'nf-codeblock__line', 'nf-codeblock__line']);
+  assert.equal(textOf(block.childNodes[0]), '  if (a) {', 'espaces gardés');
+  assert.equal(block.childNodes[1].childNodes[0].tagName, 'br', 'ligne vide');
+  assert.equal(textOf(block.childNodes[2]), '<i>', 'jamais de HTML');
+  assert.equal(all(nodes).filter((n) => n.attrs.role === 'checkbox').length, 0, 'aucune case');
+});
+
+test('bouton « Copier » d\'un bloc : le code tel qu\'il est écrit, sans les lignes « ``` »', () => {
+  const copied = [];
+  // Faux h qui garde les écouteurs (onClick)
+  const withEvents = (tag, attrs = {}, ...children) => {
+    const el = fakeH(tag, attrs, ...children);
+    if (typeof attrs.onClick === 'function') el.click = () => attrs.onClick({ currentTarget: el });
+    return el;
+  };
+  const copy = { label: 'Copier', speak: 'Copier le code', onCopy: (text, button) => copied.push([text, button.attrs.class]) };
+  const nodes = renderNoteText('avant\n```sh\n  docker compose up -d\n\n**pas gras**\n```\n```\nb\n```', { h: withEvents, icon: fakeIcon, copy });
+  const buttons = all(nodes).filter((n) => n.attrs.class === 'nf-codeblock__copy');
+  assert.equal(buttons.length, 2, 'un bouton par bloc');
+  assert.equal(buttons[0].attrs.type, 'button');
+  assert.equal(textOf(buttons[0]), 'Copier');
+  buttons[0].click();
+  buttons[1].click();
+  assert.deepEqual(copied, [['  docker compose up -d\n\n**pas gras**', 'nf-codeblock__copy'], ['b', 'nf-codeblock__copy']]);
+  // Le bouton n'a pas de position dans le texte : toucher « Copier » ne
+  // place jamais le curseur
+  assert.equal(all([buttons[0]]).some((n) => n.attrs['data-at'] !== undefined), false);
+  for (const file of ['public/js/screens/note.js', 'public/js/screens/card-description.js']) {
+    const code = fs.readFileSync(path.join(import.meta.dirname, '..', file), 'utf8');
+    assert.match(code, /copy: codeCopy\(\)/, file);
+    assert.match(code, /if \(event\.target\.closest\('\.nf-codeblock__copy'\)\) return;/, `${file} : pas de saisie`);
+  }
+  assert.match(fs.readFileSync(path.join(import.meta.dirname, '..', 'public/js/public.js'), 'utf8'), /copy: codeCopy\(\)/);
+  for (const key of ['notes.code.copier', 'notes.code.copier.lu', 'notes.code.copie', 'notes.code.copie.impossible']) assert.ok(fr[key] && en[key], key);
+});
+
+test('barre : sur ordinateur, Code et Bloc de code en plus ; le téléphone garde ses dix boutons', () => {
+  assert.deepEqual(TOOLBAR_PC, ['h1', 'h2', 'bold', 'italic', 'underline', 'highlight', 'code', 'bullet', 'number', 'task', 'codeblock', 'link']);
+  assert.equal(TOOLBAR.length, 10);
+  assert.ok(!TOOLBAR.includes('code') && !TOOLBAR.includes('codeblock'));
+  const toolbar = fs.readFileSync(path.join(import.meta.dirname, '..', 'public/js/screens/note-toolbar.js'), 'utf8');
+  assert.match(toolbar, /\(pc \? TOOLBAR_PC : TOOLBAR\)/);
+  for (const file of ['public/js/screens/note.js', 'public/js/screens/card-description.js']) {
+    assert.match(fs.readFileSync(path.join(import.meta.dirname, '..', file), 'utf8'), /noteToolbar\(pick, \{ pc \}\)/, file);
+  }
+  for (const key of ['notes.format.code', 'notes.format.code.court', 'notes.format.blocCode', 'notes.format.blocCode.court']) {
+    assert.ok(fr[key] && en[key], key);
+  }
+});
+
+// Texte | sélection | suite
+const shown = (out) => `${out.text.slice(0, out.start)}|${out.text.slice(out.start, out.end)}|${out.text.slice(out.end)}`;
+
+test('bouton Code : entoure, retire (curseur dans le code), paire vide, jamais dans un bloc', () => {
+  assert.equal(shown(applyFormat('abc def', 4, 7, 'code')), 'abc `|def|`');
+  assert.equal(shown(applyFormat('abc `def`', 6, 6, 'code')), 'abc d||ef');
+  assert.equal(shown(applyFormat('abc `def`', 4, 9, 'code')), 'abc |def|');
+  assert.equal(shown(applyFormat('abc ', 4, 4, 'code')), 'abc `||`');
+  assert.equal(shown(applyFormat('abc ``', 5, 5, 'code')), 'abc ||');
+  assert.equal(shown(applyFormat('- un\n- deux', 0, 11, 'code')), '|- `un`\n- `deux|`');
+  assert.equal(shown(applyFormat('a `b` c', 0, 7, 'code')), '|a `b` c|', 'un accent grave déjà là : rien');
+  assert.equal(shown(applyFormat('```\nx\n```', 4, 5, 'code')), '```\n|x|\n```');
+  assert.deepEqual([...formatsAt('**a `b` c**', 5)].sort(), ['bold', 'code']);
+});
+
+test('bouton Bloc de code : entoure les lignes choisies, bloc vide, retire le bloc touché', () => {
+  assert.equal(shown(applyFormat('l1\nl2', 0, 5, 'codeblock')), '```\n|l1\nl2|\n```');
+  assert.equal(shown(applyFormat('a\nb\nc', 2, 2, 'codeblock')), 'a\n```\n||b\n```\nc');
+  assert.equal(shown(applyFormat('', 0, 0, 'codeblock')), '```\n||\n```');
+  assert.equal(shown(applyFormat('a\n```\nx\ny\n```\nb', 7, 7, 'codeblock')), 'a\nx||\ny\nb');
+  assert.equal(shown(applyFormat('a\n```\n```\nb', 3, 3, 'codeblock')), 'a\n||\nb');
+  assert.deepEqual([...formatsAt('a\n```\nx\n```', 6)], ['codeblock']);
+  // Les autres boutons n'écrivent rien dans un bloc de code
+  for (const kind of ['bold', 'h1', 'task']) assert.equal(applyFormat('```\nx\n```', 4, 5, kind).text, '```\nx\n```', kind);
+  assert.equal(applyFormat('a\n```\nx\n```', 0, 9, 'bullet').text, '- a\n```\nx\n```', 'seulement les lignes hors du bloc');
 });

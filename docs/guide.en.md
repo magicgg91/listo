@@ -313,7 +313,7 @@ What Listo offers today, by topic. Each point links to the section that explains
 ### 2.6 Notes
 
 - Notes in free text, that save themselves, with clickable links, a pin and their own trash ([5.15 Notes](#notes)).
-- Simple formatting in notes: headings, bold, italic, underline, highlight, lists, checkboxes and links, with a bar of buttons above the keyboard ([5.15 Notes](#notes)).
+- Simple formatting in notes: headings, bold, italic, underline, highlight, code, lists, checkboxes and links, with a bar of buttons above the keyboard ([5.15 Notes](#notes)).
 - A note is shared like a list (“Can edit” or “Read only”), or through a read-only public link ([5.16 Sharing a note](#notes-partage)).
 - A quick note from Home, even offline ([5.15 Notes](#notes)).
 - An AI assistant can read your notes and, if you allow it, create notes or add to them ([9.7 Notes](#claude-notes)).
@@ -1101,7 +1101,7 @@ A note can keep up to 10 photos (5 MB each), for example a receipt, a map or a w
 
 A note's ⋮ menu, “Export as PDF”: Listo makes a PDF file of the note, ready to keep, print or send. Everyone who sees the note can do it, “Read only” included.
 
-- The PDF has the title, when the note was edited (and by whom), the labels and the formatted text: headings, bold, italic, underline, highlight, lists, checkboxes (checked: crossed out), links that stay clickable. At the bottom of each page: the small Listo logo and the page number. Photos aren't included.
+- The PDF has the title, when the note was edited (and by whom), the labels and the formatted text: headings, bold, italic, underline, highlight, code, lists, checkboxes (checked: crossed out), links that stay clickable. At the bottom of each page: the small Listo logo and the page number. Photos aren't included.
 - On the phone, the share sheet opens: save to Files, send by message or email… On a computer, the file is downloaded, named after the note's title.
 - The PDF is made on the device: nothing is sent to the server, and it works offline too. It takes the text on screen, even if it isn't saved yet.
 - The PDF only knows the Latin alphabet here: accents, the euro sign and œ are fine, but an emoji or another script (Chinese, Arabic…) is replaced with “?”.
@@ -1110,9 +1110,10 @@ A note's ⋮ menu, “Export as PDF”: Listo makes a PDF file of the note, read
 
 A note's text can have headings, bold, lists or checkboxes. These are small marks written in the text (Markdown ones, if you know it): while you write, you see them as they are; as soon as you stop writing, the note is shown formatted, without the marks.
 
-- The formatting bar writes the marks for you. On the phone, it is at the bottom of the note, and just above the keyboard when it is open; on a computer, at the top of the text. It only appears if you can edit the note. Its ten buttons, in order: “Heading” (H1), “Subheading” (H2), “Bold” (B), “Italic” (I), “Underline” (U), “Highlight” (ab), “Bulleted list”, “Numbered list”, “Checkbox” and “Insert a link”.
+- The formatting bar writes the marks for you. On the phone, it is at the bottom of the note, and just above the keyboard when it is open; on a computer, at the top of the text. It only appears if you can edit the note. Its ten buttons, in order: “Heading” (H1), “Subheading” (H2), “Bold” (B), “Italic” (I), “Underline” (U), “Highlight” (ab), “Bulleted list”, “Numbered list”, “Checkbox” and “Insert a link”. On a computer, two more: “Code” (after “Highlight”) and “Code block” (after “Checkbox”).
 - A button applies to the chosen text, even without the keyboard: select words in the displayed note, then tap the button. Tapped a second time, it removes the mark; “Subheading” on a heading turns it into a subheading. Line buttons (headings, lists, checkboxes) apply to each chosen line. With nothing chosen, a button starts writing at the end of the note, already formatted.
 - The marks, to type yourself if you prefer: `# Heading` and `## Subheading` at the start of a line; `**bold**`, `*italic*` (or `_italic_`), `++underline++` and `==highlight==` around words; `- ` (or `* `) at the start of a line for a bullet, `1. ` for a numbered list (the numbers stay the ones you type); `- [ ] ` for a checkbox, `- [x] ` for a ticked checkbox. `++underline++` and `==highlight==` aren't standard Markdown, but many note apps know them.
+- Code: words between two backticks show in a font where every letter has the same width, on a grey background. A code block goes from a line of three backticks to the next one (the first may carry the name of the language); its lines keep their spaces and don't wrap: the block scrolls sideways. Nothing is interpreted in code, no mark, no link, no checkbox: it shows exactly as typed. A block without its closing line shows as it is. At the top of each block, “Copy” puts all the code on the clipboard, exactly as typed (“Code copied” shows for a moment), on the phone as on a computer and on a note's public page.
 - Checkboxes: in the displayed note, tap a checkbox to tick or untick it; the note saves as if you had typed. A ticked checkbox is also crossed out. With “Read only” and on the public page, checkboxes show but can't be ticked.
 - Links: “Insert a link” asks for the “Text to show” (already filled with the chosen text) and the “Address”, then “Insert” writes `[text to show](https://…)`; the note only shows the text, which opens the address. Only http or https addresses are accepted: any other (javascript:, data:…) stays text, never a link. An address typed on its own (https://…) stays clickable.
 - A mark that isn't closed shows as it is (`**bold` stays `**bold`), and a line has only one start mark (heading, bullet, number or checkbox). Nothing else is interpreted, not even HTML: it stays text. A note's title is never formatted.

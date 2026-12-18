@@ -31,6 +31,7 @@
 //   inexistant ».
 
 import { h, icon, replace, passwordInput } from './dom.js';
+import { codeCopy } from './code-copy.js';
 import { prepareAnnouncer, announce as speak } from './announce.js';
 import { dateTimeLabel, dueChip, priorityChip, todayKey, publicItemDetails } from './format.js';
 import { itemWords, wordKind, byKind, countItems, doneZoneWords } from './words.js';
@@ -243,7 +244,7 @@ function showNote({ note, expiresAt }) {
   });
   // Texte mis en forme élément par élément (textContent, jamais de HTML)
   const body = note.body
-    ? h('div', { class: 'note-edit__body note-edit__body--read' }, renderNoteText(note.body, { h, icon, editable: false, rel: 'noopener noreferrer nofollow' }))
+    ? h('div', { class: 'note-edit__body note-edit__body--read' }, renderNoteText(note.body, { h, icon, editable: false, rel: 'noopener noreferrer nofollow', copy: codeCopy() }))
     : h('p', { class: 'muted' }, t('lienpublic.note.vide'));
   replace(root, h('div', { class: 'screen' },
     h('p', { class: 'readonly-banner' }, icon('eye', 'icon--sm'), t('lienpublic.lectureSeule')),

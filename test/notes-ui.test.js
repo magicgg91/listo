@@ -37,7 +37,7 @@ test('texte d\'une note : textContent et éléments <a> seulement (http, https),
   // Texte mis en forme (24 novembre 2026) : éléments construits par
   // note-format.js (h et textContent), cases cochables seulement pour qui
   // peut modifier
-  assert.match(note, /replace\(view, renderNoteText\(body, \{ h, icon, editable: !readOnly\(\) \}\)\);/);
+  assert.match(note, /replace\(view, renderNoteText\(body, \{ h, icon, editable: !readOnly\(\), copy: codeCopy\(\) \}\)\);/);
   assert.doesNotMatch(code('public/js/note-format.js'), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|DOMParser|createContextualFragment/);
   // Un lien touché s'ouvre, sans passer en saisie
   assert.match(note, /if \(event\.target\.closest\('a'\)\) return;/);

@@ -34,6 +34,7 @@ import { h, icon, replace } from '../dom.js';
 import { app, onDataChange } from '../app.js';
 import { openSheet, confirmDialog } from '../ui.js';
 import { t, formatDate, formatTime } from '../i18n.js';
+import { codeCopy } from '../code-copy.js';
 import { renderNoteText, applyFormat, formatsAt, insertLink, linkAround, taskLines, taskCount, LINE_KINDS } from '../note-format.js';
 import { CARD_DESCRIPTION_MAX } from '../projects.js';
 import * as projectActions from '../project-actions.js';
@@ -91,7 +92,7 @@ export function cardDescription({ cardId, getCard, canEdit, pc, scroll, onLeave 
     const key = `${can}\n${text}`;
     if (key !== drawn) {
       drawn = key;
-      replace(view, text ? renderNoteText(text, { h, icon, editable: can && !kept() }) : null);
+      replace(view, text ? renderNoteText(text, { h, icon, editable: can && !kept(), copy: codeCopy() }) : null);
     }
     view.setAttribute('role', can ? 'textbox' : 'document');
     view.setAttribute('aria-label', t('projets.description'));
@@ -127,6 +128,7 @@ export function cardDescription({ cardId, getCard, canEdit, pc, scroll, onLeave 
   }
   view.addEventListener('click', (event) => {
     if (event.target.closest('a')) return; // un lien s'ouvre, sans passer en saisie
+    if (event.target.closest('.nf-codeblock__copy')) return; // « Copier » d'un bloc de code : rien de plus
     const boxEl = event.target.closest('.nf-task__box');
     if (boxEl) {
       tick(boxEl);

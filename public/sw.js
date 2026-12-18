@@ -277,6 +277,7 @@ const APP_FILES = [
   '/js/screens/project-settings.js',
   '/js/screens/project-trash.js',
   '/js/note-format.js',
+  '/js/code-copy.js',
   '/js/kind-tiles.js',
   '/js/tile-columns.js',
   '/js/labels.js',

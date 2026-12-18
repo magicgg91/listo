@@ -295,7 +295,7 @@ test('écrans de la carte : jamais de HTML ; liens ouverts dans un nouvel onglet
   // Description : une case se coche par card.task (son numéro et son texte), sans passer en saisie
   const desc = code('public/js/screens/card-description.js');
   assert.match(desc, /projectActions\.tickCardTask\(cardId, \{ index: task\.index, text: task\.text, checked: !task\.checked \}\);/);
-  assert.match(desc, /renderNoteText\(text, \{ h, icon, editable: can && !kept\(\) \}\)/);
+  assert.match(desc, /renderNoteText\(text, \{ h, icon, editable: can && !kept\(\), copy: codeCopy\(\) \}\)/);
   assert.match(desc, /count\.setAttribute\('aria-label', t\('projets\.cases\.lu'/);
   assert.equal(translate('fr', 'projets.cases.lu', { done: 2, count: 3 }), '2 cases cochées sur 3');
   assert.equal(translate('en', 'projets.cases.lu', { done: 1, count: 1 }), '1 of 1 box checked');

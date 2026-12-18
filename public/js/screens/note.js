@@ -68,6 +68,7 @@ import { mayShareOwn } from '../access.js';
 import { openMenu, openSheet, confirmDialog, toast, onSyncChange, currentSyncState, offlineBanner } from '../ui.js';
 import { uuid } from '../api.js';
 import { noteTitle, NOTE_TITLE_MAX, NOTE_BODY_MAX } from '../notes.js';
+import { codeCopy } from '../code-copy.js';
 import { renderNoteText, domPoint, applyFormat, formatsAt, insertLink, linkAround, toggleTask, LINE_KINDS } from '../note-format.js';
 import * as actions from '../actions.js';
 import { t } from '../i18n.js';
@@ -131,7 +132,7 @@ function noteEditor(initialId, onLeave, { pc }) {
       replace(view, h('span', { class: 'note-edit__placeholder' }, t('notes.champ.texte.vide')));
       return;
     }
-    replace(view, renderNoteText(body, { h, icon, editable: !readOnly() }));
+    replace(view, renderNoteText(body, { h, icon, editable: !readOnly(), copy: codeCopy() }));
   };
   // Passer en saisie, curseur à cet endroit (geste fait pour écrire).
   // Téléphone : avant d'ouvrir le clavier, l'endroit touché (y, position
@@ -154,6 +155,7 @@ function noteEditor(initialId, onLeave, { pc }) {
   };
   view.addEventListener('click', (event) => {
     if (event.target.closest('a')) return; // un lien s'ouvre, sans passer en saisie
+    if (event.target.closest('.nf-codeblock__copy')) return; // « Copier » d'un bloc de code : rien de plus
     const box = event.target.closest('.nf-task__box');
     if (box) {
       tick(box);

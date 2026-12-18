@@ -106,7 +106,7 @@ test('page publique d\'une note : textContent et <a> seulement (http, https), no
   assert.match(pub, /const isNotePage = root\.dataset\.kind === 'note';/);
   // Texte mis en forme (24 novembre 2026) : éléments construits par
   // note-format.js, cases jamais cochables, liens rel « nofollow »
-  assert.match(pub, /renderNoteText\(note\.body, \{ h, icon, editable: false, rel: 'noopener noreferrer nofollow' \}\)/);
+  assert.match(pub, /renderNoteText\(note\.body, \{ h, icon, editable: false, rel: 'noopener noreferrer nofollow', copy: codeCopy\(\) \}\)/);
   assert.match(pub, /function showNote\(\{ note, expiresAt \}\) \{/);
   for (const lang of ['', 'en/']) {
     const page = read(`server/pages/${lang}lien-note.html`);

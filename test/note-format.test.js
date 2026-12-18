@@ -298,7 +298,7 @@ test('écran d\'une note : barre pour qui peut modifier, cases cochables seuleme
   assert.match(note, /function tick\(box\) \{\s*if \(readOnly\(\)\) return;/);
   assert.match(note, /onInsert: \(text, address\) => \{\s*if \(readOnly\(\)\) return;/);
   // Cases : boutons seulement si la note est modifiable
-  assert.match(note, /renderNoteText\(body, \{ h, icon, editable: !readOnly\(\) \}\)/);
+  assert.match(note, /renderNoteText\(body, \{ h, icon, editable: !readOnly\(\), copy: codeCopy\(\) \}\)/);
   // Chaque changement passe par changed() : enregistrement automatique (version, file hors ligne, conflits)
   for (const fn of ['pick', 'tick']) {
     const start = note.indexOf(`function ${fn}(`);
@@ -333,7 +333,7 @@ test('barre : role="toolbar", noms lus en français et en anglais, flèches, ari
 
 test('page publique d\'une note : mise en forme, cases jamais cochables, liens nofollow', () => {
   const pub = code('public/js/public.js');
-  assert.match(pub, /renderNoteText\(note\.body, \{ h, icon, editable: false, rel: 'noopener noreferrer nofollow' \}\)/);
+  assert.match(pub, /renderNoteText\(note\.body, \{ h, icon, editable: false, rel: 'noopener noreferrer nofollow', copy: codeCopy\(\) \}\)/);
   assert.ok(!pub.includes('nf-task__box'), 'aucun écouteur de case sur la page publique');
 });
 
@@ -416,13 +416,43 @@ test('affichage du code : code.nf-code, bloc div.nf-codeblock d\'une ligne par d
   assert.deepEqual(nodes.map((n) => n.tagName), ['div', 'ul', 'div', 'ul'], 'le bloc coupe la liste');
   const code = nodes[0].childNodes[1];
   assert.deepEqual([code.tagName, code.attrs, textOf(code)], ['code', { class: 'nf-code', 'data-at': '3' }, 'b']);
-  const block = nodes[2];
-  assert.equal(block.attrs.class, 'nf-codeblock');
+  assert.equal(nodes[2].attrs.class, 'nf-codeblock');
+  assert.deepEqual(nodes[2].childNodes.map((n) => n.attrs.class), ['nf-codeblock__code'], 'sans copy : pas de barre');
+  const block = nodes[2].childNodes[0];
   assert.deepEqual(block.childNodes.map((n) => n.attrs.class), ['nf-codeblock__line', 'nf-codeblock__line', 'nf-codeblock__line']);
   assert.equal(textOf(block.childNodes[0]), '  if (a) {', 'espaces gardés');
   assert.equal(block.childNodes[1].childNodes[0].tagName, 'br', 'ligne vide');
   assert.equal(textOf(block.childNodes[2]), '<i>', 'jamais de HTML');
   assert.equal(all(nodes).filter((n) => n.attrs.role === 'checkbox').length, 0, 'aucune case');
+});
+
+test('bouton « Copier » d\'un bloc : le code tel qu\'il est écrit, sans les lignes « ``` »', () => {
+  const copied = [];
+  // Faux h qui garde les écouteurs (onClick)
+  const withEvents = (tag, attrs = {}, ...children) => {
+    const el = fakeH(tag, attrs, ...children);
+    if (typeof attrs.onClick === 'function') el.click = () => attrs.onClick({ currentTarget: el });
+    return el;
+  };
+  const copy = { label: 'Copier', speak: 'Copier le code', onCopy: (text, button) => copied.push([text, button.attrs.class]) };
+  const nodes = renderNoteText('avant\n```sh\n  docker compose up -d\n\n**pas gras**\n```\n```\nb\n```', { h: withEvents, icon: fakeIcon, copy });
+  const buttons = all(nodes).filter((n) => n.attrs.class === 'nf-codeblock__copy');
+  assert.equal(buttons.length, 2, 'un bouton par bloc');
+  assert.equal(buttons[0].attrs.type, 'button');
+  assert.equal(textOf(buttons[0]), 'Copier');
+  buttons[0].click();
+  buttons[1].click();
+  assert.deepEqual(copied, [['  docker compose up -d\n\n**pas gras**', 'nf-codeblock__copy'], ['b', 'nf-codeblock__copy']]);
+  // Le bouton n'a pas de position dans le texte : toucher « Copier » ne
+  // place jamais le curseur
+  assert.equal(all([buttons[0]]).some((n) => n.attrs['data-at'] !== undefined), false);
+  for (const file of ['public/js/screens/note.js', 'public/js/screens/card-description.js']) {
+    const code = fs.readFileSync(path.join(import.meta.dirname, '..', file), 'utf8');
+    assert.match(code, /copy: codeCopy\(\)/, file);
+    assert.match(code, /if \(event\.target\.closest\('\.nf-codeblock__copy'\)\) return;/, `${file} : pas de saisie`);
+  }
+  assert.match(fs.readFileSync(path.join(import.meta.dirname, '..', 'public/js/public.js'), 'utf8'), /copy: codeCopy\(\)/);
+  for (const key of ['notes.code.copier', 'notes.code.copier.lu', 'notes.code.copie', 'notes.code.copie.impossible']) assert.ok(fr[key] && en[key], key);
 });
 
 test('barre : sur ordinateur, Code et Bloc de code en plus ; le téléphone garde ses dix boutons', () => {

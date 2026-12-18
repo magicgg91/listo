@@ -1517,12 +1517,20 @@ span.nf-task__box::after { display: none; }
 /* Code (décision du 18 décembre 2026) : `code` dans la ligne, .nf-code,
    en police à chasse fixe sur un fond neutre ; bloc de code .nf-codeblock,
    une ligne .nf-codeblock__line par ligne du texte, espaces gardés, sans
-   retour à la ligne automatique (le bloc défile de côté). Sur ordinateur,
+   retour à la ligne automatique (le bloc défile de côté) ; en haut du
+   bloc, une barre avec « Copier » (.nf-codeblock__copy, zone tactile de
+   44 px par ::after ; « Code copié » en vert un instant). Sur ordinateur,
    les boutons Code et Bloc de code de la barre (.note-tool__code) écrivent
    leur signe dans la même police. */
 .nf-code { padding: 1px 4px; border: 1px solid var(--color-border); border-radius: 4px; background: var(--color-neutral-soft); font-family: var(--font-mono); font-size: 0.9em; overflow-wrap: anywhere; }
-.nf-codeblock { margin: 4px 0; padding: 8px 12px; overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-neutral-soft); font-family: var(--font-mono); font-size: 0.9em; line-height: 1.5; }
+.nf-codeblock { margin: 4px 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-neutral-soft); }
+.nf-codeblock__code { padding: 8px 12px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.9em; line-height: 1.5; }
 .nf-codeblock__line { min-height: 1.5em; white-space: pre; }
+.nf-codeblock__bar { display: flex; justify-content: flex-end; border-bottom: 1px solid var(--color-border); }
+.nf-codeblock__copy { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 0; background: transparent; color: var(--color-text-2); font: inherit; font-size: var(--text-sm); font-weight: 600; }
+.nf-codeblock__copy::after { content: ""; position: absolute; inset: -6px 0; }
+.nf-codeblock__copy:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.nf-codeblock__copy.is-done { color: var(--color-success-ink); }
 .note-tool__code { font-family: var(--font-mono); font-size: 13px; letter-spacing: -0.02em; }
 .note-link-sheet { padding: 0 4px; }
 

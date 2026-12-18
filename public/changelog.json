@@ -8,6 +8,11 @@
           "kind": "new",
           "fr": "Notes et descriptions de cartes : du code, entre deux accents graves dans une ligne, ou en bloc entre deux lignes de trois accents graves. Il s'affiche tel quel, dans une police à chasse fixe. Sur ordinateur, deux boutons de la barre de mise en forme l'écrivent pour vous.",
           "en": "Notes and card descriptions: code, between two backticks within a line, or as a block between two lines of three backticks. It shows exactly as typed, in a fixed-width font. On a computer, two buttons of the formatting bar write it for you."
+        },
+        {
+          "kind": "new",
+          "fr": "« Copier », en haut de chaque bloc de code, copie tout le code d'un coup.",
+          "en": "“Copy”, at the top of each code block, copies all the code at once."
         }
       ]
     },

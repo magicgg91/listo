@@ -337,8 +337,11 @@ function inlineNodes(parts, h, rel) {
 // (« Lecture seule », page publique). rel : celui des liens.
 // Chaque ligne porte sa position dans le texte (data-line : son début,
 // data-end : sa fin) : une case touchée coche sa ligne (toggleTask). Un
-// bloc de code est un div.nf-codeblock, une ligne par div.
-export function renderNoteText(source, { h, icon, editable = false, rel = 'noopener noreferrer' }) {
+// bloc de code est un div.nf-codeblock : en haut, si copy est donné, une
+// barre avec le bouton « Copier » (copy : { label, speak, onCopy(texte,
+// bouton) } ; texte : le code tel qu'il est écrit), puis
+// div.nf-codeblock__code, une ligne par div.
+export function renderNoteText(source, { h, icon, editable = false, rel = 'noopener noreferrer', copy = null }) {
   const out = [];
   let list = null; // liste en cours (ul ou ol) et sa sorte
   let block = null; // bloc de code en cours
@@ -352,13 +355,18 @@ export function renderNoteText(source, { h, icon, editable = false, rel = 'noope
       list = null;
       if (block) block = null;
       else {
-        block = h('div', { class: 'nf-codeblock' });
-        out.push(block);
+        const code = [];
+        block = { code, el: h('div', { class: 'nf-codeblock__code' }) };
+        const bar = copy && h('div', { class: 'nf-codeblock__bar' },
+          h('button', { class: 'nf-codeblock__copy', type: 'button', speak: copy.speak, onClick: (event) => copy.onCopy(code.join('\n'), event.currentTarget) },
+            icon('copy', 'icon--sm'), h('span', { class: 'nf-codeblock__copy-text' }, copy.label)));
+        out.push(h('div', { class: 'nf-codeblock' }, bar, block.el));
       }
       continue;
     }
     if (line.kind === 'code') {
-      block.append(h('div', { class: 'nf-codeblock__line', ...where }, content.length ? content : h('br')));
+      block.code.push(line.parts[0]?.text ?? '');
+      block.el.append(h('div', { class: 'nf-codeblock__line', ...where }, content.length ? content : h('br')));
       continue;
     }
     if (!kind) list = null;

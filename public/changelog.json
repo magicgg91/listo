@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 287,
+      "date": "2026-12-18",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Installation : le fichier docker-compose.yml ne garde que l'essentiel, sans commentaire. Les autres réglages s'ajoutent au besoin, comme l'explique l'aide.",
+          "en": "Installation: the docker-compose.yml file only keeps the essentials, with no comments. Other settings are added when needed, as the help explains."
+        }
+      ]
+    },
+    {
       "version": 286,
       "date": "2026-12-18",
       "items": [

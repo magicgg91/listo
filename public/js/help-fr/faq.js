@@ -95,7 +95,7 @@ export default {
           '« Vérification impossible » : GitHub n\'a pas répondu. Sans conséquence : Listo marche normalement ;',
           'le bouton d\'actualisation, au bout de la ligne, refait la demande tout de suite (une fois par minute au plus).',
         ] },
-        'C\'est le serveur (pas le téléphone) qui demande à GitHub, au plus une fois par heure, sans compte ni jeton, quel est le dernier commit dont l\'image a été construite. Listo ne se met jamais à jour tout seul. Les autres comptes ne voient que la version. Quand une nouvelle version existe, « Quoi de neuf » montre aussi à l\'Admin ce qu\'elle apporte, lu dans le journal de cette version sur GitHub ([[quoi-de-neuf]]). Pour désactiver la vérification : `LISTO_UPDATE_CHECK=off` dans `docker-compose.yml` (la ligne est déjà prête, en commentaire), puis `docker compose up -d`.',
+        'C\'est le serveur (pas le téléphone) qui demande à GitHub, au plus une fois par heure, sans compte ni jeton, quel est le dernier commit dont l\'image a été construite. Listo ne se met jamais à jour tout seul. Les autres comptes ne voient que la version. Quand une nouvelle version existe, « Quoi de neuf » montre aussi à l\'Admin ce qu\'elle apporte, lu dans le journal de cette version sur GitHub ([[quoi-de-neuf]]). Pour désactiver la vérification : ajoutez `- LISTO_UPDATE_CHECK=off` sous `environment:` dans `docker-compose.yml`, puis `docker compose up -d`.',
       ],
     },
     {

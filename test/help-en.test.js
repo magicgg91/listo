@@ -115,12 +115,11 @@ test('renvois et recherche : numéro et titre du guide de la même langue', () =
   assert.deepEqual(searchGuide('sauvegarde'), searchGuide('sauvegarde', helpFor('fr')));
 });
 
-test('exemple de compose du guide anglais : mêmes variables que le français, LISTO_PUSH en commentaire', () => {
+test('exemple de compose du guide anglais : mêmes variables que le français, sans commentaire', () => {
   const codeOf = (guide) => guide.find((c) => c.id === 'installation').sections.find((s) => s.id === 'variables').blocks.find((b) => b.code).code;
   const tableOf = (guide) => guide.find((c) => c.id === 'installation').sections.find((s) => s.id === 'variables').blocks.find((b) => b.table).table.rows.map((r) => r[0]);
   const names = (text) => [...text.matchAll(/\b(NODE_ENV|PORT|TZ|LISTO_[A-Z_]+)\b/g)].map((m) => m[1]);
   assert.deepEqual(names(codeOf(EN.GUIDE)), names(codeOf(FR.GUIDE)));
   assert.deepEqual(tableOf(EN.GUIDE), tableOf(FR.GUIDE));
-  assert.match(codeOf(EN.GUIDE), /# - LISTO_PUSH=on/);
-  assert.doesNotMatch(codeOf(EN.GUIDE), /^\s*- LISTO_(PUSH|MCP)=on/m);
+  assert.doesNotMatch(codeOf(EN.GUIDE), /#/);
 });

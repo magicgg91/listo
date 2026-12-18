@@ -110,7 +110,7 @@ test('liens des documents du dépôt : aucun lien cassé (fichiers et ancres)', 
   assert.ok(anchorsOf('<a id="npm"></a>\n\n### 4.4 Régler').has('npm'));
   assert.deepEqual(linksOf('[a](b.md#c) `[x](y)`\n```\n[z](w)\n```'), ['b.md#c']);
   // Le guide d'exploitation (écrit à la main) : cité là où l'on parle d'entretien
-  for (const file of ['README.md', 'README.fr.md', 'SECURITY.md', 'docker-compose.yml', '.github/dependabot.yml']) {
+  for (const file of ['README.md', 'README.fr.md', 'SECURITY.md', '.github/dependabot.yml']) {
     assert.match(read(file), /exploitation\.md/, file);
   }
   assert.match(read('docs/exploitation.md'), /\[docs\/guide\.md\]\(guide\.md\)/);

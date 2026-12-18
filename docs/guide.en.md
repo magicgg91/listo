@@ -391,62 +391,36 @@ mkdir -p /opt/listo && cd /opt/listo
 # copy the repository's docker-compose.yml file here, then open it to edit it
 ```
 
-In `docker-compose.yml` (commented line by line), replace two values:
+In `docker-compose.yml`, replace two values:
 
 1. `LISTO_PUBLIC_URL=https://listo.exemple.fr`: the exact address you will type in the browser, without a `/` at the end. A different address makes every connection get refused (“unknown origin”).
-2. `IP_LOCALE`: the server's address on the local network (`192.168.1.20:13300:13300`). Never `0.0.0.0`: the port must only be open on the local network, and only the proxy should use it.
+2. `IP_LOCALE`: the server's address on the local network (`192.168.1.20:13300:3000`). Never `0.0.0.0`: the port must only be open on the local network, and only the proxy should use it.
 
 The `data/` folder (database, backups, photos, log) and the `secrets/` folder (encryption key) are created automatically on first start, next to the file. They must never be copied anywhere except into your backups.
 
 The container logs (`docker logs listo`) are capped by the file at 3 files of 10 MB: the oldest is deleted, the disk never fills up. If your `docker-compose.yml` dates from before December 8, 2026, copy its `logging:` block.
 
-The health check is built into the image itself: every 30 seconds, Docker asks Listo whether it answers (`/healthz`: the server and the database, without any data). `docker ps` then shows `(healthy)`, or `(unhealthy)` after three failures in a row; the first 15 seconds of start-up do not count. Nothing to write in `docker-compose.yml`: it works even if the file does not mention it. To change a timing (`interval`, `timeout`, `start_period`, `retries`), uncomment the `healthcheck:` block given as an example in the file; to turn the check off, write `healthcheck: { disable: true }`. Docker alone does not restart an `(unhealthy)` container: `restart: unless-stopped` only acts if it stops; a monitoring tool (Uptime Kuma, for example) can read this state or `/healthz`.
+The health check is built into the image itself: every 30 seconds, Docker asks Listo whether it answers (`/healthz`: the server and the database, without any data). `docker ps` then shows `(healthy)`, or `(unhealthy)` after three failures in a row; the first 15 seconds of start-up do not count. Nothing to write in `docker-compose.yml`: it works even if the file does not mention it. To change a timing (`interval`, `timeout`, `start_period`, `retries`), add a `healthcheck:` block to the service; to turn the check off, write `healthcheck: { disable: true }`. Docker alone does not restart an `(unhealthy)` container: `restart: unless-stopped` only acts if it stops; a monitoring tool (Uptime Kuma, for example) can read this state or `/healthz`.
 
 <a id="variables"></a>
 
 ### 3.3 Settings (variables)
 
-All the variables are in `docker-compose.yml`. None of them contains a password or a key.
+The file only holds the essentials; the other settings have a default value. None of them contains a password or a key.
 
-The `environment:` part of the file, as shipped (the commented-out lines, starting with `#`, are optional: remove the `#` to use them):
+To change a setting, add a `- NAME=value` line under `environment:`, then `docker compose up -d`. For example, with push notifications enabled:
 
 ```sh
     environment:
-      - NODE_ENV=production
-      - PORT=13300
-      - TZ=Europe/Paris   # backup around 3 AM, due-date summary at 8 AM
+      - TZ=Europe/Paris
       - LISTO_PUBLIC_URL=https://listo.exemple.fr
-      - LISTO_DB_PATH=/data/listo.db
-      - LISTO_KEY_PATH=/secrets/secret.key
-      - LISTO_SESSION_DAYS=30
-      # Default language (fr or en) and currency for wishes (EUR, USD, CHF…)
-      # - LISTO_LANG=fr
-      # - LISTO_CURRENCY=EUR
-      # - LISTO_UPDATE_CHECK=off
-      # - LISTO_PRODUCT_LOOKUP=off
-      # - LISTO_PRODUCT_CONTACT=https://listo.exemple.fr/contact
-      # LISTO_MCP: access for AI assistants, off by default (“AI assistants (MCP)” chapter)
-      # Optional: only accept these sites (otherwise, any AI assistant)
-      # - LISTO_MCP_SITES=claude.ai,claude.com
-      # Push notifications: OFF by default. Encrypted content: Apple,
-      # Google, Mozilla or Microsoft only see the time, the size and the
-      # device. Keys in secrets/vapid.json: back it up along with secret.key.
-      # - LISTO_PUSH=on
-      # Sign-in with an identity provider (Authelia, Authentik, Pocket ID…):
-      # OFF by default (Installation chapter). Client secret in
-      # secrets/oidc-client-secret.
-      # - LISTO_OIDC=on
-      # - LISTO_OIDC_ISSUER=https://auth.exemple.fr
-      # - LISTO_OIDC_CLIENT_ID=listo
-      # - LISTO_OIDC_NAME=Authelia
-      # Password sign-in: on by default; off = identity provider only
-      # - LISTO_LOCAL_LOGIN=off
+      - LISTO_PUSH=on
 ```
 
 | Variable | Production value | What it does |
 | --- | --- | --- |
 | `NODE_ENV` | `production` | Production mode: secure cookies, HTTPS required. |
-| `PORT` | `13300` | Port Listo listens on inside the container (the same as in `ports:`). |
+| `PORT` | `3000` | Port Listo listens on inside the container (the second number in `ports:`). |
 | `TZ` | `Europe/Paris` | Time zone: time of the nightly backup (3 AM), of the due-date summary (8 AM), and dates in the log. Set it: without it, the server counts in universal time (one or two hours earlier than in Paris). |
 | `LISTO_PUBLIC_URL` | `https://listo.exemple.fr` | Exact public address, which must start with `https://` in production (otherwise Listo refuses to start and explains why in `docker logs listo`). |
 | `LISTO_DB_PATH` | `/data/listo.db` | Database (`data/` folder). |
@@ -587,7 +561,7 @@ The client secret typed in the screen is kept in `secrets/oidc-client-secret` on
 
 Changing the provider's address unlinks every account (each one is linked again at its next sign-in, by its username) and deletes pending account requests: that way another provider inherits no link.
 
-Another way, through the compose (takes priority): put the plain-text secret, alone on one line, in `secrets/oidc-client-secret` (next to `secret.key`), then run `chmod 600 secrets/oidc-client-secret` (never in `docker-compose.yml` or in a variable). In `docker-compose.yml`, uncomment `LISTO_OIDC=on`, `LISTO_OIDC_ISSUER` with the provider's address, `LISTO_OIDC_CLIENT_ID` if the ID isn't `listo`, and `LISTO_OIDC_NAME` with the name to display ([3.3 Settings (variables)](#variables)), then run `docker compose up -d`. `docker logs listo` should show the line ‘Sign-in with … enabled’ (startup messages follow `LISTO_LANG`: with `fr`, ‘Connexion avec … activée’). If not, the message says what's missing. A setting written in the compose is locked in the “Sign-in” screen (“Set in the compose”); with `LISTO_OIDC` in the compose, the client secret can only be changed in the file.
+Another way, through the compose (takes priority): put the plain-text secret, alone on one line, in `secrets/oidc-client-secret` (next to `secret.key`), then run `chmod 600 secrets/oidc-client-secret` (never in `docker-compose.yml` or in a variable). Under `environment:` in `docker-compose.yml`, add `LISTO_OIDC=on`, `LISTO_OIDC_ISSUER` with the provider's address, `LISTO_OIDC_CLIENT_ID` if the ID isn't `listo`, and `LISTO_OIDC_NAME` with the name to display ([3.3 Settings (variables)](#variables)), then run `docker compose up -d`. `docker logs listo` should show the line ‘Sign-in with … enabled’ (startup messages follow `LISTO_LANG`: with `fr`, ‘Connexion avec … activée’). If not, the message says what's missing. A setting written in the compose is locked in the “Sign-in” screen (“Set in the compose”); with `LISTO_OIDC` in the compose, the client secret can only be changed in the file.
 
 What Listo expects from the provider (the standard):
 
@@ -1418,7 +1392,7 @@ This is the third exception to the principle ‘no data sent anywhere but your s
 
 *For the person who runs the server.*
 
-Off by default. To turn it on, uncomment the `- LISTO_PUSH=on` line in `docker-compose.yml`, then:
+Off by default. To turn it on, add the `- LISTO_PUSH=on` line under `environment:` in `docker-compose.yml`, then:
 
 ```sh
 docker compose up -d
@@ -2202,7 +2176,7 @@ In Settings, the “About” line shows the installed version, or the “Update�
 - “Couldn't check”: GitHub didn't answer. No consequence: Listo works normally;
 - the refresh button, at the end of the line, asks again right away (once a minute at most).
 
-It's the server (not the phone) that asks GitHub, at most once an hour, with no account or token, which is the latest commit whose image was built. Listo never updates itself. Other accounts only see the version. When a new version exists, “Changelog” also shows the Admin what it brings, read from that version's log on GitHub ([10.9 The changelog: what has changed in Listo](#quoi-de-neuf)). To disable the check: `LISTO_UPDATE_CHECK=off` in `docker-compose.yml` (the line is already there, commented out), then `docker compose up -d`.
+It's the server (not the phone) that asks GitHub, at most once an hour, with no account or token, which is the latest commit whose image was built. Listo never updates itself. Other accounts only see the version. When a new version exists, “Changelog” also shows the Admin what it brings, read from that version's log on GitHub ([10.9 The changelog: what has changed in Listo](#quoi-de-neuf)). To disable the check: add `- LISTO_UPDATE_CHECK=off` under `environment:` in `docker-compose.yml`, then `docker compose up -d`.
 
 <a id="faq-suggestion"></a>
 

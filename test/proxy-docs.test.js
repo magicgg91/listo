@@ -73,10 +73,6 @@ test('documents publics : un proxy HTTPS quel qu\'il soit, Nginx Proxy Manager e
   const readmeFr = read('README.fr.md');
   assert.match(readmeFr, /un proxy inverse HTTPS, peu importe lequel \(Nginx Proxy Manager, Caddy, Traefik, nginx, Apache…\)/);
   for (const text of [readme, readmeFr]) assert.doesNotMatch(text, /proxy HTTPS \(Nginx Proxy Manager\)|HTTPS proxy \(Nginx Proxy Manager\)/);
-  // docker-compose.yml : commentaires en anglais (20 novembre 2026)
-  const compose = read('docker-compose.yml');
-  assert.match(compose.split('\n')[0], /behind an HTTPS reverse proxy \(Nginx Proxy Manager, Caddy,/);
-  assert.doesNotMatch(compose, /behind Nginx Proxy Manager/);
   assert.match(read('SECURITY.md'), /\(Nginx Proxy Manager, Caddy, Traefik, nginx ou autre\)/);
   assert.match(read('docs/exploitation.md'), /\[Ce que doit faire le proxy\]\(guide\.md#proxy\)/);
   // docs/guide.md est fabriqué depuis la même source

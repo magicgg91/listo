@@ -13,6 +13,11 @@
           "kind": "better",
           "fr": "Projets : les commentaires d'une carte s'affichent mis en forme, comme les notes : gras, listes, liens, code et blocs de code avec « Copier ».",
           "en": "Projects: a card's comments are shown formatted, like notes: bold, lists, links, code and code blocks with “Copy”."
+        },
+        {
+          "kind": "better",
+          "fr": "Sur téléphone, le champ pour écrire un commentaire va à la ligne et grandit avec le texte. La flèche envoie.",
+          "en": "On a phone, the field to write a comment goes to a new line and grows with the text. The arrow sends."
         }
       ]
     },

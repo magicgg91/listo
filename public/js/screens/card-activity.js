@@ -157,6 +157,9 @@ function commentRow(cardId, comment, role) {
         : null));
 }
 
+// Lignes au plus du champ pour écrire, sur le téléphone, avant qu'il défile
+const COMPOSE_ROWS = 5;
+
 // --- Le bloc entier ---
 // getFound() : { card, project } ou null ; pc : ordinateur (champ sous les
 // commentaires) ; sinon, compose : la barre en verre du téléphone, à
@@ -181,7 +184,16 @@ export function cardActivity({ cardId, getFound, pc }) {
   // Écrire : un champ et « Envoyer »
   const input = pc
     ? h('textarea', { class: 'input kcompose__input', rows: '2', maxlength: String(COMMENT_MAX), placeholder: t('projets.commentaire.ecrire'), 'aria-label': t('projets.commentaire.ecrire.lu') })
-    : h('input', { class: 'addbar__input', type: 'text', autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'send', maxlength: String(COMMENT_MAX), placeholder: t('projets.commentaire.ecrire'), 'aria-label': t('projets.commentaire.ecrire.lu') });
+    : h('textarea', { class: 'addbar__input kc__compose-input', rows: '1', autocomplete: 'off', autocapitalize: 'sentences', maxlength: String(COMMENT_MAX), placeholder: t('projets.commentaire.ecrire'), 'aria-label': t('projets.commentaire.ecrire.lu') });
+  // Téléphone : le champ va à la ligne (Entrée) et grandit avec le texte,
+  // jusqu'à COMPOSE_ROWS lignes, puis défile (décision du 18 décembre 2026) ;
+  // la flèche envoie
+  const fit = () => {
+    if (pc) return;
+    input.rows = 1;
+    while (input.rows < COMPOSE_ROWS && input.scrollHeight > input.clientHeight) input.rows += 1;
+  };
+  if (!pc) input.addEventListener('input', fit);
   const send = async () => {
     const found = getFound();
     if (!found || !rightsOn(found.card, found.project).comment) return;
@@ -191,6 +203,7 @@ export function cardActivity({ cardId, getFound, pc }) {
       return;
     }
     input.value = '';
+    fit();
     await projectActions.addComment(cardId, text);
     if (tab !== 'comments') select('comments');
   };

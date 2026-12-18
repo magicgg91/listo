@@ -128,6 +128,12 @@ test('code : textes posés sans HTML, commentaires mis en forme comme les notes 
   // onglet, rel="noopener noreferrer"
   assert.match(activity, /renderNoteText\(text, \{ h, icon, copy: codeCopy\(\) \}\)/);
   assert.doesNotMatch(activity, /editable/);
+  // Téléphone : champ sur plusieurs lignes, qui grandit jusqu'à 5 lignes
+  // (attribut rows, jamais de style posé par le code), envoi par la flèche
+  assert.match(activity, /h\('textarea', \{ class: 'addbar__input kc__compose-input', rows: '1',/);
+  assert.match(activity, /const COMPOSE_ROWS = 5;/);
+  assert.match(activity, /input\.scrollHeight > input\.clientHeight\) input\.rows \+= 1;/);
+  assert.doesNotMatch(activity, /enterkeyhint: 'send'/);
   const format = code('public/js/note-format.js');
   assert.match(format, /rel = 'noopener noreferrer'/);
   assert.match(format, /target: '_blank', rel,/);

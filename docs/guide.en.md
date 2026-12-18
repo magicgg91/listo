@@ -398,7 +398,15 @@ In `docker-compose.yml`, replace two values:
 
 The `data/` folder (database, backups, photos, log) and the `secrets/` folder (encryption key) are created automatically on first start, next to the file. They must never be copied anywhere except into your backups.
 
-The container logs (`docker logs listo`) are capped by the file at 3 files of 10 MB: the oldest is deleted, the disk never fills up. If your `docker-compose.yml` dates from before December 8, 2026, copy its `logging:` block.
+Optional: to cap the container logs (`docker logs listo`) at 3 files of 10 MB, the oldest deleted, add this block to the service, at the same level as `volumes:`:
+
+```sh
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+```
 
 The health check is built into the image itself: every 30 seconds, Docker asks Listo whether it answers (`/healthz`: the server and the database, without any data). `docker ps` then shows `(healthy)`, or `(unhealthy)` after three failures in a row; the first 15 seconds of start-up do not count. Nothing to write in `docker-compose.yml`: it works even if the file does not mention it. To change a timing (`interval`, `timeout`, `start_period`, `retries`), add a `healthcheck:` block to the service; to turn the check off, write `healthcheck: { disable: true }`. Docker alone does not restart an `(unhealthy)` container: `restart: unless-stopped` only acts if it stops; a monitoring tool (Uptime Kuma, for example) can read this state or `/healthz`.
 

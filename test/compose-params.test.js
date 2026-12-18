@@ -8,7 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { GUIDE } from '../public/js/help-content.js';
+import { GUIDE, helpFor } from '../public/js/help-content.js';
 
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const variables = GUIDE.find((c) => c.id === 'installation').sections.find((s) => s.id === 'variables');
@@ -21,6 +21,7 @@ const row = (v) => variables.blocks.find((b) => b.table).table.rows.find((r) => 
 const namesIn = (text) => new Set([...text.matchAll(/\b(NODE_ENV|PORT|TZ|LISTO_[A-Z_]+)\b/g)].map((m) => m[1]).filter((n) => !n.startsWith('LISTO_DEV_')));
 
 const COMPOSE = ['docker-compose.yml', 'docker-compose.dev.yml'];
+const GUIDES = { fr: helpFor('fr').GUIDE, en: helpFor('en').GUIDE };
 
 test('compose : aucun commentaire, TZ et LISTO_PUBLIC_URL seulement', () => {
   for (const file of COMPOSE) {
@@ -65,11 +66,14 @@ test('guide : le tableau des variables et l\'exemple de la partie environment:',
   }
 });
 
-// Relecture de sécurité du 8 décembre 2026 (décision du propriétaire) :
-// journaux du conteneur plafonnés à 3 fichiers de 10 Mo, en production
-// comme en essai local
-test('compose : journaux du conteneur plafonnés (3 fichiers de 10 Mo)', () => {
-  for (const file of COMPOSE) {
-    assert.match(read(file), /\n {4}logging:\n {6}driver: json-file\n {6}options:\n {8}max-size: "10m"\n {8}max-file: "3"\n/, file);
+// Journaux du conteneur : plafond à 3 fichiers de 10 Mo, facultatif depuis
+// le 18 décembre 2026 (décision du propriétaire) : absent des fichiers
+// compose, donné en exemple dans le guide (fr et en)
+test('compose : plafond des journaux facultatif, donné par le guide', () => {
+  for (const file of COMPOSE) assert.doesNotMatch(read(file), /logging:/, file);
+  const LOGGING = '    logging:\n      driver: json-file\n      options:\n        max-size: "10m"\n        max-file: "3"';
+  for (const lang of ['fr', 'en']) {
+    const guide = GUIDES[lang].find((c) => c.id === 'installation').sections.find((s) => s.id === 'dossier');
+    assert.ok(guide.blocks.some((b) => b.code === LOGGING), `bloc logging: dans le guide ${lang}`);
   }
 });

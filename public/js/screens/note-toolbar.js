@@ -6,6 +6,8 @@
 //   (H2), Gras, Italique, Souligné, Surligné, Liste à puces, Liste
 //   numérotée, Case à cocher, Insérer un lien. Chacun a son nom lu (et une
 //   bulle sur ordinateur) ; la barre défile de côté si elle ne tient pas.
+//   Sur ordinateur, Code (après Surligné) et Bloc de code (après Case à
+//   cocher) s'y ajoutent (décision du 18 décembre 2026).
 // - role="toolbar" : un seul arrêt de la touche Tab, puis les flèches
 //   gauche et droite, Début et Fin passent d'un bouton à l'autre.
 // - aria-pressed : la mise en forme déjà présente à l'endroit du curseur
@@ -19,7 +21,7 @@
 import { h, icon, field, errorNote } from '../dom.js';
 import { openSheet } from '../ui.js';
 import { t } from '../i18n.js';
-import { TOOLBAR, linkAddress, linkLabel, sourceOffset } from '../note-format.js';
+import { TOOLBAR, TOOLBAR_PC, linkAddress, linkLabel, sourceOffset } from '../note-format.js';
 
 // Nom lu de chaque bouton
 const NAMES = {
@@ -32,6 +34,8 @@ const NAMES = {
   bullet: 'notes.format.puces',
   number: 'notes.format.numeros',
   task: 'notes.format.case',
+  code: 'notes.format.code',
+  codeblock: 'notes.format.blocCode',
   link: 'notes.format.lien',
 };
 
@@ -45,6 +49,8 @@ const SHORT = {
   highlight: 'notes.format.surligne.court',
   bullet: 'notes.format.puces.court',
   number: 'notes.format.numeros.court',
+  code: 'notes.format.code.court',
+  codeblock: 'notes.format.blocCode.court',
 };
 
 // Ce qui est écrit (ou dessiné) sur chaque bouton
@@ -60,14 +66,17 @@ function face(kind) {
   if (kind === 'italic') return h('i', { class: 'note-tool__italic', ...glyph });
   if (kind === 'underline') return h('u', glyph);
   if (kind === 'highlight') return h('span', { class: 'note-tool__mark', ...glyph });
+  if (kind === 'code' || kind === 'codeblock') return h('span', { class: 'note-tool__code', ...glyph });
   return h('span', glyph);
 }
 
 // La barre. onPick(kind) : un bouton touché (ou Entrée, Espace au clavier).
+// pc : sur ordinateur, deux boutons de plus, Code et Bloc de code
+// (TOOLBAR_PC ; le téléphone garde ses dix boutons).
 // Renvoie { el, setActive(kinds) } ; kinds : Set des mises en forme
 // présentes à l'endroit du curseur.
-export function noteToolbar(onPick) {
-  const buttons = TOOLBAR.map((kind, i) => h('button', {
+export function noteToolbar(onPick, { pc = false } = {}) {
+  const buttons = (pc ? TOOLBAR_PC : TOOLBAR).map((kind, i) => h('button', {
     class: 'note-tool',
     type: 'button',
     'data-kind': kind,

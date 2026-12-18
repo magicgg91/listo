@@ -211,7 +211,7 @@ function noteEditor(initialId, onLeave, { pc }) {
   });
 
   // --- Barre de mise en forme ---
-  const tools = noteToolbar(pick);
+  const tools = noteToolbar(pick, { pc });
   tools.el.classList.add(pc ? 'note-tools--top' : 'note-tools--dock');
   // Sortie de la barre au clavier vers autre chose que le texte : fin de la saisie
   tools.el.addEventListener('focusout', (event) => {

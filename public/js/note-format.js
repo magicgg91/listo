@@ -13,7 +13,12 @@
 //   (extension courante, pas du Markdown standard) et ==surligné== ;
 // - liens : [texte affiché](https://…) ; adresses http et https nues
 //   cliquables comme avant. Toute autre adresse (javascript:, data:…) reste
-//   du texte, jamais un lien.
+//   du texte, jamais un lien ;
+// - code (décision du propriétaire du 18 décembre 2026) : `code` dans la
+//   ligne, et bloc de code entre deux lignes « ``` » (la première peut
+//   porter un nom de langage, « ```js », gardé mais sans effet). Rien n'est
+//   interprété dans du code : ni marque, ni lien, ni case. Un bloc sans sa
+//   ligne de fermeture s'affiche tel quel, comme toute marque non fermée.
 // Une marque sans sa fermeture, ou mal placée (« a * b * c »), s'affiche
 // telle quelle. Le texte entre deux marques ne commence ni ne finit par une
 // espace. Les marques de ligne ne se combinent pas entre elles (une ligne
@@ -138,12 +143,27 @@ function markAt(text, i, limit) {
   return mark;
 }
 
+// Position de l'accent grave qui ferme le code ouvert en i (« `a` »), ou
+// -1 : le code n'est jamais vide
+function codeClose(text, i, limit) {
+  const close = text.indexOf('`', i + 1);
+  return close > i + 1 && close < limit ? close : -1;
+}
+
 // Position de la marque qui ferme celle ouverte en i, ou -1. Une fermeture
 // valable suit un caractère qui n'est pas une espace (et, pour « _ », n'est
 // pas suivie d'une lettre).
 function closeOf(text, i, mark, limit) {
   const size = mark.delim.length;
   for (let j = i + size + 1; j + size <= limit; j += 1) {
+    // Du code `…` : passé en entier (une marque dedans n'est pas une marque)
+    if (text[j] === '`') {
+      const close = codeClose(text, j, limit);
+      if (close > 0) {
+        j = close;
+        continue;
+      }
+    }
     // « ** » à l'intérieur d'un italique : un gras, passé en entier
     if (mark.delim === '*' && text[j] === '*' && text[j + 1] === '*' && j + 2 <= limit) {
       j += 1;
@@ -161,6 +181,7 @@ function closeOf(text, i, mark, limit) {
 // position de la ligne dans le texte entier) :
 // { type: 'text', text, at } (at : position du premier caractère dans le
 // texte entier), { type: 'link', text, href, at, start, end },
+// { type: 'code', text, at, start, end },
 // { type: 'bold' | 'italic' | 'underline' | 'highlight', start, end, children }
 function parseInline(text, from, limit, base) {
   const out = [];
@@ -175,6 +196,16 @@ function parseInline(text, from, limit, base) {
   };
   let i = from;
   while (i < limit) {
+    // Code `…` : rien n'est interprété dedans
+    if (text[i] === '`') {
+      const close = codeClose(text, i, limit);
+      if (close > 0) {
+        flush();
+        out.push({ type: 'code', text: text.slice(i + 1, close), at: base + i + 1, start: base + i, end: base + close + 1 });
+        i = close + 1;
+        continue;
+      }
+    }
     // Lien [texte](adresse) : seulement http et https
     if (text[i] === '[') {
       LINK.lastIndex = i;
@@ -222,6 +253,11 @@ function parseInline(text, from, limit, base) {
   return out;
 }
 
+// Lignes « ``` » d'un bloc de code : l'ouverture peut porter un nom de
+// langage (« ```js ») ; la fermeture, rien d'autre
+const FENCE_OPEN = /^```[^`\s]*\s*$/;
+const FENCE_CLOSE = /^```\s*$/;
+
 // Une ligne analysée : sorte, marque de début et morceaux
 // { kind, prefix, checked, number, start, end, content (position du texte
 //   après la marque de début), parts }
@@ -230,9 +266,33 @@ function parseLine(line) {
   return { ...info, start: line.start, end: line.end, content: line.start + info.prefix, parts: parseInline(line.text, info.prefix, line.text.length, line.start) };
 }
 
-// Le texte entier, ligne par ligne
+// Une ligne d'un bloc de code (« fence » : une ligne « ``` », jamais
+// affichée ; « code » : une ligne de code, sans rien d'interprété)
+function codeLine(line, kind) {
+  const parts = kind === 'code' && line.text ? [{ type: 'text', text: line.text, at: line.start }] : [];
+  return { kind, prefix: kind === 'fence' ? line.text.length : 0, start: line.start, end: line.end, content: line.start, parts };
+}
+
+// Le texte entier, ligne par ligne. Un bloc de code va d'une ligne
+// « ``` » à la suivante ; une ouverture sans fermeture reste du texte.
 export function parseNoteText(source) {
-  return linesOf(source).map(parseLine);
+  const lines = linesOf(source);
+  const out = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    if (FENCE_OPEN.test(lines[i].text)) {
+      let close = i + 1;
+      while (close < lines.length && !FENCE_CLOSE.test(lines[close].text)) close += 1;
+      if (close < lines.length) {
+        out.push(codeLine(lines[i], 'fence'));
+        for (let k = i + 1; k < close; k += 1) out.push(codeLine(lines[k], 'code'));
+        out.push(codeLine(lines[close], 'fence'));
+        i = close;
+        continue;
+      }
+    }
+    out.push(parseLine(lines[i]));
+  }
+  return out;
 }
 
 // Texte des morceaux, sans les marques
@@ -245,8 +305,9 @@ const flat = (parts) => parts.map((part) => (part.children ? flat(part.children)
 // Les numéros d'une liste numérotée restent (« 1. a ») : ils font partie du
 // texte. Sert aux titres et extraits des cartes, à la tuile de l'Accueil,
 // aux notifications, aux Nouveautés, à la recherche et au titre d'une copie.
+// Les lignes « ``` » d'un bloc de code disparaissent, le code reste.
 export function plainText(source) {
-  return parseNoteText(source).map((line) => {
+  return parseNoteText(source).filter((line) => line.kind !== 'fence').map((line) => {
     const text = flat(line.parts);
     return line.kind === 'number' ? `${line.number}. ${text}` : text;
   }).join('\n');
@@ -264,6 +325,7 @@ function inlineNodes(parts, h, rel) {
   return parts.map((part) => {
     if (part.type === 'text') return h('span', { 'data-at': String(part.at) }, part.text);
     if (part.type === 'link') return h('a', { class: 'note-link', href: part.href, target: '_blank', rel, 'data-at': String(part.at) }, part.text);
+    if (part.type === 'code') return h('code', { class: 'nf-code', 'data-at': String(part.at) }, part.text);
     const tag = { bold: 'strong', italic: 'em', underline: 'u', highlight: 'mark' }[part.type];
     return h(tag, { class: `nf-${part.type}` }, inlineNodes(part.children, h, rel));
   });
@@ -274,14 +336,31 @@ function inlineNodes(parts, h, rel) {
 // propriétaire et « Peut modifier ») ; sinon elles sont seulement montrées
 // (« Lecture seule », page publique). rel : celui des liens.
 // Chaque ligne porte sa position dans le texte (data-line : son début,
-// data-end : sa fin) : une case touchée coche sa ligne (toggleTask).
+// data-end : sa fin) : une case touchée coche sa ligne (toggleTask). Un
+// bloc de code est un div.nf-codeblock, une ligne par div.
 export function renderNoteText(source, { h, icon, editable = false, rel = 'noopener noreferrer' }) {
   const out = [];
   let list = null; // liste en cours (ul ou ol) et sa sorte
+  let block = null; // bloc de code en cours
   for (const line of parseNoteText(source)) {
     const where = { 'data-line': String(line.start), 'data-end': String(line.end) };
     const content = inlineNodes(line.parts, h, rel);
     const kind = LIST_OF[line.kind];
+    // Bloc de code : ses lignes « ``` » ne s'affichent pas ; chaque ligne de
+    // code garde ses espaces et ne passe pas à la ligne (défilement de côté)
+    if (line.kind === 'fence') {
+      list = null;
+      if (block) block = null;
+      else {
+        block = h('div', { class: 'nf-codeblock' });
+        out.push(block);
+      }
+      continue;
+    }
+    if (line.kind === 'code') {
+      block.append(h('div', { class: 'nf-codeblock__line', ...where }, content.length ? content : h('br')));
+      continue;
+    }
     if (!kind) list = null;
     else if (!list || list.kind !== kind) {
       list = { kind, el: h(kind === 'number' ? 'ol' : 'ul', { class: `nf-list nf-list--${kind}` }) };
@@ -399,9 +478,14 @@ function lineEdge(node, end) {
 // --- Barre de mise en forme ---
 
 export const INLINE_MARKS = { bold: '**', italic: '*', underline: '++', highlight: '==' };
-export const LINE_KINDS = ['h1', 'h2', 'bullet', 'number', 'task'];
+// Boutons qui agissent sur des lignes entières (le bloc de code compris) :
+// sans rien de choisi, ils commencent une nouvelle ligne
+export const LINE_KINDS = ['h1', 'h2', 'bullet', 'number', 'task', 'codeblock'];
 // Les dix boutons de la barre, dans l'ordre (décision du 24 novembre 2026)
 export const TOOLBAR = ['h1', 'h2', 'bold', 'italic', 'underline', 'highlight', 'bullet', 'number', 'task', 'link'];
+// Sur ordinateur, deux de plus : code dans la ligne et bloc de code
+// (décision du 18 décembre 2026 ; le téléphone garde ses dix boutons)
+export const TOOLBAR_PC = ['h1', 'h2', 'bold', 'italic', 'underline', 'highlight', 'code', 'bullet', 'number', 'task', 'codeblock', 'link'];
 
 // Mise en forme active à cet endroit du texte (boutons « enfoncés » de la
 // barre) : la sorte de la ligne et les marques qui entourent la position
@@ -410,14 +494,22 @@ export function formatsAt(source, at) {
   const found = new Set();
   const text = String(source ?? '');
   if (at < 0 || at > text.length) return found;
-  // Seulement la ligne du curseur (appelé à chaque déplacement du curseur)
+  // Seulement la ligne du curseur (appelé à chaque déplacement du curseur),
+  // sauf s'il peut y avoir un bloc de code
   const start = text.lastIndexOf('\n', at - 1) + 1;
   const cut = text.indexOf('\n', at);
   const stop = cut < 0 ? text.length : cut;
-  const line = parseLine({ text: text.slice(start, stop).replace(/\r$/, ''), start, end: stop - (text[stop - 1] === '\r' ? 1 : 0) });
+  const line = text.includes('```')
+    ? parseNoteText(text).find((l) => l.start === start)
+    : parseLine({ text: text.slice(start, stop).replace(/\r$/, ''), start, end: stop - (text[stop - 1] === '\r' ? 1 : 0) });
+  if (line.kind === 'code' || line.kind === 'fence') {
+    found.add('codeblock');
+    return found;
+  }
   if (LINE_KINDS.includes(line.kind)) found.add(line.kind);
   const walk = (parts) => {
     for (const part of parts) {
+      if (part.type === 'code' && at > part.start && at < part.end) found.add('code');
       if (!part.children) continue;
       const size = markSize[part.type];
       if (at >= part.start + size && at <= part.end - size) {
@@ -545,13 +637,23 @@ function runOf(kinds, italic, side) {
   return side === 'before' ? marks.join('') : marks.reverse().join('');
 }
 
+// Débuts des lignes d'un bloc de code (lignes « ``` » comprises) : les
+// boutons de la barre n'y ajoutent aucune marque (rien n'y est interprété)
+function codeLineStarts(text) {
+  if (!text.includes('```')) return new Set();
+  return new Set(parseNoteText(text).filter((l) => l.kind === 'code' || l.kind === 'fence').map((l) => l.start));
+}
+const inCodeBlock = (text, at) => codeLineStarts(text).has(text.lastIndexOf('\n', at - 1) + 1);
+
 // Gras, italique, souligné, surligné : entoure la sélection (chaque ligne
 // sélectionnée à part, sans sa marque de début ni ses espaces de bord), ou
 // la retire si tout est déjà marqué. Sans sélection : la paire est ajoutée
-// et le curseur va entre les deux (une paire vide est retirée).
+// et le curseur va entre les deux (une paire vide est retirée). Rien dans
+// un bloc de code.
 function applyInline(text, start, end, type) {
   const delim = INLINE_MARKS[type];
   const size = delim.length;
+  if (inCodeBlock(text, start)) return { text, start, end };
   if (start === end) {
     if (text.slice(start - size, start) === delim && text.slice(start, start + size) === delim) {
       return applyEdits(text, start, end, [{ at: start - size, del: size, ins: '' }, { at: start, del: size, ins: '' }]);
@@ -559,8 +661,9 @@ function applyInline(text, start, end, type) {
     return { text: text.slice(0, start) + delim + delim + text.slice(start), start: start + size, end: start + size };
   }
   const pieces = [];
+  const code = codeLineStarts(text);
   for (const line of linesOf(text)) {
-    if (line.end < start || line.start > end || (line.start === end && end > start)) continue;
+    if (line.end < start || line.start > end || (line.start === end && end > start) || code.has(line.start)) continue;
     let a = Math.max(start, line.start + lineInfo(line.text).prefix);
     let b = Math.min(end, line.end);
     while (a < b && SPACE.test(text[a])) a += 1;
@@ -596,11 +699,14 @@ function applyInline(text, start, end, type) {
 // (sauf les lignes vides quand il y en a plusieurs). Si toutes ont déjà
 // cette marque, elle est retirée ; sinon elle remplace la marque de début
 // de chaque ligne (Titre → Sous-titre, puce → case…). Numéros : 1, 2, 3…,
-// à la suite d'une liste numérotée juste au-dessus.
+// à la suite d'une liste numérotée juste au-dessus. Rien dans un bloc de
+// code.
 function applyLine(text, start, end, kind) {
   const lines = linesOf(text);
   const last = end > start && lines.some((l) => l.start === end) ? end - 1 : end;
-  const chosen = lines.filter((l) => l.end >= start && l.start <= last);
+  const code = codeLineStarts(text);
+  const chosen = lines.filter((l) => l.end >= start && l.start <= last && !code.has(l.start));
+  if (!chosen.length) return { text, start, end };
   const filled = chosen.filter((l) => l.text.trim() !== '');
   const targets = chosen.length > 1 && filled.length ? filled : chosen;
   const infos = targets.map((l) => lineInfo(l.text));
@@ -622,6 +728,76 @@ function applyLine(text, start, end, kind) {
   return applyEdits(text, start, end, edits);
 }
 
+// Code dans la ligne (`…`) : retire les accents graves du code qui
+// contient la sélection (ou le curseur) ; sinon entoure chaque ligne
+// sélectionnée (sans sa marque de début ni ses espaces de bord ; un
+// morceau qui contient déjà un accent grave est laissé tel quel). Sans
+// sélection : la paire est ajoutée, curseur entre les deux (une paire vide
+// est retirée). Rien dans un bloc de code.
+function applyCode(text, start, end) {
+  if (inCodeBlock(text, start)) return { text, start, end };
+  const spans = [];
+  const collect = (parts) => {
+    for (const part of parts) {
+      if (part.type === 'code') spans.push(part);
+      if (part.children) collect(part.children);
+    }
+  };
+  for (const line of parseNoteText(text)) {
+    if (line.end >= start && line.start <= end) collect(line.parts);
+  }
+  const inside = spans.filter((span) => (start === end ? start > span.start && start < span.end : start >= span.start && end <= span.end));
+  if (inside.length) {
+    const span = inside[0];
+    return applyEdits(text, start, end, [{ at: span.start, del: 1, ins: '' }, { at: span.end - 1, del: 1, ins: '' }]);
+  }
+  if (start === end) {
+    if (text[start - 1] === '`' && text[start] === '`') return applyEdits(text, start, end, [{ at: start - 1, del: 1, ins: '' }, { at: start, del: 1, ins: '' }]);
+    return { text: `${text.slice(0, start)}\`\`${text.slice(start)}`, start: start + 1, end: start + 1 };
+  }
+  const edits = [];
+  const code = codeLineStarts(text);
+  for (const line of linesOf(text)) {
+    if (line.end < start || line.start > end || (line.start === end && end > start) || code.has(line.start)) continue;
+    let a = Math.max(start, line.start + lineInfo(line.text).prefix);
+    let b = Math.min(end, line.end);
+    while (a < b && SPACE.test(text[a])) a += 1;
+    while (b > a && SPACE.test(text[b - 1])) b -= 1;
+    if (a < b && !text.slice(a, b).includes('`')) edits.push({ at: a, del: 0, ins: '`' }, { at: b, del: 0, ins: '`' });
+  }
+  return edits.length ? applyEdits(text, start, end, edits) : { text, start, end };
+}
+
+// Bloc de code : retire les lignes « ``` » du bloc touché par la sélection
+// (ou le curseur) ; sinon met les lignes sélectionnées entre deux lignes
+// « ``` » (sur une ligne vide : un bloc vide, curseur dedans).
+function applyCodeBlock(text, start, end) {
+  const lines = parseNoteText(text);
+  const last = end > start && lines.some((l) => l.start === end) ? end - 1 : end;
+  // Blocs : [index de la ligne d'ouverture, index de la ligne de fermeture]
+  const blocks = [];
+  lines.forEach((line, i) => {
+    if (line.kind !== 'fence') return;
+    if (blocks.length && blocks[blocks.length - 1][1] === null) blocks[blocks.length - 1][1] = i;
+    else blocks.push([i, null]);
+  });
+  const touched = blocks.find(([open, close]) => lines[open].start <= last && lines[close].end >= start);
+  if (touched) {
+    const [open, close] = touched;
+    // Bloc vide : ses deux lignes « ``` » laissent une ligne vide
+    if (close === open + 1) return applyEdits(text, start, end, [{ at: lines[open].start, del: lines[close].end - lines[open].start, ins: '', line: true }]);
+    return applyEdits(text, start, end, [
+      { at: lines[open].start, del: lines[open + 1].start - lines[open].start, ins: '', line: true },
+      { at: lines[close - 1].end, del: lines[close].end - lines[close - 1].end, ins: '' },
+    ]);
+  }
+  const chosen = lines.filter((l) => l.end >= start && l.start <= last);
+  const from = chosen[0].start;
+  const to = chosen[chosen.length - 1].end;
+  const out = `${text.slice(0, from)}\`\`\`\n${text.slice(from, to)}\n\`\`\`${text.slice(to)}`;
+  return { text: out, start: start + 4, end: end + 4 };
+}
+
 // Le changement d'un bouton de la barre (sauf le lien) sur le texte et sa
 // sélection [start, end] : { text, start, end } (le texte modifié et la
 // nouvelle sélection)
@@ -629,6 +805,8 @@ export function applyFormat(text, start, end, kind) {
   const source = String(text ?? '');
   const a = Math.max(0, Math.min(start, end, source.length));
   const b = Math.max(a, Math.min(Math.max(start, end), source.length));
+  if (kind === 'code') return applyCode(source, a, b);
+  if (kind === 'codeblock') return applyCodeBlock(source, a, b);
   if (INLINE_MARKS[kind]) return applyInline(source, a, b, kind);
   if (LINE_KINDS.includes(kind)) return applyLine(source, a, b, kind);
   return { text: source, start: a, end: b };
@@ -683,8 +861,8 @@ export function linkAround(text, start, end) {
 // ligne n'est pas une case.
 export function toggleTask(text, lineStart) {
   const source = String(text ?? '');
-  const line = linesOf(source).find((l) => l.start === lineStart);
-  if (!line || lineInfo(line.text).kind !== 'task') return source;
+  const line = parseNoteText(source).find((l) => l.start === lineStart);
+  if (!line || line.kind !== 'task') return source;
   const at = line.start + 3;
   return source.slice(0, at) + (source[at] === ' ' ? 'x' : ' ') + source.slice(at + 1);
 }

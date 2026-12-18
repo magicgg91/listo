@@ -230,3 +230,14 @@ test('textes : français et anglais', () => {
   const sw = read('public/sw.js');
   for (const file of ['/js/pdf-writer.js', '/js/note-pdf.js', '/js/screens/note-pdf.js']) assert.ok(sw.includes(`'${file}'`), file);
 });
+
+test('code : en Courier (/F5) sur fond gris ; lignes « ``` » jamais imprimées ; rien d\'interprété dans un bloc', () => {
+  const body = 'Lancer `npm test` puis :\n```sh\n  **docker** compose up -d\n- [ ] pas une case\n```\nFin';
+  const pdf = asText(notePdf({ title: 'Code', body }).bytes);
+  assert.ok(pdf.includes('/BaseFont /Courier /Encoding /WinAnsiEncoding'));
+  assert.match(pdf, /\/F5 11 Tf [^\n]*\(npm test\) Tj/);
+  assert.match(pdf, /\/F5 9\.5 Tf [^\n]*\(  \*\*docker\*\* compose up -d\) Tj/, 'espaces et marques gardés');
+  assert.match(pdf, /\/F5 9\.5 Tf [^\n]*\(- \[ \] pas une case\) Tj/);
+  assert.ok(!shownTexts(pdf).some((text) => text.includes('```')));
+  assert.match(pdf, /0\.91 0\.93 0\.96 rg/); // #E9EEF6, fond du code
+});

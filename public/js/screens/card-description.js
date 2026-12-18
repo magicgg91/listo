@@ -177,7 +177,7 @@ export function cardDescription({ cardId, getCard, canEdit, pc, scroll, onLeave 
   });
 
   // --- Barre de mise en forme (pendant la saisie) ---
-  const tools = noteToolbar(pick);
+  const tools = noteToolbar(pick, { pc });
   tools.el.classList.add(pc ? 'note-tools--top' : 'note-tools--dock');
   tools.el.hidden = true;
   if (pc) box.prepend(tools.el);

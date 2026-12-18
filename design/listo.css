@@ -1950,12 +1950,14 @@ span.nf-task__box::after { display: none; }
    25 novembre 2026). Onglets « Commentaires · 2 » / « Historique » (.tabs
    du kit, role="tablist") ; un commentaire (.kcomment : pastille, bulle
    .kcomment__bubble avec le prénom, la date et « modifié », le texte
-   simple, retours à la ligne gardés, adresses cliquables, puis
+   mis en forme comme une note (titres à la taille du texte, code sur le
+   fond clair des surfaces pour se détacher de la bulle), puis
    « Modifier » et « Supprimer » .kcomment__acts) ; commentaire importé par
    un assistant IA : bulle en pointillés (.kcomment--imported) ; historique
    (.khist : pastille, phrase, date en petit). Écrire : téléphone, la barre
    en verre en bas (.kc__compose, cachée pendant la saisie de la
-   description) ; ordinateur, sous les commentaires (.kcompose : pastille,
+   description ; champ .kc__compose-input sur plusieurs lignes, qui grandit
+   jusqu'à 5 lignes puis défile, la flèche reste en bas) ; ordinateur, sous les commentaires (.kcompose : pastille,
    champ, « Envoyer »). Point des nouveautés dans le titre d'une tuile
    (.tile__head .tile__dot). */
 .kc .tabs { margin: 0 -4px; padding: 0; }
@@ -1969,6 +1971,8 @@ span.nf-task__box::after { display: none; }
 .kcomment__when { font-size: var(--text-sm); font-weight: 500; color: var(--color-text-2); }
 .kcomment__text { margin: 2px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .kcomment__text a { color: var(--color-accent-ink); text-decoration: underline; }
+.kcomment__text .nf-h1, .kcomment__text .nf-h2 { margin: 4px 0 2px; font-size: 1em; font-weight: 700; }
+.kcomment__text .nf-code, .kcomment__text .nf-codeblock { background: var(--color-surface); }
 .kcomment__acts { display: flex; gap: 14px; margin-top: 4px; }
 .kcomment__acts button { position: relative; min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--color-text-2); font: inherit; font-size: var(--text-sm); font-weight: 600; text-decoration: underline; }
 .kcomment__acts button::after { content: ""; position: absolute; inset: -6px -6px; }
@@ -1981,6 +1985,9 @@ span.nf-task__box::after { display: none; }
 .khist__text { flex: 1; min-width: 0; line-height: var(--lh-tight); overflow-wrap: anywhere; }
 .khist__when { display: block; margin-top: 2px; font-size: var(--text-sm); color: var(--color-text-2); }
 .screen:has(.note-tools--dock:not([hidden])) .kc__compose { display: none; }
+.kc__compose .addbar__row { align-items: flex-end; }
+.kc__compose .addbar__field { height: auto; min-height: 54px; border-radius: 17px; }
+.kc__compose-input { display: block; height: auto; padding: 15px 0; overflow-y: auto; font: inherit; font-size: var(--text-item); line-height: 24px; resize: none; }
 .kcompose { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; }
 .kcompose .avatar { flex: none; width: 30px; height: 30px; border: 0; font-size: 12px; }
 .kcompose__form { display: flex; flex: 1; flex-direction: column; align-items: flex-end; gap: 8px; min-width: 0; }

@@ -94,7 +94,7 @@ export default {
       title: 'Activer la fonction sur le serveur',
       server: true,
       blocks: [
-        'Désactivée par défaut. Pour l\'activer, décommentez la ligne `- LISTO_PUSH=on` de `docker-compose.yml`, puis :',
+        'Désactivée par défaut. Pour l\'activer, ajoutez la ligne `- LISTO_PUSH=on` sous `environment:` dans `docker-compose.yml`, puis :',
         { code: 'docker compose up -d' },
         'Le résumé des échéances part vers 8 h dans le fuseau du serveur : réglez `TZ` (par exemple `TZ=Europe/Paris`, déjà dans le fichier livré), sinon il arrive à 8 h en heure universelle ([[variables]]).',
         'Au premier démarrage, Listo crée ses clés de notification dans `secrets/vapid.json`, à côté de la clé secrète. Gardez-en une copie avec elle ([[cle]]). Si ce fichier est perdu, Listo en crée un nouveau : chaque appareil dont l\'accord est déjà donné se réabonne tout seul à sa prochaine ouverture de Listo ; sinon, il suffit de réactiver l\'interrupteur.',

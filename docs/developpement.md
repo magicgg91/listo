@@ -122,7 +122,7 @@ Organisation du code, tests, API et vérifications à la main. Pour installer et
 | `.github/` | Workflow de l'image Docker (`workflows/docker.yml`) et Dependabot (`dependabot.yml`) |
 | `docs/images/` | Captures d'écran du README (instance de démonstration, données inventées) |
 | `Dockerfile`, `docker-entrypoint.sh` | Construction et démarrage de l'image Docker |
-| `docker-compose.yml` | Production (image publiée sur ghcr.io), toutes les variables commentées |
+| `docker-compose.yml` | Production (image publiée sur ghcr.io), le strict nécessaire, sans commentaire |
 | `docker-compose.dev.yml` | Test en local (image construite depuis le code) |
 
 ## Tester en local

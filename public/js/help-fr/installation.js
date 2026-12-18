@@ -22,28 +22,29 @@ export default {
       blocks: [
         'Un seul fichier suffit, aucun code source :',
         { code: 'mkdir -p /opt/listo && cd /opt/listo\n# copier ici le fichier docker-compose.yml du dépôt, puis l\'ouvrir pour le modifier' },
-        'Dans `docker-compose.yml` (commenté ligne par ligne), remplacez deux valeurs :',
+        'Dans `docker-compose.yml`, remplacez deux valeurs :',
         { ol: [
           '`LISTO_PUBLIC_URL=https://listo.exemple.fr` : l\'adresse exacte que vous taperez dans le navigateur, sans `/` à la fin. Une adresse différente fait refuser toutes les connexions (“origine inconnue”).',
-          '`IP_LOCALE` : l\'adresse du serveur sur le réseau local (`192.168.1.20:13300:13300`). Jamais `0.0.0.0` : le port ne doit être ouvert que sur le réseau local, et seul le proxy doit l\'utiliser.',
+          '`IP_LOCALE` : l\'adresse du serveur sur le réseau local (`192.168.1.20:13300:3000`). Jamais `0.0.0.0` : le port ne doit être ouvert que sur le réseau local, et seul le proxy doit l\'utiliser.',
         ] },
         'Les dossiers `data/` (base, sauvegardes, photos, journal) et `secrets/` (clé de chiffrement) se créent tout seuls au premier démarrage, à côté du fichier. Ils ne doivent jamais être copiés ailleurs que dans vos sauvegardes.',
-        'Les journaux du conteneur (`docker logs listo`) sont plafonnés par le fichier à 3 fichiers de 10 Mo : le plus ancien est effacé, le disque ne se remplit jamais. Si votre `docker-compose.yml` date d\'avant le 8 décembre 2026, recopiez son bloc `logging:`.',
-        'Le contrôle de santé est dans l\'image elle-même : toutes les 30 secondes, Docker demande à Listo s\'il répond (`/healthz` : le serveur et la base, sans aucune donnée). `docker ps` affiche alors `(healthy)`, ou `(unhealthy)` après trois échecs de suite ; les 15 premières secondes du démarrage ne comptent pas. Rien à écrire dans `docker-compose.yml` : il marche même si le fichier n\'en parle pas. Pour changer une durée (`interval`, `timeout`, `start_period`, `retries`), décommentez le bloc `healthcheck:` donné en exemple dans le fichier ; pour désactiver le contrôle, écrivez `healthcheck: { disable: true }`. Docker seul ne redémarre pas un conteneur `(unhealthy)` : `restart: unless-stopped` n\'agit que s\'il s\'arrête ; un outil de surveillance (Uptime Kuma, par exemple) peut lire cet état ou `/healthz`.',
+        'Facultatif : pour plafonner les journaux du conteneur (`docker logs listo`) à 3 fichiers de 10 Mo, le plus ancien effacé, ajoutez ce bloc au service, au même niveau que `volumes:` :',
+        { code: '    logging:\n      driver: json-file\n      options:\n        max-size: "10m"\n        max-file: "3"' },
+        'Le contrôle de santé est dans l\'image elle-même : toutes les 30 secondes, Docker demande à Listo s\'il répond (`/healthz` : le serveur et la base, sans aucune donnée). `docker ps` affiche alors `(healthy)`, ou `(unhealthy)` après trois échecs de suite ; les 15 premières secondes du démarrage ne comptent pas. Rien à écrire dans `docker-compose.yml` : il marche même si le fichier n\'en parle pas. Pour changer une durée (`interval`, `timeout`, `start_period`, `retries`), ajoutez un bloc `healthcheck:` au service ; pour désactiver le contrôle, écrivez `healthcheck: { disable: true }`. Docker seul ne redémarre pas un conteneur `(unhealthy)` : `restart: unless-stopped` n\'agit que s\'il s\'arrête ; un outil de surveillance (Uptime Kuma, par exemple) peut lire cet état ou `/healthz`.',
       ],
     },
     {
       id: 'variables',
       title: 'Les réglages (variables)',
       blocks: [
-        'Toutes les variables sont dans `docker-compose.yml`. Aucune ne contient de mot de passe ni de clé.',
-        'La partie `environment:` du fichier, telle qu\'elle est livrée (les lignes en commentaire, commençant par `#`, sont facultatives : enlevez le `#` pour les utiliser) :',
-        { code: '    environment:\n      - NODE_ENV=production\n      - PORT=13300\n      - TZ=Europe/Paris   # sauvegarde vers 3 h, résumé des échéances à 8 h\n      - LISTO_PUBLIC_URL=https://listo.exemple.fr\n      - LISTO_DB_PATH=/data/listo.db\n      - LISTO_KEY_PATH=/secrets/secret.key\n      - LISTO_SESSION_DAYS=30\n      # Langue par défaut (fr ou en) et monnaie des envies (EUR, USD, CHF…)\n      # - LISTO_LANG=fr\n      # - LISTO_CURRENCY=EUR\n      # - LISTO_UPDATE_CHECK=off\n      # - LISTO_PRODUCT_LOOKUP=off\n      # - LISTO_PRODUCT_CONTACT=https://listo.exemple.fr/contact\n      # LISTO_MCP : accès des assistants IA, désactivé par défaut (chapitre « Assistants IA (MCP) »)\n      # Facultatif : n\'accepter que ces sites (sinon, tout assistant IA)\n      # - LISTO_MCP_SITES=claude.ai,claude.com\n      # Notifications push : DÉSACTIVÉES par défaut. Contenu chiffré : Apple,\n      # Google, Mozilla ou Microsoft ne voient que l\'heure, la taille et\n      # l\'appareil. Clés dans secrets/vapid.json : à sauvegarder avec secret.key.\n      # - LISTO_PUSH=on\n      # Connexion par un fournisseur d\'identité (Authelia, Authentik, Pocket ID…) :\n      # DÉSACTIVÉE par défaut (chapitre « Installation »). Clé secrète dans\n      # secrets/oidc-client-secret.\n      # - LISTO_OIDC=on\n      # - LISTO_OIDC_ISSUER=https://auth.exemple.fr\n      # - LISTO_OIDC_CLIENT_ID=listo\n      # - LISTO_OIDC_NAME=Authelia\n      # Connexion par mot de passe : activée par défaut ; off = fournisseur seulement\n      # - LISTO_LOCAL_LOGIN=off' },
+        'Le fichier ne contient que l\'essentiel ; les autres réglages ont une valeur par défaut. Aucun ne contient de mot de passe ni de clé.',
+        'Pour changer un réglage, ajoutez une ligne `- NOM=valeur` sous `environment:`, puis `docker compose up -d`. Par exemple, avec les notifications push activées :',
+        { code: '    environment:\n      - TZ=Europe/Paris\n      - LISTO_PUBLIC_URL=https://listo.exemple.fr\n      - LISTO_PUSH=on' },
         { table: {
           head: ['Variable', 'Valeur de production', 'Rôle'],
           rows: [
             ['`NODE_ENV`', '`production`', 'Mode production : cookies sécurisés, HTTPS obligatoire.'],
-            ['`PORT`', '`13300`', 'Port d\'écoute dans le conteneur (le même que dans `ports:`).'],
+            ['`PORT`', '`3000`', 'Port d\'écoute dans le conteneur (le second nombre de `ports:`).'],
             ['`TZ`', '`Europe/Paris`', 'Fuseau horaire : heure de la sauvegarde de la nuit (3 h), du résumé des échéances (8 h) et dates du journal. À régler : sans lui, le serveur compte en heure universelle (une ou deux heures plus tôt qu\'à Paris).'],
             ['`LISTO_PUBLIC_URL`', '`https://listo.exemple.fr`', 'Adresse publique exacte, obligatoirement en `https://` en production (sinon Listo refuse de démarrer et l\'explique dans `docker logs listo`).'],
             ['`LISTO_DB_PATH`', '`/data/listo.db`', 'Base de données (dossier `data/`).'],
@@ -173,7 +174,7 @@ export default {
         ] },
         'La clé secrète tapée dans l\'écran est gardée dans `secrets/oidc-client-secret` sur le serveur, jamais dans la base ni sur l\'appareil, et n\'est jamais réaffichée : « Remplacer » en met une autre. Gardez-en une copie avec la clé secrète ([[cle]]).',
         'Changer l\'adresse du fournisseur délie tous les comptes (chacun est relié de nouveau à sa prochaine connexion, par son identifiant) et efface les demandes de compte en attente : un autre fournisseur n\'hérite ainsi d\'aucun lien.',
-        'Autre façon, par le compose (prioritaire) : mettez la clé en clair, seule sur une ligne, dans `secrets/oidc-client-secret` (à côté de `secret.key`), puis `chmod 600 secrets/oidc-client-secret` (jamais dans `docker-compose.yml` ni dans une variable). Dans `docker-compose.yml`, décommentez `LISTO_OIDC=on`, `LISTO_OIDC_ISSUER` avec l\'adresse du fournisseur, `LISTO_OIDC_CLIENT_ID` si l\'identifiant n\'est pas `listo`, et `LISTO_OIDC_NAME` avec le nom à afficher ([[variables]]), puis `docker compose up -d`. `docker logs listo` doit dire “Connexion avec … activée”. Sinon, le message dit ce qui manque. Un réglage écrit dans le compose est verrouillé dans l\'écran « Connexion » (« Réglé dans le compose ») ; avec `LISTO_OIDC` dans le compose, la clé secrète ne se change que dans le fichier.',
+        'Autre façon, par le compose (prioritaire) : mettez la clé en clair, seule sur une ligne, dans `secrets/oidc-client-secret` (à côté de `secret.key`), puis `chmod 600 secrets/oidc-client-secret` (jamais dans `docker-compose.yml` ni dans une variable). Sous `environment:` dans `docker-compose.yml`, ajoutez `LISTO_OIDC=on`, `LISTO_OIDC_ISSUER` avec l\'adresse du fournisseur, `LISTO_OIDC_CLIENT_ID` si l\'identifiant n\'est pas `listo`, et `LISTO_OIDC_NAME` avec le nom à afficher ([[variables]]), puis `docker compose up -d`. `docker logs listo` doit dire “Connexion avec … activée”. Sinon, le message dit ce qui manque. Un réglage écrit dans le compose est verrouillé dans l\'écran « Connexion » (« Réglé dans le compose ») ; avec `LISTO_OIDC` dans le compose, la clé secrète ne se change que dans le fichier.',
         'Ce que Listo attend du fournisseur (le standard) :',
         { ul: [
           'sa description à l\'adresse de l\'issuer suivie de `/.well-known/openid-configuration`, avec ses adresses sur le même site que l\'issuer ;',

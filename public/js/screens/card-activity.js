@@ -4,9 +4,10 @@
 //
 // - Deux onglets (role="tablist") : « Commentaires · 2 » et « Historique ».
 // - Commentaires : pastille, prénom, date (« il y a 2 h », « hier, 21:14 »,
-//   « lun. 23 nov., 22:40 »), « modifié » ; texte simple (retours à la
-//   ligne gardés ; adresses http et https cliquables, nouvel onglet,
-//   rel="noopener noreferrer"), posé par textContent, jamais de HTML. Les
+//   « lun. 23 nov., 22:40 »), « modifié » ; texte mis en forme comme une
+//   note (retours à la ligne gardés ; adresses http et https cliquables,
+//   nouvel onglet, rel="noopener noreferrer" ; code et blocs de code),
+//   posé par textContent, jamais de HTML. Les
 //   siens ont « Modifier » et « Supprimer » ; le propriétaire du projet a
 //   « Supprimer » sur ceux des autres (modération, avec confirmation). Un
 //   commentaire importé par un assistant IA (étape 5) : bulle en
@@ -29,7 +30,9 @@ import { toast, confirmDialog, openSheet } from '../ui.js';
 import { t, formatDate, formatTime } from '../i18n.js';
 import { relativeTime, dueDateLabel, todayKey, addDays } from '../format.js';
 import { timeLabel } from '../due-time.js';
-import { cleanComment, cleanLinkUrl, commentRights, COMMENT_MAX } from '../projects.js';
+import { cleanComment, commentRights, COMMENT_MAX } from '../projects.js';
+import { renderNoteText } from '../note-format.js';
+import { codeCopy } from '../code-copy.js';
 import { cardCommentsOf } from '../project-store.js';
 import * as projectActions from '../project-actions.js';
 import { errorMessage } from '../api.js';
@@ -51,25 +54,11 @@ export function activityWhen(iso, now = Date.now()) {
   return t('projets.quand.date', { day, time });
 }
 
-// --- Texte d'un commentaire : morceaux de texte et liens http/https ---
-const URL_IN_TEXT = /https?:\/\/[^\s<>"]+/gi;
-export function commentParts(text) {
-  const parts = [];
-  let last = 0;
-  for (const match of String(text ?? '').matchAll(URL_IN_TEXT)) {
-    // La ponctuation qui suit une adresse n'en fait pas partie
-    const raw = match[0].replace(/[.,;:!?)\]»”'’]+$/u, '');
-    const url = cleanLinkUrl(raw);
-    if (!url) continue;
-    if (match.index > last) parts.push({ text: text.slice(last, match.index) });
-    parts.push({ text: raw, url });
-    last = match.index + raw.length;
-  }
-  if (last < String(text ?? '').length) parts.push({ text: String(text).slice(last) });
-  return parts;
-}
-const commentText = (text) => h('p', { class: 'kcomment__text' },
-  commentParts(text).map((part) => (part.url ? h('a', { href: part.url, target: '_blank', rel: 'noopener noreferrer' }, part.text) : part.text)));
+// --- Texte d'un commentaire : mis en forme comme une note (note-format.js :
+// gras, titres, listes, cases montrées sans être cochables, liens http et
+// https, code et blocs de code avec « Copier » ; décision du 18 décembre
+// 2026). Jamais de HTML : des éléments posés par h().
+const commentText = (text) => h('div', { class: 'kcomment__text' }, renderNoteText(text, { h, icon, copy: codeCopy() }));
 
 // --- Historique : une phrase par ligne (valeurs du serveur) ---
 export function historySentence(line) {
@@ -168,6 +157,9 @@ function commentRow(cardId, comment, role) {
         : null));
 }
 
+// Lignes au plus du champ pour écrire, sur le téléphone, avant qu'il défile
+const COMPOSE_ROWS = 5;
+
 // --- Le bloc entier ---
 // getFound() : { card, project } ou null ; pc : ordinateur (champ sous les
 // commentaires) ; sinon, compose : la barre en verre du téléphone, à
@@ -192,7 +184,16 @@ export function cardActivity({ cardId, getFound, pc }) {
   // Écrire : un champ et « Envoyer »
   const input = pc
     ? h('textarea', { class: 'input kcompose__input', rows: '2', maxlength: String(COMMENT_MAX), placeholder: t('projets.commentaire.ecrire'), 'aria-label': t('projets.commentaire.ecrire.lu') })
-    : h('input', { class: 'addbar__input', type: 'text', autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'send', maxlength: String(COMMENT_MAX), placeholder: t('projets.commentaire.ecrire'), 'aria-label': t('projets.commentaire.ecrire.lu') });
+    : h('textarea', { class: 'addbar__input kc__compose-input', rows: '1', autocomplete: 'off', autocapitalize: 'sentences', maxlength: String(COMMENT_MAX), placeholder: t('projets.commentaire.ecrire'), 'aria-label': t('projets.commentaire.ecrire.lu') });
+  // Téléphone : le champ va à la ligne (Entrée) et grandit avec le texte,
+  // jusqu'à COMPOSE_ROWS lignes, puis défile (décision du 18 décembre 2026) ;
+  // la flèche envoie
+  const fit = () => {
+    if (pc) return;
+    input.rows = 1;
+    while (input.rows < COMPOSE_ROWS && input.scrollHeight > input.clientHeight) input.rows += 1;
+  };
+  if (!pc) input.addEventListener('input', fit);
   const send = async () => {
     const found = getFound();
     if (!found || !rightsOn(found.card, found.project).comment) return;
@@ -202,6 +203,7 @@ export function cardActivity({ cardId, getFound, pc }) {
       return;
     }
     input.value = '';
+    fit();
     await projectActions.addComment(cardId, text);
     if (tab !== 'comments') select('comments');
   };

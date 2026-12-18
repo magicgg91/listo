@@ -95,7 +95,7 @@ export default {
           '“Couldn\'t check”: GitHub didn\'t answer. No consequence: Listo works normally;',
           'the refresh button, at the end of the line, asks again right away (once a minute at most).',
         ] },
-        'It\'s the server (not the phone) that asks GitHub, at most once an hour, with no account or token, which is the latest commit whose image was built. Listo never updates itself. Other accounts only see the version. When a new version exists, “Changelog” also shows the Admin what it brings, read from that version\'s log on GitHub ([[quoi-de-neuf]]). To disable the check: `LISTO_UPDATE_CHECK=off` in `docker-compose.yml` (the line is already there, commented out), then `docker compose up -d`.',
+        'It\'s the server (not the phone) that asks GitHub, at most once an hour, with no account or token, which is the latest commit whose image was built. Listo never updates itself. Other accounts only see the version. When a new version exists, “Changelog” also shows the Admin what it brings, read from that version\'s log on GitHub ([[quoi-de-neuf]]). To disable the check: add `- LISTO_UPDATE_CHECK=off` under `environment:` in `docker-compose.yml`, then `docker compose up -d`.',
       ],
     },
     {

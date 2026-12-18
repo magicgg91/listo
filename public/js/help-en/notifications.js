@@ -94,7 +94,7 @@ export default {
       title: 'Turning the feature on on the server',
       server: true,
       blocks: [
-        "Off by default. To turn it on, uncomment the `- LISTO_PUSH=on` line in `docker-compose.yml`, then:",
+        "Off by default. To turn it on, add the `- LISTO_PUSH=on` line under `environment:` in `docker-compose.yml`, then:",
         { code: 'docker compose up -d' },
         "The due-date summary goes out around 8 AM in the server's time zone: set `TZ` (for example `TZ=Europe/Paris`, already in the shipped file), otherwise it arrives at 8 AM universal time ([[variables]]).",
         "On first start, Listo creates its notification keys in `secrets/vapid.json`, next to the secret key. Keep a copy of it along with the key ([[cle]]). If this file is lost, Listo creates a new one: each device that already gave permission subscribes again by itself the next time it opens Listo; otherwise, just turn the switch back on.",

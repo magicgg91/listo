@@ -119,12 +119,25 @@ test('page Notifications : cibles projet et carte ; projets coupés : seule la l
   assert.deepEqual(inboxShownRows(off).map((r) => r.id), [3, 4], 'projets coupés : la ligne « Partage » reste (invitation à les allumer)');
 });
 
-test('code : textes posés sans HTML, liens des commentaires rel="noopener noreferrer", onglets accessibles, aucun curseur mis tout seul, fichier gardé hors ligne, kit identique', () => {
+test('code : textes posés sans HTML, commentaires mis en forme comme les notes (liens rel="noopener noreferrer"), onglets accessibles, aucun curseur mis tout seul, fichier gardé hors ligne, kit identique', () => {
   const activity = code('public/js/screens/card-activity.js');
   assert.doesNotMatch(activity, /innerHTML|outerHTML|insertAdjacentHTML|\.style\./);
-  assert.match(activity, /rel: 'noopener noreferrer'/);
-  assert.match(activity, /target: '_blank'/);
-  assert.match(activity, /cleanLinkUrl\(raw\)/, 'adresse revérifiée avant d\'en faire un lien');
+  // Texte d'un commentaire : mis en forme comme une note (18 décembre
+  // 2026), cases jamais cochables (pas d'editable), « Copier » sur les blocs
+  // de code ; liens de note-format.js : http et https seulement, nouvel
+  // onglet, rel="noopener noreferrer"
+  assert.match(activity, /renderNoteText\(text, \{ h, icon, copy: codeCopy\(\) \}\)/);
+  assert.doesNotMatch(activity, /editable/);
+  // Téléphone : champ sur plusieurs lignes, qui grandit jusqu'à 5 lignes
+  // (attribut rows, jamais de style posé par le code), envoi par la flèche
+  assert.match(activity, /h\('textarea', \{ class: 'addbar__input kc__compose-input', rows: '1',/);
+  assert.match(activity, /const COMPOSE_ROWS = 5;/);
+  assert.match(activity, /input\.scrollHeight > input\.clientHeight\) input\.rows \+= 1;/);
+  assert.doesNotMatch(activity, /enterkeyhint: 'send'/);
+  const format = code('public/js/note-format.js');
+  assert.match(format, /rel = 'noopener noreferrer'/);
+  assert.match(format, /target: '_blank', rel,/);
+  assert.match(format, /url\.protocol !== 'http:' && url\.protocol !== 'https:'/);
   assert.match(activity, /role: 'tablist'/);
   assert.match(activity, /role: 'tab'/);
   assert.match(activity, /role: 'tabpanel'/);

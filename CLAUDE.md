@@ -40,7 +40,7 @@ Ce fichier donne les conventions techniques du code. Les documents de travail (c
 
 - Langues : textes dans `public/js/i18n/fr/` et `en/`, lus par `t()` (écrans) ou `translate()` (serveur) ; pluriels par `Intl.PluralRules`, jamais de morceaux de phrase assemblés, jamais de HTML. Le journal de sécurité est en anglais.
 - Aide : `public/js/help-content.js`, chapitres `public/js/help-fr/` et `public/js/help-en/` (même structure, `test/help-en.test.js`). Toute modification se fait dans les deux langues, puis `node scripts/guide.js` (guide `docs/guide*.md` et `site/`) et `node scripts/doc-links.js`.
-- README.md (anglais) et README.fr.md (français) se tiennent à jour ensemble. Tout nouveau paramètre de configuration figure dans le tableau du guide et dans les exemples de compose (test `compose-params`).
+- README.md (anglais) et README.fr.md (français) se tiennent à jour ensemble. Tout nouveau paramètre de configuration figure dans le tableau du guide. Les fichiers compose gardent le strict nécessaire, sans aucun commentaire (test `compose-params`).
 - Vocabulaire : les fonctions et options sont « activées » ou « désactivées » (« enabled / disabled »), garde-fou `test/vocabulary.test.js`. Entre un nombre et son unité, une espace insécable.
 - Service worker : incrémenter la version (`public/sw.js`) à chaque changement de fichier servi ; ajouter les nouveaux fichiers à `APP_FILES`.
 - « Quoi de neuf » : à chaque pull request, une entrée en tête de `public/changelog.json`, numérotée comme la version du service worker, en français et en anglais, phrases courtes et sans détail technique (garde-fou `test/quoi-de-neuf.test.js`).

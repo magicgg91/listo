@@ -292,9 +292,11 @@ test('écran : « Plusieurs personnes… » et « Chacun son tour… » (tâche 
 
 test('fiche d\'une tâche : lignes résumées, sous-pages, Retour et Échap reviennent à la fiche, pas de quantité', () => {
   const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
-  assert.match(list, /const dueSub = tasks \? subpage\(t\('liste\.fiche\.echeance'\), 'calendar', \[dueField, timeField, remindField, customPage\]\) : null;/);
-  assert.match(list, /const repeatSub = tasks \? subpage\(t\('liste\.fiche\.repete'\), 'repeat', \[repeatField\]\) : null;/);
-  assert.match(list, /const assignSub = tasks \? subpage\(t\('liste\.fiche\.pour'\), 'users', \[assignField\]\) : null;/);
+  // Sous-pages sur le téléphone seulement (ordinateur : fenêtre unique, plus bas)
+  assert.match(list, /const withSubs = tasks && !inline;/);
+  assert.match(list, /const dueSub = withSubs \? subpage\(t\('liste\.fiche\.echeance'\), 'calendar', \[dueField, timeField, remindField, customPage\]\) : null;/);
+  assert.match(list, /const repeatSub = withSubs \? subpage\(t\('liste\.fiche\.repete'\), 'repeat', \[repeatField\]\) : null;/);
+  assert.match(list, /const assignSub = withSubs \? subpage\(t\('liste\.fiche\.pour'\), 'users', \[assignField\]\) : null;/);
   assert.equal(fr['liste.fiche.echeance'], 'Échéance');
   assert.equal(fr['liste.fiche.repete'], 'Se répète');
   assert.equal(fr['liste.fiche.pour'], 'Pour');

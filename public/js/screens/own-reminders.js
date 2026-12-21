@@ -9,12 +9,12 @@
 // compris, actions.setOwnReminders). Pour moi seulement : personne
 // d'autre ne voit ce choix. Aucun curseur mis tout seul.
 
-import { h, replace } from '../dom.js';
+import { h, icon, replace, openPickerOnClick } from '../dom.js';
 import { t } from '../i18n.js';
 import { openSheet, toast } from '../ui.js';
 import { setOwnReminders } from '../actions.js';
-import { sortReminders } from '../reminders.js';
-import { ownMode, sameChoiceSub, startRules, ownChoice } from '../own-reminders.js';
+import { sortReminders, withoutTimeRules, cleanReminders } from '../reminders.js';
+import { ownMode, sameChoiceSub, startRules, ownChoice, sharedShort } from '../own-reminders.js';
 import { remindersField, customReminderPanel } from './reminders-field.js';
 
 // type : 'item', 'card' ou 'appointment' ; id : la chose ; sub : sous le
@@ -112,4 +112,92 @@ export function openOwnReminders({ type, id, sub, shared = [], own = null, hasTi
   paint();
   sheet = openSheet({ title: t('rappels.miens.titre'), sub, content, scroll: true, pc: 'modal', size: 'sm', returnTo });
   return sheet;
+}
+
+// --- « Mes rappels » dans le formulaire (ordinateur) ---
+// Fenêtre unique (21 décembre 2026, design/fenetre-unique, écrans C et E) :
+// sur ordinateur, la fenêtre d'une tâche et celle d'un rendez-vous ont
+// « Mes rappels (pour vous seulement) » parmi leurs champs, au lieu d'une
+// feuille à part : une liste de choix (les trois choix de la feuille) et,
+// pour « Mes propres rappels », le champ « Mon rappel » dessous. Rien
+// n'est envoyé ici : le formulaire demande pending() à « Enregistrer » et
+// envoie le choix avec le reste (décision du propriétaire).
+// own : mon choix enregistré ; onCustom({ index, rule, other }) :
+// « Personnalisé… » touché dans « Mon rappel ».
+export function ownRemindersField({ own = null, onCustom }) {
+  let mode = ownMode(own);
+  let rules = null; // mes règles, posées au premier passage à « Mes propres rappels »
+  let at = { shared: [], hasTime: false, time: null, dayOnly: false, shown: false };
+
+  const select = openPickerOnClick(h('select', { class: 'due-picker__input' }));
+  const shownText = h('span', { class: 'input__value' });
+  select.addEventListener('change', () => {
+    mode = select.value;
+    if (mode === 'mine' && !rules) rules = startRules(at.shared, own, { hasTime: at.hasTime });
+    draw();
+  });
+  const rulesField = remindersField({
+    onChange: (next) => {
+      rules = next;
+      draw();
+    },
+    onCustom: (request) => onCustom(request),
+    own: true,
+  });
+  const choiceField = h('div', { class: 'field' },
+    h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('rappels.miens.titre'), ' ', h('span', { class: 'field__aside' }, `(${t('rappels.miens.pourVous')})`)),
+    h('div', { class: 'due-picker' }, h('span', { class: 'input input--select', 'aria-hidden': 'true' }, shownText, icon('chev-d')), select));
+  const element = h('div', { class: 'stack own-inline' }, choiceField, rulesField.element);
+
+  function draw() {
+    element.hidden = !at.shown;
+    if (rules && !at.hasTime) rules = withoutTimeRules(rules);
+    const others = sharedShort(at.shared, { dayOnly: at.dayOnly });
+    const choices = [
+      ['same', others ? t('rappels.miens.commeTous.avec', { labels: others }) : t('rappels.miens.commeTous.sans')],
+      ['mine', t('rappels.miens.propres')],
+      ['none', t('rappels.miens.aucun')],
+    ];
+    select.replaceChildren(...choices.map(([value, label]) => h('option', { value }, label)));
+    select.value = mode;
+    const label = choices.find(([value]) => value === mode)[1];
+    replace(shownText, icon('bell', 'icon--sm'), label);
+    select.setAttribute('aria-label', t('rappels.miens.choix.lu', { label }));
+    rulesField.element.hidden = mode !== 'mine';
+    if (mode === 'mine') rulesField.set({ rules: rules ?? [], hasTime: at.hasTime, time: at.hasTime ? at.time : null, hint: '' });
+  }
+
+  return {
+    element,
+    // Ce que le formulaire montre en ce moment : rappels communs, heure,
+    // « Toute la journée », et si la personne reçoit les rappels (shown)
+    set(next) {
+      at = { ...at, ...next };
+      draw();
+    },
+    // « OK » du rappel personnalisé, sur la ligne index de « Mon rappel »
+    setRule(index, value) {
+      const next = [...(rules ?? [])];
+      next[index] = value;
+      rules = next.filter(Boolean);
+      draw();
+    },
+    // La liste de « Mon rappel », pour y rendre le focus
+    firstSelect: () => rulesField.element.querySelector('select'),
+    // Pour savoir s'il reste des modifications non enregistrées
+    key: () => JSON.stringify([mode, mode === 'mine' ? rules : null]),
+    // À « Enregistrer » : undefined (rien à envoyer), { error } (règles
+    // refusées) ou { value } (null, [] ou mes règles, rangées)
+    pending() {
+      if (!at.shown) return undefined;
+      const choice = ownChoice(mode, rules ?? []);
+      let value = choice;
+      if (choice && choice.length) {
+        const checked = cleanReminders(choice, { hasTime: at.hasTime, time: at.hasTime ? at.time : null });
+        if (checked.error) return { error: checked.error };
+        value = checked.rules; // vérifiées et rangées du plus tôt au plus tard
+      }
+      return JSON.stringify(value) === JSON.stringify(own ?? null) ? undefined : { value };
+    },
+  };
 }

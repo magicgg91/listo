@@ -111,4 +111,12 @@ export default {
   // Champ des rappels communs d'une tâche
   'rappels.pourTous.un': 'Rappel pour tous',
   'rappels.pourTous.deux': 'Rappels pour tous',
+  // Fenêtre unique de l'ordinateur (design/fenetre-unique) : « Mes rappels »
+  // dans le formulaire d'une tâche ou d'un rendez-vous
+  'rappels.miens.pourVous': 'pour vous seulement',
+  'rappels.miens.commeTous.avec': 'Comme tout le monde ({labels})',
+  'rappels.miens.commeTous.sans': 'Comme tout le monde (aucun rappel)',
+  'rappels.miens.choix.lu': 'Mes rappels, pour vous seulement : {label}, changer',
+  'rappels.miens.champ.un': 'Mon rappel',
+  'rappels.miens.champ.deux': 'Mes deux rappels',
 };

@@ -3326,6 +3326,18 @@ span.nf-task__box::after { display: none; }
 .app--pc .note-photos { padding: 10px var(--pc-gutter) 12px calc(var(--pc-gutter) + var(--tap-min) + 12px); }
 .app--pc .note-photos .kphoto { width: 80px; height: 80px; }
 
+/* 16.96 Fenêtre unique d'une tâche ou d'un rendez-vous sur ordinateur
+   (21 décembre 2026, maquettes design/fenetre-unique/) : plus de
+   sous-page ni de fenêtre par-dessus. « Rappel personnalisé » s'ouvre dans
+   la fenêtre, sous le champ des rappels, encadré (.reminder-inline, son
+   titre .reminder-inline__title, reçoit le focus) ; « Mes rappels » est un
+   champ du formulaire (.own-inline : la liste de choix, puis « Mon
+   rappel »). */
+.reminder-inline { padding: 12px 14px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.reminder-inline[hidden], .own-inline[hidden] { display: none; }
+.reminder-inline__title { margin: 0; font-size: var(--text-base); font-weight: 700; }
+.reminder-inline__title:focus { outline: none; }
+
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }
 .stage__row[data-theme="dark"] { --stage: #060A12; }

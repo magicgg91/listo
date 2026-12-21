@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "version": 288,
+      "date": "2026-12-21",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Sur ordinateur, tout se règle dans la fenêtre d'une tâche : échéance, heure, rappels, répétition et « Mes rappels », sans page ni seconde fenêtre. Un seul « Enregistrer ».",
+          "en": "On a computer, everything is set in the window of a task: due date, time, reminders, repeat and “My reminders”, with no page and no second window. A single “Save”."
+        },
+        {
+          "kind": "better",
+          "fr": "Sur ordinateur, en modifiant un rendez-vous, « Mes rappels » est dans le formulaire, et « Personnalisé… » s'ouvre dans la fenêtre.",
+          "en": "On a computer, when you edit an appointment, “My reminders” is in the form, and “Custom…” opens inside the window."
+        }
+      ]
+    },
+    {
       "version": 287,
       "date": "2026-12-18",
       "items": [

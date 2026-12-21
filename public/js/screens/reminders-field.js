@@ -66,8 +66,10 @@ function reminderOptions({ current, other, hasTime, time }) {
 // onCustom({ index, rule, other }) : « Personnalisé… » touché sur la ligne
 // index (rule : la règle de cette ligne ou null ; other : l'autre).
 // forAll : le champ des rappels communs d'une tâche, « Rappel pour tous »
-// (rappels propres à chacun, design/rappels-perso, écran H)
-export function remindersField({ onChange, onCustom, forAll = false }) {
+// (rappels propres à chacun, design/rappels-perso, écran H) ; own : mes
+// propres rappels dans le formulaire de l'ordinateur, « Mon rappel »
+// (fenêtre unique, design/fenetre-unique, écran C)
+export function remindersField({ onChange, onCustom, forAll = false, own = false }) {
   let rules = [];
   let hasTime = false;
   let time = null;
@@ -136,9 +138,10 @@ export function remindersField({ onChange, onCustom, forAll = false }) {
     rules = (nextRules ?? []).slice(0, REMINDERS_MAX);
     hasTime = Boolean(nextHasTime);
     time = nextTime;
-    label.textContent = forAll
-      ? t(rules.length > 1 ? 'rappels.pourTous.deux' : 'rappels.pourTous.un')
-      : t(rules.length > 1 ? 'rappels.champ.deux' : 'rappels.champ.un');
+    const two = rules.length > 1;
+    label.textContent = forAll ? t(two ? 'rappels.pourTous.deux' : 'rappels.pourTous.un')
+      : own ? t(two ? 'rappels.miens.champ.deux' : 'rappels.miens.champ.un')
+        : t(two ? 'rappels.champ.deux' : 'rappels.champ.un');
     const lines = rules.length ? rules.map((_, index) => row(index)) : [row(0)];
     replace(rows, lines, rules.length === 1 ? addButton() : null);
     if (nextHint !== undefined) hint.textContent = nextHint;
@@ -146,6 +149,42 @@ export function remindersField({ onChange, onCustom, forAll = false }) {
   }
 
   return { element, set };
+}
+
+// --- « Rappel personnalisé » dans la fenêtre (ordinateur) ---
+// Fenêtre unique (21 décembre 2026, design/fenetre-unique, écran D) : sur
+// ordinateur, « Personnalisé… » ne s'ouvre plus par-dessus la fenêtre
+// d'une tâche ou d'un rendez-vous, mais sous le champ des rappels, encadré,
+// avec son titre, « Annuler » et « OK » (le panneau de customReminderPanel).
+// Le focus va sur son titre (tabindex="-1"), jamais dans un champ ; en le
+// refermant, il revient au champ des rappels (back()).
+export function inlineCustomBox() {
+  const heading = h('h3', { class: 'reminder-inline__title', tabindex: '-1' }, t('rappels.perso.titre'));
+  const body = h('div');
+  const element = h('div', { class: 'reminder-inline stack', hidden: true }, heading, body);
+  let back = null;
+  return {
+    element,
+    // panel : l'élément de customReminderPanel ; returnTo() : où rendre le
+    // focus en refermant (la liste du rappel touché)
+    open(panel, returnTo = null) {
+      replace(body, panel);
+      element.hidden = false;
+      back = returnTo;
+      element.scrollIntoView?.({ block: 'nearest' });
+      heading.focus();
+    },
+    // Referme (vrai si le panneau était ouvert)
+    close() {
+      if (element.hidden) return false;
+      element.hidden = true;
+      replace(body);
+      const target = back?.();
+      back = null;
+      if (target?.isConnected && !target.closest('[hidden]')) target.focus();
+      return true;
+    },
+  };
 }
 
 // --- La feuille « Rappel personnalisé » ---

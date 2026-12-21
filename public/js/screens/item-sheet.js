@@ -37,9 +37,9 @@ import { repeatEveryControl } from './repeat-every.js';
 import { createViewfinder } from './viewfinder.js';
 import { timeLabel, isDueTime } from '../due-time.js';
 import { cleanReminders, withoutTimeRules, remindersSummary, reminderLabel } from '../reminders.js';
-import { remindersField, customReminderPanel } from './reminders-field.js';
+import { remindersField, customReminderPanel, inlineCustomBox } from './reminders-field.js';
 import { itemRemindersForMe, ownValueText, ownSheetSub } from '../own-reminders.js';
-import { openOwnReminders } from './own-reminders.js';
+import { openOwnReminders, ownRemindersField } from './own-reminders.js';
 import { priceCards, priceHistoryContent } from './price-watch.js';
 import { priceOf } from '../price-watch.js';
 
@@ -268,6 +268,15 @@ export function createItemSheets(screen) {
     // une telle liste ; un réglage désactivé, même pendant que la fiche est
     // ouverte, les cache, et ils ne sont alors jamais envoyés.
     const classic = !isShoppingList(screen.view?.list);
+    const tasks = classic && !wishes;
+    // Ordinateur, liste de tâches (fenêtre unique, 21 décembre 2026,
+    // maquettes design/fenetre-unique, validées par le propriétaire) : plus
+    // de sous-pages ni de fenêtre par-dessus. Tous les réglages sont dans la
+    // fenêtre : à gauche Priorité, Pour et Sous-tâche de ; à droite
+    // l'échéance, puis, avec une date seulement, l'heure, « Rappel pour
+    // tous », « Se répète » et « Mes rappels ». Un seul « Enregistrer ». Le
+    // téléphone garde ses sous-pages.
+    const inline = tasks && onPc();
     const options = () => listOptions(app.data.lists.get(listId));
     let priority = item.priority ?? 'normal';
     let dueDate = item.dueDate ?? null;
@@ -531,15 +540,17 @@ export function createItemSheets(screen) {
       clearTime.disabled = !dueTime;
       const withDue = options().due;
       // Texte d'aide : à qui part le rappel (voir server/notify.js)
+      // (ordinateur : « Mes rappels » est juste dessous, l'aide ne sert plus)
       remindersControl.set({
         rules: reminders, hasTime: Boolean(dueTime), time: dueTime,
-        hint: options().assign ? t('liste.fiche.rappel.aide.pour') : t('liste.fiche.rappel.aide'),
+        hint: inline ? '' : options().assign ? t('liste.fiche.rappel.aide.pour') : t('liste.fiche.rappel.aide'),
       });
       timeField.hidden = !withDue || !dueDate;
       // Rappels proposés même sans notifications sur le serveur : ils
       // arrivent alors dans la page Notifications ; avec une date seulement,
       // la liste « sans heure » (La veille à 18:00, Le jour même à 8:00)
       remindField.hidden = !withDue || !dueDate;
+      if (inline) redrawSummaries?.(); // « Se répète » et « Mes rappels » suivent la date et l'heure
     }
 
     drawDue();
@@ -551,7 +562,7 @@ export function createItemSheets(screen) {
     const weekShortcut = shortcut(t('liste.fiche.date.semaine'), 7);
     weekShortcut.setAttribute('aria-label', t('liste.fiche.date.semaine.lecture'));
     const dueField = h('div', { class: 'field' },
-      h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('liste.fiche.date')),
+      h('span', { class: 'field__label', 'aria-hidden': 'true' }, inline ? t('liste.fiche.echeance') : t('liste.fiche.date')),
       h('div', { class: 'time-row' }, h('div', { class: 'due-picker' }, h('span', { class: 'input input--select', 'aria-hidden': 'true' }, dueText, icon('chev-d')), dateInput), clearDue),
       h('div', { class: 'due-shortcuts due-shortcuts--row' }, shortcut(t('liste.fiche.date.aujourdhui'), 0), shortcut(t('liste.fiche.date.demain'), 1), weekShortcut));
     // --- Pour (attribution, décisions du 11 novembre 2026) : seulement si
@@ -581,7 +592,12 @@ export function createItemSheets(screen) {
     });
     const peopleRow = h('div', { class: 'people-picker', role: 'group', 'aria-label': t('liste.fiche.pour.personnes') });
     const peopleHint = h('p', { class: 'field__hint' });
+    // Ordinateur : « Mes rappels » suit aussi la personne choisie
     function drawAssign() {
+      paintAssign();
+      if (inline) redrawSummaries?.();
+    }
+    function paintAssign() {
       const list = app.data.lists.get(listId);
       const people = assignablePeople(list);
       const names = memberNames(list);
@@ -674,7 +690,12 @@ export function createItemSheets(screen) {
       const [y, m, d] = dueDate.split('-').map(Number);
       return at < new Date(y, m - 1, d - gap).getTime();
     };
+    // Ordinateur : les panneaux « Rappel personnalisé » posés dans la
+    // fenêtre, sous « Rappel pour tous » et sous « Mon rappel »
+    const sharedCustom = inline ? inlineCustomBox() : null;
+    const ownCustom = inline ? inlineCustomBox() : null;
     function closeCustom() {
+      if (inline) return sharedCustom.close() || ownCustom.close();
       if (!customOpen) return false;
       customOpen = false;
       customPage.hidden = true;
@@ -694,6 +715,14 @@ export function createItemSheets(screen) {
       const panelOf = (onCancel, onOk) => customReminderPanel({
         kind: 'task', date: dueDate, time: dueTime, rule, other, repeats: Boolean(repeat), comesBackBefore, onCancel, onOk,
       });
+      if (inline) {
+        ownCustom.close();
+        sharedCustom.open(panelOf(() => sharedCustom.close(), (value) => {
+          sharedCustom.close();
+          apply(value);
+        }).element, () => remindField.querySelectorAll('select')[index] ?? remindField.querySelector('select'));
+        return;
+      }
       if (!dueSub) {
         const stacked = openSheet({ title: t('rappels.perso.titre'), content: panelOf(() => stacked.close(), (value) => {
           stacked.close();
@@ -730,7 +759,6 @@ export function createItemSheets(screen) {
     // ramènent d'abord à la fiche (setBack, ui.js). La fiche prend la hauteur
     // de la sous-page (pas de grand vide : décision du propriétaire). Aucun
     // champ ne prend le curseur : le focus va au titre.
-    const tasks = classic && !wishes;
     const subpages = [];
     let currentSub = null;
     const subpage = (title, iconName, children) => {
@@ -749,9 +777,10 @@ export function createItemSheets(screen) {
       subpages.push(entry);
       return entry;
     };
-    const dueSub = tasks ? subpage(t('liste.fiche.echeance'), 'calendar', [dueField, timeField, remindField, customPage]) : null;
-    const repeatSub = tasks ? subpage(t('liste.fiche.repete'), 'repeat', [repeatField]) : null;
-    const assignSub = tasks ? subpage(t('liste.fiche.pour'), 'users', [assignField]) : null;
+    const withSubs = tasks && !inline; // téléphone
+    const dueSub = withSubs ? subpage(t('liste.fiche.echeance'), 'calendar', [dueField, timeField, remindField, customPage]) : null;
+    const repeatSub = withSubs ? subpage(t('liste.fiche.repete'), 'repeat', [repeatField]) : null;
+    const assignSub = withSubs ? subpage(t('liste.fiche.pour'), 'users', [assignField]) : null;
     // Historique du prix (souhait suivi) : sous-page de la fiche, « ‹ » et
     // son titre en haut (maquette 3)
     const priceHistoryBody = h('div');
@@ -778,6 +807,19 @@ export function createItemSheets(screen) {
     const parentChoices = () => [...(screen.view?.groups.flatMap((group) => group.items) ?? []), ...(screen.view?.done ?? [])]
       .filter((other) => other.id !== item.id)
       .sort((a, b) => Number(a.checked) - Number(b.checked) || compareText(a.name, b.name, { sensitivity: 'base' }));
+    // Ordinateur : une liste de choix (comme « Pour »), dans la fenêtre
+    const parentSelect = h('select', { class: 'due-picker__input' });
+    const parentPicker = nativePicker(parentSelect);
+    parentSelect.addEventListener('change', () => {
+      parentChoice = parentSelect.value || null;
+      paintParentPicker();
+      paintInline();
+    });
+    function paintParentPicker() {
+      const label = parentSelect.selectedOptions[0]?.textContent ?? t('liste.fiche.parent.aucune');
+      replace(parentPicker.text, icon('layers', 'icon--sm'), label);
+      parentSelect.setAttribute('aria-label', t('liste.fiche.sousPage.modifier', { title: t('liste.fiche.sousTacheDe'), text: label }));
+    }
     function drawParent() {
       const blocked = ownChildren().length
         ? t('liste.fiche.parent.aDesSousTaches', { count: ownChildren().length })
@@ -785,7 +827,19 @@ export function createItemSheets(screen) {
       parentNote.textContent = blocked;
       parentNote.hidden = !blocked;
       parentRows.hidden = Boolean(blocked);
+      parentPicker.el.hidden = Boolean(blocked);
       if (blocked) return;
+      if (inline) {
+        const choices = parentChoices();
+        // Tâche principale qui ne serait plus dans les choix : gardée
+        const kept = parentChoice !== null && !choices.some((other) => other.id === parentChoice)
+          ? [h('option', { value: parentChoice }, app.data.items.get(parentChoice)?.name ?? t('liste.fiche.resume.tacheSupprimee'))] : [];
+        parentSelect.replaceChildren(h('option', { value: '' }, t('liste.fiche.parent.aucune')),
+          ...choices.map((other) => h('option', { value: other.id }, other.name)), ...kept);
+        parentSelect.value = parentChoice ?? '';
+        paintParentPicker();
+        return;
+      }
       // Un choix ne redessine pas les lignes (le focus reste sur la ligne touchée)
       const rowFor = (id, name) => h('button', {
         class: 'radio-row', type: 'button', role: 'radio', 'aria-checked': 'false', 'data-parent': id ?? '',
@@ -807,15 +861,17 @@ export function createItemSheets(screen) {
         if (on) row.append(icon('check', 'icon-end'));
       }
     }
-    const parentField = h('div', { class: 'field' }, parentNote, parentRows);
+    const parentField = inline
+      ? h('div', { class: 'field' }, h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('liste.fiche.sousTacheDe')), parentNote, parentPicker.el)
+      : h('div', { class: 'field' }, parentNote, parentRows);
     drawParent();
-    const parentSub = tasks ? subpage(t('liste.fiche.sousTacheDe'), 'layers', [parentField]) : null;
+    const parentSub = withSubs ? subpage(t('liste.fiche.sousTacheDe'), 'layers', [parentField]) : null;
     // « Ajouter une sous-tâche » (tâche principale ou ordinaire, à faire) :
     // la feuille d'ajout s'ouvre par-dessus la fiche
     const addSubtaskButton = h('button', { class: 'btn btn--secondary btn--block', type: 'button', onClick: () => openAddSubtask(item) },
       icon('plus', 'icon--sm'), t('liste.sousTaches.ajouter'));
     // Dans une sous-page, son titre dit déjà de quoi il s'agit
-    if (tasks) for (const fieldEl of [repeatField, assignField]) fieldEl.querySelector(':scope > .field__label').hidden = true;
+    if (withSubs) for (const fieldEl of [repeatField, assignField]) fieldEl.querySelector(':scope > .field__label').hidden = true;
     // « Mes rappels » (rappels propres à chacun, design/rappels-perso,
     // écran G) : juste après « Échéance », pour une personne qui reçoit les
     // rappels de la tâche enregistrée (datée ; attribuée : à elle). Ouvre
@@ -844,10 +900,48 @@ export function createItemSheets(screen) {
         onDone: () => drawMine(),
       });
     }
-    const subRows = tasks ? h('div', { class: 'group sheet-rows' }, subpages.map((entry) => (entry === dueSub ? [entry.row, mineRow] : entry.row))) : null;
+    // Ordinateur : « Mes rappels » est un champ de la fenêtre, enregistré
+    // avec le reste par « Enregistrer » (design/fenetre-unique, écran C)
+    const ownField = inline ? ownRemindersField({
+      own: ownRemindersOf(app.data, 'item', item.id),
+      onCustom: ({ index, rule, other }) => {
+        sharedCustom.close();
+        const panel = customReminderPanel({
+          kind: 'task', date: dueDate, time: dueTime, rule, other, repeats: Boolean(repeat), comesBackBefore,
+          onCancel: () => ownCustom.close(),
+          onOk: (value) => {
+            ownCustom.close();
+            ownField.setRule(index, value);
+          },
+        });
+        ownCustom.open(panel.element, () => ownField.firstSelect());
+      },
+    }) : null;
+    // Ordinateur : ce qui dépend de la date (ou de la sous-tâche) paraît ou
+    // se cache sur place
+    function paintInline() {
+      if (!inline) return;
+      const opts = options();
+      repeatField.hidden = !opts.due || !dueDate || (opts.subtasks && parentChoice !== null);
+      parentField.hidden = !opts.subtasks;
+      addSubtaskButton.hidden = !opts.subtasks || parentChoice !== null || savedParent !== null || Boolean(app.data.items.get(item.id)?.checked);
+      // Mes rappels : pour qui recevrait les rappels de la tâche telle
+      // qu'elle est dans la fenêtre (datée ; attribuée : à lui)
+      const turnNow = assignee !== null && assignPeople.includes(assignee) ? assignee : assignPeople[0] ?? null;
+      const draft = { ...savedItem(), dueDate, assignMode, assignPeople, assignedTo: assignMode === 'all' ? null : assignMode === 'turn' ? turnNow : assignee };
+      const shown = opts.due && Boolean(dueDate) && itemRemindersForMe(draft, app.data.lists.get(listId), app.user.id);
+      if (!shown) ownCustom.close();
+      ownField.set({ shared: reminders, hasTime: Boolean(dueTime), time: dueTime, shown });
+    }
+    const subRows = withSubs ? h('div', { class: 'group sheet-rows' }, subpages.map((entry) => (entry === dueSub ? [entry.row, mineRow] : entry.row))) : null;
     // Résumés des lignes (relus en revenant d'une sous-page)
     function drawSummaries() {
       if (!tasks) return;
+      if (inline) {
+        drawParent();
+        paintInline();
+        return;
+      }
       const opts = options();
       const names = memberNames(app.data.lists.get(listId));
       const nameOf = (id) => (id === app.user.id ? t('liste.moi') : names.get(id) ?? t('liste.fiche.ancienMembre'));
@@ -914,6 +1008,7 @@ export function createItemSheets(screen) {
     redrawSummaries = drawSummaries;
     drawSummaries();
     const classicFields = !classic ? null
+      : inline ? [] // ordinateur : posés un à un dans les deux colonnes (columns)
       : tasks ? [priorityField, subRows, addSubtaskButton, ...subpages.map((entry) => entry.page)]
         : [priorityField, dueField, timeField, remindField, repeatField, assignField];
 
@@ -1190,7 +1285,17 @@ export function createItemSheets(screen) {
     //   répétition, « Pour », sous-tâches à droite
     // article : nom, note, code-barres à gauche ; quantité, rayon ou
     //   magasin, photo à droite
+    // tâche, depuis la fenêtre unique (21 décembre 2026) : nom, quantité
+    //   (si elle en a une), note, photo, priorité, « Pour », « Sous-tâche
+    //   de » à gauche ; échéance, heure, rappels, répétition, « Mes rappels »
+    //   à droite (la colonne défile seule quand tout est ouvert)
     const columns = () => {
+      if (inline) {
+        return [
+          h('div', { class: 'pc-cols__main' }, conflict, nameField.field, quantityField, noteField, photoField, priorityField, assignField, parentField, addSubtaskButton, error.note, dirtyNote),
+          h('div', { class: 'pc-cols__side' }, dueField, timeField, remindField, sharedCustom.element, repeatField, ownField.element, ownCustom.element),
+        ];
+      }
       const main = wishes ? [wishFields]
         : shopping ? [noteField, eanFields]
           : [noteField, photoField];
@@ -1222,7 +1327,7 @@ export function createItemSheets(screen) {
     // Ce qui est tapé ou choisi (hors photo, envoyée tout de suite) : sert à
     // savoir s'il reste des modifications non enregistrées (ordinateur)
     function snapshot() {
-      return JSON.stringify([name.value, quantity.value, note.value, linkInput.value, priceInput.value, eanInput.value, aisleId ?? null, storeId ?? null, priority, dueDate, repeat, assignee, assignMode, assignPeople, dueTime, reminders, parentChoice]);
+      return JSON.stringify([name.value, quantity.value, note.value, linkInput.value, priceInput.value, eanInput.value, aisleId ?? null, storeId ?? null, priority, dueDate, repeat, assignee, assignMode, assignPeople, dueTime, reminders, parentChoice, ownField?.key() ?? null]);
     }
     let initialSnapshot = snapshot();
     const dirty = () => snapshot() !== initialSnapshot;
@@ -1329,17 +1434,28 @@ export function createItemSheets(screen) {
         }
         changes.parentId = parentChoice;
       }
-      if (!Object.keys(changes).length) {
+      // Mes rappels (ordinateur) : vérifiés ici, envoyés après la tâche
+      const ownUpdate = enabled.due ? ownField?.pending() : undefined;
+      if (ownUpdate?.error) {
+        toast(t(ownUpdate.error));
+        return;
+      }
+      if (!Object.keys(changes).length && !ownUpdate) {
         sheet.forceClose();
         return;
       }
-      // Ma propre modification (pas d'avertissement) : copie locale tout de
-      // suite, puis envoi (file d'attente). Historique mis à jour par actions.js.
-      mine = true;
-      // Ctrl+Z (ordinateur) : valeurs d'avant, pour les seuls champs changés
-      const latest = app.data.items.get(item.id) ?? item;
-      recordUndo(listId, { kind: 'update', itemId: item.id, name: item.name, before: beforeOf(latest, changes), after: changes });
-      await actions.updateItem(item, changes);
+      if (Object.keys(changes).length) {
+        // Ma propre modification (pas d'avertissement) : copie locale tout de
+        // suite, puis envoi (file d'attente). Historique mis à jour par actions.js.
+        mine = true;
+        // Ctrl+Z (ordinateur) : valeurs d'avant, pour les seuls champs changés
+        const latest = app.data.items.get(item.id) ?? item;
+        recordUndo(listId, { kind: 'update', itemId: item.id, name: item.name, before: beforeOf(latest, changes), after: changes });
+        await actions.updateItem(item, changes);
+      }
+      // Après la tâche (une échéance posée dans la même fenêtre est déjà
+      // envoyée : le serveur sait alors que la personne reçoit les rappels)
+      if (ownUpdate) actions.setOwnReminders('item', item.id, ownUpdate.value);
       sheet.forceClose();
     });
 

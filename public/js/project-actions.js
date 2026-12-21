@@ -15,9 +15,10 @@
 import { app, refreshData, dataChanged, flushSoon, queueEntry, queuedEntries, replaceQueuedOp, isQueuedSending } from './app.js';
 import { uuid, get, post, put, cardPhotoUrl } from './api.js';
 import { perform } from './actions.js';
-import { copyName } from './format.js';
+import { copyName, todayKey, dueDateLabel } from './format.js';
 import { t } from './i18n.js';
-import { DEFAULT_COLUMNS, PROJECT_NAME_MAX, CARD_TITLE_MAX, CARD_DESCRIPTION_MAX, afterIdForStep, cleanDescription, blockedBy } from './projects.js';
+import { DEFAULT_COLUMNS, PROJECT_NAME_MAX, CARD_TITLE_MAX, CARD_DESCRIPTION_MAX, afterIdForStep, cleanDescription, blockedBy, deadlinesOn } from './projects.js';
+import { isRepeatRule, nextDue } from './repeat.js';
 import { columnCards, addLocalCardPhoto } from './project-store.js';
 
 const enc = encodeURIComponent;
@@ -165,11 +166,51 @@ export async function purgeCards(projectId, cardIds) {
 
 // --- Détails d'une carte (étape 2) ---
 
-// Échéance : { date, time, reminders } (heure et rappels facultatifs, reminders.js), ou
-// null pour la retirer (avec « Fait »)
+// Échéance : { date, time, reminders, repeat } (heure, rappels et
+// répétition facultatifs, reminders.js et repeat.js ; repeat absent :
+// inchangée), ou null pour la retirer (avec « Fait » et la répétition)
 export const setCardDue = (cardId, due) => perform({ type: 'card.update', cardId, due });
-// Case « Fait » de l'échéance
-export const setCardDone = (cardId, done) => perform({ type: 'card.done', cardId, done });
+// Date à laquelle une carte qui se répète revient quand elle est faite
+// (repeat.js, avec la date du téléphone, hors ligne compris ; vérifiée par
+// le serveur) ; null si elle ne se répète pas
+export function cardNextDue(card) {
+  const project = card ? app.data.projects.get(card.projectId) : null;
+  if (!card?.repeat || !card.dueDate || !deadlinesOn(project) || !isRepeatRule(card.repeat)) return null;
+  return nextDue(card.repeat, card.dueDate, todayKey());
+}
+// Case « Fait » de l'échéance ; une carte qui se répète, faite, revient à
+// sa date suivante (pas faite)
+export function setCardDone(cardId, done) {
+  const next = done ? cardNextDue(app.data.cards.get(cardId)) : null;
+  return perform({ type: 'card.done', cardId, done, ...(next ? { nextDue: next } : {}) });
+}
+// Faire une carte (« Fait » coché depuis la carte ou l'écran Échéances) :
+// renvoie le message à montrer (ou null) et ce que fait « Annuler ». Une
+// carte qui se répète revient à sa date suivante : « « Changer le filtre »
+// faite · prochaine fois : lun. 22 juin » ; « Annuler » remet sa date
+// (comme une tâche qui se répète : les cases décochées le restent). Sinon,
+// « Annuler » la décoche ; message : « Fait, mais encore bloquée par… »
+// si une carte la bloque encore.
+export function doCard(cardId) {
+  const card = app.data.cards.get(cardId);
+  if (!card) return { message: null, undo: () => {} };
+  const blocked = stillBlockedText(blockingCards(cardId));
+  const next = cardNextDue(card);
+  const before = { date: card.dueDate, time: card.dueTime ?? null, reminders: card.reminders ?? [] };
+  setCardDone(cardId, true);
+  if (next) {
+    return {
+      message: t('projets.echeance.prochaineFois', { name: card.title, date: dueDateLabel(next) }),
+      repeated: true,
+      undo: () => {
+        if (app.data.cards.get(cardId)?.dueDate === next) setCardDue(cardId, before);
+      },
+    };
+  }
+  return { message: blocked, repeated: false, undo: () => {
+    if (app.data.cards.get(cardId)?.done) setCardDone(cardId, false);
+  } };
+}
 // Cartes qui bloquent encore celle-ci (relations : présentes, pas faites ;
 // option « Échéances » du projet activée), pour le message « Fait, mais
 // encore bloquée par… » (cocher « Fait » reste permis : c'est une

@@ -79,7 +79,7 @@ import {
   PROJECT_ACCESS, PROJECTS_MAX, COLUMNS_MAX, CARDS_MAX, PROJECT_LABELS_MAX, PROJECT_MEMBERS_MAX,
   PROJECT_TRASH_DAYS, CARD_HISTORY_MAX, DEFAULT_COLUMNS, DEFAULT_COLUMN_COLOR, PROJECT_NAME_MAX,
   LABELS_PER_CARD_MAX, ASSIGNEES_MAX, LINKS_PER_CARD_MAX, CARD_DESCRIPTION_MAX, TASK_TEXT_MAX, PHOTOS_PER_CARD_MAX,
-  cleanCardDue, isCardPriority, cleanLinkUrl, cleanLinkTitle, cleanDescription,
+  cleanCardDue, isCardDate, isCardPriority, cleanLinkUrl, cleanLinkTitle, cleanDescription,
   roleOfAccess, projectRights, cardRights, deadlinesOn, assignChangeAllowed, assignableRole, isColumnColor,
   cleanProjectName, cleanColumnName, cleanCardTitle, cleanProjectLabelName, nameKey,
   cleanCardLabelIds, cleanAssigneeIds, placeFor, byPosition, isUuid,
@@ -87,7 +87,9 @@ import {
   isRelationType, relationRow, relationSeenFrom, relationProblem, RELATION_TYPES, RELATIONS_PER_CARD_MAX,
 } from '../public/js/projects.js';
 import { DEFAULT_LABEL_COLOR } from '../public/js/labels.js';
-import { setTaskAt } from '../public/js/note-format.js';
+import { setTaskAt, uncheckAllTasks } from '../public/js/note-format.js';
+import { isOccurrence, isRepeatRule, nextDue } from '../public/js/repeat.js';
+import { serverToday } from './list-fields.js';
 import { reminderMoments, momentKey, readReminders, remindersText, effectiveReminders } from '../public/js/reminders.js';
 import { translate } from '../public/js/i18n.js';
 import { userLocale } from './locale.js';
@@ -257,11 +259,13 @@ export function createProjectService(ctx, { OpError }) {
     // Détails (étape 2) : description, échéance, « Fait », priorité
     describeCard: db.prepare(`UPDATE cards SET description = ?, description_version = description_version + 1, description_by = ?, description_at = ?,
       updated_at = ?, updated_by = ? WHERE id = ?`),
-    setDue: db.prepare('UPDATE cards SET due_date = ?, due_time = ?, reminders = ?, reminders_set_at = ?, due_done = ?, due_done_at = ?, updated_at = ?, updated_by = ? WHERE id = ?'),
+    setDue: db.prepare('UPDATE cards SET due_date = ?, due_time = ?, reminders = ?, reminders_set_at = ?, repeat = ?, due_done = ?, due_done_at = ?, updated_at = ?, updated_by = ? WHERE id = ?'),
+    // Carte qui se répète, faite : elle revient à la date suivante, pas faite
+    repeatCard: db.prepare('UPDATE cards SET due_date = ?, due_done = 0, due_done_at = NULL, reminders_set_at = ?, updated_at = ?, updated_by = ? WHERE id = ?'),
     setDone: db.prepare('UPDATE cards SET due_done = ?, due_done_at = ?, updated_at = ?, updated_by = ? WHERE id = ?'),
     setCardPriority: db.prepare('UPDATE cards SET priority = ?, updated_at = ?, updated_by = ? WHERE id = ?'),
     copyDetails: db.prepare(`UPDATE cards SET description = ?, description_by = ?, description_at = ?, priority = ?, due_date = ?, due_time = ?, reminders = ?,
-      reminders_set_at = ? WHERE id = ?`),
+      reminders_set_at = ?, repeat = ? WHERE id = ?`),
     // Enregistrement précédent encore en file sur le téléphone (afterOp)
     applied: db.prepare('SELECT user_id, result FROM applied_ops WHERE id = ?'),
     lastCardEvent: db.prepare('SELECT * FROM card_events WHERE card_id = ? ORDER BY id DESC LIMIT 1'),
@@ -634,6 +638,8 @@ export function createProjectService(ctx, { OpError }) {
       reminders: readReminders(card.reminders),
       done: card.due_done === 1,
       doneAt: card.due_done_at ?? null,
+      // Répétition (migration 75) : la règle (public/js/repeat.js), ou null
+      repeat: card.repeat ?? null,
       links: (linksOf?.get(card.id) ?? []).map((link) => ({ id: link.id, title: link.title, url: link.url })),
       // Photos (migration 60), de la plus ancienne à la plus récente : qui
       // l'a ajoutée (prénom, et byMe), quand, et sa taille ; jamais le
@@ -1207,8 +1213,9 @@ export function createProjectService(ctx, { OpError }) {
 
     // Modifier les champs simples d'une carte, seulement ceux qui changent
     // (la dernière modification reçue gagne, champ par champ) : title ;
-    // due ({ date, time?, reminders? } ou null : retirée, « Fait »
-    // compris ; option « Échéances » du projet allumée) ; priority ('low',
+    // due ({ date, time?, reminders?, repeat? } ou null : retirée, « Fait »
+    // et répétition compris ; option « Échéances » du projet allumée ;
+    // repeat absent : la répétition ne change pas) ; priority ('low',
     // 'normal', 'high' : option « Priorité » du projet allumée). Seulement si
     // mon rôle permet de modifier CETTE carte.
     // Tout est vérifié avant la moindre écriture.
@@ -1231,16 +1238,19 @@ export function createProjectService(ctx, { OpError }) {
         changed = true;
       }
       if (due !== undefined) {
+        // Sans échéance, pas de répétition (une répétition en demande une)
+        const repeat = due === null ? null : due.repeat !== undefined ? due.repeat : card.repeat ?? null;
         const same = due === null
           ? card.due_date === null
-          : card.due_date === due.date && card.due_time === due.time && (card.reminders ?? null) === remindersText(due.reminders);
+          : card.due_date === due.date && card.due_time === due.time && (card.reminders ?? null) === remindersText(due.reminders) && (card.repeat ?? null) === repeat;
         if (!same) {
           // Sans échéance, pas de case « Fait » ; une échéance changée garde
           // sa case. Les rappels sont datés de nouveau (un moment déjà
           // passé ne part pas, docs/cadrage-rappels.md 4.2)
           const done = due === null ? 0 : card.due_done;
-          q.setDue.run(due?.date ?? null, due?.time ?? null, remindersText(due?.reminders), now, done, done ? card.due_done_at : null, now, user.id, card.id);
-          cardActivity('due', card, user, logEvent(card, user, 'due', due === null ? { date: null } : { date: due.date, time: due.time }, meta.source));
+          q.setDue.run(due?.date ?? null, due?.time ?? null, remindersText(due?.reminders), now, repeat, done, done ? card.due_done_at : null, now, user.id, card.id);
+          const params = due === null ? { date: null } : { date: due.date, time: due.time, ...(repeat ? { repeat } : {}) };
+          cardActivity('due', card, user, logEvent(card, user, 'due', params, meta.source));
           changed = true;
         }
       }
@@ -1263,6 +1273,26 @@ export function createProjectService(ctx, { OpError }) {
       if (!card.due_date) throw new OpError(400, 'ops.carteSansEcheance');
       if ((card.due_done === 1) === op.done) return {};
       const now = nowIso();
+      // Carte qui se répète (migration 75 ; décisions du 21 décembre 2026) :
+      // faite, elle revient à la date suivante, pas faite, dans la même
+      // colonne, les cases de sa description décochées (la liste de tâches
+      // est à refaire). La date suivante est celle du téléphone (nextDue,
+      // calculée hors ligne compris avec son « aujourd'hui »), vérifiée ;
+      // sans elle, ou si elle ne tombe plus sur la règle, le serveur la
+      // calcule. Elle n'est jamais faite : une carte qu'elle bloque le reste.
+      if (op.done && card.repeat && isRepeatRule(card.repeat)) {
+        if (op.nextDue !== undefined && !isCardDate(op.nextDue)) throw new OpError(400, 'ops.echeanceCarteInvalide');
+        const next = op.nextDue !== undefined && op.nextDue > card.due_date && isOccurrence(card.repeat, op.nextDue, card.due_date)
+          ? op.nextDue
+          : nextDue(card.repeat, card.due_date, serverToday(new Date(ctx.now())));
+        const unchecked = uncheckAllTasks(card.description ?? '');
+        if (unchecked !== (card.description ?? '')) writeDescription(card, unchecked, user);
+        q.repeatCard.run(next, now, now, user.id, card.id);
+        const eventId = logEvent(card, user, 'done', { next }, meta.source);
+        cardActivity('done', card, user, eventId);
+        changedForProject(project);
+        return { repeated: next };
+      }
       q.setDone.run(Number(op.done), op.done ? now : null, now, user.id, card.id);
       const eventId = logEvent(card, user, op.done ? 'done' : 'undone', {}, meta.source);
       cardActivity(op.done ? 'done' : 'undone', card, user, eventId);
@@ -1490,7 +1520,7 @@ export function createProjectService(ctx, { OpError }) {
       q.insertCard.run(id, project.id, card.column_id, place.position, title, user.id, now, now, user.id);
       for (const labelId of q.cardLabelIds.all(card.id)) q.addCardLabel.run(id, labelId);
       q.cardAssignees.all(card.id).forEach((userId, index) => q.addAssignee.run(id, userId, index));
-      q.copyDetails.run(card.description, card.description ? user.id : null, card.description ? now : null, card.priority, card.due_date, card.due_time, card.reminders ?? null, now, id);
+      q.copyDetails.run(card.description, card.description ? user.id : null, card.description ? now : null, card.priority, card.due_date, card.due_time, card.reminders ?? null, now, card.repeat ?? null, id);
       for (const link of links) q.insertLink.run(link.id, id, link.title, link.url, link.position, user.id, now);
       const copy = q.card.get(id);
       cardActivity('card', copy, user, logEvent(copy, user, 'duplicate', { from: card.id }, meta.source));
@@ -2044,6 +2074,11 @@ export function createProjectService(ctx, { OpError }) {
         case 'due':
           params.date = typeof p.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.date) ? p.date : null;
           params.time = typeof p.time === 'string' && /^\d{2}:\d{2}$/.test(p.time) ? p.time : null;
+          if (isRepeatRule(p.repeat)) params.repeat = p.repeat;
+          break;
+        // Carte qui se répète : la date à laquelle elle revient
+        case 'done':
+          if (typeof p.next === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.next)) params.next = p.next;
           break;
         case 'task':
           params.text = text(p.text);

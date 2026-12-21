@@ -440,4 +440,14 @@ export default {
   'liste.termines.bandeau.afficher': 'Show',
   'liste.termines.tousFaits.titre': 'All done',
   'liste.termines.tousFaits.texte': 'Done items are hidden.',
+
+  // Keep the screen on (shopping lists)
+  'liste.ecran.garder': 'Keep screen on',
+  'liste.ecran.couper': 'Let the screen sleep',
+  'liste.ecran.bouton': 'Screen kept on: let it sleep',
+  'liste.ecran.active': 'The screen stays on (up to 30 minutes without a touch).',
+  'liste.ecran.coupe': 'The screen can sleep again.',
+  'liste.ecran.inactif': '30 minutes without a touch: the screen can sleep again.',
+  'liste.ecran.toutCoche': 'Everything is checked: the screen can sleep again.',
+  'liste.ecran.refuse': 'The phone could not keep the screen on.',
 };

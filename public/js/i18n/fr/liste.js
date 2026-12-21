@@ -425,4 +425,15 @@ export default {
   'liste.termines.bandeau.afficher': 'Afficher',
   'liste.termines.tousFaits.titre': 'Tout est terminé',
   'liste.termines.tousFaits.texte': 'Les éléments terminés sont masqués.',
+
+  // Mise en veille empêchée (listes de courses, 21 décembre 2026) : menu ⋮,
+  // soleil de la barre du haut, messages de début et d'arrêt
+  'liste.ecran.garder': 'Empêcher la mise en veille',
+  'liste.ecran.couper': 'Permettre la mise en veille',
+  'liste.ecran.bouton': 'Mise en veille empêchée : la permettre',
+  'liste.ecran.active': 'L\'écran ne se mettra pas en veille (30 minutes sans toucher au plus).',
+  'liste.ecran.coupe': 'L\'écran peut de nouveau se mettre en veille.',
+  'liste.ecran.inactif': '30 minutes sans toucher : l\'écran peut de nouveau se mettre en veille.',
+  'liste.ecran.toutCoche': 'Tout est coché : l\'écran peut de nouveau se mettre en veille.',
+  'liste.ecran.refuse': 'Le téléphone n\'a pas pu empêcher la mise en veille.',
 };

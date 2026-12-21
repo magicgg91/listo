@@ -171,6 +171,15 @@ export default {
       blocks: ['Dans la fiche d\'un article, « Ajouter une photo » prend une photo ou en choisit une. Elle est réduite sur le téléphone avant l\'envoi, et ses informations cachées (lieu, appareil) sont retirées par le serveur. La photo est facultative ; seuls les membres de la liste la voient (et les visiteurs d\'un lien public valable). Un assistant IA peut la regarder, et ajouter la photo d\'un élément qui n\'en a pas ([[claude-listes]]).'],
     },
     {
+      id: 'mise-en-veille',
+      title: 'Empêcher la mise en veille',
+      blocks: [
+        'Dans une liste de courses, en magasin : menu ⋮, « Empêcher la mise en veille ». L\'écran reste visible, et un soleil apparaît en haut de la liste ; le toucher (ou « Permettre la mise en veille », dans le même menu) rend la veille.',
+        'Ça s\'arrête tout seul : en quittant la liste ou Listo, quand tout est coché, ou après 30 minutes sans toucher l\'écran. Un message le dit. Rien n\'est retenu : la fois suivante, on le redemande.',
+        'Ce choix n\'existe que si le téléphone sait le faire ; il peut aussi le refuser (économie d\'énergie).',
+      ],
+    },
+    {
       id: 'tri',
       title: 'Groupes, tri et compteur',
       blocks: [{ ul: [

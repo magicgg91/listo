@@ -606,6 +606,31 @@ test('update_cards : quatre rôles ; Contributeur sur sa carte, sur celle qui lu
   assert.match(toolError(await zoe.tool('update_cards', { cards: [{ card_id: f.cards.hugo, due: { done: true } }] })), /n'a pas d'échéance/);
 });
 
+test('cartes qui se répètent (migration 75) : due.repeat dans create_cards et update_cards, comptée à partir de la date ; read_card la donne en clair ; done fait revenir la carte', async (t) => {
+  const f = await family(t);
+  const lea = await f.as('lea');
+  assert.equal(data(await lea.tool('update_cards', { cards: [{ card_id: f.cards.lea, due: { date: '2026-10-20', repeat: { every: 'month', interval: 6 } } }] })).updated, 1);
+  assert.equal(f.card(f.cards.lea).repeat, '6month:20');
+  assert.equal(data(await lea.tool('read_card', { card_id: f.cards.lea })).card.due.repeat, 'Tous les 6 mois, le 20');
+  // repeat absent : inchangée ; done : la carte revient, ses cases décochées
+  assert.equal(data(await lea.tool('update_cards', { cards: [{ card_id: f.cards.lea, due: { done: true } }] })).updated, 1);
+  assert.equal(f.card(f.cards.lea).due_date, '2027-04-20');
+  assert.equal(f.card(f.cards.lea).due_done, 0);
+  assert.match(f.card(f.cards.lea).description, /- \[ \] relire\n- \[ \] publier/);
+  assert.equal(f.app.db.prepare("SELECT source FROM card_events WHERE card_id = ? AND type = 'done' ORDER BY id DESC").pluck().get(f.cards.lea), 'mcp');
+  // null : ne se répète plus ; forme invalide : rien d'écrit
+  const refused = rpcError(await lea.tool('update_cards', { cards: [{ card_id: f.cards.lea, due: { date: '2027-04-20', repeat: { every: 'fortnight' } } }] }));
+  assert.equal(refused.code, -32602);
+  assert.match(refused.message, /repeat\.every/);
+  assert.equal(f.card(f.cards.lea).repeat, '6month:20');
+  assert.equal(data(await lea.tool('update_cards', { cards: [{ card_id: f.cards.lea, due: { date: '2027-04-20', repeat: null } }] })).updated, 1);
+  assert.equal(f.card(f.cards.lea).repeat, null);
+  assert.equal('repeat' in data(await lea.tool('read_card', { card_id: f.cards.lea })).card.due, false);
+  // Création : chaque semaine, le jour de l'échéance
+  const made = data(await lea.tool('create_cards', { project_id: f.projectId, cards: [{ column: 'Idées', title: 'Sortir les poubelles', due: { date: '2026-10-19', repeat: { every: 'week' } } }] }));
+  assert.equal(f.card(made.cards[0].id).repeat, 'week:1');
+});
+
 test('move_cards : Contributeur sur ses cartes et celles qui lui sont attribuées, lot mêlé refusé entier ; colonne par nom ; after ; Lecture seule, non-membre, Admin refusés', async (t) => {
   const f = await family(t);
   const hugo = await f.as('hugo');

@@ -3395,3 +3395,9 @@ span.nf-task__box::after { display: none; }
 .krel__newrow { display: flex; align-items: center; gap: 8px; }
 .krel__newrow .input { flex: 1; min-width: 0; }
 .krel__newform .field__hint { margin-top: 6px; }
+
+/* 16.99 Écran allumé d'une liste de courses (21 décembre 2026) : le soleil
+   de la barre du haut, montré seulement tant que l'écran reste allumé ;
+   couleur d'accent, et son nom lu dit qu'il coupe. */
+.icon-btn--awake { color: var(--color-accent-ink); }
+.icon-btn--awake[hidden] { display: none; }

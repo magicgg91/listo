@@ -21,6 +21,7 @@ export default {
       title: "Shopping: aisles and stores",
       blocks: [{ ul: [
         "Items sorted by aisle; Listo remembers the usual aisle of each item, suggests names you've already typed and “Often added” items ([[ajouter]]).",
+        "At the store, the screen can stay on ([[mise-en-veille]]).",
         "“Multi” store: a trip to several shops, where each item has its store instead of an aisle ([[creer]]).",
         "An aisle is used in every store (“All stores”), or in a single one: each list offers the aisles of its store and those of all stores.",
         "Anyone can create a missing store or aisle; the Admin manages them ([[role-admin]]).",
@@ -75,7 +76,7 @@ export default {
       title: "Projects",
       blocks: [{ ul: [
         "Boards of cards sorted into colored columns (ideas, in progress, done…), disabled at first: each person enables them for themselves in Settings, “Features” ([[projets-activer]]).",
-        "Each card has its people, its labels, a due date with a “Done” box, a priority, a formatted description, photos, links, comments and a history ([[projets-carte]], [[projets-commentaires]]).",
+        "Each card has its people, its labels, a due date with a “Done” box (a card can repeat), a priority, a formatted description, photos, links, comments and a history ([[projets-carte]], [[projets-commentaires]]).",
         "A project is shared with people on Listo, with four roles: owner, “Can edit”, “Contributor” and “Read only” ([[projets-roles]]).",
         "Two options per project, “Priority” and “Due dates”, enabled or disabled without deleting anything; each person can show a project's dated cards in the “Agenda” ([[projets-colonnes]], [[projets-echeances]]).",
         "What's new and notifications: new cards, assignments, comments, reminders; “Follow” a card ([[projets-notifications]]).",

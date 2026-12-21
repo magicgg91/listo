@@ -32,6 +32,7 @@ import { EXPORT_FORMAT, EXPORT_VERSION, collectExport } from './export.js';
 import { cleanJpeg, MAX_PHOTO_BYTES } from './photos.js';
 import { labelKey } from '../public/js/labels.js';
 import { RELATION_TYPES } from '../public/js/projects.js';
+import { isRepeatRule } from '../public/js/repeat.js';
 
 export const IMPORT_FILE_BYTES_MAX = 200 * 1024 * 1024; // fichier envoyé : 200 Mo au plus
 export const IMPORT_JSON_BYTES_MAX = 64 * 1024 * 1024;  // listo.json : 64 Mo au plus
@@ -370,7 +371,11 @@ export function runDataImport(ctx, user, plan, zip, data) {
         if (priority && typeof card.priority === 'string' && card.priority !== 'normal') one({ type: 'card.update', projectId, cardId, priority: card.priority });
         if (deadlines && isObject(card.due) && card.due.date) {
           const due = { date: card.due.date, ...(card.due.time ? { time: card.due.time } : {}), ...(Array.isArray(card.due.reminders) && card.due.reminders.length ? { reminders: card.due.reminders } : {}) };
-          if (one({ type: 'card.update', projectId, cardId, due }) && card.done === true) one({ type: 'card.done', projectId, cardId, done: true });
+          const placed = one({ type: 'card.update', projectId, cardId, due });
+          if (placed && card.done === true) one({ type: 'card.done', projectId, cardId, done: true });
+          // Répétition (migration 75) posée après « Fait » : cochée avant,
+          // une carte qui se répète reviendrait à sa date suivante
+          if (placed && isRepeatRule(card.repeat)) one({ type: 'card.update', projectId, cardId, due: { ...due, repeat: card.repeat } });
         }
         for (const link of arrayOf(card.links)) one({ type: 'link.create', projectId, cardId, linkId: newId(), url: link.url, ...(link.title ? { title: link.title } : {}) });
         for (const path of Array.isArray(card.photos) ? card.photos : []) {

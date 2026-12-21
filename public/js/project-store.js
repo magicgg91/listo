@@ -15,12 +15,12 @@ import {
   projectRights, cardRights, assignChangeAllowed, assignableRole, placeFor, byPosition, nameTaken,
   cleanProjectName, cleanColumnName, cleanCardTitle, cleanProjectLabelName, cleanCardLabelIds, cleanAssigneeIds,
   isColumnColor, DEFAULT_COLUMN_COLOR, COLUMNS_MAX, PROJECT_LABELS_MAX,
-  cleanCardDue, isCardPriority, cleanDescription, cleanLinkUrl, cleanLinkTitle, LINKS_PER_CARD_MAX, PHOTOS_PER_CARD_MAX,
+  cleanCardDue, isCardDate, isCardPriority, cleanDescription, cleanLinkUrl, cleanLinkTitle, LINKS_PER_CARD_MAX, PHOTOS_PER_CARD_MAX,
   cleanComment, commentRights, followsCard, COMMENTS_PER_CARD_MAX, deadlinesOn,
   isRelationType, relationRow, relationSeenFrom, relationProblem,
 } from './projects.js';
 import { DEFAULT_LABEL_COLOR } from './labels.js';
-import { setTaskAt } from './note-format.js';
+import { setTaskAt, uncheckAllTasks } from './note-format.js';
 
 // Projets dans l'état vide de la copie locale (store.js, emptyState)
 export function emptyProjects() {
@@ -439,7 +439,9 @@ function applyCardOp(state, op, { user, me, now }) {
         const due = cleanCardDue(op.due);
         if (due === undefined || due?.error || !deadlinesOn(project)) return;
         Object.assign(next, { dueDate: due?.date ?? null, dueTime: due?.time ?? null, reminders: due?.reminders ?? [] });
-        if (due === null) Object.assign(next, { done: false, doneAt: null });
+        // Sans échéance, pas de répétition ; repeat absent : inchangée
+        if (due === null) Object.assign(next, { done: false, doneAt: null, repeat: null });
+        else if (due.repeat !== undefined) next.repeat = due.repeat;
       }
       if (op.priority !== undefined) {
         if (!isCardPriority(op.priority) || !project.priorityEnabled) return;
@@ -450,7 +452,17 @@ function applyCardOp(state, op, { user, me, now }) {
     }
     case 'card.done': {
       if (card.deletedAt || !can.edit || typeof op.done !== 'boolean' || !card.dueDate || !deadlinesOn(project)) return;
-      if (Boolean(card.done) !== op.done) set({ done: op.done, doneAt: op.done ? now : null });
+      if (Boolean(card.done) === op.done) return;
+      // Carte qui se répète, faite : elle revient à la date suivante
+      // (nextDue, calculée par project-actions.js), pas faite, les cases de
+      // sa description décochées (comme le serveur, server/projects.js)
+      if (op.done && card.repeat && isCardDate(op.nextDue)) {
+        const unchecked = uncheckAllTasks(card.description ?? '');
+        set({ dueDate: op.nextDue, done: false, doneAt: null,
+          ...(unchecked !== (card.description ?? '') ? { description: unchecked, descriptionVersion: card.descriptionVersion + 1, descriptionByMe: true, descriptionByName: user?.displayName ?? null, descriptionAt: now } : {}) });
+        return;
+      }
+      set({ done: op.done, doneAt: op.done ? now : null });
       return;
     }
     // Description : la version monte (le serveur en fait autant) ; une

@@ -132,6 +132,7 @@ const ALLOWED_FOCUS = new Map([
   ['public/js/screens/deadlines.js: other', 'barre étroite de l\'Agenda : le bouton de l\'autre vue remplace celui touché (un bouton, jamais un champ)'],
   ['public/js/screens/deadlines.js: mineToggle', '« Tout afficher » de l\'Agenda : le bandeau disparaît, retour au bouton « personne » (un bouton, jamais un champ)'],
   ['public/js/screens/item-sheet.js: row', 'retour d\'une sous-page : la ligne résumée qui l\'a ouverte (un bouton, jamais un champ)'],
+  ['public/js/screens/list.js: menuButton', 'écran allumé : le soleil de la barre du haut, touché au clavier, disparaît ; le focus va au menu ⋮ (un bouton, jamais un champ)'],
   ['public/js/screens/list.js: moveTarget', '« Réordonner » des sous-tâches : après Monter, Descendre, Réordonner ou Terminé, le focus reste sur le bouton touché (un bouton, jamais un champ)'],
   ['public/js/screens/home-settings.js: target', 'Réglages › Accueil : après un interrupteur, un choix, « Avant », « Après », « Retirer », « Ajouter » ou une flèche dans l\'aperçu, le focus reste sur le bouton touché ou va sur la tuile (data-key, data-pick : des boutons seulement, jamais un champ)'],
   ['public/js/screens/home-settings.js: active', 'Réglages › Accueil : un choix dans les réglages de la tuile choisie (sous l\'aperçu, panneau gardé d\'un dessin à l\'autre), le focus reste sur le bouton touché (un bouton seulement, jamais un champ)'],

@@ -75,6 +75,7 @@ import { appointmentsOn } from '../features.js';
 import { appointmentRow, openAppointment, openAppointmentForm } from './appointment.js';
 import { agendaExportRow, agendaExportButton, agendaFileCount } from './calendar-export.js';
 import { agendaImportButton } from './calendar-import.js';
+import { agendaFeedButton, agendaFeedOffered } from './agenda-feed.js';
 import {
   monthGrid, monthOf, shiftMonth, dayForMonth, dayAfterKey, markOfEntry, marksByDay, dayDots, dayLabel, dayTitle,
   monthTitle, monthShortTitle, weekdayInitials, legendItems, loadAgendaView, saveAgendaView, EMPTY_DAY,
@@ -123,10 +124,13 @@ export function renderDeadlines(onLeave) {
   // rendez-vous, même sans rendez-vous ; ordinateur : à côté des choix de vue
   const exportButton = pc ? agendaExportButton() : null;
   const importButton = pc ? agendaImportButton() : null;
+  // « S'abonner » (LISTO_ICAL=on, agenda-feed.js) : avec l'Agenda utilisé
+  const feedButton = pc && agendaFeedOffered() ? agendaFeedButton() : null;
   const exportShown = () => withAppointments() && agendaFileCount() > 0;
   const paintExport = () => {
     if (exportButton) exportButton.hidden = !exportShown();
     if (importButton) importButton.hidden = !withAppointments();
+    if (feedButton) feedButton.hidden = !withAppointments();
   };
   // Téléphone : lignes du bas (importer toujours, exporter s'il y a de quoi),
   // jamais pendant une recherche
@@ -594,7 +598,7 @@ export function renderDeadlines(onLeave) {
         syncPill(() => refreshData({ full: true })), topBell(onLeave),
         plusButton,
         search.field),
-      h('div', { class: 'pc-tools' }, viewSwitch, scope, importButton, searchMeta, exportButton),
+      h('div', { class: 'pc-tools' }, viewSwitch, scope, importButton, feedButton, searchMeta, exportButton),
       offlineBanner(),
       content);
   }

@@ -101,7 +101,7 @@ test('place dans la barre : la pastille se réduit, puis .rdv-bar--tight, puis .
 
 test('ordinateur inchangé : « Liste | Calendrier » en mots et « Toutes | Les miennes » dans .pc-tools', () => {
   assert.match(screen, /\? h\('button', \{ class: 'segmented__opt', type: 'button', role: 'radio', 'data-view': value, onClick: \(\) => chooseView\(value\) \}, icon\(iconName, 'icon--sm'\), label\)/);
-  assert.match(screen, /h\('div', \{ class: 'pc-tools' \}, viewSwitch, scope, importButton, searchMeta, exportButton\),/);
+  assert.match(screen, /h\('div', \{ class: 'pc-tools' \}, viewSwitch, scope, importButton, feedButton, searchMeta, exportButton\),/);
   assert.match(screen, /replace\(button, on \? icon\('check', 'icon--sm icon--check'\) : null, button\.dataset\.label\);/);
   // Les nouvelles classes ne sont jamais posées sur ordinateur
   assert.match(screen, /const mineToggle = pc \? null :/);

@@ -3402,6 +3402,22 @@ span.nf-task__box::after { display: none; }
 .icon-btn--awake { color: var(--color-accent-ink); }
 .icon-btn--awake[hidden] { display: none; }
 
+/* 17.00 L'Agenda en abonnement (21 décembre 2026, LISTO_ICAL=on) : ligne
+   « S'abonner depuis un calendrier » avec « Importer » et « Exporter
+   l'agenda » (.agenda-feed, grisée hors ligne), bouton de l'ordinateur à
+   côté des choix de vue (.agenda-feed-pc), feuille « Abonnement du
+   calendrier » (.agenda-feed-sheet) : l'adresse en lecture seule
+   (.agenda-feed__url), sa date et ses lectures (.agenda-feed__meta), les
+   boutons du bas (.agenda-feed__more). Variables du kit seulement. */
+.agenda-feed.is-offline, .agenda-feed-pc.is-offline { opacity: 0.55; cursor: default; }
+.agenda-feed-sheet { display: flex; flex-direction: column; gap: var(--space-3); }
+.agenda-feed-sheet .group { margin: 0; }
+.agenda-feed-sheet .row__icon { color: var(--color-text-2); }
+.agenda-feed__url { font-family: var(--font-mono); font-size: 13px; }
+.agenda-feed__meta { margin: 0 var(--space-2); font-size: 13px; }
+.agenda-feed__text { margin: 0 var(--space-2); font-size: 13px; line-height: 1.4; }
+.agenda-feed__more { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); }
+
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }
 .stage__row[data-theme="dark"] { --stage: #060A12; }

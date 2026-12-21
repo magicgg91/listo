@@ -787,14 +787,27 @@ function alarms(lines, rules, fields) {
   }
 }
 
+// Durée d'une tâche ou d'une carte à une heure précise dans le calendrier
+// (elles n'ont pas d'heure de fin dans Listo)
+export const TIMED_DUE_MINUTES = 30;
+
 // Agenda au format .ics. Options : withAlarms (les rappels deviennent des
 // alarmes : « Ajouter à mon calendrier » et « Exporter l'agenda ») ; sans,
-// la copie de « Exporter mes données ».
-export function appointmentsIcs(appointments, now = new Date(), { withAlarms = false } = {}) {
+// la copie de « Exporter mes données ». Abonnement (server/agenda-feed.js) :
+// feed { name } (nom du calendrier et relecture conseillée toutes les
+// heures), dues (tâches et cartes : { uid, date, time, title, note, url },
+// un événement chacune, d'une demi-heure à son heure, sinon sur la journée)
+// et urlOf(rendez-vous) (son adresse dans Listo).
+export const FEED_REFRESH = 'PT1H';
+export function appointmentsIcs(appointments, now = new Date(), { withAlarms = false, feed = null, dues = [], urlOf = null } = {}) {
   const stamp = `${now.toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`;
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Listo//Export//FR', 'CALSCALE:GREGORIAN'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', feed ? 'PRODID:-//Listo//Abonnement//FR' : 'PRODID:-//Listo//Export//FR', 'CALSCALE:GREGORIAN'];
+  if (feed) {
+    lines.push(`X-WR-CALNAME:${icsText(feed.name)}`, `REFRESH-INTERVAL;VALUE=DURATION:${FEED_REFRESH}`, `X-PUBLISHED-TTL:${FEED_REFRESH}`);
+  }
   for (const a of appointments) {
     const uid = `${a.id}@listo`;
+    const url = urlOf ? urlOf(a) : null;
     const event = (fields, extra) => {
       lines.push('BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${stamp}`);
       lines.push(...extra);
@@ -802,6 +815,7 @@ export function appointmentsIcs(appointments, now = new Date(), { withAlarms = f
       lines.push(`SUMMARY:${icsText(fields.title)}`);
       if (fields.place) lines.push(`LOCATION:${icsText(fields.place)}`);
       if (fields.note) lines.push(`DESCRIPTION:${icsText(fields.note)}`);
+      if (url) lines.push(`URL:${url}`);
       // Rappels de la série, aussi pour une fois changée (comme Listo)
       if (withAlarms) alarms(lines, a.reminders ?? [], fields);
       lines.push('END:VEVENT');
@@ -831,6 +845,16 @@ export function appointmentsIcs(appointments, now = new Date(), { withAlarms = f
       const recurrence = a.allDay || !a.start ? `RECURRENCE-ID;VALUE=DATE:${icsDate(e.date)}` : `RECURRENCE-ID:${icsDateTime(e.date, a.start)}`;
       event(fields, [recurrence]);
     }
+  }
+  // Tâches et cartes (abonnement) : jamais d'alarme, Listo les rappelle déjà
+  for (const due of dues) {
+    lines.push('BEGIN:VEVENT', `UID:${due.uid}`, `DTSTAMP:${stamp}`);
+    timing(lines, { date: due.date, allDay: !due.time, start: due.time ?? null, end: null });
+    if (due.time) lines.push(`DURATION:PT${TIMED_DUE_MINUTES}M`);
+    lines.push(`SUMMARY:${icsText(due.title)}`);
+    if (due.note) lines.push(`DESCRIPTION:${icsText(due.note)}`);
+    if (due.url) lines.push(`URL:${due.url}`);
+    lines.push('END:VEVENT');
   }
   lines.push('END:VCALENDAR');
   return `${lines.map(fold).join('\r\n')}\r\n`;

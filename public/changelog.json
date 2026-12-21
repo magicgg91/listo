@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "version": 292,
+      "date": "2026-12-21",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Agenda : « S'abonner depuis un calendrier » donne une adresse secrète que le calendrier du téléphone ou de l'ordinateur suit tout seul : rendez-vous, tâches et cartes.",
+          "en": "Agenda: “Subscribe from a calendar” gives a secret address that the calendar of your phone or computer follows on its own: appointments, tasks and cards."
+        },
+        {
+          "kind": "new",
+          "fr": "L'adresse peut être copiée, remplacée par une nouvelle ou retirée à tout moment. L'Admin active la fonction sur le serveur.",
+          "en": "The address can be copied, replaced by a new one or removed at any time. The Admin enables the feature on the server."
+        }
+      ]
+    },
+    {
       "version": 291,
       "date": "2026-12-21",
       "items": [

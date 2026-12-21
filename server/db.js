@@ -1729,6 +1729,24 @@ export const MIGRATIONS = [
   (db) => {
     db.exec('ALTER TABLE cards ADD COLUMN repeat TEXT CHECK (repeat IS NULL OR length(repeat) <= 20)');
   },
+
+  // Migration 76 (21 décembre 2026, carte « Agenda en abonnement ») : une
+  // adresse secrète par compte (server/agenda-feed.js). Le jeton n'est
+  // jamais en clair : token_hash (SHA-256) sert à le retrouver, token_sealed
+  // (chiffré, lié au compte) à réafficher l'adresse à son propriétaire.
+  // last_read_at, read_count : dernière lecture par un calendrier, et combien.
+  (db) => {
+    db.exec(`
+      CREATE TABLE agenda_feeds (
+        user_id      INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        token_hash   TEXT    NOT NULL UNIQUE CHECK (length(token_hash) = 64),
+        token_sealed TEXT    NOT NULL,
+        created_at   TEXT    NOT NULL,
+        last_read_at TEXT,
+        read_count   INTEGER NOT NULL DEFAULT 0
+      );
+    `);
+  },
 ];
 
 // Migration 74 : la table card_events recréée pour accepter les types

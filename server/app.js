@@ -24,6 +24,8 @@ import { listRoutes } from './routes/lists.js';
 import { exportRoutes } from './routes/export.js';
 import { dataImportRoutes } from './routes/data-import.js';
 import { calendarRoutes } from './routes/calendar.js';
+import { agendaFeedRoutes, agendaFeedPublicRoutes } from './routes/agenda-feed.js';
+import { createAgendaFeedService } from './agenda-feed.js';
 import { IMPORT_BYTES_MAX } from './ics-import.js';
 import { photoRoutes } from './routes/photos.js';
 import { reservationRoutes } from './routes/reservations.js';
@@ -237,6 +239,10 @@ export function createApp({
   ctx.shares = createShareService(ctx);
   // Liens publics des notes (étape 3 des notes, server/note-shares.js)
   ctx.noteShares = createNoteShareService(ctx);
+  // L'Agenda en abonnement (server/agenda-feed.js) : le service existe
+  // toujours (un compte effacé efface son adresse) ; seules les ROUTES
+  // dépendent de LISTO_ICAL (plus bas)
+  ctx.agendaFeed = createAgendaFeedService(ctx);
   // Sauvegarde nocturne de la base (voir backup.js)
   ctx.backups = createBackups({ db, dir: backupDir, now, audit: ctx.audit });
   // Vérification de mise à jour sur GitHub (Admin, voir update-check.js)
@@ -351,6 +357,10 @@ export function createApp({
   const mcp = config.mcp ? mcpRoutes(ctx) : null;
   if (mcp) app.use(mcp.router);
 
+  // /agenda/<jeton>.ics : l'Agenda en abonnement, lu par le calendrier
+  // (sans session : le cookie n'y est jamais lu). Désactivé : 404.
+  if (config.ical) app.use(agendaFeedPublicRoutes(ctx));
+
   // /oidc/connexion et /oidc/retour : connexion avec le fournisseur d'identité (navigateur,
   // sans session). Désactivée : 404.
   // Relues à chaque demande : le service change quand l'Admin règle la connexion.
@@ -415,6 +425,8 @@ export function createApp({
   api.use(exportRoutes(ctx));  // « Exporter mes données » (après listRoutes : utilise ctx.lists)
   api.use(dataImportRoutes(ctx)); // « Importer mes données » (après listRoutes : utilise ctx.lists)
   api.use(calendarRoutes(ctx)); // L'Agenda dans le calendrier du téléphone (fichier .ics)
+  // L'Agenda en abonnement, le réglage (LISTO_ICAL=on seulement ; sinon « Route inconnue »)
+  if (config.ical) api.use(agendaFeedRoutes(ctx));
   // Page Notifications (GET /api/inbox…) et réglages des notifications
   // (catégories, sourdines par liste et par note) : toujours, car ils
   // valent pour la page comme pour le téléphone

@@ -230,7 +230,7 @@ test('migration 60 : card_photos, historique gardé, types photo et unphoto acce
   db.close();
   const migrated = openDatabase(file);
   t.after(() => migrated.close());
-  assert.equal(schemaVersion(migrated), 73);
+  assert.equal(schemaVersion(migrated), 74);
   assert.deepEqual(migrated.prepare('SELECT id, type FROM card_events').all(), [{ id: 41, type: 'link' }]);
   for (const type of ['photo', 'unphoto']) migrated.prepare("INSERT INTO card_events (project_id, card_id, type, created_at) VALUES ('p', 'k', ?, 'x')").run(type);
   assert.ok(migrated.prepare('SELECT MAX(id) FROM card_events').pluck().get() > 41, 'numéros suivants après les anciens');
@@ -262,8 +262,8 @@ test('pièces jointes : photos et liens dans une seule section, un seul « + Ajo
   // la partie principale, jamais dans la colonne de droite
   const card = read('public/js/screens/project-card.js');
   assert.equal(card.match(/cardAttachmentsPart\(\{ getFound: found, links: LINK_ACTIONS \}\)/g).length, 2);
-  assert.match(card, /replace\(body, title\.el, head, fields, description\.el, attachments\.el, activity\.el\);/);
-  assert.match(card, /replace\(main, title\.el, sub, readonly, description\.el, attachments\.el, activity\.el\);/);
+  assert.match(card, /replace\(body, title\.el, head, fields, description\.el, attachments\.el, relations\.el, activity\.el\);/);
+  assert.match(card, /replace\(main, title\.el, sub, readonly, description\.el, attachments\.el, relations\.el, activity\.el\);/);
   assert.doesNotMatch(card, /kc__links|linksPart/);
   const { translate } = await import('../public/js/i18n.js');
   assert.equal(translate('fr', 'projets.piecesJointes'), 'Pièces jointes');

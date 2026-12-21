@@ -449,4 +449,100 @@ export function daysLeft(deletedAt, now = Date.now()) {
 export const CARD_EVENT_TYPES = [
   'create', 'move', 'rename', 'describe', 'task', 'assign', 'unassign', 'due', 'done', 'undone',
   'label', 'unlabel', 'link', 'unlink', 'comment', 'delete', 'restore', 'duplicate', 'photo', 'unphoto',
+  'relate', 'unrelate',
 ];
+
+// --- Relations entre cartes (migration 74, 21 décembre 2026) ---
+// En base, une relation va d'une carte (from) à une autre (to), d'une de
+// ces sortes : 'blocks' (from bloque to), 'parent' (from est la carte
+// parente de to), 'related' (liées, sans sens). Une seule relation entre
+// deux cartes, quel que soit le sens. Vue depuis une carte, elle a un type :
+// 'blockedBy' (bloquée par l'autre), 'blocks' (bloque l'autre), 'subcard'
+// (l'autre est une de ses sous-cartes), 'parent' (l'autre est sa carte
+// parente), 'related' (liée à l'autre). Les types dans l'ordre des groupes
+// de la carte ouverte.
+export const RELATION_KINDS = ['blocks', 'parent', 'related'];
+export const RELATION_TYPES = ['blockedBy', 'blocks', 'subcard', 'parent', 'related'];
+export const RELATIONS_PER_CARD_MAX = 50;
+export const isRelationType = (value) => RELATION_TYPES.includes(value);
+
+// La ligne de la base pour un type vu depuis cardId : { from, to, kind },
+// ou null pour un type inconnu
+export function relationRow(type, cardId, otherId) {
+  switch (type) {
+    case 'blocks': return { from: cardId, to: otherId, kind: 'blocks' };
+    case 'blockedBy': return { from: otherId, to: cardId, kind: 'blocks' };
+    case 'subcard': return { from: cardId, to: otherId, kind: 'parent' };
+    case 'parent': return { from: otherId, to: cardId, kind: 'parent' };
+    case 'related': return { from: cardId, to: otherId, kind: 'related' };
+    default: return null;
+  }
+}
+
+// Une ligne vue depuis cardId : { type, otherId }, ou null (elle ne
+// concerne pas cette carte)
+export function relationSeenFrom(row, cardId) {
+  if (row.from === cardId) return { type: { blocks: 'blocks', parent: 'subcard' }[row.kind] ?? 'related', otherId: row.to };
+  if (row.to === cardId) return { type: { blocks: 'blockedBy', parent: 'parent' }[row.kind] ?? 'related', otherId: row.from };
+  return null;
+}
+
+// Ce qui empêche d'écrire la relation next ({ from, to, kind }) parmi les
+// relations rows ([{ id, from, to, kind }]) : le nom du refus, ou null.
+// exceptId : la relation qu'on change (ignorée). isLive : la carte est-elle
+// présente (pas dans les cartes supprimées) ? Une relation vers une carte
+// supprimée est cachée : elle ne compte que pour « déjà reliées » (elle
+// revient avec la carte). Règles, les mêmes sur le téléphone et le
+// serveur : pas avec elle-même ; une seule relation entre deux cartes ;
+// 50 au plus par carte ; une seule carte parente ; pas de boucle (A bloque
+// B qui bloque A ; A parente de B, parente de A).
+export function relationProblem(rows, next, { exceptId = null, isLive = () => true } = {}) {
+  if (!next || next.from === next.to) return 'ops.relationMemeCarte';
+  const all = rows.filter((row) => row.id !== exceptId);
+  if (all.some((row) => (row.from === next.from && row.to === next.to) || (row.from === next.to && row.to === next.from))) return 'ops.relationExisteDeja';
+  const live = all.filter((row) => isLive(row.from) && isLive(row.to));
+  const count = (id) => live.filter((row) => row.from === id || row.to === id).length;
+  if (count(next.from) >= RELATIONS_PER_CARD_MAX || count(next.to) >= RELATIONS_PER_CARD_MAX) return 'ops.relationsLimite';
+  if (next.kind === 'parent' && live.some((row) => row.kind === 'parent' && row.to === next.to)) return 'ops.carteDejaParente';
+  if (next.kind !== 'related') {
+    // Un chemin de to vers from, de la même sorte, ferait une boucle
+    const seen = new Set();
+    const stack = [next.to];
+    while (stack.length) {
+      const id = stack.pop();
+      if (id === next.from) return 'ops.relationBoucle';
+      if (seen.has(id)) continue;
+      seen.add(id);
+      for (const row of live) if (row.kind === next.kind && row.from === id) stack.push(row.to);
+    }
+  }
+  return null;
+}
+
+// Relations visibles d'une carte du téléphone (card.relations : [{ id,
+// type, cardId }]) : l'autre carte est connue et présente. cardOf(id) : la
+// carte, ou rien.
+export function liveRelations(card, cardOf) {
+  return (card?.relations ?? []).filter((relation) => {
+    const other = cardOf(relation.cardId);
+    return Boolean(other) && !other.deletedAt;
+  });
+}
+
+// « Bloquée » : la carte n'est pas faite et une carte qui la bloque ne l'est
+// pas non plus. Seulement si l'option « Échéances » du projet est activée
+// (« faite » = la case « Fait » de l'échéance) ; c'est une information,
+// rien n'est empêché.
+export function blockedBy(card, cardOf, project) {
+  if (!deadlinesOn(project) || cardDone(card, project)) return [];
+  return liveRelations(card, cardOf).filter((relation) => relation.type === 'blockedBy' && !cardDone(cardOf(relation.cardId), project));
+}
+
+// Sous-cartes faites : { done, total }, ou null (aucune sous-carte, ou
+// option « Échéances » désactivée)
+export function subcardsDone(card, cardOf, project) {
+  if (!deadlinesOn(project)) return null;
+  const subs = liveRelations(card, cardOf).filter((relation) => relation.type === 'subcard');
+  if (!subs.length) return null;
+  return { done: subs.filter((relation) => cardDone(cardOf(relation.cardId), project)).length, total: subs.length };
+}

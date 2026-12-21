@@ -61,6 +61,15 @@ export function activityWhen(iso, now = Date.now()) {
 const commentText = (text) => h('div', { class: 'kcomment__text' }, renderNoteText(text, { h, icon, copy: codeCopy() }));
 
 // --- Historique : une phrase par ligne (valeurs du serveur) ---
+// Relations : une phrase par type (none : l'autre carte n'est plus connue)
+const RELATED_KEYS = {
+  blockedBy: 'projets.historique.relie.blockedBy', blocks: 'projets.historique.relie.blocks', subcard: 'projets.historique.relie.subcard',
+  parent: 'projets.historique.relie.parent', related: 'projets.historique.relie.related', none: 'projets.historique.relie',
+};
+const UNRELATED_KEYS = {
+  blockedBy: 'projets.historique.delie.blockedBy', blocks: 'projets.historique.delie.blocks', subcard: 'projets.historique.delie.subcard',
+  parent: 'projets.historique.delie.parent', related: 'projets.historique.delie.related', none: 'projets.historique.delie',
+};
 export function historySentence(line) {
   const name = line.actorName ?? t('projets.personnes.ancien');
   const p = line.params ?? {};
@@ -94,6 +103,14 @@ export function historySentence(line) {
     case 'comment': text = t('projets.historique.commentaire', { name }); break;
     case 'delete': text = t('projets.historique.supprimee', { name }); break;
     case 'restore': text = t('projets.historique.restauree', { name }); break;
+    // Relation : l'autre carte est lue sur le téléphone ; sans elle
+    // (supprimée, inconnue), la phrase courte
+    case 'relate': case 'unrelate': {
+      const keys = line.type === 'relate' ? RELATED_KEYS : UNRELATED_KEYS;
+      const other = p.card ? app.data.cards.get(p.card) : null;
+      text = other && keys[p.relation] ? t(keys[p.relation], { name, card: other.title }) : t(keys.none, { name });
+      break;
+    }
     default: text = t('projets.historique.modifiee', { name });
   }
   return line.ai ? t('projets.historique.ia', { text }) : text;

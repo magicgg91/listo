@@ -1,6 +1,32 @@
 {
   "entries": [
     {
+      "version": 290,
+      "date": "2026-12-21",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Projets : une carte peut être reliée à d'autres cartes du même projet : bloquée par, bloque, sous-cartes, carte parente, liée à.",
+          "en": "Projects: a card can be related to other cards of the same project: blocked by, blocks, sub-cards, parent card, related to."
+        },
+        {
+          "kind": "new",
+          "fr": "Une carte en attente d'une autre porte « Bloquée » sur le tableau ; quand elle ne l'est plus, les personnes qui la suivent sont prévenues.",
+          "en": "A card waiting for another one shows “Blocked” on the board; when it no longer is, the people following it are told."
+        },
+        {
+          "kind": "new",
+          "fr": "« Nouvelle sous-carte » crée une carte en tapant seulement son titre, déjà reliée à la carte ouverte.",
+          "en": "“New sub-card” creates a card by typing just its title, already related to the open card."
+        },
+        {
+          "kind": "better",
+          "fr": "Les assistants IA lisent et écrivent les relations entre cartes ; l'export et l'import des données les gardent.",
+          "en": "AI assistants read and write the relations between cards; data export and import keep them."
+        }
+      ]
+    },
+    {
       "version": 289,
       "date": "2026-12-21",
       "items": [

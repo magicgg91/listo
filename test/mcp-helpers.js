@@ -97,12 +97,13 @@ export function claude(h, token, { version = '2025-11-25', origin } = {}) {
 }
 export const data = (res) => res.body.result.structuredContent;
 
-// Les dix-neuf outils des projets, dans l'ordre de tools/list : les dix-sept
-// de la section 12.2 du cadrage docs/cadrage-projets.md, et les deux des
-// photos des cartes (migration 60)
+// Les vingt outils des projets, dans l'ordre de tools/list : les dix-sept
+// de la section 12.2 du cadrage docs/cadrage-projets.md, les deux des
+// photos des cartes (migration 60) et celui des relations (migration 74)
 export const PROJECT_TOOL_NAMES = [
   'list_projects', 'read_project', 'read_card', 'read_card_photo', 'add_card_photo', 'create_project', 'update_project', 'trash_project', 'create_columns', 'update_columns',
   'delete_column', 'create_labels', 'update_labels', 'delete_label', 'create_cards', 'update_cards', 'move_cards', 'add_comments', 'delete_cards',
+  'set_relations',
 ];
 
 // Les cinq outils de l'Agenda, dans l'ordre de tools/list (section 11 du

@@ -41,6 +41,8 @@ export default {
   'inbox.carte.modifie.sansTitre': { one: '{people} a modifié une carte', other: '{people} ont modifié une carte' },
   'inbox.carte.deplace': { one: '{people} a déplacé « {card} » vers « {column} »', other: '{people} ont déplacé « {card} » vers « {column} »' },
   'inbox.carte.faite': { one: '{people} a marqué « {card} » comme faite', other: '{people} ont marqué « {card} » comme faite' },
+  'inbox.carte.debloquee': '« {card} » n\'est plus bloquée',
+  'inbox.carte.debloquee.sansTitre': 'Une carte n\'est plus bloquée',
   'inbox.carte.uneCarte': 'Une carte',
   'inbox.projet.partage': '{actor} a partagé le projet « {project} » avec vous',
   'inbox.projet.partage.sansNom': '{actor} a partagé un projet avec vous',

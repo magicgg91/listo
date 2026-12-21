@@ -71,6 +71,8 @@ export default {
   'alertes.carte.change.done': 'Faite',
   'alertes.carte.change.undone': 'Plus faite',
   'alertes.carte.change.describe': 'Description modifiée',
+  'alertes.carte.debloquee': 'Une carte que vous suivez n\'est plus bloquée dans « {project} »',
+  'alertes.carte.debloquee.nom': '« {card} » n\'est plus bloquée',
   'alertes.carte.rappel.aujourdhui': 'Rappel : une carte aujourd\'hui à {time}',
   'alertes.carte.rappel.demain': 'Rappel : une carte demain à {time}',
   'alertes.carte.rappel.date': 'Rappel : une carte le {date} à {time}',

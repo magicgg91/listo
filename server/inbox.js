@@ -283,6 +283,14 @@ export function renderRow(textKey, params, category, locale, { note = null, proj
       else if (kinds.length === 1 && kinds[0] === 'done') key = 'inbox.carte.faite';
       return { kind: 'changes', text: translate(locale, key, values), sub: withContext(project?.name ?? '') };
     }
+    // Plus bloquée (relations entre cartes) : la dernière carte qui la
+    // bloquait est faite
+    case 'card.unblocked':
+      return {
+        kind: 'changes',
+        text: card ? translate(locale, 'inbox.carte.debloquee', { card: card.title }) : translate(locale, 'inbox.carte.debloquee.sansTitre'),
+        sub: withContext(project?.name ?? ''),
+      };
     // Rappel d'une carte : « 2FAuth à 18:00 », « … demain à 18:00 »…
     case 'card.reminder': {
       const sentence = reminderSentence(p, card?.title ?? translate(locale, 'inbox.carte.uneCarte'), locale);

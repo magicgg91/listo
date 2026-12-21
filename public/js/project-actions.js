@@ -17,7 +17,7 @@ import { uuid, get, post, put, cardPhotoUrl } from './api.js';
 import { perform } from './actions.js';
 import { copyName } from './format.js';
 import { t } from './i18n.js';
-import { DEFAULT_COLUMNS, PROJECT_NAME_MAX, CARD_TITLE_MAX, CARD_DESCRIPTION_MAX, afterIdForStep, cleanDescription } from './projects.js';
+import { DEFAULT_COLUMNS, PROJECT_NAME_MAX, CARD_TITLE_MAX, CARD_DESCRIPTION_MAX, afterIdForStep, cleanDescription, blockedBy } from './projects.js';
 import { columnCards, addLocalCardPhoto } from './project-store.js';
 
 const enc = encodeURIComponent;
@@ -170,6 +170,22 @@ export async function purgeCards(projectId, cardIds) {
 export const setCardDue = (cardId, due) => perform({ type: 'card.update', cardId, due });
 // Case « Fait » de l'échéance
 export const setCardDone = (cardId, done) => perform({ type: 'card.done', cardId, done });
+// Cartes qui bloquent encore celle-ci (relations : présentes, pas faites ;
+// option « Échéances » du projet activée), pour le message « Fait, mais
+// encore bloquée par… » (cocher « Fait » reste permis : c'est une
+// information)
+export function blockingCards(cardId) {
+  const card = app.data.cards.get(cardId);
+  const project = card ? app.data.projects.get(card.projectId) : null;
+  if (!card || !project) return [];
+  return blockedBy({ ...card, done: false }, (id) => app.data.cards.get(id), project).map((relation) => app.data.cards.get(relation.cardId));
+}
+// Le message à montrer après avoir coché « Fait » sur une carte encore
+// bloquée (blockers : blockingCards, relevé AVANT de cocher), ou null
+export function stillBlockedText(blockers) {
+  if (!blockers.length) return null;
+  return t('projets.relations.faitMaisBloquee', { count: blockers.length, name: blockers[0].title });
+}
 // Priorité (option « Priorité » du projet) : 'low', 'normal', 'high'
 export const setCardPriority = (cardId, priority) => perform({ type: 'card.update', cardId, priority });
 
@@ -276,6 +292,32 @@ export async function keepBothCardDescriptions(cardId, heading) {
   const theirs = card.description ?? '';
   const joined = `${theirs}${theirs && !theirs.endsWith('\n') ? '\n' : ''}${theirs ? '\n' : ''}${heading}\n${kept.description}`.slice(0, CARD_DESCRIPTION_MAX);
   await perform({ type: 'card.describe', cardId, description: joined, baseVersion: card.descriptionVersion });
+}
+
+// --- Relations entre cartes (migration 74) ---
+// type : vu depuis cardId ('blockedBy', 'blocks', 'subcard', 'parent',
+// 'related') ; identifiant créé ici (hors ligne compris). Renvoie son
+// identifiant.
+export async function addCardRelation(cardId, otherCardId, relation) {
+  const relationId = uuid();
+  await perform({ type: 'relation.create', cardId, relationId, otherCardId, relation });
+  return relationId;
+}
+export const changeCardRelation = (cardId, relationId, relation) => perform({ type: 'relation.update', cardId, relationId, relation });
+export const removeCardRelation = (cardId, relationId) => perform({ type: 'relation.delete', cardId, relationId });
+
+// « + Nouvelle sous-carte » : une carte au titre donné, dans la première
+// colonne du projet, sans rien hériter, puis reliée aussitôt comme
+// sous-carte (deux opérations à la suite, hors ligne compris). Renvoie
+// son identifiant, ou null.
+export async function createSubcard(parentId, title) {
+  const parent = app.data.cards.get(parentId);
+  const project = parent ? app.data.projects.get(parent.projectId) : null;
+  const first = [...(project?.columns ?? [])].sort((a, b) => a.position - b.position)[0];
+  if (!parent || !first) return null;
+  const cardId = await createCard(project.id, first.id, title);
+  await addCardRelation(parentId, cardId, 'subcard');
+  return cardId;
 }
 
 // --- Commentaires, cartes suivies, historique (étape 3) ---

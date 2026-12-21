@@ -92,6 +92,9 @@ const ALLOWED_FOCUS = new Map([
   // rappels » sur place, dans la colonne de droite, après un appui
   ['public/js/screens/project-card.js: editor', 'ordinateur : le formulaire ouvert dans la colonne de droite d\'une carte (tabindex="-1", jamais un champ), après un appui sur « Échéance » ou « Mes rappels »'],
   ['public/js/screens/project-card.js: opener', 'ordinateur : retour au bouton de la section (« Échéance », « Mes rappels ») quand son formulaire se referme (un bouton, jamais un champ)'],
+  ['public/js/screens/card-relations.js: heading', 'ordinateur : titre du formulaire « Ajouter une relation » (tabindex="-1", jamais un champ), après un appui sur « + Ajouter »'],
+  ['public/js/screens/card-relations.js: add', 'retour au bouton « + Ajouter » des relations quand son formulaire se referme (un bouton, jamais un champ)'],
+  ['public/js/screens/card-relations.js: opener', 'retour au bouton « + Nouvelle sous-carte » quand son champ se referme (un bouton, jamais un champ)'],
   ['public/js/screens/project-card.js: focused', 'ordinateur : colonne de droite d\'une carte redessinée pendant un formulaire ouvert, le focus revient à l\'élément qui l\'avait déjà (jamais donné à un autre)'],
   // Projets (docs/cadrage-projets.md, 14 ; 25 novembre 2026) : gestes faits
   // pour écrire. « Nouveau projet » (« + », bouton du menu de gauche, N) :
@@ -107,6 +110,7 @@ const ALLOWED_FOCUS = new Map([
   // unique app.openProjectAdd ; jamais à l'ouverture ordinaire d'un projet)
   ['public/js/screens/list.js: input', 'EXCEPTION voulue : barre d\'ajout d\'une liste, seulement après le « + » de la tuile « Une liste » de l\'Accueil (relais à usage unique app.openListAdd)'],
   ['public/js/screens/project.js: input', 'EXCEPTION voulue : barre d\'ajout du téléphone, seulement après le « + » de la tuile « Un projet » de l\'Accueil'],
+  ['public/js/screens/card-relations.js: field', 'EXCEPTION voulue : titre d\'une nouvelle sous-carte, après un appui sur « + Nouvelle sous-carte » (on ouvre ce champ pour écrire)'],
   ['public/js/screens/project-card.js: input', 'EXCEPTION voulue : titre d\'une carte ouverte, après un appui sur ce titre'],
   // Description d'une carte (étape 2, 25 novembre 2026) : comme le texte
   // d'une note, toucher le texte affiché (ou « + Ajouter une description »)

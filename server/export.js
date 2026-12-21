@@ -26,6 +26,7 @@ import { translate, formatDate, formatTime, formatList, formatMoney } from '../p
 import { repeatSentence, appointmentRepeatText } from '../public/js/repeat.js';
 import { remindersSummary, reminderOffset, withoutTimeRules } from '../public/js/reminders.js';
 import { lastDate, occurrenceCount, stepOf, plusDays } from '../public/js/appointments.js';
+import { RELATION_TYPES } from '../public/js/projects.js';
 
 export const EXPORT_FORMAT = 'listo-export';
 export const EXPORT_VERSION = 1;
@@ -79,6 +80,11 @@ const PERSON_KEYS = {
 };
 const PRIORITY_KEYS = { high: 'export.md.priorite.high', low: 'export.md.priorite.low' };
 const CARD_PRIORITY_KEYS = { high: 'export.md.carte.priorite.high', low: 'export.md.carte.priorite.low' };
+// Relations d'une carte (migration 74), une phrase par type
+const RELATION_EXPORT_KEYS = {
+  blockedBy: 'export.md.relation.blockedBy', blocks: 'export.md.relation.blocks', subcard: 'export.md.relation.subcard',
+  parent: 'export.md.relation.parent', related: 'export.md.relation.related',
+};
 
 // Lignes d'en-tête : une par paragraphe (sinon un lecteur Markdown les
 // mettrait bout à bout)
@@ -452,6 +458,7 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
     const name = nameIn(project.members);
     const projectLabels = new Map((project.labels ?? []).map((l) => [l.id, l]));
     const projectCards = data.cards.filter((c) => c.projectId === project.id);
+    const cardById = new Map(projectCards.map((c) => [c.id, c]));
     const deadlines = project.deadlinesEnabled !== false;
     const md = [`# ${oneLine(project.name)}`, '', ...paragraphs(sharingLines(project.members))];
     const columnsJson = [];
@@ -496,6 +503,16 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
           for (const link of card.links) md.push(link.title ? `- [${oneLine(link.title)}](${link.url})` : `- ${link.url}`);
           md.push('');
         }
+        // Relations vers les cartes présentes du même projet, dans l'ordre
+        // des groupes de l'application
+        const relations = (card.relations ?? [])
+          .filter((relation) => cardById.has(relation.cardId) && RELATION_EXPORT_KEYS[relation.type])
+          .sort((a, b) => RELATION_TYPES.indexOf(a.type) - RELATION_TYPES.indexOf(b.type));
+        if (relations.length) {
+          md.push(`#### ${say('export.md.carte.relations')}`, '');
+          for (const relation of relations) md.push(`- ${say(RELATION_EXPORT_KEYS[relation.type], { card: oneLine(cardById.get(relation.cardId).title) || untitled })}`);
+          md.push('');
+        }
         if (photoPaths.length) {
           md.push(`#### ${say('export.md.carte.photos')}`, '');
           for (const path of photoPaths) md.push(`- ../${path}`);
@@ -519,6 +536,7 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
           done: deadlines ? !!card.done : null,
           doneAt: deadlines ? card.doneAt ?? null : null,
           links: (card.links ?? []).map((l) => ({ title: l.title || null, url: l.url })),
+          relations: relations.map((relation) => ({ type: relation.type, card: relation.cardId })),
           photos: photoPaths,
           comments: cardComments.map((c) => ({
             author: c.importedAuthor ?? c.authorName ?? null,

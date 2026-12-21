@@ -58,7 +58,7 @@ import { loupeButton } from '../tabbar.js';
 import { keycap, singleKeysOn } from '../shortcuts.js';
 import { isSearching } from '../search.js';
 import { t } from '../i18n.js';
-import { projectRights, cardRights, byPosition, afterIdForStep, cleanCardTitle, CARD_TITLE_MAX } from '../projects.js';
+import { projectRights, cardRights, byPosition, afterIdForStep, cleanCardTitle, CARD_TITLE_MAX, blockedBy, subcardsDone } from '../projects.js';
 import {
   visibleCards, liveCards, cardCount, otherMembers, cleanFilter, loadProjectFilter, saveProjectFilter, emptyFilter, filterCount, cardShown, NO_ONE, labelCounts, PRIORITIES,
   loadProjectColumn, saveProjectColumn, startColumn, neighbourColumn, cardDueState, cardMarkers,
@@ -385,7 +385,8 @@ export const PRIORITY_TEXTS = { low: 'projets.priorite.basse', normal: 'projets.
 // lignes au plus), étiquettes, puis une ligne de repères : échéance (fait :
 // coche ET « Fait » ; en retard : icône d'alerte ET « en retard » lu),
 // priorité (option du projet ; élevée et basse), description présente,
-// « 2/3 » (cases), nombre de liens, et les pastilles des personnes à
+// « 2/3 » (cases), « Bloquée » et sous-cartes faites (relations, 21 décembre
+// 2026), nombre de liens, et les pastilles des personnes à
 // droite. Toute la carte ouvre la carte (lien) ; ses repères sont lus avec
 // son titre (« 2FAuth…, échéance samedi 28 nov. à 18:00, 2 cases cochées
 // sur 3, 2 liens, attribuée à Gabriel et Hugo »). ---
@@ -397,11 +398,18 @@ export function cardFace(card, project) {
   const people = (card.assigneeIds ?? []).map((id) => (project.members ?? []).find((m) => m.id === id)?.displayName ?? t('projets.personnes.ancien'));
   const comments = cardCommentsOf(app.data, card.id).length;
   const fresh = cardIsNew(card);
+  // Relations (option « Échéances » activée) : « Bloquée » tant qu'une
+  // carte qui la bloque n'est pas faite ; sous-cartes faites (« 2/3 »)
+  const cardOfId = (id) => app.data.cards.get(id);
+  const blocked = blockedBy(card, cardOfId, project).length > 0;
+  const subs = subcardsDone(card, cardOfId, project);
   const spoken = [
+    blocked ? t('projets.relations.bloquee') : null,
     due ? due.label : null,
     priority ? t(PRIORITY_TEXTS[priority]) : null,
     marks.described ? t('projets.face.description') : null,
     marks.tasks ? t('projets.cases.lu', { done: marks.tasks.done, count: marks.tasks.total }) : null,
+    subs ? t('projets.relations.sousCartes.lu', { done: subs.done, count: subs.total }) : null,
     marks.photos ? t('projets.face.photos', { count: marks.photos }) : null,
     marks.links ? t('projets.face.liens', { count: marks.links }) : null,
     comments ? t('projets.face.commentaires', { count: comments }) : null,
@@ -409,12 +417,14 @@ export function cardFace(card, project) {
     can.edit ? null : t('projets.carte.lectureSeulePourVous.court'),
     fresh ? t('projets.face.nouveautes') : null,
   ].filter(Boolean);
-  const meta = due || priority || marks.described || marks.tasks || marks.photos || marks.links || comments || people.length
+  const meta = blocked || due || priority || marks.described || marks.tasks || subs || marks.photos || marks.links || comments || people.length
     ? h('div', { class: 'kcard__meta', 'aria-hidden': 'true' },
+      blocked ? h('span', { class: 'kblocked' }, icon('lock'), t('projets.relations.bloquee')) : null,
       due ? h('span', { class: `due due--${due.state}` }, icon(due.icon), due.state === 'done' ? t('projets.echeance.faitLe', { when: due.when }) : due.when) : null,
       priority ? h('span', { class: `chip kprio-chip${priority === 'high' ? ' chip--high' : ''}` }, icon(priority === 'high' ? 'arrow-up' : 'arrow-down', 'icon--xs'), t(PRIORITY_TEXTS[priority])) : null,
       marks.described ? h('span', { class: 'kcount' }, icon('menu-lines', 'icon--sm')) : null,
       marks.tasks ? h('span', { class: `kcount${marks.tasks.done === marks.tasks.total ? ' kcount--all' : ''}` }, icon('check', 'icon--sm'), `${marks.tasks.done}/${marks.tasks.total}`) : null,
+      subs ? h('span', { class: `kcount${subs.done === subs.total ? ' kcount--all' : ''}` }, icon('layers', 'icon--sm'), `${subs.done}/${subs.total}`) : null,
       marks.photos ? h('span', { class: 'kcount' }, icon('image', 'icon--sm'), String(marks.photos)) : null,
       marks.links ? h('span', { class: 'kcount' }, icon('link', 'icon--sm'), String(marks.links)) : null,
       comments ? h('span', { class: 'kcount' }, icon('comment', 'icon--sm'), String(comments)) : null,

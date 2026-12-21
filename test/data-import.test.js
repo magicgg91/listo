@@ -163,7 +163,7 @@ async function household(t) {
     { type: 'item.create', listId: L.envies, itemId: I.velo, name: 'Vélo' },
   ]);
   assert.equal((await gabriel.request('PUT', `/api/lists/${L.envies}/members`, { userIds: [ids.lea, ids.paul], access: { [ids.paul]: 'modification' } })).status, 200);
-  return { app, ids, ops, L, I, project, card, ...people };
+  return { app, ids, ops, L, I, project, card, columns, ...people };
 }
 
 const countOf = (app, sql, ...args) => app.db.prepare(sql).pluck().get(...args);
@@ -287,6 +287,37 @@ test('aller-retour : ce qui était à Léa arrive chez Marie, rien de ce qu\'on 
   assert.equal(lines.length, 1);
   assert.match(lines[0], /lists=4/);
   assert.doesNotMatch(lines.join('\n'), /Rénovation|Courses|crêpes|Judo|Paul|Léa/);
+});
+
+test('relations entre cartes (migration 74) : exportées (Markdown et listo.json), recréées entre les nouvelles cartes, une fois par paire', async (t) => {
+  const f = await household(t);
+  const [murs, sol] = [uuid(), uuid()];
+  await f.ops(f.lea, [
+    { type: 'card.create', projectId: f.project, cardId: murs, columnId: f.columns[0].columnId, title: 'Murs' },
+    { type: 'card.create', projectId: f.project, cardId: sol, columnId: f.columns[1].columnId, title: 'Sol' },
+    { type: 'relation.create', projectId: f.project, cardId: f.card, relationId: uuid(), otherCardId: murs, relation: 'subcard' },
+    { type: 'relation.create', projectId: f.project, cardId: sol, relationId: uuid(), otherCardId: f.card, relation: 'blockedBy' },
+  ]);
+  const file = await exportOf(f.app, f.lea, 'MotDePasse-lea');
+  const files = readZip(file);
+  const md = Object.entries(files).find(([name]) => name.endsWith('Rénovation.md'))[1].toString('utf8');
+  assert.match(md, /#### Relations\n\n- Bloque : Sol\n- Sous-carte : Murs\n/);
+  assert.match(md, /- Bloquée par : Peinture/);
+  const json = JSON.parse(files['listo.json'].toString('utf8'));
+  const cards = json.projects.find((p) => p.name === 'Rénovation').columns.flatMap((c) => c.cards);
+  assert.deepEqual(cards.find((c) => c.title === 'Peinture').relations, [{ type: 'blocks', card: sol }, { type: 'subcard', card: murs }]);
+  assert.deepEqual(cards.find((c) => c.title === 'Murs').relations, [{ type: 'parent', card: f.card }]);
+
+  const preview = await upload(f.app, f.marie, file);
+  assert.equal(preview.status, 200, preview.text);
+  const done = await f.marie.post('/api/me/import', { ticket: preview.body.ticket });
+  assert.equal(done.status, 200, done.text);
+  assert.equal(done.body.skipped, 0);
+  const projectId = f.app.db.prepare('SELECT id FROM projects WHERE owner_id = ? AND deleted_at IS NULL').pluck().get(f.ids.marie);
+  const title = (id) => f.app.db.prepare('SELECT title FROM cards WHERE id = ?').pluck().get(id);
+  const rows = f.app.db.prepare('SELECT from_card, to_card, kind FROM card_relations WHERE project_id = ?').all(projectId)
+    .map((row) => `${title(row.from_card)} ${row.kind} ${title(row.to_card)}`).sort();
+  assert.deepEqual(rows, ['Peinture blocks Sol', 'Peinture parent Murs']);
 });
 
 test('Annuler l\'import : tout à la corbeille, pendant 15 minutes seulement', async (t) => {

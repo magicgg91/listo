@@ -348,8 +348,9 @@ export function renderDeadlines(onLeave) {
   // Cocher « Fait » depuis cet écran : même opération que dans la carte
   // (file d'attente hors ligne comprise) ; « Annuler » la décoche
   const markDone = (card) => {
+    const blocked = projectActions.stillBlockedText(projectActions.blockingCards(card.id));
     projectActions.setCardDone(card.id, true);
-    toast(t('echeances.carte.faite', { name: card.title }), {
+    toast(blocked ?? t('echeances.carte.faite', { name: card.title }), {
       action: t('echeances.annuler'),
       onAction: () => {
         const current = app.data.cards.get(card.id);

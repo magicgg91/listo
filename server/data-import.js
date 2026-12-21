@@ -15,6 +15,8 @@
 // - les commentaires des cartes, de tous, marqués « importé » (auteur
 //   d'origine en simple texte, date d'origine), comme ceux d'un assistant
 //   IA ;
+// - les relations entre les cartes d'un projet (migration 74), recréées
+//   entre les nouvelles cartes, une fois par paire ;
 // - réglages non repris ; jamais une réservation (le fichier n'en contient
 //   pas, et rien ici n'en écrit) ;
 // - les fonctions que la personne n'utilise pas (listes, notes, projets,
@@ -29,6 +31,7 @@ import crypto from 'node:crypto';
 import { EXPORT_FORMAT, EXPORT_VERSION, collectExport } from './export.js';
 import { cleanJpeg, MAX_PHOTO_BYTES } from './photos.js';
 import { labelKey } from '../public/js/labels.js';
+import { RELATION_TYPES } from '../public/js/projects.js';
 
 export const IMPORT_FILE_BYTES_MAX = 200 * 1024 * 1024; // fichier envoyé : 200 Mo au plus
 export const IMPORT_JSON_BYTES_MAX = 64 * 1024 * 1024;  // listo.json : 64 Mo au plus
@@ -348,6 +351,11 @@ export function runDataImport(ctx, user, plan, zip, data) {
       const labelId = newId();
       if (one({ type: 'label.create', projectId, labelId, name: label.name, ...(label.color ? { color: label.color } : {}) })) labelIds.set(labelKey(label.name), labelId);
     }
+    // Relations (migration 74) : l'ancien identifiant de chaque carte, puis
+    // une seconde passe une fois toutes les cartes du projet créées ; chaque
+    // relation est dans le fichier sur ses deux cartes, ajoutée une fois
+    const newCardId = new Map();
+    const withRelations = [];
     for (const column of columns) {
       for (const card of arrayOf(column.source.cards)) {
         const cardId = newId();
@@ -357,6 +365,8 @@ export function runDataImport(ctx, user, plan, zip, data) {
           ...(cardLabels.length ? { labelIds: cardLabels } : {}),
           ...(typeof card.description === 'string' && card.description ? { description: card.description } : {}),
         })) continue;
+        if (typeof card.id === 'string') newCardId.set(card.id, cardId);
+        if (Array.isArray(card.relations) && card.relations.length) withRelations.push({ cardId, relations: card.relations });
         if (priority && typeof card.priority === 'string' && card.priority !== 'normal') one({ type: 'card.update', projectId, cardId, priority: card.priority });
         if (deadlines && isObject(card.due) && card.due.date) {
           const due = { date: card.due.date, ...(card.due.time ? { time: card.due.time } : {}), ...(Array.isArray(card.due.reminders) && card.due.reminders.length ? { reminders: card.due.reminders } : {}) };
@@ -386,6 +396,18 @@ export function runDataImport(ctx, user, plan, zip, data) {
             ...(typeof comment.createdAt === 'string' ? { importedAt: comment.createdAt } : {}),
           });
         }
+      }
+    }
+    const pairs = new Set();
+    for (const { cardId, relations } of withRelations) {
+      for (const relation of relations) {
+        if (!isObject(relation) || !RELATION_TYPES.includes(relation.type)) continue;
+        const otherCardId = newCardId.get(relation.card);
+        if (!otherCardId || otherCardId === cardId) continue;
+        const pair = [cardId, otherCardId].sort().join('|');
+        if (pairs.has(pair)) continue;
+        pairs.add(pair);
+        one({ type: 'relation.create', projectId, cardId, relationId: newId(), otherCardId, relation: relation.type });
       }
     }
   }

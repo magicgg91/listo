@@ -3358,3 +3358,40 @@ span.nf-task__box::after { display: none; }
    l'heure et les compteurs de « Personnalisé… » */
 .kdialog--editing { grid-template-columns: minmax(0, 1fr) 384px; }
 .kside-edit .reminder-duration { flex-wrap: wrap; }
+
+/* 16.98 Relations entre cartes (21 décembre 2026, migration 74, maquettes
+   design/relations) : sur le tableau, « Bloquée » (.kblocked, cadenas,
+   couleur danger ET mot écrit) et le nombre de sous-cartes faites
+   (.kcount, icône « layers ») ; dans la carte ouverte, section
+   « Relations » (.krel) après « Pièces jointes » : groupes par type
+   (.krel__group, titre .krel__type), une ligne par carte (.krel__row :
+   repère « faite » .krel__mark, titre barré quand elle est faite, colonne
+   .krel__col, ⋮ .krel__more) ; « Ajouter une relation » sur place
+   (.krel__add, ordinateur) ou en feuille (.krel__sheet, téléphone), avec
+   les cartes trouvées (.krel__results, « + » .krel__plus) ;
+   « + Nouvelle sous-carte » (.kadd.krel__newbtn, puis .krel__newform). */
+.kblocked { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 8px; background: var(--color-danger-soft); color: var(--color-danger-ink); font-size: var(--text-sm); font-weight: 700; white-space: nowrap; }
+.kblocked .icon { width: 14px; height: 14px; }
+.krel__groups:empty { display: none; }
+.krel__group { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.krel__type { display: flex; align-items: center; gap: 8px; margin: 2px 2px 0; font-size: var(--text-sm); font-weight: 700; color: var(--color-text-2); }
+.krel__type .icon { width: 16px; height: 16px; }
+.krel__row { display: flex; align-items: center; gap: 4px; min-height: 48px; padding-right: 4px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); }
+.krel__open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 4px 4px 4px 12px; border: 0; border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.krel__title { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.krel__row.is-done .krel__title { text-decoration: line-through; color: var(--color-text-2); }
+.krel__mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; color: var(--color-success-ink); }
+.krel__col { flex: none; height: 24px; max-width: 40%; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.krel__more { flex: none; }
+.krel__plus { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 40px; color: var(--color-accent-ink); pointer-events: none; }
+.krel__row--pick { min-height: 44px; padding-right: 0; }
+.krel__row--pick .krel__open { min-height: 42px; }
+.krel__results { display: flex; flex-direction: column; gap: 6px; }
+.krel__add { margin-top: 10px; }
+.krel__add .field + .field { margin-top: 2px; }
+.krel__actions { display: flex; justify-content: flex-end; }
+.krel__new { margin-top: 10px; }
+.krel__new:empty { display: none; }
+.krel__newrow { display: flex; align-items: center; gap: 8px; }
+.krel__newrow .input { flex: 1; min-width: 0; }
+.krel__newform .field__hint { margin-top: 6px; }

@@ -96,6 +96,8 @@ export default {
           'le bouton d\'actualisation, au bout de la ligne, refait la demande tout de suite (une fois par minute au plus).',
         ] },
         'C\'est le serveur (pas le téléphone) qui demande à GitHub, au plus une fois par heure, sans compte ni jeton, quel est le dernier commit dont l\'image a été construite. Listo ne se met jamais à jour tout seul. Les autres comptes ne voient que la version. Quand une nouvelle version existe, « Quoi de neuf » montre aussi à l\'Admin ce qu\'elle apporte, lu dans le journal de cette version sur GitHub ([[quoi-de-neuf]]). Pour désactiver la vérification : ajoutez `- LISTO_UPDATE_CHECK=off` sous `environment:` dans `docker-compose.yml`, puis `docker compose up -d`.',
+        'Version « non précisée » : l\'image a été construite sur place, sans son numéro de version, et la vérification est impossible ; l\'Admin le lit à la ligne de la version. Prenez l\'image publiée (`ghcr.io/magicgg91/listo`, pour les processeurs Intel et AMD comme pour ARM 64 bits : [[prerequis]]). Pour construire l\'image vous-même en gardant la vérification, donnez-lui son numéro de version, depuis le dossier du code :',
+        { code: 'docker build --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t listo .' },
       ],
     },
     {

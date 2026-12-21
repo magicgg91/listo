@@ -366,7 +366,7 @@ test('écrans : deux interrupteurs dans les réglages du projet (« Priorité »
   assert.match(settings, /role: 'switch'/);
   const card = read('public/js/screens/project-card.js');
   assert.match(card, /deadlinesOn\(project\) \? phoneField\('calendar', t\('projets\.echeance'\), dueValue\(card, project\)\) : null/);
-  assert.match(card, /deadlinesOn\(project\) \? \[section\(t\('projets\.echeance'\)\), h\('div', \{ class: 'kside-field' \}, dueValue\(card, project\)\)\] : null/);
+  assert.match(card, /deadlinesOn\(project\) \? \[section\(t\('projets\.echeance'\)\), editing === 'due' \? editor\n\s+: h\('div', \{ class: 'kside-field' \}, dueValue\(card, project, dueEdit\)\)\] : null/);
   assert.match(card, /!deadlinesOn\(start\.project\)\) return null;/);
   // Face d'une carte et tuile de l'Accueil : l'échéance lue avec son projet
   assert.match(read('public/js/screens/project.js'), /const due = cardDue\(card, project\);/);

@@ -62,7 +62,7 @@ import { t, formatDate } from '../i18n.js';
 import { dueDateLabel, namesList } from '../format.js';
 import { isDueTime, timeLabel } from '../due-time.js';
 import { cleanReminders, withoutTimeRules, remindersSummary } from '../reminders.js';
-import { remindersField, customReminderPanel } from './reminders-field.js';
+import { remindersField, customReminderPanel, inlineCustomBox } from './reminders-field.js';
 import {
   projectRights, cleanCardTitle, cleanLinkUrl, cleanLinkTitle, assignableRole, isCardPriority, CARD_PRIORITIES, deadlinesOn,
   CARD_TITLE_MAX, LABELS_PER_CARD_MAX, ASSIGNEES_MAX, LINKS_PER_CARD_MAX, LINK_TITLE_MAX, LINK_URL_MAX, PHOTOS_PER_CARD_MAX,
@@ -79,7 +79,7 @@ import { pasteKind, appendedDescription, pasteInField } from '../card-paste.js';
 import { uuid } from '../api.js';
 import { inboxRowsFor, ownRemindersOf } from '../store.js';
 import { cardRemindersForMe, ownValueText, ownSheetSub } from '../own-reminders.js';
-import { openOwnReminders } from './own-reminders.js';
+import { openOwnReminders, ownRemindersField } from './own-reminders.js';
 import * as actions from '../actions.js';
 
 // La carte (présente, dans un projet ouvert que je vois), ou null
@@ -260,13 +260,17 @@ function peopleValue(card, project) {
 
 // --- Échéance, heure, rappels, « Fait » (5.3) ---
 
-// Feuille « Échéance » : la date (sélecteur du téléphone), l'heure
+// Formulaire « Échéance » : la date (sélecteur du téléphone), l'heure
 // facultative, jusqu'à deux rappels (avec une date ; la liste commune de
 // reminders.js, screens/reminders-field.js : sans heure, la liste « sans
-// heure ») ; « Retirer l'échéance » quand il y en a une
-export function openDueSheet(cardId) {
-  const start = foundCard(cardId);
-  if (!start || !rightsOn(start.card, start.project).edit || !deadlinesOn(start.project)) return null;
+// heure »). Deux usages : la feuille du téléphone (openDueSheet) et, sur
+// ordinateur, la colonne de droite de la carte (fenêtre unique, 21 décembre
+// 2026). start : { card, project } ; onDone() : refermer (après
+// « Enregistrer », « Retirer » ou « Annuler ») ; customBox (ordinateur) :
+// « Personnalisé… » s'ouvre dessous (inlineCustomBox) au lieu d'une feuille
+// par-dessus. Renvoie { fields, actions, draw }.
+function dueForm(start, { onDone, customBox = null }) {
+  const cardId = start.card.id;
   let date = start.card.dueDate ?? null;
   let time = start.card.dueTime ?? null;
   let reminders = [...(start.card.reminders ?? [])];
@@ -290,9 +294,27 @@ export function openDueSheet(cardId) {
     time = null;
     draw();
   } }, t('projets.echeance.effacerHeure'));
-  // « Personnalisé… » : une feuille par-dessus celle-ci (fenêtre sur
-  // ordinateur) ; rien n'est changé avant « OK »
+  // « Personnalisé… » : une feuille par-dessus celle-ci sur le téléphone,
+  // dans la colonne sur ordinateur ; rien n'est changé avant « OK »
+  const setRule = (index, value) => {
+    const next = [...reminders];
+    next[index] = value;
+    reminders = next.filter(Boolean);
+    draw();
+  };
   const openCustom = ({ index, rule, other }) => {
+    if (customBox) {
+      const panel = customReminderPanel({
+        kind: 'card', date, time, rule, other,
+        onCancel: () => customBox.close(),
+        onOk: (value) => {
+          customBox.close();
+          setRule(index, value);
+        },
+      });
+      customBox.open(panel.element, () => remindField.querySelectorAll('select')[index] ?? remindField.querySelector('select'));
+      return;
+    }
     const custom = openSheet({
       title: t('rappels.perso.titre'),
       content: customReminderPanel({
@@ -300,10 +322,7 @@ export function openDueSheet(cardId) {
         onCancel: () => custom.close(),
         onOk: (value) => {
           custom.close();
-          const next = [...reminders];
-          next[index] = value;
-          reminders = next.filter(Boolean);
-          draw();
+          setRule(index, value);
         },
       }).element,
       pc: 'modal',
@@ -325,9 +344,14 @@ export function openDueSheet(cardId) {
       toast(t(checked.error));
       return;
     }
-    sheet.close();
+    onDone();
     projectActions.setCardDue(cardId, { date, time, reminders: checked.rules });
   } }, t('projets.enregistrer'));
+  const removeButton = () => h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => {
+    onDone();
+    projectActions.setCardDue(cardId, null);
+  } }, t('projets.echeance.retirer'));
+  const cancelButton = () => h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => onDone() }, t('projets.annuler'));
   function draw() {
     if (!time) reminders = withoutTimeRules(reminders);
     const dateLabel = date ? dueDateLabel(date) : t('projets.echeance.choisirDate');
@@ -343,38 +367,52 @@ export function openDueSheet(cardId) {
     remindersControl.set({ rules: reminders, hasTime: Boolean(time), time, hint: t('projets.echeance.rappel.aide') });
     saveButton.disabled = !date;
   }
-  const sheet = openSheet({
+  const fields = h('div', { class: 'stack' },
+    h('div', { class: 'field' }, h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('projets.echeance.date')), picker(dateInput, dateText)),
+    h('div', { class: 'field' }, h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('projets.echeance.heure')),
+      h('div', { class: 'time-row' }, picker(timeInput, timeText), clearTime)),
+    remindField);
+  // Feuille : « Retirer l'échéance » à la place d'« Annuler » quand il y en
+  // a une. Colonne de l'ordinateur : « Annuler » et « Enregistrer » côte à
+  // côte, « Retirer l'échéance » dessous
+  const buttons = customBox
+    ? [h('div', { class: 'kside-edit__actions' }, cancelButton(), saveButton), start.card.dueDate ? removeButton() : null]
+    : h('div', { class: 'dialog__actions' }, start.card.dueDate ? removeButton() : cancelButton(), saveButton);
+  draw();
+  return { fields, actions: buttons, draw };
+}
+
+// Feuille « Échéance » (téléphone ; sur ordinateur, hors de la fenêtre
+// d'une carte)
+export function openDueSheet(cardId) {
+  const start = foundCard(cardId);
+  if (!start || !rightsOn(start.card, start.project).edit || !deadlinesOn(start.project)) return null;
+  let sheet = null;
+  const form = dueForm(start, { onDone: () => sheet?.close() });
+  sheet = openSheet({
     title: t('projets.echeance'),
     sub: start.card.title,
-    content: [
-      h('div', { class: 'stack' },
-        h('div', { class: 'field' }, h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('projets.echeance.date')), picker(dateInput, dateText)),
-        h('div', { class: 'field' }, h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('projets.echeance.heure')),
-          h('div', { class: 'time-row' }, picker(timeInput, timeText), clearTime)),
-        remindField),
-      h('div', { class: 'dialog__actions' },
-        start.card.dueDate ? h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => {
-          sheet.close();
-          projectActions.setCardDue(cardId, null);
-        } }, t('projets.echeance.retirer')) : h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => sheet.close() }, t('projets.annuler')),
-        saveButton),
-    ],
+    content: [form.fields, form.actions],
     scroll: true,
     pc: 'modal',
     size: 'sm',
   });
-  draw();
   return sheet;
 }
 
 // L'échéance d'une carte ouverte : la case « Fait » puis la date et
 // l'heure (un bouton qui ouvre la feuille), sur une ligne ; les rappels
-// dessous, en petit ; sans échéance, « + Ajouter une échéance »
-function dueValue(card, project) {
+// dessous, en petit ; sans échéance, « + Ajouter une échéance ». edit
+// (ordinateur) : ouvre le formulaire dans la colonne de droite ; sinon la
+// feuille « Échéance »
+function dueValue(card, project, edit = null) {
   const can = rightsOn(card, project).edit;
+  const open = edit ?? (() => openDueSheet(card.id));
+  // data-edit : le focus y revient quand le formulaire se referme
+  const popup = edit ? { 'data-edit': 'due' } : { 'aria-haspopup': 'dialog' };
   if (!card.dueDate) {
     return can
-      ? h('button', { class: 'kadd', type: 'button', 'aria-haspopup': 'dialog', onClick: () => openDueSheet(card.id) }, icon('plus'), t('projets.echeance.ajouter'))
+      ? h('button', { class: 'kadd', type: 'button', ...popup, onClick: open }, icon('plus'), t('projets.echeance.ajouter'))
       : h('span', { class: 'kfield__empty' }, t('projets.echeance.aucune'));
   }
   const due = cardDue(card, project);
@@ -385,7 +423,7 @@ function dueValue(card, project) {
     : h('span', { class: 'kdone', role: 'checkbox', 'aria-checked': String(done), 'aria-disabled': 'true' }, tickBox, t('projets.echeance.fait'));
   const chip = h('span', { class: `due due--${due.state}` }, icon(due.icon), due.when);
   const date = can
-    ? h('button', { class: 'kdue__date', type: 'button', 'aria-haspopup': 'dialog', 'aria-label': t('projets.echeance.modifier.lu', { label: due.label }), onClick: () => openDueSheet(card.id) }, chip)
+    ? h('button', { class: 'kdue__date', type: 'button', ...popup, 'aria-label': t('projets.echeance.modifier.lu', { label: due.label }), onClick: open }, chip)
     : h('span', { class: 'kdue__date', role: 'img', 'aria-label': due.label }, chip);
   // Rappels : « Rappels la veille et à l'heure » (peut passer à la ligne)
   return h('div', { class: 'kdue' }, doneBox, date,
@@ -581,10 +619,52 @@ const phoneMineField = (card) => h('button', {
   class: 'kfield kfield--mine', type: 'button', 'aria-label': t('rappels.miens.ligne.lu', { text: mineText(card) }), onClick: () => openCardMine(card),
 }, h('span', { class: 'kfield__name' }, icon('bell'), t('rappels.miens.titre')),
 h('div', { class: 'kfield__value' }, h('span', {}, mineText(card)), icon('chev-r', 'icon--sm')));
-// Ordinateur : un bouton de la colonne de droite, sous la section « Mes rappels »
-const sideMineButton = (card) => h('button', {
-  class: 'kside', type: 'button', 'aria-label': t('rappels.miens.ligne.lu', { text: mineText(card) }), onClick: () => openCardMine(card),
-}, icon('bell'), h('span', { class: 'grow' }, mineText(card)), icon('chev-r', 'icon--sm'));
+// Ordinateur : un bouton de la colonne de droite, sous la section « Mes
+// rappels » ; il ouvre le choix sur place (edit)
+const sideMineButton = (card, edit) => h('button', {
+  class: 'kside', type: 'button', 'data-edit': 'mine', 'aria-label': t('rappels.miens.ligne.lu', { text: mineText(card) }), onClick: edit,
+}, icon('bell'), h('span', { class: 'grow' }, mineText(card)), icon('chev-d', 'icon--sm'));
+
+// Ordinateur : « Mes rappels » sur place, dans la colonne de droite
+// (fenêtre unique, 21 décembre 2026) : la liste des trois choix et, pour
+// « Mes propres rappels », « Mon rappel » ; « OK » enregistre, « Annuler »
+// referme sans rien changer. Renvoie { fields, actions }.
+function mineForm(card, { onDone, customBox }) {
+  const field = ownRemindersField({
+    own: ownRemindersOf(app.data, 'card', card.id),
+    withLabel: false, // le titre « Mes rappels » de la section suffit
+    onCustom: ({ index, rule, other }) => {
+      const panel = customReminderPanel({
+        kind: 'task', date: card.dueDate, time: card.dueTime ?? null, rule, other,
+        onCancel: () => customBox.close(),
+        onOk: (value) => {
+          customBox.close();
+          field.setRule(index, value);
+        },
+      });
+      customBox.open(panel.element, () => field.firstSelect());
+    },
+  });
+  field.set({ shared: card.reminders ?? [], hasTime: Boolean(card.dueTime), time: card.dueTime ?? null, dayOnly: false, shown: true });
+  const ok = () => {
+    const update = field.pending();
+    if (update?.error) {
+      toast(t(update.error));
+      return;
+    }
+    onDone();
+    if (update) {
+      actions.setOwnReminders('card', card.id, update.value);
+      toast(t('rappels.miens.enregistre'));
+    }
+  };
+  return {
+    fields: field.element,
+    actions: h('div', { class: 'kside-edit__actions' },
+      h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => onDone() }, t('rappels.miens.annuler')),
+      h('button', { class: 'btn btn--primary', type: 'button', onClick: ok }, t('rappels.miens.ok'))),
+  };
+}
 
 const phoneField = (iconName, name, value) => h('div', { class: 'kfield' },
   h('span', { class: 'kfield__name' }, icon(iconName), name),
@@ -713,6 +793,41 @@ export function openProjectCardPanel(projectId, cardId) {
   let close = () => {};
   const closeButton = iconButton('close', t('projets.carte.fermer'), () => close(), 'kdialog__close');
 
+  // Échéance et « Mes rappels » sur place, dans la colonne de droite
+  // (fenêtre unique, 21 décembre 2026) : un seul formulaire ouvert à la
+  // fois (editing : 'due' ou 'mine'), gardé tel quel quand la colonne est
+  // redessinée ; « Personnalisé… » s'ouvre dessous (customBox)
+  let editing = null;
+  let editor = null;
+  let customBox = null;
+  const openEditor = (kind) => {
+    const f = found();
+    if (!f) return;
+    customBox = inlineCustomBox();
+    const done = () => closeEditor(true);
+    const form = kind === 'due'
+      ? dueForm(f, { onDone: done, customBox })
+      : mineForm(f.card, { onDone: done, customBox });
+    editing = kind;
+    editor = h('div', { class: 'kside-edit stack', tabindex: '-1', role: 'group', 'aria-label': kind === 'due' ? t('projets.echeance') : t('rappels.miens.titre') },
+      form.fields, customBox.element, form.actions);
+    draw();
+    editor.scrollIntoView?.({ block: 'nearest' });
+    editor.focus();
+  };
+  // back : rendre le focus au bouton de la section (après un choix)
+  const closeEditor = (back = false) => {
+    if (!editing) return false;
+    const kind = editing;
+    editing = null;
+    editor = null;
+    customBox = null;
+    draw();
+    const opener = back ? side.querySelector(`[data-edit="${kind}"]`) : null;
+    opener?.focus();
+    return true;
+  };
+
   const draw = () => {
     const f = found();
     if (!f) {
@@ -723,6 +838,12 @@ export function openProjectCardPanel(projectId, cardId) {
     }
     const { card, project } = f;
     const can = rightsOn(card, project);
+    // Droits perdus, option retirée, rappels plus pour moi : formulaire fermé
+    if ((editing === 'due' && !(can.edit && deadlinesOn(project))) || (editing === 'mine' && !mineShown(card, project))) {
+      editing = null;
+      editor = null;
+      customBox = null;
+    }
     if (!title.editing()) title.show();
     title.el.querySelector('h1')?.setAttribute('id', titleId);
     sub.textContent = wherePhrase(card, project);
@@ -746,6 +867,11 @@ export function openProjectCardPanel(projectId, cardId) {
       })(),
       can.remove ? h('button', { class: 'kside kside--danger', type: 'button', onClick: () => deleteCard(card, () => close()) }, icon('trash'), t('projets.carte.supprimer')) : null,
     ].filter(Boolean);
+    // La colonne est refaite : le champ du formulaire qui avait le focus le
+    // retrouve, comme le bouton d'une section (data-edit, refait à neuf)
+    const focused = editor?.contains(document.activeElement) ? document.activeElement : null;
+    const held = side.contains(document.activeElement) ? document.activeElement.dataset?.edit : null;
+    const dueEdit = () => openEditor('due');
     replace(side,
       closeButton,
       section(t('projets.carte.colonne')),
@@ -754,10 +880,16 @@ export function openProjectCardPanel(projectId, cardId) {
       h('div', { class: 'kside-field', role: 'group', 'aria-label': peopleSpoken(card, project) }, peopleValue(card, project)),
       section(t('projets.etiquettes')),
       h('div', { class: 'kside-field' }, labelsValue(card, project)),
-      deadlinesOn(project) ? [section(t('projets.echeance')), h('div', { class: 'kside-field' }, dueValue(card, project))] : null,
-      mineShown(card, project) ? [section(t('rappels.miens.titre')), sideMineButton(card)] : null,
+      deadlinesOn(project) ? [section(t('projets.echeance')), editing === 'due' ? editor
+        : h('div', { class: 'kside-field' }, dueValue(card, project, dueEdit))] : null,
+      mineShown(card, project) ? [section(t('rappels.miens.titre')), editing === 'mine' ? editor : sideMineButton(card, () => openEditor('mine'))] : null,
       project.priorityEnabled ? [section(t('projets.priorite')), h('div', { class: 'kside-field' }, priorityValue(card, project))] : null,
       actions.length ? [section(t('projets.carte.actionsTitre')), actions] : null);
+    if (focused?.isConnected && document.activeElement !== focused) focused.focus({ preventScroll: true });
+    const opener = held ? side.querySelector(`[data-edit="${held}"]`) : null;
+    opener?.focus({ preventScroll: true });
+    // Formulaire ouvert : la colonne s'élargit (heure, « Personnalisé… »)
+    dialogEl?.classList.toggle('kdialog--editing', Boolean(editing));
   };
 
   // M : « Déplacer vers… » (raccourci à une touche, jamais pendant la saisie)
@@ -805,6 +937,8 @@ export function openProjectCardPanel(projectId, cardId) {
     },
   });
   close = panel.close;
+  // Échap : d'abord « Personnalisé… », puis le formulaire ouvert, puis la carte
+  panel.setBack(() => customBox?.close() || closeEditor(true));
   draw();
   return panel;
 

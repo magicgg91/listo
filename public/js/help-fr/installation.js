@@ -9,7 +9,7 @@ export default {
       title: 'Ce qu\'il faut',
       blocks: [
         { ul: [
-          'Un serveur : un ordinateur toujours allumé, sous Linux, avec Docker et Docker Compose. Repérez son adresse sur le réseau local (par exemple `192.168.1.20`) : c\'est l\'`IP_LOCALE` de la suite.',
+          'Un serveur : un ordinateur toujours allumé, sous Linux, avec Docker et Docker Compose, sur un processeur Intel ou AMD (64 bits) ou ARM 64 bits (Raspberry Pi 4 ou 5 avec un système 64 bits, serveur ARM) : l\'image publiée existe pour les deux. Repérez son adresse sur le réseau local (par exemple `192.168.1.20`) : c\'est l\'`IP_LOCALE` de la suite.',
           'Un proxy inverse HTTPS (reverse proxy), sur ce serveur ou sur une autre machine : Nginx Proxy Manager, Caddy, Traefik, nginx, Apache ou un autre, peu importe lequel. Il lui faut un sous-domaine qui pointe vers lui (par exemple `listo.exemple.fr`) et un certificat HTTPS valide pour ce nom (Let\'s Encrypt, par exemple). Ce qu\'il doit faire : [[proxy]].',
           'Un gestionnaire de mots de passe, pour y garder la clé de Listo ([[cle]]).',
         ] },

@@ -374,7 +374,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 
 ### 3.1 Ce qu'il faut
 
-- Un serveur : un ordinateur toujours allumé, sous Linux, avec Docker et Docker Compose. Repérez son adresse sur le réseau local (par exemple `192.168.1.20`) : c'est l'`IP_LOCALE` de la suite.
+- Un serveur : un ordinateur toujours allumé, sous Linux, avec Docker et Docker Compose, sur un processeur Intel ou AMD (64 bits) ou ARM 64 bits (Raspberry Pi 4 ou 5 avec un système 64 bits, serveur ARM) : l'image publiée existe pour les deux. Repérez son adresse sur le réseau local (par exemple `192.168.1.20`) : c'est l'`IP_LOCALE` de la suite.
 - Un proxy inverse HTTPS (reverse proxy), sur ce serveur ou sur une autre machine : Nginx Proxy Manager, Caddy, Traefik, nginx, Apache ou un autre, peu importe lequel. Il lui faut un sous-domaine qui pointe vers lui (par exemple `listo.exemple.fr`) et un certificat HTTPS valide pour ce nom (Let's Encrypt, par exemple). Ce qu'il doit faire : [3.4 Ce que doit faire le proxy](#proxy).
 - Un gestionnaire de mots de passe, pour y garder la clé de Listo ([3.7 Garder la clé secrète](#cle)).
 
@@ -810,7 +810,7 @@ Dès que la tâche a une date, « Rappel » propose une liste, la même pour les
 
 Les rappels réglés dans la fiche sont communs : « Rappel pour tous ». Chaque personne qui les reçoit peut les remplacer pour elle seule, sans rien changer pour les autres : pour une tâche ([5.2 Heure et rappels](#heure)), une carte d'un projet ([7.4 Une carte ouverte](#projets-carte)) ou un rendez-vous ([5.14 Les rendez-vous](#rendez-vous)).
 
-- Tâche : la ligne « Mes rappels », sous « Échéance » dans la fiche (aussi en « Lecture seule »). Carte : « Mes rappels », sous l'échéance (sur ordinateur, dans la colonne de droite). Rendez-vous : la ligne « Rappel » de sa fiche.
+- Tâche : la ligne « Mes rappels », sous « Échéance » dans la fiche (aussi en « Lecture seule »). Carte : « Mes rappels », sous l'échéance (sur ordinateur, dans la colonne de droite, où les choix s'ouvrent sur place). Rendez-vous : la ligne « Rappel » de sa fiche.
 - Sur ordinateur, « Mes rappels (pour vous seulement) » est aussi un champ de la fenêtre d'une tâche, et du formulaire d'un rendez-vous modifié en entier, juste sous les rappels communs : les trois mêmes choix, et « Mon rappel » pour « Mes propres rappels ». Il s'enregistre avec le reste, par « Enregistrer ».
 - La feuille « Mes rappels » propose trois choix : « Comme tout le monde » (au départ : les rappels communs), « Mes propres rappels » (un ou deux, avec la même liste de choix et « Personnalisé… ») ou « Aucun rappel pour moi ». « OK » enregistre, « Annuler » ne change rien.
 - La ligne le redit : “Mon rappel 1 h avant · Pour vous seulement · les autres : la veille”, ou “Aucun rappel pour vous”.
@@ -1475,7 +1475,7 @@ Sur le téléphone, un projet montre une colonne à la fois. En haut, les onglet
 Sur le téléphone, chaque champ tient sur une ligne : son nom à gauche, sa valeur à droite. Chaque champ d'une carte est toujours là, avec son « + » ou, vide, une ligne pour le remplir (« Attribuer », « Ajouter une échéance »…) : il n'y a qu'un seul endroit pour le remplir. Tout s'enregistre tout seul, hors ligne compris. Ce que votre rôle ne permet pas n'a pas de bouton ([7.9 Partager un projet, les quatre rôles](#projets-roles)).
 
 - Personnes : les pastilles et les prénoms des personnes attribuées ; « + » (ou « Attribuer ») ouvre le choix, avec « M'attribuer » en tête, puis les personnes en pastilles : touchez-en une pour la choisir ou la retirer (une coche et un contour bleu montrent les choisies). On peut attribuer une carte au propriétaire, à un « Peut modifier » ou à un « Contributeur », jamais à une personne en « Lecture seule » (10 au plus). Une personne qui quitte le projet, en est retirée ou passe en « Lecture seule » est retirée de ses cartes.
-- Échéance (quand l'option « Échéances » du projet est activée, ce qui est le cas au départ), sur une seule ligne : la case « Fait », puis la date et l'heure (touchez-les pour les changer). Sans échéance : « Ajouter une échéance ». L'heure est facultative ; dès qu'il y a une date, jusqu'à deux rappels peuvent être choisis dans la même liste que les tâches ([5.2 Heure et rappels](#heure) ; avec « Avant l'échéance » ou « Heure précise » dans « Personnalisé… »), écrits en petit dessous : “Rappels la veille et à l'heure”. « Retirer l'échéance » la retire, avec la case « Fait ».
+- Échéance (quand l'option « Échéances » du projet est activée, ce qui est le cas au départ), sur une seule ligne : la case « Fait », puis la date et l'heure (touchez-les pour les changer). Sans échéance : « Ajouter une échéance ». L'heure est facultative ; dès qu'il y a une date, jusqu'à deux rappels peuvent être choisis dans la même liste que les tâches ([5.2 Heure et rappels](#heure) ; avec « Avant l'échéance » ou « Heure précise » dans « Personnalisé… »), écrits en petit dessous : “Rappels la veille et à l'heure”. « Retirer l'échéance » la retire, avec la case « Fait ». Sur ordinateur, tout se règle sur place, dans la colonne de droite de la carte, sans fenêtre par-dessus : « Annuler » ou Échap referme sans rien changer.
 - La case « Fait » est la seule marque d'une carte faite : l'échéance reste, en vert, avec une coche. Une carte faite n'est plus en retard et n'a plus de rappel ; elle ne change pas de colonne : rangez-la vous-même (dans « Publiés », par exemple), ou supprimez-la. Une carte en retard a sa date en rouge, avec un triangle.
 - Étiquettes : « Étiquette » (ou son « + ») ouvre les étiquettes du projet en pastilles, sur deux colonnes (trois sur ordinateur) : touchez-en une pour la poser ou la retirer (une coche et un contour montrent les choisies ; 10 au plus par carte).
 - Priorité (quand l'option « Priorité » du projet est activée) : « Basse », « Normale » ou « Élevée ». Désactivée, la priorité est gardée sans être montrée.
@@ -2187,6 +2187,12 @@ Dans Réglages, la ligne « À propos » montre la version installée, ou la pas
 - le bouton d'actualisation, au bout de la ligne, refait la demande tout de suite (une fois par minute au plus).
 
 C'est le serveur (pas le téléphone) qui demande à GitHub, au plus une fois par heure, sans compte ni jeton, quel est le dernier commit dont l'image a été construite. Listo ne se met jamais à jour tout seul. Les autres comptes ne voient que la version. Quand une nouvelle version existe, « Quoi de neuf » montre aussi à l'Admin ce qu'elle apporte, lu dans le journal de cette version sur GitHub ([10.9 Voir ce qui a changé dans Listo](#quoi-de-neuf)). Pour désactiver la vérification : ajoutez `- LISTO_UPDATE_CHECK=off` sous `environment:` dans `docker-compose.yml`, puis `docker compose up -d`.
+
+Version « non précisée » : l'image a été construite sur place, sans son numéro de version, et la vérification est impossible ; l'Admin le lit à la ligne de la version. Prenez l'image publiée (`ghcr.io/magicgg91/listo`, pour les processeurs Intel et AMD comme pour ARM 64 bits : [3.1 Ce qu'il faut](#prerequis)). Pour construire l'image vous-même en gardant la vérification, donnez-lui son numéro de version, depuis le dossier du code :
+
+```sh
+docker build --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t listo .
+```
 
 <a id="faq-suggestion"></a>
 

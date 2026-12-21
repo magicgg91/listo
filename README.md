@@ -31,7 +31,7 @@ Notes, Agenda, Projects and voice dictation are enabled or disabled for yourself
 
 ## Installation in three commands
 
-You need a Linux server with Docker, a domain name, and an HTTPS reverse proxy, any one will do (Nginx Proxy Manager, Caddy, Traefik, nginx, Apache…).
+You need a Linux server with Docker (Intel or AMD 64-bit, or 64-bit ARM such as a Raspberry Pi 4 or 5), a domain name, and an HTTPS reverse proxy, any one will do (Nginx Proxy Manager, Caddy, Traefik, nginx, Apache…).
 
 ```sh
 mkdir -p /opt/listo && cd /opt/listo     # then copy docker-compose.yml there and adjust it

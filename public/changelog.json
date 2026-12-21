@@ -1,6 +1,27 @@
 {
   "entries": [
     {
+      "version": 289,
+      "date": "2026-12-21",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Sur ordinateur, dans une carte de projet, l'échéance et « Mes rappels » se règlent sur place, dans la colonne de droite, sans fenêtre par-dessus.",
+          "en": "On a computer, in a project card, the due date and “My reminders” are set right there, in the right-hand column, with no window on top."
+        },
+        {
+          "kind": "new",
+          "fr": "Listo s'installe aussi sur un serveur ARM 64 bits, comme un Raspberry Pi 4 ou 5 : l'image publiée existe maintenant pour lui.",
+          "en": "Listo can also be installed on a 64-bit ARM server, such as a Raspberry Pi 4 or 5: the published image now exists for it."
+        },
+        {
+          "kind": "better",
+          "fr": "Réglages › À propos : quand la version est inconnue, l'Admin lit pourquoi les mises à jour ne peuvent pas être vérifiées, et quoi faire.",
+          "en": "Settings › About: when the version is unknown, the Admin reads why updates can't be checked, and what to do."
+        }
+      ]
+    },
+    {
       "version": 288,
       "date": "2026-12-21",
       "items": [

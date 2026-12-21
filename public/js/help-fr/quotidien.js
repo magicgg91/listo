@@ -54,7 +54,7 @@ export default {
       blocks: [
         'Les rappels réglés dans la fiche sont communs : « Rappel pour tous ». Chaque personne qui les reçoit peut les remplacer pour elle seule, sans rien changer pour les autres : pour une tâche ([[heure]]), une carte d\'un projet ([[projets-carte]]) ou un rendez-vous ([[rendez-vous]]).',
         { ul: [
-          'Tâche : la ligne « Mes rappels », sous « Échéance » dans la fiche (aussi en « Lecture seule »). Carte : « Mes rappels », sous l\'échéance (sur ordinateur, dans la colonne de droite). Rendez-vous : la ligne « Rappel » de sa fiche.',
+          'Tâche : la ligne « Mes rappels », sous « Échéance » dans la fiche (aussi en « Lecture seule »). Carte : « Mes rappels », sous l\'échéance (sur ordinateur, dans la colonne de droite, où les choix s\'ouvrent sur place). Rendez-vous : la ligne « Rappel » de sa fiche.',
           'Sur ordinateur, « Mes rappels (pour vous seulement) » est aussi un champ de la fenêtre d\'une tâche, et du formulaire d\'un rendez-vous modifié en entier, juste sous les rappels communs : les trois mêmes choix, et « Mon rappel » pour « Mes propres rappels ». Il s\'enregistre avec le reste, par « Enregistrer ».',
           'La feuille « Mes rappels » propose trois choix : « Comme tout le monde » (au départ : les rappels communs), « Mes propres rappels » (un ou deux, avec la même liste de choix et « Personnalisé… ») ou « Aucun rappel pour moi ». « OK » enregistre, « Annuler » ne change rien.',
           'La ligne le redit : “Mon rappel 1 h avant · Pour vous seulement · les autres : la veille”, ou “Aucun rappel pour vous”.',

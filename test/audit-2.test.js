@@ -173,7 +173,7 @@ test('OPS-02 et OPS-04 : tâches régulières protégées, erreurs écrites sans
 test('CI-02 : image publiée sans garder le jeton GitHub, avec attestation d\'origine et liste des composants', () => {
   const workflow = read('.github/workflows/docker.yml');
   assert.match(workflow, /uses: actions\/checkout@[0-9a-f]{40} # v[\d.]+\n        with:\n          persist-credentials: false\n/);
-  assert.match(workflow, /\n          provenance: true\n          sbom: true\n?$/);
+  assert.match(workflow, /\n          push: true\n[\s\S]*\n          provenance: true\n          sbom: true\n/);
   // Toujours épinglées par empreinte, jamais par étiquette
   for (const line of workflow.split('\n').filter((l) => /^\s*uses: /.test(l))) assert.match(line, /@[0-9a-f]{40} # v/, line);
 });

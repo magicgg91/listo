@@ -123,8 +123,9 @@ export function openOwnReminders({ type, id, sub, shared = [], own = null, hasTi
 // n'est envoyé ici : le formulaire demande pending() à « Enregistrer » et
 // envoie le choix avec le reste (décision du propriétaire).
 // own : mon choix enregistré ; onCustom({ index, rule, other }) :
-// « Personnalisé… » touché dans « Mon rappel ».
-export function ownRemindersField({ own = null, onCustom }) {
+// « Personnalisé… » touché dans « Mon rappel » ; withLabel : false sous un
+// titre « Mes rappels » qui le dit déjà (carte de projet sur ordinateur).
+export function ownRemindersField({ own = null, onCustom, withLabel = true }) {
   let mode = ownMode(own);
   let rules = null; // mes règles, posées au premier passage à « Mes propres rappels »
   let at = { shared: [], hasTime: false, time: null, dayOnly: false, shown: false };
@@ -145,7 +146,7 @@ export function ownRemindersField({ own = null, onCustom }) {
     own: true,
   });
   const choiceField = h('div', { class: 'field' },
-    h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('rappels.miens.titre'), ' ', h('span', { class: 'field__aside' }, `(${t('rappels.miens.pourVous')})`)),
+    withLabel ? h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('rappels.miens.titre'), ' ', h('span', { class: 'field__aside' }, `(${t('rappels.miens.pourVous')})`)) : null,
     h('div', { class: 'due-picker' }, h('span', { class: 'input input--select', 'aria-hidden': 'true' }, shownText, icon('chev-d')), select));
   const element = h('div', { class: 'stack own-inline' }, choiceField, rulesField.element);
 

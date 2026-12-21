@@ -31,7 +31,7 @@ Notes, Agenda, Projets et dictée vocale s'activent ou se désactivent pour soi 
 
 ## Installation en trois commandes
 
-Il faut un serveur Linux avec Docker, un nom de domaine, et un proxy inverse HTTPS, peu importe lequel (Nginx Proxy Manager, Caddy, Traefik, nginx, Apache…).
+Il faut un serveur Linux avec Docker (Intel ou AMD 64 bits, ou ARM 64 bits comme un Raspberry Pi 4 ou 5), un nom de domaine, et un proxy inverse HTTPS, peu importe lequel (Nginx Proxy Manager, Caddy, Traefik, nginx, Apache…).
 
 ```sh
 mkdir -p /opt/listo && cd /opt/listo     # puis y copier docker-compose.yml et le régler

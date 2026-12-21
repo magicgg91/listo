@@ -9,7 +9,7 @@ export default {
       title: 'What you need',
       blocks: [
         { ul: [
-          "A server: a computer that is always on, running Linux, with Docker and Docker Compose. Note its address on the local network (for example `192.168.1.20`): this is the `IP_LOCALE` used below.",
+          "A server: a computer that is always on, running Linux, with Docker and Docker Compose, on an Intel or AMD (64-bit) or 64-bit ARM processor (Raspberry Pi 4 or 5 with a 64-bit system, ARM server): the published image exists for both. Note its address on the local network (for example `192.168.1.20`): this is the `IP_LOCALE` used below.",
           "An HTTPS reverse proxy, on this server or on another machine: Nginx Proxy Manager, Caddy, Traefik, nginx, Apache or another one, it doesn't matter which. It needs a subdomain that points to it (for example `listo.exemple.fr`) and a valid HTTPS certificate for that name (Let's Encrypt, for example). What it must do: [[proxy]].",
           "A password manager, to keep Listo's key in ([[cle]]).",
         ] },

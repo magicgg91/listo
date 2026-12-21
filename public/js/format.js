@@ -72,7 +72,10 @@ export function defaultDisplayName(username) {
 // - chip : pastille d'état { tone: 'ok' | 'accent' | 'neutral', text, icon?,
 //   commit?, label? } (commit : la pastille est un lien vers la nouvelle
 //   version ; label : son libellé pour les lecteurs d'écran), ou null ;
-// - button : bouton « Vérifier maintenant » affiché ; busy : il tourne.
+// - button : bouton « Vérifier maintenant » affiché ; busy : il tourne ;
+// - note : pour l'Admin, quand l'image ne connaît pas sa version (construite
+//   sur place sans GIT_COMMIT), la phrase qui dit pourquoi aucune
+//   vérification n'est possible et comment faire ; sinon null.
 const isCommitSha = (value) => typeof value === 'string' && /^[0-9a-f]{40}$/.test(value);
 // Version inconnue, envoyée telle quelle par le serveur (GET /api/about)
 const UNSPECIFIED = 'non précisé'; // technique : valeur reçue du serveur, comparée, jamais affichée
@@ -87,9 +90,14 @@ export function aboutVersion({ commit, isAdmin = false, result = null, busy = fa
   // désactivée sur le serveur (LISTO_UPDATE_CHECK=off)
   const hidden = !isAdmin || commit === UNSPECIFIED
     || result?.state === 'desactive' || result?.state === 'developpement';
-  if (hidden) return { version, upToDate: false, checked: null, chip: null, update: null, button: false, busy: false };
+  if (hidden) {
+    // Version inconnue : l'Admin sait pourquoi (pas les autres comptes)
+    const unknown = isAdmin && (commit === UNSPECIFIED || result?.state === 'developpement');
+    const note = unknown ? t('format.version.inconnue.note') : null;
+    return { version, upToDate: false, checked: null, chip: null, update: null, button: false, busy: false, note };
+  }
 
-  if (!online) return { version, upToDate: false, checked: null, chip: { tone: 'neutral', text: t('format.version.pastille.horsLigne') }, update: null, button: true, busy: false };
+  if (!online) return { version, upToDate: false, checked: null, chip: { tone: 'neutral', text: t('format.version.pastille.horsLigne') }, update: null, button: true, busy: false, note: null };
 
   // Ligne du haut : « Vérifié il y a 15 min », ou, à jour, « À jour · il y a
   // 15 min » (upToDate : la place manque sur un téléphone pour une pastille
@@ -109,7 +117,7 @@ export function aboutVersion({ commit, isAdmin = false, result = null, busy = fa
   }
   const when = result?.checkedAt ? relativeTime(result.checkedAt, now) : '';
   const checked = when ? (upToDate ? when : t('format.version.verifie', { when })) : null;
-  return { version, upToDate, checked, chip, update, button: true, busy };
+  return { version, upToDate, checked, chip, update, button: true, busy, note: null };
 }
 
 // Date d'une mise à jour de « Quoi de neuf » (« 2026-12-10 ») : « 10

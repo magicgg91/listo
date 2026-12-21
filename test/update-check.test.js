@@ -204,7 +204,7 @@ test('À propos : Admin à jour, nouvelle version, vérification impossible, en 
   // À jour : « À jour · il y a 15 min » dans la ligne du haut, sans pastille
   // ni ligne de nouvelle version
   assert.deepEqual(admin({ result: ok(INSTALLED) }), {
-    version, upToDate: true, checked: 'il y a 15\u00a0min', chip: null, update: null, button: true, busy: false,
+    version, upToDate: true, checked: 'il y a 15\u00a0min', chip: null, update: null, button: true, busy: false, note: null,
   });
   // Nouvelle version : « Vérifié il y a 15 min » en haut, et la pastille-lien
   // « Nouvelle version : 9f8e7d6 » sur sa propre ligne (update)
@@ -232,23 +232,36 @@ test('À propos : Admin à jour, nouvelle version, vérification impossible, en 
 
 test('À propos : autre compte, vérification désactivée, développement → la version seule, sans pastille ni bouton', async () => {
   const { aboutVersion } = await import('../public/js/format.js');
-  const versionOnly = (version) => ({ version, upToDate: false, checked: null, chip: null, update: null, button: false, busy: false });
+  const versionOnly = (version, note = null) => ({ version, upToDate: false, checked: null, chip: null, update: null, button: false, busy: false, note });
   const version = { text: '3a1b2c4', commit: INSTALLED };
   // Compte non Admin : jamais d'état, même avec une réponse
   assert.deepEqual(aboutVersion({ commit: INSTALLED, isAdmin: false }), versionOnly(version));
   assert.deepEqual(aboutVersion({ commit: INSTALLED, isAdmin: false, online: false }), versionOnly(version));
   // LISTO_UPDATE_CHECK=off
   assert.deepEqual(aboutVersion({ commit: INSTALLED, isAdmin: true, result: { current: INSTALLED, latest: null, upToDate: null, checkedAt: null, state: 'desactive' } }), versionOnly(version));
-  // Développement : « non précisée », sans lien ni bouton
-  assert.deepEqual(aboutVersion({ commit: 'non précisé', isAdmin: true }), versionOnly({ text: 'non précisée' }));
-  assert.deepEqual(aboutVersion({ commit: INSTALLED, isAdmin: true, result: { state: 'developpement' } }).button, false);
+  // Version inconnue (image construite sur place) : « non précisée », sans
+  // lien ni bouton ; l'Admin lit pourquoi, les autres comptes non
+  const why = 'Cette image a été construite sur place sans son numéro de version : impossible de chercher les mises à jour. Prenez l\'image publiée, ou voyez l\'aide (Questions fréquentes).';
+  assert.deepEqual(aboutVersion({ commit: 'non précisé', isAdmin: true }), versionOnly({ text: 'non précisée' }, why));
+  assert.deepEqual(aboutVersion({ commit: 'non précisé', isAdmin: false }), versionOnly({ text: 'non précisée' }));
+  const dev = aboutVersion({ commit: INSTALLED, isAdmin: true, result: { state: 'developpement' } });
+  assert.deepEqual([dev.button, dev.note], [false, why]);
+  // Vérification désactivée exprès : aucune phrase
+  assert.equal(aboutVersion({ commit: INSTALLED, isAdmin: true, result: { state: 'desactive' } }).note, null);
+  // Affichée sous la version, comme texte
+  const settings = fs.readFileSync(new URL('../public/js/screens/settings.js', import.meta.url), 'utf8');
+  assert.match(settings, /note\.textContent = line\.note \?\? '';\n {4}note\.hidden = !line\.note;/);
+  // Aide : construire soi-même en gardant la vérification
+  for (const lang of ['fr', 'en']) {
+    assert.match(fs.readFileSync(new URL(`../public/js/help-${lang}/faq.js`, import.meta.url), 'utf8'), /docker build --build-arg GIT_COMMIT=\$\(git rev-parse HEAD\) -t listo \./, lang);
+  }
 });
 
 test('À propos : ligne du haut (version, « Vérifié… », bouton groupés), nouvelle version sur sa propre ligne', () => {
   const source = fs.readFileSync(new URL('../public/js/screens/settings.js', import.meta.url), 'utf8');
   // Ligne du haut : version, puis le groupe état + (texte et bouton)
   assert.match(source, /const actions = h\('span', \{ class: 'about__actions', hidden: true \}, state, h\('span', \{ class: 'about__checked' \}, checked, button\)\);/);
-  assert.match(source, /const row = h\('div', \{ class: 'row about' \}, title, actions, update\);/);
+  assert.match(source, /const row = h\('div', \{ class: 'row about' \}, title, actions, update, note\);/);
   // « À jour » écrit en texte ; ligne de la nouvelle version absente sinon
   assert.match(source, /replace\(checked, line\.upToDate \? \[h\('span', \{ class: 'about__ok' \}, t\('reglages\.aPropos\.aJour'\)\), line\.checked \? ` · \$\{line\.checked\}` : null\] : line\.checked\);/);
   assert.equal(fr['reglages.aPropos.aJour'], 'À jour');

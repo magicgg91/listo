@@ -10,6 +10,7 @@ export default {
 
   // Réglages › À propos : version et mise à jour
   'format.version.nonPrecisee': 'non précisée',
+  'format.version.inconnue.note': 'Cette image a été construite sur place sans son numéro de version : impossible de chercher les mises à jour. Prenez l\'image publiée, ou voyez l\'aide (Questions fréquentes).',
   'format.version.horsLigne': 'indisponible hors ligne',
   'format.version.pastille.horsLigne': 'Hors ligne',
   'format.version.nouvelle': 'Nouvelle version : {short}',

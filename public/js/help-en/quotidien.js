@@ -54,7 +54,7 @@ export default {
       blocks: [
         'The reminders set in the details are shared: “Reminder for everyone”. Each person who gets them can replace them for themselves alone, without changing anything for the others: for a task ([[heure]]), a project card ([[projets-carte]]) or an appointment ([[rendez-vous]]).',
         { ul: [
-          'Task: the “My reminders” line, under “Due date” in the details (also in “Read only”). Card: “My reminders”, under the due date (on a computer, in the right column). Appointment: the “Reminder” line of its details.',
+          'Task: the “My reminders” line, under “Due date” in the details (also in “Read only”). Card: “My reminders”, under the due date (on a computer, in the right column, where the choices open right there). Appointment: the “Reminder” line of its details.',
           'On a computer, “My reminders (just for you)” is also a field of the window of a task, and of the form of an appointment edited as a whole, just below the shared reminders: the same three choices, and “My reminder” for “My own reminders”. It is saved with the rest, by “Save”.',
           'The “My reminders” sheet offers three choices: “Same as everyone” (to start with: the shared reminders), “My own reminders” (one or two, with the same list of choices and “Custom…”) or “No reminders for me”. “OK” saves, “Cancel” changes nothing.',
           'The line says it again: ‘My reminder 1 hour before · Just for you · others: the day before’, or ‘No reminders for you’.',

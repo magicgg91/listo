@@ -538,6 +538,9 @@
 .about__ok { color: var(--color-success-ink); font-weight: 700; }
 .about__update { display: flex; flex: 1 0 100%; padding-bottom: var(--space-0); }
 .about__check.is-busy .icon { animation: spin 1s linear infinite; }
+/* Version inconnue (Admin, 21 décembre 2026) : la phrase qui dit pourquoi
+   la vérification est impossible, sur sa propre ligne */
+.about__note { flex: 1 0 100%; padding-bottom: var(--space-0); }
 /* Lien court dans le texte (7 caractères d'un commit) : zone tactile de
    44 px sans agrandir la ligne (marges négatives), au-dessus du texte qui
    suit pour que toute la zone reste touchable */
@@ -3337,6 +3340,24 @@ span.nf-task__box::after { display: none; }
 .reminder-inline[hidden], .own-inline[hidden] { display: none; }
 .reminder-inline__title { margin: 0; font-size: var(--text-base); font-weight: 700; }
 .reminder-inline__title:focus { outline: none; }
+
+/* 16.97 Carte de projet sur ordinateur : échéance et « Mes rappels » sur
+   place (21 décembre 2026, suite de 16.96) : dans la colonne de droite, le
+   formulaire prend la place de la valeur de sa section (.kside-edit,
+   encadré, reçoit le focus) ; « Annuler » et « Enregistrer » (ou « OK »)
+   côte à côte (.kside-edit__actions), « Retirer l'échéance » dessous sur
+   toute la largeur ; « Rappel personnalisé » s'ouvre dedans
+   (.reminder-inline). */
+.kside-edit { padding: 10px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.kside-edit:focus { outline: none; }
+.kside-edit__actions { display: flex; gap: 8px; }
+.kside-edit__actions .btn { flex: 1; min-width: 0; }
+.kside-edit > .btn { width: 100%; }
+.kside-edit .reminder-inline { padding: 10px; }
+/* Formulaire ouvert : la colonne de droite s'élargit (296 → 384 px) pour
+   l'heure et les compteurs de « Personnalisé… » */
+.kdialog--editing { grid-template-columns: minmax(0, 1fr) 384px; }
+.kside-edit .reminder-duration { flex-wrap: wrap; }
 
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }

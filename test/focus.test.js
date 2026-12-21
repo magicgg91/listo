@@ -88,6 +88,11 @@ const ALLOWED_FOCUS = new Map([
   // rappels ; le focus va sur son titre, puis revient à la liste du rappel
   ['public/js/screens/reminders-field.js: heading', 'titre du panneau « Rappel personnalisé » dans la fenêtre (tabindex="-1"), après le choix « Personnalisé… »'],
   ['public/js/screens/reminders-field.js: target', 'retour à la liste de choix du rappel (un <select>, jamais un champ de saisie) quand le panneau se referme'],
+  // Carte de projet sur ordinateur (21 décembre 2026) : échéance et « Mes
+  // rappels » sur place, dans la colonne de droite, après un appui
+  ['public/js/screens/project-card.js: editor', 'ordinateur : le formulaire ouvert dans la colonne de droite d\'une carte (tabindex="-1", jamais un champ), après un appui sur « Échéance » ou « Mes rappels »'],
+  ['public/js/screens/project-card.js: opener', 'ordinateur : retour au bouton de la section (« Échéance », « Mes rappels ») quand son formulaire se referme (un bouton, jamais un champ)'],
+  ['public/js/screens/project-card.js: focused', 'ordinateur : colonne de droite d\'une carte redessinée pendant un formulaire ouvert, le focus revient à l\'élément qui l\'avait déjà (jamais donné à un autre)'],
   // Projets (docs/cadrage-projets.md, 14 ; 25 novembre 2026) : gestes faits
   // pour écrire. « Nouveau projet » (« + », bouton du menu de gauche, N) :
   // le nom ; « + Ajouter une carte » d'une colonne, « Nouvelle carte » ou N

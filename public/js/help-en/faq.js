@@ -96,6 +96,8 @@ export default {
           'the refresh button, at the end of the line, asks again right away (once a minute at most).',
         ] },
         'It\'s the server (not the phone) that asks GitHub, at most once an hour, with no account or token, which is the latest commit whose image was built. Listo never updates itself. Other accounts only see the version. When a new version exists, “Changelog” also shows the Admin what it brings, read from that version\'s log on GitHub ([[quoi-de-neuf]]). To disable the check: add `- LISTO_UPDATE_CHECK=off` under `environment:` in `docker-compose.yml`, then `docker compose up -d`.',
+        'Version “not specified”: the image was built locally, without its version number, and the check isn\'t possible; the Admin reads this on the version line. Use the published image (`ghcr.io/magicgg91/listo`, for Intel and AMD processors as well as 64-bit ARM: [[prerequis]]). To build the image yourself and keep the check, give it its version number, from the code folder:',
+        { code: 'docker build --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t listo .' },
       ],
     },
     {

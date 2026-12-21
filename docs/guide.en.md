@@ -374,7 +374,7 @@ What Listo offers today, by topic. Each point links to the section that explains
 
 ### 3.1 What you need
 
-- A server: a computer that is always on, running Linux, with Docker and Docker Compose. Note its address on the local network (for example `192.168.1.20`): this is the `IP_LOCALE` used below.
+- A server: a computer that is always on, running Linux, with Docker and Docker Compose, on an Intel or AMD (64-bit) or 64-bit ARM processor (Raspberry Pi 4 or 5 with a 64-bit system, ARM server): the published image exists for both. Note its address on the local network (for example `192.168.1.20`): this is the `IP_LOCALE` used below.
 - An HTTPS reverse proxy, on this server or on another machine: Nginx Proxy Manager, Caddy, Traefik, nginx, Apache or another one, it doesn't matter which. It needs a subdomain that points to it (for example `listo.exemple.fr`) and a valid HTTPS certificate for that name (Let's Encrypt, for example). What it must do: [3.4 What the proxy must do](#proxy).
 - A password manager, to keep Listo's key in ([3.7 Keep the secret key safe](#cle)).
 
@@ -810,7 +810,7 @@ As soon as the task has a date, “Reminder” offers a list, the same for tasks
 
 The reminders set in the details are shared: “Reminder for everyone”. Each person who gets them can replace them for themselves alone, without changing anything for the others: for a task ([5.2 Time and reminders](#heure)), a project card ([7.4 An open card](#projets-carte)) or an appointment ([5.14 Appointments](#rendez-vous)).
 
-- Task: the “My reminders” line, under “Due date” in the details (also in “Read only”). Card: “My reminders”, under the due date (on a computer, in the right column). Appointment: the “Reminder” line of its details.
+- Task: the “My reminders” line, under “Due date” in the details (also in “Read only”). Card: “My reminders”, under the due date (on a computer, in the right column, where the choices open right there). Appointment: the “Reminder” line of its details.
 - On a computer, “My reminders (just for you)” is also a field of the window of a task, and of the form of an appointment edited as a whole, just below the shared reminders: the same three choices, and “My reminder” for “My own reminders”. It is saved with the rest, by “Save”.
 - The “My reminders” sheet offers three choices: “Same as everyone” (to start with: the shared reminders), “My own reminders” (one or two, with the same list of choices and “Custom…”) or “No reminders for me”. “OK” saves, “Cancel” changes nothing.
 - The line says it again: ‘My reminder 1 hour before · Just for you · others: the day before’, or ‘No reminders for you’.
@@ -1475,7 +1475,7 @@ On the phone, a project shows one column at a time. At the top, the column tabs 
 On the phone, each field fits on one line: its name on the left, its value on the right. Each field of a card is always there, with its “+” or, when empty, a line to fill it (“Assign”, “Add a due date”…): there is only one place to fill it. Everything saves on its own, offline included. What your role doesn't allow has no button ([7.9 Sharing a project, the four roles](#projets-roles)).
 
 - People: the badges and first names of the assigned people; “+” (or “Assign”) opens the choice, with “Assign to me” at the top, then the people as badges: tap one to choose or remove them (a tick and a blue outline show the chosen ones). A card can be assigned to the owner, a “Can edit” or a “Contributor”, never to a person with “Read only” (10 at most). A person who leaves the project, is removed from it or becomes “Read only” is removed from their cards.
-- Due (when the project's “Due dates” option is enabled, which it is at first), on a single line: the “Done” box, then the date and time (tap them to change them). Without a due date: “Add a due date”. The time is optional; as soon as there is a date, up to two reminders can be chosen from the same list as tasks ([5.2 Time and reminders](#heure); with “Before due” or “Exact time” in “Custom…”), written small below: ‘Reminders the day before and at the time’. “Remove due date” removes it, with the “Done” box.
+- Due (when the project's “Due dates” option is enabled, which it is at first), on a single line: the “Done” box, then the date and time (tap them to change them). Without a due date: “Add a due date”. The time is optional; as soon as there is a date, up to two reminders can be chosen from the same list as tasks ([5.2 Time and reminders](#heure); with “Before due” or “Exact time” in “Custom…”), written small below: ‘Reminders the day before and at the time’. “Remove due date” removes it, with the “Done” box. On a computer, everything is set right there, in the card's right column, with no window on top: “Cancel” or Esc closes it without changing anything.
 - The “Done” box is the only mark of a done card: the due date stays, in green, with a check mark. A done card is no longer overdue and has no reminder; it doesn't change column: put it away yourself (in ‘Published’, for example), or delete it. An overdue card has its date in red, with a triangle.
 - Labels: “Label” (or its “+”) opens the project's labels as badges, in two columns (three on a computer): tap one to add or remove it (a tick and an outline show the chosen ones; 10 at most per card).
 - Priority (when the project's “Priority” option is enabled): “Low”, “Normal” or “High”. Disabled, the priority is kept without being shown.
@@ -2187,6 +2187,12 @@ In Settings, the “About” line shows the installed version, or the “Update�
 - the refresh button, at the end of the line, asks again right away (once a minute at most).
 
 It's the server (not the phone) that asks GitHub, at most once an hour, with no account or token, which is the latest commit whose image was built. Listo never updates itself. Other accounts only see the version. When a new version exists, “Changelog” also shows the Admin what it brings, read from that version's log on GitHub ([10.9 The changelog: what has changed in Listo](#quoi-de-neuf)). To disable the check: add `- LISTO_UPDATE_CHECK=off` under `environment:` in `docker-compose.yml`, then `docker compose up -d`.
+
+Version “not specified”: the image was built locally, without its version number, and the check isn't possible; the Admin reads this on the version line. Use the published image (`ghcr.io/magicgg91/listo`, for Intel and AMD processors as well as 64-bit ARM: [3.1 What you need](#prerequis)). To build the image yourself and keep the check, give it its version number, from the code folder:
+
+```sh
+docker build --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t listo .
+```
 
 <a id="faq-suggestion"></a>
 

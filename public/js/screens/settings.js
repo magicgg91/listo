@@ -328,8 +328,10 @@ const outLink = (attrs, ...children) => h('a', { target: '_blank', rel: 'noopene
 // et bouton d'actualisation (texte et bouton toujours groupés) ; état
 // éventuel devant (« Hors ligne », « Vérification impossible »). Nouvelle version : une
 // seconde ligne avec la seule pastille « Nouvelle version : 9f8e7d6 » (lien
-// vers ce commit). L'état vient du serveur, qui demande à GitHub (le
-// téléphone ne contacte jamais GitHub). Rien ne s'installe tout seul.
+// vers ce commit). Version inconnue (image construite sur place) : pour
+// l'Admin, une phrase dessous dit pourquoi rien n'est vérifié. L'état vient
+// du serveur, qui demande à GitHub (le téléphone ne contacte jamais
+// GitHub). Rien ne s'installe tout seul.
 function versionRow(isAdmin) {
   const title = h('span', { class: 'row__title about__version' });
   // Annoncé par les lecteurs d'écran quand il change (« À jour… »)
@@ -345,7 +347,9 @@ function versionRow(isAdmin) {
   const actions = h('span', { class: 'about__actions', hidden: true }, state, h('span', { class: 'about__checked' }, checked, button));
   // Ligne de la nouvelle version (absente sinon), annoncée elle aussi
   const update = h('span', { class: 'about__update', role: 'status' });
-  const row = h('div', { class: 'row about' }, title, actions, update);
+  // Version inconnue (Admin) : pourquoi la vérification est impossible
+  const note = h('span', { class: 'row__sub about__note', hidden: true });
+  const row = h('div', { class: 'row about' }, title, actions, update, note);
 
   // État de la ligne
   let commit = null;
@@ -370,6 +374,8 @@ function versionRow(isAdmin) {
     state.hidden = !line.chip; // vide : ne prend aucune place sur la ligne
     replace(update, line.update ? chipFor(line.update) : null);
     update.hidden = !line.update;
+    note.textContent = line.note ?? '';
+    note.hidden = !line.note;
     actions.hidden = !line.button;
     button.disabled = line.busy;
     button.classList.toggle('is-busy', line.busy);

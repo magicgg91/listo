@@ -4,8 +4,23 @@
 # Le compose de production n'a ensuite qu'à utiliser `image:` (pas `build:`) :
 #   docker compose pull && docker compose up -d
 #
-# S'il n'y a pas de Dockerfile, le workflow ne construit rien et le signale
-# sans échouer.
+# Deux architectures (carte « Image Docker pour ARM », 21 décembre 2026) :
+# linux/amd64 (processeurs Intel et AMD) et linux/arm64 (Raspberry Pi 4 ou 5
+# en 64 bits, Mac Apple, serveurs ARM). Chacune est construite sur un vrai
+# processeur de son type (exécuteur GitHub ubuntu-24.04-arm pour arm64), sans
+# émulation : better-sqlite3 fournit son moteur précompilé pour les deux, rien
+# ne se compile. Pas d'armv7 (Raspberry Pi en 32 bits) : better-sqlite3 n'a
+# pas de moteur précompilé pour lui.
+#
+# Étapes :
+# 1. build (une fois par architecture) : construire l'image, la démarrer et
+#    attendre que /healthz réponde ; sur main seulement, la publier sous
+#    l'étiquette sha-xxxxxxx-amd64 ou sha-xxxxxxx-arm64.
+# 2. publish (main seulement, après les deux) : réunir les deux images sous
+#    les étiquettes latest et sha-xxxxxxx. Docker prend tout seul celle de la
+#    machine.
+# Lancé à la main depuis l'onglet Actions sur une autre branche que main, le
+# workflow construit et essaie les deux images sans rien publier.
 #
 # Chaque action est épinglée sur l'empreinte de son commit (SHA complet), avec
 # sa version en commentaire : une étiquette déplacée chez l'éditeur ne peut
@@ -27,35 +42,112 @@ permissions:
   contents: read
   packages: write # nécessaire pour publier l'image sur ghcr.io
 
+# Deux fusions rapprochées : la seconde attend la fin de la première, pour
+# que latest désigne bien la dernière
+concurrency:
+  group: image-docker-${{ github.ref }}
+  cancel-in-progress: false
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }} # magicgg91/listo
 
 jobs:
-  build-and-push:
-    runs-on: ubuntu-latest
+  build:
+    name: Image ${{ matrix.arch }}
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     steps:
       - name: Récupérer le code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Vérifier la présence du Dockerfile
-        id: dockerfile
-        run: |
-          if [ -f Dockerfile ]; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "found=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Pas de Dockerfile pour l'instant : aucune image construite."
-          fi
-
       - name: Préparer Docker Buildx
-        if: steps.dockerfile.outputs.found == 'true'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Calculer l'étiquette de l'image
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          flavor: latest=false
+          tags: type=sha,format=short,suffix=-${{ matrix.arch }}
+
+      - name: Construire l'image (sans la publier)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          load: true
+          tags: listo:essai
+          # Commit construit : affiché dans Réglages › À propos
+          build-args: |
+            GIT_COMMIT=${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,scope=${{ matrix.arch }},mode=max
+          provenance: false
+
+      # Démarrage réel : clé créée, base créée, serveur qui répond. Une adresse
+      # https est exigée en production (elle n'est jamais appelée ici).
+      - name: Essayer l'image (démarrage et /healthz)
+        run: |
+          docker run -d --name listo-essai -p 127.0.0.1:3000:3000 \
+            -e LISTO_PUBLIC_URL=https://listo.example.org listo:essai
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/healthz; then
+              echo
+              test "$(docker exec listo-essai uname -m)" = "$(uname -m)"
+              docker rm -f listo-essai > /dev/null
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::L'image ${{ matrix.arch }} ne répond pas sur /healthz."
+          docker logs listo-essai
+          exit 1
+
+      - name: Se connecter à ghcr.io
+        if: github.ref == 'refs/heads/main'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Même construction (reprise du cache), cette fois publiée
+      - name: Publier l'image de cette architecture
+        if: github.ref == 'refs/heads/main'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            GIT_COMMIT=${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          # Attestation d'origine et liste des composants, publiées avec l'image
+          provenance: true
+          sbom: true
+
+  publish:
+    name: Image multi-architecture
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Préparer Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Se connecter à ghcr.io
-        if: steps.dockerfile.outputs.found == 'true'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ env.REGISTRY }}
@@ -63,7 +155,6 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Calculer les étiquettes de l'image
-        if: steps.dockerfile.outputs.found == 'true'
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
@@ -72,20 +163,14 @@ jobs:
             type=raw,value=latest
             type=sha,format=short
 
-      - name: Construire et publier l'image
-        if: steps.dockerfile.outputs.found == 'true'
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          platforms: linux/amd64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          # Commit construit : affiché dans Réglages › À propos
-          build-args: |
-            GIT_COMMIT=${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          # Attestation d'origine et liste des composants, publiées avec l'image
-          provenance: true
-          sbom: true
+      # latest et sha-xxxxxxx désignent les deux images (amd64 et arm64),
+      # avec leurs attestations
+      - name: Réunir amd64 et arm64 sous les mêmes étiquettes
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          sha_tag=$(printf '%s\n' "$TAGS" | grep ':sha-')
+          args=()
+          while read -r tag; do [ -n "$tag" ] && args+=(-t "$tag"); done <<< "$TAGS"
+          docker buildx imagetools create "${args[@]}" "${sha_tag}-amd64" "${sha_tag}-arm64"
+          docker buildx imagetools inspect "$sha_tag"

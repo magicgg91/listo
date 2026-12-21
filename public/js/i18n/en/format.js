@@ -10,6 +10,7 @@ export default {
 
   // Réglages › À propos : version et mise à jour
   'format.version.nonPrecisee': 'not specified',
+  'format.version.inconnue.note': 'This image was built locally without its version number, so updates can\'t be checked. Use the published image, or see Help (FAQ).',
   'format.version.horsLigne': 'unavailable offline',
   'format.version.pastille.horsLigne': 'Offline',
   'format.version.nouvelle': 'New version: {short}',

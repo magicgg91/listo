@@ -103,4 +103,12 @@ export default {
   'rappels.miens.ligne.lu': 'My reminders: {text}, change',
   'rappels.pourTous.un': 'Reminder for everyone',
   'rappels.pourTous.deux': 'Reminders for everyone',
+  // Single desktop window (design/fenetre-unique): “My reminders” in the
+  // form of a task or an appointment
+  'rappels.miens.pourVous': 'just for you',
+  'rappels.miens.commeTous.avec': 'Same as everyone ({labels})',
+  'rappels.miens.commeTous.sans': 'Same as everyone (no reminder)',
+  'rappels.miens.choix.lu': 'My reminders, just for you: {label}, change',
+  'rappels.miens.champ.un': 'My reminder',
+  'rappels.miens.champ.deux': 'My two reminders',
 };

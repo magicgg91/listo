@@ -83,6 +83,11 @@ const ALLOWED_FOCUS = new Map([
   // le panneau remplace la sous-page « Échéance », le focus va sur son titre
   // comme pour une sous-page, jamais dans un champ
   ['public/js/screens/item-sheet.js: customHeading', 'titre du panneau « Rappel personnalisé » (tabindex="-1"), après le choix « Personnalisé… »'],
+  // Fenêtre unique de l'ordinateur (21 décembre 2026, design/fenetre-unique) :
+  // « Rappel personnalisé » s'ouvre dans la fenêtre, sous le champ des
+  // rappels ; le focus va sur son titre, puis revient à la liste du rappel
+  ['public/js/screens/reminders-field.js: heading', 'titre du panneau « Rappel personnalisé » dans la fenêtre (tabindex="-1"), après le choix « Personnalisé… »'],
+  ['public/js/screens/reminders-field.js: target', 'retour à la liste de choix du rappel (un <select>, jamais un champ de saisie) quand le panneau se referme'],
   // Projets (docs/cadrage-projets.md, 14 ; 25 novembre 2026) : gestes faits
   // pour écrire. « Nouveau projet » (« + », bouton du menu de gauche, N) :
   // le nom ; « + Ajouter une carte » d'une colonne, « Nouvelle carte » ou N

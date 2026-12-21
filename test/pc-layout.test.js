@@ -188,9 +188,45 @@ test('fiche d\'un article (ordinateur) : grande fenêtre, deux colonnes, pied Su
   assert.match(list, /const dirtyNote = h\('p', \{ class: 'pc-meta' \}, t\('liste\.fiche\.nonEnregistre'\)\);/);
   assert.equal(fr['liste.fiche.nonEnregistre'], 'Modifications non enregistrées');
   // Enregistrer et supprimer ferment sans demander
-  assert.match(list, /await actions\.updateItem\(item, changes\);\s*sheet\.forceClose\(\);/);
+  // (« Mes rappels » de la fenêtre unique part juste après la tâche)
+  assert.match(list, /await actions\.updateItem\(item, changes\);\s*\}[\s\S]{0,200}if \(ownUpdate\) actions\.setOwnReminders\('item', item\.id, ownUpdate\.value\);\s*sheet\.forceClose\(\);/);
   // Fiche à consulter (lecture seule) : grande fenêtre aussi, sans bouton qui écrit
   assert.match(list, /pc: 'window', \/\/ ordinateur : grande fenêtre au centre, comme la fiche à modifier/);
+});
+
+// Fenêtre unique (21 décembre 2026, maquettes design/fenetre-unique) : sur
+// ordinateur, la fenêtre d'une tâche et le formulaire d'un rendez-vous
+// n'ouvrent plus ni sous-page ni fenêtre par-dessus ; « Mes rappels » est un
+// champ, enregistré par « Enregistrer ». Le téléphone garde ses sous-pages.
+test('fenêtre unique (ordinateur) : tâche et rendez-vous sans sous-page ni fenêtre par-dessus, « Mes rappels » enregistré avec le reste', () => {
+  const sheet = read('public/js/screens/item-sheet.js');
+  assert.match(sheet, /const tasks = classic && !wishes;\s*\/\/[\s\S]*?const inline = tasks && onPc\(\);/);
+  assert.match(sheet, /const withSubs = tasks && !inline;/);
+  assert.match(sheet, /const subRows = withSubs \?/);
+  // Les champs, à leur place : réglages de la date à droite, le reste à gauche
+  assert.match(sheet, /h\('div', \{ class: 'pc-cols__main' \}, conflict, nameField\.field, quantityField, noteField, photoField, priorityField, assignField, parentField, addSubtaskButton, error\.note, dirtyNote\),/);
+  assert.match(sheet, /h\('div', \{ class: 'pc-cols__side' \}, dueField, timeField, remindField, sharedCustom\.element, repeatField, ownField\.element, ownCustom\.element\),/);
+  // Sans date : ni répétition ni « Mes rappels »
+  assert.match(sheet, /repeatField\.hidden = !opts\.due \|\| !dueDate \|\| \(opts\.subtasks && parentChoice !== null\);/);
+  assert.match(sheet, /const shown = opts\.due && Boolean\(dueDate\) && itemRemindersForMe\(draft, app\.data\.lists\.get\(listId\), app\.user\.id\);/);
+  // « Personnalisé… » dans la fenêtre ; Échap le referme d'abord
+  assert.match(sheet, /if \(inline\) return sharedCustom\.close\(\) \|\| ownCustom\.close\(\);/);
+  assert.match(sheet, /if \(inline\) \{\s*ownCustom\.close\(\);\s*sharedCustom\.open\(/);
+  // Enregistrer : la tâche d'abord, puis mon choix (vérifié avant)
+  assert.match(sheet, /const ownUpdate = enabled\.due \? ownField\?\.pending\(\) : undefined;\s*if \(ownUpdate\?\.error\) \{/);
+  assert.match(sheet, /ownField\?\.key\(\) \?\? null\]\);/); // « Modifications non enregistrées »
+  const rdv = read('public/js/screens/appointment.js');
+  assert.match(rdv, /const ownField = desktop && editing && scope === 'all' \? ownRemindersField\(\{/);
+  assert.match(rdv, /if \(ownUpdate\) setOwnReminders\('appointment', appointmentId, ownUpdate\.value\);\s*sheet\.close\(\);/);
+  assert.match(rdv, /if \(desktop\) sheet\.setBack\(\(\) => sharedCustom\.close\(\) \|\| ownCustom\.close\(\)\);/);
+  const own = read('public/js/screens/own-reminders.js');
+  // Rien à envoyer quand la personne ne reçoit pas les rappels, ou rien de changé
+  assert.match(own, /pending\(\) \{\s*if \(!at\.shown\) return undefined;/);
+  assert.match(own, /return JSON\.stringify\(value\) === JSON\.stringify\(own \?\? null\) \? undefined : \{ value \};/);
+  for (const key of ['rappels.miens.pourVous', 'rappels.miens.commeTous.avec', 'rappels.miens.commeTous.sans', 'rappels.miens.choix.lu', 'rappels.miens.champ.un', 'rappels.miens.champ.deux']) {
+    assert.ok(fr[key] && en[key], key);
+  }
+  assert.match(read('public/css/listo.css'), /\.reminder-inline \{ padding: 12px 14px 14px;/);
 });
 
 test('partage (ordinateur et téléphone) : le propriétaire ouvre le choix (personnes ou lien) ; les autres voient les personnes, sans gestion ni lien public', () => {

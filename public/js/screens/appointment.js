@@ -42,13 +42,13 @@ import {
   APPOINTMENT_DAYS_MAX, dayOfOccurrence, plusDays,
 } from '../appointments.js';
 import { withoutTimeRules, remindersSummary, reminderLabel, readReminders } from '../reminders.js';
-import { remindersField, customReminderPanel } from './reminders-field.js';
+import { remindersField, customReminderPanel, inlineCustomBox } from './reminders-field.js';
 import { addToCalendarButton } from './calendar-export.js';
 import { myAppointmentRights, appointmentUnread } from '../appointment-store.js';
 import { inboxRowsFor, ownRemindersOf } from '../store.js';
 import { ownAppointmentRow } from '../own-reminders.js';
-import { openOwnReminders } from './own-reminders.js';
-import { markInboxRead } from '../actions.js';
+import { openOwnReminders, ownRemindersField } from './own-reminders.js';
+import { markInboxRead, setOwnReminders } from '../actions.js';
 import * as appointmentActions from '../appointment-actions.js';
 import { peoplePicker } from './share-picker.js';
 import { openAppointmentShare } from './share-panel.js';
@@ -573,13 +573,34 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
   const total = h('p', { class: 'field__hint', role: 'status' });
   // Rappels : jusqu'à deux, la liste commune de reminders.js
   // (screens/reminders-field.js) ; « Personnalisé… » : une feuille
-  // par-dessus celle-ci (fenêtre sur ordinateur), rien de changé avant « OK »
+  // par-dessus celle-ci sur le téléphone ; sur ordinateur, dans la fenêtre,
+  // sous le champ (fenêtre unique, 21 décembre 2026, design/fenetre-unique,
+  // écran E) ; rien de changé avant « OK »
+  const desktop = isDesktop();
+  const sharedCustom = desktop ? inlineCustomBox() : null;
+  const ownCustom = desktop ? inlineCustomBox() : null;
   const remindersControl = remindersField({
     onChange: (rules) => {
       v.reminders = rules;
       paint();
     },
     onCustom: ({ index, rule, other }) => {
+      if (desktop) {
+        ownCustom.close();
+        const panel = customReminderPanel({
+          kind: 'appointment', date: v.date, time: v.allDay ? null : v.start, rule, other, repeats: Boolean(v.repeat),
+          onCancel: () => sharedCustom.close(),
+          onOk: (value) => {
+            sharedCustom.close();
+            const next = [...v.reminders];
+            next[index] = value;
+            v.reminders = next.filter(Boolean);
+            paint();
+          },
+        });
+        sharedCustom.open(panel.element, () => remindersControl.element.querySelectorAll('select')[index] ?? remindersControl.element.querySelector('select'));
+        return;
+      }
       const custom = openSheet({
         title: t('rappels.perso.titre'),
         content: customReminderPanel({
@@ -598,6 +619,25 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
       });
     },
   });
+
+  // « Mes rappels » (ordinateur, en modifiant toute la série) : dans le
+  // formulaire, sous « Rappel », enregistré par « Enregistrer » (sur le
+  // téléphone, depuis la fiche du rendez-vous)
+  const ownField = desktop && editing && scope === 'all' ? ownRemindersField({
+    own: ownRemindersOf(app.data, 'appointment', appointmentId),
+    onCustom: ({ index, rule, other }) => {
+      sharedCustom.close();
+      const panel = customReminderPanel({
+        kind: 'appointment', date: v.date, time: v.allDay ? null : v.start, rule, other, repeats: Boolean(v.repeat),
+        onCancel: () => ownCustom.close(),
+        onOk: (value) => {
+          ownCustom.close();
+          ownField.setRule(index, value);
+        },
+      });
+      ownCustom.open(panel.element, () => ownField.firstSelect());
+    },
+  }) : null;
 
   const timeRow = h('div', { class: 'time-row' },
     formField(t('agenda.rdv.champ.debut'), startPicker.element),
@@ -669,6 +709,7 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
     untilInput.min = v.date;
     countInput.parentElement.hidden = v.endMode !== 'count';
     remindersControl.set({ rules: v.reminders, hasTime: !v.allDay, time: v.allDay ? null : v.start, hint: '' });
+    ownField?.set({ shared: v.reminders, hasTime: !v.allDay, time: v.allDay ? null : v.start, dayOnly: v.allDay, shown: true });
     paintTotal();
   };
 
@@ -688,6 +729,9 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
     onlyThis ? null : formField(t('agenda.rdv.champ.repetition'), repeatControl.element, { hint: repeatHint }),
     onlyThis ? null : repeatSub,
     onlyThis ? null : remindersControl.element,
+    onlyThis ? null : sharedCustom?.element,
+    ownField?.element,
+    ownCustom?.element,
     formField(t('agenda.rdv.champ.note'), noteInput, { aside: t('agenda.rdv.facultative') }),
     picker ? h('div', { class: 'field' },
       h('span', { class: 'field__label' }, t('agenda.rdv.champ.personnes')),
@@ -720,6 +764,12 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
       form.scrollIntoView?.({ block: 'start' });
       return;
     }
+    // Mes rappels (ordinateur) : vérifiés ici, envoyés après le rendez-vous
+    const ownUpdate = ownField?.pending();
+    if (ownUpdate?.error) {
+      error.show(t(ownUpdate.error));
+      return;
+    }
     error.show('');
     busy = true;
     try {
@@ -730,6 +780,7 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
         const changes = changedFields(check);
         if (Object.keys(changes).length) id = await appointmentActions.updateAppointment(appointmentId, changes, { scope, occurrence });
       }
+      if (ownUpdate) setOwnReminders('appointment', appointmentId, ownUpdate.value);
       sheet.close();
       // Personnes (en ligne : le partage demande le serveur)
       const payload = picker?.payload();
@@ -754,8 +805,10 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
     h('button', { class: 'btn btn--primary', type: 'button', onClick: () => save() }, t('agenda.rdv.enregistrer')),
   ];
   const title = editing ? t(onlyThis ? 'agenda.rdv.modifier.cette' : 'agenda.rdv.modifier.titre') : t('agenda.rdv.nouveau');
-  const sheet = isDesktop()
+  const sheet = desktop
     ? openSheet({ title, content: form, footer: [h('span', { class: 'grow' }), ...buttons], returnTo })
     : openSheet({ title, scroll: true, content: [form, h('div', { class: 'dialog__actions rdv-actions' }, buttons)], returnTo });
+  // Échap (ordinateur) : d'abord le « Rappel personnalisé » ouvert
+  if (desktop) sheet.setBack(() => sharedCustom.close() || ownCustom.close());
   return sheet;
 }

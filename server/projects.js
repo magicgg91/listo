@@ -60,6 +60,18 @@
 // du projet ne donnent plus de rappel (règle commune : deadlinesOn,
 // public/js/projects.js ; résumé du matin : server/notify.js).
 //
+// Relations entre cartes (migration 74, 21 décembre 2026) : « Bloque /
+// Bloquée par », « Sous-carte / Carte parente », « Liée à », entre deux
+// cartes présentes du MÊME projet (une carte d'un autre projet : 404).
+// Ajouter, changer ou retirer : qui peut modifier la carte depuis laquelle
+// on le fait. Visible des deux côtés (chaque carte reçoit ses relations,
+// vues depuis elle) ; une relation vers une carte supprimée est cachée par
+// le téléphone et revient avec elle ; effacée avec l'une des deux cartes.
+// Historique : une ligne sur chacune des deux cartes (type et identifiant
+// de l'autre carte, jamais son titre). La dernière carte qui en bloque une
+// autre est cochée « Fait » : ceux qui suivent la carte bloquée sont
+// prévenus (server/notify.js, kind 'unblocked').
+//
 // Les dates sont posées ici, par le serveur.
 
 import crypto from 'node:crypto';
@@ -72,6 +84,7 @@ import {
   cleanProjectName, cleanColumnName, cleanCardTitle, cleanProjectLabelName, nameKey,
   cleanCardLabelIds, cleanAssigneeIds, placeFor, byPosition, isUuid,
   cleanComment, commentRights, followsCard, COMMENTS_PER_CARD_MAX, COMMENT_MAX, cleanImportedAuthor, cleanImportedAt,
+  isRelationType, relationRow, relationSeenFrom, relationProblem, RELATION_TYPES, RELATIONS_PER_CARD_MAX,
 } from '../public/js/projects.js';
 import { DEFAULT_LABEL_COLOR } from '../public/js/labels.js';
 import { setTaskAt } from '../public/js/note-format.js';
@@ -108,6 +121,7 @@ export const COMMENT_NOT_FOUND = 'ops.commentaireIntrouvable';
 export const COMMENT_OWN = 'ops.commentaireSiensSeulement';
 export const DEADLINES_OFF = 'ops.echeancesProjetCoupees';
 export const DEADLINES_MANAGERS_ONLY = 'ops.echeancesProjetModifierSeulement';
+export const RELATION_NOT_FOUND = 'ops.relationIntrouvable';
 
 // Opérations des projets (file d'attente, POST /api/ops). Les créations et
 // duplications de projets sont comptées par un plafond (route POST /api/ops).
@@ -270,6 +284,28 @@ export function createProjectService(ctx, { OpError }) {
     deletePhoto: db.prepare('DELETE FROM card_photos WHERE id = ?'),
     projectPhotos: db.prepare(`SELECT card_photos.* FROM card_photos JOIN cards ON cards.id = card_photos.card_id
       WHERE cards.project_id = ? ORDER BY card_photos.created_at, card_photos.rowid`),
+
+    // Relations entre cartes (migration 74)
+    relation: db.prepare('SELECT * FROM card_relations WHERE id = ?'),
+    projectRelations: db.prepare('SELECT * FROM card_relations WHERE project_id = ? ORDER BY created_at, id'),
+    insertRelation: db.prepare(`INSERT INTO card_relations (id, project_id, from_card, to_card, kind, created_by, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`),
+    updateRelation: db.prepare('UPDATE card_relations SET from_card = ?, to_card = ?, kind = ?, updated_at = ? WHERE id = ?'),
+    deleteRelation: db.prepare('DELETE FROM card_relations WHERE id = ?'),
+    liveCardIds: db.prepare('SELECT id FROM cards WHERE project_id = ? AND deleted_at IS NULL').pluck(),
+    // Cartes que celle-ci bloque (carte cochée « Fait » : sont-elles débloquées ?)
+    blockedCards: db.prepare("SELECT to_card FROM card_relations WHERE from_card = ? AND kind = 'blocks'").pluck(),
+    // Cartes présentes et pas faites qui bloquent encore une carte
+    blockersLeft: db.prepare(`SELECT COUNT(*) FROM card_relations JOIN cards ON cards.id = card_relations.from_card
+      WHERE card_relations.to_card = ? AND card_relations.kind = 'blocks' AND cards.deleted_at IS NULL
+        AND NOT (cards.due_done = 1 AND cards.due_date IS NOT NULL)`).pluck(),
+    // Cartes reliées à des cartes effacées pour de bon : elles changent (le
+    // téléphone oublie la relation à la synchronisation suivante)
+    touchPartners: db.prepare(`UPDATE cards SET updated_at = :now WHERE id IN (
+      SELECT to_card FROM card_relations WHERE from_card = :cardId UNION SELECT from_card FROM card_relations WHERE to_card = :cardId)`),
+    touchExpiredPartners: db.prepare(`UPDATE cards SET updated_at = :now WHERE deleted_at IS NULL AND id IN (
+      SELECT card_relations.to_card FROM card_relations JOIN cards c ON c.id = card_relations.from_card WHERE c.deleted_at IS NOT NULL AND c.deleted_at < :limit
+      UNION SELECT card_relations.from_card FROM card_relations JOIN cards c ON c.id = card_relations.to_card WHERE c.deleted_at IS NOT NULL AND c.deleted_at < :limit)`),
 
     // Historique et réglages propres à chacun
     insertEvent: db.prepare('INSERT INTO card_events (project_id, card_id, user_id, type, params, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'),
@@ -566,7 +602,7 @@ export function createProjectService(ctx, { OpError }) {
   // Une carte. createdByMe : vrai pour les cartes que j'ai créées (avec mon
   // rôle et les personnes attribuées, le téléphone applique cardRights ; le
   // serveur revérifie toujours). Jamais le numéro du compte qui l'a créée.
-  function describeCard(card, user, { labelsOf, assigneesOf, linksOf, photosOf, names }) {
+  function describeCard(card, user, { labelsOf, assigneesOf, linksOf, photosOf, relationsOf, names }) {
     return {
       id: card.id,
       projectId: card.project_id,
@@ -603,6 +639,10 @@ export function createProjectService(ctx, { OpError }) {
       // l'a ajoutée (prénom, et byMe), quand, et sa taille ; jamais le
       // numéro d'un compte
       photos: (photosOf?.get(card.id) ?? []).map((photo) => describePhoto(photo, user, names)),
+      // Relations (migration 74), vues depuis cette carte : { id, type,
+      // cardId } (l'autre carte, du même projet ; le téléphone cache celles
+      // vers une carte supprimée)
+      relations: relationsOf?.get(card.id) ?? [],
     };
   }
 
@@ -641,7 +681,66 @@ export function createProjectService(ctx, { OpError }) {
       if (!photosOf.has(row.card_id)) photosOf.set(row.card_id, []);
       photosOf.get(row.card_id).push(row);
     }
-    return { labelsOf, assigneesOf, linksOf, photosOf };
+    // Relations des cartes : chacune vue depuis ses deux cartes (seulement
+    // entre cartes de ce projet)
+    const relationsOf = new Map();
+    const cardsHere = new Set(q.projectCardIds.all(projectId));
+    for (const row of q.projectRelations.all(projectId)) {
+      if (!cardsHere.has(row.from_card) || !cardsHere.has(row.to_card)) continue;
+      for (const cardId of [row.from_card, row.to_card]) {
+        const seen = relationSeenFrom(relationOut(row), cardId);
+        if (!relationsOf.has(cardId)) relationsOf.set(cardId, []);
+        relationsOf.get(cardId).push({ id: row.id, type: seen.type, cardId: seen.otherId });
+      }
+    }
+    return { labelsOf, assigneesOf, linksOf, photosOf, relationsOf };
+  }
+
+  // --- Relations entre cartes (migration 74) ---
+
+  // Ligne de la base -> forme des règles partagées ({ id, from, to, kind })
+  const relationOut = (row) => ({ id: row.id, from: row.from_card, to: row.to_card, kind: row.kind });
+
+  // Type demandé (vu depuis la carte de l'opération)
+  function relationTypeOf(value) {
+    if (!isRelationType(value)) throw new OpError(400, 'ops.typeRelationInvalide');
+    return value;
+  }
+
+  // L'autre carte : présente, du MÊME projet ; sinon 404 comme une carte inconnue
+  function otherCardOf(project, value) {
+    const card = q.card.get(requireUuid(value));
+    if (!card || card.project_id !== project.id || card.deleted_at) throw new OpError(404, CARD_NOT_FOUND);
+    return card;
+  }
+
+  // Refus des règles partagées (relationProblem) : 400, ou 409 si les deux
+  // cartes sont déjà reliées
+  function checkRelation(project, next, exceptId = null) {
+    const live = new Set(q.liveCardIds.all(project.id));
+    const problem = relationProblem(q.projectRelations.all(project.id).map(relationOut), next, { exceptId, isLive: (id) => live.has(id) });
+    if (problem) throw new OpError(problem === 'ops.relationExisteDeja' ? 409 : 400, problem, { max: RELATIONS_PER_CARD_MAX });
+  }
+
+  // Une relation de CETTE carte (d'une autre carte, ou inconnue : 404)
+  function relationOf(card, relationId) {
+    const row = q.relation.get(requireUuid(relationId));
+    const seen = row ? relationSeenFrom(relationOut(row), card.id) : null;
+    if (!seen) throw new OpError(404, RELATION_NOT_FOUND);
+    return { row, seen };
+  }
+
+  // Après un changement : les deux cartes changent (synchronisation), une
+  // ligne d'historique sur chacune (le type vu depuis elle et l'autre carte)
+  function relationWritten(row, user, eventType, source, now) {
+    const out = relationOut(row);
+    for (const cardId of [out.from, out.to]) {
+      const card = q.card.get(cardId);
+      if (!card) continue;
+      if (!card.deleted_at) q.touchCard.run(now, user.id, card.id);
+      const seen = relationSeenFrom(out, cardId);
+      logEvent(card, user, eventType, { relation: seen.type, card: seen.otherId }, source);
+    }
   }
 
   // --- Vérification des champs ---
@@ -1165,7 +1264,17 @@ export function createProjectService(ctx, { OpError }) {
       if ((card.due_done === 1) === op.done) return {};
       const now = nowIso();
       q.setDone.run(Number(op.done), op.done ? now : null, now, user.id, card.id);
-      cardActivity(op.done ? 'done' : 'undone', card, user, logEvent(card, user, op.done ? 'done' : 'undone', {}, meta.source));
+      const eventId = logEvent(card, user, op.done ? 'done' : 'undone', {}, meta.source);
+      cardActivity(op.done ? 'done' : 'undone', card, user, eventId);
+      // Relations : une carte que celle-ci bloquait, présente et pas faite,
+      // n'est plus bloquée par aucune carte : ceux qui la suivent sont prévenus
+      if (op.done) {
+        for (const blockedId of q.blockedCards.all(card.id)) {
+          const blocked = q.card.get(blockedId);
+          if (!blocked || blocked.deleted_at || blocked.project_id !== project.id || (blocked.due_done === 1 && blocked.due_date)) continue;
+          if (q.blockersLeft.get(blocked.id) === 0) cardActivity('unblocked', blocked, user, eventId, { fromCardId: card.id });
+        }
+      }
       changedForProject(project);
       return {};
     },
@@ -1437,6 +1546,64 @@ export function createProjectService(ctx, { OpError }) {
         }
       });
       q.touchCard.run(nowIso(), user.id, card.id);
+      changedForProject(project);
+      return {};
+    },
+
+    // --- Relations entre cartes (migration 74) ---
+    // relation : le type vu depuis cardId ('blockedBy', 'blocks', 'subcard',
+    // 'parent', 'related') ; otherCardId : l'autre carte, présente, du même
+    // projet. Droit de modifier la carte cardId.
+
+    // Ajouter (relationId choisi par le téléphone, hors ligne ; rejouée :
+    // rien ne change)
+    'relation.create'(user, op, meta) {
+      const { card, project, role, can } = cardFor(user, op.cardId, { projectId: op.projectId });
+      if (!can.edit) throw cardDenied(role, CARD_EDIT_OWN);
+      const id = requireUuid(op.relationId);
+      const type = relationTypeOf(op.relation);
+      const other = otherCardOf(project, op.otherCardId);
+      const next = relationRow(type, card.id, other.id);
+      const existing = q.relation.get(id);
+      if (existing) {
+        if (existing.from_card === next.from && existing.to_card === next.to && existing.kind === next.kind) return {};
+        throw new OpError(409, 'ops.relationExisteDeja');
+      }
+      checkRelation(project, next);
+      const now = nowIso();
+      q.insertRelation.run(id, project.id, next.from, next.to, next.kind, user.id, now, now);
+      relationWritten(q.relation.get(id), user, 'relate', meta.source, now);
+      changedForProject(project);
+      return {};
+    },
+
+    // Changer le type d'une relation de cette carte (même autre carte)
+    'relation.update'(user, op, meta) {
+      const { card, project, role, can } = cardFor(user, op.cardId, { projectId: op.projectId });
+      if (!can.edit) throw cardDenied(role, CARD_EDIT_OWN);
+      const { row, seen } = relationOf(card, op.relationId);
+      const type = relationTypeOf(op.relation);
+      otherCardOf(project, seen.otherId); // l'autre carte supprimée : la relation est cachée
+      if (type === seen.type) return {};
+      const next = relationRow(type, card.id, seen.otherId);
+      checkRelation(project, next, row.id);
+      const now = nowIso();
+      q.updateRelation.run(next.from, next.to, next.kind, now, row.id);
+      relationWritten(q.relation.get(row.id), user, 'relate', meta.source, now);
+      changedForProject(project);
+      return {};
+    },
+
+    // Retirer (aucune carte n'est supprimée ; déjà retirée : rien ne change)
+    'relation.delete'(user, op, meta) {
+      const { card, project, role, can } = cardFor(user, op.cardId, { projectId: op.projectId });
+      if (!can.edit) throw cardDenied(role, CARD_EDIT_OWN);
+      const id = requireUuid(op.relationId);
+      if (!q.relation.get(id)) return {};
+      const { row } = relationOf(card, id);
+      const now = nowIso();
+      q.deleteRelation.run(row.id);
+      relationWritten(row, user, 'unrelate', meta.source, now);
       changedForProject(project);
       return {};
     },
@@ -1749,6 +1916,7 @@ export function createProjectService(ctx, { OpError }) {
       for (const value of cardIds) {
         const card = q.projectCard.get(value.toLowerCase(), project.id);
         if (!card || !card.deleted_at) continue;
+        q.touchPartners.run({ now: nowIso(), cardId: card.id }); // ses relations partent avec elle
         q.eraseCard.run(card.id);
         purged += 1;
       }
@@ -1888,6 +2056,14 @@ export function createProjectService(ctx, { OpError }) {
           params.label = text(p.name, 30);
           params.color = typeof p.color === 'string' && /^[a-z]{2,10}$/.test(p.color) ? p.color : null;
           break;
+        // Relation : son type (vu depuis cette carte) et l'autre carte,
+        // seulement si elle est de ce projet (le téléphone y lit son titre)
+        case 'relate': case 'unrelate': {
+          params.relation = RELATION_TYPES.includes(p.relation) ? p.relation : null;
+          const other = isUuid(p.card) ? q.card.get(p.card) : null;
+          params.card = other && other.project_id === project.id ? other.id : null;
+          break;
+        }
         default:
       }
       return {
@@ -2004,6 +2180,8 @@ export function createProjectService(ctx, { OpError }) {
     const limit = purgeLimit();
     const projects = db.prepare('DELETE FROM projects WHERE deleted_at IS NOT NULL AND deleted_at < ?').run(limit).changes;
     const touchedProjects = db.prepare('SELECT DISTINCT project_id FROM cards WHERE deleted_at IS NOT NULL AND deleted_at < ?').pluck().all(limit);
+    // Cartes reliées à celles qui vont être effacées : elles changent
+    q.touchExpiredPartners.run({ now: nowIso(), limit });
     const cards = db.prepare('DELETE FROM cards WHERE deleted_at IS NOT NULL AND deleted_at < ?').run(limit).changes;
     // Commentaires supprimés (texte déjà effacé) : la ligne part après 30 jours
     db.prepare('DELETE FROM card_comments WHERE deleted_at IS NOT NULL AND deleted_at < ?').run(limit);

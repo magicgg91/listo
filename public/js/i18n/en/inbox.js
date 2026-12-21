@@ -37,6 +37,8 @@ export default {
   'inbox.carte.modifie.sansTitre': { one: '{people} changed a card', other: '{people} changed a card' },
   'inbox.carte.deplace': { one: '{people} moved “{card}” to “{column}”', other: '{people} moved “{card}” to “{column}”' },
   'inbox.carte.faite': { one: '{people} marked “{card}” as done', other: '{people} marked “{card}” as done' },
+  'inbox.carte.debloquee': '“{card}” is no longer blocked',
+  'inbox.carte.debloquee.sansTitre': 'A card is no longer blocked',
   'inbox.carte.uneCarte': 'A card',
   'inbox.projet.partage': '{actor} shared the project “{project}” with you',
   'inbox.projet.partage.sansNom': '{actor} shared a project with you',

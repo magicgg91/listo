@@ -23,8 +23,8 @@
 // list_projects, read_project, read_card (lecture) ; create_project,
 // update_project, trash_project, create_columns, update_columns,
 // delete_column, create_labels, update_labels, delete_label, create_cards,
-// update_cards, move_cards, add_comments, delete_cards (écriture ; jamais
-// d'effacement définitif ni de partage).
+// update_cards, move_cards, add_comments, delete_cards, set_relations
+// (écriture ; jamais d'effacement définitif ni de partage).
 // Agenda (étape 3 du cadrage docs/cadrage-agenda.md, server/mcp-agenda.js) :
 // list_events, read_event (lecture) ; create_event, update_event,
 // delete_event (écriture ; corbeille seulement, jamais de partage).

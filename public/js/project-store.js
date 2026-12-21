@@ -17,6 +17,7 @@ import {
   isColumnColor, DEFAULT_COLUMN_COLOR, COLUMNS_MAX, PROJECT_LABELS_MAX,
   cleanCardDue, isCardPriority, cleanDescription, cleanLinkUrl, cleanLinkTitle, LINKS_PER_CARD_MAX, PHOTOS_PER_CARD_MAX,
   cleanComment, commentRights, followsCard, COMMENTS_PER_CARD_MAX, deadlinesOn,
+  isRelationType, relationRow, relationSeenFrom, relationProblem,
 } from './projects.js';
 import { DEFAULT_LABEL_COLOR } from './labels.js';
 import { setTaskAt } from './note-format.js';
@@ -186,6 +187,7 @@ export const PROJECT_OP_TYPES = [
   'card.create', 'card.update', 'card.move', 'card.delete', 'card.restore', 'card.duplicate', 'card.labels', 'card.assign',
   'card.done', 'card.describe', 'card.task', 'link.create', 'link.update', 'link.delete', 'photo.delete',
   'comment.create', 'comment.update', 'comment.delete', 'card.follow',
+  'relation.create', 'relation.update', 'relation.delete',
 ];
 
 // --- Photos d'une carte (migration 60) ---
@@ -411,7 +413,7 @@ export function applyProjectOp(state, op, { user, now }) {
 // Détails d'une carte neuve (étape 2)
 const EMPTY_DETAILS = {
   description: '', descriptionVersion: 1, descriptionByMe: false, descriptionByName: null, descriptionAt: null,
-  priority: 'normal', dueDate: null, dueTime: null, reminders: [], done: false, doneAt: null, links: [],
+  priority: 'normal', dueDate: null, dueTime: null, reminders: [], done: false, doneAt: null, links: [], relations: [],
 };
 
 // Opérations sur une carte existante
@@ -538,6 +540,7 @@ function applyCardOp(state, op, { user, me, now }) {
         descriptionAt: card.description ? now : null, done: false, doneAt: null,
         links: (card.links ?? []).map((link) => ({ ...link, id: op.linkIds?.[link.id] ?? link.id })),
         photos: [], // les photos ne sont pas copiées (comme le serveur)
+        relations: [], // ni les relations
       });
       state.projects.set(project.id, { ...project, cardIds: [...(project.cardIds ?? []), op.newCardId] });
       return;
@@ -574,6 +577,32 @@ function applyCardOp(state, op, { user, me, now }) {
       state.cardComments.set(comment.id, { ...comment, text: '', deletedAt: now, updatedAt: now });
       return;
     }
+    // Relations (migration 74) : sur les deux cartes, mêmes règles que le
+    // serveur (relationProblem)
+    case 'relation.create': {
+      const other = state.cards.get(op.otherCardId);
+      if (card.deletedAt || !can.edit || !isRelationType(op.relation) || !other || other.deletedAt || other.projectId !== card.projectId) return;
+      const next = { id: op.relationId, ...relationRow(op.relation, card.id, other.id) };
+      if (relationProblem(projectRelationRows(state, project.id), next, { isLive: liveIn(state) })) return;
+      writeRelation(state, next, { user, now });
+      return;
+    }
+    case 'relation.update': {
+      const found = (card.relations ?? []).find((relation) => relation.id === op.relationId);
+      const other = found ? state.cards.get(found.cardId) : null;
+      if (card.deletedAt || !can.edit || !found || !isRelationType(op.relation) || !other || other.deletedAt || found.type === op.relation) return;
+      const next = { id: found.id, ...relationRow(op.relation, card.id, other.id) };
+      if (relationProblem(projectRelationRows(state, project.id), next, { exceptId: found.id, isLive: liveIn(state) })) return;
+      dropRelation(state, found.id, card.id, found.cardId, { user, now });
+      writeRelation(state, next, { user, now });
+      return;
+    }
+    case 'relation.delete': {
+      const found = (card.relations ?? []).find((relation) => relation.id === op.relationId);
+      if (card.deletedAt || !can.edit || !found) return;
+      dropRelation(state, found.id, card.id, found.cardId, { user, now });
+      return;
+    }
     // « Suivre » / « Ne plus suivre » : mon choix, tous les rôles
     case 'card.follow': {
       if (typeof op.following === 'boolean') state.cardFollows.set(card.id, op.following);
@@ -588,5 +617,42 @@ function applyCardOp(state, op, { user, me, now }) {
       return;
     }
     default:
+  }
+}
+
+// --- Relations entre cartes (migration 74) ---
+
+// Relations d'un projet, une fois chacune, dans la forme des règles
+// partagées ({ id, from, to, kind }), relues sur ses cartes
+export function projectRelationRows(state, projectId) {
+  const rows = new Map();
+  for (const card of state.cards.values()) {
+    if (card.projectId !== projectId) continue;
+    for (const relation of card.relations ?? []) {
+      if (!rows.has(relation.id)) rows.set(relation.id, { id: relation.id, ...relationRow(relation.type, card.id, relation.cardId) });
+    }
+  }
+  return [...rows.values()];
+}
+const liveIn = (state) => (id) => {
+  const card = state.cards.get(id);
+  return Boolean(card) && !card.deletedAt;
+};
+
+// La relation row écrite sur ses deux cartes (chacune la voit depuis elle)
+function writeRelation(state, row, { user, now }) {
+  for (const cardId of [row.from, row.to]) {
+    const card = state.cards.get(cardId);
+    if (!card) continue;
+    const seen = relationSeenFrom(row, cardId);
+    const relations = (card.relations ?? []).filter((relation) => relation.id !== row.id);
+    state.cards.set(cardId, { ...card, relations: [...relations, { id: row.id, type: seen.type, cardId: seen.otherId }], updatedAt: now, updatedByName: user?.displayName ?? null });
+  }
+}
+function dropRelation(state, id, cardId, otherId, { user, now }) {
+  for (const which of [cardId, otherId]) {
+    const card = state.cards.get(which);
+    if (!card) continue;
+    state.cards.set(which, { ...card, relations: (card.relations ?? []).filter((relation) => relation.id !== id), updatedAt: now, updatedByName: user?.displayName ?? null });
   }
 }

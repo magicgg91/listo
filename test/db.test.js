@@ -35,6 +35,7 @@ const TABLES = [
   'card_comments', 'card_follows', // commentaires et cartes suivies (migration 45)
   'card_photos', // photos des cartes (migration 60)
   'note_photos', // photos des notes (migration 73)
+  'card_relations', // relations entre cartes (migration 74)
   'oidc_settings', // connexion par un fournisseur d'identité réglée par l'Admin (migration 61)
   // rendez-vous de l'Agenda (migration 55)
   'appointments', 'appointment_members', 'appointment_exceptions', 'appointment_user_state', 'appointment_reminders',

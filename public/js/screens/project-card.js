@@ -65,7 +65,7 @@ import { cleanReminders, withoutTimeRules, remindersSummary } from '../reminders
 import { remindersField, customReminderPanel, inlineCustomBox } from './reminders-field.js';
 import {
   projectRights, cleanCardTitle, cleanLinkUrl, cleanLinkTitle, assignableRole, isCardPriority, CARD_PRIORITIES, deadlinesOn,
-  CARD_TITLE_MAX, LABELS_PER_CARD_MAX, ASSIGNEES_MAX, LINKS_PER_CARD_MAX, LINK_TITLE_MAX, LINK_URL_MAX, PHOTOS_PER_CARD_MAX,
+  CARD_TITLE_MAX, LABELS_PER_CARD_MAX, ASSIGNEES_MAX, LINKS_PER_CARD_MAX, LINK_TITLE_MAX, LINK_URL_MAX, PHOTOS_PER_CARD_MAX, blockedBy,
 } from '../projects.js';
 import * as projectActions from '../project-actions.js';
 import { singleKeysOn, keycap } from '../shortcuts.js';
@@ -75,6 +75,7 @@ import { openLabelSheet } from './project-settings.js';
 import { cardDescription } from './card-description.js';
 import { cardActivity } from './card-activity.js';
 import { cardAttachmentsPart } from './card-photos.js';
+import { cardRelationsPart } from './card-relations.js';
 import { pasteKind, appendedDescription, pasteInField } from '../card-paste.js';
 import { uuid } from '../api.js';
 import { inboxRowsFor, ownRemindersOf } from '../store.js';
@@ -384,6 +385,14 @@ function dueForm(start, { onDone, customBox = null }) {
 
 // Feuille « Échéance » (téléphone ; sur ordinateur, hors de la fenêtre
 // d'une carte)
+// Case « Fait » : cochée même si la carte est encore bloquée (relations :
+// une information), avec un message qui le dit
+function markDone(card, done) {
+  const message = done ? projectActions.stillBlockedText(projectActions.blockingCards(card.id)) : null;
+  projectActions.setCardDone(card.id, done);
+  if (message) toast(message);
+}
+
 export function openDueSheet(cardId) {
   const start = foundCard(cardId);
   if (!start || !rightsOn(start.card, start.project).edit || !deadlinesOn(start.project)) return null;
@@ -419,14 +428,17 @@ function dueValue(card, project, edit = null) {
   const done = Boolean(card.done);
   const tickBox = h('span', { class: `tick${done ? ' is-on' : ''}`, 'aria-hidden': 'true' }, done ? icon('check') : null);
   const doneBox = can
-    ? h('button', { class: 'kdone', type: 'button', role: 'checkbox', 'aria-checked': String(done), onClick: () => projectActions.setCardDone(card.id, !done) }, tickBox, t('projets.echeance.fait'))
+    ? h('button', { class: 'kdone', type: 'button', role: 'checkbox', 'aria-checked': String(done), onClick: () => markDone(card, !done) }, tickBox, t('projets.echeance.fait'))
     : h('span', { class: 'kdone', role: 'checkbox', 'aria-checked': String(done), 'aria-disabled': 'true' }, tickBox, t('projets.echeance.fait'));
   const chip = h('span', { class: `due due--${due.state}` }, icon(due.icon), due.when);
   const date = can
     ? h('button', { class: 'kdue__date', type: 'button', ...popup, 'aria-label': t('projets.echeance.modifier.lu', { label: due.label }), onClick: open }, chip)
     : h('span', { class: 'kdue__date', role: 'img', 'aria-label': due.label }, chip);
   // Rappels : « Rappels la veille et à l'heure » (peut passer à la ligne)
-  return h('div', { class: 'kdue' }, doneBox, date,
+  // « Bloquée » (relations) : une carte qui la bloque n'est pas faite
+  const blocked = blockedBy(card, (id) => app.data.cards.get(id), project).length
+    ? h('span', { class: 'kblocked' }, icon('lock'), t('projets.relations.bloquee')) : null;
+  return h('div', { class: 'kdue' }, doneBox, date, blocked,
     card.reminders?.length
       ? h('span', { class: 'kdue__remind' }, icon('bell', 'icon--sm'), remindersSummary(card.reminders, { capital: true })) : null);
 }
@@ -691,6 +703,8 @@ export function renderProjectCard(projectId, cardId, onLeave) {
   const fields = h('div', { class: 'group kfields' });
   // Pièces jointes (photos et liens) : juste après la description
   const attachments = cardAttachmentsPart({ getFound: found, links: LINK_ACTIONS });
+  // Relations (migration 74) : juste après les pièces jointes
+  const relations = cardRelationsPart({ getFound: found, openCard: (id) => navigate('projectCard', { id: projectId, cardId: id }) });
   const activity = cardActivity({ cardId, getFound: found, pc: false });
   onLeave(activity.stop);
   let built = false;
@@ -725,6 +739,7 @@ export function renderProjectCard(projectId, cardId, onLeave) {
       phoneField('tag', t('projets.etiquettes'), labelsValue(card, project)),
       project.priorityEnabled ? phoneField('flag', t('projets.priorite'), priorityValue(card, project)) : null);
     attachments.draw();
+    relations.draw();
     description.draw();
     activity.draw();
     scroll.classList.toggle('scroll--under-dock', !activity.compose.hidden);
@@ -732,7 +747,7 @@ export function renderProjectCard(projectId, cardId, onLeave) {
     // La description reste le même élément (pas redessinée pendant la saisie)
     if (!built) {
       built = true;
-      replace(body, title.el, head, fields, description.el, attachments.el, activity.el);
+      replace(body, title.el, head, fields, description.el, attachments.el, relations.el, activity.el);
     }
   };
   const idle = drawWhenIdle(body, draw);
@@ -786,6 +801,14 @@ export function openProjectCardPanel(projectId, cardId) {
   const sub = h('p', { class: 'kdialog__sub' });
   const readonly = h('div', {});
   const attachments = cardAttachmentsPart({ getFound: found, links: LINK_ACTIONS });
+  // Relations : l'autre carte s'ouvre à la place de celle-ci
+  const relations = cardRelationsPart({
+    getFound: found,
+    openCard: (id) => {
+      navigate('projectCard', { id: projectId, cardId: id });
+      close();
+    },
+  });
   const activity = cardActivity({ cardId, getFound: found, pc: true });
   let dialogEl = null;
   leaving.push(activity.stop);
@@ -849,12 +872,13 @@ export function openProjectCardPanel(projectId, cardId) {
     sub.textContent = wherePhrase(card, project);
     replace(readonly, readOnlyNote(card, project));
     attachments.draw();
+    relations.draw();
     description.draw();
     activity.draw();
     markCardRead(card);
     if (!built) {
       built = true;
-      replace(main, title.el, sub, readonly, description.el, attachments.el, activity.el);
+      replace(main, title.el, sub, readonly, description.el, attachments.el, relations.el, activity.el);
     }
     const section = (text) => h('h2', { class: 'kc__section' }, text);
     const actions = [
@@ -937,8 +961,9 @@ export function openProjectCardPanel(projectId, cardId) {
     },
   });
   close = panel.close;
-  // Échap : d'abord « Personnalisé… », puis le formulaire ouvert, puis la carte
-  panel.setBack(() => customBox?.close() || closeEditor(true));
+  // Échap : d'abord « Personnalisé… », puis le formulaire ouvert (colonne
+  // de droite, puis Relations), puis la carte
+  panel.setBack(() => customBox?.close() || closeEditor(true) || relations.back());
   draw();
   return panel;
 

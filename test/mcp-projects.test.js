@@ -117,7 +117,7 @@ async function family(t) {
   await one('lea', { type: 'list.create', listId, name: 'Courses', listType: 'shopping' });
   const card = (id) => app.db.prepare('SELECT * FROM cards WHERE id = ?').get(id);
   const countCards = () => app.db.prepare('SELECT COUNT(*) FROM cards WHERE project_id = ?').pluck().get(projectId);
-  const snapshot = () => JSON.stringify(['projects', 'project_columns', 'project_labels', 'cards', 'card_labels', 'card_assignees', 'card_links', 'card_comments', 'project_members']
+  const snapshot = () => JSON.stringify(['projects', 'project_columns', 'project_labels', 'cards', 'card_labels', 'card_assignees', 'card_links', 'card_comments', 'project_members', 'card_relations']
     .map((table) => app.db.prepare(`SELECT * FROM ${table} ORDER BY 1`).all()));
   const inbox = async (who) => (await people[who].client.get('/api/inbox')).body.rows.filter((row) => row.category !== 'sharing').map((row) => ({ ...row, text: plain(row.text) }));
   const tick = async () => {
@@ -135,7 +135,7 @@ test('outils des projets : les dix-sept de la section 12.2 et les deux des photo
   const { tools } = (await c.rpc('tools/list')).body.result;
   const mine = tools.filter((tool) => PROJECT_TOOL_NAMES.includes(tool.name));
   assert.deepEqual(mine.map((tool) => tool.name), PROJECT_TOOL_NAMES);
-  assert.equal(PROJECT_TOOLS.length, 19);
+  assert.equal(PROJECT_TOOLS.length, 20);
   for (const tool of mine) {
     assert.equal(tool.annotations.readOnlyHint, READ_TOOLS.includes(tool.name), tool.name);
     assert.equal(tool.annotations.openWorldHint, false);
@@ -167,6 +167,7 @@ test('ordre des contrôles : projets coupés (tous les outils, aux deux niveaux,
     create_cards: { project_id: f.projectId, cards: [{ column: 'Idées', title: 'Nouvelle' }] }, update_cards: { cards: [{ card_id: f.cards.lea, title: 'Autre' }] },
     move_cards: { moves: [{ card_id: f.cards.lea, column: 'Relecture' }] }, add_comments: { comments: [{ card_id: f.cards.lea, text: 'Vu' }] },
     delete_cards: { card_ids: [f.cards.lea] },
+    set_relations: { relations: [{ card_id: f.cards.lea, other_card_id: f.cards.hugo, type: 'related' }] },
   };
   assert.deepEqual(Object.keys(args), PROJECT_TOOL_NAMES);
   const before = f.snapshot();
@@ -216,7 +217,7 @@ test('list_projects, read_project, read_card : quatre rôles, champ par champ, s
     assert.deepEqual(read.labels, [{ id: f.securite, name: 'Sécurité', color: 'red' }]);
     assert.equal(read.total, 3);
     for (const card of read.cards) {
-      assert.deepEqual(Object.keys(card).sort(), ['assignees', 'can_delete', 'can_edit', 'column', 'comment_count', 'due', 'id', 'labels', 'link_count', 'position', 'tasks', 'title', 'updated_at']);
+      assert.deepEqual(Object.keys(card).sort(), ['assignees', 'can_delete', 'can_edit', 'column', 'comment_count', 'due', 'id', 'labels', 'link_count', 'position', 'relations', 'tasks', 'title', 'updated_at']);
     }
     const byId = Object.fromEntries(read.cards.map((card) => [card.id, card]));
     assert.deepEqual(byId[f.cards.lea].tasks, { done: 1, total: 2 });
@@ -232,7 +233,7 @@ test('list_projects, read_project, read_card : quatre rôles, champ par champ, s
     };
     assert.deepEqual(rights, expected[who], who);
     const full = data(await c.tool('read_card', { card_id: f.cards.lea })).card;
-    assert.deepEqual(Object.keys(full).sort(), ['assignees', 'can_delete', 'can_edit', 'column', 'comment_count', 'comments', 'comments_truncated', 'created_at', 'created_by', 'description', 'description_version', 'due', 'id', 'labels', 'links', 'photos', 'project', 'tasks', 'title', 'updated_at']);
+    assert.deepEqual(Object.keys(full).sort(), ['assignees', 'blocked', 'can_delete', 'can_edit', 'column', 'comment_count', 'comments', 'comments_truncated', 'created_at', 'created_by', 'description', 'description_version', 'due', 'id', 'labels', 'links', 'photos', 'project', 'relations', 'tasks', 'title', 'updated_at']);
     assert.deepEqual(full.photos.map((photo) => Object.keys(photo).sort()), [['added_at', 'added_by', 'bytes', 'height', 'id', 'width']]);
     assert.equal(full.photos[0].added_by, 'Léa');
     assert.equal(full.description, `${SECRET}\n- [x] relire\n- [ ] publier`);
@@ -639,6 +640,68 @@ test('delete_cards : vers les « Cartes supprimées » seulement ; Contributeur 
   assert.equal((await f.one('hugo', { type: 'card.restore', projectId: f.projectId, cardId: f.cards.hugo })).status, 200);
   assert.equal(f.card(f.cards.hugo).deleted_at, null);
   assert.equal(f.app.db.prepare('SELECT COUNT(*) FROM cards').pluck().get(), 3, 'rien d\'effacé pour de bon');
+});
+
+// --- Relations (migration 74) ---
+
+test('set_relations : ajouter, changer, retirer par paire ; droits de modifier la carte ; règles (boucle, parente, même carte, autre projet) refusent tout l\'appel ; read_project, read_card et historique', async (t) => {
+  const f = await family(t);
+  const hugo = await f.as('hugo');
+  const lea = await f.as('lea');
+  const before = f.snapshot();
+  // Contributeur : seulement depuis une carte qu'il peut modifier ; lot mêlé refusé entier
+  assert.match(toolError(await hugo.tool('set_relations', { relations: [
+    { card_id: f.cards.hugo, other_card_id: f.cards.assigned, type: 'blocks' },
+    { card_id: f.cards.lea, other_card_id: f.cards.hugo, type: 'related' },
+  ] })), /Vous ne pouvez modifier que les cartes/);
+  assert.match(toolError(await (await f.as('marc')).tool('set_relations', { relations: [{ card_id: f.cards.hugo, other_card_id: f.cards.lea, type: 'related' }] })), /lecture seule/);
+  for (const who of ['paul', 'gabriel']) assert.equal(toolError(await (await f.as(who)).tool('set_relations', { relations: [{ card_id: f.cards.hugo, other_card_id: f.cards.lea, type: 'related' }] })), CARD_NOT_FOUND);
+  // Règles : même carte, carte inconnue, boucle dans le même appel, paire en double
+  assert.match(toolError(await lea.tool('set_relations', { relations: [{ card_id: f.cards.lea, other_card_id: f.cards.lea, type: 'related' }] })), /reliée à elle-même/);
+  assert.match(toolError(await lea.tool('set_relations', { relations: [{ card_id: f.cards.lea, other_card_id: uuid(), type: 'related' }] })), /other_card_id : Carte introuvable/);
+  assert.match(toolError(await lea.tool('set_relations', { relations: [
+    { card_id: f.cards.lea, other_card_id: f.cards.hugo, type: 'blocks' },
+    { card_id: f.cards.hugo, other_card_id: f.cards.assigned, type: 'blocks' },
+    { card_id: f.cards.assigned, other_card_id: f.cards.lea, type: 'blocks' },
+  ] })), /boucle/);
+  assert.match(toolError(await lea.tool('set_relations', { relations: [
+    { card_id: f.cards.lea, other_card_id: f.cards.hugo, type: 'subcard' },
+    { card_id: f.cards.assigned, other_card_id: f.cards.hugo, type: 'subcard' },
+  ] })), /déjà une carte parente/);
+  assert.equal(rpcError(await lea.tool('set_relations', { relations: [{ card_id: f.cards.lea, other_card_id: f.cards.hugo, type: 'blockedBy' }] })).code, -32602);
+  assert.equal(f.snapshot(), before, 'rien n\'a été écrit');
+  // Ajouter : Hugo bloque la carte de Léa ; la carte attribuée est une sous-carte de celle de Léa
+  assert.deepEqual(data(await hugo.tool('set_relations', { relations: [{ card_id: f.cards.hugo, other_card_id: f.cards.lea, type: 'blocks' }] })).added, 1);
+  assert.deepEqual(data(await lea.tool('set_relations', { relations: [
+    { card_id: f.cards.lea, other_card_id: f.cards.assigned, type: 'subcard' },
+    { card_id: f.cards.lea, other_card_id: f.cards.hugo, type: 'blocked_by' },
+  ] })), {
+    results: [
+      { card_id: f.cards.lea, other_card_id: f.cards.assigned, type: 'subcard', status: 'added' },
+      { card_id: f.cards.lea, other_card_id: f.cards.hugo, type: 'blocked_by', status: 'unchanged' },
+    ],
+    added: 1, changed: 0, removed: 0, unchanged: 1,
+  });
+  // Lecture : read_project (type et card_id), read_card (titre, colonne, faite, bloquée)
+  const cards = data(await lea.tool('read_project', { project_id: f.projectId })).cards;
+  assert.deepEqual(cards.find((c) => c.id === f.cards.lea).relations.sort((a, b) => a.type.localeCompare(b.type)), [
+    { type: 'blocked_by', card_id: f.cards.hugo }, { type: 'subcard', card_id: f.cards.assigned },
+  ]);
+  assert.deepEqual(cards.find((c) => c.id === f.cards.assigned).relations, [{ type: 'parent', card_id: f.cards.lea }]);
+  const read = data(await lea.tool('read_card', { card_id: f.cards.lea, history: true })).card;
+  assert.deepEqual(read.relations.find((r) => r.type === 'blocked_by'), { type: 'blocked_by', card_id: f.cards.hugo, title: 'Carte de Hugo', column: 'Idées', done: false });
+  assert.equal(read.blocked, true);
+  assert.ok(read.history.some((line) => /bloquée par «\sCarte de Hugo/.test(line.text)), JSON.stringify(read.history));
+  assert.ok(read.history.some((line) => /sous-carte «\sAttribuée à Hugo/.test(line.text)), JSON.stringify(read.history));
+  // Changer le type, puis retirer ; une carte supprimée cache la relation
+  assert.equal(data(await lea.tool('set_relations', { relations: [{ card_id: f.cards.assigned, other_card_id: f.cards.lea, type: 'related' }] })).changed, 1);
+  assert.deepEqual(data(await lea.tool('read_card', { card_id: f.cards.assigned })).card.relations.map((r) => r.type), ['related']);
+  assert.equal(data(await lea.tool('set_relations', { relations: [{ card_id: f.cards.lea, other_card_id: f.cards.assigned, type: null }] })).removed, 1);
+  assert.equal(data(await lea.tool('set_relations', { relations: [{ card_id: f.cards.lea, other_card_id: f.cards.assigned, type: null }] })).unchanged, 1);
+  assert.equal(data(await lea.tool('delete_cards', { card_ids: [f.cards.hugo] })).deleted, 1);
+  assert.deepEqual(data(await lea.tool('read_card', { card_id: f.cards.lea })).card.relations, []);
+  assert.equal(f.app.db.prepare('SELECT COUNT(*) FROM card_relations').pluck().get(), 1, 'gardée, cachée tant que la carte est supprimée');
+  assert.equal(f.app.db.prepare("SELECT source FROM card_events WHERE card_id = ? AND type = 'relate' ORDER BY id DESC").pluck().get(f.cards.lea), 'mcp');
 });
 
 // --- Commentaires ---

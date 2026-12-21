@@ -1689,7 +1689,64 @@ export const MIGRATIONS = [
      bytes      INTEGER NOT NULL CHECK (bytes BETWEEN 1 AND 5242880)
    );
    CREATE INDEX note_photos_note ON note_photos(note_id, created_at);`,
+
+  // Migration 74 (21 décembre 2026, décisions du propriétaire, maquettes
+  // design/relations) : relations entre cartes. card_relations : une ligne
+  // par relation, de from_card vers to_card ('blocks' : from bloque to ;
+  // 'parent' : from est la carte parente de to ; 'related' : liées) ;
+  // identifiant choisi par le téléphone (hors ligne). Une seule relation
+  // entre deux cartes, quel que soit le sens (index sur la paire). Effacée
+  // avec l'une ou l'autre carte (CASCADE). project_id : le projet de
+  // from_card ; les deux cartes sont aujourd'hui du même projet (vérifié
+  // par server/projects.js), la table accepte déjà deux projets (plus tard).
+  // card_events recréée pour accepter 'relate' et 'unrelate' (voir
+  // cardEventsRelationsMigration).
+  (db) => {
+    db.exec(`
+      CREATE TABLE card_relations (
+        id         TEXT    PRIMARY KEY,
+        project_id TEXT    NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        from_card  TEXT    NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+        to_card    TEXT    NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+        kind       TEXT    NOT NULL CHECK (kind IN ('blocks', 'parent', 'related')),
+        created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        created_at TEXT    NOT NULL,
+        updated_at TEXT    NOT NULL,
+        CHECK (from_card <> to_card)
+      );
+      CREATE UNIQUE INDEX card_relations_pair ON card_relations(min(from_card, to_card), max(from_card, to_card));
+      CREATE INDEX card_relations_from ON card_relations(from_card);
+      CREATE INDEX card_relations_to ON card_relations(to_card);
+      CREATE INDEX card_relations_project ON card_relations(project_id);
+    `);
+    cardEventsRelationsMigration(db);
+  },
 ];
+
+// Migration 74 : la table card_events recréée pour accepter les types
+// 'relate' et 'unrelate' (comme la migration 60 : copie des lignes,
+// numéros gardés, ancienne table effacée, nouvelle renommée, index refaits).
+export function cardEventsRelationsMigration(db) {
+  db.exec(`
+    CREATE TABLE card_events_new (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      project_id TEXT    NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      card_id    TEXT    NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+      user_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      type       TEXT    NOT NULL CHECK (type IN ('create', 'move', 'rename', 'describe', 'task', 'assign', 'unassign', 'due', 'done', 'undone',
+                   'label', 'unlabel', 'link', 'unlink', 'comment', 'delete', 'restore', 'duplicate', 'photo', 'unphoto', 'relate', 'unrelate')),
+      params     TEXT    NOT NULL DEFAULT '{}' CHECK (length(params) <= 2000),
+      source     TEXT    NOT NULL DEFAULT 'app' CHECK (source IN ('app', 'mcp')),
+      created_at TEXT    NOT NULL
+    );
+    INSERT INTO card_events_new (id, project_id, card_id, user_id, type, params, source, created_at)
+      SELECT id, project_id, card_id, user_id, type, params, source, created_at FROM card_events;
+    DROP TABLE card_events;
+    ALTER TABLE card_events_new RENAME TO card_events;
+    CREATE INDEX card_events_card ON card_events(card_id, id);
+    CREATE INDEX card_events_project ON card_events(project_id, id);
+  `);
+}
 
 // Migration 60 : la table card_events recréée pour accepter les types
 // 'photo' et 'unphoto' (SQLite ne sait pas changer une contrainte CHECK).

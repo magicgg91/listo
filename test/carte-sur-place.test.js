@@ -21,9 +21,10 @@ test('ordinateur : échéance et « Mes rappels » sur place, Échap referme d\'
   assert.doesNotMatch(panel, /openDueSheet|openCardMine|openOwnReminders/);
   assert.match(panel, /dueValue\(card, project, dueEdit\)/);
   assert.match(panel, /sideMineButton\(card, \(\) => openEditor\('mine'\)\)/);
-  // « Personnalisé… » dans la colonne, Échap : d'abord lui, puis le formulaire
+  // « Personnalisé… » dans la colonne, Échap : d'abord lui, puis le
+  // formulaire, puis celui des relations (migration 74)
   assert.match(panel, /customBox = inlineCustomBox\(\);/);
-  assert.match(panel, /panel\.setBack\(\(\) => customBox\?\.close\(\) \|\| closeEditor\(true\)\);/);
+  assert.match(panel, /panel\.setBack\(\(\) => customBox\?\.close\(\) \|\| closeEditor\(true\) \|\| relations\.back\(\)\);/);
   // Droits perdus ou rappels plus pour moi : formulaire fermé
   assert.match(panel, /editing === 'due' && !\(can\.edit && deadlinesOn\(project\)\)\) \|\| \(editing === 'mine' && !mineShown\(card, project\)\)/);
   // « Mes rappels » : enregistré par « OK » seulement, pas de libellé en double

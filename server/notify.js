@@ -319,6 +319,12 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
     liveCard: db.prepare('SELECT id, title, project_id, due_date, due_time FROM cards WHERE id = ? AND project_id = ? AND deleted_at IS NULL'),
     cardAssigned: db.prepare('SELECT 1 FROM card_assignees WHERE card_id = ? AND user_id = ?').pluck(),
     columnName: db.prepare('SELECT name FROM project_columns WHERE id = ? AND project_id = ?').pluck(),
+    // Relations (migration 74) : la carte est-elle toujours débloquée ?
+    // (pas faite, et plus aucune carte présente et pas faite ne la bloque)
+    stillUnblocked: db.prepare(`SELECT NOT (c.due_done = 1 AND c.due_date IS NOT NULL) AND NOT EXISTS (
+        SELECT 1 FROM card_relations r JOIN cards b ON b.id = r.from_card
+        WHERE r.to_card = c.id AND r.kind = 'blocks' AND b.deleted_at IS NULL AND NOT (b.due_done = 1 AND b.due_date IS NOT NULL))
+      FROM cards c WHERE c.id = ?`).pluck(),
   };
 
   // Langue des notifications d'une personne : celle de son compte, sinon
@@ -716,14 +722,21 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
       }
       return;
     }
-    if (kind !== 'comment' && !CARD_CHANGES.includes(kind)) return;
+    // 'unblocked' (relations, migration 74) : la dernière carte qui
+    // bloquait celle-ci vient d'être cochée « Fait »
+    if (kind !== 'comment' && kind !== 'unblocked' && !CARD_CHANGES.includes(kind)) return;
     for (const person of ctx.projects?.followerIds(cardId) ?? []) {
       if (person === actorId) continue;
       const key = `${person}:${cardId}`;
       let group = cardGroups.get(key);
       if (!group) {
-        group = { userId: person, projectId, cardId, firstAt: ctx.now(), commentedBy: [], changedBy: [], comments: 0, kinds: [], columnId: null, lastEventId: 0 };
+        group = { userId: person, projectId, cardId, firstAt: ctx.now(), commentedBy: [], changedBy: [], comments: 0, kinds: [], columnId: null, unblocked: false, lastEventId: 0 };
         cardGroups.set(key, group);
+      }
+      group.lastEventId = Math.max(group.lastEventId, eventId);
+      if (kind === 'unblocked') {
+        group.unblocked = true;
+        continue;
       }
       const actors = kind === 'comment' ? group.commentedBy : group.changedBy;
       if (!actors.includes(actorId)) actors.push(actorId);
@@ -834,6 +847,22 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
           title: translate(locale, detail ? 'alertes.carte.modifie.nom' : 'alertes.carte.modifie', values(group.changedBy)),
           body: body.join(' · '),
           navigate: cardUrl(project.id, card.id), tag: `carte-${card.id}`, locale,
+        })));
+      }
+      // Plus bloquée (relations) : seulement si c'est toujours vrai
+      if (group.unblocked && q.stillUnblocked.get(card.id) === 1) {
+        const entry = {
+          category: 'changes',
+          textKey: 'card.unblocked',
+          params: {},
+          targetType: 'card',
+          targetId: card.id,
+          groupKey: `unblocked:card:${card.id}`,
+        };
+        work.push(deliver(group.userId, entry, () => buildMessage({
+          title: detail ? translate(locale, 'alertes.carte.debloquee.nom', { card: card.title }) : translate(locale, 'alertes.carte.debloquee', { project: project.name }),
+          body: detail ? translate(locale, 'alertes.carte.dansProjet', { project: project.name }) : '',
+          navigate: cardUrl(project.id, card.id), tag: `carte-debloquee-${card.id}`, locale,
         })));
       }
     }

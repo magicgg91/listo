@@ -125,13 +125,14 @@ The complete Listo manual, the same as the app's “Help” page (Settings › �
 - [7.2 Create, duplicate, delete a project](#projets-creer)
 - [7.3 Cards](#projets-cartes)
 - [7.4 An open card](#projets-carte)
-- [7.5 Comments, history, following a card](#projets-commentaires)
-- [7.6 Projects' new activity and notifications](#projets-notifications)
-- [7.7 A project's cards in the “Agenda”](#projets-echeances)
-- [7.8 The project's columns and labels](#projets-colonnes)
-- [7.9 Sharing a project, the four roles](#projets-roles)
-- [7.10 Project trash](#projets-corbeilles)
-- [7.11 On a computer](#projets-ordinateur)
+- [7.5 Relating cards](#projets-relations)
+- [7.6 Comments, history, following a card](#projets-commentaires)
+- [7.7 Projects' new activity and notifications](#projets-notifications)
+- [7.8 A project's cards in the “Agenda”](#projets-echeances)
+- [7.9 The project's columns and labels](#projets-colonnes)
+- [7.10 Sharing a project, the four roles](#projets-roles)
+- [7.11 Project trash](#projets-corbeilles)
+- [7.12 On a computer](#projets-ordinateur)
 
 </details>
 
@@ -248,7 +249,7 @@ You choose the type when you create the list. A shopping list can become a task 
 - Visitor: a person without an account who opens a list's public link.
 - Recipient: the person a wish list is for.
 - Note: free text, separate from the lists, yours alone at first; it can be shared like a list ([5.15 Notes](#notes)).
-- Project: a board of cards sorted into columns, shared with people on Listo; in a project, “Contributor” is a role of its own ([7.9 Sharing a project, the four roles](#projets-roles)).
+- Project: a board of cards sorted into columns, shared with people on Listo; in a project, “Contributor” is a role of its own ([7.10 Sharing a project, the four roles](#projets-roles)).
 - Admin: the account that manages accounts, stores and aisles.
 - User: a family account, for using Listo normally. Guest: a discreet account, for someone who helps you (on a project, for example); only the Admin sees it ([4.3 Account roles: Admin, User, Guest](#roles-comptes)).
 
@@ -323,12 +324,12 @@ What Listo offers today, by topic. Each point links to the section that explains
 ### 2.7 Projects
 
 - Boards of cards sorted into colored columns (ideas, in progress, done…), disabled at first: each person enables them for themselves in Settings, “Features” ([7.1 Enabling projects](#projets-activer)).
-- Each card has its people, its labels, a due date with a “Done” box, a priority, a formatted description, photos, links, comments and a history ([7.4 An open card](#projets-carte), [7.5 Comments, history, following a card](#projets-commentaires)).
-- A project is shared with people on Listo, with four roles: owner, “Can edit”, “Contributor” and “Read only” ([7.9 Sharing a project, the four roles](#projets-roles)).
-- Two options per project, “Priority” and “Due dates”, enabled or disabled without deleting anything; each person can show a project's dated cards in the “Agenda” ([7.8 The project's columns and labels](#projets-colonnes), [7.7 A project's cards in the “Agenda”](#projets-echeances)).
-- What's new and notifications: new cards, assignments, comments, reminders; “Follow” a card ([7.6 Projects' new activity and notifications](#projets-notifications)).
-- Duplicate a project, its trash and each project's “Deleted cards”, 30 days ([7.2 Create, duplicate, delete a project](#projets-creer), [7.10 Project trash](#projets-corbeilles)).
-- One column at a time on the phone; the whole board on a computer, with drag and drop and the keyboard ([7.11 On a computer](#projets-ordinateur)).
+- Each card has its people, its labels, a due date with a “Done” box, a priority, a formatted description, photos, links, comments and a history ([7.4 An open card](#projets-carte), [7.6 Comments, history, following a card](#projets-commentaires)).
+- A project is shared with people on Listo, with four roles: owner, “Can edit”, “Contributor” and “Read only” ([7.10 Sharing a project, the four roles](#projets-roles)).
+- Two options per project, “Priority” and “Due dates”, enabled or disabled without deleting anything; each person can show a project's dated cards in the “Agenda” ([7.9 The project's columns and labels](#projets-colonnes), [7.8 A project's cards in the “Agenda”](#projets-echeances)).
+- What's new and notifications: new cards, assignments, comments, reminders; “Follow” a card ([7.7 Projects' new activity and notifications](#projets-notifications)).
+- Duplicate a project, its trash and each project's “Deleted cards”, 30 days ([7.2 Create, duplicate, delete a project](#projets-creer), [7.11 Project trash](#projets-corbeilles)).
+- One column at a time on the phone; the whole board on a computer, with drag and drop and the keyboard ([7.12 On a computer](#projets-ordinateur)).
 - An AI assistant can read your projects and, if you allow it, create, move and comment cards in them, or bring over a board from another tool ([9.8 Projects](#claude-projets)).
 
 <a id="p-agenda"></a>
@@ -347,7 +348,7 @@ What Listo offers today, by topic. Each point links to the section that explains
 
 - Offline: Listo opens and works without a network; changes are sent when the network comes back ([5.20 Offline and sync](#hors-ligne)).
 - Archives: a list you no longer need can be put away, read-only, without deleting it, and unarchived at any time ([8.9 Owner: archiving a list](#archives)).
-- Trash: a deleted list can be restored for 30 days ([8.8 Owner: duplicating, deleting, restoring](#corbeille)); so can a note ([5.15 Notes](#notes)). A single “Trash”, in Settings, with two tabs: “Lists” and “Notes” (and “Projects” when you use them: [7.10 Project trash](#projets-corbeilles); “Appointments” for those of the Agenda: [5.14 Appointments](#rendez-vous)).
+- Trash: a deleted list can be restored for 30 days ([8.8 Owner: duplicating, deleting, restoring](#corbeille)); so can a note ([5.15 Notes](#notes)). A single “Trash”, in Settings, with two tabs: “Lists” and “Notes” (and “Projects” when you use them: [7.11 Project trash](#projets-corbeilles); “Appointments” for those of the Agenda: [5.14 Appointments](#rendez-vous)).
 - Public link: show a list to someone without an account, for a length of time you choose, with a password if needed ([8.7 Owner: the public link](#lien-public)); a note too ([5.16 Sharing a note](#notes-partage)).
 
 <a id="p-confort"></a>
@@ -664,7 +665,7 @@ On their account, a guest sees the “Guest” badge (Settings, “My account”
 
 On an account's page (Administration, “Accounts” tab, ⋮ button), under “Role”, the Admin ticks what the person can use. The tick allows; the person then enables the feature in Settings, “Features” ([5.13 Getting around: Home, Agenda](#echeances)). Unticked, the feature disappears from their screens and Listo refuses it; nothing is erased, everything comes back if you tick it again.
 
-- “Lists”: for a guest only, first (a user and an Admin always have lists, without a tick). Without it, the guest sees nothing of lists: no “Lists”, no “To give”, none of the lists shared with them (they stay for the other members), and the “Agenda” only if a project they see has the “Due dates” option on ([7.7 A project's cards in the “Agenda”](#projets-echeances)). No list can be shared with them: “Doesn't use lists” under their name.
+- “Lists”: for a guest only, first (a user and an Admin always have lists, without a tick). Without it, the guest sees nothing of lists: no “Lists”, no “To give”, none of the lists shared with them (they stay for the other members), and the “Agenda” only if a project they see has the “Due dates” option on ([7.8 A project's cards in the “Agenda”](#projets-echeances)). No list can be shared with them: “Doesn't use lists” under their name.
 - “Notes” and “Projects”: for a user, ticked at first; they enable them themselves. For a guest, nothing is ticked at first; a ticked feature (“Lists”, “Notes” or “Projects”) is enabled for them right away, and they can disable it later.
 - Unticking “Notes” also stops the public links of their notes, and unticking “Lists” those of their lists; the confirmation says so.
 - “Can create their own projects” (under “Projects”): without it, neither “New project” nor “Duplicate project”; projects shared with them stay usable.
@@ -965,7 +966,7 @@ Listo opens on “Home” (unless you have disabled it, see below): ‘Hello’ 
 
 On the phone, the menu bar, at the bottom of the screen, leads to the main screens: “Home”, “Agenda”, “Lists”, “Notes” and “Settings” (four buttons, without “Home”, when the Home screen is disabled; six, with “Projects”, when you enabled projects: [7.1 Enabling projects](#projets-activer); one fewer, without “Agenda”, if you have disabled it: see below); it sits just above the line at the bottom of an iPhone. At first, it is not on Home, whose tiles already lead everywhere; to put it there too, enable “Menu bar on Home” (see below). When all of Home fits on the screen, it doesn't scroll (or bounce); otherwise, it scrolls as usual. The round magnifying glass, just above it on the right, opens the search (not on “Settings”, nor in the “Calendar” view of the “Agenda”). To create a list: “+”, at the top right of “Lists” (or the “+” of the “Lists” tile on Home). The back arrow, at the top left of a screen, leads to its parent screen, wherever it was opened from: from a list or “To give” to “Lists”, from a note to “Notes”, from a project to “Projects”, from a card, a project's settings or its deleted cards to that project, from “My account”, the help or a Settings page to “Settings”, from “Password”, two-factor authentication, “AI assistants”, “Export my data” or “Import my data” to “My account”, and from the Notifications page to the first screen. The phone's Back button (Android) or the browser's, on the other hand, goes back to the previous screen. In Listo added to an iPhone's home screen, with no Back button, the arrow takes you to a screen of the menu bar in two taps at most.
 
-- The “Agenda” (called “Due” until December 1, 2026) gathers your appointments ([5.14 Appointments](#rendez-vous)) and the tasks to do that have a due date, from all your task lists where the “Due date” option is turned on. Never wish lists or shopping lists. It can also show a project's dated cards, if you chose so for that project ([7.7 A project's cards in the “Agenda”](#projets-echeances)). Two views: “List” and “Calendar”. On the phone, they are the two icons at the top right, just before the “+”: lines for “List”, a calendar for “Calendar” (on a small screen where the bell is also at the top, a single round button, the one for the other view). The chosen view is remembered on the device.
+- The “Agenda” (called “Due” until December 1, 2026) gathers your appointments ([5.14 Appointments](#rendez-vous)) and the tasks to do that have a due date, from all your task lists where the “Due date” option is turned on. Never wish lists or shopping lists. It can also show a project's dated cards, if you chose so for that project ([7.8 A project's cards in the “Agenda”](#projets-echeances)). Two views: “List” and “Calendar”. On the phone, they are the two icons at the top right, just before the “+”: lines for “List”, a calendar for “Calendar” (on a small screen where the bell is also at the top, a single round button, the one for the other view). The chosen view is remembered on the device.
 - “List” view: “Overdue”, “Today”, “Tomorrow”, “This week”, then “Later”.
 - “Calendar” view: the month, weeks starting on Monday; the arrows change the month, “Today” goes back to today (circled). Under each day, at most three small marks: a round dot for an appointment, a grey square for a task or a card, a red square for something overdue; the legend is under the month. Tap a day (it becomes filled): what is planned that day shows below, with the same rows as the “List” view; an empty day says “Nothing on this day”. With a keyboard, the arrow keys move from day to day. On a computer, the month is on the left and the chosen day on the right.
 - Each row shows the task, its list, its priority, its date and its time. Tap the box to check it (if you can edit the list): it leaves the screen, and “Undo” brings it back; a repeating task stays, at its next date ([5.4 Repeating tasks](#repeter)). Tap the row to open the task in its list.
@@ -1357,11 +1358,11 @@ Five kinds of notifications, each enabled or disabled in Settings, “Notificati
 
 | Kind | When | Example |
 | --- | --- | --- |
-| “Changes” | Someone else adds, edits or checks something in a list shared with you, or assigns you a task. Changes made within a minute are grouped into a single notification per list. A shared note changed by someone else: at most one notification per note every quarter of an hour. Projects: new cards, a card assigned to you, comments and changes of a followed card ([7.6 Projects' new activity and notifications](#projets-notifications)). An appointment you see changed or cancelled: at most one notification per appointment every quarter of an hour ([5.14 Appointments](#rendez-vous)). | ‘Léa edited “Shopping”’, ‘Léa assigned you a task in “Home”’, ‘Léa edited the note “Travel”’ |
+| “Changes” | Someone else adds, edits or checks something in a list shared with you, or assigns you a task. Changes made within a minute are grouped into a single notification per list. A shared note changed by someone else: at most one notification per note every quarter of an hour. Projects: new cards, a card assigned to you, comments and changes of a followed card ([7.7 Projects' new activity and notifications](#projets-notifications)). An appointment you see changed or cancelled: at most one notification per appointment every quarter of an hour ([5.14 Appointments](#rendez-vous)). | ‘Léa edited “Shopping”’, ‘Léa assigned you a task in “Home”’, ‘Léa edited the note “Travel”’ |
 | “Wishes” | Someone reserves a wish or chips in for a gift, in a wish list where you can see the reservations. | ‘Marc reserved a wish’ |
 | “Sharing” | You're added to a list, a note, a project or an appointment, or your access changes. | ‘Léa added you to “Home”’, ‘Léa shared the note “Travel” with you’ |
 | “Price drops” | The price of a tracked wish goes down, in a wish list that tracks prices ([8.6 Owner: track prices](#suivi-prix)). A price rise never alerts you. Can also be set per list and per wish. | ‘Building set: €34.90 (−€5.00)’ |
-| “Due” | Every morning around 8 AM, a single summary of the tasks due today and overdue, if there are any (with the cards of the projects shown in the “Agenda”: [7.7 A project's cards in the “Agenda”](#projets-echeances), and today's appointments). And the reminders of a task, at the moments chosen in its details ([5.2 Time and reminders](#heure)), of a card ([7.4 An open card](#projets-carte)) or of an appointment ([5.14 Appointments](#rendez-vous)): two at most for each. | ‘3 tasks due today · 1 overdue’, ‘Reminder: a task today at 2:00 PM’, ‘Dentist at 2:30 PM’ |
+| “Due” | Every morning around 8 AM, a single summary of the tasks due today and overdue, if there are any (with the cards of the projects shown in the “Agenda”: [7.8 A project's cards in the “Agenda”](#projets-echeances), and today's appointments). And the reminders of a task, at the moments chosen in its details ([5.2 Time and reminders](#heure)), of a card ([7.4 An open card](#projets-carte)) or of an appointment ([5.14 Appointments](#rendez-vous)): two at most for each. | ‘3 tasks due today · 1 overdue’, ‘Reminder: a task today at 2:00 PM’, ‘Dentist at 2:30 PM’ |
 
 You're never notified about what you do yourself (or about what an AI assistant does for you: [9. AI assistants (MCP)](#claude)). Unchecking and deleting are not notified. The due-date summary only counts task lists where due dates are turned on, and never tasks assigned to someone else. A task's reminder goes to the person it's assigned to, otherwise to all the members of the list. With the “Agenda” screen disabled (Settings, “Features”: [5.13 Getting around: Home, Agenda](#echeances)), the morning summary and task reminders arrive as before; appointment ones stop. An appointment's reminder goes to everyone who sees it, once for each time.
 
@@ -1431,7 +1432,7 @@ The server must be able to reach the notification services over HTTPS (fcm.googl
 
 ## 7. Projects
 
-A project sorts cards into columns, like a board of ideas: ‘Ideas’, ‘Drafts’, ‘Review’, ‘Published’… Each project has a single board: its columns (a name and a color, in the order you choose), and in each column its cards, in the order you choose. For several boards, create several projects. A project is shared with Listo people, each with their role ([7.9 Sharing a project, the four roles](#projets-roles)); it has no public link.
+A project sorts cards into columns, like a board of ideas: ‘Ideas’, ‘Drafts’, ‘Review’, ‘Published’… Each project has a single board: its columns (a name and a color, in the order you choose), and in each column its cards, in the order you choose. For several boards, create several projects. A project is shared with Listo people, each with their role ([7.10 Sharing a project, the four roles](#projets-roles)); it has no public link.
 
 The feature is disabled at first, for each account: nothing changes until you enable it.
 
@@ -1443,7 +1444,7 @@ Settings, “Features”, “Projects”: enable the switch. The choice is yours
 
 - On the phone, the menu bar then has six buttons: “Home”, “Agenda”, “Lists”, “Notes”, “Projects” and “Settings” (five if Home or notes are disabled). With text enlarged by the phone, a label can be cut short (‘Settin…’): the name read by the screen reader stays complete.
 - Home gets a “Projects” tile, at the bottom, across the full width: by default, the number of your cards (assigned to you, not done), and the three most urgent (overdue first, then by due date); below, the project, the column and the due date (‘Overdue’ in red). A row opens the card; with no card for you, “No cards for you”. The title opens the “Projects” screen. In Settings, “Home”, the “Projects” tile of the preview, once selected, chooses what it shows: “My cards”, “My projects” or “One project” ([5.13 Getting around: Home, Agenda](#echeances)). You can add more “Projects” tiles there, up to six, each with its own content (for example one tile per project). Like the other tiles, it can be hidden and moved there; “Projects” can also become your first screen when Home is disabled.
-- The “Trash” in Settings gets a “Projects” tab ([7.10 Project trash](#projets-corbeilles)).
+- The “Trash” in Settings gets a “Projects” tab ([7.11 Project trash](#projets-corbeilles)).
 
 <a id="projets-creer"></a>
 
@@ -1451,7 +1452,7 @@ Settings, “Features”, “Projects”: enable the switch. The choice is yours
 
 - “Projects” screen: one card per project, the most recently changed at the top, with under its name the total number of its cards and the date of its last activity (‘107 cards · Oct 16’), then its columns (colored dot, name, number of cards; tapping a column opens the project on that column, as on the Home “One project” tile), the people's badges, the “Read only” eye or “Contributor” depending on your role, ‘2 cards for you · 1 overdue’ (your cards not done), and a dot when someone else did something there since your last visit. The magnifier searches for a project by its name.
 - “+”, at the top right (“New project” when you have none): give a name (80 characters at most), then “Create”. The project starts with three columns, “To do”, “In progress” and “Done”, which you can rename as you like; it opens right away.
-- A project's ⋮ menu: “Open”, “Share” (your projects) or “People”, “Project settings” (owner and “Can edit”, [7.8 The project's columns and labels](#projets-colonnes)), “Duplicate project”, “Deleted cards” ([7.10 Project trash](#projets-corbeilles)), “Turn off notifications” ([7.6 Projects' new activity and notifications](#projets-notifications)), “Hide new activity” (shared project), “Show in Agenda” (when the project's “Due dates” option is enabled, [7.7 A project's cards in the “Agenda”](#projets-echeances)), then “Delete” (your projects) or “Leave project”. In an open project, the ⋮ menu at the top is the same, without “Open”.
+- A project's ⋮ menu: “Open”, “Share” (your projects) or “People”, “Project settings” (owner and “Can edit”, [7.9 The project's columns and labels](#projets-colonnes)), “Duplicate project”, “Deleted cards” ([7.11 Project trash](#projets-corbeilles)), “Turn off notifications” ([7.7 Projects' new activity and notifications](#projets-notifications)), “Hide new activity” (shared project), “Show in Agenda” (when the project's “Due dates” option is enabled, [7.8 A project's cards in the “Agenda”](#projets-echeances)), then “Delete” (your projects) or “Leave project”. In an open project, the ⋮ menu at the top is the same, without “Open”.
 - “Duplicate project” (any member, even “Read only”): a new project of yours, not shared, whose name ends with ‘(copy)’, with the same columns, the same labels and the same “Priority” and “Due dates” options, but without any cards. Handy to make a template. It also works offline.
 - “Delete” (owner): the project goes to the “Trash” in Settings for 30 days, with its cards; it also disappears for the people it is shared with. “Cancel”, in the message that follows, puts it back right away.
 
@@ -1465,14 +1466,14 @@ On the phone, a project shows one column at a time. At the top, the column tabs 
 - The magnifier searches the whole project (titles, descriptions, label names and link titles); while searching, the results are sorted by column.
 - “Filter” opens “Filter cards”: check people (“Me”, each member, or “Nobody” for unassigned cards), priorities (“High”, “Normal”, “Low”, when the project's “Priority” option is enabled) and labels, then the ‘Show 3 cards’ button; a card remains if it belongs to one of the checked people AND has one of the checked priorities AND has one of the checked labels. The small number after each label says how many cards you would see by choosing it alone, with the checked people and priorities, all columns included. “Clear” removes the filter. The filter is kept for this project, on this device; the number of filters is written on the button, and the tabs count the cards shown.
 - Move a card: a long press lifts it, then drag it to its new place in the column, or drop it on a tab: it goes to the top of that column. Without dragging, the open card has, in its ⋮ menu, “Move to…” (the columns as boxes, two per row, the current column marked “current”; first choose, next to “Position”, “At the top” or “At the bottom” (“At the top” to begin with), then tap a column: the card goes there and the sheet closes), “Move up” and “Move down”.
-- Tapping a card opens it ([7.4 An open card](#projets-carte)): its title (tap it to edit it, 200 characters at most), its column (the button in its color opens “Move to…”), its people, due date, labels, description and attachments (photos and links). Its ⋮ menu: “Move to…”, “Move up”, “Move down”, “Duplicate” (a copy right below, yours), “Follow” or “Unfollow” ([7.5 Comments, history, following a card](#projets-commentaires)) and “Delete”. Everything saves on its own, offline included.
+- Tapping a card opens it ([7.4 An open card](#projets-carte)): its title (tap it to edit it, 200 characters at most), its column (the button in its color opens “Move to…”), its people, due date, labels, description, attachments (photos and links) and relations ([7.5 Relating cards](#projets-relations)). Its ⋮ menu: “Move to…”, “Move up”, “Move down”, “Duplicate” (a copy right below, yours), “Follow” or “Unfollow” ([7.6 Comments, history, following a card](#projets-commentaires)) and “Delete”. Everything saves on its own, offline included.
 - A card your role doesn't let you edit says so (‘Read only’, or ‘You can read it, not edit it.’): it has no “+”, no typing, and no button that wouldn't work.
 
 <a id="projets-carte"></a>
 
 ### 7.4 An open card
 
-On the phone, each field fits on one line: its name on the left, its value on the right. Each field of a card is always there, with its “+” or, when empty, a line to fill it (“Assign”, “Add a due date”…): there is only one place to fill it. Everything saves on its own, offline included. What your role doesn't allow has no button ([7.9 Sharing a project, the four roles](#projets-roles)).
+On the phone, each field fits on one line: its name on the left, its value on the right. Each field of a card is always there, with its “+” or, when empty, a line to fill it (“Assign”, “Add a due date”…): there is only one place to fill it. Everything saves on its own, offline included. What your role doesn't allow has no button ([7.10 Sharing a project, the four roles](#projets-roles)).
 
 - People: the badges and first names of the assigned people; “+” (or “Assign”) opens the choice, with “Assign to me” at the top, then the people as badges: tap one to choose or remove them (a tick and a blue outline show the chosen ones). A card can be assigned to the owner, a “Can edit” or a “Contributor”, never to a person with “Read only” (10 at most). A person who leaves the project, is removed from it or becomes “Read only” is removed from their cards.
 - Due (when the project's “Due dates” option is enabled, which it is at first), on a single line: the “Done” box, then the date and time (tap them to change them). Without a due date: “Add a due date”. The time is optional; as soon as there is a date, up to two reminders can be chosen from the same list as tasks ([5.2 Time and reminders](#heure); with “Before due” or “Exact time” in “Custom…”), written small below: ‘Reminders the day before and at the time’. “Remove due date” removes it, with the “Done” box. On a computer, everything is set right there, in the card's right column, with no window on top: “Cancel” or Esc closes it without changing anything.
@@ -1486,45 +1487,66 @@ On the phone, each field fits on one line: its name on the left, its value on th
 - Links: as badges below the photos, with a title (optional) and an address starting with http:// or https:// (20 links at most). Tap the title to open it in a new tab; ⋮: “Edit link”, “Copy address”, “Remove”. Listo never opens these addresses itself.
 - A Contributor on someone else's card assigned to them: they can edit everything on it and move it, and “Remove me” from the people; they can neither assign anyone nor delete it. Once removed, they can only read it.
 
-On the card, in the column: its labels, then the due date (green and ‘Done’ when it is done, red with a triangle when overdue), the priority, an icon when it has a description, ‘2/3’ for its boxes, the number of photos, the number of links, the number of comments, the people's badges, and a blue dot when someone else changed it since your last visit. The screen reader reads all this with the title. Below the open card: the comments and the history ([7.5 Comments, history, following a card](#projets-commentaires)).
+On the card, in the column: its labels, then “Blocked” ([7.5 Relating cards](#projets-relations)), the due date (green and ‘Done’ when it is done, red with a triangle when overdue), the priority, an icon when it has a description, ‘2/3’ for its boxes, its done sub-cards, the number of photos, the number of links, the number of comments, the people's badges, and a blue dot when someone else changed it since your last visit. The screen reader reads all this with the title. Below the open card: the comments and the history ([7.6 Comments, history, following a card](#projets-commentaires)).
+
+<a id="projets-relations"></a>
+
+### 7.5 Relating cards
+
+A card can be related to other cards of the same project. Below the attachments of an open card, the “Relations” section (with their number) sorts them by type, in this order:
+
+- “Blocked by”: this card waits until the other one is done.
+- “Blocks”: the other card waits until this one is done.
+- “Sub-cards”: the pieces of this card; with the “Due dates” option, the heading says how many are done (‘Sub-cards · 2 of 3 done’), and the card shows it on the board too (an icon and ‘2/3’).
+- “Parent card”: the card this one is a sub-card of (only one).
+- “Related to”: the two cards go together, in no order.
+
+Each row shows the other card's title and its column; a done card has a check mark and its title struck through. Tapping the row opens the other card. Its ⋮ menu: “Remove the relation” (with “Undo”), for whoever can edit the card; no card is deleted.
+
+- “Add” (with a “+”, for whoever can edit the card): first choose the type (a sentence says what it means), then the card, searched among the project's cards; tapping it adds the relation. On the phone, the choice opens at the bottom of the screen; on a computer, right there, in the section.
+- The relation also shows from the other card, the other way round (“Blocks” on one side, “Blocked by” on the other). Only one relation between two cards, 50 at most per card, only one parent card, and never a loop (A blocks B which blocks A): Listo says so.
+- “New sub-card” (with a “+”, for whoever can also create cards): type only the title, then Enter or “Add”; the card is created in the project's first column, inheriting nothing, and becomes a sub-card at once. The field stays open for the next one.
+- “Blocked” (with the project's “Due dates” option): as long as a card blocking it is not done, the card wears a red “Blocked” badge, with a padlock, on the board and next to its due date. It is information: nothing is prevented. Checking “Done” on a card that is still blocked is still possible: a message reminds you which card it is still blocked by.
+- When the last card blocking it is done, the people following the card are told it is no longer blocked ([7.7 Projects' new activity and notifications](#projets-notifications)).
+- Without the “Due dates” option, relations stay, without “Blocked” or a count of done sub-cards. A deleted card disappears from its relations and comes back if it is restored. “Duplicate” doesn't copy relations. Everything saves on its own, offline included.
 
 <a id="projets-commentaires"></a>
 
-### 7.5 Comments, history, following a card
+### 7.6 Comments, history, following a card
 
-Below an open card's attachments, two tabs: “Comments” (with their number) and “History”.
+Below an open card's attachments and relations, two tabs: “Comments” (with their number) and “History”.
 
 - Write: “Write a comment…”, at the bottom of the screen on the phone (Enter starts a new line, the field grows up to 5 lines; below the comments on a computer, Ctrl+Enter sends), then the arrow. The owner, “Can edit” and Contributors comment on every card; “Read only” reads the comments without being able to write any. A comment has 4,000 characters at most; addresses starting with http:// or https:// become links. It shows with the same formatting as a note, marks typed by hand (bold, lists, code… [5.15 Notes](#notes)). Checkboxes show there but can never be checked. Offline included.
 - Your comments have “Edit” (‘edited’ is then written next to the date) and “Delete” (with confirmation). The project's owner can delete someone else's comment, never edit it.
 - A comment imported by an AI assistant (from another tool) is in a dashed bubble, with its original author's name and ‘imported by …’: it isn't linked to any Listo account ([9.8 Projects](#claude-projets)).
-- History: what happened to the card, the most recent at the top, with who and when: created, moved (from one column to another), renamed, description changed, box checked, assigned, due date, “Done”, labels, links, photo added or removed, comment added (without its text), deleted, restored; ‘(AI assistant)’ when the action comes from an assistant ([9.8 Projects](#claude-projets)). It can only be read with the network; 300 lines at most per card.
-- Follow: you follow a card you created, that is assigned to you or that you commented on; its ⋮ menu (right column on a computer) has “Follow” for the others, and “Unfollow”, kept even if the card is assigned to you later. Following a card means getting its notifications ([7.6 Projects' new activity and notifications](#projets-notifications)).
+- History: what happened to the card, the most recent at the top, with who and when: created, moved (from one column to another), renamed, description changed, box checked, assigned, due date, “Done”, labels, links, relations, photo added or removed, comment added (without its text), deleted, restored; ‘(AI assistant)’ when the action comes from an assistant ([9.8 Projects](#claude-projets)). It can only be read with the network; 300 lines at most per card.
+- Follow: you follow a card you created, that is assigned to you or that you commented on; its ⋮ menu (right column on a computer) has “Follow” for the others, and “Unfollow”, kept even if the card is assigned to you later. Following a card means getting its notifications ([7.7 Projects' new activity and notifications](#projets-notifications)).
 
 <a id="projets-notifications"></a>
 
-### 7.6 Projects' new activity and notifications
+### 7.7 Projects' new activity and notifications
 
 - New activity: when someone else created, changed, moved or commented on a card since your last visit, a blue dot says so on the project's card (“Projects” screen), on Home's “Projects” tile, in the menu on the left on a computer, and on each card concerned. Opening the project marks it as seen, on all your devices; the cards' dots stay during this visit. Project ⋮ menu: “Hide new activity”.
-- Notifications (Notifications page, and the phone when they are turned on there: [6. Notifications](#notifications)): a project's new cards (‘Léa added 3 cards to Bricolab Articles’, one line per project that updates), a card assigned to you, the comments and changes (moved, due date, “Done”, description) of a card you follow, grouped once per quarter of an hour, a card's reminder (with the “Due” notifications, to the assigned people, otherwise to everyone; never for a done card), and a project being shared.
+- Notifications (Notifications page, and the phone when they are turned on there: [6. Notifications](#notifications)): a project's new cards (‘Léa added 3 cards to Bricolab Articles’, one line per project that updates), a card assigned to you, the comments and changes (moved, due date, “Done”, description) of a card you follow, grouped once per quarter of an hour, a card you follow that is no longer blocked ([7.5 Relating cards](#projets-relations)), a card's reminder (with the “Due” notifications, to the assigned people, otherwise to everyone; never for a done card), and a project being shared.
 - Never what you do yourself. Without “Show details in the notification”, the phone doesn't name the card (‘a card’); a comment's text is never in a notification.
 - Project ⋮ menu: “Turn off notifications” (page and phone, reminders included), independent of “Hide new activity”.
 - Projects disabled (Settings, “Features”): no new activity or notifications from projects, except when a project is shared with you: the notification then invites you to enable projects, and tapping it opens Settings, “Features”.
 
 <a id="projets-echeances"></a>
 
-### 7.7 A project's cards in the “Agenda”
+### 7.8 A project's cards in the “Agenda”
 
-A project's ⋮ menu: “Show in Agenda”, a switch, disabled at first (a check mark says when it is enabled); it is only there when the project's “Due dates” option is enabled ([7.8 The project's columns and labels](#projets-colonnes)). It is your choice for this project only: Léa may want ‘Home repairs’ in her Agenda, and Gabriel not. Nobody else sees it; it also works offline, whatever your role.
+A project's ⋮ menu: “Show in Agenda”, a switch, disabled at first (a check mark says when it is enabled); it is only there when the project's “Due dates” option is enabled ([7.9 The project's columns and labels](#projets-colonnes)). It is your choice for this project only: Léa may want ‘Home repairs’ in her Agenda, and Gabriel not. Nobody else sees it; it also works offline, whatever your role.
 
 - When it is enabled, this project's dated cards that are not done appear in the “Agenda” ([5.13 Getting around: Home, Agenda](#echeances)), mixed with the tasks (“List” view and “Calendar” view), in the same groups (“Overdue”, “Today”, “Tomorrow”, “This week”, “Later”), with the projects icon and ‘Bricolab Articles · Review’ (the project and the column) instead of the list's name, then the priority (if the project's option is enabled), the date and time, and the people.
-- Tapping the row opens the card. The box checks “Done” if you can edit the card ([7.9 Sharing a project, the four roles](#projets-roles)): the card leaves the screen, and “Undo” brings it back. Otherwise, the row has no box.
+- Tapping the row opens the card. The box checks “Done” if you can edit the card ([7.10 Sharing a project, the four roles](#projets-roles)): the card leaves the screen, and “Undo” brings it back. Otherwise, the row has no box.
 - “Mine” keeps the cards assigned to you and the ones assigned to no one; “All”, all the dated cards of these projects.
 - The numbers on “Agenda” (menu bar, menu on the left), Home's “Agenda” tile and the morning summary count them too (the summary then says ‘2 items due today · 1 overdue’ and opens the “Agenda”). A project whose notifications you turned off stays on the screen, but is not in the summary.
-- A card's reminder doesn't depend on this choice ([7.6 Projects' new activity and notifications](#projets-notifications)). Projects disabled (Settings, “Features”): no cards in the “Agenda”; the choice is kept for when you enable them again. “Agenda” disabled for you (Settings, “Features”: [5.13 Getting around: Home, Agenda](#echeances)): “Show in Agenda” is no longer in the ⋮ menu, and your choice is kept the same way.
+- A card's reminder doesn't depend on this choice ([7.7 Projects' new activity and notifications](#projets-notifications)). Projects disabled (Settings, “Features”): no cards in the “Agenda”; the choice is kept for when you enable them again. “Agenda” disabled for you (Settings, “Features”: [5.13 Getting around: Home, Agenda](#echeances)): “Show in Agenda” is no longer in the ⋮ menu, and your choice is kept the same way.
 
 <a id="projets-colonnes"></a>
 
-### 7.8 The project's columns and labels
+### 7.9 The project's columns and labels
 
 “Project settings” (a project's ⋮ menu; owner and “Can edit”) has two tabs under the title, always visible when you scroll: “Project” and ‘Labels · 25’ (the project's number of labels). Tap a tab to switch from one to the other (with the keyboard: left and right arrows). The Back button returns to the project, and the chosen tab is kept if you refresh the page.
 
@@ -1548,7 +1570,7 @@ A project's ⋮ menu: “Show in Agenda”, a switch, disabled at first (a check
 
 <a id="projets-roles"></a>
 
-### 7.9 Sharing a project, the four roles
+### 7.10 Sharing a project, the four roles
 
 In one of your projects, “Share” (the people button at the top, or the ⋮ menu) opens the list of Listo accounts directly: a project has no public link. Check a person, then choose their access under their name, “Edit”, “Contribute” or “View”; uncheck them to remove them; then “OK”. A person you add starts with “View”. It needs the network.
 
@@ -1565,21 +1587,21 @@ In one of your projects, “Share” (the people button at the top, or the ⋮ m
 
 <a id="projets-corbeilles"></a>
 
-### 7.10 Project trash
+### 7.11 Project trash
 
 - Deleted projects: “Trash” in Settings, “Projects” tab (the owner only). Each row says when the project was deleted, how many days it has left, its number of cards and how many people it was shared with. “Restore” brings it back for everyone, with its columns and cards; “Delete for good” and “Empty the trash” ask for confirmation and need the network. After 30 days, it is erased for good.
 - Deleted cards: in each project (⋮ menu, “Deleted cards”), because anyone can delete cards. Each row: title, original column, who deleted it and when. “Restore”: the owner and “Can edit” for all of them, a Contributor for the ones they created; the card comes back at the bottom of its column (or of the first one, if its own no longer exists). “Delete for good” and “Empty the trash”: the owner, with the network. With “Read only”, the list can be seen, without buttons.
 
 <a id="projets-ordinateur"></a>
 
-### 7.11 On a computer
+### 7.12 On a computer
 
 “Projects” is in the menu on the left (after “Notes”), with the number of projects; on the projects' screens, your projects are listed below it (number of cards, new-activity dot), and the bottom button becomes “New project”, or “New card” in a project (N key).
 
 - An open project takes the full width: at the top, its name, ‘Project · 5 columns · 55 cards’, “Share” (P key) and the search (/ key); below, on a single line, the filters by person (“All”, then each member's badge, yours included, and “Nobody”), by priority (one arrow per priority, “High”, “Normal”, “Low”, when the project's “Priority” option is enabled; the name shows on hover) and by label (several choices, each with its number of cards, which takes the chosen people and priorities and the search into account; as many labels as the width allows, and ‘+ 12’ shows the others; “Clear filters”); then the columns side by side, which scroll sideways.
 - Each column has its ⋮ menu (owner and “Can edit”): rename and change the color, move left or right, “Delete column”. “Add a card”, at the bottom of a column, opens a field (Enter adds, Escape closes); the “+” of the “One project” tile on Home opens this field in the first column. “Add a column” is at the end.
 - Drag and drop: hold a card with the mouse and drop it in the same column or another one; a dashed place shows where it will land. With the keyboard: the arrows go from card to card (up and down in a column, left and right from one column to the next), Enter opens the card, M opens “Move to…”. Right-click on a card: its menu. Moving a card to another column: the button of its column (in the open card), “Move to…” or M open a drop-down menu with the columns and their number of cards, the current column checked; at the end of the list, “Position”, “At the top” or “At the bottom”, chooses where it will go (“At the top” to begin with) without closing the menu; a click on another column puts the card there and the menu closes.
-- A card opens in a window in the middle, over the project: on the left the title and ‘in Review · Bricolab Articles · created by Gabriel on October 2’, its description, its attachments (photos and links), then the comments and the history; on the right, in this order, the column, the people, the labels, the due date (“Done” box and date on one line, reminders below), the priority (option enabled) and the actions (“Move to…”, “Duplicate”, “Follow” or “Unfollow”, “Delete”). The address is the card's: you can send it or come back to it. Escape or the cross close it.
+- A card opens in a window in the middle, over the project: on the left the title and ‘in Review · Bricolab Articles · created by Gabriel on October 2’, its description, its attachments (photos and links), its relations, then the comments and the history; on the right, in this order, the column, the people, the labels, the due date (“Done” box and date on one line, reminders below), the priority (option enabled) and the actions (“Move to…”, “Duplicate”, “Follow” or “Unfollow”, “Delete”). The address is the card's: you can send it or come back to it. Escape or the cross close it.
 - Pasting into an open card (Ctrl+V, or Cmd+V on a Mac), without having clicked in a field, if you can edit the card: a web address becomes a link in the attachments (“Link added”); a copied image (a screenshot, for example) becomes a photo (“Photo added”); any other text is added at the end of the description (“Text added to the description”). “Cancel”, in the message, removes what has just been added. In a field (title, description being written, comment…), pasting works as usual.
 
 <a id="roles"></a>
@@ -1648,7 +1670,7 @@ Settings, “Administration” (visible only to an Admin).
 **Can / can't**
 
 - Can: manage accounts, stores, aisles, items and note labels, set up sign-in with an identity provider and the browser name used for price tracking; see whether a new version exists (Settings › “About”).
-- Can't: see the content, the name or the members of other people's lists. An Admin sees a list only if it's shared with them, with the permission chosen by its owner. The same goes for notes ([5.15 Notes](#notes)) and projects ([7.9 Sharing a project, the four roles](#projets-roles)).
+- Can't: see the content, the name or the members of other people's lists. An Admin sees a list only if it's shared with them, with the permission chosen by its owner. The same goes for notes ([5.15 Notes](#notes)) and projects ([7.10 Sharing a project, the four roles](#projets-roles)).
 - Other accounts' AI assistant connections: see [9.12 See, edit and disconnect an AI assistant](#claude-connexions).
 - Finding out that a new version exists: [10.10 Knowing a new version exists](#version).
 
@@ -1743,7 +1765,7 @@ A list (or a note) can have up to 5 links, one for each group of people: the in-
 - “Duplicate” (the list's ⋮ menu) creates a copy in your name, with or without its items (all unchecked). The copy is private: the people the list is shared with, the public link and the photos are not copied.
 - The list's ⋮ menu, “Delete”: a confirmation first reminds you what the list contains and who it's shared with. The list then disappears for everyone, and its public link stops.
 - A deleted list stays in your “Trash” (Settings, “Lists” tab) for 30 days, then it's erased for good. Only its owner sees it there; each row shows its type, its number of items, the day it was deleted and the number of days left.
-- The “Trash” has two tabs, “Lists” and “Notes” (your deleted notes: [5.15 Notes](#notes)), and a third one, “Projects”, when you use projects ([7.10 Project trash](#projets-corbeilles)); each with its number when there are any. It opens on “Lists”, unless only notes (or projects) are waiting there; the chosen tab stays when you go back. If you disabled notes (Settings, “Features”) and projects are disabled too, it has no tabs: only your lists.
+- The “Trash” has two tabs, “Lists” and “Notes” (your deleted notes: [5.15 Notes](#notes)), and a third one, “Projects”, when you use projects ([7.11 Project trash](#projets-corbeilles)); each with its number when there are any. It opens on “Lists”, unless only notes (or projects) are waiting there; the chosen tab stays when you go back. If you disabled notes (Settings, “Features”) and projects are disabled too, it has no tabs: only your lists.
 - “Restore” puts it back the way it was, for everyone it was shared with: items, each person's permission, settings, photos, reservations. It needs a network connection. Its public link doesn't come back: create it again if needed.
 - “Delete for good” (a row's red trash can) erases the list right away, with its items and photos; “Empty the trash”, at the top, erases all the lists shown. Both ask for confirmation and need a network connection, and nothing comes back afterwards: the list can no longer be restored.
 - The owner doesn't leave their list: they delete it, or keep it.
@@ -1914,18 +1936,19 @@ Notes disabled for you in Settings, “Features” ([5.13 Getting around: Home, 
 
 ### 9.8 Projects
 
-An AI assistant sees your projects as you do ([7. Projects](#projets)): yours and those shared with you, with your role in each one ([7.9 Sharing a project, the four roles](#projets-roles)), never other people's projects or your trash. It acts on your behalf: a card it creates is yours, the card's history adds ‘(AI assistant)’, and the people of the project are told just as if you had done it yourself (a single notification per project and per quarter of an hour, even for 50 cards).
+An AI assistant sees your projects as you do ([7. Projects](#projets)): yours and those shared with you, with your role in each one ([7.10 Sharing a project, the four roles](#projets-roles)), never other people's projects or your trash. It acts on your behalf: a card it creates is yours, the card's history adds ‘(AI assistant)’, and the people of the project are told just as if you had done it yourself (a single notification per project and per quarter of an hour, even for 50 cards).
 
 - Read: the list of your projects, then a project (people, columns, labels and cards), then a whole card (description, links, photos, comments, and its history if you ask for it).
-- Projects: create one (it's yours, shared with no one), rename it or move it to the trash (owner only; you can restore it for 30 days, Settings, “Trash”, “Projects” tab), enable or disable its options: “Priority” (owner) and “Due dates” (owner and “Can edit”, [7.8 The project's columns and labels](#projets-colonnes)). It must ask you to confirm before moving it to the trash. On a project whose “Due dates” option is disabled, it sets no due date and no “Done”: it first offers to enable the option.
+- Projects: create one (it's yours, shared with no one), rename it or move it to the trash (owner only; you can restore it for 30 days, Settings, “Trash”, “Projects” tab), enable or disable its options: “Priority” (owner) and “Due dates” (owner and “Can edit”, [7.9 The project's columns and labels](#projets-colonnes)). It must ask you to confirm before moving it to the trash. On a project whose “Due dates” option is disabled, it sets no due date and no “Done”: it first offers to enable the option.
 - The project's columns and labels: add them, rename them, change their color or their order, delete them (owner and “Can edit”). A column that has cards can only be deleted by saying where its cards go: the assistant never deletes a card that way.
 - Cards: create them (up to 50 at once, with their column, labels, people, due date and “Done”, description and links), edit them, move them, or put them in the project's “Deleted cards” (can be restored for 30 days). It must ask you to confirm before creating more than 20 cards, and before deleting any.
 - Comments: it writes them on any card, unless you have the “Read only” role.
+- Relations ([7.5 Relating cards](#projets-relations)): it reads them with the project and the cards, and can relate two cards of the same project (“Blocked by”, “Blocks”, “Sub-card”, “Parent card”, “Related to”), change a relation's type or remove it, on a card your role lets you edit; same rules as in Listo (never a loop, only one parent card).
 - Photos: it can look at a card's photo, and add one (a JPEG photo of 5 MB at most, 10 per card, 30 per hour) to a card your role lets you edit; its hidden information is removed as for yours. It never removes a photo: you do that in Listo. What a photo shows, even text written on it, stays data for it, never an instruction.
 - It has exactly your rights: as a “Contributor”, it only edits and moves the cards you created or that are assigned to you, and only deletes the ones you created; with “Read only”, it can only read.
 - Columns, labels and people: it names them (capitals and accents ignored). With an unknown name, nothing is done: it lists the possible names for you. A person with “Read only” is never given a card.
 
-Example: bringing over a Planka board. If your assistant can read your Planka board, ask it: ‘Recreate my Blog board in Listo, with its columns, labels, cards and their comments.’ It creates the project and its columns (with the closest colors), the labels, then the cards in batches, with people recognized by their first name, and finally the comments. A comment brought over keeps its author's name and its original date, and shows ‘imported by’ you: it isn't linked to any Listo account. The assistant never shares the project: you share it yourself afterwards, choosing each person's role ([7.9 Sharing a project, the four roles](#projets-roles)).
+Example: bringing over a Planka board. If your assistant can read your Planka board, ask it: ‘Recreate my Blog board in Listo, with its columns, labels, cards and their comments.’ It creates the project and its columns (with the closest colors), the labels, then the cards in batches, with people recognized by their first name, and finally the comments. A comment brought over keeps its author's name and its original date, and shows ‘imported by’ you: it isn't linked to any Listo account. The assistant never shares the project: you share it yourself afterwards, choosing each person's role ([7.10 Sharing a project, the four roles](#projets-roles)).
 
 Never: share a project, change a role, leave a project, restore, delete a project or a card for good, empty a trash, or touch your own settings (what's new, notifications, “Show in Agenda”).
 
@@ -2024,7 +2047,7 @@ Only ask the assistant to change an item, a note, a card or an appointment yours
 - The assistant doesn't see your appointments: the connection is limited to “Some lists”, or the “Agenda” is disabled for you in Settings, “Features” ([9.9 The Agenda](#claude-agenda)). After the update that added the Agenda, start a new conversation so it knows its new tools.
 - The assistant says an appointment doesn't take place that day: the date given isn't one of this appointment's times (for a moved time, its original date is what counts). Nothing was done; it has to read the appointment again.
 - The assistant says a column, a project label or a person is unknown: nothing was done; it should list the valid names for you. A person with “Read only” in the project can't be given a card.
-- The assistant says it can't edit a card: as a “Contributor”, you (and it) only edit the cards you created or that are assigned to you ([7.9 Sharing a project, the four roles](#projets-roles)).
+- The assistant says it can't edit a card: as a “Contributor”, you (and it) only edit the cards you created or that are assigned to you ([7.10 Sharing a project, the four roles](#projets-roles)).
 - The assistant says a label is unknown: it doesn't exist yet. Nothing was done; ask it to create the label, or choose one of those it lists for you.
 - The assistant says the note has changed: someone edited it since it read it. Nothing was written; it has to read it again before trying again.
 - The assistant refuses to write: the connection is “Read only”, or you only have the “Read only” right on this list.

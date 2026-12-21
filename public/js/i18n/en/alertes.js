@@ -70,6 +70,8 @@ export default {
   'alertes.carte.change.done': 'Done',
   'alertes.carte.change.undone': 'No longer done',
   'alertes.carte.change.describe': 'Description changed',
+  'alertes.carte.debloquee': 'A card you follow is no longer blocked in “{project}”',
+  'alertes.carte.debloquee.nom': '“{card}” is no longer blocked',
   'alertes.carte.rappel.aujourdhui': 'Reminder: a card today at {time}',
   'alertes.carte.rappel.demain': 'Reminder: a card tomorrow at {time}',
   'alertes.carte.rappel.date': 'Reminder: a card on {date} at {time}',

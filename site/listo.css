@@ -3417,3 +3417,8 @@ span.nf-task__box::after { display: none; }
 .agenda-feed__meta { margin: 0 var(--space-2); font-size: 13px; }
 .agenda-feed__text { margin: 0 var(--space-2); font-size: 13px; line-height: 1.4; }
 .agenda-feed__more { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); }
+/* Administration › Agenda (admin-agenda.js) : l'interrupteur de
+   l'abonnement, mêmes marges que « Suivi des prix » (16.93) ; sur
+   ordinateur, une colonne de 640 px. */
+.agenda-admin { padding: 16px var(--space-2) 24px; }
+.app--pc .agenda-admin { max-width: 640px; padding: 16px 0 24px; }

@@ -2,7 +2,9 @@
 // « Agenda en abonnement (adresse webcal secrète) », lancée le 21 décembre
 // 2026) : une adresse secrète par compte, relue par le calendrier ; le
 // jeton jamais en clair (base, journal) ; tout revérifié à chaque lecture ;
-// le contenu de l'écran « Agenda », pas plus ; désactivé sans LISTO_ICAL=on.
+// le contenu de l'écran « Agenda », pas plus ; désactivé tant que l'Admin
+// ne l'active pas (Administration › Agenda : jamais de variable
+// d'environnement, décision du propriétaire du même jour).
 //
 // L'horloge des tests est le vendredi 16 octobre 2026.
 
@@ -11,16 +13,16 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { startTestApp, setupAdmin, addUser, login } from './helpers.js';
-import { loadConfig } from '../server/config.js';
 import fr from '../public/js/i18n/fr/agenda.js';
 import en from '../public/js/i18n/en/agenda.js';
 
 const uuid = () => crypto.randomUUID();
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
-async function household(t, { ical = true } = {}) {
-  const app = await startTestApp(t, { config: { ical } });
-  await setupAdmin(app);
+async function household(t, { enabled = true } = {}) {
+  const app = await startTestApp(t);
+  const admin = await setupAdmin(app);
+  if (enabled) assert.equal((await admin.request('PUT', '/api/admin/agenda', { feedsEnabled: true })).status, 200);
   const people = {};
   for (const [key, name] of [['lea', 'Léa'], ['hugo', 'Hugo'], ['zoe', 'Zoé']]) {
     const id = await addUser(app.db, { username: key, password: `MotDePasse-${key}` });
@@ -42,7 +44,7 @@ async function household(t, { ical = true } = {}) {
     const res = await visitor.get(new URL(url).pathname);
     return Object.assign(res, { ics: (res.text ?? '').replace(/\r\n /g, '') });
   };
-  return { app, people, one, visitor, feedOf, fetchFeed };
+  return { app, admin, people, one, visitor, feedOf, fetchFeed };
 }
 
 // L'Agenda de Léa : un rendez-vous partagé avec Hugo, une série, une tâche
@@ -76,18 +78,37 @@ async function leaAgenda(h) {
   return ids;
 }
 
-test('paramètre LISTO_ICAL : désactivé au départ ; désactivé, adresse et réglage répondent 404, le téléphone ne propose rien', async (t) => {
-  assert.equal(loadConfig({}).ical, false);
-  assert.equal(loadConfig({ LISTO_ICAL: 'on' }).ical, true);
-  assert.equal(loadConfig({ LISTO_ICAL: ' ON ' }).ical, true);
-  assert.equal(loadConfig({ LISTO_ICAL: 'yes' }).ical, false);
-  const h = await household(t, { ical: false });
+test('Administration › Agenda : désactivé au départ ; l\'Admin seul l\'active ; désactivé, adresse et réglage répondent 404 ; les adresses remarchent après réactivation', async (t) => {
+  const h = await household(t, { enabled: false });
+  const flag = async (who) => (await h.people[who].client.get('/api/me')).body.user.agendaFeed;
+  assert.deepEqual((await h.admin.get('/api/admin/agenda')).body, { feedsEnabled: false });
+  assert.equal(await flag('lea'), false);
   assert.equal((await h.people.lea.client.get('/api/agenda/abonnement')).status, 404);
   assert.equal((await h.people.lea.client.post('/api/agenda/abonnement')).status, 404);
   assert.equal((await h.visitor.get(`/agenda/${'a'.repeat(43)}.ics`)).status, 404);
-  assert.equal((await h.people.lea.client.get('/api/me')).body.user?.agendaFeed ?? (await h.people.lea.client.get('/api/me')).body.agendaFeed, false);
-  // Le service existe quand même (un compte effacé efface son adresse)
-  assert.ok(h.app.ctx.agendaFeed);
+  // Seul l'Admin touche à l'interrupteur ; une valeur qui n'est pas vrai/faux est refusée
+  assert.equal((await h.people.lea.client.request('PUT', '/api/admin/agenda', { feedsEnabled: true })).status, 403);
+  assert.equal((await h.visitor.request('PUT', '/api/admin/agenda', { feedsEnabled: true })).status, 401);
+  assert.equal((await h.admin.request('PUT', '/api/admin/agenda', { feedsEnabled: 'on' })).status, 400);
+  assert.equal((await h.admin.get('/api/admin/agenda')).body.feedsEnabled, false);
+  // Activé : tout de suite, pour tous ; gardé en base (survit à un redémarrage)
+  assert.deepEqual((await h.admin.request('PUT', '/api/admin/agenda', { feedsEnabled: true })).body, { feedsEnabled: true });
+  assert.equal(await flag('lea'), true);
+  assert.equal(h.app.db.prepare('SELECT feeds_enabled FROM agenda_settings WHERE id = 1').pluck().get(), 1);
+  assert.ok(h.app.logs.some((line) => line.includes('admin_agenda_feeds_changed') && line.includes('yes')));
+  const feed = await h.feedOf('lea');
+  assert.equal((await h.fetchFeed(feed.url)).status, 200);
+  // Désactivé : l'adresse et le réglage répondent 404, l'adresse reste en base
+  assert.equal((await h.admin.request('PUT', '/api/admin/agenda', { feedsEnabled: false })).status, 200);
+  assert.ok(h.app.logs.some((line) => line.includes('admin_agenda_feeds_changed') && line.includes('no')));
+  assert.equal((await h.fetchFeed(feed.url)).status, 404);
+  assert.equal((await h.people.lea.client.get('/api/agenda/abonnement')).status, 404);
+  assert.equal(await flag('lea'), false);
+  // Réactivé : la même adresse remarche
+  assert.equal((await h.admin.request('PUT', '/api/admin/agenda', { feedsEnabled: true })).status, 200);
+  assert.equal((await h.fetchFeed(feed.url)).status, 200);
+  // Plus de variable d'environnement
+  assert.doesNotMatch(read('server/config.js'), /LISTO_ICAL/);
 });
 
 test('une adresse par compte : créée, réaffichée à son propriétaire seul, nouvelle (l\'ancienne cesse de marcher), retirée ; jeton jamais en clair', async (t) => {
@@ -225,7 +246,7 @@ test('limites : 120 lectures par heure et par adresse, 60 essais manqués par he
   assert.equal(refused.body.error, 'Trop d\'adresses créées. Réessayez dans une heure.');
 });
 
-test('écrans : la ligne et le bouton seulement avec LISTO_ICAL=on, textes fr/en, jamais de HTML ni de curseur automatique', () => {
+test('écrans : la ligne et le bouton seulement si l\'Admin l\'a activé, textes fr/en, jamais de HTML ni de curseur automatique', () => {
   const screen = read('public/js/screens/agenda-feed.js');
   assert.match(screen, /export const agendaFeedOffered = \(\) => app\.user\?\.agendaFeed === true;/);
   // « S'abonner sur cet appareil » : la même adresse en webcal://
@@ -238,4 +259,10 @@ test('écrans : la ligne et le bouton seulement avec LISTO_ICAL=on, textes fr/en
   assert.equal(Object.keys(fr).filter((k) => k.startsWith('agenda.abonnement.')).length, Object.keys(en).filter((k) => k.startsWith('agenda.abonnement.')).length);
   // Nouveau fichier servi : dans le service worker
   assert.match(read('public/sw.js'), /'\/js\/screens\/agenda-feed\.js',/);
+  assert.match(read('public/sw.js'), /'\/js\/screens\/admin-agenda\.js',/);
+  // Administration › Agenda : un onglet, un interrupteur, jamais de curseur automatique
+  const admin = read('public/js/screens/admin-agenda.js');
+  assert.match(admin, /role: 'switch'/);
+  assert.doesNotMatch(admin, /innerHTML|\.focus\(\)|\.select\(\)/);
+  assert.match(read('public/js/screens/admin.js'), /if \(tab\.key === 'agenda'\) return loadAgendaAdmin\(panel, \(\) => alive\);/);
 });

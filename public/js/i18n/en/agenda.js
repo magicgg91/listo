@@ -179,7 +179,7 @@ export default {
   'agenda.ics.telecharger': 'Download the file',
   'agenda.ics.horsLigne': 'Unavailable offline.',
   'agenda.ics.trop': 'Too many files requested. Try again in an hour.',
-  // The Agenda as a subscription (LISTO_ICAL=on, server/agenda-feed.js)
+  // The Agenda as a subscription (enabled by the Admin, server/agenda-feed.js)
   'agenda.abonnement.ligne': 'Subscribe from a calendar',
   'agenda.abonnement.ligne.sous': 'An address your calendar reloads on its own',
   'agenda.abonnement.bouton': 'Subscribe',

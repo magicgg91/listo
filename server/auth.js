@@ -119,8 +119,9 @@ export function publicUser(user, config, { method = null } = {}) {
     claudeUrl: config?.mcp && allowedFromRow(user).mcp ? `${new URL(config.publicUrl).origin}/mcp` : null,
     // Notifications push activées sur le serveur (LISTO_PUSH=on)
     push: config?.push === true,
-    // L'Agenda en abonnement activé sur le serveur (LISTO_ICAL=on)
-    agendaFeed: config?.ical === true,
+    // L'Agenda en abonnement activé par l'Admin (Administration › Agenda ;
+    // tenu à jour par server/agenda-feed.js, comme config.oidc)
+    agendaFeed: config?.agendaFeeds === true,
     // Comment cette session a été ouverte : 'oidc' (fournisseur d'identité : mot de passe
     // et double authentification gérés par le fournisseur d'identité) ou 'password'
     loginMethod: method,

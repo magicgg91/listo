@@ -302,7 +302,7 @@ export default {
           'You need to be online. Unavailable when the “Agenda” is disabled ([[echeances]]).',
         ] },
         { sub: 'Calendar subscription' },
-        'Rather than a copy, a secret address that the calendar of your phone or computer reloads on its own: it then follows your “Agenda” without you exporting again. Only if the Admin enabled it on the server ([[ical-serveur]]).',
+        'Rather than a copy, a secret address that the calendar of your phone or computer reloads on its own: it then follows your “Agenda” without you exporting again. Only if the Admin enabled it (Administration, “Agenda” tab, [[role-admin]]).',
         { ul: [
           '“Subscribe from a calendar”, at the very bottom of the “List” view of the “Agenda” (on a computer, the “Subscribe” button next to “Import”), then “Create the address”.',
           '“Subscribe on this device” opens the calendar of the phone or computer, which offers to subscribe (iPhone, Mac, Outlook…). Elsewhere, “Copy the address”, then paste it into the calendar: in Google Calendar on a computer, ‘Other calendars’, ‘+’, ‘From URL’.',
@@ -324,17 +324,6 @@ export default {
           'Right after the import, “Undo” in the “N appointments imported” message moves them all to the trash (for 15 minutes; after that, delete them one by one).',
           'Files of 1 MB and 500 appointments at most, 1,000 appointments at most in your agenda (trash included), a few imports per hour. A file that is not a calendar is refused: “Choose another file”. You need to be online.',
         ] },
-      ],
-    },
-    {
-      id: 'ical-serveur',
-      title: 'Enabling the calendar subscription on the server',
-      server: true,
-      blocks: [
-        'Disabled by default. To enable it, add the `- LISTO_ICAL=on` line under `environment:` in `docker-compose.yml`, then:',
-        { code: 'docker compose up -d' },
-        'Each account that uses the “Agenda” can then create its address ([[rendez-vous]]). The address starts with `/agenda/` on your public address (`LISTO_PUBLIC_URL`): the proxy must let this path through, like the rest of Listo, without asking to sign in (the calendar cannot sign in).',
-        'The token is never written in clear, neither in the database nor in the log; an unknown address answers “not found”. When disabled, these addresses and the setting answer “not found”, and the button no longer shows; addresses already created stay in the database and work again if you enable it again.',
       ],
     },
     {

@@ -317,6 +317,7 @@ const APP_FILES = [
   '/js/calendar-file.js',
   '/js/screens/calendar-export.js',
   '/js/screens/agenda-feed.js',
+  '/js/screens/admin-agenda.js',
   '/js/screens/calendar-import.js',
   '/js/screens/trash.js',
   '/js/screens/trash-parts.js',

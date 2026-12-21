@@ -124,7 +124,7 @@ export function renderDeadlines(onLeave) {
   // rendez-vous, même sans rendez-vous ; ordinateur : à côté des choix de vue
   const exportButton = pc ? agendaExportButton() : null;
   const importButton = pc ? agendaImportButton() : null;
-  // « S'abonner » (LISTO_ICAL=on, agenda-feed.js) : avec l'Agenda utilisé
+  // « S'abonner » (activé par l'Admin, agenda-feed.js) : avec l'Agenda utilisé
   const feedButton = pc && agendaFeedOffered() ? agendaFeedButton() : null;
   const exportShown = () => withAppointments() && agendaFileCount() > 0;
   const paintExport = () => {

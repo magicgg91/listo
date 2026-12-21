@@ -3,8 +3,12 @@
 // calendrier du téléphone ou de l'ordinateur relit tout seul, au lieu du
 // fichier fait une seule fois (« Exporter l'agenda », routes/calendar.js).
 //
-// - DÉSACTIVÉ par défaut : seul LISTO_ICAL=on l'active (server/config.js).
-//   Désactivé, l'adresse du flux et les routes du réglage répondent 404.
+// - DÉSACTIVÉ par défaut : l'Admin l'active dans Administration › Agenda
+//   (table agenda_settings, décision du propriétaire : jamais de variable
+//   d'environnement). L'état est gardé dans ctx.config.agendaFeeds (comme
+//   config.oidc) et revu à chaque requête : désactivé, l'adresse du flux et
+//   les routes du réglage répondent 404 ; les adresses déjà créées restent
+//   et remarchent si l'Admin le réactive.
 // - Une adresse par compte (table agenda_feeds, migration 76) : « Créer
 //   l'adresse », « Nouvelle adresse » (l'ancienne cesse aussitôt de
 //   marcher), « Retirer l'adresse ».
@@ -59,7 +63,12 @@ export function createAgendaFeedService(ctx) {
       WHERE agenda_feeds.token_hash = ?`),
     read: db.prepare('UPDATE agenda_feeds SET last_read_at = ?, read_count = read_count + 1 WHERE user_id = ?'),
     locale: db.prepare('SELECT locale FROM users WHERE id = ?').pluck(),
+    enabled: db.prepare('SELECT feeds_enabled FROM agenda_settings WHERE id = 1').pluck(),
+    setEnabled: db.prepare(`INSERT INTO agenda_settings (id, feeds_enabled, updated_at, updated_by) VALUES (1, @on, @now, @userId)
+      ON CONFLICT (id) DO UPDATE SET feeds_enabled = excluded.feeds_enabled, updated_at = excluded.updated_at, updated_by = excluded.updated_by`),
   };
+  // L'interrupteur de l'Admin, lu une fois au démarrage
+  ctx.config.agendaFeeds = q.enabled.get() === 1;
   const sealContext = (userId) => `agenda-feed:${userId}`;
   // Adresse construite à partir de LISTO_PUBLIC_URL (jamais de l'en-tête
   // Host envoyé par le navigateur)
@@ -83,6 +92,13 @@ export function createAgendaFeedService(ctx) {
   const reads = new Map(); // empreinte -> moments des lectures (une heure)
 
   return {
+    // Administration › Agenda : activé ? (true / false)
+    enabled: () => ctx.config.agendaFeeds === true,
+    setEnabled(on, userId) {
+      q.setEnabled.run({ on: on ? 1 : 0, now: nowIso(), userId });
+      ctx.config.agendaFeeds = on === true;
+    },
+
     get: (user) => describe(q.mine.get(user.id)),
 
     // Crée l'adresse, ou la remplace (l'ancienne cesse aussitôt de marcher)

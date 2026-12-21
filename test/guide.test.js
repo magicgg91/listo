@@ -55,7 +55,7 @@ for (const locale of ['fr', 'en']) test(`sommaire (${locale}) : une entrée par 
     assert.ok(md.includes(`<a id="${e.id}"></a>\n\n${title}\n`), title);
   }
   // Mention des parties du serveur (chapitre Installation et quelques sections)
-  assert.equal(md.split(`\n*${SERVER_NOTE}.*\n`).length - 1, 1 + 7); // + « Activer la fonction sur le serveur » (notifications) et l'abonnement du calendrier
+  assert.equal(md.split(`\n*${SERVER_NOTE}.*\n`).length - 1, 1 + 6); // + « Activer la fonction sur le serveur » (notifications)
   // Sommaire court : les chapitres, chacun repliable (<details>, affiché par GitHub)
   assert.equal((toc.match(/<details>/g) ?? []).length, entries.filter((e) => e.level === 1).length);
   assert.equal(toc.split(`- [${tr(locale, 'aide.sommaire.chapitre')}](#`).length - 1, entries.filter((e) => e.level === 1).length);
@@ -219,7 +219,7 @@ for (const locale of ['en', 'fr']) test(`page publique (${locale}) : même numé
   assert.match(page, /<meta name="color-scheme" content="light dark">/);
   assert.ok(page.includes(`<a class="skip-link" href="#contenu">${t('application.allerAuContenu')}</a>`));
   // Mention des parties du serveur ; tableau « Qui peut quoi » (oui / non dans la langue)
-  assert.equal(page.split(`class="help__server"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-wrench"/></svg>${html(SERVER_NOTE)}</p>`).length - 1, 1 + 7);
+  assert.equal(page.split(`class="help__server"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-wrench"/></svg>${html(SERVER_NOTE)}</p>`).length - 1, 1 + 6);
   assert.equal(page.split('class="help-who__row"').length - 1, PERMISSIONS.length);
   assert.ok(page.includes(`<span class="visually-hidden"> ${t('aide.qui.oui')}</span>`) && page.includes(`<span class="visually-hidden"> ${t('aide.qui.non')}</span>`));
   // En-têtes des tableaux : « Titre : » / “Title:”

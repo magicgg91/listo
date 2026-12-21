@@ -1,5 +1,6 @@
-// L'Agenda en abonnement (server/agenda-feed.js), seulement avec
-// LISTO_ICAL=on (sinon ces routes ne sont pas montées : 404).
+// L'Agenda en abonnement (server/agenda-feed.js), seulement si l'Admin l'a
+// activé (Administration › Agenda) : sinon ces routes passent leur tour,
+// et la requête finit en 404 comme une adresse inexistante.
 //
 // Adresse lue par le calendrier (sans compte, sans cookie : la session
 // n'est jamais lue ici) :
@@ -38,6 +39,8 @@ function room(map, key, limit, now) {
 // L'adresse lue par le calendrier
 export function agendaFeedPublicRoutes(ctx) {
   const router = express.Router();
+  // Désactivé par l'Admin : ces routes passent leur tour (404 plus loin)
+  router.use((req, res, next) => (ctx.config.agendaFeeds ? next() : next('router')));
   const misses = new Map(); // adresse IP -> essais manqués (une heure)
   const notFound = (res) => res.status(404).type('text').send('Not found');
   router.get(`${FEED_PREFIX}:file`, (req, res) => {
@@ -65,6 +68,8 @@ export function agendaFeedPublicRoutes(ctx) {
 // Le réglage (API, personne connectée)
 export function agendaFeedRoutes(ctx) {
   const router = express.Router();
+  // Désactivé par l'Admin : ces routes passent leur tour (404 plus loin)
+  router.use((req, res, next) => (ctx.config.agendaFeeds ? next() : next('router')));
   const creates = new Map(); // compte -> créations (une heure)
   const refused = (req, res) => {
     const refusal = ctx.features.agendaRefusal(req.user.id);

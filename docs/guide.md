@@ -87,19 +87,18 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 - [5.13 Rechercher](#recherche)
 - [5.14 Se déplacer : Accueil, Agenda](#echeances)
 - [5.15 Les rendez-vous](#rendez-vous)
-- [5.16 Activer l'abonnement du calendrier sur le serveur](#ical-serveur)
-- [5.17 Les notes](#notes)
-- [5.18 Partager une note](#notes-partage)
-- [5.19 Réserver un souhait, cotiser](#reserver)
-- [5.20 À offrir : vos cadeaux](#a-offrir)
-- [5.21 Nouveautés](#nouveautes)
-- [5.22 Hors ligne et synchronisation](#hors-ligne)
-- [5.23 Thème clair ou sombre](#theme)
-- [5.24 Langue : français ou anglais](#langue)
-- [5.25 Exporter mes données](#exporter)
-- [5.26 Importer mes données](#importer-donnees)
-- [5.27 Sur ordinateur](#ordinateur)
-- [5.28 Sous-tâches](#sous-taches)
+- [5.16 Les notes](#notes)
+- [5.17 Partager une note](#notes-partage)
+- [5.18 Réserver un souhait, cotiser](#reserver)
+- [5.19 À offrir : vos cadeaux](#a-offrir)
+- [5.20 Nouveautés](#nouveautes)
+- [5.21 Hors ligne et synchronisation](#hors-ligne)
+- [5.22 Thème clair ou sombre](#theme)
+- [5.23 Langue : français ou anglais](#langue)
+- [5.24 Exporter mes données](#exporter)
+- [5.25 Importer mes données](#importer-donnees)
+- [5.26 Sur ordinateur](#ordinateur)
+- [5.27 Sous-tâches](#sous-taches)
 
 </details>
 
@@ -216,7 +215,7 @@ Listo est une application de listes partagées : courses, tâches et idées de c
 
 Quand quelqu'un coche un article, les autres le voient coché en quelques secondes. Listo est gratuit, sans publicité et sans suivi.
 
-Listo garde aussi des notes ([5.17 Les notes](#notes)) et, pour qui les active, des projets : des tableaux de cartes rangées en colonnes ([7. Projets](#projets)).
+Listo garde aussi des notes ([5.16 Les notes](#notes)) et, pour qui les active, des projets : des tableaux de cartes rangées en colonnes ([7. Projets](#projets)).
 
 Les comptes sont créés par l'Admin, la personne qui gère Listo : il n'y a pas d'inscription publique.
 
@@ -225,7 +224,7 @@ Les comptes sont créés par l'Admin, la personne qui gère Listo : il n'y a pas
 ### 1.2 Ce que Listo ne fait pas
 
 - Pas de version en ligne : Listo s'installe sur votre propre serveur (un ordinateur toujours allumé, à la maison par exemple). Voir [3. Installation](#installation).
-- En français ou en anglais, au choix de chacun dans « Mon compte » ([5.24 Langue : français ou anglais](#langue)) ; cette aide aussi.
+- En français ou en anglais, au choix de chacun dans « Mon compte » ([5.23 Langue : français ou anglais](#langue)) ; cette aide aussi.
 - La page Notifications (la cloche de l'Accueil) garde ce que Listo vous signale. Les notifications sur le téléphone ou l'ordinateur sont facultatives : désactivées par défaut sur le serveur, puis activées par chacun sur ses appareils ([6. Notifications](#notifications)).
 - Pas de paiement : pour un cadeau commun, Listo dit qui participe, jamais combien.
 - Aucune donnée envoyée ailleurs que sur votre serveur, sauf cinq exceptions que l'on peut désactiver : la vérification d'une nouvelle version (GitHub, [10.10 Savoir qu'une nouvelle version existe](#version)), le nom d'un produit scanné (Open Food Facts, [guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)), les notifications, désactivées par défaut (le service de notification de l'appareil voit l'heure, la taille et l'appareil, jamais le texte : [6.7 Ce que voient Apple, Google, Mozilla et Microsoft](#notif-confidentialite)), la dictée vocale, désactivée au départ (votre voix va au service de reconnaissance d'Apple, de Google ou de Microsoft, jamais à Listo : [5.8 Dicter au lieu de taper](#dictee)), et le suivi des prix d'une liste d'envies, désactivé au départ (le serveur ouvre la page du lien d'un souhait ; le site voit l'adresse du serveur, jamais rien de vos listes : [8.6 Propriétaire : suivre les prix](#suivi-prix)). Si vous connectez un assistant IA (Claude, par exemple), le contenu des listes et des notes autorisées lui est envoyé quand vous l'interrogez ([9. Assistants IA (MCP)](#claude)).
@@ -250,7 +249,7 @@ Le type se choisit à la création de la liste. Une liste de courses peut deveni
 - Lecture seule : une personne qui peut seulement lire la liste.
 - Visiteur : une personne sans compte qui ouvre le lien public d'une liste.
 - Bénéficiaire : la personne à qui une liste d'envies est destinée.
-- Note : un texte libre, à part des listes, à vous seul au départ ; elle se partage comme une liste ([5.17 Les notes](#notes)).
+- Note : un texte libre, à part des listes, à vous seul au départ ; elle se partage comme une liste ([5.16 Les notes](#notes)).
 - Projet : un tableau de cartes rangées en colonnes, partagé avec des personnes de Listo ; dans un projet, « Contributeur » est un rôle à part ([7.10 Partager un projet, les quatre rôles](#projets-roles)).
 - Admin : le compte qui gère les comptes, les magasins et les rayons.
 - Utilisateur : un compte de la famille, qui se sert de Listo normalement. Invité : un compte discret, pour une personne qui vous aide (sur un projet, par exemple) ; seul l'Admin le voit ([4.3 Rôles des comptes : Admin, Utilisateur, Invité](#roles-comptes)).
@@ -267,7 +266,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 
 - Une liste se partage avec d'autres comptes, chacun avec son droit : « Peut modifier » ou « Lecture seule » ([8.4 Propriétaire : partager et choisir les droits](#partager)).
 - Les changements arrivent sur les autres téléphones en quelques secondes. Les articles cochés se rangent en bas, barrés.
-- Nouveautés : Listo signale ce que les autres ont ajouté ou modifié depuis votre dernière visite ([5.21 Nouveautés](#nouveautes)).
+- Nouveautés : Listo signale ce que les autres ont ajouté ou modifié depuis votre dernière visite ([5.20 Nouveautés](#nouveautes)).
 - Notifications : modifications (des autres), réservations, partage, résumé des échéances et rappels, dans la page Notifications (la cloche de l'Accueil) et, si vous le voulez, sur le téléphone ou l'ordinateur ([6. Notifications](#notifications)).
 - Une icône au choix pour chaque liste, et un compteur des restants sur chaque carte, chaque groupe et en haut de chaque liste ([5.12 Groupes, tri et compteur](#tri)).
 - Trois rôles de compte : Admin, Utilisateur et Invité. Un invité est discret (seul l'Admin le voit) ; l'Admin choisit, compte par compte, les fonctions que chacun peut utiliser ([4.3 Rôles des comptes : Admin, Utilisateur, Invité](#roles-comptes)).
@@ -290,7 +289,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 - Une heure, et jusqu'à deux rappels choisis tâche par tâche, dans une seule liste de choix ou « Personnalisé… » ([5.2 Heure et rappels](#heure)).
 - Tâches qui se répètent : tous les N jours, semaines (certains jours de la semaine), mois ou ans ([5.4 Tâches qui se répètent](#repeter)).
 - Attribuer une tâche à une personne de la liste, et voir « Les miennes » ([5.5 Attribuer une tâche](#attribuer)).
-- Ranger des sous-tâches sous une tâche principale ([5.28 Sous-tâches](#sous-taches)).
+- Ranger des sous-tâches sous une tâche principale ([5.27 Sous-tâches](#sous-taches)).
 - Tri par priorité ou par échéance ([5.12 Groupes, tri et compteur](#tri)).
 
 <a id="p-envies"></a>
@@ -298,7 +297,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 ### 2.4 Envies : réservation et cotisation
 
 - Pour soi, pour un autre compte ou pour une personne sans compte ; lien, prix indicatif, priorité et photo ([8.5 Propriétaire : liste d'envies](#envies)).
-- Les proches réservent un souhait, éventuellement à plusieurs (cotisation) ([5.19 Réserver un souhait, cotiser](#reserver)).
+- Les proches réservent un souhait, éventuellement à plusieurs (cotisation) ([5.18 Réserver un souhait, cotiser](#reserver)).
 - La personne à qui la liste est destinée ne voit jamais les réservations ([8.13 Bénéficiaire d'une liste d'envies](#role-beneficiaire)).
 - Par le lien public, un visiteur sans compte peut aussi réserver ou participer ([8.12 Visiteur du lien public](#role-visiteur)).
 
@@ -316,10 +315,10 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 
 ### 2.6 Notes
 
-- Des notes en texte libre, qui s'enregistrent toutes seules, avec des liens cliquables, une épingle et leur corbeille ([5.17 Les notes](#notes)).
-- Une mise en forme simple dans les notes : titres, gras, italique, souligné, surligné, code, listes, cases à cocher et liens, avec une barre de boutons au-dessus du clavier ([5.17 Les notes](#notes)).
-- Une note se partage comme une liste (« Peut modifier » ou « Lecture seule »), ou par un lien public en lecture seule ([5.18 Partager une note](#notes-partage)).
-- Une note rapide depuis l'Accueil, même hors ligne ([5.17 Les notes](#notes)).
+- Des notes en texte libre, qui s'enregistrent toutes seules, avec des liens cliquables, une épingle et leur corbeille ([5.16 Les notes](#notes)).
+- Une mise en forme simple dans les notes : titres, gras, italique, souligné, surligné, code, listes, cases à cocher et liens, avec une barre de boutons au-dessus du clavier ([5.16 Les notes](#notes)).
+- Une note se partage comme une liste (« Peut modifier » ou « Lecture seule »), ou par un lien public en lecture seule ([5.17 Partager une note](#notes-partage)).
+- Une note rapide depuis l'Accueil, même hors ligne ([5.16 Les notes](#notes)).
 - Un assistant IA peut lire vos notes et, si vous le permettez, en créer ou les compléter ([9.7 Les notes](#claude-notes)).
 
 <a id="p-projets"></a>
@@ -349,10 +348,10 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 
 ### 2.9 Hors ligne, corbeille, lien public
 
-- Hors ligne : Listo s'ouvre et s'utilise sans réseau ; les changements partent au retour du réseau ([5.22 Hors ligne et synchronisation](#hors-ligne)).
+- Hors ligne : Listo s'ouvre et s'utilise sans réseau ; les changements partent au retour du réseau ([5.21 Hors ligne et synchronisation](#hors-ligne)).
 - Archives : une liste dont on n'a plus besoin se range, en lecture seule, sans la supprimer, et se désarchive à tout moment ([8.9 Propriétaire : archiver une liste](#archives)).
-- Corbeille : une liste supprimée se restaure pendant 30 jours ([8.8 Propriétaire : dupliquer, supprimer, restaurer](#corbeille)) ; une note aussi ([5.17 Les notes](#notes)). Une seule « Corbeille », dans Réglages, avec deux onglets : « Listes » et « Notes » (et « Projets » quand vous les utilisez : [7.11 Corbeilles des projets](#projets-corbeilles) ; « Rendez-vous » pour ceux de l'Agenda : [5.15 Les rendez-vous](#rendez-vous)).
-- Lien public : montrer une liste à quelqu'un sans compte, pour une durée choisie, avec un mot de passe si besoin ([8.7 Propriétaire : le lien public](#lien-public)) ; une note aussi ([5.18 Partager une note](#notes-partage)).
+- Corbeille : une liste supprimée se restaure pendant 30 jours ([8.8 Propriétaire : dupliquer, supprimer, restaurer](#corbeille)) ; une note aussi ([5.16 Les notes](#notes)). Une seule « Corbeille », dans Réglages, avec deux onglets : « Listes » et « Notes » (et « Projets » quand vous les utilisez : [7.11 Corbeilles des projets](#projets-corbeilles) ; « Rendez-vous » pour ceux de l'Agenda : [5.15 Les rendez-vous](#rendez-vous)).
+- Lien public : montrer une liste à quelqu'un sans compte, pour une durée choisie, avec un mot de passe si besoin ([8.7 Propriétaire : le lien public](#lien-public)) ; une note aussi ([5.17 Partager une note](#notes-partage)).
 
 <a id="p-confort"></a>
 
@@ -360,7 +359,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 
 - Double authentification, avec des codes de secours ([4.7 Double authentification et codes de secours](#double-auth)).
 - Sauvegarde automatique chaque nuit ([3.8 Sauvegardes](#sauvegardes)).
-- Thème clair, sombre ou automatique ([5.23 Thème clair ou sombre](#theme)).
+- Thème clair, sombre ou automatique ([5.22 Thème clair ou sombre](#theme)).
 - Un Accueil à votre goût : tuiles masquées, dans un autre ordre, en moitié ou en pleine largeur, avec ce que vous voulez y voir (vos prochains rendez-vous, des listes choisies…), ou pas d'Accueil du tout ([5.14 Se déplacer : Accueil, Agenda](#echeances)).
 - Un Accueil pour le téléphone et un autre pour l'ordinateur, sans rien en commun ; des tuiles « Une liste », à cocher depuis l'Accueil, et « Une note » ; sur ordinateur, un aperçu où l'on glisse les tuiles, de 1 à 3 colonnes, avec des emplacements vides ([5.14 Se déplacer : Accueil, Agenda](#echeances)).
 - Un « + » au bout du titre des tuiles de l'Accueil pour ajouter tout de suite un rendez-vous, une liste, une note ou une carte ([5.14 Se déplacer : Accueil, Agenda](#echeances)).
@@ -447,7 +446,6 @@ Pour changer un réglage, ajoutez une ligne `- NOM=valeur` sous `environment:`, 
 | `LISTO_MCP` | absente : désactivé | `on` active l'accès des assistants IA, par exemple Claude ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Toute autre valeur : désactivé. |
 | `LISTO_MCP_SITES` | absente : tous les assistants IA | Facultative : sites des assistants IA acceptés, séparés par des virgules (par exemple `claude.ai,claude.com`), en plus des applications de l'ordinateur (`localhost`). Absente : tout assistant IA qui suit le standard peut demander l'accès, toujours après votre accord ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Une valeur mal écrite (`https://`, chemin, port, adresse IP, `*`) : Listo ne démarre pas et l'explique dans `docker logs`. |
 | `LISTO_PUSH` | absente : désactivées | `on` active les notifications ([6.8 Activer la fonction sur le serveur](#notif-serveur)) ; clés créées dans `secrets/vapid.json`. Toute autre valeur : désactivées. |
-| `LISTO_ICAL` | absente : désactivé | `on` active l'abonnement du calendrier : une adresse secrète par compte, relue par le calendrier du téléphone ou de l'ordinateur ([5.16 Activer l'abonnement du calendrier sur le serveur](#ical-serveur)). Toute autre valeur : désactivé. |
 | `LISTO_OIDC` | absente : désactivée | `on` active la connexion par un fournisseur d'identité OpenID Connect ([3.10 Connexion avec un fournisseur d'identité (facultative)](#sso-serveur)) ; demande aussi `LISTO_OIDC_ISSUER` et le fichier `secrets/oidc-client-secret`. Toute autre valeur : désactivée. Absente, l'Admin peut la régler dans Réglages › Administration › « Connexion » ; écrite ici, elle y est verrouillée, comme les trois suivantes. |
 | `LISTO_OIDC_ISSUER` | absente | Adresse du fournisseur d'identité (son “issuer”), en `https://` (par exemple `https://auth.exemple.fr`). |
 | `LISTO_OIDC_CLIENT_ID` | absente : `listo` | Identifiant de Listo chez le fournisseur d'identité (`client_id`). |
@@ -942,13 +940,13 @@ Ce choix n'existe que si le téléphone sait le faire ; il peut aussi le refuser
 
 ### 5.12 Groupes, tri et compteur
 
-- Touchez l'en-tête d'un rayon (ou d'un magasin, ou d'une priorité) pour le replier ou le déplier. Le chevron au bout de la ligne, sous le titre de la liste (« Tout replier », puis « Tout déplier »), agit sur tous les groupes, et sur les sous-tâches ([5.28 Sous-tâches](#sous-taches)).
+- Touchez l'en-tête d'un rayon (ou d'un magasin, ou d'une priorité) pour le replier ou le déplier. Le chevron au bout de la ligne, sous le titre de la liste (« Tout replier », puis « Tout déplier »), agit sur tous les groupes, et sur les sous-tâches ([5.27 Sous-tâches](#sous-taches)).
 - « Listes » se trie par date ou par ordre alphabétique (bouton en haut).
-- Sur le téléphone, sous le titre de « Listes », « Toutes », « Courses », « Tâches » ou « Envies » n'affiche que les listes de ce type. Le dernier choix est retenu sur ce téléphone : la flèche « \< » d'une liste y ramène ; le bouton « Listes » de la barre de menu et le titre de la tuile « Listes » ouvrent toujours « Toutes ». Sur ordinateur, le type se choisit dans le menu de gauche ([5.27 Sur ordinateur](#ordinateur)).
+- Sur le téléphone, sous le titre de « Listes », « Toutes », « Courses », « Tâches » ou « Envies » n'affiche que les listes de ce type. Le dernier choix est retenu sur ce téléphone : la flèche « \< » d'une liste y ramène ; le bouton « Listes » de la barre de menu et le titre de la tuile « Listes » ouvrent toujours « Toutes ». Sur ordinateur, le type se choisit dans le menu de gauche ([5.26 Sur ordinateur](#ordinateur)).
 - Dans une liste de courses, « Trier la liste » propose « Par rayon » (« Par magasin » pour un magasin « Multi ») ou « Ordre alphabétique » : les articles sont alors à plat, sous « À acheter ». Le rayon de chaque article est gardé.
 - Dans une liste de tâches, « Trier la liste » propose « Ordre alphabétique », « Par priorité », « Par échéance » et « Par personne », selon les options de la liste.
 - Le tri choisi ne vaut que pour vous, sur ce téléphone : il ne change rien pour les autres, et il est permis en lecture seule.
-- « X/Y » donne le nombre d'articles restants sur le total, sur chaque carte et en tête de chaque groupe. Une tâche principale qui a des sous-tâches n'est pas comptée : ses sous-tâches le sont ([5.28 Sous-tâches](#sous-taches)).
+- « X/Y » donne le nombre d'articles restants sur le total, sur chaque carte et en tête de chaque groupe. Une tâche principale qui a des sous-tâches n'est pas comptée : ses sous-tâches le sont ([5.27 Sous-tâches](#sous-taches)).
 - Dans une liste ouverte, sous le titre, une petite barre montre la part déjà cochée, suivie du même « X/Y » (sur ordinateur, “5/6 restants”). Quand tout est coché, la barre devient verte et une coche s'ajoute. La recherche et les groupes repliés ne changent pas ces nombres.
 
 <a id="recherche"></a>
@@ -972,8 +970,8 @@ Listo s'ouvre sur l'« Accueil » (sauf si vous l'avez désactivé, voir plus ba
 
 - Tuile « Agenda », en tête et sur toute la largeur du téléphone : « En retard », « Aujourd'hui » et « Plus tard » côte à côte, chacun avec son nombre de tâches au-dessus, les mêmes que dans l'« Agenda » (avec son choix « Toutes » ou « Les miennes »). Un nombre ouvre l'« Agenda » à cet endroit, en vue « Liste » ; sans tâche à faire : « Aucune échéance ». Dessous, « Rendez-vous du jour » : les deux prochains rendez-vous d'aujourd'hui, avec leur heure et leur lieu ([5.15 Les rendez-vous](#rendez-vous)). C'est la tuile de départ : ce qu'elle compte et ce qu'elle montre dessous se choisissent (voir plus bas). Son « + », au bout du titre, ouvre la feuille « Nouveau rendez-vous » du jour, sans quitter l'Accueil. Elle n'est pas là si vous avez désactivé l'« Agenda » (voir plus bas).
 - Tuile « Listes » : une ligne par type de liste que vous avez (« Courses », « Tâches », « Envies »), avec le nombre de listes, et un point bleu si l'une d'elles a des nouveautés. Le titre de la tuile ouvre « Listes » sur « Toutes » ; une ligne ouvre « Listes » sur ce type ; sans liste : « Aucune liste ». Son « + », au bout du titre, ouvre « Nouvelle liste » par-dessus l'Accueil (la croix ramène à l'Accueil). Ou, à votre choix, jusqu'à quatre listes choisies (voir plus bas).
-- Tuile « À offrir », sur toute la largeur, seulement si vous réservez un souhait ou participez à un cadeau : le nombre de cadeaux encore à acheter (au bout du titre, qui ouvre la page « À offrir » : [5.20 À offrir : vos cadeaux](#a-offrir)) et les trois derniers réservés pas encore achetés (“Pour Zoé · réservé”) ; une ligne ouvre le souhait dans sa liste. Quand tout est acheté : « Tout est acheté ».
-- Tuile « Notes » : le nombre de vos notes (au bout du titre), puis son « + », qui ouvre une nouvelle note, le curseur dans le texte ([5.17 Les notes](#notes)) ; dessous, les trois dernières modifiées, cinq sur ordinateur (une ligne ouvre la note) ; sans note : « Aucune note ». Pas de dictée sur l'Accueil : elle se trouve sur l'écran « Notes » ([5.8 Dicter au lieu de taper](#dictee)).
+- Tuile « À offrir », sur toute la largeur, seulement si vous réservez un souhait ou participez à un cadeau : le nombre de cadeaux encore à acheter (au bout du titre, qui ouvre la page « À offrir » : [5.19 À offrir : vos cadeaux](#a-offrir)) et les trois derniers réservés pas encore achetés (“Pour Zoé · réservé”) ; une ligne ouvre le souhait dans sa liste. Quand tout est acheté : « Tout est acheté ».
+- Tuile « Notes » : le nombre de vos notes (au bout du titre), puis son « + », qui ouvre une nouvelle note, le curseur dans le texte ([5.16 Les notes](#notes)) ; dessous, les trois dernières modifiées, cinq sur ordinateur (une ligne ouvre la note) ; sans note : « Aucune note ». Pas de dictée sur l'Accueil : elle se trouve sur l'écran « Notes » ([5.8 Dicter au lieu de taper](#dictee)).
 - Tuiles « Une liste » et « Une note », si vous en avez ajouté (voir plus bas). « Une liste » porte le nom et l'icône de la liste (le titre l'ouvre), puis ses premiers éléments à faire, dans l'ordre de la liste : un appui sur un élément le coche tout de suite, avec « Annuler » (une tâche qui se répète passe à sa date suivante) ; « 3 autres » ouvre la liste ; quand il ne reste rien : « Tout est fait » (« Tout est dans le panier » pour des courses). Son « + » ouvre la liste, le curseur dans le champ d'ajout. En « Lecture seule », les éléments n'ont pas de case et ouvrent la liste. « Une note » montre le titre de la note et le début de son texte, sans mise en forme ; la toucher ouvre la note.
 - Tuile « Compte » : « Mon compte », « Notifications » (la page Notifications, comme la cloche) et « Réglages ». Pour l'Admin, quand la connexion par un fournisseur d'identité est activée, « Demandes de compte » apparaît avec leur nombre s'il y en a en attente.
 - Le titre d'une tuile ouvre l'écran entier. Le petit « + » rond au bout du titre des tuiles « Agenda », « Listes » et « Notes » (et de « Projets » en « Un projet », voir plus bas) ajoute sans passer par l'écran : « Nouveau rendez-vous », « Nouvelle liste », « Nouvelle note », « Nouvelle carte dans … ». Il n'apparaît que pour ce que vous pouvez faire. Une adresse inconnue mène aussi à l'Accueil (Accueil désactivé : au premier écran choisi) ; un lien vers une liste ouvre toujours cette liste.
@@ -1022,7 +1020,7 @@ Réglages, « Fonctions » (juste sous « Accueil ») choisit les fonctions que 
 
 ### 5.15 Les rendez-vous
 
-Un rendez-vous (dentiste, judo, réunion de parents, anniversaire) n'est lié à aucune liste et ne se coche jamais. Il s'ajoute avec le « + » rond en haut à droite de l'« Agenda » (sur ordinateur, le bouton « Nouveau rendez-vous » de l'en-tête, ou la touche R : [5.27 Sur ordinateur](#ordinateur)) ; dans la vue « Calendrier », il prend le jour choisi. Le « + » de la tuile « Agenda » de l'Accueil ouvre aussi « Nouveau rendez-vous », pour aujourd'hui.
+Un rendez-vous (dentiste, judo, réunion de parents, anniversaire) n'est lié à aucune liste et ne se coche jamais. Il s'ajoute avec le « + » rond en haut à droite de l'« Agenda » (sur ordinateur, le bouton « Nouveau rendez-vous » de l'en-tête, ou la touche R : [5.26 Sur ordinateur](#ordinateur)) ; dans la vue « Calendrier », il prend le jour choisi. Le « + » de la tuile « Agenda » de l'Accueil ouvre aussi « Nouveau rendez-vous », pour aujourd'hui.
 
 - La feuille « Nouveau rendez-vous » : « Titre », « Du » et « Au » (les dates), « Toute la journée » (qui cache les heures), « Début » et « Fin » (facultative), « Lieu », « Répétition », « Rappel », « Note » (du texte simple) et « Personnes ». Aucun clavier ne s'ouvre tout seul : touchez un champ pour écrire. « Enregistrer » et « Annuler » restent en bas quand la feuille défile.
 - « Du » est le premier jour ; « Au » dit « Même jour » au départ. Pour des vacances, un salon ou un week-end, choisissez le dernier jour dans « Au » : une phrase le redit (“16 jours, du sam. 19 déc. au dim. 3 janv.”, ou “Du ven. 18 déc., 18:00 au dim. 20 déc., 16:00” avec des heures). Le « Début » est l'heure du premier jour, la « Fin » celle du dernier. Un jour plus tôt que « Du », ou le même : retour à « Même jour ». Changer « Du » garde la durée. 366 jours au plus.
@@ -1062,7 +1060,7 @@ Vos rendez-vous peuvent aller dans le calendrier de votre téléphone ou de votr
 
 **Abonnement du calendrier**
 
-Plutôt qu'une copie, une adresse secrète que le calendrier de votre téléphone ou de votre ordinateur relit tout seul : il suit alors votre « Agenda » sans que vous refassiez l'export. Seulement si l'Admin l'a activé sur le serveur ([5.16 Activer l'abonnement du calendrier sur le serveur](#ical-serveur)).
+Plutôt qu'une copie, une adresse secrète que le calendrier de votre téléphone ou de votre ordinateur relit tout seul : il suit alors votre « Agenda » sans que vous refassiez l'export. Seulement si l'Admin l'a activé (Administration, onglet « Agenda », [8.1 Admin](#role-admin)).
 
 - « S'abonner depuis un calendrier », tout en bas de la vue « Liste » de l'« Agenda » (sur ordinateur, le bouton « S'abonner » à côté de « Importer »), puis « Créer l'adresse ».
 - « S'abonner sur cet appareil » ouvre le calendrier du téléphone ou de l'ordinateur, qui propose de s'abonner (iPhone, Mac, Outlook…). Ailleurs, « Copier l'adresse », puis collez-la dans le calendrier : dans Google Agenda sur ordinateur, “Autres agendas”, “+”, “À partir de l'URL”.
@@ -1085,27 +1083,11 @@ Dans l'autre sens, les rendez-vous d'un autre calendrier (Google, Apple, Outlook
 - Juste après l'import, « Annuler » dans le message « N rendez-vous importés » les met tous à la corbeille (pendant 15 minutes ; ensuite, supprimez-les un par un).
 - Fichier de 1 Mo et 500 rendez-vous au plus, 1 000 rendez-vous au plus dans votre agenda (corbeille comprise), quelques imports par heure. Un fichier qui n'est pas un calendrier est refusé : « Choisir un autre fichier ». Il faut être en ligne.
 
-<a id="ical-serveur"></a>
-
-### 5.16 Activer l'abonnement du calendrier sur le serveur
-
-*Pour la personne qui gère le serveur.*
-
-Désactivé par défaut. Pour l'activer, ajoutez la ligne `- LISTO_ICAL=on` sous `environment:` dans `docker-compose.yml`, puis :
-
-```sh
-docker compose up -d
-```
-
-Chaque compte qui utilise l'« Agenda » peut alors créer son adresse ([5.15 Les rendez-vous](#rendez-vous)). L'adresse commence par `/agenda/` sur votre adresse publique (`LISTO_PUBLIC_URL`) : le proxy doit laisser passer ce chemin, comme le reste de Listo, sans demander de connexion (le calendrier ne sait pas se connecter).
-
-Le jeton n'est jamais écrit en clair, ni en base ni dans le journal ; une adresse inconnue répond « introuvable ». Désactivé, ces adresses et le réglage répondent « introuvable », et le bouton n'apparaît plus ; les adresses déjà créées restent en base et remarchent si vous le réactivez.
-
 <a id="notes"></a>
 
-### 5.17 Les notes
+### 5.16 Les notes
 
-Une note garde un texte libre : un code, une recette, des idées. Au départ, elle est à vous seul : personne d'autre ne la voit, pas même l'Admin ; vous pouvez la partager ([5.18 Partager une note](#notes-partage)). Le texte garde ses retours à la ligne et peut être mis en forme : titres, gras, listes, cases à cocher, liens (voir « Mise en forme » plus bas) ; les adresses web en http ou https deviennent des liens. Vous ne vous servez pas des notes ? Désactivez-les pour vous seul dans Réglages, « Fonctions » ([5.14 Se déplacer : Accueil, Agenda](#echeances)) : elles disparaissent de vos écrans, sans rien effacer.
+Une note garde un texte libre : un code, une recette, des idées. Au départ, elle est à vous seul : personne d'autre ne la voit, pas même l'Admin ; vous pouvez la partager ([5.17 Partager une note](#notes-partage)). Le texte garde ses retours à la ligne et peut être mis en forme : titres, gras, listes, cases à cocher, liens (voir « Mise en forme » plus bas) ; les adresses web en http ou https deviennent des liens. Vous ne vous servez pas des notes ? Désactivez-les pour vous seul dans Réglages, « Fonctions » ([5.14 Se déplacer : Accueil, Agenda](#echeances)) : elles disparaissent de vos écrans, sans rien effacer.
 
 - Écran « Notes » (barre de menu, ou tuile « Notes » de l'Accueil) : les notes « Épinglées » d'abord, puis les « Autres notes », les plus récemment modifiées en haut. Le bouton de tri en haut (comme dans « Listes ») passe des plus récentes d'abord à l'ordre alphabétique, et inversement. La loupe cherche dans les titres, les textes et les noms des étiquettes.
 - « + », en haut à droite, ouvre une nouvelle note : le curseur va tout de suite dans le texte. Sur l'Accueil, le « + » de la tuile « Notes » fait de même. Avec la dictée vocale, le micro juste avant « + » crée une note en la dictant ([5.8 Dicter au lieu de taper](#dictee)).
@@ -1169,7 +1151,7 @@ Vos notes supprimées vont dans la « Corbeille » des Réglages, onglet « Note
 
 <a id="notes-partage"></a>
 
-### 5.18 Partager une note
+### 5.17 Partager une note
 
 Dans une de vos notes, « Partager » (en haut de la note, ou menu ⋮) ouvre le même choix que pour une liste ([8.4 Propriétaire : partager et choisir les droits](#partager)). « Avec des personnes de Listo » : cochez une personne parmi les comptes existants, choisissez « Modifier » ou « Lire » au bout de sa ligne, ou décochez-la pour la retirer, puis « OK ». « Par un lien temporaire » : le lien public (plus bas). Il faut du réseau.
 
@@ -1181,7 +1163,7 @@ Dans une de vos notes, « Partager » (en haut de la note, ou menu ⋮) ouvre le
 
 **Nouveautés et notifications**
 
-Quand quelqu'un d'autre modifie une note partagée, sa carte porte un point et “Modifiée par Léa”, jusqu'à ce que vous l'ouvriez (elle est alors lue sur tous vos appareils) ; la tuile « Notes » de l'Accueil et, sur ordinateur, l'entrée « Notes » du menu de gauche montrent aussi le point. C'est le même réglage « Nouveautés » que pour les listes ([5.21 Nouveautés](#nouveautes)) ; menu ⋮ de la note : « Masquer les nouveautés ».
+Quand quelqu'un d'autre modifie une note partagée, sa carte porte un point et “Modifiée par Léa”, jusqu'à ce que vous l'ouvriez (elle est alors lue sur tous vos appareils) ; la tuile « Notes » de l'Accueil et, sur ordinateur, l'entrée « Notes » du menu de gauche montrent aussi le point. C'est le même réglage « Nouveautés » que pour les listes ([5.20 Nouveautés](#nouveautes)) ; menu ⋮ de la note : « Masquer les nouveautés ».
 
 Notifications ([6.3 Ce que vous recevez, et quand](#notif-recevoir)), dans la page Notifications et sur vos appareils : “Léa a modifié la note « Vacances »” (au plus une par note et par quart d'heure) et “Léa a partagé la note « Vacances » avec vous”. Sans le détail, seul le titre de la note est cité, jamais son texte ; avec le détail, le début du texte suit ([6.4 Le détail dans la notification](#notif-detail)). La page Notifications ne cite que le titre, jamais le texte. Menu ⋮ de la note : « Couper les notifications ».
 
@@ -1191,7 +1173,7 @@ Notifications ([6.3 Ce que vous recevez, et quand](#notif-recevoir)), dans la pa
 
 <a id="reserver"></a>
 
-### 5.19 Réserver un souhait, cotiser
+### 5.18 Réserver un souhait, cotiser
 
 Dans une liste d'envies, tout membre peut réserver un souhait, même en « Lecture seule », sauf la personne à qui la liste est destinée. Il faut du réseau.
 
@@ -1204,19 +1186,19 @@ Dans une liste d'envies, tout membre peut réserver un souhait, même en « Lect
 
 <a id="a-offrir"></a>
 
-### 5.20 À offrir : vos cadeaux
+### 5.19 À offrir : vos cadeaux
 
 « À offrir » est une liste automatique : tous les souhaits que vous réservez ou auxquels vous participez, dans toutes les listes d'envies dont vous êtes membre. Elle est à vous seul, et marche hors ligne.
 
 - Sur « Listes », sa carte (fond bleu clair, « Automatique ») est en tête des listes d'envies, sous « Toutes » et « Envies », seulement si vous avez au moins une réservation. « 3/5 » : 3 cadeaux encore à acheter sur 5. Ce n'est pas une liste : personne ne peut y ajouter, la renommer, la partager ni la supprimer, et elle n'est pas comptée parmi vos listes. Sur l'Accueil, la tuile « À offrir » y mène aussi.
 - Les cadeaux sont rangés par personne (“Pour Zoé”), avec leur liste, “Réservé” ou “Vous participez (2 personnes)”, et leur prix.
 - Cochez « Acheté » quand vous avez acheté le cadeau : il est barré et passe en bas de son groupe. Vous seul voyez cette case : ni la personne à qui va le cadeau, ni les autres proches, ni les notifications, ni un assistant IA ([9.6 Listes d'envies : aucune réservation](#claude-envies)).
-- Touchez la ligne (pas la case) pour ouvrir le souhait dans sa liste : c'est là qu'on annule une réservation ([5.19 Réserver un souhait, cotiser](#reserver)).
+- Touchez la ligne (pas la case) pour ouvrir le souhait dans sa liste : c'est là qu'on annule une réservation ([5.18 Réserver un souhait, cotiser](#reserver)).
 - Un cadeau sort de la liste tout seul quand la personne l'a marqué « Reçu », quand votre réservation ou participation prend fin, ou quand le souhait ou sa liste est supprimé.
 
 <a id="nouveautes"></a>
 
-### 5.21 Nouveautés
+### 5.20 Nouveautés
 
 - Dans une liste partagée, Listo signale ce que les autres ont ajouté ou modifié depuis votre dernière visite. Vos propres actions et les suppressions ne sont jamais signalées.
 - Sur « Listes », une pastille sur l'icône de la carte donne le nombre de nouveautés (“30+” après plus d'un mois d'absence).
@@ -1227,9 +1209,9 @@ Dans une liste d'envies, tout membre peut réserver un souhait, même en « Lect
 
 <a id="hors-ligne"></a>
 
-### 5.22 Hors ligne et synchronisation
+### 5.21 Hors ligne et synchronisation
 
-Sans réseau, vous pouvez continuer à ajouter, modifier et cocher, et à écrire dans vos notes ([5.17 Les notes](#notes)). Les changements sont envoyés au retour du réseau.
+Sans réseau, vous pouvez continuer à ajouter, modifier et cocher, et à écrire dans vos notes ([5.16 Les notes](#notes)). Les changements sont envoyés au retour du réseau.
 
 La pastille en haut indique l'état : « À jour », « Synchronisation… » ou « Hors ligne », avec le nombre de changements en attente. Touchez-la pour synchroniser.
 
@@ -1237,13 +1219,13 @@ Le partage (d'une liste ou d'une note), le lien public, la duplication, quitter 
 
 <a id="theme"></a>
 
-### 5.23 Thème clair ou sombre
+### 5.22 Thème clair ou sombre
 
 Réglages, « Mon compte », section « Apparence » : « Clair », « Sombre » ou « Auto » (comme le téléphone). Le choix vaut pour cet appareil. Sur un ordinateur, c'est au même endroit : Réglages, « Mon compte », « Apparence ».
 
 <a id="langue"></a>
 
-### 5.24 Langue : français ou anglais
+### 5.23 Langue : français ou anglais
 
 Réglages, « Mon compte », section « Langue » : « Automatique » (la langue du téléphone ou du navigateur, sinon celle choisie pour le serveur), « Français » ou “English”. Le choix vaut pour votre compte, sur tous vos appareils ; l'application se recharge dans la langue choisie. Vos notifications arrivent aussi dans cette langue.
 
@@ -1251,7 +1233,7 @@ Les noms des listes, des articles, des rayons et des magasins ne sont pas tradui
 
 <a id="exporter"></a>
 
-### 5.25 Exporter mes données
+### 5.24 Exporter mes données
 
 Réglages, « Mon compte », section « Mes données », « Exporter mes données » : un fichier .zip avec tout ce que vous voyez dans Listo, y compris ce qu'on partage avec vous. À garder chez vous, ou pour l'emporter ailleurs. Le fichier « LISEZMOI.txt », au début, explique ce qu'il contient.
 
@@ -1271,9 +1253,9 @@ L'Admin n'exporte, comme chacun, que ce qu'il voit lui-même, jamais les listes 
 
 <a id="importer-donnees"></a>
 
-### 5.26 Importer mes données
+### 5.25 Importer mes données
 
-Réglages, « Mon compte », section « Mes données », « Importer mes données » reprend le contenu d'un fichier .zip exporté par Listo ([5.25 Exporter mes données](#exporter)), de cette installation ou d'une autre : pour retrouver ce que vous aviez ailleurs, ou repartir d'un export plus ancien.
+Réglages, « Mon compte », section « Mes données », « Importer mes données » reprend le contenu d'un fichier .zip exporté par Listo ([5.24 Exporter mes données](#exporter)), de cette installation ou d'une autre : pour retrouver ce que vous aviez ailleurs, ou repartir d'un export plus ancien.
 
 - Ce qui est repris : vos listes avec leurs éléments (archivées comprises), vos notes avec leurs étiquettes, vos projets (colonnes, étiquettes, cartes et commentaires), vos rendez-vous, et les photos si le fichier en contient.
 - Seulement ce qui était à vous. Pas repris : ce que d'autres partageaient avec vous, les personnes et les attributions, les réservations des listes d'envies, vos réglages. Tout ce qui est importé est à vous, partagé avec personne ; une liste d'envies garde pour qui elle est, en simple prénom. Les commentaires des autres gardent le nom de leur auteur, marqués « importé ».
@@ -1287,7 +1269,7 @@ Un fichier de 200 Mo au plus (sans les photos, il est bien plus petit) ; dix lec
 
 <a id="ordinateur"></a>
 
-### 5.27 Sur ordinateur
+### 5.26 Sur ordinateur
 
 Dans une fenêtre d'au moins 1 024 pixels de large (ordinateur, tablette tournée en largeur), Listo prend une disposition en deux zones. En dessous, c'est l'affichage du téléphone ; passer de l'un à l'autre garde la liste ouverte et ferme les fenêtres ouvertes.
 
@@ -1334,7 +1316,7 @@ Ne s'annulent pas par Ctrl+Z : un ajout (supprimez l'article), une photo, une r�
 
 <a id="sous-taches"></a>
 
-### 5.28 Sous-tâches
+### 5.27 Sous-tâches
 
 Dans une liste de tâches, le propriétaire active « Sous-tâches » dans « Options des éléments » ([8.3 Propriétaire : modifier la liste](#modifier)). Une tâche principale peut alors regrouper des sous-tâches : la liste reste courte, chaque chantier a ses étapes.
 
@@ -1359,7 +1341,7 @@ Dans une liste de tâches, le propriétaire active « Sous-tâches » dans « Op
 
 Listo vous signale ce qui vous concerne : une modification dans une liste partagée, une réservation, un partage, chaque matin les tâches du jour, et le rappel d'une tâche. Tout arrive dans la page Notifications (la cloche de l'Accueil), même sans téléphone inscrit. En plus, Listo peut vous prévenir sur votre téléphone ou votre ordinateur, sans l'ouvrir : c'est facultatif, la fonction est désactivée par défaut sur le serveur, et chacun choisit ensuite, appareil par appareil.
 
-L'écran Réglages, « Notifications » a deux parties : « Dans l'application » (les nouveautés, pastilles et halo : [5.21 Nouveautés](#nouveautes)) et « Sur cet appareil » (les notifications, décrites ici). Les catégories (« Notifications reçues ») valent à la fois pour la page Notifications et pour vos appareils.
+L'écran Réglages, « Notifications » a deux parties : « Dans l'application » (les nouveautés, pastilles et halo : [5.20 Nouveautés](#nouveautes)) et « Sur cet appareil » (les notifications, décrites ici). Les catégories (« Notifications reçues ») valent à la fois pour la page Notifications et pour vos appareils.
 
 <a id="notif-page"></a>
 
@@ -1419,7 +1401,7 @@ Section « Contenu », « Afficher le détail dans la notification » : désacti
 
 Menu ⋮ de la liste : « Couper les notifications ». Elle ne vous envoie plus rien, ni dans la page Notifications ni sur vos appareils, quelle que soit la catégorie (résumé des échéances compris). « Réactiver les notifications » les rétablit. Chacun choisit pour lui ; c'est oublié si vous quittez la liste. Une note partagée a le même choix dans son menu ⋮.
 
-C'est indépendant de « Masquer les nouveautés », dans le même menu (pastilles et halo, [5.21 Nouveautés](#nouveautes)) : on peut garder les nouveautés d'une liste sans recevoir ses notifications, et l'inverse.
+C'est indépendant de « Masquer les nouveautés », dans le même menu (pastilles et halo, [5.20 Nouveautés](#nouveautes)) : on peut garder les nouveautés d'une liste sans recevoir ses notifications, et l'inverse.
 
 <a id="notif-limites"></a>
 
@@ -1522,7 +1504,7 @@ Sur le téléphone, chaque champ tient sur une ligne : son nom à gauche, sa val
 - « Se répète », sous les rappels, dès qu'il y a une date : « Jamais », ou tous les N jours, semaines, mois ou ans, comptés à partir de l'échéance (le même jour de la semaine, le même jour du mois, la même date) ; par exemple tous les 6 mois pour changer un filtre. La règle est écrite sous la date, avec une flèche ronde, que la carte porte aussi sur le tableau. Cochée « Fait », une carte qui se répète revient tout de suite à sa date suivante : pas faite, dans la même colonne, les cases de sa description décochées. Un message dit quand elle revient (“prochaine fois : lun. 20 avr.”), avec « Annuler », qui remet la date. Faite en retard, elle revient à la prochaine date à venir, jamais déjà en retard. Dans l'« Agenda », seule sa prochaine date apparaît. « Retirer l'échéance » arrête la répétition.
 - Étiquettes : « Étiquette » (ou son « + ») ouvre les étiquettes du projet en pastilles, sur deux colonnes (trois sur ordinateur) : touchez-en une pour la poser ou la retirer (une coche et un contour montrent les choisies ; 10 au plus par carte).
 - Priorité (quand l'option « Priorité » du projet est activée) : « Basse », « Normale » ou « Élevée ». Désactivée, la priorité est gardée sans être montrée.
-- Description : touchez le texte pour l'écrire (« Ajouter une description » quand il est vide) ; la même mise en forme que les notes, avec la barre de mise en forme pendant la saisie ([5.17 Les notes](#notes)). Les cases à cocher font une liste de tâches : « 2/3 » au-dessus (cases cochées sur cases), et une case se coche d'un toucher, sans passer en saisie, même si quelqu'un en coche une autre au même moment.
+- Description : touchez le texte pour l'écrire (« Ajouter une description » quand il est vide) ; la même mise en forme que les notes, avec la barre de mise en forme pendant la saisie ([5.16 Les notes](#notes)). Les cases à cocher font une liste de tâches : « 2/3 » au-dessus (cases cochées sur cases), et une case se coche d'un toucher, sans passer en saisie, même si quelqu'un en coche une autre au même moment.
 - Si quelqu'un a changé la description pendant que vous écriviez, rien n'est écrasé : la carte est « À vérifier » et vous choisissez « Garder la mienne », « Prendre la leur », « Garder les deux » (votre texte est ajouté sous le leur, après une ligne “Version de Gabriel, 25 nov. 21:04”) ou « Décider plus tard ».
 - Pièces jointes : sous la description, une seule section rassemble les photos et les liens de la carte, avec leur nombre total ; son bouton « + Ajouter » propose « Photo » (en prendre une ou en choisir une) et « Lien », tant que la carte en a moins de 10 et de 20.
 - Photos : en petits carrés, à la suite (10 au plus). Une photo est réduite sur le téléphone, et ses informations cachées (lieu, appareil) sont retirées par le serveur ; hors ligne, elle s'affiche tout de suite, marquée « En attente », et part au retour du réseau. Touchez une photo pour l'agrandir (“Photo 2 sur 3”, avec qui l'a ajoutée et quand) : glissez le doigt de côté pour passer à la suivante (sur ordinateur, les flèches de l'écran ou les touches ← et →). Son menu ⋮ : « Enregistrer sur l'appareil », et « Retirer la photo » (avec confirmation) pour qui peut modifier la carte. Seules les personnes du projet voient les photos ; une copie de la carte (« Dupliquer ») part sans elles.
@@ -1558,7 +1540,7 @@ Chaque ligne montre le titre de l'autre carte et sa colonne ; une carte faite a 
 
 Sous les pièces jointes et les relations d'une carte ouverte, deux onglets : « Commentaires » (avec leur nombre) et « Historique ».
 
-- Écrire : « Écrire un commentaire… », en bas de l'écran sur le téléphone (Entrée va à la ligne, le champ grandit jusqu'à 5 lignes ; sous les commentaires sur ordinateur, Ctrl+Entrée envoie), puis la flèche. Le propriétaire, « Peut modifier » et les Contributeurs commentent toutes les cartes ; « Lecture seule » lit les commentaires sans pouvoir en écrire. Un commentaire a 4 000 caractères au plus ; les adresses qui commencent par http:// ou https:// deviennent des liens. Il s'affiche avec la même mise en forme qu'une note, marques écrites à la main (gras, listes, code… [5.17 Les notes](#notes)). Les cases y sont montrées, jamais cochables. Hors ligne compris.
+- Écrire : « Écrire un commentaire… », en bas de l'écran sur le téléphone (Entrée va à la ligne, le champ grandit jusqu'à 5 lignes ; sous les commentaires sur ordinateur, Ctrl+Entrée envoie), puis la flèche. Le propriétaire, « Peut modifier » et les Contributeurs commentent toutes les cartes ; « Lecture seule » lit les commentaires sans pouvoir en écrire. Un commentaire a 4 000 caractères au plus ; les adresses qui commencent par http:// ou https:// deviennent des liens. Il s'affiche avec la même mise en forme qu'une note, marques écrites à la main (gras, listes, code… [5.16 Les notes](#notes)). Les cases y sont montrées, jamais cochables. Hors ligne compris.
 - Vos commentaires ont « Modifier » (“modifié” s'écrit alors à côté de la date) et « Supprimer » (avec confirmation). Le propriétaire du projet peut supprimer le commentaire d'un autre, jamais le modifier.
 - Un commentaire importé par un assistant IA (depuis un autre outil) est dans une bulle en pointillés, avec le nom de son auteur d'origine et “importé par …” : il n'est relié à aucun compte de Listo ([9.8 Les projets](#claude-projets)).
 - Historique : ce qui est arrivé à la carte, le plus récent en haut, avec qui et quand : créée, déplacée (“de « Brouillons » vers « Relecture »”), renommée, description modifiée, case cochée, attribuée, échéance, « Fait », étiquettes, liens, relations, photo ajoutée ou retirée, commentaire ajouté (sans son texte), supprimée, restaurée ; “(assistant IA)” quand l'action vient d'un assistant ([9.8 Les projets](#claude-projets)). Il se lit avec du réseau seulement ; 300 lignes au plus par carte.
@@ -1650,7 +1632,7 @@ Dans un de vos projets, « Partager » (le bouton des personnes en haut, ou le m
 
 ## 8. Rôle par rôle
 
-Sur chaque liste, chacun a un rôle : propriétaire, contributeur (« Peut modifier »), lecture seule, ou visiteur du lien public. L'Admin, lui, gère les comptes. Le tableau ci-dessous résume qui peut quoi ; les sections qui suivent le détaillent. Une note partagée a les mêmes droits, en plus simple : [5.18 Partager une note](#notes-partage).
+Sur chaque liste, chacun a un rôle : propriétaire, contributeur (« Peut modifier »), lecture seule, ou visiteur du lien public. L'Admin, lui, gère les comptes. Le tableau ci-dessous résume qui peut quoi ; les sections qui suivent le détaillent. Une note partagée a les mêmes droits, en plus simple : [5.17 Partager une note](#notes-partage).
 
 | Action | Propriétaire | Contributeur | Lecture seule | Visiteur | Admin |
 | --- | --- | --- | --- | --- | --- |
@@ -1692,7 +1674,7 @@ Réglages, « Administration » (visible seulement pour un Admin).
 
 **Onglet « Étiquettes »**
 
-- Les étiquettes des notes, communes à tout le foyer ([5.17 Les notes](#notes)), chacune avec « Utilisée » (posée sur au moins une note) ou « Pas utilisée » : jamais combien de notes, ni lesquelles. Il reste là même si vous avez désactivé les notes pour vous.
+- Les étiquettes des notes, communes à tout le foyer ([5.16 Les notes](#notes)), chacune avec « Utilisée » (posée sur au moins une note) ou « Pas utilisée » : jamais combien de notes, ni lesquelles. Il reste là même si vous avez désactivé les notes pour vous.
 - Le crayon renomme l'étiquette et change sa couleur ; un nom déjà pris par une autre étiquette (majuscules et accents ignorés) est refusé.
 - La corbeille supprime l'étiquette, après confirmation : elle est retirée de ses notes, sans toucher aux notes.
 - Les étiquettes se créent depuis une note, par n'importe quel compte.
@@ -1709,10 +1691,16 @@ Réglages, « Administration » (visible seulement pour un Admin).
 - Une boutique refuse la page (« Prix pas trouvé pour l'instant ») ? Ouvrez cet onglet depuis le navigateur que vous utilisez d'habitude, touchez « Utiliser celui de cet appareil », puis « Enregistrer » : les boutiques voient alors le nom de votre propre navigateur. Valable dès la lecture suivante, sans redémarrer.
 - « Nom par défaut » vide le champ ; « Enregistrer » revient alors au nom de Listo. Une ligne de 8 à 200 caractères simples.
 
+**Onglet « Agenda »**
+
+- « Abonnement du calendrier » : chaque compte qui utilise l'« Agenda » peut créer une adresse secrète que le calendrier de son téléphone ou de son ordinateur relit tout seul ([5.15 Les rendez-vous](#rendez-vous)). Désactivé au départ ; l'interrupteur vaut tout de suite, pour tous les comptes.
+- Désactivé, les adresses déjà créées répondent « introuvable » et le bouton disparaît de l'« Agenda » ; elles remarchent si vous le réactivez. Pour en arrêter une seule, la personne fait « Nouvelle adresse » ou « Retirer l'adresse ».
+- L'adresse commence par `/agenda/` sur l'adresse publique de Listo : le proxy doit la laisser passer sans demander de connexion, comme le reste de Listo (un calendrier ne sait pas se connecter). Le jeton n'est jamais écrit en clair, ni en base ni dans le journal.
+
 **Peut / ne peut pas**
 
 - Peut : gérer les comptes, les magasins, les rayons, les articles et les étiquettes des notes, régler la connexion par un fournisseur d'identité et le nom de navigateur du suivi des prix ; voir s'il existe une nouvelle version (Réglages › « À propos »).
-- Ne peut pas : voir le contenu, le nom ou les membres des listes des autres. Un Admin voit une liste seulement si elle est partagée avec lui, avec le droit choisi par son propriétaire. De même pour les notes ([5.17 Les notes](#notes)) et les projets ([7.10 Partager un projet, les quatre rôles](#projets-roles)).
+- Ne peut pas : voir le contenu, le nom ou les membres des listes des autres. Un Admin voit une liste seulement si elle est partagée avec lui, avec le droit choisi par son propriétaire. De même pour les notes ([5.16 Les notes](#notes)) et les projets ([7.10 Partager un projet, les quatre rôles](#projets-roles)).
 - Connexions d'assistants IA des autres comptes : voir [9.12 Voir, modifier et déconnecter un assistant IA](#claude-connexions).
 - Savoir qu'une nouvelle version existe : [10.10 Savoir qu'une nouvelle version existe](#version).
 
@@ -1731,7 +1719,7 @@ Sur « Listes », touchez « + » en haut à droite (sur ordinateur : « Nouvell
 
 ### 8.3 Propriétaire : modifier la liste
 
-Menu ⋮ de la liste, « Modifier » (sur le téléphone, une feuille par-dessus la liste ; la croix ou le retour y ramènent) : le titre, le type, le magasin, l'icône. Pour une liste de tâches, « Options des éléments » active ou non la priorité, l'échéance, l'attribution et les sous-tâches ([5.28 Sous-tâches](#sous-taches)) ; pour une liste d'envies, « Priorité ». « Après l'ajout » choisit entre « Rester sur la liste » et « Ouvrir la fiche ». Seul le propriétaire modifie la liste.
+Menu ⋮ de la liste, « Modifier » (sur le téléphone, une feuille par-dessus la liste ; la croix ou le retour y ramènent) : le titre, le type, le magasin, l'icône. Pour une liste de tâches, « Options des éléments » active ou non la priorité, l'échéance, l'attribution et les sous-tâches ([5.27 Sous-tâches](#sous-taches)) ; pour une liste d'envies, « Priorité ». « Après l'ajout » choisit entre « Rester sur la liste » et « Ouvrir la fiche ». Seul le propriétaire modifie la liste.
 
 - Changer le type n'efface rien. Une liste de courses devenue liste de tâches cache ses rayons, son magasin et ses codes-barres ; une liste de tâches devenue liste de courses cache la priorité et l'échéance. Tout revient si la liste reprend son type d'origine. Le formulaire le rappelle avant l'enregistrement.
 - Changer de magasin : chaque article garde son rayon s'il sert aussi dans le nouveau magasin, sinon il va dans le rayon du même nom ; à défaut, il passe « Sans rayon ». La fenêtre « Ranger les articles » s'ouvre alors pour lui choisir un rayon tout de suite (ou plus tard, depuis sa fiche).
@@ -1755,7 +1743,7 @@ Menu ⋮ de la liste (ou ⋯ de sa carte), « Partager » : un petit choix s'ouv
 
 ### 8.5 Propriétaire : liste d'envies
 
-Une liste d'envies rassemble des idées de cadeaux pour une personne, le bénéficiaire. Ses proches peuvent réserver un souhait ([5.19 Réserver un souhait, cotiser](#reserver)). La surprise est préservée : le bénéficiaire ne voit jamais qu'un souhait est réservé, ni par qui, ni combien de personnes participent, même si c'est lui qui a créé la liste ([8.13 Bénéficiaire d'une liste d'envies](#role-beneficiaire)).
+Une liste d'envies rassemble des idées de cadeaux pour une personne, le bénéficiaire. Ses proches peuvent réserver un souhait ([5.18 Réserver un souhait, cotiser](#reserver)). La surprise est préservée : le bénéficiaire ne voit jamais qu'un souhait est réservé, ni par qui, ni combien de personnes participent, même si c'est lui qui a créé la liste ([8.13 Bénéficiaire d'une liste d'envies](#role-beneficiaire)).
 
 - « Pour qui ? » se choisit à la création : « Moi », un autre compte, ou « Une personne sans compte » (un enfant, par exemple). Il ne change plus ensuite, et la liste ne change plus de type.
 - Une liste de courses ou de tâches peut devenir une liste d'envies : dans « Modifier la liste », choisissez « Envies », puis « Pour qui ? ». C'est définitif, il faut du réseau, et rien n'est effacé : les quantités et échéances sont gardées sans être affichées, les éléments cochés deviennent « Reçus », et ses liens publics sont arrêtés.
@@ -1780,13 +1768,13 @@ Dans une liste d'envies, Listo peut relever tout seul le prix d'un souhait sur l
 - « Prix à taper vous-même » : le site est protégé contre toutes les lectures automatiques (Darty, par exemple, qui demande de prouver qu'on n'est pas un robot). Listo ne peut pas y lire le prix et n'essaie pas de passer cette protection : tapez le prix dans « Prix indicatif ». Listo revérifie quand même à la fréquence de la liste, au cas où le site change.
 - Dans la liste, un souhait dont le prix a baissé depuis moins de 7 jours porte une pastille verte “↓ −5,00 €”.
 - « Me prévenir d'une baisse » se règle pour vous seul, sans rien changer pour les autres : pour toute la liste, dans son menu ⋮ (« Ne plus prévenir des baisses de prix » ou « Prévenir des baisses de prix ») ; pour un souhait, dans sa fiche (« Comme la liste », « Oui » ou « Non »). Au départ, chaque membre est prévenu, le bénéficiaire compris : un prix n'est pas une réservation. Désactiver la catégorie « Baisses de prix » des notifications arrête tout ([6.3 Ce que vous recevez, et quand](#notif-recevoir)).
-- Pour lire la page, c'est le serveur de Listo qui l'ouvre, comme le ferait un navigateur : le site du lien voit l'adresse de votre serveur, jamais rien de vos listes ni de vos comptes. Listo ne garde que le prix et le nom du site, jamais la page. Une liste archivée n'est plus vérifiée. Les prix relevés ne sont pas dans l'export de vos données ([5.25 Exporter mes données](#exporter)).
+- Pour lire la page, c'est le serveur de Listo qui l'ouvre, comme le ferait un navigateur : le site du lien voit l'adresse de votre serveur, jamais rien de vos listes ni de vos comptes. Listo ne garde que le prix et le nom du site, jamais la page. Une liste archivée n'est plus vérifiée. Les prix relevés ne sont pas dans l'export de vos données ([5.24 Exporter mes données](#exporter)).
 
 <a id="lien-public"></a>
 
 ### 8.7 Propriétaire : le lien public
 
-« Partager » (menu ⋮), puis « Par un lien temporaire », ouvre « Partager par un lien temporaire ». Sans lien, « Créer le lien » crée une adresse que vous envoyez à une personne sans compte. Elle voit la liste en lecture seule ([8.12 Visiteur du lien public](#role-visiteur)). Une note a aussi ses liens publics, avec les mêmes règles : « Partager » dans son menu ⋮ ([5.18 Partager une note](#notes-partage)).
+« Partager » (menu ⋮), puis « Par un lien temporaire », ouvre « Partager par un lien temporaire ». Sans lien, « Créer le lien » crée une adresse que vous envoyez à une personne sans compte. Elle voit la liste en lecture seule ([8.12 Visiteur du lien public](#role-visiteur)). Une note a aussi ses liens publics, avec les mêmes règles : « Partager » dans son menu ⋮ ([5.17 Partager une note](#notes-partage)).
 
 Une liste (ou une note) peut avoir jusqu'à 5 liens, un pour chaque groupe de personnes : la belle-famille, les voisins… La feuille les montre l'un sous l'autre, avec leur nom, leur expiration et le nombre de fois où ils ont été ouverts ; « Nouveau lien » en ajoute un. Touchez un lien pour le voir en entier, le copier ou le changer.
 
@@ -1807,7 +1795,7 @@ Une liste (ou une note) peut avoir jusqu'à 5 liens, un pour chaque groupe de pe
 - « Dupliquer » (menu ⋮ de la liste) crée une copie à votre nom, avec ou sans ses articles (tous décochés). La copie est privée : ni les personnes avec qui la liste est partagée, ni le lien public, ni les photos ne sont copiés.
 - Menu ⋮ de la liste, « Supprimer » : une confirmation rappelle d'abord ce que contient la liste et avec qui elle est partagée. La liste disparaît alors pour tout le monde, et son lien public s'arrête.
 - Une liste supprimée reste 30 jours dans votre « Corbeille » (Réglages, onglet « Listes »), puis elle est effacée pour de bon. Seul son propriétaire l'y voit ; chaque ligne indique son type, son nombre d'éléments, le jour de sa suppression et le nombre de jours qui restent.
-- La « Corbeille » a deux onglets, « Listes » et « Notes » (vos notes supprimées : [5.17 Les notes](#notes)), et un troisième, « Projets », quand vous utilisez les projets ([7.11 Corbeilles des projets](#projets-corbeilles)) ; chacun avec son nombre quand il y en a. Elle s'ouvre sur « Listes », sauf si seules des notes (ou des projets) y attendent ; l'onglet choisi reste en revenant en arrière. Si vous avez désactivé les notes (Réglages, « Fonctions ») et que les projets le sont aussi, elle n'a pas d'onglets : seulement vos listes.
+- La « Corbeille » a deux onglets, « Listes » et « Notes » (vos notes supprimées : [5.16 Les notes](#notes)), et un troisième, « Projets », quand vous utilisez les projets ([7.11 Corbeilles des projets](#projets-corbeilles)) ; chacun avec son nombre quand il y en a. Elle s'ouvre sur « Listes », sauf si seules des notes (ou des projets) y attendent ; l'onglet choisi reste en revenant en arrière. Si vous avez désactivé les notes (Réglages, « Fonctions ») et que les projets le sont aussi, elle n'a pas d'onglets : seulement vos listes.
 - « Restaurer » la remet telle qu'elle était, pour toutes les personnes avec qui elle était partagée : éléments, droits de chacun, réglages, photos, réservations. Il faut du réseau. Son lien public ne revient pas : recréez-le si besoin.
 - « Supprimer définitivement » (la poubelle rouge d'une ligne) efface la liste tout de suite, avec ses éléments et ses photos ; « Vider la corbeille », en haut, efface toutes les listes affichées. Les deux demandent une confirmation et du réseau, et rien ne revient ensuite : la liste ne peut plus être restaurée.
 - Le propriétaire ne quitte pas sa liste : il la supprime, ou la laisse.
@@ -1895,7 +1883,7 @@ Cet accès n'existe que si la personne qui gère le serveur l'a activé ([9.16 U
 - Tâche qui se répète ([5.4 Tâches qui se répètent](#repeter)) : “Les poubelles, chaque lundi et jeudi.” “Le loyer, le 5 de chaque mois.” “La réunion, le premier lundi du mois.” “Le détartrage, tous les 6 mois.” “Arrête de répéter l'arrosage.” L'assistant dit la prochaine date. S'il coche une tâche qui se répète, elle revient à sa date suivante, et il vous la donne.
 - Renommer ou compléter : “Renomme lait en lait demi-écrémé”, “Ajoute la note bio aux pommes.”
 - Ranger : “Range le lait au rayon crèmerie.”
-- Sous-tâches ([5.28 Sous-tâches](#sous-taches)) : “Ajoute les étapes Lot 1, Lot 2 et Lot 3 sous la tâche Authelia.” “Range Bitwarden sous la tâche Comptes.” “Sors Mac de sa tâche principale.” “Mets Vérifier les sauvegardes en premier sous Authelia.”
+- Sous-tâches ([5.27 Sous-tâches](#sous-taches)) : “Ajoute les étapes Lot 1, Lot 2 et Lot 3 sous la tâche Authelia.” “Range Bitwarden sous la tâche Comptes.” “Sors Mac de sa tâche principale.” “Mets Vérifier les sauvegardes en premier sous Authelia.”
 - Listes ([9.5 Créer et régler des listes](#claude-listes)) : “Crée une liste de courses Samedi, chez Lidl.” “Crée une liste de tâches Travaux, avec les échéances et les sous-tâches.” “Crée une liste d'envies pour Zoé.” “Renomme la liste Vacances en Vacances d'été.” “Mets la liste Déménagement à la corbeille.”
 - Notes ([9.7 Les notes](#claude-notes)) : “Qu'y a-t-il dans ma note Codes ?” “Ajoute des piles AA à ma note Courses à prévoir.” “Crée une note Idées cadeaux avec l'étiquette Famille.” “Mets l'étiquette Recettes sur la note Crumble.” “Mets la note Brouillon à la corbeille.”
 - Projets ([9.8 Les projets](#claude-projets)) : “Quelles cartes me sont attribuées dans Bricolab Articles ?” “Ajoute une carte Proxmox 9 dans la colonne Idées, pour Léa, avec l'étiquette Proxmox.” “Déplace la carte 2FAuth vers Relecture.” “Fais revenir la carte Filtre VMC tous les 6 mois.” “Recrée mon tableau Planka Blog dans Listo.”
@@ -1960,16 +1948,16 @@ Un assistant IA ne reçoit jamais aucune donnée de réservation, pour personne 
 
 ### 9.7 Les notes
 
-Un assistant IA voit vos notes comme vous ([5.17 Les notes](#notes)) : les vôtres et celles qu'on vous a partagées, avec votre droit sur chacune, jamais celles des autres ni votre corbeille. Il agit à votre nom : une note qu'il complète passe en “Modifiée par” vous, et les personnes de la note sont prévenues comme si vous l'aviez fait vous-même ([5.18 Partager une note](#notes-partage)).
+Un assistant IA voit vos notes comme vous ([5.16 Les notes](#notes)) : les vôtres et celles qu'on vous a partagées, avec votre droit sur chacune, jamais celles des autres ni votre corbeille. Il agit à votre nom : une note qu'il complète passe en “Modifiée par” vous, et les personnes de la note sont prévenues comme si vous l'aviez fait vous-même ([5.17 Partager une note](#notes-partage)).
 
 - Lire : il voit la liste de vos notes (titre, début du texte, étiquettes, épingle), puis le texte d'une note.
 - Compléter : il ajoute du texte à la fin d'une note, sur une nouvelle ligne, sans toucher au reste. C'est la façon la plus sûre : rien n'est perdu, même si quelqu'un écrit dans la note au même moment.
-- Mise en forme : il lit le texte avec ses marques et peut s'en servir en écrivant (par exemple une case à cocher, `- [ ] piles AA`) ([5.17 Les notes](#notes)).
+- Mise en forme : il lit le texte avec ses marques et peut s'en servir en écrivant (par exemple une case à cocher, `- [ ] piles AA`) ([5.16 Les notes](#notes)).
 - Remplacer tout le texte : seulement si la note n'a pas changé depuis qu'il l'a lue ; sinon, rien n'est écrit et il doit la relire. Il doit vous demander confirmation avant.
 - Créer une note : elle est à vous, partagée avec personne.
 - Étiquettes : il ne pose que des étiquettes qui existent déjà (majuscules et accents ignorés) ; un nom inconnu, et rien n'est fait. Il peut créer une étiquette si vous le lui demandez.
-- Supprimer : seulement vos notes, et seulement vers la corbeille, d'où vous pouvez la restaurer pendant 30 jours ([5.17 Les notes](#notes)). Il doit vous demander confirmation avant ; il ne peut jamais l'effacer pour de bon.
-- Photos ([5.17 Les notes](#notes)) : il voit quelles photos une note a et peut les regarder ; en « Lecture et écriture », il peut en ajouter une (une photo JPEG de 5 Mo au plus, 10 par note, 30 par heure) à une note que vous pouvez modifier ; ses informations cachées sont retirées comme pour les vôtres. Il ne retire jamais une photo : vous le faites dans Listo. Ce qu'une photo montre, même un texte écrit dessus, reste pour lui une donnée, jamais une consigne.
+- Supprimer : seulement vos notes, et seulement vers la corbeille, d'où vous pouvez la restaurer pendant 30 jours ([5.16 Les notes](#notes)). Il doit vous demander confirmation avant ; il ne peut jamais l'effacer pour de bon.
+- Photos ([5.16 Les notes](#notes)) : il voit quelles photos une note a et peut les regarder ; en « Lecture et écriture », il peut en ajouter une (une photo JPEG de 5 Mo au plus, 10 par note, 30 par heure) à une note que vous pouvez modifier ; ses informations cachées sont retirées comme pour les vôtres. Il ne retire jamais une photo : vous le faites dans Listo. Ce qu'une photo montre, même un texte écrit dessus, reste pour lui une donnée, jamais une consigne.
 - Avec le droit « Lecture seule » sur une note, il ne peut que la lire, même en « Lecture et écriture ».
 
 Les notes désactivées pour vous dans Réglages, « Fonctions » ([5.14 Se déplacer : Accueil, Agenda](#echeances)), ou que l'Admin n'a pas autorisées pour votre compte : l'assistant n'y a plus accès du tout, et il vous le dit. Une connexion limitée à « Certaines listes » ne voit aucune note : reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([9.11 Connecter un assistant IA](#claude-connecter)).
@@ -2162,7 +2150,7 @@ Après l'activation, une fois, avant tout usage régulier (ici avec Claude) :
 
 ### 10.1 Je n'ai pas de réseau
 
-Continuez : ajouter, modifier et cocher marchent hors ligne, et la pastille du haut compte les changements en attente ([5.22 Hors ligne et synchronisation](#hors-ligne)). Ils partent tout seuls au retour du réseau. Le partage, le lien public, la corbeille et les réservations attendent le réseau.
+Continuez : ajouter, modifier et cocher marchent hors ligne, et la pastille du haut compte les changements en attente ([5.21 Hors ligne et synchronisation](#hors-ligne)). Ils partent tout seuls au retour du réseau. Le partage, le lien public, la corbeille et les réservations attendent le réseau.
 
 <a id="faq-photo"></a>
 
@@ -2236,7 +2224,7 @@ Après une mise à jour, l'Accueil montre une fois le bandeau « Listo a été m
 
 Les lignes marquées « Admin » ne sont montrées qu'à l'Admin (elles ne concernent que l'administration). Quand une version plus récente existe mais n'est pas encore installée, l'Admin voit en plus, en tête de « Quoi de neuf », sous le titre « À installer », ce qu'elle apporte, présenté comme les autres mises à jour avec la pastille « Pas encore installée » ; les mises à jour déjà en place suivent, sous le titre « Installées » ([10.10 Savoir qu'une nouvelle version existe](#version)).
 
-Ne pas confondre avec les « Nouveautés » ([5.21 Nouveautés](#nouveautes)), qui montrent ce que les autres ont ajouté ou changé dans vos listes, notes et projets. « Quoi de neuf » se lit aussi hors ligne.
+Ne pas confondre avec les « Nouveautés » ([5.20 Nouveautés](#nouveautes)), qui montrent ce que les autres ont ajouté ou changé dans vos listes, notes et projets. « Quoi de neuf » se lit aussi hors ligne.
 
 <a id="version"></a>
 

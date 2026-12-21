@@ -46,6 +46,12 @@ export default {
           "A shop refuses the page (“Price not found yet”)? Open this tab from the browser you usually use, tap “Use this device's”, then “Save”: shops then see your own browser's name. Applies from the next reading, without restarting.",
           "“Default name” empties the field; “Save” then goes back to Listo's name. One line of 8 to 200 plain characters.",
         ] },
+        { sub: "“Agenda” tab" },
+        { ul: [
+          "“Calendar subscription”: each account that uses the “Agenda” can create a secret address that the calendar of its phone or computer reloads on its own ([[rendez-vous]]). Disabled at first; the switch applies right away, for every account.",
+          "When disabled, addresses already created answer “not found” and the button disappears from the “Agenda”; they work again if you enable it again. To stop just one, the person uses “New address” or “Remove the address”.",
+          "The address starts with `/agenda/` on Listo's public address: the proxy must let it through without asking to sign in, like the rest of Listo (a calendar cannot sign in). The token is never written in clear, neither in the database nor in the log.",
+        ] },
         { sub: "Can / can't" },
         { ul: [
           "Can: manage accounts, stores, aisles, items and note labels, set up sign-in with an identity provider and the browser name used for price tracking; see whether a new version exists (Settings › “About”).",

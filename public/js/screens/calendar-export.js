@@ -40,7 +40,7 @@ export function addToCalendarButton(appointmentId) {
 
 // Lignes du bas de la vue « Liste » (téléphone) : « Importer un fichier
 // .ics » (toujours), puis « Exporter l'agenda » (avec un rendez-vous à
-// venir), puis « S'abonner depuis un calendrier » (LISTO_ICAL=on,
+// venir), puis « S'abonner depuis un calendrier » (activé par l'Admin,
 // agenda-feed.js)
 export function agendaExportRow({ withExport = true } = {}) {
   return h('div', { class: 'group agenda-export' },

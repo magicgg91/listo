@@ -19,6 +19,8 @@
 //   fournisseur d'identité réglée depuis l'interface ;
 // - Suivi des prix (15 décembre 2026, admin-prices.js) : le nom de
 //   navigateur présenté aux boutiques quand Listo lit la page d'un souhait ;
+// - Agenda (21 décembre 2026, admin-agenda.js) : l'abonnement du
+//   calendrier activé ou non ;
 // - Étiquettes (24 novembre 2026, maquette p2) : les étiquettes des notes,
 //   communes à tout le foyer, avec leur nombre de notes ; renommer et
 //   changer la couleur (une feuille : nom et palette), supprimer (avec
@@ -43,6 +45,7 @@ import { labelChip, labelPalette } from './note-labels.js';
 import { cleanLabelName, labelNameProblem, sortLabels, LABEL_NAME_MAX } from '../labels.js';
 import { loadOidc } from './admin-oidc.js';
 import { loadPrices } from './admin-prices.js';
+import { loadAgendaAdmin } from './admin-agenda.js';
 
 // Mot des listes de courses (words.js) : « article », « articles »
 const ITEM = itemWords(true);
@@ -68,6 +71,9 @@ const TABS = [
   // Suivi des prix : nom de navigateur envoyé aux boutiques (15 décembre
   // 2026, admin-prices.js)
   { key: 'prix', get label() { return t('administration.onglets.prix'); } },
+  // Agenda : l'abonnement du calendrier activé ou non (21 décembre 2026,
+  // admin-agenda.js)
+  { key: 'agenda', get label() { return t('administration.onglets.agenda'); } },
 ];
 
 // Dernier choix de « Courses », retrouvé en revenant sur l'onglet pendant la
@@ -130,6 +136,7 @@ export function renderAdmin(tabKey, onLeave, { accountId = null } = {}) {
     if (tab.key === 'etiquettes') return loadLabels(panel, () => alive);
     if (tab.key === 'connexion') return loadOidc(panel, footer, () => alive);
     if (tab.key === 'prix') return loadPrices(panel, footer, () => alive);
+    if (tab.key === 'agenda') return loadAgendaAdmin(panel, () => alive);
     if (tab.key === 'noms') return loadNames(panel, () => alive);
     return loadReferences(tab, panel, () => alive);
   };

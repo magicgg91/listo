@@ -60,12 +60,6 @@ export function loadConfig(env = process.env) {
     // configProblem et validSite).
     mcpSites: siteList(env.LISTO_MCP_SITES),
 
-    // L'Agenda en abonnement (voir server/agenda-feed.js). DÉSACTIVÉ par
-    // défaut : seul LISTO_ICAL=on l'active. Désactivé, l'adresse secrète
-    // (/agenda/<jeton>.ics) et le réglage (/api/agenda/abonnement) répondent
-    // comme une adresse inexistante (404).
-    ical: String(env.LISTO_ICAL ?? '').trim().toLowerCase() === 'on',
-
     // Notifications push (voir server/push.js). DÉSACTIVÉES par défaut :
     // seul LISTO_PUSH=on les active. Désactivées : aucune clé créée, aucune
     // demande vers un service de push, leurs adresses (/api/push/…)

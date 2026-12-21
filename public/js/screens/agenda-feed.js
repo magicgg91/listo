@@ -8,7 +8,7 @@
 //   appareil » (lien webcal://, ouvert par le calendrier du téléphone ou de
 //   l'ordinateur), « Copier l'adresse », « Nouvelle adresse » et « Retirer
 //   l'adresse » (chacune après confirmation).
-// Seulement si le serveur l'a activée (LISTO_ICAL=on : app.user.agendaFeed).
+// Seulement si l'Admin l'a activée (Administration › Agenda : app.user.agendaFeed).
 // Rien hors ligne (grisé). Tout est posé avec textContent (h()) : jamais de
 // HTML. L'adresse n'est jamais gardée sur l'appareil.
 
@@ -21,7 +21,7 @@ import { t } from '../i18n.js';
 
 export const FEED_API = '/api/agenda/abonnement';
 
-// L'abonnement est-il proposé ? (serveur avec LISTO_ICAL=on)
+// L'abonnement est-il proposé ? (activé par l'Admin)
 export const agendaFeedOffered = () => app.user?.agendaFeed === true;
 
 // Adresse webcal:// de l'adresse https:// (le calendrier du téléphone ou

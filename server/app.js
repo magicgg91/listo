@@ -241,7 +241,7 @@ export function createApp({
   ctx.noteShares = createNoteShareService(ctx);
   // L'Agenda en abonnement (server/agenda-feed.js) : le service existe
   // toujours (un compte effacé efface son adresse) ; seules les ROUTES
-  // dépendent de LISTO_ICAL (plus bas)
+  // dépendent de l'interrupteur de l'Admin (Administration › Agenda)
   ctx.agendaFeed = createAgendaFeedService(ctx);
   // Sauvegarde nocturne de la base (voir backup.js)
   ctx.backups = createBackups({ db, dir: backupDir, now, audit: ctx.audit });
@@ -359,7 +359,7 @@ export function createApp({
 
   // /agenda/<jeton>.ics : l'Agenda en abonnement, lu par le calendrier
   // (sans session : le cookie n'y est jamais lu). Désactivé : 404.
-  if (config.ical) app.use(agendaFeedPublicRoutes(ctx));
+  app.use(agendaFeedPublicRoutes(ctx));
 
   // /oidc/connexion et /oidc/retour : connexion avec le fournisseur d'identité (navigateur,
   // sans session). Désactivée : 404.
@@ -425,8 +425,8 @@ export function createApp({
   api.use(exportRoutes(ctx));  // « Exporter mes données » (après listRoutes : utilise ctx.lists)
   api.use(dataImportRoutes(ctx)); // « Importer mes données » (après listRoutes : utilise ctx.lists)
   api.use(calendarRoutes(ctx)); // L'Agenda dans le calendrier du téléphone (fichier .ics)
-  // L'Agenda en abonnement, le réglage (LISTO_ICAL=on seulement ; sinon « Route inconnue »)
-  if (config.ical) api.use(agendaFeedRoutes(ctx));
+  // L'Agenda en abonnement, le réglage (activé par l'Admin ; sinon « Route inconnue »)
+  api.use(agendaFeedRoutes(ctx));
   // Page Notifications (GET /api/inbox…) et réglages des notifications
   // (catégories, sourdines par liste et par note) : toujours, car ils
   // valent pour la page comme pour le téléphone

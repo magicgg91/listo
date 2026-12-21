@@ -15,13 +15,14 @@ import fr from '../public/js/i18n/fr.js';
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const code = (file) => read(file).split('\n').map((line) => line.replace(/\/\/.*$/, '')).join('\n');
 
-test('cinq onglets (Étiquettes depuis le 24 novembre 2026, Connexion depuis le 9 décembre 2026, Suivi des prix depuis le 15 décembre 2026), plus de « Catégories » ; « Courses » propose Magasins, Rayons, Articles, chacun avec son contenu d\'avant', () => {
+test('six onglets (Étiquettes depuis le 24 novembre 2026, Connexion depuis le 9 décembre 2026, Suivi des prix depuis le 15 décembre 2026, Agenda depuis le 21 décembre 2026), plus de « Catégories » ; « Courses » propose Magasins, Rayons, Articles, chacun avec son contenu d\'avant', () => {
   const admin = code('public/js/screens/admin.js');
   const block = (name) => admin.slice(admin.indexOf(`const ${name} = [`), admin.indexOf('];', admin.indexOf(`const ${name} = [`)));
   // Libellé : « label: … », ou lu au moment de l'affichage (« get label() { return …; } »)
   const keys = (text) => [...text.matchAll(/\{ key: '([a-z]+)', (?:get label\(\) \{ return |label: )([^,;}]+)/g)].map((m) => [m[1], m[2].trim()]);
-  assert.deepEqual(keys(block('TABS')), [['comptes', "t('administration.onglets.comptes')"], ['courses', "t('administration.onglets.courses')"], ['etiquettes', "t('administration.onglets.etiquettes')"], ['connexion', "t('administration.onglets.connexion')"], ['prix', "t('administration.onglets.prix')"]]);
+  assert.deepEqual(keys(block('TABS')), [['comptes', "t('administration.onglets.comptes')"], ['courses', "t('administration.onglets.courses')"], ['etiquettes', "t('administration.onglets.etiquettes')"], ['connexion', "t('administration.onglets.connexion')"], ['prix', "t('administration.onglets.prix')"], ['agenda', "t('administration.onglets.agenda')"]]);
   assert.equal(fr['administration.onglets.prix'], 'Suivi des prix');
+  assert.equal(fr['administration.onglets.agenda'], 'Agenda');
   assert.equal(fr['administration.onglets.comptes'], 'Comptes');
   assert.equal(fr['administration.onglets.courses'], 'Courses');
   assert.doesNotMatch(admin, /categor|Catégor/i, 'aucune trace des catégories dans l\'écran');

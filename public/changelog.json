@@ -11,8 +11,8 @@
         },
         {
           "kind": "new",
-          "fr": "L'adresse peut être copiée, remplacée par une nouvelle ou retirée à tout moment. L'Admin active la fonction sur le serveur.",
-          "en": "The address can be copied, replaced by a new one or removed at any time. The Admin enables the feature on the server."
+          "fr": "L'adresse peut être copiée, remplacée par une nouvelle ou retirée à tout moment. L'Admin active la fonction dans Administration, onglet « Agenda ».",
+          "en": "The address can be copied, replaced by a new one or removed at any time. The Admin enables the feature in Administration, “Agenda” tab."
         }
       ]
     },

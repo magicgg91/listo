@@ -411,4 +411,13 @@ export default {
   'administration.prix.enregistrer': 'Enregistrer',
   'administration.prix.rienAChanger': 'Rien à enregistrer',
   'administration.prix.enregistre': 'Enregistré. Valable dès la prochaine lecture, pour tous les sites.',
+  // Onglet « Agenda » (21 décembre 2026, screens/admin-agenda.js) :
+  // l'abonnement du calendrier activé ou non
+  'administration.onglets.agenda': 'Agenda',
+  'administration.agenda.titre': 'Abonnement du calendrier',
+  'administration.agenda.etat.active': 'Activé pour tous les comptes',
+  'administration.agenda.etat.desactive': 'Désactivé : aucune adresse ne répond',
+  'administration.agenda.active': 'Abonnement du calendrier activé.',
+  'administration.agenda.desactive': 'Abonnement du calendrier désactivé. Les adresses déjà créées remarcheront si vous le réactivez.',
+  'administration.agenda.invalide': 'Choix invalide.',
 };

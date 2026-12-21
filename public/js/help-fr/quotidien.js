@@ -302,7 +302,7 @@ export default {
           'Il faut être en ligne. Indisponible si l\'« Agenda » est désactivé ([[echeances]]).',
         ] },
         { sub: 'Abonnement du calendrier' },
-        'Plutôt qu\'une copie, une adresse secrète que le calendrier de votre téléphone ou de votre ordinateur relit tout seul : il suit alors votre « Agenda » sans que vous refassiez l\'export. Seulement si l\'Admin l\'a activé sur le serveur ([[ical-serveur]]).',
+        'Plutôt qu\'une copie, une adresse secrète que le calendrier de votre téléphone ou de votre ordinateur relit tout seul : il suit alors votre « Agenda » sans que vous refassiez l\'export. Seulement si l\'Admin l\'a activé (Administration, onglet « Agenda », [[role-admin]]).',
         { ul: [
           '« S\'abonner depuis un calendrier », tout en bas de la vue « Liste » de l\'« Agenda » (sur ordinateur, le bouton « S\'abonner » à côté de « Importer »), puis « Créer l\'adresse ».',
           '« S\'abonner sur cet appareil » ouvre le calendrier du téléphone ou de l\'ordinateur, qui propose de s\'abonner (iPhone, Mac, Outlook…). Ailleurs, « Copier l\'adresse », puis collez-la dans le calendrier : dans Google Agenda sur ordinateur, “Autres agendas”, “+”, “À partir de l\'URL”.',
@@ -324,17 +324,6 @@ export default {
           'Juste après l\'import, « Annuler » dans le message « N rendez-vous importés » les met tous à la corbeille (pendant 15 minutes ; ensuite, supprimez-les un par un).',
           'Fichier de 1 Mo et 500 rendez-vous au plus, 1 000 rendez-vous au plus dans votre agenda (corbeille comprise), quelques imports par heure. Un fichier qui n\'est pas un calendrier est refusé : « Choisir un autre fichier ». Il faut être en ligne.',
         ] },
-      ],
-    },
-    {
-      id: 'ical-serveur',
-      title: 'Activer l\'abonnement du calendrier sur le serveur',
-      server: true,
-      blocks: [
-        'Désactivé par défaut. Pour l\'activer, ajoutez la ligne `- LISTO_ICAL=on` sous `environment:` dans `docker-compose.yml`, puis :',
-        { code: 'docker compose up -d' },
-        'Chaque compte qui utilise l\'« Agenda » peut alors créer son adresse ([[rendez-vous]]). L\'adresse commence par `/agenda/` sur votre adresse publique (`LISTO_PUBLIC_URL`) : le proxy doit laisser passer ce chemin, comme le reste de Listo, sans demander de connexion (le calendrier ne sait pas se connecter).',
-        'Le jeton n\'est jamais écrit en clair, ni en base ni dans le journal ; une adresse inconnue répond « introuvable ». Désactivé, ces adresses et le réglage répondent « introuvable », et le bouton n\'apparaît plus ; les adresses déjà créées restent en base et remarchent si vous le réactivez.',
       ],
     },
     {

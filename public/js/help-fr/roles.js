@@ -46,6 +46,12 @@ export default {
           'Une boutique refuse la page (« Prix pas trouvé pour l\'instant ») ? Ouvrez cet onglet depuis le navigateur que vous utilisez d\'habitude, touchez « Utiliser celui de cet appareil », puis « Enregistrer » : les boutiques voient alors le nom de votre propre navigateur. Valable dès la lecture suivante, sans redémarrer.',
           '« Nom par défaut » vide le champ ; « Enregistrer » revient alors au nom de Listo. Une ligne de 8 à 200 caractères simples.',
         ] },
+        { sub: 'Onglet « Agenda »' },
+        { ul: [
+          '« Abonnement du calendrier » : chaque compte qui utilise l\'« Agenda » peut créer une adresse secrète que le calendrier de son téléphone ou de son ordinateur relit tout seul ([[rendez-vous]]). Désactivé au départ ; l\'interrupteur vaut tout de suite, pour tous les comptes.',
+          'Désactivé, les adresses déjà créées répondent « introuvable » et le bouton disparaît de l\'« Agenda » ; elles remarchent si vous le réactivez. Pour en arrêter une seule, la personne fait « Nouvelle adresse » ou « Retirer l\'adresse ».',
+          'L\'adresse commence par `/agenda/` sur l\'adresse publique de Listo : le proxy doit la laisser passer sans demander de connexion, comme le reste de Listo (un calendrier ne sait pas se connecter). Le jeton n\'est jamais écrit en clair, ni en base ni dans le journal.',
+        ] },
         { sub: 'Peut / ne peut pas' },
         { ul: [
           'Peut : gérer les comptes, les magasins, les rayons, les articles et les étiquettes des notes, régler la connexion par un fournisseur d\'identité et le nom de navigateur du suivi des prix ; voir s\'il existe une nouvelle version (Réglages › « À propos »).',

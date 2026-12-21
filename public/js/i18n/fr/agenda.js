@@ -199,7 +199,7 @@ export default {
   'agenda.ics.telecharger': 'Télécharger le fichier',
   'agenda.ics.horsLigne': 'Indisponible hors ligne.',
   'agenda.ics.trop': 'Trop de fichiers demandés. Réessayez dans une heure.',
-  // L'Agenda en abonnement (LISTO_ICAL=on, server/agenda-feed.js)
+  // L'Agenda en abonnement (activé par l'Admin, server/agenda-feed.js)
   'agenda.abonnement.ligne': 'S\'abonner depuis un calendrier',
   'agenda.abonnement.ligne.sous': 'Une adresse que votre calendrier relit tout seul',
   'agenda.abonnement.bouton': 'S\'abonner',

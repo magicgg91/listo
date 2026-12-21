@@ -403,7 +403,9 @@ test('écrans : la ligne d\'une carte (icône des projets, « Projet · Colonne 
   assert.match(screen, /icon\('kanban', 'icon--xs'\)/);
   assert.match(screen, /navigate\('projectCard', \{ id: card\.projectId, cardId: card\.id \}\)/);
   assert.match(screen, /myCardRights\(app\.data, card, app\.user\)\.edit/);
-  assert.match(screen, /projectActions\.setCardDone\(card\.id, true\)/);
+  // « Fait » : même geste que dans la carte (une carte qui se répète revient,
+  // project-actions.js, doCard)
+  assert.match(screen, /const \{ message, undo \} = projectActions\.doCard\(card\.id\);/);
   assert.ok(!/innerHTML/.test(screen));
   const menu = read('public/js/screens/projects.js');
   assert.match(menu, /label: t\('projets\.menu\.echeances'\),\s*toggle: true,\s*checked: inDeadlines/);

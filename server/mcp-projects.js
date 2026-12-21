@@ -89,6 +89,8 @@ import { projectAccess } from './projects.js';
 import { OpError } from './lists.js';
 import { translate } from '../public/js/i18n.js';
 import { ASSISTANT_REMINDERS_SCHEMA, REMINDER_WORDS, rulesFromAssistant, remindersForAssistant, nextReminderForAssistant, effectiveReminders, readReminders, remindersText, withoutTimeRules, legacyReminders } from '../public/js/reminders.js';
+import { isRepeatRule, repeatSentence } from '../public/js/repeat.js';
+import { REPEAT_SCHEMA, repeatSpec, placeRepeat } from './mcp-repeat.js';
 
 const inFrench = (key, params) => translate('fr', key, params);
 
@@ -140,13 +142,14 @@ const COLOR = (fallback) => ({ type: 'string', enum: COLOR_NAMES, description: `
 const NAMES_NOTE = 'désignées par leur nom (majuscules et accents ignorés) ou leur identifiant ; un nom inconnu refuse l\'appel entier, rien n\'est écrit, et le message donne les noms valables';
 const DUE_SCHEMA = {
   type: 'object',
-  description: `Échéance : date (AAAA-MM-JJ, de 2000 à 2100), time (HH:MM, facultative), reminders (deux rappels au plus, du plus tôt au plus tard : un mot, ${REMINDER_WORDS.join(', ')}, ou { minutes_before } (demande une heure) ou { days_before, at } ; par exemple ["day_before", "at_time"], la veille et à l'heure ; [] ou null : aucun ; absent : inchangés), done (case « Fait », la seule marque d'une carte faite). remind_before (ancien champ, un seul rappel en minutes : 0, 15, 30, 60, 120 ou 1440, avec une heure) reste accepté, jamais avec reminders.`,
+  description: `Échéance : date (AAAA-MM-JJ, de 2000 à 2100), time (HH:MM, facultative), reminders (deux rappels au plus, du plus tôt au plus tard : un mot, ${REMINDER_WORDS.join(', ')}, ou { minutes_before } (demande une heure) ou { days_before, at } ; par exemple ["day_before", "at_time"], la veille et à l'heure ; [] ou null : aucun ; absent : inchangés), done (case « Fait », la seule marque d'une carte faite ; une carte qui se répète, cochée, revient à sa date suivante, pas faite), repeat (carte qui se répète : { every, interval?, weekdays?, month_day?, month_week? }, la même forme que pour les tâches, comptée à partir de date ; par exemple { every: "month", interval: 6 } pour tous les 6 mois ; null : ne se répète plus ; absent : inchangée). remind_before (ancien champ, un seul rappel en minutes : 0, 15, 30, 60, 120 ou 1440, avec une heure) reste accepté, jamais avec reminders.`,
   properties: {
     date: { type: 'string' },
     time: { type: 'string' },
     reminders: ASSISTANT_REMINDERS_SCHEMA,
     remind_before: { type: ['integer', 'null'], enum: [...LEGACY_REMINDERS, null] },
     done: { type: 'boolean' },
+    repeat: { anyOf: [{ ...REPEAT_SCHEMA, description: 'Carte qui se répète, comptée à partir de la date de l\'échéance.' }, { type: 'null' }] },
   },
   additionalProperties: false,
 };
@@ -723,10 +726,10 @@ export function createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
   // heure précise » restent) ; une nouvelle carte part sans rappel.
   function dueArg(value, key, { allowNull = false, allowDoneOnly = false, current = null } = {}) {
     if (value === null && allowNull) return null;
-    const due = fields(value, ['date', 'time', 'reminders', 'remind_before', 'done'], key);
+    const due = fields(value, ['date', 'time', 'reminders', 'remind_before', 'done', 'repeat'], key);
     if (due.done !== undefined && typeof due.done !== 'boolean') throw new ParamsError(`${key}.done : vrai ou faux attendu.`);
     if (due.reminders !== undefined && due.remind_before !== undefined) throw new ParamsError(`${key} : reminders et remind_before, un seul des deux (remind_before est l'ancien champ, pour un seul rappel).`);
-    if (allowDoneOnly && due.date === undefined && due.time === undefined && due.reminders === undefined && due.remind_before === undefined && due.done !== undefined) return { doneOnly: true, done: due.done };
+    if (allowDoneOnly && due.date === undefined && due.time === undefined && due.reminders === undefined && due.remind_before === undefined && due.repeat === undefined && due.done !== undefined) return { doneOnly: true, done: due.done };
     const time = due.time ?? null;
     let reminders;
     if (due.remind_before !== undefined) {
@@ -743,7 +746,14 @@ export function createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
     const clean = cleanCardDue({ date: due.date, time, reminders });
     if (!clean) refuse(`${key} : échéance invalide (date AAAA-MM-JJ de 2000 à 2100, heure HH:MM). ${NOTHING_WRITTEN}`);
     if (clean.error) refuse(`${key} : ${inFrench(clean.error)} ${NOTHING_WRITTEN}`);
-    return { ...clean, done: due.done };
+    // Répétition (migration 75) : la même forme que pour les tâches,
+    // comptée à partir de la date donnée ; null : ne se répète plus
+    let repeat;
+    if (due.repeat !== undefined) {
+      const spec = repeatSpec(due.repeat);
+      repeat = spec ? placeRepeat(spec, { givenDue: clean.date, currentDue: null, today: clean.date }).rule : null;
+    }
+    return { ...clean, done: due.done, ...(repeat !== undefined ? { repeat } : {}) };
   }
   function linksArg(value, key) {
     list(value, key, { min: 0, max: LINKS_PER_CARD_MAX });
@@ -809,6 +819,8 @@ export function createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
       date: card.due_date, time: card.due_time ?? null, reminders: remindersForAssistant(rules, { hasTime }),
       ...(own ? { my_reminders: remindersForAssistant(own, { hasTime }) } : {}),
       ...(next ? { next_reminder: next } : {}), done: card.due_done === 1,
+      // Carte qui se répète : la règle en clair (« Tous les 6 mois, le 15 »)
+      ...(isRepeatRule(card.repeat) ? { repeat: repeatSentence(card.repeat, { locale: 'fr' }) } : {}),
     };
   };
   // « due » d'une carte, seulement quand l'option « Échéances » de son
@@ -1527,7 +1539,7 @@ export function createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
         ...(plan.labelIds ? { labelIds: plan.labelIds } : {}), ...(afterId !== undefined ? { afterId } : {}),
       });
       if (plan.due || plan.priority) {
-        ops.push({ type: 'card.update', ...base, ...(plan.due ? { due: { date: plan.due.date, time: plan.due.time, reminders: plan.due.reminders } } : {}), ...(plan.priority ? { priority: plan.priority } : {}) });
+        ops.push({ type: 'card.update', ...base, ...(plan.due ? { due: { date: plan.due.date, time: plan.due.time, reminders: plan.due.reminders, ...(plan.due.repeat ? { repeat: plan.due.repeat } : {}) } } : {}), ...(plan.priority ? { priority: plan.priority } : {}) });
       }
       if (plan.due?.done) ops.push({ type: 'card.done', ...base, done: true });
       if (plan.assignees?.length) ops.push({ type: 'card.assign', ...base, userIds: plan.assignees });
@@ -1607,8 +1619,9 @@ export function createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
           if (!card.due_date) refuse(`Carte ${card.id} : ${inFrench('ops.carteSansEcheance')} ${NOTHING_WRITTEN}`);
           if (doneOf(card, project) !== due.done) ops.push({ type: 'card.done', ...base, done: due.done });
         } else {
-          if (card.due_date !== due.date || card.due_time !== due.time || (card.reminders ?? null) !== remindersText(due.reminders)) {
-            ops.push({ type: 'card.update', ...base, due: { date: due.date, time: due.time, reminders: due.reminders } });
+          const repeatChanged = due.repeat !== undefined && (card.repeat ?? null) !== due.repeat;
+          if (card.due_date !== due.date || card.due_time !== due.time || (card.reminders ?? null) !== remindersText(due.reminders) || repeatChanged) {
+            ops.push({ type: 'card.update', ...base, due: { date: due.date, time: due.time, reminders: due.reminders, ...(due.repeat !== undefined ? { repeat: due.repeat } : {}) } });
           }
           if (due.done !== undefined && doneOf(card, project) !== due.done) ops.push({ type: 'card.done', ...base, done: due.done });
         }

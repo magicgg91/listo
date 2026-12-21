@@ -1,6 +1,27 @@
 {
   "entries": [
     {
+      "version": 291,
+      "date": "2026-12-21",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Projets : une carte peut se répéter, tous les N jours, semaines, mois ou ans. Une fois faite, elle revient à sa date suivante, ses cases décochées.",
+          "en": "Projects: a card can repeat, every N days, weeks, months or years. Once done, it comes back on its next date, with its boxes unchecked."
+        },
+        {
+          "kind": "new",
+          "fr": "Listes de courses : « Empêcher la mise en veille » (menu ⋮) garde l'écran visible pendant les courses, jusqu'à 30 minutes sans toucher.",
+          "en": "Shopping lists: “Keep screen on” (⋮ menu) keeps the screen awake while shopping, up to 30 minutes without a touch."
+        },
+        {
+          "kind": "better",
+          "fr": "Les assistants IA lisent et règlent la répétition des cartes ; l'export et l'import des données la gardent.",
+          "en": "AI assistants read and set card repetition; data export and import keep it."
+        }
+      ]
+    },
+    {
       "version": 290,
       "date": "2026-12-21",
       "items": [
@@ -415,7 +436,7 @@
         {
           "kind": "better",
           "fr": "Lecteur d'écran et commande vocale : les boutons et les liens sont lus avec le texte affiché en premier, et les menus « ⋮ » sont annoncés comme des menus.",
-          "en": "Screen readers and voice control: buttons and links are read with their visible text first, and the \u201c\u22ee\u201d menus are announced as menus."
+          "en": "Screen readers and voice control: buttons and links are read with their visible text first, and the “⋮” menus are announced as menus."
         },
         {
           "kind": "better",

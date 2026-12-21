@@ -320,6 +320,26 @@ test('relations entre cartes (migration 74) : exportées (Markdown et listo.json
   assert.deepEqual(rows, ['Peinture blocks Sol', 'Peinture parent Murs']);
 });
 
+test('carte qui se répète (migration 75) : exportée (Markdown et listo.json), reprise avec sa date et sa case « Fait », sans revenir à la date suivante', async (t) => {
+  const f = await household(t);
+  await f.ops(f.lea, [
+    { type: 'card.update', projectId: f.project, cardId: f.card, due: { date: '2026-10-20', repeat: 'month:20' } },
+  ]);
+  const file = await exportOf(f.app, f.lea, 'MotDePasse-lea');
+  const files = readZip(file);
+  const md = Object.entries(files).find(([name]) => name.endsWith('Rénovation.md'))[1].toString('utf8');
+  assert.match(md, /- Le 20 de chaque mois\n/);
+  const json = JSON.parse(files['listo.json'].toString('utf8'));
+  const card = json.projects.find((p) => p.name === 'Rénovation').columns.flatMap((c) => c.cards).find((c) => c.title === 'Peinture');
+  assert.equal(card.repeat, 'month:20');
+  const preview = await upload(f.app, f.marie, file);
+  assert.equal(preview.status, 200, preview.text);
+  const done = await f.marie.post('/api/me/import', { ticket: preview.body.ticket });
+  assert.equal(done.status, 200, done.text);
+  const row = f.app.db.prepare("SELECT cards.due_date, cards.repeat FROM cards JOIN projects ON projects.id = cards.project_id WHERE projects.owner_id = ? AND cards.title = 'Peinture'").get(f.ids.marie);
+  assert.deepEqual({ ...row }, { due_date: '2026-10-20', repeat: 'month:20' });
+});
+
 test('Annuler l\'import : tout à la corbeille, pendant 15 minutes seulement', async (t) => {
   const f = await household(t);
   const file = await exportOf(f.app, f.lea, 'MotDePasse-lea');

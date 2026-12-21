@@ -492,6 +492,9 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
             : say('export.md.carte.echeance', { date: f.day(card.dueDate) }));
           const reminders = remindersSummary(card.reminders, { capital: true, dayOnly: !card.dueTime, locale });
           if (reminders) facts.push(reminders);
+          // Carte qui se répète (migration 75) : « Tous les 6 mois, le 15 »
+          const sentence = card.repeat ? repeatSentence(card.repeat, { locale }) : '';
+          if (sentence) facts.push(sentence);
         }
         if (project.priorityEnabled && (card.priority === 'high' || card.priority === 'low')) facts.push(say(CARD_PRIORITY_KEYS[card.priority]));
         if (card.createdByName) facts.push(say('export.md.carte.creee', { date: f.stamp(card.createdAt), name: card.createdByName }));
@@ -535,6 +538,7 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
           due: deadlines && card.dueDate ? { date: card.dueDate, time: card.dueTime ?? null, reminders: card.reminders ?? [], ...myReminders('card', card.id) } : null,
           done: deadlines ? !!card.done : null,
           doneAt: deadlines ? card.doneAt ?? null : null,
+          repeat: deadlines && card.dueDate ? card.repeat ?? null : null,
           links: (card.links ?? []).map((l) => ({ title: l.title || null, url: l.url })),
           relations: relations.map((relation) => ({ type: relation.type, card: relation.cardId })),
           photos: photoPaths,

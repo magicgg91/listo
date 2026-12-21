@@ -27,7 +27,8 @@
 import { h, icon, replace, avatar } from '../dom.js';
 import { app, onDataChange } from '../app.js';
 import { toast, confirmDialog, openSheet } from '../ui.js';
-import { t, formatDate, formatTime } from '../i18n.js';
+import { t, formatDate, formatTime, lowerFirst } from '../i18n.js';
+import { isRepeatRule, repeatSentence } from '../repeat.js';
 import { relativeTime, dueDateLabel, todayKey, addDays } from '../format.js';
 import { timeLabel } from '../due-time.js';
 import { cleanComment, commentRights, COMMENT_MAX } from '../projects.js';
@@ -89,10 +90,14 @@ export function historySentence(line) {
       else {
         const day = dueDateLabel(p.date, todayKey());
         const when = p.time ? t('format.jourAHeure', { day, time: timeLabel(p.time) }) : day;
-        text = t('projets.historique.echeance', { name, when });
+        // Carte qui se répète : « … ; tous les 6 mois, le 15 »
+        text = isRepeatRule(p.repeat)
+          ? t('projets.historique.echeance.repete', { name, when, rule: lowerFirst(repeatSentence(p.repeat)) })
+          : t('projets.historique.echeance', { name, when });
       }
       break;
-    case 'done': text = t('projets.historique.faite', { name }); break;
+    // Carte qui se répète : faite, elle revient à une autre date
+    case 'done': text = p.next ? t('projets.historique.faite.revient', { name, date: dueDateLabel(p.next, todayKey()) }) : t('projets.historique.faite', { name }); break;
     case 'undone': text = t('projets.historique.plusFaite', { name }); break;
     case 'label': text = t('projets.historique.etiquette', { name, label: p.label ?? '' }); break;
     case 'unlabel': text = t('projets.historique.etiquette.retiree', { name, label: p.label ?? '' }); break;

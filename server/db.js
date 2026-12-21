@@ -1721,6 +1721,14 @@ export const MIGRATIONS = [
     `);
     cardEventsRelationsMigration(db);
   },
+
+  // Migration 75 (21 décembre 2026, carte « Projets : cartes qui se
+  // répètent ») : la règle de répétition d'une carte, la même forme que
+  // celle des tâches (public/js/repeat.js, 20 caractères au plus) ; null :
+  // la carte ne se répète pas. Une répétition demande une échéance.
+  (db) => {
+    db.exec('ALTER TABLE cards ADD COLUMN repeat TEXT CHECK (repeat IS NULL OR length(repeat) <= 20)');
+  },
 ];
 
 // Migration 74 : la table card_events recréée pour accepter les types

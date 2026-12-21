@@ -63,6 +63,8 @@ import { dueDateLabel, namesList } from '../format.js';
 import { isDueTime, timeLabel } from '../due-time.js';
 import { cleanReminders, withoutTimeRules, remindersSummary } from '../reminders.js';
 import { remindersField, customReminderPanel, inlineCustomBox } from './reminders-field.js';
+import { repeatEveryControl } from './repeat-every.js';
+import { parseRepeat, makeRepeat, weekdayOf, repeatSentence, isRepeatRule } from '../repeat.js';
 import {
   projectRights, cleanCardTitle, cleanLinkUrl, cleanLinkTitle, assignableRole, isCardPriority, CARD_PRIORITIES, deadlinesOn,
   CARD_TITLE_MAX, LABELS_PER_CARD_MAX, ASSIGNEES_MAX, LINKS_PER_CARD_MAX, LINK_TITLE_MAX, LINK_URL_MAX, PHOTOS_PER_CARD_MAX, blockedBy,
@@ -283,8 +285,30 @@ function dueForm(start, { onDone, customBox = null }) {
   const dateInput = h('input', { class: 'due-picker__input', type: 'date', min: '2000-01-01', max: '2100-12-31' });
   dateInput.addEventListener('change', () => {
     if (dateInput.value) date = dateInput.value;
+    // La répétition se compte à partir de la nouvelle date
+    if (repeatUnit) repeat = ruleFor(repeatUnit, repeatN, date);
     draw();
   });
+  // Se répète (migration 75 ; décisions du 21 décembre 2026) : « Jamais »,
+  // ou « Tous les N jours, semaines, mois ou ans », comptés à partir de
+  // l'échéance (le même jour de la semaine, le même jour du mois, la même
+  // date). Faite, la carte revient à la date suivante. Une règle venue d'un
+  // assistant IA (« chaque lundi et jeudi ») est gardée telle quelle tant
+  // qu'on n'y touche pas.
+  const parsedRepeat = parseRepeat(start.card.repeat ?? null);
+  let repeatUnit = parsedRepeat?.kind ?? '';
+  let repeatN = parsedRepeat?.every ?? 1;
+  let repeat = parsedRepeat ? start.card.repeat : null;
+  const ruleFor = (unit, every, day) => (unit && day ? makeRepeat(unit, { every, days: [weekdayOf(day)], monthDay: Number(day.slice(8)) }) : null);
+  const repeatControl = repeatEveryControl({ onChange: ({ unit, every }) => {
+    repeatUnit = unit;
+    repeatN = every;
+    repeat = ruleFor(unit, every, date);
+    draw();
+  } });
+  const repeatNote = h('p', { class: 'field__hint' });
+  const repeatField = h('div', { class: 'field' },
+    h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('projets.echeance.repete')), repeatControl.element, repeatNote);
   const timeText = h('span', { class: 'input__value' });
   const timeInput = h('input', { class: 'due-picker__input', type: 'time', step: '60' });
   timeInput.addEventListener('change', () => {
@@ -346,7 +370,9 @@ function dueForm(start, { onDone, customBox = null }) {
       return;
     }
     onDone();
-    projectActions.setCardDue(cardId, { date, time, reminders: checked.rules });
+    // La répétition n'est envoyée que si elle a changé
+    const sameRepeat = repeat === (isRepeatRule(start.card.repeat) ? start.card.repeat : null);
+    projectActions.setCardDue(cardId, { date, time, reminders: checked.rules, ...(sameRepeat ? {} : { repeat }) });
   } }, t('projets.enregistrer'));
   const removeButton = () => h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => {
     onDone();
@@ -366,13 +392,19 @@ function dueForm(start, { onDone, customBox = null }) {
     clearTime.hidden = !time;
     remindField.hidden = !date;
     remindersControl.set({ rules: reminders, hasTime: Boolean(time), time, hint: t('projets.echeance.rappel.aide') });
+    repeatField.hidden = !date;
+    const repeatLabel = repeat ? repeatSentence(repeat) : t('repetition.unite.jamais');
+    repeatControl.set({ unit: repeatUnit, every: repeatN, label: t('projets.echeance.repete.changer', { label: repeatLabel }) });
+    repeatNote.textContent = repeat ? t('projets.echeance.repete.aide', { rule: repeatSentence(repeat) }) : '';
+    repeatNote.hidden = !repeat;
     saveButton.disabled = !date;
   }
   const fields = h('div', { class: 'stack' },
     h('div', { class: 'field' }, h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('projets.echeance.date')), picker(dateInput, dateText)),
     h('div', { class: 'field' }, h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('projets.echeance.heure')),
       h('div', { class: 'time-row' }, picker(timeInput, timeText), clearTime)),
-    remindField);
+    remindField,
+    repeatField);
   // Feuille : « Retirer l'échéance » à la place d'« Annuler » quand il y en
   // a une. Colonne de l'ordinateur : « Annuler » et « Enregistrer » côte à
   // côte, « Retirer l'échéance » dessous
@@ -388,9 +420,14 @@ function dueForm(start, { onDone, customBox = null }) {
 // Case « Fait » : cochée même si la carte est encore bloquée (relations :
 // une information), avec un message qui le dit
 function markDone(card, done) {
-  const message = done ? projectActions.stillBlockedText(projectActions.blockingCards(card.id)) : null;
-  projectActions.setCardDone(card.id, done);
-  if (message) toast(message);
+  if (!done) {
+    projectActions.setCardDone(card.id, false);
+    return;
+  }
+  // Carte qui se répète : elle revient tout de suite, « Annuler » remet sa date
+  const { message, repeated, undo } = projectActions.doCard(card.id);
+  if (repeated) toast(message, { action: t('projets.annuler'), onAction: undo });
+  else if (message) toast(message);
 }
 
 export function openDueSheet(cardId) {
@@ -438,9 +475,12 @@ function dueValue(card, project, edit = null) {
   // « Bloquée » (relations) : une carte qui la bloque n'est pas faite
   const blocked = blockedBy(card, (id) => app.data.cards.get(id), project).length
     ? h('span', { class: 'kblocked' }, icon('lock'), t('projets.relations.bloquee')) : null;
+  // Répétition : « Tous les 6 mois, le 15 » (peut passer à la ligne)
   return h('div', { class: 'kdue' }, doneBox, date, blocked,
     card.reminders?.length
-      ? h('span', { class: 'kdue__remind' }, icon('bell', 'icon--sm'), remindersSummary(card.reminders, { capital: true })) : null);
+      ? h('span', { class: 'kdue__remind' }, icon('bell', 'icon--sm'), remindersSummary(card.reminders, { capital: true })) : null,
+    isRepeatRule(card.repeat)
+      ? h('span', { class: 'kdue__remind' }, icon('repeat', 'icon--sm'), repeatSentence(card.repeat)) : null);
 }
 
 // --- Priorité (5.5) : basse, normale, élevée, quand l'option du projet est

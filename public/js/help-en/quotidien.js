@@ -171,6 +171,15 @@ export default {
       blocks: ['In an item\'s details, “Add a photo” takes a photo or picks one. It is made smaller on the phone before it is sent, and its hidden information (location, device) is removed by the server. The photo is optional; only the members of the list see it (and the visitors of a valid public link). An AI assistant can look at it, and add the photo of an item that has none ([[claude-listes]]).'],
     },
     {
+      id: 'mise-en-veille',
+      title: 'Keeping the screen on',
+      blocks: [
+        'In a shopping list, at the store: ⋮ menu, “Keep screen on”. The phone no longer goes to sleep, and a sun appears at the top of the list; tapping it (or “Let the screen sleep”, in the same menu) lets it sleep again.',
+        'It stops on its own: when you leave the list or Listo, when everything is checked, or after 30 minutes without touching the screen. A message says so. Nothing is remembered: next time, you ask again.',
+        'This choice only exists if the phone can do it; the phone may also refuse it (power saving).',
+      ],
+    },
+    {
       id: 'tri',
       title: 'Groups, sorting and counter',
       blocks: [{ ul: [

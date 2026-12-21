@@ -347,16 +347,11 @@ export function renderDeadlines(onLeave) {
 
   // Cocher « Fait » depuis cet écran : même opération que dans la carte
   // (file d'attente hors ligne comprise) ; « Annuler » la décoche
+  // Une carte qui se répète revient à sa date suivante (« prochaine fois »),
+  // et « Annuler » remet sa date (project-actions.js, doCard)
   const markDone = (card) => {
-    const blocked = projectActions.stillBlockedText(projectActions.blockingCards(card.id));
-    projectActions.setCardDone(card.id, true);
-    toast(blocked ?? t('echeances.carte.faite', { name: card.title }), {
-      action: t('echeances.annuler'),
-      onAction: () => {
-        const current = app.data.cards.get(card.id);
-        if (current?.done) projectActions.setCardDone(current.id, false);
-      },
-    });
+    const { message, undo } = projectActions.doCard(card.id);
+    toast(message ?? t('echeances.carte.faite', { name: card.title }), { action: t('echeances.annuler'), onAction: undo });
   };
   const openCard = (card) => navigate('projectCard', { id: card.projectId, cardId: card.id });
 

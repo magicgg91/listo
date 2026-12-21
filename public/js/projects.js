@@ -27,6 +27,7 @@ import { LABEL_COLORS, labelKey } from './labels.js';
 import { safeLink } from './note-format.js';
 import { isDueTime } from './due-time.js';
 import { cleanReminders, legacyReminders } from './reminders.js';
+import { isRepeatRule } from './repeat.js';
 
 // --- Limites (cadrage, sections 5.1, 10 et 13, validées le 25 novembre 2026) ---
 export const PROJECT_NAME_MAX = 80;
@@ -235,13 +236,16 @@ export function isCardDate(value) {
 }
 
 // Échéance demandée pour une carte : null (retirée), ou { date, time,
-// reminders } (heure « HH:MM » facultative ; jusqu'à deux rappels,
+// reminders, repeat } (heure « HH:MM » facultative ; jusqu'à deux rappels,
 // public/js/reminders.js : « avant l'heure » seulement avec une heure,
-// « à une heure précise » avec ou sans heure). Renvoie l'échéance telle
-// qu'elle sera gardée (rappels rangés du plus tôt au plus tard),
+// « à une heure précise » avec ou sans heure ; repeat : la règle de
+// répétition, public/js/repeat.js, null : ne se répète pas, absente :
+// inchangée). Renvoie l'échéance telle qu'elle sera gardée (rappels rangés
+// du plus tôt au plus tard ; repeat absent s'il n'était pas demandé),
 // undefined si la date ou l'heure n'est pas valable, ou { error } (nom du
-// texte de refus) pour des rappels refusés. remindBefore (minutes) : ancien
-// champ d'une opération gardée hors ligne avant le 4 décembre 2026.
+// texte de refus) pour des rappels ou une répétition refusés. remindBefore
+// (minutes) : ancien champ d'une opération gardée hors ligne avant le
+// 4 décembre 2026.
 export function cleanCardDue(value) {
   if (value === null) return null;
   if (!value || typeof value !== 'object' || Array.isArray(value) || !isCardDate(value.date)) return undefined;
@@ -250,7 +254,8 @@ export function cleanCardDue(value) {
   const wanted = value.reminders !== undefined ? value.reminders : legacyReminders(value.remindBefore ?? null);
   const checked = cleanReminders(wanted, { hasTime: time !== null, time });
   if (checked.error) return { error: checked.error };
-  return { date: value.date, time, reminders: checked.rules };
+  if (value.repeat !== undefined && value.repeat !== null && !isRepeatRule(value.repeat)) return { error: 'ops.repetitionInvalide' };
+  return { date: value.date, time, reminders: checked.rules, ...(value.repeat !== undefined ? { repeat: value.repeat } : {}) };
 }
 
 // --- Option « Échéances » du projet (décision du propriétaire du

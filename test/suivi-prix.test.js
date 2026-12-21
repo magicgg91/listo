@@ -338,7 +338,7 @@ async function household(t) {
 
 test('migrations 70 à 72 : tables du suivi, catégorie « prices » acceptée par la page Notifications, réglage de l\'Admin', async () => {
   const db = openDatabase(':memory:');
-  assert.equal(schemaVersion(db), 74);
+  assert.equal(schemaVersion(db), 75);
   for (const table of ['price_watch', 'price_history', 'price_sites', 'price_alerts', 'price_settings']) {
     assert.ok(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table), table);
   }

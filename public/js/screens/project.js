@@ -57,7 +57,8 @@ import { createSearchRow } from '../search-row.js';
 import { loupeButton } from '../tabbar.js';
 import { keycap, singleKeysOn } from '../shortcuts.js';
 import { isSearching } from '../search.js';
-import { t } from '../i18n.js';
+import { t, lowerFirst } from '../i18n.js';
+import { isRepeatRule, repeatSentence } from '../repeat.js';
 import { projectRights, cardRights, byPosition, afterIdForStep, cleanCardTitle, CARD_TITLE_MAX, blockedBy, subcardsDone } from '../projects.js';
 import {
   visibleCards, liveCards, cardCount, otherMembers, cleanFilter, loadProjectFilter, saveProjectFilter, emptyFilter, filterCount, cardShown, NO_ONE, labelCounts, PRIORITIES,
@@ -403,9 +404,12 @@ export function cardFace(card, project) {
   const cardOfId = (id) => app.data.cards.get(id);
   const blocked = blockedBy(card, cardOfId, project).length > 0;
   const subs = subcardsDone(card, cardOfId, project);
+  // Carte qui se répète (avec son échéance) : la flèche ronde après la date
+  const repeats = Boolean(due) && isRepeatRule(card.repeat);
   const spoken = [
     blocked ? t('projets.relations.bloquee') : null,
     due ? due.label : null,
+    repeats ? t('projets.face.repete', { rule: lowerFirst(repeatSentence(card.repeat)) }) : null,
     priority ? t(PRIORITY_TEXTS[priority]) : null,
     marks.described ? t('projets.face.description') : null,
     marks.tasks ? t('projets.cases.lu', { done: marks.tasks.done, count: marks.tasks.total }) : null,
@@ -421,6 +425,7 @@ export function cardFace(card, project) {
     ? h('div', { class: 'kcard__meta', 'aria-hidden': 'true' },
       blocked ? h('span', { class: 'kblocked' }, icon('lock'), t('projets.relations.bloquee')) : null,
       due ? h('span', { class: `due due--${due.state}` }, icon(due.icon), due.state === 'done' ? t('projets.echeance.faitLe', { when: due.when }) : due.when) : null,
+      repeats ? h('span', { class: 'kcount' }, icon('repeat', 'icon--sm')) : null,
       priority ? h('span', { class: `chip kprio-chip${priority === 'high' ? ' chip--high' : ''}` }, icon(priority === 'high' ? 'arrow-up' : 'arrow-down', 'icon--xs'), t(PRIORITY_TEXTS[priority])) : null,
       marks.described ? h('span', { class: 'kcount' }, icon('menu-lines', 'icon--sm')) : null,
       marks.tasks ? h('span', { class: `kcount${marks.tasks.done === marks.tasks.total ? ' kcount--all' : ''}` }, icon('check', 'icon--sm'), `${marks.tasks.done}/${marks.tasks.total}`) : null,

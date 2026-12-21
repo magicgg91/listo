@@ -21,6 +21,7 @@ export default {
       title: 'Courses : rayons et magasins',
       blocks: [{ ul: [
         'Articles classés par rayon ; Listo retient le rayon habituel de chaque article, propose les noms déjà saisis et les articles « Souvent ajoutés » ([[ajouter]]).',
+        'En magasin, l\'écran peut ne plus se mettre en veille ([[mise-en-veille]]).',
         'Magasin « Multi » : une tournée de plusieurs boutiques, où chaque article a son magasin au lieu d\'un rayon ([[creer]]).',
         'Un rayon sert dans tous les magasins (« Tous les magasins »), ou dans un seul : chaque liste propose les rayons de son magasin et ceux de tous les magasins.',
         'Chacun peut créer un magasin ou un rayon qui manque ; l\'Admin les gère ([[role-admin]]).',
@@ -75,7 +76,7 @@ export default {
       title: 'Projets',
       blocks: [{ ul: [
         'Des tableaux de cartes rangées en colonnes de couleur (idées, en cours, fait…), désactivés au départ : chacun les active pour lui dans Réglages, « Fonctions » ([[projets-activer]]).',
-        'Chaque carte a ses personnes, ses étiquettes, son échéance avec une case « Fait », sa priorité, une description mise en forme, des photos, des liens, des commentaires et un historique ([[projets-carte]], [[projets-commentaires]]).',
+        'Chaque carte a ses personnes, ses étiquettes, son échéance avec une case « Fait » (une carte peut se répéter), sa priorité, une description mise en forme, des photos, des liens, des commentaires et un historique ([[projets-carte]], [[projets-commentaires]]).',
         'Un projet se partage avec des personnes de Listo, selon quatre rôles : propriétaire, « Peut modifier », « Contributeur » et « Lecture seule » ([[projets-roles]]).',
         'Deux options par projet, « Priorité » et « Échéances », activées ou désactivées sans rien effacer ; chacun peut montrer les cartes datées d\'un projet dans l\'« Agenda » ([[projets-colonnes]], [[projets-echeances]]).',
         'Nouveautés et notifications : nouvelles cartes, attributions, commentaires, rappels ; « Suivre » une carte ([[projets-notifications]]).',

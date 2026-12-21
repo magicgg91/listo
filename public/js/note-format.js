@@ -886,6 +886,18 @@ export function taskLines(source) {
     .map((line, index) => ({ index, start: line.start, text: flat(line.parts), checked: line.checked }));
 }
 
+// Toutes les cases décochées (carte qui se répète : à la fois suivante, sa
+// liste de tâches est à refaire). Seule la marque de chaque case change.
+export function uncheckAllTasks(source) {
+  let text = String(source ?? '');
+  for (const line of parseNoteText(text)) {
+    if (line.kind !== 'task' || !line.checked) continue;
+    const at = line.start + 3;
+    text = text.slice(0, at) + ' ' + text.slice(at + 1);
+  }
+  return text;
+}
+
 // « x/y » : cases cochées et nombre de cases ({ done, total })
 export function taskCount(source) {
   const tasks = taskLines(source);

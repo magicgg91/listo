@@ -42,7 +42,7 @@ import * as actions from '../actions.js';
 import { navigate, goParent, backLabelNow, closeOverlays } from '../router.js';
 import { splitPrefix, todayKey, dueDateLabel, dueChip, priorityChip, newsMark, namesList } from '../format.js';
 import { normalizeItemName, HABITUAL_LIMIT_KEYBOARD } from '../history.js';
-import { memberNames, computeListView, canEditList, listOptions, addModeOf, listNews, seenTarget, availableSorts, effectiveSort, computeSuggestions, computeHabitual, checkedNamed, isKnownItem, usualStoreFor, remembersNames, loadItemSort, saveItemSort, groupKey, possibleGroupKeys, loadFoldedGroups, saveFoldedGroups, pruneFoldedGroups, isZoneOpen, rememberZone, loadOpenSubtasks, saveOpenSubtasks, loadHideDone, saveHideDone, checkedToRemove, listProgress } from '../store.js';
+import { memberNames, computeListView, canEditList, listOptions, addModeOf, listNews, seenTarget, availableSorts, effectiveSort, computeSuggestions, computeHabitual, checkedNamed, isKnownItem, usualStoreFor, remembersNames, loadItemSort, saveItemSort, groupKey, possibleGroupKeys, loadFoldedGroups, saveFoldedGroups, pruneFoldedGroups, isZoneOpen, rememberZone, loadOpenSubtasks, saveOpenSubtasks, loadHideDone, saveHideDone, checkedToRemove, listProgress, isArchivedList } from '../store.js';
 import { progressOf, withoutDone } from '../subtasks.js';
 import { announce } from '../announce.js';
 import { app, onDataChange, refreshData, isDesktop } from '../app.js';
@@ -60,6 +60,7 @@ import { splitItems, planBulkAdd, joinPastedLines, BULK_INPUT_MAX, ITEM_NAME_MAX
 import { quantityFor } from '../quantity.js';
 import { takeTidy } from '../tidy-aisles.js';
 import { listActions, unarchiveList } from './list-actions.js';
+import { screenKeeper, wakeLockSupported } from '../wake-lock.js';
 import { openListShare } from './share-panel.js';
 import { recordUndo, forgetUndo, undoRepeatSettle } from '../undo.js';
 import { keycap, singleKeysOn } from '../shortcuts.js';
@@ -205,6 +206,25 @@ export function renderList(listId, onLeave) {
     : name);
 
   const menuButton = asMenuButton(iconButton('more', t('liste.menu'), () => openListMenu()));
+
+  // Garder l'écran allumé (listes de courses, wake-lock.js ; décisions du
+  // 21 décembre 2026) : demandé par le menu ⋮ ; tant que c'est actif, le
+  // soleil dans la barre du haut le coupe. Un message dit chaque arrêt
+  // (sauf liste ou application quittée : on n'est plus là pour le lire).
+  const WAKE_MESSAGES = { on: 'liste.ecran.active', off: 'liste.ecran.coupe', released: 'liste.ecran.coupe', idle: 'liste.ecran.inactif', done: 'liste.ecran.toutCoche', refused: 'liste.ecran.refuse' };
+  const awakeButton = iconButton('sun', t('liste.ecran.bouton'), () => {
+    // Le soleil disparaît : le focus va au menu ⋮ (un bouton, jamais un champ)
+    const hadFocus = document.activeElement === awakeButton;
+    keeper.stop('off');
+    if (hadFocus && menuButton.isConnected) menuButton.focus();
+  }, 'icon-btn--awake');
+  awakeButton.hidden = true;
+  const keeper = screenKeeper({ onChange: (on, reason) => {
+    awakeButton.hidden = !on;
+    if (WAKE_MESSAGES[reason]) toast(t(WAKE_MESSAGES[reason]), { low: true });
+  } });
+  onLeave(() => keeper.stop('leave'));
+  const offersWake = (list) => Boolean(list) && isShoppingList(list) && !isArchivedList(list) && wakeLockSupported();
 
   // Tri de la liste : choix gardé sur ce téléphone pour cette liste (un
   // réglage d'affichage propre à chaque personne, permis aussi en lecture
@@ -1221,6 +1241,9 @@ export function renderList(listId, onLeave) {
   // « Dupliquer ») gardent ainsi leur contexte. Pour actualiser : la
   // pastille d'état.
   const menuActions = () => (view ? [
+    offersWake(view.list) ? (keeper.isOn()
+      ? { icon: 'sun', label: t('liste.ecran.couper'), onSelect: () => keeper.stop('off') }
+      : { icon: 'sun', label: t('liste.ecran.garder'), onSelect: () => keeper.start() }) : null,
     hidesDone(view.list) ? {
       icon: hideDone ? 'eye' : 'eye-off',
       label: t(hideDone ? 'liste.termines.afficher' : 'liste.termines.masquer'),
@@ -1799,6 +1822,15 @@ export function renderList(listId, onLeave) {
   onLeave(onDataChange(idle.request));
   // Compteur : tout de suite, même quand le dessin attend la fin d'un appui
   onLeave(onDataChange(drawProgress));
+  // Écran allumé : tout est coché, la veille revient ; liste devenue autre
+  // chose qu'une liste de courses (ou archivée) : arrêt sans message
+  onLeave(onDataChange(() => {
+    if (!keeper.isOn()) return;
+    const list = app.data.lists.get(listId);
+    if (!offersWake(list)) return keeper.stop('leave');
+    const { remaining, total } = listProgress(app.data, listId);
+    if (total > 0 && remaining === 0) keeper.stop('done');
+  }));
   // Une tâche du jour à heure précise passe « En retard » à son heure :
   // redessin à la minute, seulement s'il y en a une dans la liste
   onLeave(watchMinute(() => {
@@ -1919,7 +1951,7 @@ export function renderList(listId, onLeave) {
         search.field,
         menuButton),
       h('div', { class: 'pc-tools' }, progress, searchMeta,
-        h('div', { class: 'pc-tools__end' }, sortButton, foldAll)),
+        h('div', { class: 'pc-tools__end' }, awakeButton, sortButton, foldAll)),
       offlineBanner(),
       readOnlyBanner,
       doneBanner,
@@ -1942,6 +1974,7 @@ export function renderList(listId, onLeave) {
     h('header', { class: 'topbar' },
       iconButton('chev-l', t(backLabelNow()), goParent, 'mobile-only'),
       h('div', { class: 'topbar__main' }, h('div', { class: 'topbar__head' }, titleIcon, title), sub),
+      awakeButton,
       sortButton,
       menuButton),
     readOnlyBanner,

@@ -1,6 +1,18 @@
 {
   "entries": [
     {
+      "version": 294,
+      "date": "2026-12-22",
+      "items": [
+        {
+          "kind": "better",
+          "admin": true,
+          "fr": "Un magasin ou un rayon déjà utilisé peut maintenant être supprimé. La confirmation dit ce qui va changer.",
+          "en": "A store or aisle already in use can now be deleted. The confirmation says what will change."
+        }
+      ]
+    },
+    {
       "version": 293,
       "date": "2026-12-22",
       "items": [

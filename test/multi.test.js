@@ -101,9 +101,17 @@ test('admin : un magasin est simple ou « multi », un « multi » ne regroupe q
   assert.ok(h.app.logs.some((line) => line.includes('admin_store_grouping_changed')));
 });
 
-test('admin : un magasin regroupé ne peut pas être supprimé, seulement désactivé', async (t) => {
+test('admin : un magasin regroupé supprimé quitte le « multi » ; ses articles passent « Sans magasin »', async (t) => {
   const h = await town(t);
-  assert.equal((await h.gabriel.del(`/api/admin/stores/${h.s.primeur}`)).status, 409);
+  const listId = await createList(h, h.gabriel);
+  const added = await ok(h.gabriel, { type: 'item.create', listId, itemId: uuid(), name: 'Pommes', storeId: h.s.primeur });
+  assert.equal(added.item.storeId, h.s.primeur);
+  assert.deepEqual((await h.gabriel.get(`/api/admin/stores/${h.s.primeur}/impact`)).body, { lists: 0, items: 1, aisles: 0 });
+  assert.equal((await h.gabriel.del(`/api/admin/stores/${h.s.primeur}`)).status, 204);
+  assert.deepEqual(h.app.db.prepare('SELECT store_id FROM store_members WHERE multi_store_id = ? ORDER BY store_id').pluck().all(h.s.centre), [h.s.boucherie, h.s.fromagerie]);
+  assert.equal(h.app.db.prepare('SELECT store_id FROM items WHERE list_id = ?').pluck().get(listId), null);
+  // La liste « multi » garde son magasin
+  assert.equal((await h.gabriel.get(`/api/lists/${listId}`)).body.list.store.id, h.s.centre);
   // Un « multi » jamais utilisé par une liste peut être supprimé (ses regroupements partent avec lui)
   const tournee = (await h.gabriel.post('/api/admin/stores', { name: 'Tournée', isMulti: true })).body.item.id;
   await h.regroup(tournee, [h.s.leclerc]);

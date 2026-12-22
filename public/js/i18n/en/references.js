@@ -33,6 +33,10 @@ export default {
   'references.regroupement.invalide': 'Invalid grouped stores (existing single stores only).',
   'references.activeInvalide': 'Invalid “active” value (true or false).',
   'references.dejaUtilise': 'This entry is already in use: it can be disabled, not deleted.',
+  'references.magasin.aDesRayons': {
+    one: 'This store still has {count} aisle: delete it or move it to another store first.',
+    other: 'This store still has {count} aisles: delete them or move them to another store first.',
+  },
 
   // Administration, onglet « Articles » (routes/admin-names.js)
   'references.historique.introuvable': 'This item isn\'t saved anymore (already fixed or removed?).',

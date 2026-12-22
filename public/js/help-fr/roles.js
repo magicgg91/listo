@@ -23,8 +23,8 @@ export default {
         ] },
         { sub: 'Pages « Magasins », « Rayons » et « Articles »' },
         { ul: [
-          '« Magasins » : ajouter un magasin « Simple » ou « Multi » (qui regroupe d\'autres magasins), renommer, désactiver, supprimer s\'il n\'a jamais été utilisé.',
-          '« Rayons » : groupés par magasin, « Tous les magasins » d\'abord. Ajouter (en choisissant son magasin), renommer, changer de magasin, désactiver, supprimer s\'il n\'a jamais été utilisé. Deux magasins peuvent avoir chacun un rayon du même nom ; un rayon de « Tous les magasins » a un nom bien à lui. Un rayon ne va dans un magasin que si aucune liste d\'un autre magasin, ou sans magasin, ne s\'en sert.',
+          '« Magasins » : ajouter un magasin « Simple » ou « Multi » (qui regroupe d\'autres magasins), renommer, désactiver, supprimer. Supprimé, ses listes passent sans magasin ; un magasin qui a encore ses propres rayons ne se supprime pas.',
+          '« Rayons » : groupés par magasin, « Tous les magasins » d\'abord. Ajouter (en choisissant son magasin), renommer, changer de magasin, désactiver, supprimer. Supprimé, ses articles passent « Sans rayon ». Deux magasins peuvent avoir chacun un rayon du même nom ; un rayon de « Tous les magasins » a un nom bien à lui. Un rayon ne va dans un magasin que si aucune liste d\'un autre magasin, ou sans magasin, ne s\'en sert.',
           '« Articles » : la mémoire des noms saisis dans les listes de courses. « Corriger » change un nom partout, « Modifier le rayon » change le rayon habituel, « Retirer » l\'enlève des suggestions.',
         ] },
         { sub: 'Page « Étiquettes des notes »' },

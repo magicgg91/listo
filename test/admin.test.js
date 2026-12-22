@@ -51,6 +51,7 @@ function allAdminRoutes(targetId) {
       ['GET', `/api/admin/${type}`],
       ['POST', `/api/admin/${type}`, { name: 'Pirate' }],
       ['PATCH', `/api/admin/${type}/1`, { name: 'Pirate', active: false }],
+      ['GET', `/api/admin/${type}/1/impact`],
       ['DELETE', `/api/admin/${type}/1`],
     );
   }
@@ -357,41 +358,95 @@ test('les noms en double (majuscules ou accents différents) sont refusés', asy
   assert.equal((await admin.request('PATCH', `/api/admin/stores/${lidl.id}`, { name: 'CARREFOUR' })).status, 409);
 });
 
-test('un élément déjà utilisé peut être désactivé mais pas supprimé ; un élément inutilisé peut l\'être', async (t) => {
+test('un élément déjà utilisé peut être désactivé (il reste sur ce qui l\'utilise) ; un élément inutilisé se supprime', async (t) => {
   const { app, admin, marieId } = await withAdmin(t);
   const lidl = idOf(app.db, 'stores', 'Lidl');
   const boissons = idOf(app.db, 'aisles', 'Boissons');
-  const fromages = idOf(app.db, 'aisles', 'Fromages');
   const listId = addList(app.db, marieId, { type: 'shopping', storeId: lidl });
   addItem(app.db, listId, marieId, { aisleId: boissons });
-  // Un rayon retenu seulement par l'historique d'autocomplétion compte aussi
-  app.db.prepare("INSERT INTO item_history (name_normalized, display_name, aisle_id) VALUES ('comte', 'Comté', ?)").run(fromages);
-
-  const used = [
-    ['stores', lidl],
-    ['aisles', boissons],
-    ['aisles', fromages],
-  ];
-  for (const [type, id] of used) {
-    const del = await admin.del(`/api/admin/${type}/${id}`);
-    assert.equal(del.status, 409, `${type} ${id}`);
-    assert.match(del.body.error, /désactivé, pas supprimé/);
+  for (const [type, id] of [['stores', lidl], ['aisles', boissons]]) {
     const off = await admin.request('PATCH', `/api/admin/${type}/${id}`, { active: false });
     assert.equal(off.status, 200);
     assert.deepEqual([off.body.item.active, off.body.item.inUse], [false, true]);
   }
-  // La liste garde son magasin désactivé
+  // La liste garde son magasin désactivé, l'article son rayon désactivé
   assert.equal(app.db.prepare('SELECT store_id FROM lists WHERE id = ?').pluck().get(listId), lidl);
+  assert.equal(app.db.prepare('SELECT aisle_id FROM items WHERE list_id = ?').pluck().get(listId), boissons);
 
   const unused = [
     ['stores', idOf(app.db, 'stores', 'Carrefour')],
     ['aisles', idOf(app.db, 'aisles', 'Surgelés')],
   ];
   for (const [type, id] of unused) {
+    assert.deepEqual((await admin.get(`/api/admin/${type}/${id}/impact`)).body, type === 'stores' ? { lists: 0, items: 0, aisles: 0 } : { lists: 0, items: 0 });
     assert.equal((await admin.del(`/api/admin/${type}/${id}`)).status, 204, `${type} ${id}`);
     assert.equal((await admin.del(`/api/admin/${type}/${id}`)).status, 404);
+    assert.equal((await admin.get(`/api/admin/${type}/${id}/impact`)).status, 404);
   }
   assert.equal(idOf(app.db, 'stores', 'Carrefour'), undefined);
+});
+
+test('rayon déjà utilisé : supprimé, ses articles passent « Sans rayon », la mémoire des articles l\'oublie', async (t) => {
+  const { app, admin, marieId } = await withAdmin(t);
+  const boissons = idOf(app.db, 'aisles', 'Boissons');
+  const first = addList(app.db, marieId);
+  const second = addList(app.db, marieId, { name: 'Apéro' });
+  addItem(app.db, first, marieId, { name: 'Eau', aisleId: boissons });
+  addItem(app.db, first, marieId, { name: 'Jus', aisleId: boissons });
+  addItem(app.db, second, marieId, { name: 'Sirop', aisleId: boissons });
+  // Une liste à la corbeille ne compte pas, mais son article est détaché aussi
+  const trashed = addList(app.db, marieId, { name: 'Ancienne' });
+  addItem(app.db, trashed, marieId, { name: 'Soda', aisleId: boissons });
+  app.db.prepare("UPDATE lists SET deleted_at = '2026-12-01T00:00:00.000Z' WHERE id = ?").run(trashed);
+  app.db.prepare("INSERT INTO item_history (name_normalized, display_name, aisle_id) VALUES ('eau', 'Eau', ?)").run(boissons);
+  const before = app.db.prepare('SELECT MAX(updated_at) FROM items').pluck().get();
+
+  // Des nombres seulement : jamais un nom de liste
+  const impact = await admin.get(`/api/admin/aisles/${boissons}/impact`);
+  assert.equal(impact.status, 200);
+  assert.deepEqual(impact.body, { lists: 2, items: 3 });
+
+  assert.equal((await admin.del(`/api/admin/aisles/${boissons}`)).status, 204);
+  assert.equal(idOf(app.db, 'aisles', 'Boissons'), undefined);
+  assert.equal(app.db.prepare('SELECT COUNT(*) FROM items WHERE aisle_id IS NOT NULL').pluck().get(), 0);
+  assert.equal(app.db.prepare("SELECT aisle_id FROM item_history WHERE name_normalized = 'eau'").pluck().get(), null);
+  // Articles datés de nouveau : la synchronisation suivante les renvoie
+  const marie = app.client();
+  await login(marie, 'marie', PASSWORD);
+  const sync = await marie.get(`/api/sync?since=${encodeURIComponent(before)}`);
+  assert.equal(sync.status, 200);
+  const names = sync.body.items.filter((item) => item.aisleId === null).map((item) => item.name).sort();
+  assert.deepEqual(names, ['Eau', 'Jus', 'Sirop', 'Soda']);
+  assert.ok(!sync.body.aisles.some((aisle) => aisle.id === boissons));
+});
+
+test('magasin déjà utilisé : supprimé, ses listes passent sans magasin ; refusé tant qu\'il a ses propres rayons', async (t) => {
+  const { app, admin, marieId } = await withAdmin(t);
+  const lidl = idOf(app.db, 'stores', 'Lidl');
+  const listId = addList(app.db, marieId, { storeId: lidl });
+  addItem(app.db, listId, marieId, { name: 'Pain' });
+  // Mémoire des articles : une ligne propre à ce magasin, une ligne générale
+  app.db.prepare("INSERT INTO item_history (name_normalized, store_id, display_name) VALUES ('pain', ?, 'Pain')").run(lidl);
+  app.db.prepare("INSERT INTO item_history (name_normalized, display_name) VALUES ('pain', 'Pain')").run();
+  // Un rayon propre au magasin : refusé, rien n'est changé
+  const own = await admin.post('/api/admin/aisles', { name: 'Arrivages Lidl', storeId: lidl });
+  assert.equal(own.status, 201, own.text);
+  assert.deepEqual((await admin.get(`/api/admin/stores/${lidl}/impact`)).body, { lists: 1, items: 0, aisles: 1 });
+  const refused = await admin.del(`/api/admin/stores/${lidl}`);
+  assert.equal(refused.status, 409);
+  assert.equal(refused.body.error, 'Ce magasin a encore 1 rayon : supprimez-le ou changez-le de magasin d\'abord.');
+  assert.equal(app.db.prepare('SELECT store_id FROM lists WHERE id = ?').pluck().get(listId), lidl);
+
+  // Le rayon supprimé, le magasin se supprime
+  assert.equal((await admin.del(`/api/admin/aisles/${own.body.item.id}`)).status, 204);
+  assert.equal((await admin.del(`/api/admin/stores/${lidl}`)).status, 204);
+  assert.equal(idOf(app.db, 'stores', 'Lidl'), undefined);
+  assert.equal(app.db.prepare('SELECT store_id FROM lists WHERE id = ?').pluck().get(listId), null);
+  assert.deepEqual(app.db.prepare("SELECT store_id FROM item_history WHERE name_normalized = 'pain'").pluck().all(), [null]);
+  // Le journal de sécurité donne les nombres, jamais une liste
+  const line = app.logs.find((l) => l.includes('admin_store_deleted'));
+  assert.match(line, /lists=1/);
+  assert.doesNotMatch(line, /Courses de la semaine/);
 });
 
 test('catégories retirées : leurs routes d\'administration n\'existent plus (404), rien n\'est écrit', async (t) => {

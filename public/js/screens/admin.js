@@ -1208,9 +1208,9 @@ function storeRows(tab, store, simples, reload) {
     });
     return rowEl;
   });
-  // Un « multi » jamais utilisé se supprime depuis son détail (la ligne n'a
-  // pas la place pour une corbeille en plus)
-  const removeButton = store.inUse ? null : h('div', { class: 'manage-detail__note' },
+  // Un « multi » se supprime depuis son détail (la ligne n'a pas la place
+  // pour une corbeille en plus)
+  const removeButton = h('div', { class: 'manage-detail__note' },
     h('button', { class: 'btn btn--danger-outline btn--sm', type: 'button', onClick: () => removeReference(tab, store, reload) },
       icon('trash', 'icon--sm'), t('administration.magasins.supprimer')));
   replace(detail,
@@ -1237,9 +1237,10 @@ const stateLabel = (tab, item) => {
 };
 
 
-// Ligne d'un élément : nom, état, renommer, interrupteur, supprimer (si jamais
-// utilisé). extra : bouton ajouté avant l'interrupteur (détail d'un « multi »).
-function manageRow(tab, item, reload, { extra = null, canDelete = !item.inUse } = {}) {
+// Ligne d'un élément : nom, état, renommer, interrupteur, supprimer (même
+// déjà utilisé, voir removeReference). extra : bouton ajouté avant
+// l'interrupteur (détail d'un « multi »).
+function manageRow(tab, item, reload, { extra = null, canDelete = true } = {}) {
   const rowEl = h('div', { class: `manage${item.active ? '' : ' is-off'}` });
   const showView = () => {
     rowEl.classList.remove('is-editing');
@@ -1300,8 +1301,27 @@ function manageRow(tab, item, reload, { extra = null, canDelete = !item.inUse } 
 }
 
 // Supprime un élément jamais utilisé, après confirmation
+// Supprimer un magasin ou un rayon, même déjà utilisé : la confirmation dit
+// d'abord ce qui bougera (nombres donnés par le serveur) ; un magasin qui a
+// encore ses propres rayons est refusé
 async function removeReference(tab, item, reload) {
-  const ok = await confirmDialog({ title: t('administration.supprimer.question', { name: item.name }), text: t('administration.supprimer.texte'), confirmLabel: t('administration.supprimer') });
+  let impact;
+  try {
+    impact = await get(`/api/admin/${tab.api}/${item.id}/impact`);
+  } catch (err) {
+    toast(errorMessage(err), { low: true });
+    return;
+  }
+  if (impact.aisles) {
+    toast(t('references.magasin.aDesRayons', { count: impact.aisles }), { low: true });
+    return;
+  }
+  const text = [];
+  if (tab.api === 'aisles' && impact.items) text.push(t('administration.supprimer.rayon.contenu', { count: impact.items }));
+  if (tab.api === 'stores' && impact.lists) text.push(t('administration.supprimer.magasin.listes', { count: impact.lists }));
+  if (tab.api === 'stores' && impact.items) text.push(t('administration.supprimer.magasin.multi', { count: impact.items }));
+  text.push(t('administration.supprimer.texte'));
+  const ok = await confirmDialog({ title: t('administration.supprimer.question', { name: item.name }), text, confirmLabel: t('administration.supprimer') });
   if (!ok) return;
   try {
     await del(`/api/admin/${tab.api}/${item.id}`);

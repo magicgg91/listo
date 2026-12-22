@@ -33,6 +33,10 @@ export default {
   'references.regroupement.invalide': 'Magasins regroupés invalides (magasins simples existants uniquement).',
   'references.activeInvalide': 'Valeur « active » invalide (true ou false).',
   'references.dejaUtilise': 'Cet élément est déjà utilisé : il peut être désactivé, pas supprimé.',
+  'references.magasin.aDesRayons': {
+    one: 'Ce magasin a encore {count} rayon : supprimez-le ou changez-le de magasin d\'abord.',
+    other: 'Ce magasin a encore {count} rayons : supprimez-les ou changez-les de magasin d\'abord.',
+  },
 
   // Administration, onglet « Articles » (routes/admin-names.js)
   'references.historique.introuvable': 'Cet article n\'est plus enregistré (déjà corrigé ou retiré ?).',

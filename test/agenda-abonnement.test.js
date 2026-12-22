@@ -260,9 +260,10 @@ test('écrans : la ligne et le bouton seulement si l\'Admin l\'a activé, textes
   // Nouveau fichier servi : dans le service worker
   assert.match(read('public/sw.js'), /'\/js\/screens\/agenda-feed\.js',/);
   assert.match(read('public/sw.js'), /'\/js\/screens\/admin-agenda\.js',/);
-  // Administration › Agenda : un onglet, un interrupteur, jamais de curseur automatique
+  // Administration : une ligne du groupe « Serveur », son interrupteur au
+  // bout (22 décembre 2026), jamais de curseur automatique
   const admin = read('public/js/screens/admin-agenda.js');
   assert.match(admin, /role: 'switch'/);
   assert.doesNotMatch(admin, /innerHTML|\.focus\(\)|\.select\(\)/);
-  assert.match(read('public/js/screens/admin.js'), /if \(tab\.key === 'agenda'\) return loadAgendaAdmin\(panel, \(\) => alive\);/);
+  assert.match(read('public/js/screens/admin-home.js'), /agendaRow\(isAlive\)/);
 });

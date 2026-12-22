@@ -7,14 +7,25 @@ export default {
   'administration.magasins.nouveau': 'New store',
   'administration.rayons': 'Aisles',
   'administration.rayons.nouveau': 'New aisle',
-  'administration.onglets.comptes': 'Accounts',
-  'administration.onglets.courses': 'Shopping',
-  'administration.rubriques': 'Sections',
 
   // Écran (hors ligne, titre, chargement)
   'administration.horsLigne.titre': 'Unavailable offline',
   'administration.horsLigne.texte': 'Administration needs a network connection. It will show up as soon as you\'re back online.',
   'administration.titre': 'Administration',
+  // Administration home (December 22, 2026)
+  'administration.groupe.foyer': 'Household',
+  'administration.groupe.courses': 'Shopping',
+  'administration.groupe.serveur': 'Server',
+  'administration.comptes.titre': 'Accounts',
+  'administration.etiquettes.titre': 'Note labels',
+  'administration.prix.titre': 'Price tracking',
+  'administration.etiquettes.nombre': { one: '{count} label', other: '{count} labels' },
+  'administration.magasins.nombre': { one: '{count} store', other: '{count} stores' },
+  'administration.rayons.nombre': { one: '{count} aisle', other: '{count} aisles' },
+  'administration.noms.nombre': { one: '{count} saved item', other: '{count} saved items' },
+  'administration.connexion.activer': 'Enable',
+  'administration.prix.resume.defaut': 'Browser name: Listo\'s default',
+  'administration.prix.resume.choisi': 'Browser name: the saved one',
   'administration.chargement': 'Loading…',
   'administration.reessayer': 'Try again',
 
@@ -298,7 +309,6 @@ export default {
   'administration.noms.retire': '“{name}” removed from suggestions',
 
   // “Labels” tab (24 November 2026)
-  'administration.onglets.etiquettes': 'Labels',
   'administration.etiquettes.intro': 'Note labels are shared by everyone. A name exists only once, ignoring capitals and accents: “Home”, “home” and “HOME” are the same label. Deleting a label removes it from the notes, without touching the notes.',
   'administration.etiquettes.utilisee': 'In use',
   'administration.etiquettes.pasUtilisee': 'Not used',
@@ -321,8 +331,6 @@ export default {
   'administration.fonctions.retirer.agenda.question': 'Remove Agenda appointments from {name}?',
   'administration.fonctions.retirer.agenda.texte': 'Their appointments will disappear from their screens and they will get no more reminders. Nothing is erased: they come back if you allow them again.',
   // Administration › Sign-in (December 9, 2026)
-  'administration.onglets.connexion': 'Sign-in',
-  'administration.connexion.intro': 'Family members sign in with their account at the household identity provider (OpenID Connect).',
   'administration.connexion.titre': 'Sign-in with an identity provider',
   'administration.connexion.etat.desactivee': 'Disabled',
   'administration.connexion.etat.activee': 'Enabled · “Sign in with {name}” button',
@@ -395,23 +403,17 @@ export default {
   'administration.connexion.invalide.secret': 'Invalid client secret: a single line, no spaces, 500 characters at most.',
   'administration.connexion.invalide.secretManquant': 'Enter the client secret.',
   // Administration › Price tracking (15 December 2026)
-  'administration.onglets.prix': 'Price tracking',
-  'administration.prix.intro': 'When a wish list tracks prices, Listo reads each wish\'s page on the shop\'s website. Some shops refuse the page to a program: show them your own browser\'s name. Applies to every site.',
   'administration.prix.navigateur': 'Browser name',
   'administration.prix.navigateur.aide': 'Empty: Listo\'s default name, an ordinary Chrome browser. One line of 8 to 200 plain characters.',
   'administration.prix.navigateur.invalide': 'One line of 8 to 200 plain characters (unaccented letters, digits, punctuation), for example your browser\'s name.',
   'administration.prix.appareil': 'Use this device\'s',
   'administration.prix.appareil.impossible': 'This browser\'s name can\'t be used. Paste another one.',
   'administration.prix.defaut': 'Default name',
-  'administration.prix.etat.choisi': 'Sent right now: the name saved above.',
-  'administration.prix.etat.defaut': 'Sent right now: Listo\'s default name.',
-  'administration.prix.note': 'Shops see this name and your server\'s address, never anything from your lists. Listo goes no further to get past their protections.',
   'administration.prix.enregistrer': 'Save',
   'administration.prix.rienAChanger': 'Nothing to save',
   'administration.prix.enregistre': 'Saved. Applies from the next reading, for every site.',
   // “Agenda” tab (21 December 2026, screens/admin-agenda.js): the
   // calendar subscription enabled or not
-  'administration.onglets.agenda': 'Agenda',
   'administration.agenda.titre': 'Calendar subscription',
   'administration.agenda.etat.active': 'Enabled for every account',
   'administration.agenda.etat.desactive': 'Disabled: no address answers',

@@ -1,6 +1,24 @@
 {
   "entries": [
     {
+      "version": 293,
+      "date": "2026-12-22",
+      "items": [
+        {
+          "kind": "better",
+          "admin": true,
+          "fr": "Administration : plus d'onglets. Une page en trois groupes, Foyer, Courses et Serveur, avec un nombre sur chaque ligne.",
+          "en": "Administration: no more tabs. One page in three groups, Household, Shopping and Server, with a count on each row."
+        },
+        {
+          "kind": "better",
+          "admin": true,
+          "fr": "La connexion par un fournisseur d'identité et le suivi des prix se déplient sur place ; l'abonnement du calendrier a son interrupteur sur sa ligne.",
+          "en": "Sign-in with an identity provider and price tracking expand in place; calendar subscription has its switch on its row."
+        }
+      ]
+    },
+    {
       "version": 292,
       "date": "2026-12-21",
       "items": [

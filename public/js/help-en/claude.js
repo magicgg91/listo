@@ -228,7 +228,7 @@ export default {
         'The assistant refuses to write: the connection is “Read only”, or you only have the “Read only” right on this list.',
         'Nothing works anymore: the connection may have been cut (password changed, “Disconnect”). See “AI assistants” ([[claude-connexions]]).',
         'Listo shows a page saying the authorization request is invalid: the assistant\'s request couldn\'t be verified (return address refused, incomplete request), or its website isn\'t accepted by the server ([[mcp-serveur]]). Start the connection again from the assistant; if it happens again, tell the person who runs the server.',
-        'The assistant says an aisle or a store is unknown: it doesn\'t exist, it\'s disabled, or this list doesn\'t offer it (an aisle from another store, or a store in a “Multi” list). Nothing was added; the assistant should list the valid aisles or stores for you. Choose one, or ask the Admin to create it (Settings, “Administration”, “Shopping” tab).',
+        'The assistant says an aisle or a store is unknown: it doesn\'t exist, it\'s disabled, or this list doesn\'t offer it (an aisle from another store, or a store in a “Multi” list). Nothing was added; the assistant should list the valid aisles or stores for you. Choose one, or ask the Admin to create it (Settings, “Administration”, “Stores” or “Aisles”).',
         'The assistant says a store can\'t be chosen in this list: in a list with a “Single” store, the store is the list\'s own; you choose the aisle. The aisle, for its part, can\'t be chosen in a “Multi” list.',
       ] }],
     },

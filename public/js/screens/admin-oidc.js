@@ -1,8 +1,10 @@
 // Administration › Connexion (décisions du propriétaire du 9 décembre 2026,
 // maquettes validées) : la connexion par un fournisseur d'identité (Authelia,
-// Authentik, Pocket ID…) réglée depuis l'interface.
+// Authentik, Pocket ID…) réglée depuis l'interface. Depuis le 22 décembre
+// 2026, un bloc repliable de l'accueil de l'Administration (admin-home.js) :
+// son en-tête dit l'état, « Tester » et « Enregistrer » sont au bas du bloc.
 //
-// - Un interrupteur ; désactivé, les champs sont masqués (demande du
+// - Un interrupteur « Activer » ; désactivé, les champs sont masqués (demande du
 //   propriétaire). Activé : adresse du fournisseur, identifiant du client,
 //   clé secrète (jamais réaffichée : « Remplacer »), nom du bouton, adresse
 //   de retour à copier chez le fournisseur.
@@ -77,8 +79,16 @@ const TEST_RESULTS = {
 // Petit verrou « Réglé dans le compose (VARIABLE) »
 const lockHint = (variable) => h('p', { class: 'field__hint oidc-lock' }, icon('lock', 'icon--xs'), t('administration.connexion.compose.verrou', { variable }));
 
-// panel : zone de l'onglet ; footer : barre du bas (Enregistrer, Tester)
-export async function loadOidc(panel, footer, alive) {
+// État en une ligne, pour l'en-tête du bloc (réglages enregistrés)
+export function oidcSummary({ settings }) {
+  if (!settings.enabled) return t('administration.connexion.etat.desactivee');
+  if (settings.active) return t('administration.connexion.etat.activee', { name: settings.name });
+  return t('administration.connexion.etat.empechee');
+}
+
+// panel : contenu du bloc ; footer : son bas (Tester, Enregistrer) ;
+// stateSub : la ligne d'état de l'en-tête du bloc (id « oidc-etat »)
+export async function loadOidc(panel, footer, alive, { stateSub }) {
   replace(panel, h('p', { class: 'empty muted', role: 'status' }, t('administration.chargement')));
   replace(footer);
   let data;
@@ -88,16 +98,16 @@ export async function loadOidc(panel, footer, alive) {
     if (!alive()) return;
     replace(panel, h('div', { class: 'empty' },
       h('p', { class: 'empty__text' }, errorMessage(err)),
-      h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => loadOidc(panel, footer, alive) }, t('administration.reessayer'))));
+      h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => loadOidc(panel, footer, alive, { stateSub }) }, t('administration.reessayer'))));
     return;
   }
   if (!alive()) return;
   // Retour du fournisseur : #/administration/connexion?authelia=confirme ou non-confirme
   const back = new URLSearchParams(String(location.hash).split('?')[1] ?? '').get('authelia');
-  drawForm(panel, footer, data, { back, draft: back ? readDraft() : null });
+  drawForm(panel, footer, data, { back, draft: back ? readDraft() : null, stateSub });
 }
 
-function drawForm(panel, footer, data, { back = null, draft = null } = {}) {
+function drawForm(panel, footer, data, { back = null, draft = null, stateSub }) {
   const { settings, twoFactor } = data;
   const viaProvider = data.confirmWith === 'provider';
   const confirmed = viaProvider && data.confirmed;
@@ -180,8 +190,8 @@ function drawForm(panel, footer, data, { back = null, draft = null } = {}) {
     ? h('div', { class: 'note', role: 'status' }, icon('check'), h('p', {}, t('administration.connexion.fournisseur.reprendre', { provider: app.oidc?.name ?? settings.name })))
     : null;
 
-  // --- Interrupteur ---
-  const sub = h('span', { class: 'row__sub', id: 'oidc-etat' });
+  // --- Interrupteur (son état : dans l'en-tête du bloc) ---
+  const sub = stateSub;
   const paintSub = () => {
     if (!enabled) sub.textContent = t('administration.connexion.etat.desactivee');
     else if (settings.enabled && settings.active) sub.textContent = t('administration.connexion.etat.activee', { name: settings.name });
@@ -202,15 +212,13 @@ function drawForm(panel, footer, data, { back = null, draft = null } = {}) {
       paint();
     },
   });
-  const switchCard = h('div', { class: 'card' }, h('div', { class: 'toggle-row' },
-    h('span', { class: 'row__icon' }, icon('shield')),
-    h('div', { class: 'grow' }, h('span', { class: 'row__title', id: 'oidc-titre' }, t('administration.connexion.titre')), sub),
-    switchBtn));
+  const switchCard = h('div', { class: 'admin-fold__switch' },
+    h('span', { id: 'oidc-titre' }, t('administration.connexion.activer')),
+    switchBtn);
 
   const fields = h('div', { class: 'oidc-col' }, issuerField.field, clientField.field, secretBox, nameField.field);
   const side = h('div', { class: 'oidc-col oidc-col--side' }, returnBlock, testBox, problemNote, localNote);
   const main = h('div', { class: 'oidc-col' },
-    h('p', { class: 'muted' }, t('administration.connexion.intro')),
     switchCard,
     locked.enabled ? lockHint(COMPOSE_VARS.enabled) : null,
     confirmNote,
@@ -219,8 +227,8 @@ function drawForm(panel, footer, data, { back = null, draft = null } = {}) {
   const form = h('div', { class: 'form-body oidc-form' }, main, side);
 
   // --- Boutons du bas ---
-  const save = h('button', { class: 'btn btn--primary btn--block', type: 'button', onClick: () => saveChanges() }, t('administration.connexion.enregistrer'));
-  const test = h('button', { class: 'btn btn--secondary btn--block', type: 'button', onClick: () => runTest() }, t('administration.connexion.tester'));
+  const save = h('button', { class: 'btn btn--primary', type: 'button', onClick: () => saveChanges() }, t('administration.connexion.enregistrer'));
+  const test = h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => runTest() }, t('administration.connexion.tester'));
 
   // Champs masqués quand la connexion est désactivée (décision du propriétaire)
   function paint() {
@@ -232,9 +240,7 @@ function drawForm(panel, footer, data, { back = null, draft = null } = {}) {
     save.hidden = composeAll;
   }
   replace(panel, form);
-  replace(footer, save, test);
-  footer.classList.add('oidc-footer');
-  footer.hidden = false;
+  replace(footer, test, save);
   paint();
 
   // Ce qui change par rapport aux réglages enregistrés (les champs du
@@ -273,7 +279,7 @@ function drawForm(panel, footer, data, { back = null, draft = null } = {}) {
     const done = await put('/api/admin/oidc', { ...change, ...extra });
     app.oidc = done.settings.active ? { name: done.settings.name } : null;
     toast(done.settings.enabled && !done.settings.active ? t('administration.connexion.enregistreEmpeche') : t('administration.connexion.enregistre'));
-    drawForm(panel, footer, done);
+    drawForm(panel, footer, done, { stateSub });
     return done;
   }
 

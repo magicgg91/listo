@@ -228,7 +228,7 @@ export default {
         'L\'assistant refuse d\'écrire : la connexion est en « Lecture seule », ou vous n\'avez que le droit « Lecture seule » sur cette liste.',
         'Plus rien ne marche : la connexion a pu être coupée (mot de passe changé, « Déconnecter »). Voyez « Assistants IA » ([[claude-connexions]]).',
         'Listo affiche « Demande d\'autorisation invalide » : la demande de l\'assistant n\'a pas pu être vérifiée (adresse de retour refusée, demande incomplète), ou son site n\'est pas accepté par le serveur ([[mcp-serveur]]). Relancez la connexion depuis l\'assistant ; si cela recommence, prévenez la personne qui gère le serveur.',
-        'L\'assistant dit qu\'un rayon ou un magasin est inconnu : il n\'existe pas, il est désactivé, ou cette liste ne le propose pas (rayon d\'un autre magasin, ou magasin d\'une liste « Multi »). Rien n\'a été ajouté ; l\'assistant doit vous citer les rayons ou magasins valables. Choisissez-en un, ou demandez à l\'Admin de le créer (Réglages, « Administration », onglet « Courses »).',
+        'L\'assistant dit qu\'un rayon ou un magasin est inconnu : il n\'existe pas, il est désactivé, ou cette liste ne le propose pas (rayon d\'un autre magasin, ou magasin d\'une liste « Multi »). Rien n\'a été ajouté ; l\'assistant doit vous citer les rayons ou magasins valables. Choisissez-en un, ou demandez à l\'Admin de le créer (Réglages, « Administration », « Magasins » ou « Rayons »).',
         'L\'assistant dit qu\'un magasin ne se choisit pas dans cette liste : dans une liste à magasin simple, le magasin est celui de la liste ; on choisit le rayon. Le rayon, lui, ne se choisit pas dans une liste « Multi ».',
       ] }],
     },

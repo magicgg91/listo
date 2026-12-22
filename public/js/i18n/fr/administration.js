@@ -7,14 +7,26 @@ export default {
   'administration.magasins.nouveau': 'Nouveau magasin',
   'administration.rayons': 'Rayons',
   'administration.rayons.nouveau': 'Nouveau rayon',
-  'administration.onglets.comptes': 'Comptes',
-  'administration.onglets.courses': 'Courses',
-  'administration.rubriques': 'Rubriques',
 
   // Écran (hors ligne, titre, chargement)
   'administration.horsLigne.titre': 'Indisponible hors ligne',
   'administration.horsLigne.texte': 'L\'administration a besoin du réseau. Elle s\'affichera dès son retour.',
   'administration.titre': 'Administration',
+  // Accueil de l'Administration (22 décembre 2026) : groupes, titres des
+  // pages et des blocs, nombres des lignes
+  'administration.groupe.foyer': 'Foyer',
+  'administration.groupe.courses': 'Courses',
+  'administration.groupe.serveur': 'Serveur',
+  'administration.comptes.titre': 'Comptes',
+  'administration.etiquettes.titre': 'Étiquettes des notes',
+  'administration.prix.titre': 'Suivi des prix',
+  'administration.etiquettes.nombre': { one: '{count} étiquette', other: '{count} étiquettes' },
+  'administration.magasins.nombre': { one: '{count} magasin', other: '{count} magasins' },
+  'administration.rayons.nombre': { one: '{count} rayon', other: '{count} rayons' },
+  'administration.noms.nombre': { one: '{count} article enregistré', other: '{count} articles enregistrés' },
+  'administration.connexion.activer': 'Activer',
+  'administration.prix.resume.defaut': 'Nom de navigateur : celui de Listo',
+  'administration.prix.resume.choisi': 'Nom de navigateur : celui enregistré',
   'administration.chargement': 'Chargement…',
   'administration.reessayer': 'Réessayer',
 
@@ -298,7 +310,6 @@ export default {
   'administration.noms.retire': '« {name} » retiré des suggestions',
 
   // Onglet « Étiquettes » (24 novembre 2026)
-  'administration.onglets.etiquettes': 'Étiquettes',
   'administration.etiquettes.intro': 'Les étiquettes des notes servent à tout le monde. Un nom n\'existe qu\'une fois : « Été », « été » et « ETE » sont la même étiquette. Supprimer une étiquette la retire des notes, sans toucher aux notes.',
   'administration.etiquettes.utilisee': 'Utilisée',
   'administration.etiquettes.pasUtilisee': 'Pas utilisée',
@@ -322,8 +333,6 @@ export default {
   'administration.fonctions.retirer.agenda.texte': 'Ses rendez-vous disparaîtront de ses écrans et il n\'en recevra plus de rappels. Rien n\'est effacé : ils reviennent si vous les autorisez de nouveau.',
   // Administration › Connexion (9 décembre 2026) : connexion par un
   // fournisseur d'identité réglée depuis l'interface
-  'administration.onglets.connexion': 'Connexion',
-  'administration.connexion.intro': 'Les personnes de la famille se connectent avec leur compte du fournisseur d\'identité de la maison (OpenID Connect).',
   'administration.connexion.titre': 'Connexion par un fournisseur d\'identité',
   'administration.connexion.etat.desactivee': 'Désactivée',
   'administration.connexion.etat.activee': 'Activée · bouton « Se connecter avec {name} »',
@@ -397,23 +406,17 @@ export default {
   'administration.connexion.invalide.secretManquant': 'Saisissez la clé secrète du client.',
   // Administration › Suivi des prix (15 décembre 2026) : nom de navigateur
   // envoyé aux boutiques (admin-prices.js)
-  'administration.onglets.prix': 'Suivi des prix',
-  'administration.prix.intro': 'Quand une liste d\'envies suit les prix, Listo lit la page de chaque souhait sur le site de la boutique. Certaines boutiques refusent la page à un programme : présentez-leur le nom de votre propre navigateur. Valable pour tous les sites.',
   'administration.prix.navigateur': 'Nom du navigateur',
   'administration.prix.navigateur.aide': 'Vide : le nom par défaut de Listo, un navigateur Chrome ordinaire. Une ligne de 8 à 200 caractères simples.',
   'administration.prix.navigateur.invalide': 'Une ligne de 8 à 200 caractères simples (lettres sans accent, chiffres, ponctuation), par exemple le nom de votre navigateur.',
   'administration.prix.appareil': 'Utiliser celui de cet appareil',
   'administration.prix.appareil.impossible': 'Le nom de ce navigateur ne peut pas être utilisé. Collez-en un autre.',
   'administration.prix.defaut': 'Nom par défaut',
-  'administration.prix.etat.choisi': 'Envoyé en ce moment : le nom enregistré ci-dessus.',
-  'administration.prix.etat.defaut': 'Envoyé en ce moment : le nom par défaut de Listo.',
-  'administration.prix.note': 'Les boutiques voient ce nom et l\'adresse de votre serveur, jamais rien de vos listes. Listo ne va pas plus loin pour passer leurs protections.',
   'administration.prix.enregistrer': 'Enregistrer',
   'administration.prix.rienAChanger': 'Rien à enregistrer',
   'administration.prix.enregistre': 'Enregistré. Valable dès la prochaine lecture, pour tous les sites.',
   // Onglet « Agenda » (21 décembre 2026, screens/admin-agenda.js) :
   // l'abonnement du calendrier activé ou non
-  'administration.onglets.agenda': 'Agenda',
   'administration.agenda.titre': 'Abonnement du calendrier',
   'administration.agenda.etat.active': 'Activé pour tous les comptes',
   'administration.agenda.etat.desactive': 'Désactivé : aucune adresse ne répond',

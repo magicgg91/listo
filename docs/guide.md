@@ -446,7 +446,7 @@ Pour changer un réglage, ajoutez une ligne `- NOM=valeur` sous `environment:`, 
 | `LISTO_MCP` | absente : désactivé | `on` active l'accès des assistants IA, par exemple Claude ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Toute autre valeur : désactivé. |
 | `LISTO_MCP_SITES` | absente : tous les assistants IA | Facultative : sites des assistants IA acceptés, séparés par des virgules (par exemple `claude.ai,claude.com`), en plus des applications de l'ordinateur (`localhost`). Absente : tout assistant IA qui suit le standard peut demander l'accès, toujours après votre accord ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Une valeur mal écrite (`https://`, chemin, port, adresse IP, `*`) : Listo ne démarre pas et l'explique dans `docker logs`. |
 | `LISTO_PUSH` | absente : désactivées | `on` active les notifications ([6.8 Activer la fonction sur le serveur](#notif-serveur)) ; clés créées dans `secrets/vapid.json`. Toute autre valeur : désactivées. |
-| `LISTO_OIDC` | absente : désactivée | `on` active la connexion par un fournisseur d'identité OpenID Connect ([3.10 Connexion avec un fournisseur d'identité (facultative)](#sso-serveur)) ; demande aussi `LISTO_OIDC_ISSUER` et le fichier `secrets/oidc-client-secret`. Toute autre valeur : désactivée. Absente, l'Admin peut la régler dans Réglages › Administration › « Connexion » ; écrite ici, elle y est verrouillée, comme les trois suivantes. |
+| `LISTO_OIDC` | absente : désactivée | `on` active la connexion par un fournisseur d'identité OpenID Connect ([3.10 Connexion avec un fournisseur d'identité (facultative)](#sso-serveur)) ; demande aussi `LISTO_OIDC_ISSUER` et le fichier `secrets/oidc-client-secret`. Toute autre valeur : désactivée. Absente, l'Admin peut la régler dans Réglages › Administration › « Connexion par un fournisseur d'identité » ; écrite ici, elle y est verrouillée, comme les trois suivantes. |
 | `LISTO_OIDC_ISSUER` | absente | Adresse du fournisseur d'identité (son “issuer”), en `https://` (par exemple `https://auth.exemple.fr`). |
 | `LISTO_OIDC_CLIENT_ID` | absente : `listo` | Identifiant de Listo chez le fournisseur d'identité (`client_id`). |
 | `LISTO_OIDC_NAME` | absente : `SSO` | Nom du fournisseur affiché à l'écran, par exemple `Authelia` : bouton « Se connecter avec … », « Mon compte », Administration (30 caractères au plus). |
@@ -566,7 +566,7 @@ La copie de la nuit ne contient ni les photos (`data/photos/` pour les articles,
 Avec un fournisseur d'identité à la maison (Authelia, Authentik ou Pocket ID, par exemple : tout fournisseur qui respecte le standard OpenID Connect), chacun peut se connecter à Listo par son compte chez ce fournisseur (bouton « Se connecter avec … »), en plus de l'identifiant et du mot de passe Listo, qui restent possibles. Désactivée par défaut ; sans elle, aucun bouton et les adresses `/oidc/…` répondent 404.
 
 1. Chez le fournisseur, créez un client (parfois appelé “application”) pour Listo : confidentiel (avec une clé secrète), adresse de retour `https://listo.exemple.fr/oidc/retour` (l'adresse de Listo suivie de `/oidc/retour`), autorisations (scopes) `openid` et `profile`, PKCE en `S256`, clé secrète envoyée dans l'en-tête (`client_secret_basic`). Notez son identifiant (`client_id`) et sa clé secrète en clair.
-2. Dans Listo, avec un compte Admin : Réglages › Administration › « Connexion ». Activez « Connexion par un fournisseur d'identité », puis remplissez l'adresse du fournisseur (son “issuer”, en `https://`), l'identifiant du client (`listo` au départ), la clé secrète du client et le nom du bouton (« SSO » au départ, 30 caractères au plus). L'adresse de retour à donner au fournisseur est affichée, avec « Copier ». « Tester » vérifie que Listo joint le fournisseur et lit ses clés. « Enregistrer » demande votre mot de passe Listo (et votre code de double authentification si vous l'avez activée), ou une nouvelle confirmation chez le fournisseur si vous êtes entré par lui. Le réglage vaut tout de suite, sans redémarrer.
+2. Dans Listo, avec un compte Admin : Réglages › Administration, groupe « Serveur » : dépliez « Connexion par un fournisseur d'identité », touchez l'interrupteur « Activer », puis remplissez l'adresse du fournisseur (son “issuer”, en `https://`), l'identifiant du client (`listo` au départ), la clé secrète du client et le nom du bouton (« SSO » au départ, 30 caractères au plus). L'adresse de retour à donner au fournisseur est affichée, avec « Copier ». « Tester » vérifie que Listo joint le fournisseur et lit ses clés. « Enregistrer » demande votre mot de passe Listo (et votre code de double authentification si vous l'avez activée), ou une nouvelle confirmation chez le fournisseur si vous êtes entré par lui. Le réglage vaut tout de suite, sans redémarrer.
 
 La clé secrète tapée dans l'écran est gardée dans `secrets/oidc-client-secret` sur le serveur, jamais dans la base ni sur l'appareil, et n'est jamais réaffichée : « Remplacer » en met une autre. Gardez-en une copie avec la clé secrète ([3.7 Garder la clé secrète](#cle)).
 
@@ -625,13 +625,13 @@ Pour n'imposer le fournisseur qu'à certains comptes, sans `LISTO_LOCAL_LOGIN=of
 - « Identifiant » : 2 à 50 caractères (lettres sans accent, chiffres, . \_ -) ;
 - « Mot de passe » : au moins 10 caractères, puis « Confirmation du mot de passe ».
 
-Puis « Créer le compte Admin ». Ce compte crée ensuite tous les autres. Une installation neuve n'a aucun magasin ni rayon : l'Admin les crée dans « Administration », onglet « Courses » ([8.1 Admin](#role-admin)), ou chacun au fil des listes, avec « Nouveau magasin… » et « Nouveau rayon… ».
+Puis « Créer le compte Admin ». Ce compte crée ensuite tous les autres. Une installation neuve n'a aucun magasin ni rayon : l'Admin les crée dans « Administration », « Magasins » et « Rayons » ([8.1 Admin](#role-admin)), ou chacun au fil des listes, avec « Nouveau magasin… » et « Nouveau rayon… ».
 
 <a id="creer-comptes"></a>
 
 ### 4.2 Créer les autres comptes
 
-L'Admin : Réglages, « Administration », onglet « Comptes », « Ajouter un compte ».
+L'Admin : Réglages, « Administration », « Comptes », « Ajouter un compte ».
 
 - « Rôle » : « Utilisateur », « Invité » ou « Admin » ([4.3 Rôles des comptes : Admin, Utilisateur, Invité](#roles-comptes)) ;
 - « Fonctions autorisées » : ce que le compte peut utiliser, cochées selon le rôle (tout pour un utilisateur, rien pour un invité) ([4.3 Rôles des comptes : Admin, Utilisateur, Invité](#roles-comptes)) ;
@@ -665,7 +665,7 @@ Sur son compte, un invité voit la pastille « Invité » (Réglages, « Mon com
 
 **Fonctions autorisées**
 
-Sur la page d'un compte (Administration, onglet « Comptes », bouton ⋮), sous « Rôle », l'Admin coche ce que la personne peut utiliser. La case autorise ; c'est la personne qui active ensuite la fonction dans Réglages, « Fonctions » ([5.14 Se déplacer : Accueil, Agenda](#echeances)). Décochée, la fonction disparaît de ses écrans et Listo la refuse ; rien n'est effacé, tout revient si vous la cochez de nouveau.
+Sur la page d'un compte (Administration › Comptes, bouton ⋮), sous « Rôle », l'Admin coche ce que la personne peut utiliser. La case autorise ; c'est la personne qui active ensuite la fonction dans Réglages, « Fonctions » ([5.14 Se déplacer : Accueil, Agenda](#echeances)). Décochée, la fonction disparaît de ses écrans et Listo la refuse ; rien n'est effacé, tout revient si vous la cochez de nouveau.
 
 - « Listes » : pour un invité seulement, en premier (un utilisateur et un Admin ont toujours les listes, sans case). Sans elle, l'invité ne voit rien des listes : ni « Listes », ni « À offrir », ni les listes qu'on lui a partagées (elles restent pour les autres membres), et l'« Agenda » seulement si un projet qu'il voit a l'option « Échéances » activée ([7.8 Les cartes d'un projet dans l'« Agenda »](#projets-echeances)). On ne peut pas lui partager de liste : « N'utilise pas les listes » sous son prénom.
 - « Notes » et « Projets » : pour un utilisateur, cochées au départ ; il les active lui-même. Pour un invité, rien n'est coché au départ ; une fonction cochée (« Listes », « Notes » ou « Projets ») s'active aussitôt pour lui, et il peut la désactiver ensuite.
@@ -678,7 +678,7 @@ Sur la page d'un compte (Administration, onglet « Comptes », bouton ⋮), sous
 
 **Changer le rôle d'un compte**
 
-- Administration, onglet « Comptes », bouton ⋮ du compte : sa page s'ouvre (sur ordinateur, à droite de la liste). Touchez « Utilisateur », « Invité » ou « Admin ».
+- Administration › Comptes, bouton ⋮ du compte : sa page s'ouvre (sur ordinateur, à droite de la liste). Touchez « Utilisateur », « Invité » ou « Admin ».
 - D'« Utilisateur » à « Invité » : une confirmation dit ce qui change, et ce qu'elle garde (ses fonctions autorisées et activées ne changent pas, listes comprises : décochez ensuite ce qu'il faut). Ce qui est déjà partagé avec la personne le reste, sauf les rendez-vous : ses rendez-vous ne sont plus vus que d'elle, même ceux qu'elle avait partagés (rien n'est effacé : redevenue utilisateur, ses partages reviennent) ; ses liens publics sont arrêtés. Impossible tant qu'une liste d'envies lui est destinée.
 - D'« Invité » à « Utilisateur » : une confirmation dit qu'elle sera de nouveau visible de toute la famille, et verra tous les comptes.
 - Un invité ne devient pas Admin directement, ni un Admin invité : on passe d'abord par « Utilisateur ». Personne ne change son propre rôle, et il reste toujours au moins un Admin actif.
@@ -759,7 +759,7 @@ Connecté par le fournisseur, « Mon compte » le dit (« Connecté avec … »)
 
 L'Admin peut réserver votre compte au fournisseur : « … seulement ». Vous entrez alors uniquement avec « Se connecter avec … » ; avec votre mot de passe Listo, même juste, l'écran répond « Ce compte se connecte avec … », sans vous connecter. « Mon compte » n'a ni « Mot de passe » ni « Double authentification ». Si le fournisseur est en panne, demandez à l'Admin ([3.10 Connexion avec un fournisseur d'identité (facultative)](#sso-serveur)).
 
-Pas encore de compte Listo : « Votre demande de compte est envoyée à l'Admin ». L'Admin la voit dans Réglages, « Administration » (pastille), onglet « Comptes », section « Demande de compte » : « Accepter », ou « Refuser ». En acceptant, il choisit « Nouveau compte » (il peut corriger l'identifiant et le nom, et choisir le rôle) ou « Compte existant » : si vous avez déjà un compte Listo sous un autre identifiant que chez le fournisseur, il relie la demande à ce compte au lieu d'en créer un deuxième ; le compte garde son rôle, son mot de passe et tout son contenu. Pour son propre compte Admin, l'Admin tape son mot de passe Listo ; pour le compte d'un autre Admin, le lien reste en attente et cet Admin le confirme avec son mot de passe Listo à sa prochaine connexion par le fournisseur (écran « Relier votre compte ») ; d'ici là, rien n'est ouvert et l'Admin peut l'annuler. Une fois la demande acceptée, reconnectez-vous par le fournisseur. Une demande refusée ne peut pas être refaite avant 30 jours.
+Pas encore de compte Listo : « Votre demande de compte est envoyée à l'Admin ». L'Admin la voit dans Réglages, « Administration » (pastille), « Comptes », section « Demande de compte » : « Accepter », ou « Refuser ». En acceptant, il choisit « Nouveau compte » (il peut corriger l'identifiant et le nom, et choisir le rôle) ou « Compte existant » : si vous avez déjà un compte Listo sous un autre identifiant que chez le fournisseur, il relie la demande à ce compte au lieu d'en créer un deuxième ; le compte garde son rôle, son mot de passe et tout son contenu. Pour son propre compte Admin, l'Admin tape son mot de passe Listo ; pour le compte d'un autre Admin, le lien reste en attente et cet Admin le confirme avec son mot de passe Listo à sa prochaine connexion par le fournisseur (écran « Relier votre compte ») ; d'ici là, rien n'est ouvert et l'Admin peut l'annuler. Une fois la demande acceptée, reconnectez-vous par le fournisseur. Une demande refusée ne peut pas être refaite avant 30 jours.
 
 <a id="quotidien"></a>
 
@@ -1060,7 +1060,7 @@ Vos rendez-vous peuvent aller dans le calendrier de votre téléphone ou de votr
 
 **Abonnement du calendrier**
 
-Plutôt qu'une copie, une adresse secrète que le calendrier de votre téléphone ou de votre ordinateur relit tout seul : il suit alors votre « Agenda » sans que vous refassiez l'export. Seulement si l'Admin l'a activé (Administration, onglet « Agenda », [8.1 Admin](#role-admin)).
+Plutôt qu'une copie, une adresse secrète que le calendrier de votre téléphone ou de votre ordinateur relit tout seul : il suit alors votre « Agenda » sans que vous refassiez l'export. Seulement si l'Admin l'a activé (Administration, « Abonnement du calendrier », [8.1 Admin](#role-admin)).
 
 - « S'abonner depuis un calendrier », tout en bas de la vue « Liste » de l'« Agenda » (sur ordinateur, le bouton « S'abonner » à côté de « Importer »), puis « Créer l'adresse ».
 - « S'abonner sur cet appareil » ouvre le calendrier du téléphone ou de l'ordinateur, qui propose de s'abonner (iPhone, Mac, Outlook…). Ailleurs, « Copier l'adresse », puis collez-la dans le calendrier : dans Google Agenda sur ordinateur, “Autres agendas”, “+”, “À partir de l'URL”.
@@ -1135,7 +1135,7 @@ Une étiquette classe une note : “Recettes”, “Vacances”, “Maison”…
 - Créer une étiquette : tapez son nom dans le champ de la même fenêtre. Si ce nom existe déjà, Listo le propose au lieu d'en créer un second ; sinon, choisissez une couleur parmi huit, puis « Créer ». Créer demande une connexion (30 caractères au plus).
 - Les étiquettes d'une note sont les mêmes pour tous ceux qui la voient. Le propriétaire et « Peut modifier » les changent ; « Lecture seule » les voit seulement. Changer les étiquettes est discret : ni nouveauté ni notification pour les autres, et la note ne passe pas en “Modifiée par Léa”.
 - Sur l'écran « Notes », les étiquettes d'une note sont en bas de sa carte, à gauche des pastilles des personnes. Au-dessus des cartes, « Toutes » et les étiquettes de vos notes servent de filtre : touchez-en une pour ne voir que ses notes (le choix est gardé sur cet appareil, et se combine avec la recherche).
-- Seul l'Admin renomme, recolore ou supprime une étiquette (Réglages, « Administration », onglet « Étiquettes » : [8.1 Admin](#role-admin)). La page publique d'une note ne montre jamais ses étiquettes.
+- Seul l'Admin renomme, recolore ou supprime une étiquette (Réglages, « Administration », « Étiquettes des notes » : [8.1 Admin](#role-admin)). La page publique d'une note ne montre jamais ses étiquettes.
 
 **Deux personnes en même temps**
 
@@ -1655,9 +1655,9 @@ Contributeur : un compte avec le droit « Peut modifier » sur la liste. Lecture
 
 ### 8.1 Admin
 
-Réglages, « Administration » (visible seulement pour un Admin).
+Réglages, « Administration » (visible seulement pour un Admin) : trois groupes, « Foyer », « Courses » et « Serveur ». Chaque ligne de « Foyer » et de « Courses » ouvre sa page et dit combien il y en a ; « Serveur » se règle sur place.
 
-**Onglet « Comptes »**
+**Page « Comptes »**
 
 - « Ajouter un compte » ([4.2 Créer les autres comptes](#creer-comptes)).
 - Les comptes : Admin et Utilisateurs d'abord, puis les invités sous « Invités », avec la pastille « Discret ». Sous le prénom : le rôle, puis ce qui est ouvert à un invité (par exemple « Projets », ou « Listes, Projets ») ou retiré à un utilisateur (par exemple « sans projets »), sinon l'état de la double authentification ; et « … seulement » pour un compte qui se connecte avec le fournisseur d'identité seulement.
@@ -1666,34 +1666,34 @@ Réglages, « Administration » (visible seulement pour un Admin).
 - Gestes sensibles : créer un compte, accepter ou relier une demande de compte, changer un rôle, réinitialiser un mot de passe ou une double authentification, délier un compte du fournisseur, changer sa « Connexion », supprimer un compte. Listo demande d'abord « Confirmez que c'est vous » : votre mot de passe (et votre code), ou, connecté avec le fournisseur d'identité, « Confirmer avec … » chez lui. La confirmation vaut 5 minutes sur cet appareil : les gestes suivants passent sans la redemander.
 - « Connexion » (seulement avec un fournisseur d'identité, [3.10 Connexion avec un fournisseur d'identité (facultative)](#sso-serveur)) : « Mot de passe ou … » (au départ) ou « … seulement » (… : le nom du fournisseur). Passer à « … seulement » demande confirmation et déconnecte tout de suite ses appareils connectés par mot de passe ; « Réinitialiser le mot de passe » disparaît. Pour un compte « … seulement » qui ne s'est encore jamais connecté avec le fournisseur, la page le dit : la personne devra y utiliser le même identifiant. Le choix est pâli, avec sa raison, pour votre propre compte (un autre Admin le change), pour le dernier Admin qui se connecte avec son mot de passe (il le garde, pour entrer si le fournisseur est en panne), et quand la connexion par mot de passe est désactivée sur le serveur (`LISTO_LOCAL_LOGIN=off` : tout le monde est déjà « … seulement »).
 
-**Onglet « Courses »**
+**Pages « Magasins », « Rayons » et « Articles »**
 
 - « Magasins » : ajouter un magasin « Simple » ou « Multi » (qui regroupe d'autres magasins), renommer, désactiver, supprimer s'il n'a jamais été utilisé.
 - « Rayons » : groupés par magasin, « Tous les magasins » d'abord. Ajouter (en choisissant son magasin), renommer, changer de magasin, désactiver, supprimer s'il n'a jamais été utilisé. Deux magasins peuvent avoir chacun un rayon du même nom ; un rayon de « Tous les magasins » a un nom bien à lui. Un rayon ne va dans un magasin que si aucune liste d'un autre magasin, ou sans magasin, ne s'en sert.
 - « Articles » : la mémoire des noms saisis dans les listes de courses. « Corriger » change un nom partout, « Modifier le rayon » change le rayon habituel, « Retirer » l'enlève des suggestions.
 
-**Onglet « Étiquettes »**
+**Page « Étiquettes des notes »**
 
-- Les étiquettes des notes, communes à tout le foyer ([5.16 Les notes](#notes)), chacune avec « Utilisée » (posée sur au moins une note) ou « Pas utilisée » : jamais combien de notes, ni lesquelles. Il reste là même si vous avez désactivé les notes pour vous.
+- Les étiquettes des notes, communes à tout le foyer ([5.16 Les notes](#notes)), chacune avec « Utilisée » (posée sur au moins une note) ou « Pas utilisée » : jamais combien de notes, ni lesquelles. Elle reste là même si vous avez désactivé les notes pour vous.
 - Le crayon renomme l'étiquette et change sa couleur ; un nom déjà pris par une autre étiquette (majuscules et accents ignorés) est refusé.
 - La corbeille supprime l'étiquette, après confirmation : elle est retirée de ses notes, sans toucher aux notes.
 - Les étiquettes se créent depuis une note, par n'importe quel compte.
 
-**Onglet « Connexion »**
+**Bloc « Connexion par un fournisseur d'identité »**
 
-- La connexion par un fournisseur d'identité (Authelia, Authentik, Pocket ID…) : l'activer, son adresse, l'identifiant et la clé secrète du client, le nom du bouton ; désactivée, seul l'interrupteur est montré. Pas à pas : [3.10 Connexion avec un fournisseur d'identité (facultative)](#sso-serveur).
+- La connexion par un fournisseur d'identité (Authelia, Authentik, Pocket ID…) : l'activer (« Activer »), son adresse, l'identifiant et la clé secrète du client, le nom du bouton ; désactivée, seul l'interrupteur est montré. Pas à pas : [3.10 Connexion avec un fournisseur d'identité (facultative)](#sso-serveur).
 - « Tester » vérifie que Listo joint le fournisseur ; « Enregistrer » demande de confirmer : votre mot de passe Listo (et votre code), ou le fournisseur si vous êtes entré par lui.
 - Un réglage écrit dans le compose y est verrouillé. La connexion par mot de passe ne se désactive que dans le compose (`LISTO_LOCAL_LOGIN=off`).
 
-**Onglet « Suivi des prix »**
+**Bloc « Suivi des prix »**
 
 - « Nom du navigateur » : le nom que Listo présente aux boutiques quand il lit la page d'un souhait, pour toutes les listes d'envies qui suivent les prix et pour tous les sites ([8.6 Propriétaire : suivre les prix](#suivi-prix)). Vide, c'est le nom par défaut de Listo, un navigateur Chrome ordinaire.
-- Une boutique refuse la page (« Prix pas trouvé pour l'instant ») ? Ouvrez cet onglet depuis le navigateur que vous utilisez d'habitude, touchez « Utiliser celui de cet appareil », puis « Enregistrer » : les boutiques voient alors le nom de votre propre navigateur. Valable dès la lecture suivante, sans redémarrer.
+- Une boutique refuse la page (« Prix pas trouvé pour l'instant ») ? Ouvrez ce bloc depuis le navigateur que vous utilisez d'habitude, touchez « Utiliser celui de cet appareil », puis « Enregistrer » : les boutiques voient alors le nom de votre propre navigateur. Valable dès la lecture suivante, sans redémarrer.
 - « Nom par défaut » vide le champ ; « Enregistrer » revient alors au nom de Listo. Une ligne de 8 à 200 caractères simples.
 
-**Onglet « Agenda »**
+**Ligne « Abonnement du calendrier »**
 
-- « Abonnement du calendrier » : chaque compte qui utilise l'« Agenda » peut créer une adresse secrète que le calendrier de son téléphone ou de son ordinateur relit tout seul ([5.15 Les rendez-vous](#rendez-vous)). Désactivé au départ ; l'interrupteur vaut tout de suite, pour tous les comptes.
+- « Abonnement du calendrier » : chaque compte qui utilise l'« Agenda » peut créer une adresse secrète que le calendrier de son téléphone ou de son ordinateur relit tout seul ([5.15 Les rendez-vous](#rendez-vous)). Désactivé au départ ; l'interrupteur au bout de la ligne vaut tout de suite, pour tous les comptes.
 - Désactivé, les adresses déjà créées répondent « introuvable » et le bouton disparaît de l'« Agenda » ; elles remarchent si vous le réactivez. Pour en arrêter une seule, la personne fait « Nouvelle adresse » ou « Retirer l'adresse ».
 - L'adresse commence par `/agenda/` sur l'adresse publique de Listo : le proxy doit la laisser passer sans demander de connexion, comme le reste de Listo (un calendrier ne sait pas se connecter). Le jeton n'est jamais écrit en clair, ni en base ni dans le journal.
 
@@ -1764,7 +1764,7 @@ Dans une liste d'envies, Listo peut relever tout seul le prix d'un souhait sur l
 - Pour l'activer : « Modifier la liste », dans les options des souhaits, interrupteur « Suivre les prix ». Seul le propriétaire le peut. Dessous, « Vérifier le prix » règle la fréquence : toutes les 6 à 48 heures, ou tous les 1 à 30 jours (12 heures au départ). Le prix est aussi vérifié quand vous ajoutez ou changez un lien.
 - Premier relevé : la fiche du souhait montre « Prix trouvé sur la page », avec d'où il vient (les informations du produit, les balises de la page…). « Utiliser ce prix » le met dans « Prix indicatif » et le suit ensuite ; « Non merci » garde votre prix, tapé à la main, mais Listo continue de relever la courbe. Vérifiez qu'il s'agit bien du bon article.
 - Ensuite, la carte « Prix suivi » sous le prix montre la dernière variation (“↓ −5,00 € le 20 nov.”, la flèche et le signe, jamais la couleur seule), quand et sur quel site il a été vérifié, et une petite courbe. « Historique » ouvre la courbe en grand et la liste des changements ; seuls les changements de prix sont gardés. L'icône aux flèches qui tournent, au bout du champ « Prix indicatif », relit la page tout de suite, quel que soit le site et à tout moment, même avant le premier prix (pour qui peut modifier la liste, avec du réseau, 20 fois par heure au plus).
-- « Prix pas trouvé pour l'instant » : le site n'a pas laissé Listo lire la page, ou la page ne donne pas de prix clair dans la monnaie de Listo. Listo réessaie à la vérification suivante ; « Réessayer » le fait tout de suite. En attendant, tapez le prix vous-même. Certains grands sites (Amazon…) refusent parfois les lectures automatiques : l'Admin peut alors présenter aux boutiques le nom de son propre navigateur (Administration, onglet « Suivi des prix », [8.1 Admin](#role-admin)) ; au-delà, cela dépend d'eux, pas de Listo.
+- « Prix pas trouvé pour l'instant » : le site n'a pas laissé Listo lire la page, ou la page ne donne pas de prix clair dans la monnaie de Listo. Listo réessaie à la vérification suivante ; « Réessayer » le fait tout de suite. En attendant, tapez le prix vous-même. Certains grands sites (Amazon…) refusent parfois les lectures automatiques : l'Admin peut alors présenter aux boutiques le nom de son propre navigateur (Administration, « Suivi des prix », [8.1 Admin](#role-admin)) ; au-delà, cela dépend d'eux, pas de Listo.
 - « Prix à taper vous-même » : le site est protégé contre toutes les lectures automatiques (Darty, par exemple, qui demande de prouver qu'on n'est pas un robot). Listo ne peut pas y lire le prix et n'essaie pas de passer cette protection : tapez le prix dans « Prix indicatif ». Listo revérifie quand même à la fréquence de la liste, au cas où le site change.
 - Dans la liste, un souhait dont le prix a baissé depuis moins de 7 jours porte une pastille verte “↓ −5,00 €”.
 - « Me prévenir d'une baisse » se règle pour vous seul, sans rien changer pour les autres : pour toute la liste, dans son menu ⋮ (« Ne plus prévenir des baisses de prix » ou « Prévenir des baisses de prix ») ; pour un souhait, dans sa fiche (« Comme la liste », « Oui » ou « Non »). Au départ, chaque membre est prévenu, le bénéficiaire compris : un prix n'est pas une réservation. Désactiver la catégorie « Baisses de prix » des notifications arrête tout ([6.3 Ce que vous recevez, et quand](#notif-recevoir)).
@@ -2083,7 +2083,7 @@ Ne demandez à l'assistant de modifier un élément, une note, une carte ou un r
 - L'assistant refuse d'écrire : la connexion est en « Lecture seule », ou vous n'avez que le droit « Lecture seule » sur cette liste.
 - Plus rien ne marche : la connexion a pu être coupée (mot de passe changé, « Déconnecter »). Voyez « Assistants IA » ([9.12 Voir, modifier et déconnecter un assistant IA](#claude-connexions)).
 - Listo affiche « Demande d'autorisation invalide » : la demande de l'assistant n'a pas pu être vérifiée (adresse de retour refusée, demande incomplète), ou son site n'est pas accepté par le serveur ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Relancez la connexion depuis l'assistant ; si cela recommence, prévenez la personne qui gère le serveur.
-- L'assistant dit qu'un rayon ou un magasin est inconnu : il n'existe pas, il est désactivé, ou cette liste ne le propose pas (rayon d'un autre magasin, ou magasin d'une liste « Multi »). Rien n'a été ajouté ; l'assistant doit vous citer les rayons ou magasins valables. Choisissez-en un, ou demandez à l'Admin de le créer (Réglages, « Administration », onglet « Courses »).
+- L'assistant dit qu'un rayon ou un magasin est inconnu : il n'existe pas, il est désactivé, ou cette liste ne le propose pas (rayon d'un autre magasin, ou magasin d'une liste « Multi »). Rien n'a été ajouté ; l'assistant doit vous citer les rayons ou magasins valables. Choisissez-en un, ou demandez à l'Admin de le créer (Réglages, « Administration », « Magasins » ou « Rayons »).
 - L'assistant dit qu'un magasin ne se choisit pas dans cette liste : dans une liste à magasin simple, le magasin est celui de la liste ; on choisit le rayon. Le rayon, lui, ne se choisit pas dans une liste « Multi ».
 
 <a id="claude-activation"></a>
@@ -2251,7 +2251,7 @@ docker build --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t listo .
 
 ### 10.11 Une faute de frappe revient dans les suggestions
 
-L'Admin : Réglages, « Administration », onglet « Courses », « Articles ». Cherchez le nom et « Corriger » : Listo dit combien d'articles et dans combien de listes de courses il sera corrigé, puis le corrige partout (s'il existe déjà, les deux sont réunis). « Retirer » l'enlève seulement des suggestions, sans toucher aux listes. Un nom corrigé ou retiré peut revenir si quelqu'un le saisit de nouveau.
+L'Admin : Réglages, « Administration », « Articles ». Cherchez le nom et « Corriger » : Listo dit combien d'articles et dans combien de listes de courses il sera corrigé, puis le corrige partout (s'il existe déjà, les deux sont réunis). « Retirer » l'enlève seulement des suggestions, sans toucher aux listes. Un nom corrigé ou retiré peut revenir si quelqu'un le saisit de nouveau.
 
 <a id="faq-orphelin"></a>
 

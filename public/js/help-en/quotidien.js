@@ -302,7 +302,7 @@ export default {
           'You need to be online. Unavailable when the “Agenda” is disabled ([[echeances]]).',
         ] },
         { sub: 'Calendar subscription' },
-        'Rather than a copy, a secret address that the calendar of your phone or computer reloads on its own: it then follows your “Agenda” without you exporting again. Only if the Admin enabled it (Administration, “Agenda” tab, [[role-admin]]).',
+        'Rather than a copy, a secret address that the calendar of your phone or computer reloads on its own: it then follows your “Agenda” without you exporting again. Only if the Admin enabled it (Administration, “Calendar subscription”, [[role-admin]]).',
         { ul: [
           '“Subscribe from a calendar”, at the very bottom of the “List” view of the “Agenda” (on a computer, the “Subscribe” button next to “Import”), then “Create the address”.',
           '“Subscribe on this device” opens the calendar of the phone or computer, which offers to subscribe (iPhone, Mac, Outlook…). Elsewhere, “Copy the address”, then paste it into the calendar: in Google Calendar on a computer, ‘Other calendars’, ‘+’, ‘From URL’.',
@@ -374,7 +374,7 @@ export default {
           'Creating a label: type its name in the field of the same window. If that name already exists, Listo offers it instead of creating a second one; otherwise, choose one of eight colors, then “Create”. Creating needs a connection (30 characters at most).',
           'A note\'s labels are the same for everyone who sees it. The owner and “Can edit” change them; “Read only” only sees them. Changing labels is quiet: nothing new and no notification for the others, and the note does not show ‘Edited by Léa’.',
           'On the “Notes” screen, a note\'s labels are at the bottom of its card, to the left of the people\'s badges. Above the cards, “All” and the labels of your notes act as a filter: tap one to see only its notes (the choice is kept on this device, and combines with the search).',
-          'Only the Admin renames, recolors or deletes a label (Settings, “Administration”, “Labels” tab: [[role-admin]]). A note\'s public page never shows its labels.',
+          'Only the Admin renames, recolors or deletes a label (Settings, “Administration”, “Note labels”: [[role-admin]]). A note\'s public page never shows its labels.',
         ] },
         { sub: 'Two people at the same time' },
         'If the note was saved elsewhere (by someone it is shared with, or on another of your devices) while you were writing, nothing is overwritten. A banner warns you (‘Léa just edited this note’); when it saves, Listo offers “Keep mine”, “Take theirs” (after confirmation) or “Keep both” (your text becomes a new note of your own). “Decide later” leaves the note “Needs checking”: your text stays on the device and the choice comes back when you reopen the note. If you are reading the note without writing, it updates before your eyes.',

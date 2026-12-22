@@ -18,9 +18,9 @@ const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), '
 // Code sans les commentaires de fin de ligne
 const code = (file) => read(file).split('\n').map((line) => line.replace(/\/\/.*$/, '')).join('\n');
 
-test('libellé : onglet « Articles », plus aucun « Noms » à l\'écran', () => {
+test('libellé : page « Articles », plus aucun « Noms » à l\'écran', () => {
   const admin = code('public/js/screens/admin.js');
-  // L'onglet : le mot des listes de courses, avec une majuscule
+  // La page : le mot des listes de courses, avec une majuscule
   assert.match(admin, /\{ key: 'noms', get label\(\) \{ return ITEM\.many\.charAt\(0\)\.toUpperCase\(\) \+ ITEM\.many\.slice\(1\); \} \}/);
   const many = itemWords(true).many;
   assert.equal(many.charAt(0).toUpperCase() + many.slice(1), 'Articles');
@@ -46,7 +46,7 @@ test('libellé : onglet « Articles », plus aucun « Noms » à l\'écran', () 
   // Les routes ne changent pas
   assert.match(admin, /get\(`\/api\/admin\/names\?\$\{params\}`\)/);
   // Documentation : le nouveau libellé
-  assert.match(read('docs/guide.md'), /onglet « Courses », « Articles »/);
+  assert.match(read('docs/guide.md'), /Réglages, « Administration », « Articles »/);
   assert.doesNotMatch(read('docs/guide.md'), /« Noms »/);
 });
 
@@ -188,9 +188,9 @@ test('écran : « Modifier le rayon » à côté de « Corriger » et « Retirer
   assert.doesNotMatch(sheet, /h\('input'|\.focus\(|openCreateReference|innerHTML/);
 });
 
-test('onglets de l\'Administration : la barre défile de côté au lieu de déborder, l\'onglet actif ramené en vue', () => {
+test('onglets (Corbeille, réglages d\'un projet) : la barre défile de côté au lieu de déborder ; l\'Administration n\'a plus d\'onglets (22 décembre 2026)', () => {
   const css = read('public/css/app.css');
   assert.match(css, /\.tabs \{ overflow-x: auto; scrollbar-width: none; \}/);
   assert.match(css, /\.tab \{ flex: 1 0 auto; white-space: nowrap; \}/);
-  assert.match(code('public/js/screens/admin.js'), /requestAnimationFrame\(\(\) => tabs\.querySelector\('\[aria-current="page"\]'\)\?\.scrollIntoView\(\{ block: 'nearest', inline: 'nearest' \}\)\);/);
+  assert.doesNotMatch(code('public/js/screens/admin.js'), /class: `tabs|'tabs'/);
 });

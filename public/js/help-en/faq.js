@@ -103,7 +103,7 @@ export default {
     {
       id: 'faq-suggestion',
       title: 'A typo keeps coming back in the suggestions',
-      blocks: ['The Admin: Settings, “Administration”, “Shopping” tab, “Items”. Search for the name and “Correct”: Listo says how many items and in how many shopping lists it will be corrected, then corrects it everywhere (if it already exists, the two are merged). “Remove” only takes it out of the suggestions, without touching the lists. A corrected or removed name can come back if someone types it again.'],
+      blocks: ['The Admin: Settings, “Administration”, “Items”. Search for the name and “Correct”: Listo says how many items and in how many shopping lists it will be corrected, then corrects it everywhere (if it already exists, the two are merged). “Remove” only takes it out of the suggestions, without touching the lists. A corrected or removed name can come back if someone types it again.'],
     },
     {
       id: 'faq-orphelin',

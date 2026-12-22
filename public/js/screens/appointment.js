@@ -56,6 +56,7 @@ import { membersChanged } from '../sharing.js';
 import { mayShareOwn } from '../access.js';
 import { appointmentRepeatText } from '../repeat.js';
 import { repeatEveryControl } from './repeat-every.js';
+import { createDateGuess } from '../date-guess.js';
 
 // --- Petits textes ---
 
@@ -485,6 +486,27 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
   // Titre, lieu, note : champs de saisie (aucun curseur mis tout seul)
   const titleInput = h('input', { class: 'input', type: 'text', maxlength: String(APPOINTMENT_TITLE_MAX), autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'next', 'aria-label': t('agenda.rdv.champ.titre') });
   titleInput.value = v.title;
+  // Nouveau rendez-vous : la date et l'heure écrites à la fin du titre
+  // (« Dentiste jeudi 15h », date-guess.js) remplissent « Du » et « Début »
+  // tout de suite ; elles s'en vont (valeurs d'avant remises) si ces mots
+  // disparaissent ou si ✕ les ignore. Le titre enregistré est sans ces mots.
+  let beforeGuess = null;
+  const guess = editing ? null : createDateGuess({ onChange: (found) => {
+    if (found) {
+      beforeGuess ??= { date: v.date, start: v.start, end: v.end, allDay: v.allDay };
+      if (found.date) v.date = found.date;
+      if (found.time) {
+        v.start = found.time;
+        v.allDay = false;
+        if (v.days === 1 && v.end && v.end <= v.start) v.end = null;
+      }
+    } else if (beforeGuess) {
+      Object.assign(v, beforeGuess);
+      beforeGuess = null;
+    }
+    paint();
+  } });
+  if (guess) titleInput.addEventListener('input', () => guess.read(titleInput.value));
   const placeInput = h('input', { class: 'input', type: 'text', maxlength: String(APPOINTMENT_PLACE_MAX), autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'done', placeholder: t('agenda.rdv.lieu.placeholder'), 'aria-label': t('agenda.rdv.champ.lieu.lu') });
   placeInput.value = v.place;
   const noteInput = h('textarea', { class: 'input input--area', rows: '2', maxlength: String(APPOINTMENT_NOTE_MAX), placeholder: t('agenda.rdv.note.placeholder'), 'aria-label': t('agenda.rdv.champ.note.lu') });
@@ -498,6 +520,7 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
   const datePicker = nativePicker(dateInput, 'calendar');
   dateInput.addEventListener('change', () => {
     if (isDate(dateInput.value)) v.date = dateInput.value;
+    beforeGuess = null; // choisi à la main : gardé même si la date du titre s'en va
     paint();
   });
   const untilDayInput = pickerInput('date');
@@ -515,6 +538,7 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
   const startInput = pickerInput('time');
   const startPicker = nativePicker(startInput, 'clock');
   startInput.addEventListener('change', () => {
+    beforeGuess = null; // choisi à la main : gardé même si l'heure du titre s'en va
     if (isTime(startInput.value)) {
       // Le même jour, la fin suit le début, sinon elle passerait avant
       if (v.days === 1 && v.end && v.end <= startInput.value) v.end = null;
@@ -660,7 +684,7 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
 
   // Champs tels qu'ils seraient enregistrés
   const fieldsNow = () => ({
-    title: titleInput.value, date: v.date, days: v.days, allDay: v.allDay, start: v.allDay ? null : v.start, end: v.allDay ? null : v.end,
+    title: guess?.current()?.name ?? titleInput.value, date: v.date, days: v.days, allDay: v.allDay, start: v.allDay ? null : v.start, end: v.allDay ? null : v.end,
     place: placeInput.value, note: noteInput.value, repeat: v.repeat, repeatInterval: v.repeat ? v.every : 1,
     repeatUntil: v.repeat && v.endMode === 'until' ? v.until : null, repeatCount: v.repeat && v.endMode === 'count' ? v.count : null,
     reminders: v.reminders,
@@ -715,7 +739,7 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
 
   const form = h('div', { class: 'rdv-form' },
     error.note,
-    formField(t('agenda.rdv.champ.titre'), titleInput),
+    formField(t('agenda.rdv.champ.titre'), titleInput, { hint: guess?.element ?? null }),
     h('div', { class: 'field rdv-days' },
       h('div', { class: 'time-row' },
         formField(t('agenda.rdv.champ.du'), datePicker.element),

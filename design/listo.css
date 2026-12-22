@@ -3436,6 +3436,16 @@ span.nf-task__box::after { display: none; }
 .admin-fold__save:empty { display: none; }
 .admin-fold__switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--tap); font-weight: 600; }
 
+/* 17.02 Date comprise dans le texte (22 décembre 2026) : pastille sous le
+   titre d'un nouveau rendez-vous, au-dessus de la barre d'ajout d'une liste
+   de tâches et d'un projet, au bas du champ d'une colonne (ordinateur) ;
+   ✕ à côté (zone de 44 px) garde le texte tel quel (public/js/date-guess.js) */
+.date-guess { display: flex; align-items: center; gap: 2px; min-width: 0; margin-top: 6px; }
+.date-guess[hidden] { display: none; }
+.date-guess .chip { height: 32px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.addbar .date-guess, .pc-add .date-guess { margin: 0 0 6px; }
+.addbar--glass .date-guess { margin: 0 0 2px 8px; }
+
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }
 .stage__row[data-theme="dark"] { --stage: #060A12; }

@@ -106,6 +106,7 @@ export default {
   'administration.compte.versInvite.projets.desactives': 'Projects: allowed, disabled.',
   'administration.compte.versInvite.creer': 'Can create their own projects.',
   'administration.compte.versInvite.ia': 'AI assistants: allowed.',
+  'administration.compte.versInvite.api': 'API keys: allowed.',
 
   // Allowed features (docs/cadrage-comptes.md, step 2)
   'administration.fonctions': 'Allowed features',
@@ -124,6 +125,8 @@ export default {
   'administration.fonctions.creer.detail': 'New project, Duplicate project.',
   'administration.fonctions.ia': 'AI assistants',
   'administration.fonctions.ia.detail': 'Connect Claude or another assistant to their account.',
+  'administration.fonctions.api': 'API keys',
+  'administration.fonctions.api.detail': 'Read and write in Listo from a script or a tool.',
   'administration.fonctions.nouveau.aide.utilisateur': 'They then enable Notes and Projects themselves in Settings › Features.',
   'administration.fonctions.nouveau.aide.invite': 'Ticked Lists, Notes and Projects are enabled for them right away; they can disable them in Settings › Features.',
   'administration.fonctions.enregistrees': '{name}\'s features saved',
@@ -136,6 +139,8 @@ export default {
   'administration.fonctions.retirer.projets.texte': 'Their projects and the ones shared with them will disappear from their screens; they stay for the other members. Nothing is erased: they come back if you allow them again.',
   'administration.fonctions.retirer.ia.question': 'Remove AI assistants from {name}?',
   'administration.fonctions.retirer.ia.texte': 'Their AI assistant connections will be disconnected right away, and they won\'t be able to authorize new ones.',
+  'administration.fonctions.retirer.api.question': 'Remove API keys from {name}?',
+  'administration.fonctions.retirer.api.texte': 'Their keys will stop working right away, and they won\'t be able to create new ones.',
   // Account row: what is allowed (guest), or removed (User)
   'administration.acces.notesProjets': 'Notes, Projects',
   'administration.acces.listes': 'Lists',

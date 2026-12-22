@@ -3445,3 +3445,17 @@ span.nf-task__box::after { display: none; }
 .date-guess .chip { height: 32px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .addbar .date-guess, .pc-add .date-guess { margin: 0 0 6px; }
 .addbar--glass .date-guess { margin: 0 0 2px 8px; }
+
+/* 17.03 Clés d'API (22 décembre 2026, maquette design/cles-api) : page
+   « Clés d'API » de Mon compte et de l'Administration. Adresse et clé en
+   chasse fixe (.key-secret) ; une clé a deux sous-lignes (accès et portée,
+   puis utilisation et expiration ; expirée : barrée, jamais la couleur
+   seule) ; feuille « Nouvelle clé » et « Clé créée » (.keys-sheet). */
+.key-secret { font-family: var(--font-mono, ui-monospace, monospace); font-size: 14px; overflow-wrap: anywhere; }
+.key-row .row__sub + .row__sub { margin-top: 2px; }
+.key-row__expired { text-decoration: line-through; }
+.keys-new { width: calc(100% - 2 * var(--space-2)); margin: var(--space-2) var(--space-2) 0; }
+.keys-empty { padding: var(--space-1) 0; }
+.keys-sheet { display: grid; gap: var(--space-2); padding-bottom: var(--space-1); }
+.keys-sheet .group[hidden] { display: none; }
+.app--pc .api-keys .body { max-width: 720px; }

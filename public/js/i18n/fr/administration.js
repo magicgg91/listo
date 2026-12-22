@@ -107,6 +107,7 @@ export default {
   'administration.compte.versInvite.projets.desactives': 'Projets : autorisés, désactivés.',
   'administration.compte.versInvite.creer': 'Peut créer ses propres projets.',
   'administration.compte.versInvite.ia': 'Assistants IA : autorisés.',
+  'administration.compte.versInvite.api': 'Clés d\'API : autorisées.',
 
   // Fonctions autorisées (docs/cadrage-comptes.md, étape 2)
   'administration.fonctions': 'Fonctions autorisées',
@@ -125,6 +126,8 @@ export default {
   'administration.fonctions.creer.detail': 'Nouveau projet, Dupliquer le projet.',
   'administration.fonctions.ia': 'Assistants IA',
   'administration.fonctions.ia.detail': 'Relier Claude ou un autre assistant à son compte.',
+  'administration.fonctions.api': 'Clés d\'API',
+  'administration.fonctions.api.detail': 'Lire et écrire dans Listo depuis un script ou un outil.',
   'administration.fonctions.nouveau.aide.utilisateur': 'Il active ensuite lui-même Notes et Projets dans Réglages › Fonctions.',
   'administration.fonctions.nouveau.aide.invite': 'Listes, Notes et Projets cochés s\'activent aussitôt pour lui ; il peut les désactiver dans Réglages › Fonctions.',
   'administration.fonctions.enregistrees': 'Fonctions de {name} enregistrées',
@@ -137,6 +140,8 @@ export default {
   'administration.fonctions.retirer.projets.texte': 'Ses projets et ceux qu\'on lui partage disparaîtront de ses écrans ; ils restent pour les autres membres. Rien n\'est effacé : ils reviennent si vous les autorisez de nouveau.',
   'administration.fonctions.retirer.ia.question': 'Retirer les assistants IA à {name} ?',
   'administration.fonctions.retirer.ia.texte': 'Ses connexions d\'assistants IA seront déconnectées tout de suite, et il ne pourra plus en autoriser.',
+  'administration.fonctions.retirer.api.question': 'Retirer les clés d\'API à {name} ?',
+  'administration.fonctions.retirer.api.texte': 'Ses clés cesseront de marcher tout de suite, et il ne pourra plus en créer.',
   // Ligne d'un compte : ce qui est autorisé (invité), ou retiré (Utilisateur)
   'administration.acces.notesProjets': 'Notes, Projets',
   'administration.acces.listes': 'Listes',

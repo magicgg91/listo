@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 296,
+      "date": "2026-12-22",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Clés d'API : un script ou un outil peut lire et écrire dans Listo avec une clé que vous créez et révoquez dans Mon compte. L'Admin l'active dans l'Administration.",
+          "en": "API keys: a script or a tool can read and write in Listo with a key you create and revoke in My account. The Admin turns it on in Administration."
+        }
+      ]
+    },
+    {
       "version": 295,
       "date": "2026-12-22",
       "items": [

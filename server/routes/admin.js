@@ -25,6 +25,7 @@ import { adminLabelRoutes } from './labels.js';
 import { adminOidcRoutes } from './admin-oidc.js';
 import { adminPriceRoutes } from './admin-prices.js';
 import { adminAgendaRoutes } from './admin-agenda.js';
+import { adminApiKeyRoutes } from './api-keys.js';
 import { createAdminConfirmation } from '../admin-confirm.js';
 
 export function adminRoutes(ctx) {
@@ -44,6 +45,8 @@ export function adminRoutes(ctx) {
   router.use(adminPriceRoutes(ctx));
   // Agenda : l'abonnement du calendrier activé ou non
   router.use(adminAgendaRoutes(ctx));
+  // Clés d'API : activées ou non, et les clés de tous les comptes
+  router.use(adminApiKeyRoutes(ctx));
   // Jamais d'erreur : en cas de panne, l'état vaut « indisponible »
   router.get('/update-check', async (req, res) => {
     res.json(await ctx.updates.status({ force: req.query.force === '1' }));

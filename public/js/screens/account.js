@@ -15,10 +15,23 @@ import { h, icon, avatar } from '../dom.js';
 import { navigate, goParent } from '../router.js';
 import { applyTheme, savedTheme } from '../theme.js';
 import { app, resetLocalCopy, pendingCount, logOut, providerName, applyLanguage, allowedNow } from '../app.js';
-import { put, errorMessage } from '../api.js';
+import { get, put, errorMessage } from '../api.js';
 import { t, getLocale, READY_LOCALES, LOCALE_NAMES } from '../i18n.js';
 import { toast, confirmDialog, onPc } from '../ui.js';
 import { topbar, row, roleChip } from './settings.js';
+
+// Ligne « Mes clés » de Mon compte, avec le nombre de clés
+function keysRow() {
+  const line = row({ iconName: 'plug', title: t('cles.compte.ligne'), sub: ' ', onClick: () => navigate('apiKeys') });
+  const sub = line.querySelector('.row__sub');
+  sub.textContent = '';
+  if (navigator.onLine) {
+    get('/api/cles-api').then((data) => {
+      sub.textContent = data.keys.length ? t('cles.nombre', { count: data.keys.length }) : t('cles.nombre.aucune');
+    }, () => {});
+  }
+  return line;
+}
 
 export function renderAccount(onLeave = () => {}) {
   const user = app.user;
@@ -80,6 +93,13 @@ export function renderAccount(onLeave = () => {}) {
     h('div', { class: 'group' },
       row({ iconName: 'link', title: t('compte.claude.connexions'), sub: t('compte.claude.connexions.detail'), onClick: () => navigate('claudeConnections') })),
   ] : null;
+  // Clés d'API (22 décembre 2026, maquette design/cles-api) : activées par
+  // l'Admin et autorisées à ce compte (case « Clés d'API »)
+  // (le nombre de clés : rempli à l'arrivée de la réponse, rien hors ligne)
+  const apiKeys = user.apiUrl && allowedNow().api ? [
+    h('h2', { class: 'section-title' }, t('cles.titre')),
+    h('div', { class: 'group' }, keysRow()),
+  ] : null;
   // Mes données : « Exporter mes données » (13 décembre 2026, maquettes
   // design/export/) et « Importer mes données » (14 décembre 2026,
   // maquettes design/import-donnees/), ouverts à tous les comptes
@@ -110,9 +130,9 @@ export function renderAccount(onLeave = () => {}) {
   // quand on passe du téléphone à l'ordinateur (app.js).
   const content = onPc()
     ? [identity, h('div', { class: 'account__cols' },
-      h('div', { class: 'account__col' }, security, assistants, myData, thisDevice),
+      h('div', { class: 'account__col' }, security, assistants, apiKeys, myData, thisDevice),
       h('div', { class: 'account__col' }, appearance, languageBlock(), logout))]
-    : [identity, security, appearance, languageBlock(), assistants, myData, thisDevice, logout];
+    : [identity, security, appearance, languageBlock(), assistants, apiKeys, myData, thisDevice, logout];
 
   return h('div', { class: 'screen' },
     topbar(t('compte.titre'), goParent),

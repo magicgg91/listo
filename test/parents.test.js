@@ -40,6 +40,7 @@ const TABLE = [
   [route('password'), route('account')],
   [route('twoFactor'), route('account')],
   [route('claudeConnections'), route('account')],
+  [route('apiKeys'), route('account')],
   [route('claudeConnection', { id: '3' }), route('claudeConnections')],
   [route('exportData'), route('account')],
   [route('importData'), route('account')],

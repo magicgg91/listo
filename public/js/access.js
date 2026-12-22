@@ -92,7 +92,7 @@ export function roleChangeProblem(from, to) {
 //   allume aussitôt l'interrupteur « Agenda » de l'invité (deadlines,
 //   features.js). Un Admin et un Utilisateur ont toujours les rendez-vous,
 //   avec leur interrupteur « Agenda ».
-export const PERMISSIONS = ['lists', 'agenda', 'notes', 'projects', 'projectsCreate', 'mcp'];
+export const PERMISSIONS = ['lists', 'agenda', 'notes', 'projects', 'projectsCreate', 'mcp', 'api'];
 // Celles qui ont aussi l'interrupteur de la personne (Réglages › Fonctions),
 // du même nom (« Agenda » : son interrupteur est « deadlines », AGENDA_SWITCH)
 export const SWITCHED_PERMISSIONS = ['lists', 'notes', 'projects'];

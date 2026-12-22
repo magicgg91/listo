@@ -53,7 +53,7 @@
 // VERSION quand un fichier de l'application ou leur liste change.
 
 const BUILD = null; // remplacé par le serveur (null : développement)
-const VERSION = `v295-${BUILD ?? 'dev'}`;
+const VERSION = `v296-${BUILD ?? 'dev'}`;
 const APP_CACHE = `listo-app-${VERSION}`;
 const PHOTO_CACHE = 'listo-photos';
 // Lecteur de codes-barres : le nom du cache suit le dossier de sa version
@@ -99,6 +99,7 @@ const APP_FILES = [
   '/js/help-fr/projets.js',
   '/js/help-fr/roles.js',
   '/js/help-fr/claude.js',
+  '/js/help-fr/api.js',
   '/js/help-fr/faq.js',
   '/js/help-content-en.js',
   '/js/help-en/presentation.js',
@@ -110,6 +111,7 @@ const APP_FILES = [
   '/js/help-en/projets.js',
   '/js/help-en/roles.js',
   '/js/help-en/claude.js',
+  '/js/help-en/api.js',
   '/js/help-en/faq.js',
   '/js/help-en/tableau.js',
   '/js/history.js',
@@ -170,7 +172,9 @@ const APP_FILES = [
   '/js/i18n/fr/application.js',
   '/js/i18n/en/application.js',
   '/js/i18n/fr/claude.js',
+  '/js/i18n/fr/cles.js',
   '/js/i18n/en/claude.js',
+  '/js/i18n/en/cles.js',
   '/js/i18n/fr/corbeille.js',
   '/js/i18n/en/corbeille.js',
   '/js/i18n/fr/donnees.js',
@@ -310,6 +314,7 @@ const APP_FILES = [
   '/js/words.js',
   '/js/screens/account.js',
   '/js/screens/claude-connections.js',
+  '/js/screens/api-keys.js',
   '/js/screens/claude-connection.js',
   '/js/screens/export.js',
   '/js/screens/import.js',
@@ -320,6 +325,7 @@ const APP_FILES = [
   '/js/screens/calendar-export.js',
   '/js/screens/agenda-feed.js',
   '/js/screens/admin-agenda.js',
+  '/js/screens/admin-api-keys.js',
   '/js/screens/admin-home.js',
   '/js/screens/calendar-import.js',
   '/js/screens/trash.js',

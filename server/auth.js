@@ -122,6 +122,10 @@ export function publicUser(user, config, { method = null } = {}) {
     // L'Agenda en abonnement activé par l'Admin (Administration › Agenda ;
     // tenu à jour par server/agenda-feed.js, comme config.oidc)
     agendaFeed: config?.agendaFeeds === true,
+    // Clés d'API (server/api-keys.js) : l'adresse de l'API quand l'Admin
+    // l'a activée (Administration › Clés d'API) et que ce compte a la case
+    // « Clés d'API » ; null sinon (ni « Clés d'API » dans Mon compte, ni page)
+    apiUrl: config?.apiKeys === true && allowedFromRow(user).api ? `${new URL(config.publicUrl).origin}/v1` : null,
     // Comment cette session a été ouverte : 'oidc' (fournisseur d'identité : mot de passe
     // et double authentification gérés par le fournisseur d'identité) ou 'password'
     loginMethod: method,

@@ -52,6 +52,10 @@ export default {
           "When disabled, addresses already created answer “not found” and the button disappears from the “Agenda”; they work again if you enable it again. To stop just one, the person uses “New address” or “Remove the address”.",
           "The address starts with `/agenda/` on Listo's public address: the proxy must let it through without asking to sign in, like the rest of Listo (a calendar cannot sign in). The token is never written in clear, neither in the database nor in the log.",
         ] },
+        { sub: "“API keys” page" },
+        { ul: [
+          "The API, for scripts and tools, with a key created by each account ([[api-quoi]]). Disabled at first; the switch applies right away, for every account. The page also shows every account's keys (never the key itself) and revokes them: [[api-admin]].",
+        ] },
         { sub: "Can / can't" },
         { ul: [
           "Can: manage accounts, stores, aisles, items and note labels, set up sign-in with an identity provider and the browser name used for price tracking; see whether a new version exists (Settings › “About”).",

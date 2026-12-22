@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 295,
+      "date": "2026-12-22",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Écrivez la date dans le texte : « Dentiste jeudi 15h », « Appeler le plombier demain 18h ». Le rendez-vous, la tâche ou la carte prend cette date.",
+          "en": "Write the date in the text: “Dentist thursday 3pm”, “Call the plumber tomorrow 6pm”. The appointment, task or card gets this date."
+        }
+      ]
+    },
+    {
       "version": 294,
       "date": "2026-12-22",
       "items": [

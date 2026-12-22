@@ -59,7 +59,8 @@ import { keycap, singleKeysOn } from '../shortcuts.js';
 import { isSearching } from '../search.js';
 import { t, lowerFirst } from '../i18n.js';
 import { isRepeatRule, repeatSentence } from '../repeat.js';
-import { projectRights, cardRights, byPosition, afterIdForStep, cleanCardTitle, CARD_TITLE_MAX, blockedBy, subcardsDone } from '../projects.js';
+import { projectRights, cardRights, byPosition, afterIdForStep, cleanCardTitle, CARD_TITLE_MAX, blockedBy, subcardsDone, deadlinesOn } from '../projects.js';
+import { createDateGuess } from '../date-guess.js';
 import {
   visibleCards, liveCards, cardCount, otherMembers, cleanFilter, loadProjectFilter, saveProjectFilter, emptyFilter, filterCount, cardShown, NO_ONE, labelCounts, PRIORITIES,
   loadProjectColumn, saveProjectColumn, startColumn, neighbourColumn, cardDueState, cardMarkers,
@@ -83,6 +84,20 @@ export const cardIsNew = (card) => Boolean(visitNews.get(card.projectId)?.has(ca
   || (app.data.projectMine?.[card.projectId]?.newCards ?? []).includes(card.id);
 
 // Projet ouvert (pas dans la corbeille)
+// Nouvelle carte (barre du téléphone, champ d'une colonne sur ordinateur) :
+// avec une date comprise et non ignorée (date-guess.js, projet avec
+// « Échéances »), le titre sans ces mots et l'échéance posée juste après la
+// création (même file d'attente, hors ligne compris)
+async function addDatedCard(p, columnId, field, guess) {
+  const due = deadlinesOn(p) ? guess.read(field.value) : null;
+  const title = cleanCardTitle(due ? due.name : field.value);
+  if (!p || !title) return;
+  field.value = '';
+  guess.reset();
+  const cardId = await projectActions.createCard(p.id, columnId, title);
+  if (due && cardId) await projectActions.setCardDue(cardId, { date: due.date, time: due.time ?? null });
+}
+
 export function liveProject(projectId) {
   const project = app.data.projects.get(projectId);
   return project && !project.deletedAt ? project : null;
@@ -587,14 +602,15 @@ function renderPhone(projectId, onLeave) {
   } },
   h('label', { class: 'addbar__field' }, input),
   h('button', { class: 'btn btn--primary btn--icon', type: 'submit', 'aria-label': t('projets.ajouter') }, icon('plus')));
-  const addbar = h('div', { class: 'addbar addbar--glass glass' }, addForm);
+  // Projet avec « Échéances » : la date écrite à la fin du titre (« Devis
+  // cuisine vendredi », date-guess.js) devient l'échéance de la carte
+  const phoneGuess = createDateGuess({ due: true });
+  input.addEventListener('input', () => phoneGuess.read(deadlinesOn(project()) ? input.value : ''));
+  const addbar = h('div', { class: 'addbar addbar--glass glass' }, phoneGuess.element, addForm);
   const loupeDock = h('div', { class: 'list-dock' }, loupe.el);
   async function addTyped() {
-    const p = project();
-    const title = cleanCardTitle(input.value);
-    if (!p || !title || !columnId) return;
-    input.value = '';
-    await projectActions.createCard(p.id, columnId, title);
+    if (!columnId) return;
+    await addDatedCard(project(), columnId, input, phoneGuess);
   }
 
   const selectColumn = (id, { focusTab = false } = {}) => {
@@ -818,12 +834,8 @@ function renderBoard(projectId, onLeave) {
   const filters = h('div', { class: 'kfilters' });
 
   // Une carte ajoutée depuis « + Ajouter une carte » : le champ reste prêt
-  async function addCard(columnId, value, field) {
-    const p = project();
-    const titleValue = cleanCardTitle(value);
-    if (!p || !titleValue) return;
-    field.value = '';
-    await projectActions.createCard(p.id, columnId, titleValue);
+  async function addCard(columnId, field, guess) {
+    await addDatedCard(project(), columnId, field, guess);
   }
 
   // Filtres : Personnes (Tout, Moi, chaque membre, Personne) et
@@ -941,6 +953,8 @@ function renderBoard(projectId, onLeave) {
     if (rights.createCards) {
       if (adding === column.id) {
         const field = h('input', { class: 'input', type: 'text', maxlength: String(CARD_TITLE_MAX), autocomplete: 'off', placeholder: t('projets.carte.titreNouvelle'), 'aria-label': t('projets.ajouterDans', { name: column.name }) });
+        const guess = createDateGuess({ due: true });
+        field.addEventListener('input', () => guess.read(deadlinesOn(p) ? field.value : ''));
         field.addEventListener('keydown', (event) => {
           if (event.key === 'Escape') {
             event.preventDefault();
@@ -950,8 +964,8 @@ function renderBoard(projectId, onLeave) {
         });
         foot = h('form', { class: 'kcol__form', novalidate: true, onSubmit: (event) => {
           event.preventDefault();
-          addCard(column.id, field.value, field);
-        } }, field,
+          addCard(column.id, field, guess);
+        } }, field, guess.element,
         h('div', { class: 'kcol__formbar' },
           h('button', { class: 'btn btn--sm btn--primary', type: 'submit' }, t('projets.ajouter')),
           h('button', { class: 'btn btn--sm btn--ghost', type: 'button', onClick: () => {

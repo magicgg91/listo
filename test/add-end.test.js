@@ -33,7 +33,9 @@ test('saisie à la main (toutes les listes) : curseur retiré, élément montré
   assert.match(end, /if \(!item\) return;\s*suggestBox\.hidden = true;\s*releaseFocus\(\);\s*revealItem\(item\.id\);\s*\/\/ « Après l'ajout » = « Ouvrir la fiche »/);
   assert.doesNotMatch(end, /isShopping|\.focus\(/);
   // Le champ est vidé juste avant l'ajout
-  assert.match(end, /const item = await addNamed\(name, quantity \? \{ quantity \} : \{\}, \(\) => \{\s*input\.value = '';/);
+  assert.match(end, /const item = await addNamed\(name, extra, \(\) => \{\s*input\.value = '';/);
+  // (extra : la quantité tapée, et l'échéance lue dans le texte, date-guess.js)
+  assert.match(end, /const extra = \{ \.\.\.\(quantity \? \{ quantity \} : \{\}\), \.\.\.\(due \?/);
   assert.match(list, /'data-item-id': item\.id/);
 });
 

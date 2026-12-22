@@ -34,7 +34,8 @@
 //   d'ajout en haut, crayon et corbeille au survol (et au focus clavier) de
 //   chaque ligne, « Réserver » au bout d'un souhait libre. Mêmes données,
 //   mêmes actions, mêmes droits (revérifiés par le serveur).
-import { isShoppingList, isWishList, typeLabel, typeIcon, commasFor, hidesDone } from '../list-types.js';
+import { isShoppingList, isWishList, typeLabel, typeIcon, commasFor, hidesDone, usesDue } from '../list-types.js';
+import { createDateGuess } from '../date-guess.js';
 import { wishForLabel, formatPrice, cleanLink } from '../wishes.js';
 import { h, icon, iconButton, asMenuButton, avatar, replace, multiBadge } from '../dom.js';
 import { errorMessage } from '../api.js';
@@ -1288,6 +1289,12 @@ export function renderList(listId, onLeave) {
     },
   });
   scanner.button.hidden = true; // affiché par draw() pour une liste de courses
+  // Liste de tâches avec « Échéance » : la date écrite à la fin du texte
+  // (« Appeler le plombier demain 18h », date-guess.js) devient l'échéance
+  // de l'élément ajouté, ces mots retirés du nom ; ✕ garde le texte tel quel
+  const dateGuess = createDateGuess({ due: true });
+  const guessesDates = () => Boolean(view) && usesDue(view.list) && view.list.dueEnabled !== false;
+  const readDate = () => dateGuess.read(guessesDates() ? input.value : '');
   // Bouton « + » : ajout au relâchement du doigt, le champ gardant le curseur
   // (tap.js, comme les suggestions). Sinon, clavier ouvert, le champ perdait
   // le curseur dès l'appui, la barre d'ajout bougeait et il fallait toucher
@@ -1322,7 +1329,7 @@ export function renderList(listId, onLeave) {
     submit.removeAttribute('aria-label');
   }
   // Ordinateur : champ d'ajout en haut de la liste (sous les outils)
-  const addbar = h('div', { class: pc ? 'pc-add' : 'addbar' }, suggestBox, addForm, scanner.inputs);
+  const addbar = h('div', { class: pc ? 'pc-add' : 'addbar' }, suggestBox, dateGuess.element, addForm, scanner.inputs);
   // Téléphone : la loupe ronde, en bas à droite : elle flotte au-dessus de
   // la barre d'ajout (décision du 11 novembre 2026), ou seule en bas en
   // lecture seule (pas de barre)
@@ -1360,6 +1367,7 @@ export function renderList(listId, onLeave) {
     loupeDock.hidden = typing;
   };
   input.addEventListener('input', drawSuggestions);
+  input.addEventListener('input', readDate);
   input.addEventListener('focus', () => {
     setTyping(true);
     drawSuggestions();
@@ -1633,12 +1641,17 @@ export function renderList(listId, onLeave) {
       }
       ({ name, quantity } = entries[0] ?? { name: '', quantity: '' });
     }
+    // Date comprise (un seul élément) : son nom sans ces mots, et son échéance
+    const due = !whole && guessesDates() ? readDate() : null;
+    if (due) name = due.name;
     if (!name) return;
     suggestBox.hidden = true;
     // Le champ est vidé juste avant l'ajout (pas si la fenêtre de choix du
     // rayon ou du magasin est fermée sans choisir)
-    const item = await addNamed(name, quantity ? { quantity } : {}, () => {
+    const extra = { ...(quantity ? { quantity } : {}), ...(due ? { dueDate: due.date, ...(due.time ? { dueTime: due.time } : {}) } : {}) };
+    const item = await addNamed(name, extra, () => {
       input.value = '';
+      dateGuess.reset();
       dictation.sync(); // « … seront ajoutés » s'en va avec le texte
     });
     // Toutes les listes : l'ajout se termine (plus de curseur dans le champ,
@@ -1687,6 +1700,7 @@ export function renderList(listId, onLeave) {
     if (!editable() || !view) return; // passée en lecture seule entre-temps
     const list = view.list;
     input.value = '';
+    dateGuess.reset();
     dictation.sync();
     let last = null;
     for (const [index, { name, quantity }] of entries.entries()) {

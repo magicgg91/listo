@@ -220,7 +220,8 @@ test('écran : la quantité n\'est lue que par quantityFor (courses seulement) ;
   // Un seul point de décision : l'écran n'appelle jamais readQuantity directement
   assert.doesNotMatch(list, /readQuantity/);
   assert.match(read('public/js/quantity.js'), /export function quantityFor\(list, text\) \{\s*if \(isShoppingList\(list\)\) return readQuantity\(text\);/);
-  assert.match(add, /const item = await addNamed\(name, quantity \? \{ quantity \} : \{\}, \(\) => \{/);
+  assert.match(add, /const extra = \{ \.\.\.\(quantity \? \{ quantity \} : \{\}\),/);
+  assert.match(add, /const item = await addNamed\(name, extra, \(\) => \{/);
   assert.match(add, /last = \(await createItem\(name, \{ \.\.\.places\[index\], \.\.\.\(quantity \? \{ quantity \} : \{\}\) \}\)\) \|\| last;/);
   // Le rayon (placeFor) est cherché avec le nom seul
   assert.match(add, /for \(const \[index, \{ name \}\] of entries\.entries\(\)\) \{\s*const key = normalizeItemName\(name\);/);

@@ -10,4 +10,9 @@ export default {
   // Champ de recherche (search-row.js)
   'ajout.recherche.fermer': 'Close search',
   'ajout.recherche.effacer': 'Clear search',
+
+  // Date comprise dans le texte (date-guess.js) : pastille et bouton ✕
+  'ajout.date.echeance': 'Due: {date}',
+  'ajout.date.ignorer': 'Ignore the date: keep “{words}” in the text',
+  'ajout.date.ignoree': 'Date ignored',
 };

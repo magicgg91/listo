@@ -1,4 +1,5 @@
-// Textes de public/js/bulk-add.js et public/js/search-row.js, en français.
+// Textes de public/js/bulk-add.js, public/js/search-row.js et
+// public/js/date-guess.js, en français.
 // Chaque nom commence par « ajout. ».
 
 export default {
@@ -10,4 +11,9 @@ export default {
   // Champ de recherche (search-row.js)
   'ajout.recherche.fermer': 'Fermer la recherche',
   'ajout.recherche.effacer': 'Effacer la saisie',
+
+  // Date comprise dans le texte (date-guess.js) : pastille et bouton ✕
+  'ajout.date.echeance': 'Échéance : {date}',
+  'ajout.date.ignorer': 'Ignorer la date : garder « {words} » dans le texte',
+  'ajout.date.ignoree': 'Date ignorée',
 };

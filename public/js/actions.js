@@ -43,7 +43,7 @@ export async function perform(operation, { hint } = {}) {
 // Ajoute un article. aisleId / storeId : choix explicite (y compris null,
 // « Sans rayon » / « Sans magasin ») ; absent, le serveur choisira le rayon ou
 // le magasin habituel, et le téléphone affiche en attendant sa prévision.
-export async function addItem({ listId, name, quantity, note, aisleId, storeId, ean, link, priceCents, parentId }) {
+export async function addItem({ listId, name, quantity, note, aisleId, storeId, ean, link, priceCents, parentId, dueDate, dueTime }) {
   const list = app.data.lists.get(listId);
   if (!list) return null;
   const itemId = uuid();
@@ -56,6 +56,9 @@ export async function addItem({ listId, name, quantity, note, aisleId, storeId, 
   if (link !== undefined) fields.link = link; // lien et prix (listes d'envies)
   if (priceCents !== undefined) fields.priceCents = priceCents;
   if (parentId) fields.parentId = parentId; // sous-tâche de cette tâche (subtasks.js)
+  // Échéance lue dans le texte (date-guess.js) : liste de tâches avec « Échéance »
+  if (dueDate) fields.dueDate = dueDate;
+  if (dueDate && dueTime) fields.dueTime = dueTime;
   const multi = isMultiList(list);
   const hint = {};
   if (multi && storeId === undefined) hint.storeId = usualStoreFor(app.data, list, name);

@@ -41,10 +41,15 @@ const PARENTS = {
   features: 'settings',
   help: 'settings',
   helpSection: 'settings',
-  admin: 'settings',
+  adminHome: 'settings',
+  admin: 'adminHome',
   adminAccount: 'admin',
   inbox: 'opening',
 };
+
+// Les pages de l'Administration (screens/admin.js, PAGES) : leur parent est
+// l'accueil de l'Administration
+export const ADMIN_PAGES = ['comptes', 'etiquettes', 'magasins', 'rayons', 'noms'];
 
 // Les écrans qui ont un parent (ceux qui dessinent une flèche « < »)
 export const PARENT_ROUTES = Object.keys(PARENTS);
@@ -57,8 +62,11 @@ export function parentOf(route, { opening = 'home' } = {}) {
   if (parent === 'opening') return { name: opening, params: {} };
   // (une carte, les réglages et les cartes supprimées d'un projet : ce projet)
   if (parent === 'project') return { name: 'project', params: { id: route.params?.id ?? '' } };
-  // (la page d'un compte : Administration, onglet « Comptes »)
+  // (la page d'un compte : Administration › Comptes)
   if (parent === 'admin') return { name: 'admin', params: { tab: 'comptes' } };
+  // (une adresse d'avant les pages, #/administration/connexion… : c'est
+  // l'accueil de l'Administration lui-même, son parent est Réglages)
+  if (route.name === 'admin' && !ADMIN_PAGES.includes(route.params?.tab)) return { name: 'settings', params: {} };
   return { name: parent, params: {} };
 }
 
@@ -88,6 +96,7 @@ const BACK_LABELS = {
   settings: 'navigation.retour.reglages',
   account: 'navigation.retour.compte',
   claudeConnections: 'navigation.retour.assistants',
+  adminHome: 'navigation.retour.administration',
   admin: 'navigation.retour.comptes',
   about: 'navigation.retour.aPropos',
 };

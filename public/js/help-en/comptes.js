@@ -12,14 +12,14 @@ export default {
           "“Username”: 2 to 50 characters (letters with no accents, numbers, . _ -);",
           "“Password”: at least 10 characters, then “Confirm password”.",
         ] },
-        "Then “Create Admin account”. This account then creates all the others. A new installation has no stores or aisles: the Admin creates them in “Administration”, “Shopping” tab ([[role-admin]]), or everyone creates them as they go, with “New store…” and “New aisle…”.",
+        "Then “Create Admin account”. This account then creates all the others. A new installation has no stores or aisles: the Admin creates them in “Administration”, “Stores” and “Aisles” ([[role-admin]]), or everyone creates them as they go, with “New store…” and “New aisle…”.",
       ],
     },
     {
       id: 'creer-comptes',
       title: "Creating the other accounts",
       blocks: [
-        "The Admin goes to Settings, “Administration”, “Accounts” tab, “Add account”.",
+        "The Admin goes to Settings, “Administration”, “Accounts”, “Add account”.",
         { ul: [
           "“Role”: “User”, “Guest” or “Admin” ([[roles-comptes]]);",
           "“Allowed features”: what the account can use, ticked according to the role (everything for a user, nothing for a guest) ([[roles-comptes]]);",
@@ -51,7 +51,7 @@ export default {
           "AI assistants only if the Admin allowed them ([[claude-connecter]]).",
         ] },
         { sub: "Allowed features" },
-        "On an account's page (Administration, “Accounts” tab, ⋮ button), under “Role”, the Admin ticks what the person can use. The tick allows; the person then enables the feature in Settings, “Features” ([[echeances]]). Unticked, the feature disappears from their screens and Listo refuses it; nothing is erased, everything comes back if you tick it again.",
+        "On an account's page (Administration › Accounts, ⋮ button), under “Role”, the Admin ticks what the person can use. The tick allows; the person then enables the feature in Settings, “Features” ([[echeances]]). Unticked, the feature disappears from their screens and Listo refuses it; nothing is erased, everything comes back if you tick it again.",
         { ul: [
           "“Lists”: for a guest only, first (a user and an Admin always have lists, without a tick). Without it, the guest sees nothing of lists: no “Lists”, no “To give”, none of the lists shared with them (they stay for the other members), and the “Agenda” only if a project they see has the “Due dates” option on ([[projets-echeances]]). No list can be shared with them: “Doesn't use lists” under their name.",
           "“Notes” and “Projects”: for a user, ticked at first; they enable them themselves. For a guest, nothing is ticked at first; a ticked feature (“Lists”, “Notes” or “Projects”) is enabled for them right away, and they can disable it later.",
@@ -64,7 +64,7 @@ export default {
         ] },
         { sub: "Changing an account's role" },
         { ul: [
-          "Administration, “Accounts” tab, the account's ⋮ button: its page opens (on a computer, to the right of the list). Tap “User”, “Guest” or “Admin”.",
+          "Administration › Accounts, the account's ⋮ button: its page opens (on a computer, to the right of the list). Tap “User”, “Guest” or “Admin”.",
           "From “User” to “Guest”: a confirmation says what changes, and what they keep (their allowed and enabled features don't change, lists included: untick what's needed afterwards). What's already shared with the person stays shared, except appointments: their appointments are then seen by them only, even those they had shared (nothing is erased: back as a user, their shares come back); their public links are stopped. Not possible while a wish list is meant for them.",
           "From “Guest” to “User”: a confirmation says they'll be visible to the whole family again, and will see all the accounts.",
           "A guest doesn't become an Admin directly, nor an Admin a guest: go through “User” first. Nobody changes their own role, and there's always at least one active Admin.",
@@ -141,7 +141,7 @@ export default {
         "If the server offers it, the sign-in screen also shows “Sign in with …”, followed by the name chosen by the Admin (Authelia, Authentik, Pocket ID…; “SSO” if they didn't choose one). Tap it and sign in with that provider: you come back to Listo, signed in. Your account with the provider opens the Listo account that has the same username. If your account has a Listo password, the very first time, Listo also asks for it (“Link your account” screen): it proves that this account is really yours; after that, never again. An “… only” account (see below) is linked directly. Your Listo username and password still work. If the Admin had given you a temporary password, it's erased the first time you sign in through the provider.",
         "When you're signed in through the provider, “My account” says so (“Signed in with …”): your password and two-factor authentication are changed with the provider, not in Listo. Authorizing an AI assistant is then also confirmed with the provider ([[claude-connecter]]).",
         "The Admin can reserve your account for the provider: “… only”. You then get in only with “Sign in with …”; with your Listo password, even the right one, the screen answers “This account signs in with” followed by the provider's name, and doesn't sign you in. “My account” has neither “Password” nor “Two-factor authentication”. If the provider is down, ask the Admin ([[sso-serveur]]).",
-        "No Listo account yet: “Your account request has been sent to the Admin”. The Admin sees it in Settings, “Administration” (badge), “Accounts” tab, “Account request” section: “Accept”, or “Decline”. When accepting, they choose “New account” (they can correct the username and name, and choose the role) or “Existing account”: if you already have a Listo account under a different username than at the provider, they link the request to that account instead of creating a second one; the account keeps its role, its password and everything in it. For their own Admin account, the Admin types their Listo password; for another Admin's account, the link waits and that Admin confirms it with their Listo password the next time they sign in through the provider (“Link your account” screen); until then nothing is opened, and the Admin can cancel it. Once the request is accepted, sign in again through the provider. A declined request can't be made again for 30 days.",
+        "No Listo account yet: “Your account request has been sent to the Admin”. The Admin sees it in Settings, “Administration” (badge), “Accounts”, “Account request” section: “Accept”, or “Decline”. When accepting, they choose “New account” (they can correct the username and name, and choose the role) or “Existing account”: if you already have a Listo account under a different username than at the provider, they link the request to that account instead of creating a second one; the account keeps its role, its password and everything in it. For their own Admin account, the Admin types their Listo password; for another Admin's account, the link waits and that Admin confirms it with their Listo password the next time they sign in through the provider (“Link your account” screen); until then nothing is opened, and the Admin can cancel it. Once the request is accepted, sign in again through the provider. A declined request can't be made again for 30 days.",
       ],
     },
   ],

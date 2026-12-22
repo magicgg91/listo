@@ -2887,19 +2887,14 @@ span.nf-task__box::after { display: none; }
 /* 16.73 Administration › Connexion (9 décembre 2026, maquettes validées,
    carte « Administration : régler la connexion par fournisseur d'identité ») :
    formulaire de la connexion par un fournisseur d'identité ; deux colonnes
-   sur ordinateur (réglages à gauche, adresse de retour, test et connexion
-   par mot de passe à droite) ; verrou « Réglé dans le compose » ;
-   Enregistrer et Tester côte à côte, à droite, sur ordinateur. */
-.oidc-form { padding: 16px var(--space-2) 24px; }
+   sur ordinateur jusqu'au 22 décembre 2026 ; depuis, une colonne dans son
+   bloc repliable (17.01) ; verrou « Réglé dans le compose » ; Tester et
+   Enregistrer au bas du bloc. */
+.oidc-form { display: flex; flex-direction: column; gap: var(--space-2); }
 .oidc-col { display: flex; flex-direction: column; gap: var(--space-2); }
 .oidc-col[hidden] { display: none; }
 .oidc-lock { display: flex; align-items: center; gap: 6px; }
 .secret__value.oidc-url { font: 500 var(--text-sm) var(--font-mono); letter-spacing: 0; user-select: all; }
-.app--pc .oidc-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 40px; align-items: start; padding: 16px 0 24px; }
-.app--pc .oidc-form--off { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
-.app--pc .oidc-col--side { padding-top: 34px; }
-.app--pc .footer.oidc-footer { flex-direction: row-reverse; justify-content: flex-start; }
-.app--pc .footer.oidc-footer .btn--block { width: auto; min-width: 160px; }
 
 /* 16.74 « Quoi de neuf » (10 décembre 2026, décisions du propriétaire,
    carte « Journal des versions « Quoi de neuf » à chaque mise à jour ») :
@@ -3275,14 +3270,11 @@ span.nf-task__box::after { display: none; }
    propriétaire : le nom de navigateur présenté aux boutiques se règle dans
    l'administration) : champ sur trois lignes en police à chasse fixe (un
    nom de navigateur est long, coupé n'importe où), deux petits boutons
-   dessous ; sur ordinateur, une colonne de 640 px et « Enregistrer » à
-   droite, comme l'onglet « Connexion ». */
-.price-admin { padding: 16px var(--space-2) 24px; }
+   dessous ; depuis le 22 décembre 2026, dans son bloc repliable (17.01),
+   « Enregistrer » au bas du bloc. */
+.price-admin { display: flex; flex-direction: column; gap: var(--space-2); }
 .price-agent { font: 500 var(--text-sm) var(--font-mono); letter-spacing: 0; word-break: break-all; }
 .price-admin__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.app--pc .price-admin { max-width: 640px; padding: 16px 0 24px; }
-.app--pc .footer.price-admin-footer { flex-direction: row-reverse; justify-content: flex-start; }
-.app--pc .footer.price-admin-footer .btn--block { width: auto; min-width: 160px; }
 
 /* 16.94 Fiche d'un élément en fenêtre au centre (16 décembre 2026,
    maquettes design/fenetre-centrale/, version B) : sur ordinateur, la fiche
@@ -3417,8 +3409,29 @@ span.nf-task__box::after { display: none; }
 .agenda-feed__meta { margin: 0 var(--space-2); font-size: 13px; }
 .agenda-feed__text { margin: 0 var(--space-2); font-size: 13px; line-height: 1.4; }
 .agenda-feed__more { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); }
-/* Administration › Agenda (admin-agenda.js) : l'interrupteur de
-   l'abonnement, mêmes marges que « Suivi des prix » (16.93) ; sur
-   ordinateur, une colonne de 640 px. */
-.agenda-admin { padding: 16px var(--space-2) 24px; }
-.app--pc .agenda-admin { max-width: 640px; padding: 16px 0 24px; }
+
+/* 17.01 Administration sans onglets (22 décembre 2026, maquette validée
+   design/admin-refonte) : l'accueil de l'Administration est une page de
+   lignes (.group, .row) en trois groupes (Foyer, Courses, Serveur), une
+   colonne de 720 px sur ordinateur. Bloc repliable du groupe « Serveur » :
+   l'en-tête .admin-fold__head est un vrai bouton .row (aria-expanded,
+   aria-controls), chevron vers le bas retourné quand il est ouvert ET fond
+   plus marqué (jamais la couleur seule) ; le contenu .admin-fold__body
+   sous lui, dans le même groupe ; ses boutons à droite (.admin-fold__save).
+   Interrupteur « Activer » d'un bloc : .admin-fold__switch. La pastille des
+   demandes de compte (.news-badge) se pose dans sa ligne. */
+.admin-home { padding-bottom: var(--space-4); }
+.app--pc .admin-home { max-width: 720px; }
+.admin-home .row > .switch { flex: none; }
+.admin-home .row > .news-badge { position: static; flex: none; border: 0; }
+.admin-fold__chev { flex: none; transition: transform var(--dur-fast) var(--ease); }
+.admin-fold__head[aria-expanded="true"] { background: var(--color-neutral-soft); }
+.admin-fold__head[aria-expanded="true"] .admin-fold__chev { transform: rotate(180deg); }
+.admin-fold__head[aria-expanded="true"] .row__icon { background: var(--color-surface); }
+.admin-fold__head:active { background: var(--color-neutral-soft); }
+.admin-fold__body { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); }
+.admin-fold__body[hidden] { display: none; }
+.admin-fold__body:last-child { border-bottom: 0; }
+.admin-fold__save { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1); }
+.admin-fold__save:empty { display: none; }
+.admin-fold__switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--tap); font-weight: 600; }

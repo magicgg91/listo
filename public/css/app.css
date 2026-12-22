@@ -282,8 +282,8 @@ html[data-keyboard] .toast--low { bottom: var(--space-3); }
 /* Le champ d'ajout a déjà son propre cadre bleu quand il est actif : pas de
    second contour autour du texte */
 .app .addbar__input:focus-visible { outline: none; }
-/* Onglets de l'Administration : une navigation (aria-current="page", voir
-   admin.js), même aspect que l'onglet choisi du kit (.tab[aria-selected]) */
+/* Onglet choisi d'une navigation (aria-current="page"), même aspect que
+   l'onglet choisi du kit (.tab[aria-selected]) */
 .tab[aria-current="page"] { border-bottom-color: var(--color-accent); color: var(--color-text); }
 /* « Aller au contenu » (ordinateur, app.js) : hors de l'écran tant qu'il n'a
    pas le focus clavier, puis en haut à gauche, par-dessus le menu */
@@ -491,18 +491,18 @@ html[data-keyboard] .toast--low { bottom: var(--space-3); }
 .list-card__people { display: flex; flex: none; align-items: center; gap: 6px; }
 .list-card__link { display: inline-flex; color: var(--color-text-2); }
 
-/* Onglets de l'Administration : si la place manque (petit écran, texte
-   agrandi), la barre défile de côté au lieu de déborder de l'écran ; aucun
-   libellé n'est coupé. L'onglet actif est ramené en vue (admin.js). */
+/* Onglets (Corbeille, réglages d'un projet) : si la place manque (petit
+   écran, texte agrandi), la barre défile de côté au lieu de déborder de
+   l'écran ; aucun libellé n'est coupé. */
 .tabs { overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab { flex: 1 0 auto; white-space: nowrap; }
 /* Très petit écran (320 px, ou zoom à 400 % sur ordinateur ; audit
-   A11Y-02) : onglets plus serrés et texte un cran plus petit, pour que les
-   onglets de l'Administration tiennent sans défiler (le défilement
+   A11Y-02) : onglets plus serrés et texte un cran plus petit, pour qu'ils
+   tiennent sans défiler (le défilement
    reste possible avec un texte agrandi) */
 @media (max-width: 359px) {
-  .tabs:not(.tabs--sub) .tab { padding: 0 2px; font-size: var(--text-sm); }
+  .tabs .tab { padding: 0 2px; font-size: var(--text-sm); }
 }
 /* Corbeille (trash-page.js, 24 novembre 2026) : les onglets de
    l'Administration, deux de même largeur quel que soit leur nombre
@@ -510,12 +510,6 @@ html[data-keyboard] .toast--low { bottom: var(--space-3); }
    trait */
 .trash-tabs .tab { flex: 1 1 0; }
 .trash-tabs + .body--flush { padding-top: var(--space-2); }
-
-/* Administration, onglet « Courses » : choix Magasins / Rayons / Articles,
-   même composant que les onglets (.tabs, .tab), en plus petit ; 44 px de
-   haut, le choix actif souligné ET plus foncé (jamais la couleur seule) */
-.tabs--sub { padding: 0 var(--space-2); }
-.tabs--sub .tab { min-height: var(--tap-min); font-size: var(--text-sm); }
 
 /* Page « Aide » (help.js) : le guide numéroté. Chapitres repliables (même
    composant que les groupes d'une liste), sections en cartes ; « Qui peut

@@ -446,7 +446,7 @@ To change a setting, add a `- NAME=value` line under `environment:`, then `docke
 | `LISTO_MCP` | not set: off | `on` turns on access for AI assistants, for example Claude ([9.17 Turn on access on the server](#mcp-serveur)). Any other value: off. |
 | `LISTO_MCP_SITES` | not set: all AI assistants | Optional: websites of the AI assistants that are accepted, separated by commas (for example `claude.ai,claude.com`), on top of apps on the computer (`localhost`). Not set: any AI assistant that follows the standard can ask for access, always after your approval ([9.17 Turn on access on the server](#mcp-serveur)). A badly written value (`https://`, path, port, IP address, `*`): Listo doesn't start and explains why in `docker logs`. |
 | `LISTO_PUSH` | not set: off | `on` turns on notifications ([6.8 Turning the feature on on the server](#notif-serveur)); keys created in `secrets/vapid.json`. Any other value: off. |
-| `LISTO_OIDC` | not set: off | `on` turns on sign-in with an OpenID Connect identity provider ([3.10 Sign-in with an identity provider (optional)](#sso-serveur)); also requires `LISTO_OIDC_ISSUER` and the `secrets/oidc-client-secret` file. Any other value: off. When it's not set, the Admin can set it in Settings › Administration › “Sign-in”; when it's written here, it's locked there, like the next three. |
+| `LISTO_OIDC` | not set: off | `on` turns on sign-in with an OpenID Connect identity provider ([3.10 Sign-in with an identity provider (optional)](#sso-serveur)); also requires `LISTO_OIDC_ISSUER` and the `secrets/oidc-client-secret` file. Any other value: off. When it's not set, the Admin can set it in Settings › Administration › “Sign-in with an identity provider”; when it's written here, it's locked there, like the next three. |
 | `LISTO_OIDC_ISSUER` | not set | Address of the identity provider (its ‘issuer’), starting with `https://` (for example `https://auth.exemple.fr`). |
 | `LISTO_OIDC_CLIENT_ID` | not set: `listo` | Listo's ID at the identity provider (`client_id`). |
 | `LISTO_OIDC_NAME` | not set: `SSO` | Provider name shown on screen, for example `Authelia`: the “Sign in with …” button, “My account”, Administration (30 characters at most). |
@@ -566,7 +566,7 @@ The nightly copy contains neither the photos (`data/photos/` for items, `data/ca
 With an identity provider at home (Authelia, Authentik or Pocket ID, for example: any provider that follows the OpenID Connect standard), everyone can sign in to Listo with their account at that provider (the “Sign in with …” button), in addition to the Listo username and password, which still work. Off by default; without it, there's no button and the `/oidc/…` addresses answer 404.
 
 1. At the provider, create a client (sometimes called an ‘application’) for Listo: confidential (with a client secret), redirect address `https://listo.exemple.fr/oidc/retour` (Listo's address followed by `/oidc/retour`), scopes `openid` and `profile`, PKCE with `S256`, client secret sent in the header (`client_secret_basic`). Write down its ID (`client_id`) and its plain-text client secret.
-2. In Listo, with an Admin account: Settings › Administration › “Sign-in”. Turn on “Sign-in with an identity provider”, then fill in the provider's address (its ‘issuer’, with `https://`), the client ID (`listo` to start with), the client secret and the button name (“SSO” to start with, 30 characters at most). The redirect address to give the provider is shown, with “Copy”. “Test” checks that Listo reaches the provider and reads its keys. “Save” asks for your Listo password (and your two-factor code if you turned it on), or for a new confirmation at the provider if you signed in through it. The setting applies right away, without a restart.
+2. In Listo, with an Admin account: Settings › Administration, “Server” group: expand “Sign-in with an identity provider”, tap the “Enable” switch, then fill in the provider's address (its ‘issuer’, with `https://`), the client ID (`listo` to start with), the client secret and the button name (“SSO” to start with, 30 characters at most). The redirect address to give the provider is shown, with “Copy”. “Test” checks that Listo reaches the provider and reads its keys. “Save” asks for your Listo password (and your two-factor code if you turned it on), or for a new confirmation at the provider if you signed in through it. The setting applies right away, without a restart.
 
 The client secret typed in the screen is kept in `secrets/oidc-client-secret` on the server, never in the database or on the device, and is never shown again: “Replace” puts in another one. Keep a copy of it with the secret key ([3.7 Keep the secret key safe](#cle)).
 
@@ -625,13 +625,13 @@ The very first time Listo is opened, the “Welcome to Listo” screen asks for:
 - “Username”: 2 to 50 characters (letters with no accents, numbers, . \_ -);
 - “Password”: at least 10 characters, then “Confirm password”.
 
-Then “Create Admin account”. This account then creates all the others. A new installation has no stores or aisles: the Admin creates them in “Administration”, “Shopping” tab ([8.1 Admin](#role-admin)), or everyone creates them as they go, with “New store…” and “New aisle…”.
+Then “Create Admin account”. This account then creates all the others. A new installation has no stores or aisles: the Admin creates them in “Administration”, “Stores” and “Aisles” ([8.1 Admin](#role-admin)), or everyone creates them as they go, with “New store…” and “New aisle…”.
 
 <a id="creer-comptes"></a>
 
 ### 4.2 Creating the other accounts
 
-The Admin goes to Settings, “Administration”, “Accounts” tab, “Add account”.
+The Admin goes to Settings, “Administration”, “Accounts”, “Add account”.
 
 - “Role”: “User”, “Guest” or “Admin” ([4.3 Account roles: Admin, User, Guest](#roles-comptes));
 - “Allowed features”: what the account can use, ticked according to the role (everything for a user, nothing for a guest) ([4.3 Account roles: Admin, User, Guest](#roles-comptes));
@@ -665,7 +665,7 @@ On their account, a guest sees the “Guest” badge (Settings, “My account”
 
 **Allowed features**
 
-On an account's page (Administration, “Accounts” tab, ⋮ button), under “Role”, the Admin ticks what the person can use. The tick allows; the person then enables the feature in Settings, “Features” ([5.14 Getting around: Home, Agenda](#echeances)). Unticked, the feature disappears from their screens and Listo refuses it; nothing is erased, everything comes back if you tick it again.
+On an account's page (Administration › Accounts, ⋮ button), under “Role”, the Admin ticks what the person can use. The tick allows; the person then enables the feature in Settings, “Features” ([5.14 Getting around: Home, Agenda](#echeances)). Unticked, the feature disappears from their screens and Listo refuses it; nothing is erased, everything comes back if you tick it again.
 
 - “Lists”: for a guest only, first (a user and an Admin always have lists, without a tick). Without it, the guest sees nothing of lists: no “Lists”, no “To give”, none of the lists shared with them (they stay for the other members), and the “Agenda” only if a project they see has the “Due dates” option on ([7.8 A project's cards in the “Agenda”](#projets-echeances)). No list can be shared with them: “Doesn't use lists” under their name.
 - “Notes” and “Projects”: for a user, ticked at first; they enable them themselves. For a guest, nothing is ticked at first; a ticked feature (“Lists”, “Notes” or “Projects”) is enabled for them right away, and they can disable it later.
@@ -678,7 +678,7 @@ On an account's page (Administration, “Accounts” tab, ⋮ button), under “
 
 **Changing an account's role**
 
-- Administration, “Accounts” tab, the account's ⋮ button: its page opens (on a computer, to the right of the list). Tap “User”, “Guest” or “Admin”.
+- Administration › Accounts, the account's ⋮ button: its page opens (on a computer, to the right of the list). Tap “User”, “Guest” or “Admin”.
 - From “User” to “Guest”: a confirmation says what changes, and what they keep (their allowed and enabled features don't change, lists included: untick what's needed afterwards). What's already shared with the person stays shared, except appointments: their appointments are then seen by them only, even those they had shared (nothing is erased: back as a user, their shares come back); their public links are stopped. Not possible while a wish list is meant for them.
 - From “Guest” to “User”: a confirmation says they'll be visible to the whole family again, and will see all the accounts.
 - A guest doesn't become an Admin directly, nor an Admin a guest: go through “User” first. Nobody changes their own role, and there's always at least one active Admin.
@@ -759,7 +759,7 @@ When you're signed in through the provider, “My account” says so (“Signed 
 
 The Admin can reserve your account for the provider: “… only”. You then get in only with “Sign in with …”; with your Listo password, even the right one, the screen answers “This account signs in with” followed by the provider's name, and doesn't sign you in. “My account” has neither “Password” nor “Two-factor authentication”. If the provider is down, ask the Admin ([3.10 Sign-in with an identity provider (optional)](#sso-serveur)).
 
-No Listo account yet: “Your account request has been sent to the Admin”. The Admin sees it in Settings, “Administration” (badge), “Accounts” tab, “Account request” section: “Accept”, or “Decline”. When accepting, they choose “New account” (they can correct the username and name, and choose the role) or “Existing account”: if you already have a Listo account under a different username than at the provider, they link the request to that account instead of creating a second one; the account keeps its role, its password and everything in it. For their own Admin account, the Admin types their Listo password; for another Admin's account, the link waits and that Admin confirms it with their Listo password the next time they sign in through the provider (“Link your account” screen); until then nothing is opened, and the Admin can cancel it. Once the request is accepted, sign in again through the provider. A declined request can't be made again for 30 days.
+No Listo account yet: “Your account request has been sent to the Admin”. The Admin sees it in Settings, “Administration” (badge), “Accounts”, “Account request” section: “Accept”, or “Decline”. When accepting, they choose “New account” (they can correct the username and name, and choose the role) or “Existing account”: if you already have a Listo account under a different username than at the provider, they link the request to that account instead of creating a second one; the account keeps its role, its password and everything in it. For their own Admin account, the Admin types their Listo password; for another Admin's account, the link waits and that Admin confirms it with their Listo password the next time they sign in through the provider (“Link your account” screen); until then nothing is opened, and the Admin can cancel it. Once the request is accepted, sign in again through the provider. A declined request can't be made again for 30 days.
 
 <a id="quotidien"></a>
 
@@ -1060,7 +1060,7 @@ Your appointments can go into the calendar of your phone or computer (Apple, Goo
 
 **Calendar subscription**
 
-Rather than a copy, a secret address that the calendar of your phone or computer reloads on its own: it then follows your “Agenda” without you exporting again. Only if the Admin enabled it (Administration, “Agenda” tab, [8.1 Admin](#role-admin)).
+Rather than a copy, a secret address that the calendar of your phone or computer reloads on its own: it then follows your “Agenda” without you exporting again. Only if the Admin enabled it (Administration, “Calendar subscription”, [8.1 Admin](#role-admin)).
 
 - “Subscribe from a calendar”, at the very bottom of the “List” view of the “Agenda” (on a computer, the “Subscribe” button next to “Import”), then “Create the address”.
 - “Subscribe on this device” opens the calendar of the phone or computer, which offers to subscribe (iPhone, Mac, Outlook…). Elsewhere, “Copy the address”, then paste it into the calendar: in Google Calendar on a computer, ‘Other calendars’, ‘+’, ‘From URL’.
@@ -1135,7 +1135,7 @@ A label sorts a note: ‘Recipes’, ‘Holidays’, ‘Home’… Labels are sh
 - Creating a label: type its name in the field of the same window. If that name already exists, Listo offers it instead of creating a second one; otherwise, choose one of eight colors, then “Create”. Creating needs a connection (30 characters at most).
 - A note's labels are the same for everyone who sees it. The owner and “Can edit” change them; “Read only” only sees them. Changing labels is quiet: nothing new and no notification for the others, and the note does not show ‘Edited by Léa’.
 - On the “Notes” screen, a note's labels are at the bottom of its card, to the left of the people's badges. Above the cards, “All” and the labels of your notes act as a filter: tap one to see only its notes (the choice is kept on this device, and combines with the search).
-- Only the Admin renames, recolors or deletes a label (Settings, “Administration”, “Labels” tab: [8.1 Admin](#role-admin)). A note's public page never shows its labels.
+- Only the Admin renames, recolors or deletes a label (Settings, “Administration”, “Note labels”: [8.1 Admin](#role-admin)). A note's public page never shows its labels.
 
 **Two people at the same time**
 
@@ -1655,9 +1655,9 @@ Contributor: an account with the “Can edit” permission on the list. Read onl
 
 ### 8.1 Admin
 
-Settings, “Administration” (visible only to an Admin).
+Settings, “Administration” (visible only to an Admin): three groups, “Household”, “Shopping” and “Server”. Each row of “Household” and “Shopping” opens its page and says how many there are; “Server” is set right there.
 
-**“Accounts” tab**
+**“Accounts” page**
 
 - “Add account” ([4.2 Creating the other accounts](#creer-comptes)).
 - The accounts: Admin and Users first, then the guests under “Guests”, with the “Discreet” badge. Under the name: the role, then what is open to a guest (for example “Projects”, or “Lists, Projects”) or removed from a user (for example “no projects”), otherwise the two-factor authentication status; and “… only” for an account that signs in with the identity provider only.
@@ -1666,32 +1666,32 @@ Settings, “Administration” (visible only to an Admin).
 - Sensitive actions: creating an account, accepting or linking an account request, changing a role, resetting a password or two-factor authentication, unlinking an account from the provider, changing its “Sign-in”, deleting an account. Listo first asks “Confirm that it's you”: your password (and your code), or, signed in with the identity provider, “Confirm with …” at the provider. The confirmation lasts 5 minutes on this device: the next actions go through without asking again.
 - “Sign-in” (only with an identity provider, [3.10 Sign-in with an identity provider (optional)](#sso-serveur)): “Password or …” (the default) or “… only” (…: the provider's name). Switching to “… only” asks for confirmation and signs out their devices signed in with a password right away; “Reset password” goes away. For an “… only” account that has never signed in through the provider, the page says so: the person will need to use the same username there. The choice is greyed out, with its reason, for your own account (another Admin changes it), for the last Admin who signs in with a password (they keep it, to get in if the provider is down), and when password sign-in is disabled on the server (`LISTO_LOCAL_LOGIN=off`: everyone is already “… only”).
 
-**“Shopping” tab**
+**“Stores”, “Aisles” and “Items” pages**
 
 - “Stores”: add a “Single” store or a “Multi” store (which groups other stores), rename, disable, delete if it has never been used.
 - “Aisles”: grouped by store, “All stores” first. Add (choosing its store), rename, change the store, disable, delete if it has never been used. Two stores can each have an aisle with the same name; an “All stores” aisle has a name of its own. An aisle only goes to a store if no list from another store, or without a store, uses it.
 - “Items”: the memory of names typed in shopping lists. “Correct” changes a name everywhere, “Change aisle” changes the usual aisle, “Remove” takes it out of the suggestions.
 
-**“Labels” tab**
+**“Note labels” page**
 
 - Note labels, shared by the whole household ([5.16 Notes](#notes)), each marked “In use” (on at least one note) or “Not used”: never how many notes, nor which ones. It stays there even if you disabled notes for yourself.
 - The pencil renames the label and changes its color; a name already taken by another label (ignoring capitals and accents) is refused.
 - The trash can deletes the label, after confirmation: it is removed from its notes, without touching the notes.
 - Labels are created from a note, by any account.
 
-**“Sign-in” tab**
+**“Sign-in with an identity provider” block**
 
 - Sign-in with an identity provider (Authelia, Authentik, Pocket ID…): turning it on, its address, the client ID and secret, the button name; when it's off, only the switch is shown. Step by step: [3.10 Sign-in with an identity provider (optional)](#sso-serveur).
 - “Test” checks that Listo reaches the provider; “Save” asks you to confirm: your Listo password (and your code), or the provider if you signed in through it.
 - A setting written in the compose is locked there. Password sign-in can only be turned off in the compose (`LISTO_LOCAL_LOGIN=off`).
 
-**“Price tracking” tab**
+**“Price tracking” block**
 
 - “Browser name”: the name Listo shows shops when it reads a wish's page, for every wish list that tracks prices and for every site ([8.6 Owner: track prices](#suivi-prix)). Empty, it's Listo's default name, an ordinary Chrome browser.
-- A shop refuses the page (“Price not found yet”)? Open this tab from the browser you usually use, tap “Use this device's”, then “Save”: shops then see your own browser's name. Applies from the next reading, without restarting.
+- A shop refuses the page (“Price not found yet”)? Open this block from the browser you usually use, tap “Use this device's”, then “Save”: shops then see your own browser's name. Applies from the next reading, without restarting.
 - “Default name” empties the field; “Save” then goes back to Listo's name. One line of 8 to 200 plain characters.
 
-**“Agenda” tab**
+**“Calendar subscription” row**
 
 - “Calendar subscription”: each account that uses the “Agenda” can create a secret address that the calendar of its phone or computer reloads on its own ([5.15 Appointments](#rendez-vous)). Disabled at first; the switch applies right away, for every account.
 - When disabled, addresses already created answer “not found” and the button disappears from the “Agenda”; they work again if you enable it again. To stop just one, the person uses “New address” or “Remove the address”.
@@ -1764,7 +1764,7 @@ In a wish list, Listo can read a wish's price on its link's page by itself, keep
 - To enable it: “Edit list”, in the options for wishes, “Track prices” switch. Only the owner can. Below it, “Check the price” sets how often: every 6 to 48 hours, or every 1 to 30 days (12 hours at first). The price is also checked when you add or change a link.
 - First reading: the wish's sheet shows “Price found on the page”, with where it comes from (the product details, the page's tags…). “Use this price” puts it in “Approximate price” and follows it from then on; “No thanks” keeps your price, typed by hand, but Listo keeps recording the curve. Check that it's the right item.
 - Then the “Tracked price” card under the price shows the latest change (‘↓ −€5.00 on Nov 20’, the arrow and the sign, never the color alone), when and on which site it was checked, and a small curve. “History” opens the full curve and the list of changes; only price changes are kept. The icon with turning arrows, at the end of the “Approximate price” field, reads the page again right away, whatever the site and at any time, even before the first price (for those who can edit the list, online, 20 times an hour at most).
-- “Price not found yet”: the site didn't let Listo read the page, or the page gives no clear price in Listo's currency. Listo tries again at the next check; “Try again” does it right away. Meanwhile, type the price yourself. Some big sites (Amazon…) sometimes refuse automatic readings: the Admin can then show shops their own browser's name (Administration, “Price tracking” tab, [8.1 Admin](#role-admin)); beyond that, it's up to them, not Listo.
+- “Price not found yet”: the site didn't let Listo read the page, or the page gives no clear price in Listo's currency. Listo tries again at the next check; “Try again” does it right away. Meanwhile, type the price yourself. Some big sites (Amazon…) sometimes refuse automatic readings: the Admin can then show shops their own browser's name (Administration, “Price tracking”, [8.1 Admin](#role-admin)); beyond that, it's up to them, not Listo.
 - “Type the price yourself”: the site is protected against all automatic readings (Darty, for example, which asks you to prove you're not a robot). Listo can't read the price there and doesn't try to get past this protection: type the price in “Approximate price”. Listo still checks again at the list's frequency, in case the site changes.
 - In the list, a wish whose price dropped less than 7 days ago carries a green ‘↓ −€5.00’ chip.
 - “Tell me when it drops” is set for you alone, without changing anything for the others: for the whole list, in its ⋮ menu (“Stop price drop alerts” or “Alert me to price drops”); for one wish, in its sheet (“Same as the list”, “Yes” or “No”). At first every member is told, the recipient included: a price is not a reservation. Disabling the “Price drops” notification kind stops it all ([6.3 What you get, and when](#notif-recevoir)).
@@ -2083,7 +2083,7 @@ Only ask the assistant to change an item, a note, a card or an appointment yours
 - The assistant refuses to write: the connection is “Read only”, or you only have the “Read only” right on this list.
 - Nothing works anymore: the connection may have been cut (password changed, “Disconnect”). See “AI assistants” ([9.12 See, edit and disconnect an AI assistant](#claude-connexions)).
 - Listo shows a page saying the authorization request is invalid: the assistant's request couldn't be verified (return address refused, incomplete request), or its website isn't accepted by the server ([9.17 Turn on access on the server](#mcp-serveur)). Start the connection again from the assistant; if it happens again, tell the person who runs the server.
-- The assistant says an aisle or a store is unknown: it doesn't exist, it's disabled, or this list doesn't offer it (an aisle from another store, or a store in a “Multi” list). Nothing was added; the assistant should list the valid aisles or stores for you. Choose one, or ask the Admin to create it (Settings, “Administration”, “Shopping” tab).
+- The assistant says an aisle or a store is unknown: it doesn't exist, it's disabled, or this list doesn't offer it (an aisle from another store, or a store in a “Multi” list). Nothing was added; the assistant should list the valid aisles or stores for you. Choose one, or ask the Admin to create it (Settings, “Administration”, “Stores” or “Aisles”).
 - The assistant says a store can't be chosen in this list: in a list with a “Single” store, the store is the list's own; you choose the aisle. The aisle, for its part, can't be chosen in a “Multi” list.
 
 <a id="claude-activation"></a>
@@ -2251,7 +2251,7 @@ docker build --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t listo .
 
 ### 10.11 A typo keeps coming back in the suggestions
 
-The Admin: Settings, “Administration”, “Shopping” tab, “Items”. Search for the name and “Correct”: Listo says how many items and in how many shopping lists it will be corrected, then corrects it everywhere (if it already exists, the two are merged). “Remove” only takes it out of the suggestions, without touching the lists. A corrected or removed name can come back if someone types it again.
+The Admin: Settings, “Administration”, “Items”. Search for the name and “Correct”: Listo says how many items and in how many shopping lists it will be corrected, then corrects it everywhere (if it already exists, the two are merged). “Remove” only takes it out of the suggestions, without touching the lists. A corrected or removed name can come back if someone types it again.
 
 <a id="faq-orphelin"></a>
 

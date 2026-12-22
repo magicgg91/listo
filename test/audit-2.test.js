@@ -58,7 +58,7 @@ test('A11Y-05 : la touche affichée (keycap) est cachée aux lecteurs d\'écran,
 
 test('A11Y-02 : sous 360 px, les onglets se resserrent au lieu de déborder', () => {
   const css = read('public/css/app.css');
-  assert.match(css, /@media \(max-width: 359px\) \{\n  \.tabs:not\(\.tabs--sub\) \.tab \{ padding: 0 2px; font-size: var\(--text-sm\); \}\n\}/);
+  assert.match(css, /@media \(max-width: 359px\) \{\n  \.tabs \.tab \{ padding: 0 2px; font-size: var\(--text-sm\); \}\n\}/);
 });
 
 test('PERF-05 : rappels et historique lus par leurs index (migration 66) ; synchronisation préparée une seule fois', () => {

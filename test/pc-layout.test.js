@@ -312,7 +312,7 @@ test('Réglages (ordinateur) : même rangement que sur le téléphone ; carte «
   assert.match(phone, /h\('div', \{ class: 'group' \}, helpRow\(\), aboutRow\(isAdmin\)\)/);
   // (pastille : demandes de compte en attente, connexion avec Authelia)
   assert.equal(fr['reglages.administration'], 'Administration');
-  assert.match(settings, /isAdmin \? row\(\{ iconName: 'shield', title: t\('reglages\.administration'\), end: app\.user\.accountRequests \? \[requestsBadge\(app\.user\.accountRequests\), icon\('chev-r'\)\] : undefined, onClick: \(\) => navigate\('admin', \{ tab: 'comptes' \}\) \}\) : null,/);
+  assert.match(settings, /isAdmin \? row\(\{ iconName: 'shield', title: t\('reglages\.administration'\), end: app\.user\.accountRequests \? \[requestsBadge\(app\.user\.accountRequests\), icon\('chev-r'\)\] : undefined, onClick: \(\) => navigate\('adminHome'\) \}\) : null,/);
   assert.doesNotMatch(settings, /Guide d\\'utilisation|Visible seulement pour les comptes Admin|pc-settings__hint/);
   // Plus de doublon : ni thème, ni Assistants IA (« Connexions Claude ») dans les Réglages (téléphone et ordinateur)
   assert.doesNotMatch(code, /Connexions Claude|Assistants IA|compte\.claude|claudeConnections|segmented|applyTheme|'Thème'|Apparence/);

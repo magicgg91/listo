@@ -51,13 +51,18 @@ const TABLE = [
   [route('features'), route('settings')],
   [route('help'), route('settings')],
   [route('helpSection', { section: 'echeances' }), route('settings')],
+  // Administration sans onglets (22 décembre 2026) : l'accueil → Réglages ;
+  // une page → l'accueil ; une autre adresse (/journal, /connexion…) est
+  // l'accueil lui-même → Réglages
+  [route('adminHome'), route('settings')],
+  [route('admin', { tab: 'rayons' }), route('adminHome')],
   [route('admin', { tab: 'journal' }), route('settings')],
   [route('adminAccount', { id: '3' }), route('admin', { tab: 'comptes' })],
 ];
 
 test('parentOf : le parent de chaque écran du tableau ; les écrans du bas et ceux sans flèche n\'en ont pas', () => {
   for (const [screen, parent] of TABLE) assert.deepEqual(parentOf(screen), parent, screen.name);
-  assert.deepEqual([...PARENT_ROUTES].sort(), [...TABLE.map(([screen]) => screen.name), 'inbox'].sort());
+  assert.deepEqual([...PARENT_ROUTES].sort(), [...new Set(TABLE.map(([screen]) => screen.name)), 'inbox'].sort());
   // Page Notifications : le premier écran (l'Accueil, ou celui choisi)
   assert.deepEqual(parentOf(route('inbox')), route('home'));
   assert.deepEqual(parentOf(route('inbox'), { opening: 'lists' }), route('lists'));
@@ -99,7 +104,7 @@ test('parentTarget : parent pas ouvert à la personne → premier écran ; proje
   // Un écran sans parent : le premier écran
   assert.deepEqual(parentTarget(route('lists'), { opening: 'notes' }), route('notes'));
   // La règle de l'application : premier écran, fonctions utilisées, rôle, projet visible
-  assert.match(code('public/js/app.js'), /setParentRule\(\(\) => parentTarget\(app\.route, \{\s*opening: openingScreen\(\),\s*allowed: \(name\) => screenAllowed\(name, shownFeatures\(\)\) && \(name !== 'admin' \|\| app\.user\?\.role === 'admin'\),/);
+  assert.match(code('public/js/app.js'), /setParentRule\(\(\) => parentTarget\(app\.route, \{\s*opening: openingScreen\(\),\s*allowed: \(name\) => screenAllowed\(name, shownFeatures\(\)\) && \(\(name !== 'admin' && name !== 'adminHome'\) \|\| app\.user\?\.role === 'admin'\),/);
 });
 
 // --- goParent, sur un historique simulé ---

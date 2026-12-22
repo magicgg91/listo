@@ -101,7 +101,7 @@ export const openingScreen = () => firstScreen(app.data.home, shownFeatures());
 // plus (supprimé, quitté) : l'écran Projets.
 setParentRule(() => parentTarget(app.route, {
   opening: openingScreen(),
-  allowed: (name) => screenAllowed(name, shownFeatures()) && (name !== 'admin' || app.user?.role === 'admin'),
+  allowed: (name) => screenAllowed(name, shownFeatures()) && ((name !== 'admin' && name !== 'adminHome') || app.user?.role === 'admin'),
   visible: (route) => route.name !== 'project' || !app.data.loaded
     || Boolean(app.data.projects?.get(route.params.id) && !app.data.projects.get(route.params.id).deletedAt),
 }));
@@ -988,7 +988,7 @@ function show(route) {
     navigate(openingScreen(), {}, { replace: true });
     return;
   }
-  if ((name === 'admin' || name === 'adminAccount') && app.user.role !== 'admin') {
+  if ((name === 'adminHome' || name === 'admin' || name === 'adminAccount') && app.user.role !== 'admin') {
     navigate('settings', {}, { replace: true });
     return;
   }
@@ -1090,9 +1090,11 @@ function show(route) {
       if (app.user.loginMethod === 'oidc') navigate('account', {}, { replace: true });
       else mount((onLeave) => renderTwoFactor(onLeave));
       break;
+    // Administration : l'accueil (sans page), ou une page (screens/admin.js)
+    case 'adminHome': mountWhenLoaded(loadAdminScreen, ({ renderAdmin }) => (onLeave) => renderAdmin(null, onLeave)); break;
     case 'admin': mountWhenLoaded(loadAdminScreen, ({ renderAdmin }) => (onLeave) => renderAdmin(params.tab, onLeave)); break;
     // Page d'un compte : un écran sur le téléphone ; sur ordinateur, à
-    // droite de la liste des comptes (onglet « Comptes »)
+    // droite de la liste des comptes (Administration › Comptes)
     case 'adminAccount':
       if (isDesktop()) mountWhenLoaded(loadAdminScreen, ({ renderAdmin }) => (onLeave) => renderAdmin('comptes', onLeave, { accountId: params.id }));
       else mountWhenLoaded(loadAdminScreen, ({ renderAdminAccount }) => (onLeave) => renderAdminAccount(params.id, onLeave));

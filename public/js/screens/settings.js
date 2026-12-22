@@ -143,7 +143,7 @@ function generalRows(isAdmin) {
     listsUsed() ? row({ iconName: 'archive', title: t('reglages.archives'), onClick: () => navigate('archives') }) : null,
     row({ iconName: 'trash', title: t('reglages.corbeille'), onClick: () => navigate('trash') }),
     // Pastille : demandes de compte en attente (connexion avec le fournisseur d'identité)
-    isAdmin ? row({ iconName: 'shield', title: t('reglages.administration'), end: app.user.accountRequests ? [requestsBadge(app.user.accountRequests), icon('chev-r')] : undefined, onClick: () => navigate('admin', { tab: 'comptes' }) }) : null,
+    isAdmin ? row({ iconName: 'shield', title: t('reglages.administration'), end: app.user.accountRequests ? [requestsBadge(app.user.accountRequests), icon('chev-r')] : undefined, onClick: () => navigate('adminHome') }) : null,
   ];
 }
 

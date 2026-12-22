@@ -107,10 +107,12 @@ test('filtre : « Toutes » + étiquettes de mes notes, un choix (aria-pressed),
   assert.match(notes, /h\('div', \{ class: 'pc-tools' \},\s*filter,/);
 });
 
-test('administration : onglet « Étiquettes » (toujours là, même notes coupées), routes de l\'Admin, confirmation de suppression', () => {
+test('administration : page « Étiquettes des notes » (toujours là, même notes coupées), routes de l\'Admin, confirmation de suppression', () => {
   const admin = code('public/js/screens/admin.js');
-  assert.match(admin, /\{ key: 'etiquettes', get label\(\) \{ return t\('administration\.onglets\.etiquettes'\); \} \}/);
-  assert.doesNotMatch(admin, /notesOn|features/, 'l\'onglet ne dépend pas du réglage « Fonctions »');
+  assert.match(admin, /\{ key: 'etiquettes', get label\(\) \{ return t\('administration\.etiquettes\.titre'\); \} \}/);
+  assert.match(code('public/js/screens/admin-home.js'), /pageRow\('tag', t\('administration\.etiquettes\.titre'\), 'etiquettes', labelsSub\)/);
+  assert.doesNotMatch(admin, /notesOn|features/, 'la page ne dépend pas du réglage « Fonctions »');
+  assert.doesNotMatch(code('public/js/screens/admin-home.js'), /notesOn|features/);
   assert.match(admin, /get\('\/api\/admin\/labels'\)/);
   assert.match(admin, /patch\(`\/api\/admin\/labels\/\$\{label\.id\}`, change\)/);
   assert.match(admin, /del\(`\/api\/admin\/labels\/\$\{label\.id\}`\)/);
@@ -172,10 +174,10 @@ test('service worker : nouveaux fichiers gardés hors ligne, version changée', 
   assert.match(sw, /const VERSION = `v(16[2-9]|1[7-9]\d|[2-9]\d\d|\d{4,})-/);
 });
 
-test('aide : les étiquettes dans le chapitre des notes et l\'onglet « Étiquettes » de l\'Administration, en français et en anglais', () => {
+test('aide : les étiquettes dans le chapitre des notes et la page « Étiquettes des notes » de l\'Administration, en français et en anglais', () => {
   const text = (guide, id) => JSON.stringify(guide.flatMap((c) => c.sections ?? []).find((s) => s.id === id));
   assert.match(text(GUIDE, 'notes'), /Étiquettes/);
-  assert.match(text(GUIDE, 'role-admin'), /« Étiquettes »/);
+  assert.match(text(GUIDE, 'role-admin'), /« Étiquettes des notes »/);
   assert.match(text(GUIDE_EN, 'notes'), /Labels/);
-  assert.match(text(GUIDE_EN, 'role-admin'), /“Labels”/);
+  assert.match(text(GUIDE_EN, 'role-admin'), /“Note labels”/);
 });

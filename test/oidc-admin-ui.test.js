@@ -5,12 +5,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const screen = fs.readFileSync(new URL('../public/js/screens/admin-oidc.js', import.meta.url), 'utf8');
-const admin = fs.readFileSync(new URL('../public/js/screens/admin.js', import.meta.url), 'utf8');
+const admin = fs.readFileSync(new URL('../public/js/screens/admin-home.js', import.meta.url), 'utf8');
 const sw = fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 
-test('Onglet « Connexion » dans Administration, fichier gardé hors ligne', () => {
+test('Bloc « Connexion » de l\'Administration (22 décembre 2026), fichier gardé hors ligne', () => {
   assert.match(admin, /key: 'connexion'/);
-  assert.match(admin, /loadOidc\(panel, footer/);
+  assert.match(admin, /loadOidc\(panel, actions, isAlive, \{ stateSub: oidcSub \}\)/);
   assert.match(sw, /'\/js\/screens\/admin-oidc\.js'/);
 });
 

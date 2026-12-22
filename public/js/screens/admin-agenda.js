@@ -7,9 +7,11 @@
 // tout de suite (pas de bouton « Enregistrer ») ; désactivé, les adresses
 // déjà créées cessent de répondre, et remarchent si on le réactive.
 // L'interrupteur seul, sans texte d'explication (décision du propriétaire
-// du même jour : « limiter »). Jamais de curseur automatique.
+// du même jour : « limiter »). Depuis le 22 décembre 2026, une ligne de
+// l'accueil de l'Administration (admin-home.js, groupe « Serveur »), son
+// interrupteur au bout. Jamais de curseur automatique.
 
-import { h, icon, replace } from '../dom.js';
+import { h, icon } from '../dom.js';
 import { get, put, errorMessage } from '../api.js';
 import { toast } from '../ui.js';
 import { t } from '../i18n.js';
@@ -17,40 +19,36 @@ import { app } from '../app.js';
 
 const API = '/api/admin/agenda';
 
-// panel : zone de l'onglet
-export async function loadAgendaAdmin(panel, alive) {
-  replace(panel, h('p', { class: 'empty muted', role: 'status' }, t('administration.chargement')));
-  let data;
-  try {
-    data = await get(API);
-  } catch (err) {
-    if (!alive()) return;
-    replace(panel, h('div', { class: 'empty' },
-      h('p', { class: 'empty__text' }, errorMessage(err)),
-      h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => loadAgendaAdmin(panel, alive) }, t('administration.reessayer'))));
-    return;
-  }
-  if (!alive()) return;
-  draw(panel, data.feedsEnabled === true);
-}
-
-function draw(panel, initial) {
-  let enabled = initial;
-  let busy = false;
+// La ligne, interrupteur au bout ; il se règle à l'arrivée de la réponse
+// (grisé d'ici là, ou si elle échoue). alive : l'écran est encore affiché.
+export function agendaRow(alive) {
+  let enabled = false;
+  let busy = true;
   const sub = h('span', { class: 'row__sub', id: 'agenda-abonnement-etat' });
   const switchBtn = h('button', {
     class: 'switch',
     type: 'button',
     role: 'switch',
+    'aria-checked': 'false',
     'aria-labelledby': 'agenda-abonnement-titre',
     'aria-describedby': 'agenda-abonnement-etat',
+    disabled: true,
     onClick: () => change(!enabled),
   });
   const paint = () => {
     switchBtn.setAttribute('aria-checked', String(enabled));
     sub.textContent = t(enabled ? 'administration.agenda.etat.active' : 'administration.agenda.etat.desactive');
   };
-  paint();
+
+  get(API).then((data) => {
+    if (!alive()) return;
+    enabled = data.feedsEnabled === true;
+    busy = false;
+    switchBtn.disabled = false;
+    paint();
+  }, (err) => {
+    if (alive()) sub.textContent = errorMessage(err);
+  });
 
   async function change(next) {
     if (busy) return;
@@ -70,9 +68,8 @@ function draw(panel, initial) {
     switchBtn.disabled = false;
   }
 
-  replace(panel, h('div', { class: 'form-body agenda-admin' },
-    h('div', { class: 'card' }, h('div', { class: 'toggle-row' },
-      h('span', { class: 'row__icon' }, icon('sync')),
-      h('div', { class: 'grow' }, h('span', { class: 'row__title', id: 'agenda-abonnement-titre' }, t('administration.agenda.titre')), sub),
-      switchBtn))));
+  return h('div', { class: 'row' },
+    h('span', { class: 'row__icon', 'aria-hidden': 'true' }, icon('sync')),
+    h('span', { class: 'row__body' }, h('span', { class: 'row__title', id: 'agenda-abonnement-titre' }, t('administration.agenda.titre')), sub),
+    switchBtn);
 }

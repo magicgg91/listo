@@ -82,6 +82,11 @@ export const ROUTES = [
   { name: 'inbox', path: '/notifications' },
   { name: 'help', path: '/aide' },
   { name: 'helpSection', path: '/aide/:section' },
+  // Administration (22 décembre 2026, plus d'onglets) : l'accueil, puis une
+  // page par rubrique (comptes, etiquettes, magasins, rayons, noms) ; les
+  // autres adresses d'avant (courses, connexion, prix, agenda) ouvrent
+  // l'accueil (screens/admin.js)
+  { name: 'adminHome', path: '/administration' },
   { name: 'admin', path: '/administration/:tab' },
   // Page d'un compte (Administration › Comptes, docs/cadrage-comptes.md) :
   // un écran sur le téléphone, à droite de la liste sur ordinateur

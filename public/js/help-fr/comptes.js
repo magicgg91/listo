@@ -12,14 +12,14 @@ export default {
           '« Identifiant » : 2 à 50 caractères (lettres sans accent, chiffres, . _ -) ;',
           '« Mot de passe » : au moins 10 caractères, puis « Confirmation du mot de passe ».',
         ] },
-        'Puis « Créer le compte Admin ». Ce compte crée ensuite tous les autres. Une installation neuve n\'a aucun magasin ni rayon : l\'Admin les crée dans « Administration », onglet « Courses » ([[role-admin]]), ou chacun au fil des listes, avec « Nouveau magasin… » et « Nouveau rayon… ».',
+        'Puis « Créer le compte Admin ». Ce compte crée ensuite tous les autres. Une installation neuve n\'a aucun magasin ni rayon : l\'Admin les crée dans « Administration », « Magasins » et « Rayons » ([[role-admin]]), ou chacun au fil des listes, avec « Nouveau magasin… » et « Nouveau rayon… ».',
       ],
     },
     {
       id: 'creer-comptes',
       title: 'Créer les autres comptes',
       blocks: [
-        'L\'Admin : Réglages, « Administration », onglet « Comptes », « Ajouter un compte ».',
+        'L\'Admin : Réglages, « Administration », « Comptes », « Ajouter un compte ».',
         { ul: [
           '« Rôle » : « Utilisateur », « Invité » ou « Admin » ([[roles-comptes]]) ;',
           '« Fonctions autorisées » : ce que le compte peut utiliser, cochées selon le rôle (tout pour un utilisateur, rien pour un invité) ([[roles-comptes]]) ;',
@@ -51,7 +51,7 @@ export default {
           'Les assistants IA seulement si l\'Admin les lui a autorisés ([[claude-connecter]]).',
         ] },
         { sub: 'Fonctions autorisées' },
-        'Sur la page d\'un compte (Administration, onglet « Comptes », bouton ⋮), sous « Rôle », l\'Admin coche ce que la personne peut utiliser. La case autorise ; c\'est la personne qui active ensuite la fonction dans Réglages, « Fonctions » ([[echeances]]). Décochée, la fonction disparaît de ses écrans et Listo la refuse ; rien n\'est effacé, tout revient si vous la cochez de nouveau.',
+        'Sur la page d\'un compte (Administration › Comptes, bouton ⋮), sous « Rôle », l\'Admin coche ce que la personne peut utiliser. La case autorise ; c\'est la personne qui active ensuite la fonction dans Réglages, « Fonctions » ([[echeances]]). Décochée, la fonction disparaît de ses écrans et Listo la refuse ; rien n\'est effacé, tout revient si vous la cochez de nouveau.',
         { ul: [
           '« Listes » : pour un invité seulement, en premier (un utilisateur et un Admin ont toujours les listes, sans case). Sans elle, l\'invité ne voit rien des listes : ni « Listes », ni « À offrir », ni les listes qu\'on lui a partagées (elles restent pour les autres membres), et l\'« Agenda » seulement si un projet qu\'il voit a l\'option « Échéances » activée ([[projets-echeances]]). On ne peut pas lui partager de liste : « N\'utilise pas les listes » sous son prénom.',
           '« Notes » et « Projets » : pour un utilisateur, cochées au départ ; il les active lui-même. Pour un invité, rien n\'est coché au départ ; une fonction cochée (« Listes », « Notes » ou « Projets ») s\'active aussitôt pour lui, et il peut la désactiver ensuite.',
@@ -64,7 +64,7 @@ export default {
         ] },
         { sub: 'Changer le rôle d\'un compte' },
         { ul: [
-          'Administration, onglet « Comptes », bouton ⋮ du compte : sa page s\'ouvre (sur ordinateur, à droite de la liste). Touchez « Utilisateur », « Invité » ou « Admin ».',
+          'Administration › Comptes, bouton ⋮ du compte : sa page s\'ouvre (sur ordinateur, à droite de la liste). Touchez « Utilisateur », « Invité » ou « Admin ».',
           'D\'« Utilisateur » à « Invité » : une confirmation dit ce qui change, et ce qu\'elle garde (ses fonctions autorisées et activées ne changent pas, listes comprises : décochez ensuite ce qu\'il faut). Ce qui est déjà partagé avec la personne le reste, sauf les rendez-vous : ses rendez-vous ne sont plus vus que d\'elle, même ceux qu\'elle avait partagés (rien n\'est effacé : redevenue utilisateur, ses partages reviennent) ; ses liens publics sont arrêtés. Impossible tant qu\'une liste d\'envies lui est destinée.',
           'D\'« Invité » à « Utilisateur » : une confirmation dit qu\'elle sera de nouveau visible de toute la famille, et verra tous les comptes.',
           'Un invité ne devient pas Admin directement, ni un Admin invité : on passe d\'abord par « Utilisateur ». Personne ne change son propre rôle, et il reste toujours au moins un Admin actif.',
@@ -141,7 +141,7 @@ export default {
         'Si le serveur le propose, l\'écran de connexion montre aussi « Se connecter avec … », suivi du nom choisi par l\'Admin (Authelia, Authentik, Pocket ID… ; « SSO » s\'il n\'en a pas choisi). Touchez-le, connectez-vous chez ce fournisseur : vous revenez dans Listo, connecté. Votre compte chez le fournisseur ouvre le compte Listo qui a le même identifiant. Si votre compte a un mot de passe Listo, la toute première fois, Listo le demande en plus (écran « Relier votre compte ») : c\'est la preuve que ce compte est bien le vôtre ; ensuite, plus jamais. Un compte « … seulement » (voir plus bas) est relié directement. L\'identifiant et le mot de passe Listo restent possibles. Si l\'Admin vous avait donné un mot de passe provisoire, il est effacé à la première connexion par le fournisseur.',
         'Connecté par le fournisseur, « Mon compte » le dit (« Connecté avec … ») : votre mot de passe et votre double authentification se changent chez le fournisseur, pas dans Listo. Autoriser un assistant IA se confirme alors aussi chez le fournisseur ([[claude-connecter]]).',
         'L\'Admin peut réserver votre compte au fournisseur : « … seulement ». Vous entrez alors uniquement avec « Se connecter avec … » ; avec votre mot de passe Listo, même juste, l\'écran répond « Ce compte se connecte avec … », sans vous connecter. « Mon compte » n\'a ni « Mot de passe » ni « Double authentification ». Si le fournisseur est en panne, demandez à l\'Admin ([[sso-serveur]]).',
-        'Pas encore de compte Listo : « Votre demande de compte est envoyée à l\'Admin ». L\'Admin la voit dans Réglages, « Administration » (pastille), onglet « Comptes », section « Demande de compte » : « Accepter », ou « Refuser ». En acceptant, il choisit « Nouveau compte » (il peut corriger l\'identifiant et le nom, et choisir le rôle) ou « Compte existant » : si vous avez déjà un compte Listo sous un autre identifiant que chez le fournisseur, il relie la demande à ce compte au lieu d\'en créer un deuxième ; le compte garde son rôle, son mot de passe et tout son contenu. Pour son propre compte Admin, l\'Admin tape son mot de passe Listo ; pour le compte d\'un autre Admin, le lien reste en attente et cet Admin le confirme avec son mot de passe Listo à sa prochaine connexion par le fournisseur (écran « Relier votre compte ») ; d\'ici là, rien n\'est ouvert et l\'Admin peut l\'annuler. Une fois la demande acceptée, reconnectez-vous par le fournisseur. Une demande refusée ne peut pas être refaite avant 30 jours.',
+        'Pas encore de compte Listo : « Votre demande de compte est envoyée à l\'Admin ». L\'Admin la voit dans Réglages, « Administration » (pastille), « Comptes », section « Demande de compte » : « Accepter », ou « Refuser ». En acceptant, il choisit « Nouveau compte » (il peut corriger l\'identifiant et le nom, et choisir le rôle) ou « Compte existant » : si vous avez déjà un compte Listo sous un autre identifiant que chez le fournisseur, il relie la demande à ce compte au lieu d\'en créer un deuxième ; le compte garde son rôle, son mot de passe et tout son contenu. Pour son propre compte Admin, l\'Admin tape son mot de passe Listo ; pour le compte d\'un autre Admin, le lien reste en attente et cet Admin le confirme avec son mot de passe Listo à sa prochaine connexion par le fournisseur (écran « Relier votre compte ») ; d\'ici là, rien n\'est ouvert et l\'Admin peut l\'annuler. Une fois la demande acceptée, reconnectez-vous par le fournisseur. Une demande refusée ne peut pas être refaite avant 30 jours.',
       ],
     },
   ],

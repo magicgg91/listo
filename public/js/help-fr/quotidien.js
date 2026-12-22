@@ -302,7 +302,7 @@ export default {
           'Il faut être en ligne. Indisponible si l\'« Agenda » est désactivé ([[echeances]]).',
         ] },
         { sub: 'Abonnement du calendrier' },
-        'Plutôt qu\'une copie, une adresse secrète que le calendrier de votre téléphone ou de votre ordinateur relit tout seul : il suit alors votre « Agenda » sans que vous refassiez l\'export. Seulement si l\'Admin l\'a activé (Administration, onglet « Agenda », [[role-admin]]).',
+        'Plutôt qu\'une copie, une adresse secrète que le calendrier de votre téléphone ou de votre ordinateur relit tout seul : il suit alors votre « Agenda » sans que vous refassiez l\'export. Seulement si l\'Admin l\'a activé (Administration, « Abonnement du calendrier », [[role-admin]]).',
         { ul: [
           '« S\'abonner depuis un calendrier », tout en bas de la vue « Liste » de l\'« Agenda » (sur ordinateur, le bouton « S\'abonner » à côté de « Importer »), puis « Créer l\'adresse ».',
           '« S\'abonner sur cet appareil » ouvre le calendrier du téléphone ou de l\'ordinateur, qui propose de s\'abonner (iPhone, Mac, Outlook…). Ailleurs, « Copier l\'adresse », puis collez-la dans le calendrier : dans Google Agenda sur ordinateur, “Autres agendas”, “+”, “À partir de l\'URL”.',
@@ -374,7 +374,7 @@ export default {
           'Créer une étiquette : tapez son nom dans le champ de la même fenêtre. Si ce nom existe déjà, Listo le propose au lieu d\'en créer un second ; sinon, choisissez une couleur parmi huit, puis « Créer ». Créer demande une connexion (30 caractères au plus).',
           'Les étiquettes d\'une note sont les mêmes pour tous ceux qui la voient. Le propriétaire et « Peut modifier » les changent ; « Lecture seule » les voit seulement. Changer les étiquettes est discret : ni nouveauté ni notification pour les autres, et la note ne passe pas en “Modifiée par Léa”.',
           'Sur l\'écran « Notes », les étiquettes d\'une note sont en bas de sa carte, à gauche des pastilles des personnes. Au-dessus des cartes, « Toutes » et les étiquettes de vos notes servent de filtre : touchez-en une pour ne voir que ses notes (le choix est gardé sur cet appareil, et se combine avec la recherche).',
-          'Seul l\'Admin renomme, recolore ou supprime une étiquette (Réglages, « Administration », onglet « Étiquettes » : [[role-admin]]). La page publique d\'une note ne montre jamais ses étiquettes.',
+          'Seul l\'Admin renomme, recolore ou supprime une étiquette (Réglages, « Administration », « Étiquettes des notes » : [[role-admin]]). La page publique d\'une note ne montre jamais ses étiquettes.',
         ] },
         { sub: 'Deux personnes en même temps' },
         'Si la note a été enregistrée ailleurs (par une personne avec qui elle est partagée, ou sur un autre de vos appareils) pendant que vous écriviez, rien n\'est écrasé. Un bandeau prévient (“Léa vient de modifier cette note”) ; à l\'enregistrement, Listo propose « Garder la mienne », « Prendre la leur » (après confirmation) ou « Garder les deux » (votre texte devient une nouvelle note, à vous). « Décider plus tard » laisse la note « À vérifier » : votre texte reste sur l\'appareil et le choix revient quand vous rouvrez la note. Si vous lisez la note sans écrire, elle se met à jour sous vos yeux.',

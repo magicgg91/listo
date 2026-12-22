@@ -31,6 +31,7 @@ export default {
   'navigation.retour.compte': 'Retour à Mon compte',
   'navigation.retour.assistants': 'Retour aux assistants IA',
   'navigation.retour.comptes': 'Retour aux comptes',
+  'navigation.retour.administration': 'Retour à l\'Administration',
   'navigation.retour.aPropos': 'Retour à « À propos »',
 
   // Menu de gauche : recherche

@@ -8,6 +8,10 @@
 // Vide : le nom par défaut de Listo (un Chrome ordinaire). « Utiliser celui
 // de cet appareil » recopie le nom du navigateur ouvert (rien n'est envoyé
 // avant « Enregistrer »). Valable tout de suite, pour tous les sites.
+// Depuis le 22 décembre 2026, un bloc repliable de l'accueil de
+// l'Administration (admin-home.js) : son en-tête dit le nom envoyé (celui
+// de Listo ou un nom choisi) ; « Enregistrer » au bas du bloc ; aucun texte
+// d'explication (décision du propriétaire : « limiter »).
 // Jamais de curseur automatique.
 
 import { h, icon, field, replace } from '../dom.js';
@@ -25,8 +29,12 @@ export function agentProblem(value) {
   return /^[\x20-\x7e]{8,200}$/.test(agent) ? null : 'administration.prix.navigateur.invalide';
 }
 
-// panel : zone de l'onglet ; footer : barre du bas (Enregistrer)
-export async function loadPrices(panel, footer, alive) {
+// Nom envoyé en ce moment, en une ligne, pour l'en-tête du bloc
+export const pricesSummary = ({ userAgent }) => t(userAgent ? 'administration.prix.resume.choisi' : 'administration.prix.resume.defaut');
+
+// panel : contenu du bloc ; footer : son bas (Enregistrer) ; stateSub : la
+// ligne d'état de l'en-tête du bloc
+export async function loadPrices(panel, footer, alive, { stateSub }) {
   replace(panel, h('p', { class: 'empty muted', role: 'status' }, t('administration.chargement')));
   replace(footer);
   let data;
@@ -36,14 +44,14 @@ export async function loadPrices(panel, footer, alive) {
     if (!alive()) return;
     replace(panel, h('div', { class: 'empty' },
       h('p', { class: 'empty__text' }, errorMessage(err)),
-      h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => loadPrices(panel, footer, alive) }, t('administration.reessayer'))));
+      h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => loadPrices(panel, footer, alive, { stateSub }) }, t('administration.reessayer'))));
     return;
   }
   if (!alive()) return;
-  drawForm(panel, footer, data);
+  drawForm(panel, footer, data, stateSub);
 }
 
-function drawForm(panel, footer, data) {
+function drawForm(panel, footer, data, stateSub) {
   let saved = data.userAgent;
   const input = h('textarea', {
     class: 'input input--area price-agent',
@@ -57,10 +65,9 @@ function drawForm(panel, footer, data) {
   input.value = saved;
   const agentField = field(t('administration.prix.navigateur'), input, { hint: t('administration.prix.navigateur.aide') });
 
-  // Ce qui est envoyé en ce moment (enregistré), en une ligne
-  const state = h('p', { class: 'field__hint', role: 'status' });
+  // Ce qui est envoyé en ce moment (enregistré), dans l'en-tête du bloc
   const paintState = () => {
-    state.textContent = saved ? t('administration.prix.etat.choisi') : t('administration.prix.etat.defaut');
+    stateSub.textContent = pricesSummary({ userAgent: saved });
   };
   paintState();
 
@@ -80,17 +87,12 @@ function drawForm(panel, footer, data) {
   } }, icon('reset', 'icon--sm'), t('administration.prix.defaut'));
 
   const form = h('div', { class: 'form-body price-admin' },
-    h('p', { class: 'muted' }, t('administration.prix.intro')),
     agentField.field,
-    h('div', { class: 'price-admin__actions' }, mine, reset),
-    state,
-    h('div', { class: 'note' }, icon('store'), h('p', {}, t('administration.prix.note'))));
+    h('div', { class: 'price-admin__actions' }, mine, reset));
 
-  const save = h('button', { class: 'btn btn--primary btn--block', type: 'button', onClick: () => saveChange() }, t('administration.prix.enregistrer'));
+  const save = h('button', { class: 'btn btn--primary', type: 'button', onClick: () => saveChange() }, t('administration.prix.enregistrer'));
   replace(panel, form);
   replace(footer, save);
-  footer.classList.add('price-admin-footer');
-  footer.hidden = false;
 
   async function saveChange() {
     agentField.setError(null);

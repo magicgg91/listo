@@ -1,10 +1,12 @@
-// Écran « Administration » (maquettes administration-1 à 6), réservé aux Admin
-// (le serveur le vérifie à chaque requête). Deux onglets :
+// Pages de l'Administration (maquettes administration-1 à 6), réservées aux
+// Admin (le serveur le vérifie à chaque requête). Depuis le 22 décembre 2026
+// (maquette design/admin-refonte), plus d'onglets : l'accueil de
+// l'Administration (admin-home.js) mène à une page par rubrique :
 // - Comptes : liste, création, rôle, réinitialisation du mot de passe,
 //   désactivation de la 2FA, désactivation / réactivation, suppression d'un
 //   compte jamais utilisé, et « Connexion » (LISTO_OIDC=on : « Mot de passe
 //   ou … » ou « … seulement », … étant le nom du fournisseur d'identité) ;
-// - Courses, avec trois choix :
+// - Courses, trois pages :
 //   - Magasins, Rayons : ajout, renommage, désactivation / réactivation,
 //     suppression d'un élément jamais utilisé ; les rayons sont groupés
 //     par magasin (« Tous les magasins » d'abord, puis chaque magasin
@@ -15,17 +17,13 @@
 //     les listes de courses, changer son rayon habituel, ou le retirer des
 //     suggestions. (Son identifiant interne reste « noms », comme les
 //     routes /api/admin/names.)
-// - Connexion (9 décembre 2026, admin-oidc.js) : la connexion par un
-//   fournisseur d'identité réglée depuis l'interface ;
-// - Suivi des prix (15 décembre 2026, admin-prices.js) : le nom de
-//   navigateur présenté aux boutiques quand Listo lit la page d'un souhait ;
-// - Agenda (21 décembre 2026, admin-agenda.js) : l'abonnement du
-//   calendrier activé ou non ;
 // - Étiquettes (24 novembre 2026, maquette p2) : les étiquettes des notes,
 //   communes à tout le foyer, avec leur nombre de notes ; renommer et
 //   changer la couleur (une feuille : nom et palette), supprimer (avec
 //   confirmation : retirée des notes, sans toucher aux notes). Toujours
 //   là, même si l'Admin a coupé les notes pour lui (Réglages › Fonctions).
+// Connexion, Suivi des prix et l'abonnement du calendrier se règlent sur
+// l'accueil même (admin-home.js).
 // Aucune de ces vues ne montre le contenu d'une liste (son nom, ses membres,
 // ses éléments) ni d'une note : les articles enregistrés et les étiquettes
 // viennent avec de simples compteurs.
@@ -43,88 +41,41 @@ import { itemWords, countItems } from '../words.js';
 import { t, compareText } from '../i18n.js';
 import { labelChip, labelPalette } from './note-labels.js';
 import { cleanLabelName, labelNameProblem, sortLabels, LABEL_NAME_MAX } from '../labels.js';
-import { loadOidc } from './admin-oidc.js';
-import { loadPrices } from './admin-prices.js';
-import { loadAgendaAdmin } from './admin-agenda.js';
+import { renderAdminHome, offlineBlock } from './admin-home.js';
 
 // Mot des listes de courses (words.js) : « article », « articles »
 const ITEM = itemWords(true);
 
-// Deux onglets : Comptes, Courses (les catégories de liste ont disparu,
-// remplacées par les types fixes de public/js/list-types.js ; l'ancienne
-// adresse #/administration/categories mène à « Comptes »). « Courses » regroupe trois
-// choix (magasins, rayons et articles ne concernent que les listes de
-// courses), chacun avec son adresse d'avant (#/administration/magasins,
-// /rayons, /noms) : un lien ou un rafraîchissement retombe sur le bon choix.
+// Pages de l'Administration (22 décembre 2026, maquette design/admin-refonte,
+// plus d'onglets) : chacune a son adresse (#/administration/comptes,
+// /etiquettes, /magasins, /rayons, /noms) et sa flèche « < » vers l'accueil
+// de l'Administration (admin-home.js). Les autres adresses d'avant
+// (/courses, /connexion, /prix, /agenda) mènent à cet accueil, le bloc
+// « Connexion » ou « Suivi des prix » déplié pour les leurs.
 // Libellés lus au moment de l'affichage (get), dans la langue choisie
-const SHOPPING = [
+export const PAGES = [
+  { key: 'comptes', get label() { return t('administration.comptes.titre'); } },
+  { key: 'etiquettes', get label() { return t('administration.etiquettes.titre'); } },
   { key: 'magasins', get label() { return t('administration.magasins'); }, api: 'stores', get placeholder() { return t('administration.magasins.nouveau'); } },
   { key: 'rayons', get label() { return t('administration.rayons'); }, api: 'aisles', get placeholder() { return t('administration.rayons.nouveau'); } },
+  // Articles : la mémoire des articles (identifiant interne « noms », comme
+  // les routes /api/admin/names)
   { key: 'noms', get label() { return ITEM.many.charAt(0).toUpperCase() + ITEM.many.slice(1); } },
 ];
-const TABS = [
-  { key: 'comptes', get label() { return t('administration.onglets.comptes'); } },
-  { key: 'courses', get label() { return t('administration.onglets.courses'); } },
-  { key: 'etiquettes', get label() { return t('administration.onglets.etiquettes'); } },
-  // Connexion par fournisseur d'identité (9 décembre 2026, admin-oidc.js)
-  { key: 'connexion', get label() { return t('administration.onglets.connexion'); } },
-  // Suivi des prix : nom de navigateur envoyé aux boutiques (15 décembre
-  // 2026, admin-prices.js)
-  { key: 'prix', get label() { return t('administration.onglets.prix'); } },
-  // Agenda : l'abonnement du calendrier activé ou non (21 décembre 2026,
-  // admin-agenda.js)
-  { key: 'agenda', get label() { return t('administration.onglets.agenda'); } },
-];
-
-// Dernier choix de « Courses », retrouvé en revenant sur l'onglet pendant la
-// session (oublié à la fermeture de l'application)
-let lastShopping = SHOPPING[0].key;
-
-// Barre d'onglets (même composant pour les onglets et les choix de
-// « Courses », ce dernier en plus petit) : choisi = souligné épais ET texte
-// plus foncé (jamais la couleur seule). Chaque onglet change d'adresse :
-// c'est une navigation (<nav>, aria-current="page"), pas des onglets au sens
-// des lecteurs d'écran (role="tab" promettait les flèches, décision du
-// 15 novembre 2026)
-function tabBar(entries, current, label, extraClass = '') {
-  return h('nav', { class: `tabs${extraClass}`, 'aria-label': label },
-    entries.map((t) => h('button', {
-      class: 'tab',
-      type: 'button',
-      'aria-current': t.key === current ? 'page' : null,
-      onClick: () => navigate('admin', { tab: t.target ?? t.key }, { replace: true }),
-    }, t.label)));
-}
 
 // accountId : compte choisi (#/administration/comptes/<id>) ; sur
 // ordinateur, sa page s'ouvre à droite de la liste des comptes
 export function renderAdmin(tabKey, onLeave, { accountId = null } = {}) {
-  // « courses » seul : le dernier choix ; un choix de « Courses » : retenu
-  if (tabKey === 'courses') tabKey = lastShopping;
-  const shopping = SHOPPING.find((t) => t.key === tabKey);
-  if (shopping) lastShopping = shopping.key;
-  const tab = shopping ?? TABS.find((t) => t.key === tabKey);
-  if (!tab) {
-    // Adresse inconnue (dont l'ancienne #/administration/categories) :
-    // « Comptes ». Renvoi fait juste après ce dessin, sinon l'écran vide
-    // rendu ici remplacerait celui de « Comptes ».
-    queueMicrotask(() => navigate('admin', { tab: 'comptes' }, { replace: true }));
-    return h('div', { class: 'screen' });
-  }
-
-  const tabs = tabBar(TABS.map((t) => (t.key === 'courses' ? { ...t, target: lastShopping } : t)), shopping ? 'courses' : tab.key, t('administration.rubriques'));
-  const choices = shopping ? tabBar(SHOPPING, shopping.key, t('administration.onglets.courses'), ' tabs--sub') : null;
-
-  // Barre trop large pour l'écran (elle défile de côté) : l'onglet actif est
-  // ramené en vue une fois l'écran affiché
-  requestAnimationFrame(() => tabs.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+  const tab = PAGES.find((page) => page.key === tabKey);
+  // Pas une page : l'accueil de l'Administration, avec le bloc de cette
+  // adresse déplié (connexion, prix ; les autres : aucun)
+  if (!tab) return renderAdminHome(onLeave, { open: tabKey });
 
   const panel = h('div', { class: 'body admin-list' });
-  // Barre du bas : « Comptes » (Nouveau compte), « Connexion » (Enregistrer,
-  // Tester) et « Suivi des prix » (Enregistrer)
-  const withFooter = tab.key === 'comptes' || tab.key === 'connexion' || tab.key === 'prix';
+  // Barre du bas : « Comptes » seulement (Ajouter un compte)
+  const withFooter = tab.key === 'comptes';
   const footer = h('div', { class: 'footer', hidden: !withFooter });
-  // Ordinateur, onglet « Comptes » : « 6 comptes · 2 invités » sous le titre
+  // Ordinateur, « Comptes » : « 6 comptes · 2 invités » sous le titre
   // (maquette design/comptes pc-admin-comptes-1) ; rien sur le téléphone
   const sub = onPc() && tab.key === 'comptes' ? h('p', { class: 'topbar__sub' }) : null;
   let alive = true;
@@ -134,9 +85,6 @@ export function renderAdmin(tabKey, onLeave, { accountId = null } = {}) {
   const load = () => {
     if (tab.key === 'comptes') return loadUsers(panel, footer, () => alive, { selectedId: accountId === null ? null : Number(accountId), sub });
     if (tab.key === 'etiquettes') return loadLabels(panel, () => alive);
-    if (tab.key === 'connexion') return loadOidc(panel, footer, () => alive);
-    if (tab.key === 'prix') return loadPrices(panel, footer, () => alive);
-    if (tab.key === 'agenda') return loadAgendaAdmin(panel, () => alive);
     if (tab.key === 'noms') return loadNames(panel, () => alive);
     return loadReferences(tab, panel, () => alive);
   };
@@ -148,10 +96,7 @@ export function renderAdmin(tabKey, onLeave, { accountId = null } = {}) {
       return;
     }
     footer.hidden = true;
-    replace(panel, h('div', { class: 'empty' },
-      h('div', { class: 'empty__icon' }, icon('cloud-off', 'icon--lg')),
-      h('h2', { class: 'empty__title' }, t('administration.horsLigne.titre')),
-      h('p', { class: 'empty__text' }, t('administration.horsLigne.texte'))));
+    replace(panel, offlineBlock());
   };
   const onOnline = () => {
     if (alive) {
@@ -166,8 +111,8 @@ export function renderAdmin(tabKey, onLeave, { accountId = null } = {}) {
   return h('div', { class: 'screen' },
     h('header', { class: 'topbar' },
       iconButton('chev-l', t(backLabelNow()), goParent),
-      h('div', { class: 'topbar__main' }, h('h1', { class: 'topbar__title' }, t('administration.titre')), sub)),
-    tabs, choices, panel, footer);
+      h('div', { class: 'topbar__main' }, h('h1', { class: 'topbar__title' }, tab.label), sub)),
+    panel, footer);
 }
 
 const loadingText = () => h('p', { class: 'empty muted', role: 'status' }, t('administration.chargement'));
@@ -294,7 +239,7 @@ async function loadUsers(panel, footer, alive, { selectedId = null, sub = null }
           ? h('button', { class: 'btn btn--secondary btn--sm', type: 'button', onClick: () => cancelLink(request, reload) }, t('administration.demande.annulerLien'))
           : [h('button', { class: 'btn btn--secondary btn--sm', type: 'button', onClick: () => refuseRequest(request, reload) }, t('administration.demande.refuser')),
             h('button', { class: 'btn btn--primary btn--sm', type: 'button', onClick: () => openAcceptSheet(request, users, reload) }, t('administration.demande.accepter'))]))),
-      h('p', { class: 'section-title' }, t('administration.onglets.comptes'))]
+      h('p', { class: 'section-title' }, t('administration.comptes.titre'))]
     : [];
   const addButton = (block) => h('button', { class: `btn btn--primary${block ? ' btn--block' : ''}`, type: 'button', onClick: () => openNewUserSheet(reload, { localLogin, oidc }) }, icon('plus'), t('administration.compte.ajouter'));
 

@@ -270,7 +270,20 @@ export default {
   'administration.renommer.enregistrer': 'Save new name',
   'administration.annuler': 'Cancel',
   'administration.supprimer.question': 'Delete “{name}”?',
-  'administration.supprimer.texte': 'This has never been used: it will be deleted permanently.',
+  'administration.supprimer.texte': 'It will be deleted permanently.',
+  // Suppression d'un élément déjà utilisé : ce qui bouge
+  'administration.supprimer.rayon.contenu': {
+    one: '{count} item will move to “No aisle”.',
+    other: '{count} items will move to “No aisle”.',
+  },
+  'administration.supprimer.magasin.listes': {
+    one: '{count} list will have no store.',
+    other: '{count} lists will have no store.',
+  },
+  'administration.supprimer.magasin.multi': {
+    one: '{count} item of a “multi” list will move to “No store”.',
+    other: '{count} items of “multi” lists will move to “No store”.',
+  },
   'administration.supprime': '“{name}” deleted',
   'administration.supprimee': '“{name}” deleted',
 

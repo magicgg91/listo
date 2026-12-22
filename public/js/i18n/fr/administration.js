@@ -271,7 +271,20 @@ export default {
   'administration.renommer.enregistrer': 'Enregistrer le nouveau nom',
   'administration.annuler': 'Annuler',
   'administration.supprimer.question': 'Supprimer « {name} » ?',
-  'administration.supprimer.texte': 'Cet élément n\'a jamais servi : il sera supprimé définitivement.',
+  'administration.supprimer.texte': 'Il sera supprimé définitivement.',
+  // Suppression d'un élément déjà utilisé : ce qui bouge
+  'administration.supprimer.rayon.contenu': {
+    one: '{count} article passera « Sans rayon ».',
+    other: '{count} articles passeront « Sans rayon ».',
+  },
+  'administration.supprimer.magasin.listes': {
+    one: '{count} liste passera sans magasin.',
+    other: '{count} listes passeront sans magasin.',
+  },
+  'administration.supprimer.magasin.multi': {
+    one: '{count} article d\'une liste « multi » passera « Sans magasin ».',
+    other: '{count} articles de listes « multi » passeront « Sans magasin ».',
+  },
   'administration.supprime': '« {name} » supprimé',
   'administration.supprimee': '« {name} » supprimée',
 

@@ -23,8 +23,8 @@ export default {
         ] },
         { sub: "“Stores”, “Aisles” and “Items” pages" },
         { ul: [
-          "“Stores”: add a “Single” store or a “Multi” store (which groups other stores), rename, disable, delete if it has never been used.",
-          "“Aisles”: grouped by store, “All stores” first. Add (choosing its store), rename, change the store, disable, delete if it has never been used. Two stores can each have an aisle with the same name; an “All stores” aisle has a name of its own. An aisle only goes to a store if no list from another store, or without a store, uses it.",
+          "“Stores”: add a “Single” store or a “Multi” store (which groups other stores), rename, disable, delete. Once deleted, its lists have no store; a store that still has its own aisles cannot be deleted.",
+          "“Aisles”: grouped by store, “All stores” first. Add (choosing its store), rename, change the store, disable, delete. Once deleted, its items move to “No aisle”. Two stores can each have an aisle with the same name; an “All stores” aisle has a name of its own. An aisle only goes to a store if no list from another store, or without a store, uses it.",
           "“Items”: the memory of names typed in shopping lists. “Correct” changes a name everywhere, “Change aisle” changes the usual aisle, “Remove” takes it out of the suggestions.",
         ] },
         { sub: "“Note labels” page" },

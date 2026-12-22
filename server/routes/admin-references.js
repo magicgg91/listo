@@ -5,16 +5,31 @@
 //   PATCH  /api/admin/<type>/:id    renommer, désactiver / réactiver ; pour un
 //                                    magasin « multi » : storeIds, les magasins
 //                                    qu'il regroupe
-//   DELETE /api/admin/<type>/:id    supprimer, seulement si jamais utilisé
+//   GET    /api/admin/<type>/:id/impact  ce qu'une suppression toucherait
+//                                    (lists, items ; aisles pour un magasin)
+//   DELETE /api/admin/<type>/:id    supprimer, même s'il est utilisé (voir
+//                                    plus bas)
 //
 // Les catégories de liste n'existent plus (remplacées par les trois types
 // fixes, public/js/list-types.js) : /api/admin/categories répond « Route
 // inconnue » (404), comme toute adresse inconnue.
 //
-// Un élément déjà utilisé (par une liste, un article, l'historique) ne peut
-// pas être supprimé : il peut seulement être désactivé. Désactivé, il n'est
-// plus proposé pour les nouvelles listes et les nouveaux articles, mais ceux
-// qui l'utilisent déjà le gardent.
+// Désactivé, un élément n'est plus proposé pour les nouvelles listes et les
+// nouveaux articles, mais ceux qui l'utilisent déjà le gardent.
+//
+// Supprimer un élément déjà utilisé (22 décembre 2026) le détache d'abord,
+// dans la même transaction :
+// - rayon : ses articles passent « Sans rayon », la mémoire des articles
+//   oublie ce rayon habituel ;
+// - magasin : ses listes passent sans magasin (leurs articles sont rangés de
+//   nouveau, comme quand on change le magasin d'une liste), ses articles de
+//   listes « multi » passent « Sans magasin », il quitte les magasins
+//   « multi » qui le regroupent (un « multi » supprimé ne regroupe plus
+//   rien), la mémoire des articles oublie ses lignes de ce magasin ;
+// - un magasin qui a encore ses propres rayons reste refusé : on supprime
+//   ou on déplace d'abord ses rayons.
+// Les listes et les articles changés prennent une nouvelle date : la
+// synchronisation suivante les renvoie aux téléphones.
 //
 // Les noms sont uniques sans tenir compte des majuscules ni des accents.
 //
@@ -37,7 +52,7 @@
 //   simple ou sans magasin (une liste « multi » ignore les rayons ; un
 //   changement de magasin, ou le retour au type « Courses », range de
 //   nouveau les articles, voir completeItems dans server/lists.js) ;
-// - un magasin qui a des rayons est « utilisé » : il ne se supprime pas.
+// - un magasin qui a des rayons ne se supprime pas (voir plus haut).
 
 import express from 'express';
 import { cleanName, comparableName, parseId } from '../validate.js';
@@ -47,7 +62,9 @@ import { requestLocale } from '../locale.js';
 
 // Les deux sortes de données de référence. Les noms de tables et de colonnes
 // sont fixés ici, dans le code : ils ne viennent jamais de la requête.
-// usedBy : où cet élément peut être utilisé.
+// usedBy : où cet élément peut être utilisé (inUse : « déjà utilisé »).
+// impact : ce que sa suppression toucherait (listes et articles présents).
+// detach : requêtes qui le détachent avant sa suppression, dans l'ordre.
 const TYPES = {
   stores: {
     table: 'stores',
@@ -60,6 +77,20 @@ const TYPES = {
                  OR EXISTS (SELECT 1 FROM item_history WHERE store_id = :id)
                  OR EXISTS (SELECT 1 FROM store_members WHERE store_id = :id)
                  OR EXISTS (SELECT 1 FROM aisles WHERE store_id = :id)`,
+    impact: {
+      lists: 'SELECT COUNT(*) FROM lists WHERE store_id = :id AND deleted_at IS NULL',
+      items: `SELECT COUNT(*) FROM items JOIN lists ON lists.id = items.list_id
+              WHERE items.store_id = :id AND items.deleted_at IS NULL AND lists.deleted_at IS NULL`,
+      aisles: 'SELECT COUNT(*) FROM aisles WHERE store_id = :id',
+    },
+    // Listes à ranger de nouveau après la suppression (completeItems)
+    listsOf: 'SELECT id FROM lists WHERE store_id = :id',
+    detach: [
+      'UPDATE lists SET store_id = NULL, updated_at = :now WHERE store_id = :id',
+      'UPDATE items SET store_id = NULL, updated_at = :now WHERE store_id = :id',
+      'DELETE FROM item_history WHERE store_id = :id',
+      'DELETE FROM store_members WHERE store_id = :id OR multi_store_id = :id',
+    ],
   },
   aisles: {
     table: 'aisles',
@@ -69,6 +100,17 @@ const TYPES = {
     hasStore: true,
     usedBy: `SELECT EXISTS (SELECT 1 FROM items WHERE aisle_id = :id)
                  OR EXISTS (SELECT 1 FROM item_history WHERE aisle_id = :id)`,
+    impact: {
+      lists: `SELECT COUNT(DISTINCT items.list_id) FROM items JOIN lists ON lists.id = items.list_id
+              WHERE items.aisle_id = :id AND items.deleted_at IS NULL AND lists.deleted_at IS NULL`,
+      items: `SELECT COUNT(*) FROM items JOIN lists ON lists.id = items.list_id
+              WHERE items.aisle_id = :id AND items.deleted_at IS NULL AND lists.deleted_at IS NULL`,
+    },
+    listsOf: null,
+    detach: [
+      'UPDATE items SET aisle_id = NULL, updated_at = :now WHERE aisle_id = :id',
+      'UPDATE item_history SET aisle_id = NULL WHERE aisle_id = :id',
+    ],
   },
 };
 
@@ -86,6 +128,11 @@ function referenceRouter(ctx, type) {
   const all = db.prepare(`SELECT * FROM ${table}`);
   const find = db.prepare(`SELECT * FROM ${table} WHERE id = ?`);
   const used = db.prepare(type.usedBy).pluck();
+  const impact = Object.entries(type.impact).map(([key, sql]) => [key, db.prepare(sql).pluck()]);
+  const listsOf = type.listsOf ? db.prepare(type.listsOf).pluck() : null;
+  // (avec :now pour celles qui datent les listes et les articles changés)
+  const detach = type.detach.map((sql) => ({ query: db.prepare(sql), dated: sql.includes(':now') }));
+  const impactOf = (id) => Object.fromEntries(impact.map(([key, query]) => [key, query.get({ id })]));
 
   const membersOf = type.hasMultiFlag
     ? db.prepare('SELECT store_id FROM store_members WHERE multi_store_id = ?').pluck()
@@ -298,22 +345,39 @@ function referenceRouter(ctx, type) {
     res.json({ item: describe(find.get(row.id)) });
   });
 
+  // Ce qu'une suppression toucherait : des nombres seulement (jamais une
+  // liste, son nom ni ses membres)
+  router.get('/:id/impact', (req, res) => {
+    const row = target(req, res);
+    if (!row) return;
+    res.json(impactOf(row.id));
+  });
+
   router.delete('/:id', (req, res) => {
     const row = target(req, res);
     if (!row) return;
-    if (used.get({ id: row.id }) === 1) {
-      return res.status(409).json({ error: req.t('references.dejaUtilise') });
+    const counts = impactOf(row.id);
+    // Un magasin qui a encore ses propres rayons : refusé
+    if (counts.aisles) {
+      return res.status(409).json({ error: req.t('references.magasin.aDesRayons', { count: counts.aisles }) });
     }
     try {
-      db.prepare(`DELETE FROM ${table} WHERE id = ?`).run(row.id);
+      db.transaction(() => {
+        const lists = listsOf ? listsOf.all({ id: row.id }) : [];
+        const now = new Date().toISOString();
+        for (const { query, dated } of detach) query.run(dated ? { id: row.id, now } : { id: row.id });
+        db.prepare(`DELETE FROM ${table} WHERE id = ?`).run(row.id);
+        // Listes devenues sans magasin : articles rangés de nouveau
+        for (const listId of lists) ctx.lists.completeItems(listId);
+      })();
     } catch (err) {
-      // Filet de sécurité : la base refuse aussi d'effacer un élément utilisé
+      // Filet de sécurité : la base refuse d'effacer un élément encore utilisé
       if (err.code === 'SQLITE_CONSTRAINT_FOREIGNKEY') {
         return res.status(409).json({ error: req.t('references.dejaUtilise') });
       }
       throw err;
     }
-    audit(`admin_${type.label}_deleted`, { admin: req.user.username, name: row.name, ip: req.ip });
+    audit(`admin_${type.label}_deleted`, { admin: req.user.username, name: row.name, lists: counts.lists, items: counts.items, ip: req.ip });
     ctx.events?.notifyReferences({ lists: true });
     res.status(204).end();
   });

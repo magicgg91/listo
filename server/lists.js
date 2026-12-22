@@ -1605,7 +1605,7 @@ export function createListService(ctx) {
   }
 
   return {
-    applyOps, myLists, readList, suggestions, changesSince, setMembers, convertToWishes, duplicateList, leaveList, purgeDeleted, purgeOwnReminders, directoryFor, news, ownReminders, ownItemTarget,
+    applyOps, myLists, readList, suggestions, changesSince, completeItems, setMembers, convertToWishes, duplicateList, leaveList, purgeDeleted, purgeOwnReminders, directoryFor, news, ownReminders, ownItemTarget,
     deletedLists, restoreList, purgeList, purgeTrash, activeAisles, activeStoreChoices, activeStores,
     photoItem, setPhotoDate, nowIso, OpError, listForMember, listForEditor, listForCopier, knownProduct, notes,
   };

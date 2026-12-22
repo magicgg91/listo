@@ -69,7 +69,7 @@ import { ASSISTANT_REMINDERS_SCHEMA, REMINDER_WORDS, rulesFromAssistant, reminde
 import { LIST_ADMIN_TOOLS, LIST_ADMIN_TOOL_NAMES, createMcpListTools } from './mcp-lists.js';
 import { ITEM_PHOTO_TOOLS, ITEM_PHOTO_TOOL_NAMES, createMcpItemPhotoTools } from './mcp-item-photos.js';
 import { NOTE_TOOLS, createMcpNoteTools } from './mcp-notes.js';
-import { PROJECT_TOOLS, createMcpProjectTools, PROJECTS_OFF, PROJECTS_NOT_ALLOWED, PROJECTS_NEED_ALL_LISTS } from './mcp-projects.js';
+import { PROJECT_TOOLS, createMcpProjectTools, PROJECTS_OFF, PROJECTS_NOT_ALLOWED, PROJECTS_NEED_ALL_LISTS, CARD_NOT_FOUND } from './mcp-projects.js';
 import { AGENDA_TOOLS, createMcpAgendaTools, AGENDA_OFF, AGENDA_NOT_ALLOWED, AGENDA_NEED_ALL_LISTS } from './mcp-agenda.js';
 import { OWN_REMINDER_TOOLS, createMcpOwnReminderTools } from './mcp-own-reminders.js';
 import { ITEM_NOT_FOUND as ITEM_PHOTO_ITEM_NOT_FOUND } from './mcp-item-photos.js';
@@ -1246,7 +1246,7 @@ export function createMcpTools(ctx) {
   // Mes rappels à moi (server/mcp-own-reminders.js)
   const ownReminders = createMcpOwnReminderTools(ctx, {
     ParamsError, READ_ONLY_GRANT,
-    texts: { LISTS_OFF, LISTS_NOT_ALLOWED, LIST_NOT_FOUND, ITEM_NOT_FOUND: ITEM_PHOTO_ITEM_NOT_FOUND, PROJECTS_OFF, PROJECTS_NOT_ALLOWED, PROJECTS_NEED_ALL_LISTS, AGENDA_OFF, AGENDA_NOT_ALLOWED, AGENDA_NEED_ALL_LISTS },
+    texts: { LISTS_OFF, LISTS_NOT_ALLOWED, LIST_NOT_FOUND, ITEM_NOT_FOUND: ITEM_PHOTO_ITEM_NOT_FOUND, PROJECTS_OFF, PROJECTS_NOT_ALLOWED, PROJECTS_NEED_ALL_LISTS, CARD_NOT_FOUND, AGENDA_OFF, AGENDA_NOT_ALLOWED, AGENDA_NEED_ALL_LISTS },
   });
   const uploads = createPhotoUploads(ctx, { ParamsError, cards: projects.cardPhotos, notes: notes.notePhotos, items: itemPhotos.itemPhotos, listsRefusalText });
   const handlers = {
@@ -1256,8 +1256,11 @@ export function createMcpTools(ctx) {
     ...ownReminders.handlers,
   };
 
-  // Appelle un outil. Renvoie { result, count } ; un nom d'outil inconnu ou
-  // des arguments invalides lancent une ParamsError (-32602).
+  // Appelle un outil. Renvoie { result, count, log } (result : la réponse
+  // MCP), et, pour l'API par clé (server/api-v1.js), data (les données
+  // telles quelles), image (photo en base64) ou error (le refus, en texte).
+  // Un nom d'outil inconnu ou des arguments invalides lancent une
+  // ParamsError (-32602).
   function call(access, name, args = {}) {
     const handler = Object.hasOwn(handlers, name) ? handlers[name] : null;
     if (!handler) throw new ParamsError(`Outil inconnu : ${String(name).slice(0, 50)}.`);
@@ -1265,15 +1268,20 @@ export function createMcpTools(ctx) {
     const known = Object.keys(TOOLS.find((tool) => tool.name === name).inputSchema.properties);
     const extra = Object.keys(args).filter((key) => !known.includes(key));
     if (extra.length) throw new ParamsError(`Argument inconnu : ${extra[0].slice(0, 50)}.`);
+    // Projets visibles par cet accès (clé limitée à certains projets)
+    projects.scopeTo(access.grant);
     // Outils des listes : listes utilisées par le compte d'abord (relu à
     // chaque appel ; LE contrôle de server/features.js)
     if (LIST_TOOLS.includes(name)) {
       const refusal = ctx.features?.listsRefusal(access.user.id);
-      if (refusal) return { result: toolError(refusal === FEATURE_LISTS_OFF ? LISTS_OFF : LISTS_NOT_ALLOWED), count: 0, log: {} };
+      if (refusal) {
+        const error = refusal === FEATURE_LISTS_OFF ? LISTS_OFF : LISTS_NOT_ALLOWED;
+        return { result: toolError(error), error, count: 0, log: {} };
+      }
     }
     const out = handler(access, args);
-    if (out.error) return { result: toolError(out.error), count: 0, log: {} };
-    return { result: result(out.data, out.notice, out.image), count: out.count, log: out.log ?? {} };
+    if (out.error) return { result: toolError(out.error), error: out.error, count: 0, log: {} };
+    return { result: result(out.data, out.notice, out.image), data: out.data, image: out.image ?? null, count: out.count, log: out.log ?? {} };
   }
 
   // Ménage des mémoires de l'anti-doublon et des plafonds horaires

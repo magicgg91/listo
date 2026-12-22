@@ -30,6 +30,7 @@ const PARENTS = {
   password: 'account',
   twoFactor: 'account',
   claudeConnections: 'account',
+  apiKeys: 'account',
   exportData: 'account',
   importData: 'account',
   claudeConnection: 'claudeConnections',
@@ -49,7 +50,7 @@ const PARENTS = {
 
 // Les pages de l'Administration (screens/admin.js, PAGES) : leur parent est
 // l'accueil de l'Administration
-export const ADMIN_PAGES = ['comptes', 'etiquettes', 'magasins', 'rayons', 'noms'];
+export const ADMIN_PAGES = ['comptes', 'etiquettes', 'magasins', 'rayons', 'noms', 'cles-api'];
 
 // Les écrans qui ont un parent (ceux qui dessinent une flèche « < »)
 export const PARENT_ROUTES = Object.keys(PARENTS);

@@ -97,6 +97,8 @@ export const ROUTES = [
   { name: 'claudeConnections', path: '/reglages/assistants' },
   // Modifier une connexion (niveau et listes, 4 décembre 2026)
   { name: 'claudeConnection', path: '/reglages/assistants/:id' },
+  // Clés d'API (Mon compte), seulement si l'Admin les a activées
+  { name: 'apiKeys', path: '/reglages/cles-api' },
   // Ancienne adresse de l'écran « Assistants IA » (« Connexions Claude »
   // jusqu'au 21 novembre 2026) : favoris et anciens liens y mènent encore
   // (app.js remplace l'adresse par la nouvelle)

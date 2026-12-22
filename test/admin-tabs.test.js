@@ -18,14 +18,14 @@ import en from '../public/js/i18n/en.js';
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const code = (file) => read(file).split('\n').map((line) => line.replace(/\/\/.*$/, '')).join('\n');
 
-test('plus d\'onglets : cinq pages (Comptes, Étiquettes, Magasins, Rayons, Articles), chacune avec son contenu d\'avant', () => {
+test('plus d\'onglets : six pages (Comptes, Étiquettes, Magasins, Rayons, Articles, Clés d\'API), chacune avec son contenu', () => {
   const admin = code('public/js/screens/admin.js');
   const block = admin.slice(admin.indexOf('export const PAGES = ['), admin.indexOf('];', admin.indexOf('export const PAGES = [')));
-  assert.deepEqual([...block.matchAll(/\{ key: '([a-z]+)'/g)].map((m) => m[1]), ['comptes', 'etiquettes', 'magasins', 'rayons', 'noms']);
+  assert.deepEqual([...block.matchAll(/\{ key: '([a-z-]+)'/g)].map((m) => m[1]), ['comptes', 'etiquettes', 'magasins', 'rayons', 'noms', 'cles-api']);
   assert.match(block, /\{ key: 'magasins', get label\(\) \{ return t\('administration\.magasins'\); \}, api: 'stores', get placeholder\(\) \{ return t\('administration\.magasins\.nouveau'\); \} \}/);
   assert.match(block, /\{ key: 'rayons', get label\(\) \{ return t\('administration\.rayons'\); \}, api: 'aisles', get placeholder\(\) \{ return t\('administration\.rayons\.nouveau'\); \} \}/);
   // Même contenu qu'avant : comptes, étiquettes, articles, magasins et rayons
-  assert.match(admin, /if \(tab\.key === 'noms'\) return loadNames\(panel, \(\) => alive\);\s*return loadReferences\(tab, panel, \(\) => alive\);/);
+  assert.match(admin, /if \(tab\.key === 'noms'\) return loadNames\(panel, \(\) => alive\);\s*if \(tab\.key === 'cles-api'\) return loadApiKeys\(panel, \(\) => alive\);\s*return loadReferences\(tab, panel, \(\) => alive\);/);
   // Le titre de la page est son nom ; plus aucune barre d'onglets
   assert.match(admin, /h\('h1', \{ class: 'topbar__title' \}, tab\.label\)/);
   assert.doesNotMatch(admin, /tabBar|tabs--sub|lastShopping|role: 'tab/);
@@ -41,9 +41,9 @@ test('plus d\'onglets : cinq pages (Comptes, Étiquettes, Magasins, Rayons, Arti
 test('accueil : trois groupes, lignes vers les pages avec un nombre, deux blocs repliables, un interrupteur, aucun texte d\'explication', () => {
   const home = code('public/js/screens/admin-home.js');
   assert.deepEqual([...home.matchAll(/t\('administration\.groupe\.([a-z]+)'\)/g)].map((m) => m[1]), ['foyer', 'courses', 'serveur']);
-  assert.deepEqual([...home.matchAll(/pageRow\('[a-z-]+', [^,]+(?:\([^)]*\))?[^,]*, '([a-z]+)'/g)].map((m) => m[1]), ['comptes', 'etiquettes', 'magasins', 'rayons', 'noms']);
+  assert.deepEqual([...home.matchAll(/pageRow\('[a-z-]+', [^,]+(?:\([^)]*\))?[^,]*, '([a-z-]+)'/g)].map((m) => m[1]), ['comptes', 'etiquettes', 'magasins', 'rayons', 'noms', 'cles-api']);
   // Les nombres viennent des routes de l'Admin d'avant (aucune nouvelle route)
-  for (const url of ['/api/admin/users', '/api/admin/labels', '/api/admin/stores', '/api/admin/aisles', '/api/admin/names', '/api/admin/oidc', '/api/admin/prices']) assert.ok(home.includes(`fill('${url}'`), url);
+  for (const url of ['/api/admin/users', '/api/admin/labels', '/api/admin/stores', '/api/admin/aisles', '/api/admin/names', '/api/admin/oidc', '/api/admin/prices', '/api/admin/cles-api']) assert.ok(home.includes(`fill('${url}'`), url);
   assert.equal(fr['administration.noms.nombre'].other, '{count} articles enregistrés');
   assert.equal(en['administration.magasins.nombre'].one, '{count} store');
   // Blocs : un vrai bouton (aria-expanded, aria-controls), un seul ouvert à la fois
@@ -72,7 +72,7 @@ test('adresses : l\'accueil, une page par rubrique ; les anciennes (courses, con
   const admin = code('public/js/screens/admin.js');
   assert.match(admin, /if \(!tab\) return renderAdminHome\(onLeave, \{ open: tabKey \}\);/);
   // Flèche « < » : une page → l'accueil ; l'accueil (quelle que soit son adresse) → Réglages
-  for (const tab of ['comptes', 'etiquettes', 'magasins', 'rayons', 'noms']) {
+  for (const tab of ['comptes', 'etiquettes', 'magasins', 'rayons', 'noms', 'cles-api']) {
     assert.deepEqual(parentOf({ name: 'admin', params: { tab } }), { name: 'adminHome', params: {} });
   }
   for (const tab of ['courses', 'connexion', 'prix', 'agenda']) {

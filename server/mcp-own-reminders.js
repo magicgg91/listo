@@ -62,6 +62,15 @@ export function createMcpOwnReminderTools(ctx, { ParamsError, READ_ONLY_GRANT, t
     return value;
   };
 
+  // La carte est-elle dans un de ces projets ? (inconnue ou pas vue : non)
+  function cardInProjects(user, cardId, projectIds) {
+    try {
+      return projectIds.includes(ctx.projects.cardFor(user, cardId).project.id);
+    } catch {
+      return false;
+    }
+  }
+
   // La chose visée et ses contrôles d'accès. Renvoie { type, id, error? }
   function targetOf({ user, grant }, args) {
     const asked = ['item_id', 'card_id', 'event_id'].filter((key) => args[key] !== undefined);
@@ -84,7 +93,10 @@ export function createMcpOwnReminderTools(ctx, { ParamsError, READ_ONLY_GRANT, t
       const cardId = textArg(args.card_id, 'card_id').toLowerCase();
       if (!ctx.features.allowedFor(user.id).projects) return { error: texts.PROJECTS_NOT_ALLOWED };
       if (!ctx.features.featuresFor(user.id).projects) return { error: texts.PROJECTS_OFF };
-      if (!grant.allLists) return { error: texts.PROJECTS_NEED_ALL_LISTS };
+      if (!grant.allLists && !grant.projectIds) return { error: texts.PROJECTS_NEED_ALL_LISTS };
+      // Clé d'API limitée à certains projets : une carte d'un autre projet
+      // est « introuvable » (le contrôle des droits suit, ruleTarget)
+      if (!grant.allLists && !cardInProjects(user, cardId, grant.projectIds)) return { error: texts.CARD_NOT_FOUND };
       if (!write) return { error: READ_ONLY_GRANT };
       return { type: 'card', id: cardId };
     }

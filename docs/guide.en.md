@@ -184,21 +184,34 @@ The complete Listo manual, the same as the app's “Help” page (Settings › �
 </details>
 
 <details>
-<summary>10. FAQ and troubleshooting</summary>
+<summary>10. API and API keys</summary>
+
+- [Go to chapter](#api)
+- [10.1 What it's for](#api-quoi)
+- [10.2 Create and revoke a key](#api-cles)
+- [10.3 Call the API](#api-appeler)
+- [10.4 Statistics](#api-stats)
+- [10.5 Answers and errors](#api-erreurs)
+- [10.6 Turn on the API](#api-admin)
+
+</details>
+
+<details>
+<summary>11. FAQ and troubleshooting</summary>
 
 - [Go to chapter](#faq)
-- [10.1 I have no network](#faq-hors-ligne)
-- [10.2 A photo won't upload](#faq-photo)
-- [10.3 A public link doesn't work anymore](#faq-lien)
-- [10.4 Changes arrive a minute late](#faq-retard)
-- [10.5 Blank screen or frozen app](#faq-blanc)
-- [10.6 I can't sign in](#faq-connexion)
-- [10.7 Two-factor authentication: locked out](#faq-double-auth)
-- [10.8 The secret key was lost](#cle-perdue)
-- [10.9 The changelog: what has changed in Listo](#quoi-de-neuf)
-- [10.10 Knowing a new version exists](#version)
-- [10.11 A typo keeps coming back in the suggestions](#faq-suggestion)
-- [10.12 Wish list: a participant has left](#faq-orphelin)
+- [11.1 I have no network](#faq-hors-ligne)
+- [11.2 A photo won't upload](#faq-photo)
+- [11.3 A public link doesn't work anymore](#faq-lien)
+- [11.4 Changes arrive a minute late](#faq-retard)
+- [11.5 Blank screen or frozen app](#faq-blanc)
+- [11.6 I can't sign in](#faq-connexion)
+- [11.7 Two-factor authentication: locked out](#faq-double-auth)
+- [11.8 The secret key was lost](#cle-perdue)
+- [11.9 The changelog: what has changed in Listo](#quoi-de-neuf)
+- [11.10 Knowing a new version exists](#version)
+- [11.11 A typo keeps coming back in the suggestions](#faq-suggestion)
+- [11.12 Wish list: a participant has left](#faq-orphelin)
 
 </details>
 
@@ -227,7 +240,7 @@ Accounts are created by the Admin, the person who manages Listo: there's no publ
 - In French or English, as each person chooses in “My account” ([5.23 Language: French or English](#langue)); this help is available in both languages too.
 - The Notifications page (the bell on Home) keeps what Listo tells you about. Notifications on your phone or computer are optional: disabled by default on the server, then enabled by each person on their own devices ([6. Notifications](#notifications)).
 - No payments: for a group gift, Listo shows who's chipping in, never how much.
-- No data is sent anywhere other than your server, with five exceptions you can disable: checking for a new version (GitHub, [10.10 Knowing a new version exists](#version)), the name of a scanned product (Open Food Facts, [operations guide in the repository, in French](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)), notifications, turned off by default (the device's notification service sees the time, the size and the device, never the text: [6.7 What Apple, Google, Mozilla and Microsoft see](#notif-confidentialite)), voice dictation, disabled at first (your voice goes to Apple's, Google's or Microsoft's recognition service, never to Listo: [5.8 Dictate instead of typing](#dictee)), and price tracking in a wish list, disabled at first (the server opens a wish's link page; the site sees the server's address, never anything about your lists: [8.6 Owner: track prices](#suivi-prix)). If you connect an AI assistant (Claude, for example), the content of the lists and notes you allow is sent to it when you ask it something ([9. AI assistants (MCP)](#claude)).
+- No data is sent anywhere other than your server, with five exceptions you can disable: checking for a new version (GitHub, [11.10 Knowing a new version exists](#version)), the name of a scanned product (Open Food Facts, [operations guide in the repository, in French](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)), notifications, turned off by default (the device's notification service sees the time, the size and the device, never the text: [6.7 What Apple, Google, Mozilla and Microsoft see](#notif-confidentialite)), voice dictation, disabled at first (your voice goes to Apple's, Google's or Microsoft's recognition service, never to Listo: [5.8 Dictate instead of typing](#dictee)), and price tracking in a wish list, disabled at first (the server opens a wish's link page; the site sees the server's address, never anything about your lists: [8.6 Owner: track prices](#suivi-prix)). If you connect an AI assistant (Claude, for example), the content of the lists and notes you allow is sent to it when you ask it something ([9. AI assistants (MCP)](#claude)).
 
 <a id="types"></a>
 
@@ -440,7 +453,7 @@ To change a setting, add a `- NAME=value` line under `environment:`, then `docke
 | `LISTO_LANG` | not set: `fr` | Default language, `fr` or `en`: the one used by an account set to “Automatic” when the browser doesn't give a known language, and for that account's notifications. Any other value: Listo doesn't start and explains why in `docker logs`. |
 | `LISTO_CURRENCY` | not set: `EUR` | Currency for wish prices, as a three-letter code (`EUR`, `USD`, `CHF`, `GBP`…), with two decimals. Only the display changes: prices already entered are not converted. Any other value: Listo doesn't start and explains why in `docker logs`. |
 | `LISTO_COMMIT` | set by the image | Installed version, shown in Settings › “About”. Don't fill it in. |
-| `LISTO_UPDATE_CHECK` | not set: on | `off` disables the update check on GitHub ([10.10 Knowing a new version exists](#version)). |
+| `LISTO_UPDATE_CHECK` | not set: on | `off` disables the update check on GitHub ([11.10 Knowing a new version exists](#version)). |
 | `LISTO_PRODUCT_LOOKUP` | not set: on | `off` disables scan mode: button hidden, no more requests to Open Food Facts ([operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_PRODUCT_CONTACT` | not set | Optional: contact email address or web address sent to Open Food Facts ([operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_MCP` | not set: off | `on` turns on access for AI assistants, for example Claude ([9.17 Turn on access on the server](#mcp-serveur)). Any other value: off. |
@@ -530,7 +543,7 @@ Right after the first start, display the key and copy it into your password mana
 cat /opt/listo/secrets/secret.key
 ```
 
-Without it, after a server failure or a restore on another machine, two-factor authentication can no longer be read: everyone has to set it up again ([10.8 The secret key was lost](#cle-perdue)). Lists, photos and passwords don't depend on it. It is never copied into the nightly backups, on purpose: keep it separately, once and for all.
+Without it, after a server failure or a restore on another machine, two-factor authentication can no longer be read: everyone has to set it up again ([11.8 The secret key was lost](#cle-perdue)). Lists, photos and passwords don't depend on it. It is never copied into the nightly backups, on purpose: keep it separately, once and for all.
 
 With notifications turned on (`LISTO_PUSH=on`), keep `secrets/vapid.json` (notification keys) the same way: without it, every device has to subscribe again ([6.8 Turning the feature on on the server](#notif-serveur)).
 
@@ -672,6 +685,7 @@ On an account's page (Administration › Accounts, ⋮ button), under “Role”
 - Unticking “Notes” also stops the public links of their notes, and unticking “Lists” those of their lists; the confirmation says so.
 - “Can create their own projects” (under “Projects”): without it, neither “New project” nor “Duplicate project”; projects shared with them stay usable.
 - “AI assistants”: without it, the person can't connect an AI assistant ([9.11 Connect an AI assistant](#claude-connecter)), and their connections are disconnected right away.
+- “API keys”: checked at first for a user, not for a guest. Without it, the person can't create a key ([10.2 Create and revoke a key](#api-cles)), and their keys stop working right away (they work again if you check it again).
 - Note labels are shared by the household: a guest who has notes sees them.
 - An Admin has access to everything: their page has no ticks.
 - The “Agenda” switch (called “Due” until December 1, 2026) is everyone's own choice, in Settings, “Features” (enabled at first, for a guest too; offered as soon as they have lists, projects or their own appointments); the Admin doesn't see this choice. For a guest only, the “Agenda” tick opens their own appointments ([5.15 Appointments](#rendez-vous)): ticked, the “Agenda” is enabled for them at once; nobody shares appointments with them (“Only sees their own appointments” under their name, for the Admin). A user always has theirs.
@@ -1700,12 +1714,16 @@ Settings, “Administration” (visible only to an Admin): three groups, “Hous
 - When disabled, addresses already created answer “not found” and the button disappears from the “Agenda”; they work again if you enable it again. To stop just one, the person uses “New address” or “Remove the address”.
 - The address starts with `/agenda/` on Listo's public address: the proxy must let it through without asking to sign in, like the rest of Listo (a calendar cannot sign in). The token is never written in clear, neither in the database nor in the log.
 
+**“API keys” page**
+
+- The API, for scripts and tools, with a key created by each account ([10.1 What it's for](#api-quoi)). Disabled at first; the switch applies right away, for every account. The page also shows every account's keys (never the key itself) and revokes them: [10.6 Turn on the API](#api-admin).
+
 **Can / can't**
 
 - Can: manage accounts, stores, aisles, items and note labels, set up sign-in with an identity provider and the browser name used for price tracking; see whether a new version exists (Settings › “About”).
 - Can't: see the content, the name or the members of other people's lists. An Admin sees a list only if it's shared with them, with the permission chosen by its owner. The same goes for notes ([5.16 Notes](#notes)) and projects ([7.10 Sharing a project, the four roles](#projets-roles)).
 - Other accounts' AI assistant connections: see [9.12 See, edit and disconnect an AI assistant](#claude-connexions).
-- Finding out that a new version exists: [10.10 Knowing a new version exists](#version).
+- Finding out that a new version exists: [11.10 Knowing a new version exists](#version).
 
 <a id="creer"></a>
 
@@ -1755,7 +1773,7 @@ A wish list gathers gift ideas for one person, the recipient. The people close t
 - In the list, a wish with a link has a small round blue button at the end of its row: tapping it opens the site directly, without opening the sheet. Everyone who can see the list gets this button, and so does the public link.
 - To remove a wish's link, open its sheet and tap the red trash can at the end of “Open link”: the field is emptied and “Undo” brings it back for a few seconds. The link is only removed when you save; closing without saving keeps it. The trash can at the top deletes the whole wish.
 - Checking a wish moves it to “Received”: only the recipient and the owner can do this; reservations are no longer shown there.
-- When the list is for someone else, its owner sees who's chipping in and can “Remove” a participant or “Release” the wish (for example if someone has left the list). On a list for yourself (“Me”), nobody can remove a participant who has left ([10.12 Wish list: a participant has left](#faq-orphelin)).
+- When the list is for someone else, its owner sees who's chipping in and can “Remove” a participant or “Release” the wish (for example if someone has left the list). On a list for yourself (“Me”), nobody can remove a participant who has left ([11.12 Wish list: a participant has left](#faq-orphelin)).
 - A wish list can't be copied (“Duplicate” isn't offered in its menu).
 
 <a id="suivi-prix"></a>
@@ -1845,7 +1863,7 @@ A person without an account opens the link they were sent, without installing an
 - Can: read the list; tap an item to open its details (quantity, full note, aisle or store, checked or not, barcode, photo to enlarge, priority and due date if they're turned on, and a task's repeat).
 - Wish list: see the wishes (name, note, link, price, priority, photo) and those already received; “Reserve” a free wish, “Chip in” on a gift open to others, cancel their participation. They're asked for their first name once. They only see whether a wish is reserved, never by whom or how many.
 - Can't: edit the list, see who else has reserved.
-- The link may ask for a password, and it stops working when it expires or when the owner stops sharing ([10.3 A public link doesn't work anymore](#faq-lien)).
+- The link may ask for a password, and it stops working when it expires or when the owner stops sharing ([11.3 A public link doesn't work anymore](#faq-lien)).
 
 <a id="role-beneficiaire"></a>
 
@@ -2145,38 +2163,146 @@ After turning it on, once, before any regular use (here with Claude):
 5. More than an hour later, ask another question: it must work without a new authorization.
 6. If there's a problem: remove `LISTO_MCP=on`, `docker compose up -d`, and pass on the `claude.` lines from the log (they contain neither tokens nor list content).
 
+<a id="api"></a>
+
+## 10. API and API keys
+
+<a id="api-quoi"></a>
+
+### 10.1 What it's for
+
+The API lets a script or a tool (a dashboard, an automation, a program of your own) read and write in Listo without going through the app. It reaches the same things as an AI assistant ([9.1 What it's for](#claude-quoi)): lists and items, notes, projects and cards, Agenda appointments, and a few statistics (numbers only).
+
+A tool identifies itself with an API key that you create in Listo. It then acts with your account and your rights, never more: what it adds shows up under your name.
+
+This access only exists if the Admin has turned it on and allowed it for you ([10.6 Turn on the API](#api-admin)). Otherwise, the “API keys” section doesn't appear in “My account”.
+
+<a id="api-cles"></a>
+
+### 10.2 Create and revoke a key
+
+1. Settings, “My account”, “API keys” section, “My keys”.
+2. Tap “New key” and give it a name that says what it's for (for example ‘Dashboard’).
+3. “Access”: “Read only” (the tool only reads) or “Read and write”.
+4. “Scope”: “Whole account”, or “Choose” to give only some lists and some projects. A limited key reaches neither notes nor the Agenda, and creates no lists or projects.
+5. “Expiry”: “Never”, or a duration; an expired key stops working.
+6. Tap “Create key”: the key is shown only once. Tap “Copy key” and paste it into your tool, then “Done”. Listo doesn't keep it: if it's lost, create another one.
+
+Each key shows its access, its scope, when it was last used and its expiry. The trash can at the end of the row revokes it, after confirmation (“Revoke”): tools that use it lose access right away. You can have up to 20 keys.
+
+> **Warning**: A key opens your account: keep it like a password. Never put it in an address, in a message or in a shared file. If in doubt, revoke it and create another one.
+
+<a id="api-appeler"></a>
+
+### 10.3 Call the API
+
+The API address is shown at the top of the “API keys” page (with a button to copy it): it's Listo's address followed by `/v1`. The key goes in the `Authorization` header, after `Bearer`; never in the address.
+
+**Operations**
+
+Each operation is called with `POST /v1/` followed by its name (for example `POST /v1/list_lists`), with a JSON body holding its arguments (`{}` if there are none). The answer is a JSON object. `GET /v1` gives the full list of operations, with their description, their arguments and whether they write (`write`).
+
+```sh
+curl -H "Authorization: Bearer lk_…" https://listo.exemple.fr/v1
+```
+
+```sh
+curl -X POST -H "Authorization: Bearer lk_…" -H "Content-Type: application/json" -d '{}' https://listo.exemple.fr/v1/list_lists
+```
+
+```sh
+curl -X POST -H "Authorization: Bearer lk_…" -H "Content-Type: application/json" -d '{"list_id":"…","items":[{"name":"Milk"}]}' https://listo.exemple.fr/v1/add_items
+```
+
+| Area | Read | Write (“Read and write” key) |
+| --- | --- | --- |
+| Lists | `list_lists`, `read_list`, `read_item_photo` | `add_items`, `set_checked`, `update_items`, `create_list`, `update_list`, `trash_list`, `add_item_photo` |
+| Notes | `list_notes`, `read_note`, `read_note_photo` | `create_note`, `append_to_note`, `replace_note_text`, `set_note_labels`, `create_label`, `delete_note`, `add_note_photo` |
+| Projects | `list_projects`, `read_project`, `read_card`, `read_card_photo` | `create_project`, `update_project`, `trash_project`, columns, labels, `create_cards`, `update_cards`, `move_cards`, `add_comments`, `delete_cards`, `set_relations`, `add_card_photo` |
+| Agenda | `list_events`, `read_event` | `create_event`, `update_event`, `delete_event` |
+| Reminders |  | `set_my_reminders` |
+
+The rules are the AI assistants' ([9.4 What an assistant can never do](#claude-jamais)): never delete for good, share, manage the public link or touch the reservations of a wish list. Moving to the trash is possible; restoring or emptying the trash is done in Listo. A photo is sent as a JPEG, in base64, in the body (2 MB at most), and read the same way (`image` field).
+
+<a id="api-stats"></a>
+
+### 10.4 Statistics
+
+`GET /v1/stats` gives numbers only, for what the key reaches:
+
+- `lists`: items left to do in total (`items_remaining`) and for each list (archived lists left out);
+- `tasks`: dated tasks and cards that are overdue (`late`), due today (`today`) and upcoming (`upcoming`), like the Home screen's “Agenda” tile;
+- `appointments`: today's appointments (`today`) and the next 7 days', today included (`next_7_days`);
+- `projects`: the number of cards in each column of each project;
+- `notes`: the number of notes (`count`), trash left out.
+
+A part the key doesn't reach is `null`: a feature you don't use, or a key limited to some lists and projects (notes and Agenda).
+
+<a id="api-erreurs"></a>
+
+### 10.5 Answers and errors
+
+An error answers `{"error": "…"}`, with a text in French.
+
+| Code | Meaning |
+| --- | --- |
+| 200 | Done. |
+| 400 | Invalid arguments, or unreadable JSON. |
+| 401 | Key missing, unknown, expired or revoked. |
+| 403 | Write operation with a “Read only” key. |
+| 404 | Unknown operation; or the API is disabled. |
+| 413 | Body too large (20 KB, or 7 MB to add a photo). |
+| 422 | Operation refused: list not found, archived list, not enough rights… The text says why; nothing was written. |
+| 429 | Too many calls: 600 per hour per key. The `Retry-After` header says how many seconds to wait. |
+
+<a id="api-admin"></a>
+
+### 10.6 Turn on the API
+
+*For the person who runs the server.*
+
+The API is disabled at first. The Admin turns it on in Settings, “Administration”, “Server” group, “API keys” row: the switch applies right away, for every account. Disabled, the `/v1` address answers “not found” (404) and the section disappears from “My account”; keys already created work again if it's turned back on.
+
+Each account also has its “API keys” box ([4.3 Account roles: Admin, User, Guest](#roles-comptes)): checked at first for a user, unchecked for a guest. Unchecked, their keys stop working (without being deleted).
+
+The same page shows every account's keys: name, access, scope (a number of lists or projects, never their names), last use, expiry; the trash can revokes a key. The Admin never sees the key itself: Listo only keeps its fingerprint.
+
+Proxy: the `/v1` address goes through the same host as Listo and must not ask for a login (a script can't log in); the key is enough.
+
+Security log (never the key or any content): `api_key_created`, `api_key_revoked`, `admin_api_keys_changed`, `admin_api_key_revoked`, `api_key_refused` (key refused, at most one line per minute per address), `api_key_limited` (limit reached), `api_call` (one line per call, with the number of results).
+
 <a id="faq"></a>
 
-## 10. FAQ and troubleshooting
+## 11. FAQ and troubleshooting
 
 <a id="faq-hors-ligne"></a>
 
-### 10.1 I have no network
+### 11.1 I have no network
 
 Keep going: adding, editing and checking work offline, and the badge at the top counts the pending changes ([5.21 Offline and sync](#hors-ligne)). They go out on their own when the network comes back. Sharing, the public link, the trash and reservations wait for the network.
 
 <a id="faq-photo"></a>
 
-### 10.2 A photo won't upload
+### 11.2 A photo won't upload
 
 - With no network, the photo waits for the network to come back.
 - The message “Photo too large.”: the proxy refuses uploads over 2 MB ([3.4 What the proxy must do](#proxy)). With nginx or Nginx Proxy Manager, the line `client_max_body_size 8m;` is missing ([3.5 Example with Nginx Proxy Manager](#npm)).
 
 <a id="faq-lien"></a>
 
-### 10.3 A public link doesn't work anymore
+### 11.3 A public link doesn't work anymore
 
 It has expired, or its owner stopped it, or the list was deleted (restoring a list doesn't bring its link back), or the note is in the trash. Ask the owner for a new link ([8.7 Owner: the public link](#lien-public)). If it asks for a password, it's the one the owner wrote down when creating it.
 
 <a id="faq-retard"></a>
 
-### 10.4 Changes arrive a minute late
+### 11.4 Changes arrive a minute late
 
 The proxy is holding back the real-time messages ([3.4 What the proxy must do](#proxy)). With nginx or Nginx Proxy Manager, the lines `proxy_buffering off;`, `proxy_cache off;` and `proxy_read_timeout 3600s;` are missing ([3.5 Example with Nginx Proxy Manager](#npm)).
 
 <a id="faq-blanc"></a>
 
-### 10.5 Blank screen or frozen app
+### 11.5 Blank screen or frozen app
 
 - Close Listo and open it again with a network connection: it picks up the latest version. If the “New version available” banner stays on screen, tap “Reload”.
 - Listo updates itself, even when left open for days, sign-in screen included: it reloads the page as soon as no text is being typed. If it seems stuck on an old version (for example “Changelog” does not show the latest update): Settings, “About”, “Clear cache”. Listo reloads and fetches all its files again from the server; your lists, your notes and your changes not sent yet are kept. Not available offline.
@@ -2187,7 +2313,7 @@ The proxy is holding back the real-time messages ([3.4 What the proxy must do](#
 
 <a id="faq-connexion"></a>
 
-### 10.6 I can't sign in
+### 11.6 I can't sign in
 
 - “Too many attempts”: 5 wrong passwords from the same place block signing in for 15 minutes (another device, on another network, can still sign in). Wait, or the person who runs the server restarts Listo (`docker compose restart`).
 - “Request rejected: unknown origin.”: the address you typed isn't exactly the one in `LISTO_PUBLIC_URL` (another subdomain, `http` instead of `https`) ([3.2 The folder and docker-compose.yml](#dossier)).
@@ -2197,17 +2323,17 @@ The proxy is holding back the real-time messages ([3.4 What the proxy must do](#
 
 <a id="faq-double-auth"></a>
 
-### 10.7 Two-factor authentication: locked out
+### 11.7 Two-factor authentication: locked out
 
 - Phone changed or lost: sign in with one of your “Recovery codes” (“Use a recovery code”), then turn two-factor authentication back on with the new phone ([4.7 Two-factor authentication and recovery codes](#double-auth)). For an Admin, who can't disable it themselves: another Admin resets it, otherwise the rescue command.
 - No phone and no recovery codes left: the Admin chooses “Disable two-factor authentication” on your account (“Administration”, “Accounts”, ⋮ button). You sign in with just your password, then turn it back on (an Admin: right away, the “Enable two-factor authentication” screen asks for it).
 - It's the Admin who is locked out: see [4.9 Lost Admin account](#secours) (recovery command with `--remove-2fa`).
 - The 6-digit code is always refused: the phone's clock may be wrong; set it to automatic.
-- Nobody can get their codes accepted anymore after a server failure: the secret key may have been lost ([10.8 The secret key was lost](#cle-perdue)).
+- Nobody can get their codes accepted anymore after a server failure: the secret key may have been lost ([11.8 The secret key was lost](#cle-perdue)).
 
 <a id="cle-perdue"></a>
 
-### 10.8 The secret key was lost
+### 11.8 The secret key was lost
 
 *For the person who runs the server.*
 
@@ -2219,19 +2345,19 @@ Without a copy of `secrets/secret.key`, Listo creates a new key at startup. List
 
 <a id="quoi-de-neuf"></a>
 
-### 10.9 The changelog: what has changed in Listo
+### 11.9 The changelog: what has changed in Listo
 
 Settings › “About” › “Changelog” shows what each Listo update brought, the most recent at the top: one section per update, with its date, and a badge on each line, “New”, “Improved” or “Fixed”. “Your version” marks the update installed on your server.
 
 After an update, Home shows the “Listo has been updated” banner once: “See the changelog” opens “Changelog”, the cross closes it (on all your devices). Until you open “Changelog”, the “Changelog” badge stays on the “About” line in Settings. A new account doesn't see the banner.
 
-Lines marked “Admin” are shown to the Admin only (they only concern administration). When a newer version exists but isn't installed yet, the Admin also sees, at the top of “Changelog”, under the title “To install”, what it brings, shown like the other updates with the “Not installed yet” badge; the updates already in place follow, under the title “Installed” ([10.10 Knowing a new version exists](#version)).
+Lines marked “Admin” are shown to the Admin only (they only concern administration). When a newer version exists but isn't installed yet, the Admin also sees, at the top of “Changelog”, under the title “To install”, what it brings, shown like the other updates with the “Not installed yet” badge; the updates already in place follow, under the title “Installed” ([11.10 Knowing a new version exists](#version)).
 
 Not to be confused with “What's new” ([5.20 What's new](#nouveautes)), which shows what the others have added or changed in your lists, notes and projects. “Changelog” can also be read offline.
 
 <a id="version"></a>
 
-### 10.10 Knowing a new version exists
+### 11.10 Knowing a new version exists
 
 For the Admin, a small blue dot on the “Settings” icon (menu bar on the phone, Settings button at the bottom of the left menu on a computer) shows that a newer version exists; it stays until that version is installed. Other accounts never see it.
 
@@ -2242,7 +2368,7 @@ In Settings, the “About” line shows the installed version, or the “Update�
 - “Couldn't check”: GitHub didn't answer. No consequence: Listo works normally;
 - the refresh button, at the end of the line, asks again right away (once a minute at most).
 
-It's the server (not the phone) that asks GitHub, at most once an hour, with no account or token, which is the latest commit whose image was built. Listo never updates itself. Other accounts only see the version. When a new version exists, “Changelog” also shows the Admin what it brings, read from that version's log on GitHub ([10.9 The changelog: what has changed in Listo](#quoi-de-neuf)). To disable the check: add `- LISTO_UPDATE_CHECK=off` under `environment:` in `docker-compose.yml`, then `docker compose up -d`.
+It's the server (not the phone) that asks GitHub, at most once an hour, with no account or token, which is the latest commit whose image was built. Listo never updates itself. Other accounts only see the version. When a new version exists, “Changelog” also shows the Admin what it brings, read from that version's log on GitHub ([11.9 The changelog: what has changed in Listo](#quoi-de-neuf)). To disable the check: add `- LISTO_UPDATE_CHECK=off` under `environment:` in `docker-compose.yml`, then `docker compose up -d`.
 
 Version “not specified”: the image was built locally, without its version number, and the check isn't possible; the Admin reads this on the version line. Use the published image (`ghcr.io/magicgg91/listo`, for Intel and AMD processors as well as 64-bit ARM: [3.1 What you need](#prerequis)). To build the image yourself and keep the check, give it its version number, from the code folder:
 
@@ -2252,12 +2378,12 @@ docker build --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t listo .
 
 <a id="faq-suggestion"></a>
 
-### 10.11 A typo keeps coming back in the suggestions
+### 11.11 A typo keeps coming back in the suggestions
 
 The Admin: Settings, “Administration”, “Items”. Search for the name and “Correct”: Listo says how many items and in how many shopping lists it will be corrected, then corrects it everywhere (if it already exists, the two are merged). “Remove” only takes it out of the suggestions, without touching the lists. A corrected or removed name can come back if someone types it again.
 
 <a id="faq-orphelin"></a>
 
-### 10.12 Wish list: a participant has left
+### 11.12 Wish list: a participant has left
 
 A relative reserved, then left the list or had their account disabled: they remain a participant. On a list created for someone else, the owner sees them and can “Remove” them, or “Release” the whole wish. On a ‘for me’ list, nobody can (the owner is the recipient and doesn't see reservations, that's on purpose): the other participants can only open or close the reservation. If the relative was only disabled, the Admin can turn their account back on long enough for them to “Leave”; otherwise, delete the wish and create it again.

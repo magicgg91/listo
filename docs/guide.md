@@ -184,21 +184,34 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 </details>
 
 <details>
-<summary>10. Questions fréquentes et dépannage</summary>
+<summary>10. API et clés d'API</summary>
+
+- [Aller au chapitre](#api)
+- [10.1 À quoi ça sert](#api-quoi)
+- [10.2 Créer et révoquer une clé](#api-cles)
+- [10.3 Appeler l'API](#api-appeler)
+- [10.4 Statistiques](#api-stats)
+- [10.5 Réponses et erreurs](#api-erreurs)
+- [10.6 Activer l'API](#api-admin)
+
+</details>
+
+<details>
+<summary>11. Questions fréquentes et dépannage</summary>
 
 - [Aller au chapitre](#faq)
-- [10.1 Je n'ai pas de réseau](#faq-hors-ligne)
-- [10.2 Une photo ne s'envoie pas](#faq-photo)
-- [10.3 Un lien public ne marche plus](#faq-lien)
-- [10.4 Les changements arrivent avec une minute de retard](#faq-retard)
-- [10.5 Écran blanc ou application figée](#faq-blanc)
-- [10.6 Je ne peux pas me connecter](#faq-connexion)
-- [10.7 Double authentification : plus d'accès](#faq-double-auth)
-- [10.8 La clé secrète a été perdue](#cle-perdue)
-- [10.9 Voir ce qui a changé dans Listo](#quoi-de-neuf)
-- [10.10 Savoir qu'une nouvelle version existe](#version)
-- [10.11 Une faute de frappe revient dans les suggestions](#faq-suggestion)
-- [10.12 Liste d'envies : un participant est parti](#faq-orphelin)
+- [11.1 Je n'ai pas de réseau](#faq-hors-ligne)
+- [11.2 Une photo ne s'envoie pas](#faq-photo)
+- [11.3 Un lien public ne marche plus](#faq-lien)
+- [11.4 Les changements arrivent avec une minute de retard](#faq-retard)
+- [11.5 Écran blanc ou application figée](#faq-blanc)
+- [11.6 Je ne peux pas me connecter](#faq-connexion)
+- [11.7 Double authentification : plus d'accès](#faq-double-auth)
+- [11.8 La clé secrète a été perdue](#cle-perdue)
+- [11.9 Voir ce qui a changé dans Listo](#quoi-de-neuf)
+- [11.10 Savoir qu'une nouvelle version existe](#version)
+- [11.11 Une faute de frappe revient dans les suggestions](#faq-suggestion)
+- [11.12 Liste d'envies : un participant est parti](#faq-orphelin)
 
 </details>
 
@@ -227,7 +240,7 @@ Les comptes sont créés par l'Admin, la personne qui gère Listo : il n'y a pas
 - En français ou en anglais, au choix de chacun dans « Mon compte » ([5.23 Langue : français ou anglais](#langue)) ; cette aide aussi.
 - La page Notifications (la cloche de l'Accueil) garde ce que Listo vous signale. Les notifications sur le téléphone ou l'ordinateur sont facultatives : désactivées par défaut sur le serveur, puis activées par chacun sur ses appareils ([6. Notifications](#notifications)).
 - Pas de paiement : pour un cadeau commun, Listo dit qui participe, jamais combien.
-- Aucune donnée envoyée ailleurs que sur votre serveur, sauf cinq exceptions que l'on peut désactiver : la vérification d'une nouvelle version (GitHub, [10.10 Savoir qu'une nouvelle version existe](#version)), le nom d'un produit scanné (Open Food Facts, [guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)), les notifications, désactivées par défaut (le service de notification de l'appareil voit l'heure, la taille et l'appareil, jamais le texte : [6.7 Ce que voient Apple, Google, Mozilla et Microsoft](#notif-confidentialite)), la dictée vocale, désactivée au départ (votre voix va au service de reconnaissance d'Apple, de Google ou de Microsoft, jamais à Listo : [5.8 Dicter au lieu de taper](#dictee)), et le suivi des prix d'une liste d'envies, désactivé au départ (le serveur ouvre la page du lien d'un souhait ; le site voit l'adresse du serveur, jamais rien de vos listes : [8.6 Propriétaire : suivre les prix](#suivi-prix)). Si vous connectez un assistant IA (Claude, par exemple), le contenu des listes et des notes autorisées lui est envoyé quand vous l'interrogez ([9. Assistants IA (MCP)](#claude)).
+- Aucune donnée envoyée ailleurs que sur votre serveur, sauf cinq exceptions que l'on peut désactiver : la vérification d'une nouvelle version (GitHub, [11.10 Savoir qu'une nouvelle version existe](#version)), le nom d'un produit scanné (Open Food Facts, [guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)), les notifications, désactivées par défaut (le service de notification de l'appareil voit l'heure, la taille et l'appareil, jamais le texte : [6.7 Ce que voient Apple, Google, Mozilla et Microsoft](#notif-confidentialite)), la dictée vocale, désactivée au départ (votre voix va au service de reconnaissance d'Apple, de Google ou de Microsoft, jamais à Listo : [5.8 Dicter au lieu de taper](#dictee)), et le suivi des prix d'une liste d'envies, désactivé au départ (le serveur ouvre la page du lien d'un souhait ; le site voit l'adresse du serveur, jamais rien de vos listes : [8.6 Propriétaire : suivre les prix](#suivi-prix)). Si vous connectez un assistant IA (Claude, par exemple), le contenu des listes et des notes autorisées lui est envoyé quand vous l'interrogez ([9. Assistants IA (MCP)](#claude)).
 
 <a id="types"></a>
 
@@ -440,7 +453,7 @@ Pour changer un réglage, ajoutez une ligne `- NOM=valeur` sous `environment:`, 
 | `LISTO_LANG` | absente : `fr` | Langue par défaut, `fr` ou `en` : celle d'un compte en « Automatique » quand le navigateur ne donne pas une langue connue, et celle des notifications d'un tel compte. Une autre valeur : Listo ne démarre pas et l'explique dans `docker logs`. |
 | `LISTO_CURRENCY` | absente : `EUR` | Monnaie du prix des envies, en code de trois lettres (`EUR`, `USD`, `CHF`, `GBP`…), à deux décimales. Seul l'affichage change : les prix déjà saisis ne sont pas convertis. Une autre valeur : Listo ne démarre pas et l'explique dans `docker logs`. |
 | `LISTO_COMMIT` | posée par l'image | Version installée, affichée dans Réglages › « À propos ». Ne pas la remplir. |
-| `LISTO_UPDATE_CHECK` | absente : activée | `off` désactive la vérification de mise à jour sur GitHub ([10.10 Savoir qu'une nouvelle version existe](#version)). |
+| `LISTO_UPDATE_CHECK` | absente : activée | `off` désactive la vérification de mise à jour sur GitHub ([11.10 Savoir qu'une nouvelle version existe](#version)). |
 | `LISTO_PRODUCT_LOOKUP` | absente : activé | `off` désactive le mode scan : bouton masqué, plus aucune demande vers Open Food Facts ([guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_PRODUCT_CONTACT` | absente | Facultative : adresse e-mail ou adresse web de contact envoyée à Open Food Facts ([guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_MCP` | absente : désactivé | `on` active l'accès des assistants IA, par exemple Claude ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Toute autre valeur : désactivé. |
@@ -530,7 +543,7 @@ Tout de suite après le premier démarrage, affichez la clé et copiez-la dans v
 cat /opt/listo/secrets/secret.key
 ```
 
-Sans elle, après une panne du serveur ou une restauration sur une autre machine, les doubles authentifications ne se lisent plus : chacun doit les refaire ([10.8 La clé secrète a été perdue](#cle-perdue)). Les listes, les photos et les mots de passe, eux, ne dépendent pas d'elle. Elle n'est jamais copiée dans les sauvegardes de la nuit, volontairement : gardez-la à part, une fois pour toutes.
+Sans elle, après une panne du serveur ou une restauration sur une autre machine, les doubles authentifications ne se lisent plus : chacun doit les refaire ([11.8 La clé secrète a été perdue](#cle-perdue)). Les listes, les photos et les mots de passe, eux, ne dépendent pas d'elle. Elle n'est jamais copiée dans les sauvegardes de la nuit, volontairement : gardez-la à part, une fois pour toutes.
 
 Avec les notifications activées (`LISTO_PUSH=on`), gardez de la même façon `secrets/vapid.json` (clés des notifications) : sans lui, chaque appareil doit se réabonner ([6.8 Activer la fonction sur le serveur](#notif-serveur)).
 
@@ -672,6 +685,7 @@ Sur la page d'un compte (Administration › Comptes, bouton ⋮), sous « Rôle 
 - Décocher « Notes » arrête aussi les liens publics de ses notes, et décocher « Listes » ceux de ses listes ; la confirmation le dit.
 - « Peut créer ses propres projets » (sous « Projets ») : sans elle, ni « Nouveau projet », ni « Dupliquer le projet » ; les projets qu'on lui partage restent utilisables.
 - « Assistants IA » : sans elle, la personne ne peut pas relier d'assistant IA ([9.11 Connecter un assistant IA](#claude-connecter)), et ses connexions sont déconnectées tout de suite.
+- « Clés d'API » : cochée au départ pour un utilisateur, pas pour un invité. Sans elle, la personne ne peut pas créer de clé ([10.2 Créer et révoquer une clé](#api-cles)), et ses clés cessent de marcher tout de suite (elles remarchent si vous la cochez de nouveau).
 - Les étiquettes des notes sont communes au foyer : un invité qui a les notes les voit.
 - Un Admin a accès à tout : sa page n'a pas de cases.
 - L'interrupteur « Agenda » (« Échéances » jusqu'au 1er décembre 2026) est le choix de chacun, dans Réglages, « Fonctions » (activé au départ, pour un invité aussi ; proposé dès qu'il a les listes, les projets ou ses rendez-vous) ; l'Admin ne voit pas ce choix. Pour un invité seulement, la case « Agenda » ouvre ses propres rendez-vous ([5.15 Les rendez-vous](#rendez-vous)) : cochée, l'« Agenda » s'active aussitôt pour lui ; personne ne lui partage de rendez-vous (« Ne voit que ses rendez-vous » sous son prénom, chez l'Admin). Un utilisateur a toujours les siens.
@@ -1700,12 +1714,16 @@ Réglages, « Administration » (visible seulement pour un Admin) : trois groupe
 - Désactivé, les adresses déjà créées répondent « introuvable » et le bouton disparaît de l'« Agenda » ; elles remarchent si vous le réactivez. Pour en arrêter une seule, la personne fait « Nouvelle adresse » ou « Retirer l'adresse ».
 - L'adresse commence par `/agenda/` sur l'adresse publique de Listo : le proxy doit la laisser passer sans demander de connexion, comme le reste de Listo (un calendrier ne sait pas se connecter). Le jeton n'est jamais écrit en clair, ni en base ni dans le journal.
 
+**Page « Clés d'API »**
+
+- L'API, pour les scripts et les outils, avec une clé créée par chaque compte ([10.1 À quoi ça sert](#api-quoi)). Désactivée au départ ; l'interrupteur vaut tout de suite, pour tous les comptes. La page montre aussi les clés de chaque compte (jamais la clé elle-même) et les révoque : [10.6 Activer l'API](#api-admin).
+
 **Peut / ne peut pas**
 
 - Peut : gérer les comptes, les magasins, les rayons, les articles et les étiquettes des notes, régler la connexion par un fournisseur d'identité et le nom de navigateur du suivi des prix ; voir s'il existe une nouvelle version (Réglages › « À propos »).
 - Ne peut pas : voir le contenu, le nom ou les membres des listes des autres. Un Admin voit une liste seulement si elle est partagée avec lui, avec le droit choisi par son propriétaire. De même pour les notes ([5.16 Les notes](#notes)) et les projets ([7.10 Partager un projet, les quatre rôles](#projets-roles)).
 - Connexions d'assistants IA des autres comptes : voir [9.12 Voir, modifier et déconnecter un assistant IA](#claude-connexions).
-- Savoir qu'une nouvelle version existe : [10.10 Savoir qu'une nouvelle version existe](#version).
+- Savoir qu'une nouvelle version existe : [11.10 Savoir qu'une nouvelle version existe](#version).
 
 <a id="creer"></a>
 
@@ -1755,7 +1773,7 @@ Une liste d'envies rassemble des idées de cadeaux pour une personne, le bénéf
 - Dans la liste, un souhait qui a un lien porte au bout de sa ligne un petit bouton rond bleu : le toucher ouvre le site directement, sans ouvrir la fiche. Ce bouton est là pour tous ceux qui voient la liste, et aussi sur le lien public.
 - Pour retirer le lien d'un souhait, ouvrez sa fiche et touchez la poubelle rouge au bout d'« Ouvrir le lien » : le champ se vide et « Annuler » le remet pendant quelques secondes. Le lien n'est retiré qu'en enregistrant ; fermer sans enregistrer le garde. La poubelle du haut, elle, supprime le souhait entier.
 - Cocher un souhait le range dans « Reçus » : seuls le bénéficiaire et le propriétaire le peuvent ; les réservations n'y sont plus affichées.
-- Quand la liste est pour quelqu'un d'autre, son propriétaire voit qui participe et peut « Retirer » un participant ou « Libérer » le souhait (par exemple si quelqu'un a quitté la liste). Sur une liste « pour moi », personne ne peut retirer un participant parti ([10.12 Liste d'envies : un participant est parti](#faq-orphelin)).
+- Quand la liste est pour quelqu'un d'autre, son propriétaire voit qui participe et peut « Retirer » un participant ou « Libérer » le souhait (par exemple si quelqu'un a quitté la liste). Sur une liste « pour moi », personne ne peut retirer un participant parti ([11.12 Liste d'envies : un participant est parti](#faq-orphelin)).
 - Une liste d'envies n'a pas de copie (« Dupliquer » n'est pas proposé dans son menu).
 
 <a id="suivi-prix"></a>
@@ -1845,7 +1863,7 @@ Une personne sans compte ouvre le lien qu'on lui a envoyé, sans rien installer.
 - Peut : lire la liste ; toucher un article pour ouvrir sa fiche (quantité, note en entier, rayon ou magasin, état coché, code-barres, photo à agrandir, priorité et échéance si elles sont activées, et la répétition d'une tâche).
 - Liste d'envies : voir les souhaits (nom, note, lien, prix, priorité, photo) et ceux déjà reçus ; « Réserver » un souhait libre, « Participer » à un cadeau ouvert à d'autres, annuler sa participation. Son prénom lui est demandé une fois. Il voit seulement si un souhait est réservé, jamais par qui ni combien.
 - Ne peut pas : modifier la liste, voir qui d'autre a réservé.
-- Le lien peut demander un mot de passe, et il cesse de fonctionner à son expiration ou quand le propriétaire arrête le partage ([10.3 Un lien public ne marche plus](#faq-lien)).
+- Le lien peut demander un mot de passe, et il cesse de fonctionner à son expiration ou quand le propriétaire arrête le partage ([11.3 Un lien public ne marche plus](#faq-lien)).
 
 <a id="role-beneficiaire"></a>
 
@@ -2145,38 +2163,146 @@ Après l'activation, une fois, avant tout usage régulier (ici avec Claude) :
 5. Plus d'une heure plus tard, reposer une question : elle doit marcher sans nouvelle autorisation.
 6. En cas de problème : retirer `LISTO_MCP=on`, `docker compose up -d`, et transmettre les lignes `claude.` du journal (elles ne contiennent ni jeton ni contenu de liste).
 
+<a id="api"></a>
+
+## 10. API et clés d'API
+
+<a id="api-quoi"></a>
+
+### 10.1 À quoi ça sert
+
+L'API permet à un script ou à un outil (un tableau de bord, une automatisation, un programme à vous) de lire et d'écrire dans Listo, sans passer par l'application. Elle donne accès aux mêmes choses qu'un assistant IA ([9.1 À quoi ça sert](#claude-quoi)) : listes et éléments, notes, projets et cartes, rendez-vous de l'Agenda, et quelques statistiques (des nombres seulement).
+
+Un outil s'y présente avec une clé d'API, que vous créez dans Listo. Il agit alors avec votre compte et vos droits, jamais plus : ce qu'il ajoute apparaît à votre nom.
+
+Cet accès n'existe que si l'Admin l'a activé et vous l'a autorisé ([10.6 Activer l'API](#api-admin)). Sinon, la section « Clés d'API » n'apparaît pas dans « Mon compte ».
+
+<a id="api-cles"></a>
+
+### 10.2 Créer et révoquer une clé
+
+1. Réglages, « Mon compte », section « Clés d'API », « Mes clés ».
+2. Touchez « Nouvelle clé » et donnez-lui un nom qui dit à quoi elle sert (par exemple “Tableau de bord”).
+3. « Accès » : « Lecture seule » (l'outil ne fait que lire) ou « Lecture et écriture ».
+4. « Portée » : « Tout le compte », ou « Choisir » pour ne donner que certaines listes et certains projets. Une clé limitée n'a accès ni aux notes ni à l'Agenda, et ne crée ni liste ni projet.
+5. « Expiration » : « Jamais », ou une durée ; une clé expirée cesse de marcher.
+6. Touchez « Créer la clé » : la clé s'affiche une seule fois. Touchez « Copier la clé » et collez-la dans votre outil, puis « Terminé ». Listo ne la garde pas : perdue, il faut en créer une autre.
+
+Chaque clé montre son accès, sa portée, sa dernière utilisation et son expiration. La corbeille au bout de la ligne la révoque, après confirmation (« Révoquer ») : les outils qui s'en servent n'ont plus accès, tout de suite. Vous pouvez avoir jusqu'à 20 clés.
+
+> **Attention** : Une clé ouvre votre compte : gardez-la comme un mot de passe. Ne la mettez jamais dans une adresse, dans un message ou dans un fichier partagé. Au moindre doute, révoquez-la et créez-en une autre.
+
+<a id="api-appeler"></a>
+
+### 10.3 Appeler l'API
+
+L'adresse de l'API est affichée en haut de la page « Clés d'API » (bouton pour la copier) : c'est l'adresse de Listo suivie de `/v1`. La clé va dans l'en-tête `Authorization`, après `Bearer` ; jamais dans l'adresse.
+
+**Les opérations**
+
+Chaque opération s'appelle par `POST /v1/` suivi de son nom (par exemple `POST /v1/list_lists`), avec un corps JSON qui contient ses arguments (`{}` s'il n'y en a pas). La réponse est un objet JSON. `GET /v1` donne la liste complète des opérations, avec leur description, leurs arguments et si elles écrivent (`write`).
+
+```sh
+curl -H "Authorization: Bearer lk_…" https://listo.exemple.fr/v1
+```
+
+```sh
+curl -X POST -H "Authorization: Bearer lk_…" -H "Content-Type: application/json" -d '{}' https://listo.exemple.fr/v1/list_lists
+```
+
+```sh
+curl -X POST -H "Authorization: Bearer lk_…" -H "Content-Type: application/json" -d '{"list_id":"…","items":[{"name":"Lait"}]}' https://listo.exemple.fr/v1/add_items
+```
+
+| Domaine | Lire | Écrire (clé « Lecture et écriture ») |
+| --- | --- | --- |
+| Listes | `list_lists`, `read_list`, `read_item_photo` | `add_items`, `set_checked`, `update_items`, `create_list`, `update_list`, `trash_list`, `add_item_photo` |
+| Notes | `list_notes`, `read_note`, `read_note_photo` | `create_note`, `append_to_note`, `replace_note_text`, `set_note_labels`, `create_label`, `delete_note`, `add_note_photo` |
+| Projets | `list_projects`, `read_project`, `read_card`, `read_card_photo` | `create_project`, `update_project`, `trash_project`, colonnes, étiquettes, `create_cards`, `update_cards`, `move_cards`, `add_comments`, `delete_cards`, `set_relations`, `add_card_photo` |
+| Agenda | `list_events`, `read_event` | `create_event`, `update_event`, `delete_event` |
+| Rappels |  | `set_my_reminders` |
+
+Les règles sont celles des assistants IA ([9.4 Ce qu'un assistant ne peut jamais faire](#claude-jamais)) : jamais supprimer pour de bon, partager, gérer le lien public ni toucher aux réservations d'une liste d'envies. Mettre à la corbeille est possible ; restaurer ou vider la corbeille se fait dans Listo. Une photo s'envoie en JPEG, en base64, dans le corps (2 Mo au plus) et se lit de même (champ `image`).
+
+<a id="api-stats"></a>
+
+### 10.4 Statistiques
+
+`GET /v1/stats` donne des nombres seulement, pour ce que la clé atteint :
+
+- `lists` : les éléments restant à faire en tout (`items_remaining`) et pour chaque liste (listes archivées exclues) ;
+- `tasks` : les tâches et cartes datées en retard (`late`), pour aujourd'hui (`today`) et à venir (`upcoming`), comme la tuile « Agenda » de l'Accueil ;
+- `appointments` : les rendez-vous d'aujourd'hui (`today`) et des 7 prochains jours, aujourd'hui compris (`next_7_days`) ;
+- `projects` : le nombre de cartes de chaque colonne de chaque projet ;
+- `notes` : le nombre de notes (`count`), corbeille exclue.
+
+Une partie que la clé n'atteint pas vaut `null` : fonction que vous n'utilisez pas, ou clé limitée à certaines listes et certains projets (notes et Agenda).
+
+<a id="api-erreurs"></a>
+
+### 10.5 Réponses et erreurs
+
+Une erreur répond `{"error": "…"}`, avec un texte en français.
+
+| Code | Sens |
+| --- | --- |
+| 200 | Réussi. |
+| 400 | Arguments invalides, ou JSON illisible. |
+| 401 | Clé absente, inconnue, expirée ou révoquée. |
+| 403 | Opération d'écriture avec une clé « Lecture seule ». |
+| 404 | Opération inconnue ; ou l'API est désactivée. |
+| 413 | Corps trop gros (20 Ko, ou 7 Mo pour l'ajout d'une photo). |
+| 422 | Opération refusée : liste introuvable, liste archivée, droit insuffisant… Le texte dit pourquoi ; rien n'a été écrit. |
+| 429 | Trop d'appels : 600 par heure et par clé. L'en-tête `Retry-After` dit combien de secondes attendre. |
+
+<a id="api-admin"></a>
+
+### 10.6 Activer l'API
+
+*Pour la personne qui gère le serveur.*
+
+L'API est désactivée au départ. L'Admin l'active dans Réglages, « Administration », groupe « Serveur », ligne « Clés d'API » : l'interrupteur vaut tout de suite, pour tous les comptes. Désactivée, l'adresse `/v1` répond « introuvable » (404) et la section disparaît de « Mon compte » ; les clés déjà créées remarchent si on la réactive.
+
+Chaque compte a aussi sa case « Clés d'API » ([4.3 Rôles des comptes : Admin, Utilisateur, Invité](#roles-comptes)) : cochée au départ pour un utilisateur, décochée pour un invité. Décochée, ses clés cessent de marcher (sans être effacées).
+
+La même page montre les clés de tous les comptes : nom, accès, portée (un nombre de listes ou de projets, jamais leurs noms), dernière utilisation, expiration ; la corbeille révoque une clé. L'Admin ne voit jamais la clé elle-même : Listo n'en garde que l'empreinte.
+
+Proxy : l'adresse `/v1` passe par le même hôte que Listo et ne doit pas demander de connexion (un script ne sait pas se connecter) ; la clé suffit.
+
+Journal de sécurité (jamais la clé ni un contenu) : `api_key_created`, `api_key_revoked`, `admin_api_keys_changed`, `admin_api_key_revoked`, `api_key_refused` (clé refusée, une ligne par minute et par adresse au plus), `api_key_limited` (limite atteinte), `api_call` (une ligne par appel, avec le nombre de résultats).
+
 <a id="faq"></a>
 
-## 10. Questions fréquentes et dépannage
+## 11. Questions fréquentes et dépannage
 
 <a id="faq-hors-ligne"></a>
 
-### 10.1 Je n'ai pas de réseau
+### 11.1 Je n'ai pas de réseau
 
 Continuez : ajouter, modifier et cocher marchent hors ligne, et la pastille du haut compte les changements en attente ([5.21 Hors ligne et synchronisation](#hors-ligne)). Ils partent tout seuls au retour du réseau. Le partage, le lien public, la corbeille et les réservations attendent le réseau.
 
 <a id="faq-photo"></a>
 
-### 10.2 Une photo ne s'envoie pas
+### 11.2 Une photo ne s'envoie pas
 
 - Sans réseau, la photo attend le retour du réseau.
 - Le message « Photo trop lourde. » : le proxy refuse les envois de plus de 2 Mo ([3.4 Ce que doit faire le proxy](#proxy)). Avec nginx ou Nginx Proxy Manager, il manque la ligne `client_max_body_size 8m;` ([3.5 Exemple avec Nginx Proxy Manager](#npm)).
 
 <a id="faq-lien"></a>
 
-### 10.3 Un lien public ne marche plus
+### 11.3 Un lien public ne marche plus
 
 Il a expiré, ou son propriétaire l'a arrêté, ou la liste a été supprimée (restaurer une liste ne fait pas revenir son lien), ou la note est dans la corbeille. Demandez un nouveau lien au propriétaire ([8.7 Propriétaire : le lien public](#lien-public)). S'il demande un mot de passe, c'est celui que le propriétaire a noté à sa création.
 
 <a id="faq-retard"></a>
 
-### 10.4 Les changements arrivent avec une minute de retard
+### 11.4 Les changements arrivent avec une minute de retard
 
 Le proxy retient les messages du temps réel ([3.4 Ce que doit faire le proxy](#proxy)). Avec nginx ou Nginx Proxy Manager, il manque les lignes `proxy_buffering off;`, `proxy_cache off;` et `proxy_read_timeout 3600s;` ([3.5 Exemple avec Nginx Proxy Manager](#npm)).
 
 <a id="faq-blanc"></a>
 
-### 10.5 Écran blanc ou application figée
+### 11.5 Écran blanc ou application figée
 
 - Fermez Listo et rouvrez-le avec du réseau : il prend la dernière version. Si le bandeau « Nouvelle version disponible » reste affiché, touchez « Recharger ».
 - Listo se met à jour tout seul, même resté ouvert des jours, écran de connexion compris : il recharge la page dès qu'aucun texte n'est en cours de saisie. S'il semble rester sur une ancienne version (par exemple « Quoi de neuf » ne montre pas la dernière mise à jour) : Réglages, « À propos », « Vider le cache ». Listo se recharge et reprend tous ses fichiers sur le serveur ; vos listes, vos notes et vos modifications pas encore envoyées sont gardées. Indisponible hors ligne.
@@ -2187,7 +2313,7 @@ Le proxy retient les messages du temps réel ([3.4 Ce que doit faire le proxy](#
 
 <a id="faq-connexion"></a>
 
-### 10.6 Je ne peux pas me connecter
+### 11.6 Je ne peux pas me connecter
 
 - « Trop de tentatives » : 5 mauvais mots de passe depuis un même endroit bloquent la connexion 15 minutes (un autre appareil, sur un autre réseau, peut encore se connecter). Attendez, ou la personne qui gère le serveur redémarre Listo (`docker compose restart`).
 - « Requête refusée : origine inconnue. » : l'adresse tapée n'est pas exactement celle de `LISTO_PUBLIC_URL` (autre sous-domaine, `http` au lieu de `https`) ([3.2 Le dossier et docker-compose.yml](#dossier)).
@@ -2197,17 +2323,17 @@ Le proxy retient les messages du temps réel ([3.4 Ce que doit faire le proxy](#
 
 <a id="faq-double-auth"></a>
 
-### 10.7 Double authentification : plus d'accès
+### 11.7 Double authentification : plus d'accès
 
 - Téléphone changé ou perdu : connectez-vous avec un de vos « Codes de secours » (« Utiliser un code de secours »), puis réactivez la double authentification avec le nouveau téléphone ([4.7 Double authentification et codes de secours](#double-auth)). Pour un Admin, qui ne peut pas la désactiver lui-même : un autre Admin la réinitialise, sinon la commande de secours.
 - Plus de téléphone ni de codes de secours : l'Admin choisit « Désactiver la double authentification » sur votre compte (« Administration », « Comptes », bouton ⋮). Vous vous connectez avec votre seul mot de passe, puis vous la réactivez (un Admin : tout de suite, l'écran « Activez la double authentification » le demande).
 - C'est l'Admin qui est bloqué : voir [4.9 Compte Admin perdu](#secours) (commande de secours avec `--retirer-2fa`).
 - Le code à 6 chiffres est toujours refusé : l'heure du téléphone est peut-être fausse ; mettez-la en réglage automatique.
-- Plus personne ne peut valider ses codes après une panne du serveur : la clé secrète a peut-être été perdue ([10.8 La clé secrète a été perdue](#cle-perdue)).
+- Plus personne ne peut valider ses codes après une panne du serveur : la clé secrète a peut-être été perdue ([11.8 La clé secrète a été perdue](#cle-perdue)).
 
 <a id="cle-perdue"></a>
 
-### 10.8 La clé secrète a été perdue
+### 11.8 La clé secrète a été perdue
 
 *Pour la personne qui gère le serveur.*
 
@@ -2219,19 +2345,19 @@ Sans copie de `secrets/secret.key`, Listo crée une nouvelle clé au démarrage.
 
 <a id="quoi-de-neuf"></a>
 
-### 10.9 Voir ce qui a changé dans Listo
+### 11.9 Voir ce qui a changé dans Listo
 
 Réglages › « À propos » › « Quoi de neuf » montre ce que chaque mise à jour de Listo a apporté, la plus récente en haut : une section par mise à jour, avec sa date, et une pastille par ligne, « Nouveau », « Amélioré » ou « Corrigé ». « Votre version » marque la mise à jour installée sur votre serveur.
 
 Après une mise à jour, l'Accueil montre une fois le bandeau « Listo a été mis à jour » : « Voir ce qui change » ouvre « Quoi de neuf », la croix le ferme (sur tous vos appareils). Tant que vous n'avez pas ouvert « Quoi de neuf », la pastille « Quoi de neuf » reste sur la ligne « À propos » des Réglages. Un nouveau compte ne voit pas le bandeau.
 
-Les lignes marquées « Admin » ne sont montrées qu'à l'Admin (elles ne concernent que l'administration). Quand une version plus récente existe mais n'est pas encore installée, l'Admin voit en plus, en tête de « Quoi de neuf », sous le titre « À installer », ce qu'elle apporte, présenté comme les autres mises à jour avec la pastille « Pas encore installée » ; les mises à jour déjà en place suivent, sous le titre « Installées » ([10.10 Savoir qu'une nouvelle version existe](#version)).
+Les lignes marquées « Admin » ne sont montrées qu'à l'Admin (elles ne concernent que l'administration). Quand une version plus récente existe mais n'est pas encore installée, l'Admin voit en plus, en tête de « Quoi de neuf », sous le titre « À installer », ce qu'elle apporte, présenté comme les autres mises à jour avec la pastille « Pas encore installée » ; les mises à jour déjà en place suivent, sous le titre « Installées » ([11.10 Savoir qu'une nouvelle version existe](#version)).
 
 Ne pas confondre avec les « Nouveautés » ([5.20 Nouveautés](#nouveautes)), qui montrent ce que les autres ont ajouté ou changé dans vos listes, notes et projets. « Quoi de neuf » se lit aussi hors ligne.
 
 <a id="version"></a>
 
-### 10.10 Savoir qu'une nouvelle version existe
+### 11.10 Savoir qu'une nouvelle version existe
 
 Pour l'Admin, un petit point bleu sur l'icône « Réglages » (barre de menu du téléphone, bouton Réglages en bas du menu de gauche sur ordinateur) signale qu'une version plus récente existe ; il reste jusqu'à ce qu'elle soit installée. Les autres comptes ne le voient jamais.
 
@@ -2242,7 +2368,7 @@ Dans Réglages, la ligne « À propos » montre la version installée, ou la pas
 - « Vérification impossible » : GitHub n'a pas répondu. Sans conséquence : Listo marche normalement ;
 - le bouton d'actualisation, au bout de la ligne, refait la demande tout de suite (une fois par minute au plus).
 
-C'est le serveur (pas le téléphone) qui demande à GitHub, au plus une fois par heure, sans compte ni jeton, quel est le dernier commit dont l'image a été construite. Listo ne se met jamais à jour tout seul. Les autres comptes ne voient que la version. Quand une nouvelle version existe, « Quoi de neuf » montre aussi à l'Admin ce qu'elle apporte, lu dans le journal de cette version sur GitHub ([10.9 Voir ce qui a changé dans Listo](#quoi-de-neuf)). Pour désactiver la vérification : ajoutez `- LISTO_UPDATE_CHECK=off` sous `environment:` dans `docker-compose.yml`, puis `docker compose up -d`.
+C'est le serveur (pas le téléphone) qui demande à GitHub, au plus une fois par heure, sans compte ni jeton, quel est le dernier commit dont l'image a été construite. Listo ne se met jamais à jour tout seul. Les autres comptes ne voient que la version. Quand une nouvelle version existe, « Quoi de neuf » montre aussi à l'Admin ce qu'elle apporte, lu dans le journal de cette version sur GitHub ([11.9 Voir ce qui a changé dans Listo](#quoi-de-neuf)). Pour désactiver la vérification : ajoutez `- LISTO_UPDATE_CHECK=off` sous `environment:` dans `docker-compose.yml`, puis `docker compose up -d`.
 
 Version « non précisée » : l'image a été construite sur place, sans son numéro de version, et la vérification est impossible ; l'Admin le lit à la ligne de la version. Prenez l'image publiée (`ghcr.io/magicgg91/listo`, pour les processeurs Intel et AMD comme pour ARM 64 bits : [3.1 Ce qu'il faut](#prerequis)). Pour construire l'image vous-même en gardant la vérification, donnez-lui son numéro de version, depuis le dossier du code :
 
@@ -2252,12 +2378,12 @@ docker build --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t listo .
 
 <a id="faq-suggestion"></a>
 
-### 10.11 Une faute de frappe revient dans les suggestions
+### 11.11 Une faute de frappe revient dans les suggestions
 
 L'Admin : Réglages, « Administration », « Articles ». Cherchez le nom et « Corriger » : Listo dit combien d'articles et dans combien de listes de courses il sera corrigé, puis le corrige partout (s'il existe déjà, les deux sont réunis). « Retirer » l'enlève seulement des suggestions, sans toucher aux listes. Un nom corrigé ou retiré peut revenir si quelqu'un le saisit de nouveau.
 
 <a id="faq-orphelin"></a>
 
-### 10.12 Liste d'envies : un participant est parti
+### 11.12 Liste d'envies : un participant est parti
 
 Un proche a réservé, puis a quitté la liste ou son compte a été désactivé : il reste participant. Sur une liste créée pour quelqu'un d'autre, le propriétaire le voit et peut le « Retirer », ou « Libérer » tout le souhait. Sur une liste “pour moi”, personne ne le peut (le propriétaire est le bénéficiaire et ne voit pas les réservations, c'est voulu) : les autres participants peuvent seulement ouvrir ou fermer la réservation. Si le proche a seulement été désactivé, l'Admin peut le réactiver le temps qu'il « Quitte » ; sinon, supprimez le souhait puis recréez-le.

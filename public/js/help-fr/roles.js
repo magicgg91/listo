@@ -52,6 +52,10 @@ export default {
           'Désactivé, les adresses déjà créées répondent « introuvable » et le bouton disparaît de l\'« Agenda » ; elles remarchent si vous le réactivez. Pour en arrêter une seule, la personne fait « Nouvelle adresse » ou « Retirer l\'adresse ».',
           'L\'adresse commence par `/agenda/` sur l\'adresse publique de Listo : le proxy doit la laisser passer sans demander de connexion, comme le reste de Listo (un calendrier ne sait pas se connecter). Le jeton n\'est jamais écrit en clair, ni en base ni dans le journal.',
         ] },
+        { sub: 'Page « Clés d\'API »' },
+        { ul: [
+          'L\'API, pour les scripts et les outils, avec une clé créée par chaque compte ([[api-quoi]]). Désactivée au départ ; l\'interrupteur vaut tout de suite, pour tous les comptes. La page montre aussi les clés de chaque compte (jamais la clé elle-même) et les révoque : [[api-admin]].',
+        ] },
         { sub: 'Peut / ne peut pas' },
         { ul: [
           'Peut : gérer les comptes, les magasins, les rayons, les articles et les étiquettes des notes, régler la connexion par un fournisseur d\'identité et le nom de navigateur du suivi des prix ; voir s\'il existe une nouvelle version (Réglages › « À propos »).',

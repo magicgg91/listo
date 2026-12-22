@@ -71,7 +71,7 @@ import { accountRole, normalizeAllowed, PERMISSIONS, SWITCHED_PERMISSIONS, allow
 // venu d'une requête) : l'interrupteur de la personne…
 const COLUMNS = { deadlines: 'deadlines_enabled', lists: 'lists_enabled', notes: 'notes_enabled', projects: 'projects_enabled', dictation: 'dictation_enabled' };
 // … et la case de l'Admin (migrations 48 et 49)
-export const ALLOWED_COLUMNS = { lists: 'lists_allowed', notes: 'notes_allowed', projects: 'projects_allowed', projectsCreate: 'projects_create', mcp: 'mcp_allowed', agenda: 'agenda_allowed' };
+export const ALLOWED_COLUMNS = { lists: 'lists_allowed', notes: 'notes_allowed', projects: 'projects_allowed', projectsCreate: 'projects_create', mcp: 'mcp_allowed', agenda: 'agenda_allowed', api: 'api_allowed' };
 
 // Refus des listes (noms des textes, public/js/i18n/fr/ops.js) : pas
 // autorisées par l'Admin (il s'en charge), ou éteintes par la personne

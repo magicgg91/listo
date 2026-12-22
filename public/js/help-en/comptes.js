@@ -58,6 +58,7 @@ export default {
           "Unticking “Notes” also stops the public links of their notes, and unticking “Lists” those of their lists; the confirmation says so.",
           "“Can create their own projects” (under “Projects”): without it, neither “New project” nor “Duplicate project”; projects shared with them stay usable.",
           "“AI assistants”: without it, the person can't connect an AI assistant ([[claude-connecter]]), and their connections are disconnected right away.",
+          "“API keys”: checked at first for a user, not for a guest. Without it, the person can't create a key ([[api-cles]]), and their keys stop working right away (they work again if you check it again).",
           "Note labels are shared by the household: a guest who has notes sees them.",
           "An Admin has access to everything: their page has no ticks.",
           "The “Agenda” switch (called “Due” until December 1, 2026) is everyone's own choice, in Settings, “Features” (enabled at first, for a guest too; offered as soon as they have lists, projects or their own appointments); the Admin doesn't see this choice. For a guest only, the “Agenda” tick opens their own appointments ([[rendez-vous]]): ticked, the “Agenda” is enabled for them at once; nobody shares appointments with them (“Only sees their own appointments” under their name, for the Admin). A user always has theirs.",

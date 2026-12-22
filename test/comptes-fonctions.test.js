@@ -33,8 +33,8 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const code = (file) => read(file).split('\n').map((line) => line.replace(/^\s*\/\/.*$/, '')).join('\n');
 const pass = (name) => `MotDePasse-${name}`;
 const columns = () => [{ columnId: uuid(), name: 'À faire', color: 'gris' }, { columnId: uuid(), name: 'Fait', color: 'vert' }];
-const NONE = { lists: false, agenda: false, notes: false, projects: false, projectsCreate: false, mcp: false };
-const ALL = { lists: true, agenda: true, notes: true, projects: true, projectsCreate: true, mcp: true };
+const NONE = { lists: false, agenda: false, notes: false, projects: false, projectsCreate: false, mcp: false, api: false };
+const ALL = { lists: true, agenda: true, notes: true, projects: true, projectsCreate: true, mcp: true, api: true };
 
 async function ops(client, list) {
   const res = await client.post('/api/ops', { ops: list.map((op) => ({ id: uuid(), ...op })) });
@@ -79,7 +79,7 @@ const listsRow = (h, name) => h.app.db.prepare('SELECT lists_allowed, lists_enab
 // --- Règles pures (public/js/access.js, public/js/features.js) ---
 
 test('règles : cases de départ par rôle, changement valable, invité allumé aussitôt, Utilisateur seulement autorisé', () => {
-  assert.deepEqual(PERMISSIONS, ['lists', 'agenda', 'notes', 'projects', 'projectsCreate', 'mcp']);
+  assert.deepEqual(PERMISSIONS, ['lists', 'agenda', 'notes', 'projects', 'projectsCreate', 'mcp', 'api']);
   assert.deepEqual(defaultAllowed('user'), ALL);
   assert.deepEqual(defaultAllowed('admin'), ALL);
   assert.deepEqual(defaultAllowed('guest'), NONE);
@@ -201,16 +201,16 @@ test('migration 48 : quatre colonnes à 1 pour les comptes existants, 0 ou 1 seu
   db.pragma('foreign_keys = ON');
   migrate(db);
   t.after(() => db.close());
-  assert.equal(schemaVersion(db), 76);
-  assert.equal(MIGRATIONS.length, 76);
+  assert.equal(schemaVersion(db), 77);
+  assert.equal(MIGRATIONS.length, 77);
   const after = db.prepare('SELECT * FROM users ORDER BY id').all();
-  assert.deepEqual(after.map(({ notes_allowed, projects_allowed, projects_create, mcp_allowed, lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, changelog_seen, changelog_dismissed, home_layouts, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ notes_allowed, projects_allowed, projects_create, mcp_allowed, lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, api_allowed, home_options, changelog_seen, changelog_dismissed, home_layouts, ...rest }) => rest), before);
   for (const user of after) assert.deepEqual([user.notes_allowed, user.projects_allowed, user.projects_create, user.mcp_allowed], [1, 1, 1, 1]);
   for (const column of ['notes_allowed', 'projects_allowed', 'projects_create', 'mcp_allowed']) {
     assert.throws(() => db.prepare(`UPDATE users SET ${column} = 2 WHERE id = 2`).run(), /CHECK/, column);
   }
   migrate(db);
-  assert.equal(schemaVersion(db), 76);
+  assert.equal(schemaVersion(db), 77);
 });
 
 test('nouveau compte : Utilisateur tout autorisé ; invité rien d\'autorisé ni d\'allumé ; cases choisies dans « Nouveau compte », allumées pour un invité ; journal', async (t) => {
@@ -268,8 +268,8 @@ test('route des cases : Admin seulement ; invité allumé aussitôt, Utilisateur
   assert.equal((await setAllowed(h, 'zoe', {})).status, 400);
   assert.equal((await h.gabriel.request('PATCH', '/api/admin/users/99999', { allowed: { notes: false } })).status, 404);
   const journal = h.app.logs.join('\n');
-  assert.match(journal, /admin_access_changed admin="g\.admin" user="max\.login" ip="[^"]+" lists=0 agenda=0 notes=0 projects=1 create=0 mcp=0 previous="lists=0 agenda=0 notes=0 projects=0 create=0 mcp=0" turned_on="projects"/);
-  assert.match(journal, /admin_access_changed admin="g\.admin" user="zoe\.login" ip="[^"]+" lists=1 agenda=1 notes=0 projects=0 create=1 mcp=1 previous="lists=1 agenda=1 notes=1 projects=1 create=1 mcp=1"/);
+  assert.match(journal, /admin_access_changed admin="g\.admin" user="max\.login" ip="[^"]+" lists=0 agenda=0 notes=0 projects=1 create=0 mcp=0 api=0 previous="lists=0 agenda=0 notes=0 projects=0 create=0 mcp=0 api=0" turned_on="projects"/);
+  assert.match(journal, /admin_access_changed admin="g\.admin" user="zoe\.login" ip="[^"]+" lists=1 agenda=1 notes=0 projects=0 create=1 mcp=1 api=1 previous="lists=1 agenda=1 notes=1 projects=1 create=1 mcp=1 api=1"/);
   assert.doesNotMatch(journal, /admin_access_changed[^\n]*Zoé|admin_access_changed[^\n]*Max"/, 'jamais le nom affiché, seulement les identifiants');
   // Une fonction non autorisée ne s'allume ni ne s'éteint par la personne
   assert.equal((await setAllowed(h, 'zoe', { projects: false })).status, 200);

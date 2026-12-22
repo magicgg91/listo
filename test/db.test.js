@@ -37,6 +37,7 @@ const TABLES = [
   'note_photos', // photos des notes (migration 73)
   'card_relations', // relations entre cartes (migration 74)
   'agenda_feeds', 'agenda_settings', // Agenda en abonnement : une adresse secrète par compte, interrupteur de l'Admin (migration 76)
+  'api_settings', 'api_keys', 'api_key_lists', 'api_key_projects', // clés d'API : interrupteur de l'Admin, clés et leur portée (migration 77)
   'oidc_settings', // connexion par un fournisseur d'identité réglée par l'Admin (migration 61)
   // rendez-vous de l'Agenda (migration 55)
   'appointments', 'appointment_members', 'appointment_exceptions', 'appointment_user_state', 'appointment_reminders',

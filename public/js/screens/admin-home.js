@@ -24,6 +24,7 @@ import { t } from '../i18n.js';
 import { loadOidc, oidcSummary } from './admin-oidc.js';
 import { loadPrices, pricesSummary } from './admin-prices.js';
 import { agendaRow } from './admin-agenda.js';
+import { apiKeysSummary } from './admin-api-keys.js';
 
 // Mot des listes de courses (words.js) : « Articles »
 const ITEM = itemWords(true);
@@ -92,6 +93,7 @@ export function renderAdminHome(onLeave, { open = null } = {}) {
   const namesSub = subOf();
   const oidcSub = h('span', { class: 'row__sub', id: 'oidc-etat' });
   const pricesSub = subOf();
+  const apiKeysSub = subOf();
   // Demandes de compte en attente : la même pastille que dans Réglages
   const requestCount = app.user?.accountRequests ?? 0;
   const requestBadge = requestCount
@@ -136,7 +138,7 @@ export function renderAdminHome(onLeave, { open = null } = {}) {
       pageRow('layers', t('administration.rayons'), 'rayons', aislesSub),
       pageRow('basket', ITEM.many.charAt(0).toUpperCase() + ITEM.many.slice(1), 'noms', namesSub)),
     h('h2', { class: 'section-title' }, t('administration.groupe.serveur')),
-    h('div', { class: 'group' }, oidcBlock.nodes, pricesBlock.nodes, agendaRow(isAlive)));
+    h('div', { class: 'group' }, oidcBlock.nodes, pricesBlock.nodes, agendaRow(isAlive), pageRow('plug', t('cles.titre'), 'cles-api', apiKeysSub)));
 
   const panel = h('div', { class: 'body admin-list' });
 
@@ -170,6 +172,9 @@ export function renderAdminHome(onLeave, { open = null } = {}) {
     });
     fill('/api/admin/prices', (data) => {
       if (!pricesBlock.isOpen()) pricesSub.textContent = pricesSummary(data);
+    });
+    fill('/api/admin/cles-api', (data) => {
+      apiKeysSub.textContent = apiKeysSummary(data);
     });
     const first = blocks.find((block) => block.key === open);
     if (first) first.onToggle(true);

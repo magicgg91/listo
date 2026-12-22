@@ -42,6 +42,7 @@ import { t, compareText } from '../i18n.js';
 import { labelChip, labelPalette } from './note-labels.js';
 import { cleanLabelName, labelNameProblem, sortLabels, LABEL_NAME_MAX } from '../labels.js';
 import { renderAdminHome, offlineBlock } from './admin-home.js';
+import { loadApiKeys } from './admin-api-keys.js';
 
 // Mot des listes de courses (words.js) : « article », « articles »
 const ITEM = itemWords(true);
@@ -61,6 +62,8 @@ export const PAGES = [
   // Articles : la mémoire des articles (identifiant interne « noms », comme
   // les routes /api/admin/names)
   { key: 'noms', get label() { return ITEM.many.charAt(0).toUpperCase() + ITEM.many.slice(1); } },
+  // Clés d'API (admin-api-keys.js) : l'interrupteur et les clés de chaque compte
+  { key: 'cles-api', get label() { return t('cles.titre'); } },
 ];
 
 // accountId : compte choisi (#/administration/comptes/<id>) ; sur
@@ -86,6 +89,7 @@ export function renderAdmin(tabKey, onLeave, { accountId = null } = {}) {
     if (tab.key === 'comptes') return loadUsers(panel, footer, () => alive, { selectedId: accountId === null ? null : Number(accountId), sub });
     if (tab.key === 'etiquettes') return loadLabels(panel, () => alive);
     if (tab.key === 'noms') return loadNames(panel, () => alive);
+    if (tab.key === 'cles-api') return loadApiKeys(panel, () => alive);
     return loadReferences(tab, panel, () => alive);
   };
   // Hors ligne : l'administration demande le serveur, elle est indisponible
@@ -484,6 +488,7 @@ const PERMISSION_TEXT = {
   projects: { title: 'administration.fonctions.projets', user: 'administration.fonctions.projets.detail', guest: 'administration.fonctions.projets.detail.invite' },
   projectsCreate: { title: 'administration.fonctions.creer', user: 'administration.fonctions.creer.detail', guest: 'administration.fonctions.creer.detail' },
   mcp: { title: 'administration.fonctions.ia', user: 'administration.fonctions.ia.detail', guest: 'administration.fonctions.ia.detail' },
+  api: { title: 'administration.fonctions.api', user: 'administration.fonctions.api.detail', guest: 'administration.fonctions.api.detail' },
 };
 function allowedSwitches(role, allowed, onToggle, { idPrefix, self = false } = {}) {
   const values = { ...defaultAllowed(role), ...(allowed ?? {}) };
@@ -533,6 +538,7 @@ const REMOVAL = {
   notes: ['administration.fonctions.retirer.notes.question', 'administration.fonctions.retirer.notes.texte'],
   projects: ['administration.fonctions.retirer.projets.question', 'administration.fonctions.retirer.projets.texte'],
   mcp: ['administration.fonctions.retirer.ia.question', 'administration.fonctions.retirer.ia.texte'],
+  api: ['administration.fonctions.retirer.api.question', 'administration.fonctions.retirer.api.texte'],
 };
 function confirmRemoval(user, name) {
   const keys = REMOVAL[name];
@@ -568,6 +574,7 @@ function keptLines(user) {
     allowed.projects ? t(used.projects ? 'administration.compte.versInvite.projets.actives' : 'administration.compte.versInvite.projets.desactives') : null,
     allowed.projects && allowed.projectsCreate ? t('administration.compte.versInvite.creer') : null,
     allowed.mcp ? t('administration.compte.versInvite.ia') : null,
+    allowed.api ? t('administration.compte.versInvite.api') : null,
   ].filter(Boolean);
   return [t(lines.length ? 'administration.compte.versInvite.garde' : 'administration.compte.versInvite.rien', { name: user.displayName }), ...lines];
 }

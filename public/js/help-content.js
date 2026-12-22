@@ -58,6 +58,7 @@ import notifications from './help-fr/notifications.js';
 import projets from './help-fr/projets.js';
 import roles from './help-fr/roles.js';
 import claude from './help-fr/claude.js';
+import api from './help-fr/api.js';
 import faq from './help-fr/faq.js';
 
 // --- Tableau « Qui peut quoi » ---
@@ -117,7 +118,7 @@ export const DOC = {
 // Les chapitres, dans l'ordre (un fichier par chapitre dans
 // public/js/help-fr/, comme l'anglais dans public/js/help-en/ ; audit
 // QUAL-03, 13 décembre 2026)
-export const GUIDE = [presentation, possibilites, installation, comptes, quotidien, notifications, projets, roles, claude, faq];
+export const GUIDE = [presentation, possibilites, installation, comptes, quotidien, notifications, projets, roles, claude, api, faq];
 
 // --- Le guide d'une langue ---
 

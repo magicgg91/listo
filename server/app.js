@@ -26,6 +26,9 @@ import { dataImportRoutes } from './routes/data-import.js';
 import { calendarRoutes } from './routes/calendar.js';
 import { agendaFeedRoutes, agendaFeedPublicRoutes } from './routes/agenda-feed.js';
 import { createAgendaFeedService } from './agenda-feed.js';
+import { createApiKeyService } from './api-keys.js';
+import { apiV1Routes } from './api-v1.js';
+import { apiKeyRoutes } from './routes/api-keys.js';
 import { IMPORT_BYTES_MAX } from './ics-import.js';
 import { photoRoutes } from './routes/photos.js';
 import { reservationRoutes } from './routes/reservations.js';
@@ -243,6 +246,9 @@ export function createApp({
   // toujours (un compte effacé efface son adresse) ; seules les ROUTES
   // dépendent de l'interrupteur de l'Admin (Administration › Agenda)
   ctx.agendaFeed = createAgendaFeedService(ctx);
+  // Clés d'API (server/api-keys.js) : de même, le service existe toujours ;
+  // /v1 et les routes des clés dépendent de l'interrupteur de l'Admin
+  ctx.apiKeys = createApiKeyService(ctx);
   // Sauvegarde nocturne de la base (voir backup.js)
   ctx.backups = createBackups({ db, dir: backupDir, now, audit: ctx.audit });
   // Vérification de mise à jour sur GitHub (Admin, voir update-check.js)
@@ -361,6 +367,11 @@ export function createApp({
   // (sans session : le cookie n'y est jamais lu). Désactivé : 404.
   app.use(agendaFeedPublicRoutes(ctx));
 
+  // /v1 : l'API par clé, pour un outil ou un script (clé Bearer seulement,
+  // le cookie n'y est jamais lu). Désactivée par l'Admin : 404.
+  const apiV1 = apiV1Routes(ctx);
+  app.use(apiV1.router);
+
   // /oidc/connexion et /oidc/retour : connexion avec le fournisseur d'identité (navigateur,
   // sans session). Désactivée : 404.
   // Relues à chaque demande : le service change quand l'Admin règle la connexion.
@@ -427,6 +438,8 @@ export function createApp({
   api.use(calendarRoutes(ctx)); // L'Agenda dans le calendrier du téléphone (fichier .ics)
   // L'Agenda en abonnement, le réglage (activé par l'Admin ; sinon « Route inconnue »)
   api.use(agendaFeedRoutes(ctx));
+  // Mes clés d'API (activées par l'Admin ; sinon « Route inconnue »)
+  api.use(apiKeyRoutes(ctx));
   // Page Notifications (GET /api/inbox…) et réglages des notifications
   // (catégories, sourdines par liste et par note) : toujours, car ils
   // valent pour la page comme pour le téléphone
@@ -549,6 +562,7 @@ export function createApp({
     step(() => ctx.appointmentWrites.prune());
     step(() => ctx.lists.news.purgeOld());   // nouveautés : journal de plus de 30 jours, 500 événements par liste
     step(() => ctx.limiter.prune());
+    step(() => apiV1.prune());
     step(() => ctx.uploads.prune());
     step(() => ctx.duplicates.prune());
     step(() => ctx.referenceCreations.prune());

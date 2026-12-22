@@ -58,6 +58,7 @@ export default {
           'Décocher « Notes » arrête aussi les liens publics de ses notes, et décocher « Listes » ceux de ses listes ; la confirmation le dit.',
           '« Peut créer ses propres projets » (sous « Projets ») : sans elle, ni « Nouveau projet », ni « Dupliquer le projet » ; les projets qu\'on lui partage restent utilisables.',
           '« Assistants IA » : sans elle, la personne ne peut pas relier d\'assistant IA ([[claude-connecter]]), et ses connexions sont déconnectées tout de suite.',
+          '« Clés d\'API » : cochée au départ pour un utilisateur, pas pour un invité. Sans elle, la personne ne peut pas créer de clé ([[api-cles]]), et ses clés cessent de marcher tout de suite (elles remarchent si vous la cochez de nouveau).',
           'Les étiquettes des notes sont communes au foyer : un invité qui a les notes les voit.',
           'Un Admin a accès à tout : sa page n\'a pas de cases.',
           'L\'interrupteur « Agenda » (« Échéances » jusqu\'au 1er décembre 2026) est le choix de chacun, dans Réglages, « Fonctions » (activé au départ, pour un invité aussi ; proposé dès qu\'il a les listes, les projets ou ses rendez-vous) ; l\'Admin ne voit pas ce choix. Pour un invité seulement, la case « Agenda » ouvre ses propres rendez-vous ([[rendez-vous]]) : cochée, l\'« Agenda » s\'active aussitôt pour lui ; personne ne lui partage de rendez-vous (« Ne voit que ses rendez-vous » sous son prénom, chez l\'Admin). Un utilisateur a toujours les siens.',

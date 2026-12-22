@@ -102,6 +102,8 @@ export const PROJECTS_NOT_ALLOWED = 'Les projets ne sont pas ouverts pour ce com
 // « Peut créer ses propres projets » pas autorisé : create_project refusé
 export const PROJECT_CREATION_NOT_ALLOWED = 'Ce compte ne peut pas créer de projet (c\'est l\'Admin de Listo qui l\'autorise). Rien n\'a été créé.';
 export const PROJECTS_NEED_ALL_LISTS = 'Cette connexion est limitée à certaines listes : elle n\'a pas accès aux projets. Pour les projets, la personne doit reconnecter l\'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda ».';
+// Clé d'API limitée à certains projets (server/api-keys.js) : pas de nouveau projet
+export const PROJECT_CREATION_NEEDS_ALL = 'Cet accès est limité à certains projets : il ne crée pas de projet. Rien n\'a été créé.';
 export const PROJECT_NOT_FOUND = 'Projet introuvable.';
 export const CARD_NOT_FOUND = 'Carte introuvable.';
 export const NOTHING_WRITTEN = 'Rien n\'a été écrit.';
@@ -603,7 +605,7 @@ export function createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
   function gate({ user, grant }, { write }) {
     if (!features.allowedFor(user.id).projects) return PROJECTS_NOT_ALLOWED;
     if (!features.featuresFor(user.id).projects) return PROJECTS_OFF;
-    if (!grant.allLists) return PROJECTS_NEED_ALL_LISTS;
+    if (!grant.allLists && !grant.projectIds) return PROJECTS_NEED_ALL_LISTS;
     if (write && !grant.scope.includes('lists:write')) return READ_ONLY_GRANT;
     return null;
   }
@@ -639,10 +641,21 @@ export function createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
 
   // --- Projets et cartes vus par le compte (fonctions de l'application) ---
 
+  // Clé d'API limitée à certains projets (server/api-keys.js,
+  // grant.projectIds) : les autres sont « introuvables », comme un projet
+  // qu'on ne voit pas. Fixé par scopeTo avant CHAQUE appel d'outil
+  // (createMcpTools, call) ; null : tous les projets du compte (connexion
+  // d'un assistant IA, clé « Tout le compte »).
+  let only = null;
+  function scopeTo(grant) {
+    only = !grant.allLists && Array.isArray(grant.projectIds) ? new Set(grant.projectIds) : null;
+  }
+  const inScope = (projectId) => !only || only.has(projectId);
+
   // { project, role, rights } ; sinon refus « Projet introuvable. »
   function projectOf(user, value) {
     const id = text(value, 'project_id');
-    if (!isUuid(id)) refuse(PROJECT_NOT_FOUND);
+    if (!isUuid(id) || !inScope(id)) refuse(PROJECT_NOT_FOUND);
     try {
       return service().projectFor(user, id);
     } catch (err) {
@@ -655,7 +668,9 @@ export function createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
     const id = text(value, key);
     if (!isUuid(id)) refuse(CARD_NOT_FOUND);
     try {
-      return service().cardFor(user, id);
+      const found = service().cardFor(user, id);
+      if (!inScope(found.project.id)) refuse(CARD_NOT_FOUND);
+      return found;
     } catch (err) {
       if (err instanceof OpError) refuse(CARD_NOT_FOUND);
       throw err;
@@ -839,7 +854,7 @@ export function createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
     const refused = gate(access, { write: false });
     if (refused) return { error: refused };
     const { user } = access;
-    const rows = q.visible.all({ me: user.id }).filter((project) => projectAccess(user, project));
+    const rows = q.visible.all({ me: user.id }).filter((project) => inScope(project.id) && projectAccess(user, project));
     const found = rows
       .filter((project) => query === undefined || nameKey(project.name).includes(nameKey(query)))
       .map((project) => {
@@ -1135,6 +1150,7 @@ export function createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
     const deadlines = booleanArg(args.deadlines, 'deadlines') ?? true;
     const refused = gate(access, { write: true });
     if (refused) return { error: refused };
+    if (only) return { error: PROJECT_CREATION_NEEDS_ALL };
     const { user } = access;
     // « Peut créer ses propres projets » (case de l'Admin) : sinon refusé,
     // comme « Nouveau projet » dans l'application
@@ -1930,5 +1946,5 @@ export function createMcpProjectTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
   // que les outils (une erreur d'outil, jamais une exception)
   const cardPhotos = { target: wrap(cardPhotoTarget), store: wrap(storeCardPhoto) };
 
-  return { handlers, prune, cardPhotos };
+  return { handlers, prune, cardPhotos, scopeTo };
 }

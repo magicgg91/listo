@@ -1757,6 +1757,52 @@ export const MIGRATIONS = [
       );
     `);
   },
+
+  // Migration 77 (22 décembre 2026, carte « API publique pour les scripts
+  // (clés révocables) ») : clés d'API (server/api-keys.js, adresses /v1).
+  // - api_settings : une seule ligne, l'interrupteur de l'Admin
+  //   (Administration › Clés d'API) ; pas de ligne ou enabled = 0 : désactivé.
+  // - api_keys : plusieurs par compte, avec un nom. La clé n'est jamais en
+  //   clair : token_hash (SHA-256) sert à la retrouver ; elle n'est montrée
+  //   qu'une fois, à la création. access : 'read' ou 'write' ; all_scope :
+  //   tout le compte (1) ou les listes et projets choisis (api_key_lists,
+  //   api_key_projects) ; expires_at NULL : sans expiration.
+  // - users.api_allowed : case « Clés d'API » de l'Admin (permission),
+  //   cochée pour un Utilisateur, décochée pour un invité, comme Agenda.
+  (db) => {
+    db.exec(`
+      CREATE TABLE api_settings (
+        id         INTEGER PRIMARY KEY CHECK (id = 1),
+        enabled    INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0, 1)),
+        updated_at TEXT    NOT NULL,
+        updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL
+      );
+      CREATE TABLE api_keys (
+        id           INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        name         TEXT    NOT NULL CHECK (length(name) BETWEEN 1 AND 40),
+        token_hash   TEXT    NOT NULL UNIQUE CHECK (length(token_hash) = 64),
+        access       TEXT    NOT NULL CHECK (access IN ('read', 'write')),
+        all_scope    INTEGER NOT NULL CHECK (all_scope IN (0, 1)),
+        created_at   TEXT    NOT NULL,
+        expires_at   TEXT,
+        last_used_at TEXT
+      );
+      CREATE INDEX api_keys_user ON api_keys(user_id);
+      CREATE TABLE api_key_lists (
+        key_id  INTEGER NOT NULL REFERENCES api_keys(id) ON DELETE CASCADE,
+        list_id TEXT    NOT NULL REFERENCES lists(id) ON DELETE CASCADE,
+        PRIMARY KEY (key_id, list_id)
+      );
+      CREATE TABLE api_key_projects (
+        key_id     INTEGER NOT NULL REFERENCES api_keys(id) ON DELETE CASCADE,
+        project_id TEXT    NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        PRIMARY KEY (key_id, project_id)
+      );
+      ALTER TABLE users ADD COLUMN api_allowed INTEGER NOT NULL DEFAULT 1 CHECK (api_allowed IN (0, 1));
+      UPDATE users SET api_allowed = 0 WHERE guest = 1;
+    `);
+  },
 ];
 
 // Migration 74 : la table card_events recréée pour accepter les types

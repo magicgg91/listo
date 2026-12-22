@@ -19,6 +19,7 @@ import { startLive, stopLive, groupCalls } from './live.js';
 import { renderLogin, renderForcedChange } from './screens/login.js';
 import { renderClaudeConsent } from './screens/claude-consent.js';
 import { renderClaudeConnections } from './screens/claude-connections.js';
+import { renderApiKeys } from './screens/api-keys.js';
 import { renderClaudeConnection } from './screens/claude-connection.js';
 import { renderExport } from './screens/export.js';
 import { renderImport } from './screens/import.js';
@@ -1129,6 +1130,11 @@ function show(route) {
     // Modifier une connexion : mêmes conditions
     case 'claudeConnection':
       if (app.user.claudeUrl && allowedNow().mcp) mount(() => renderClaudeConnection(params.id));
+      else navigate('account', {}, { replace: true });
+      break;
+    // Clés d'API : activées par l'Admin et autorisées à ce compte
+    case 'apiKeys':
+      if (app.user.apiUrl && allowedNow().api) mount(() => renderApiKeys());
       else navigate('account', {}, { replace: true });
       break;
     // Ancienne adresse (#/reglages/claude) : remplacée par la nouvelle

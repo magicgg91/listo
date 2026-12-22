@@ -1058,6 +1058,17 @@ Your appointments can go into the calendar of your phone or computer (Apple, Goo
 - The file contains neither the appointment's people nor your tasks or cards: only the title, time, place, note, repeat and reminders.
 - You need to be online. Unavailable when the “Agenda” is disabled ([5.14 Getting around: Home, Agenda](#echeances)).
 
+**Calendar subscription**
+
+Rather than a copy, a secret address that the calendar of your phone or computer reloads on its own: it then follows your “Agenda” without you exporting again. Only if the Admin enabled it (Administration, “Agenda” tab, [8.1 Admin](#role-admin)).
+
+- “Subscribe from a calendar”, at the very bottom of the “List” view of the “Agenda” (on a computer, the “Subscribe” button next to “Import”), then “Create the address”.
+- “Subscribe on this device” opens the calendar of the phone or computer, which offers to subscribe (iPhone, Mac, Outlook…). Elsewhere, “Copy the address”, then paste it into the calendar: in Google Calendar on a computer, ‘Other calendars’, ‘+’, ‘From URL’.
+- Inside: what your “Agenda” shows, updated on its own: your appointments and those shared with you (series included), your tasks with a due date and the cards of the projects you show in the “Agenda”. Never what is done, never the people of a share, and no alarm: Listo already reminds you.
+- The calendar reloads the address at its own pace: every few minutes to every few hours depending on the device. Read only: a change made in the calendar does not come back to Listo.
+- Keep the address to yourself: with it, anyone sees your agenda without a password. The sheet says when a calendar last read it. “New address” makes another one, and the old one stops working right away; “Remove the address” stops everything.
+- The address stops working if the “Agenda” is disabled ([5.14 Getting around: Home, Agenda](#echeances)) or if the account is.
+
 **Importing an .ics file**
 
 The other way round, appointments from another calendar (Google, Apple, Outlook, the school's or club's calendar…) can come into Listo: first export them from that calendar as an `.ics` file, then tap “Import an .ics file”, at the very bottom of the “List” view of the “Agenda” (on a computer, the “Import” button next to “All” and “Mine”). Choose the file: the “Import a calendar” sheet says what will be done, without writing anything yet.
@@ -1679,6 +1690,12 @@ Settings, “Administration” (visible only to an Admin).
 - “Browser name”: the name Listo shows shops when it reads a wish's page, for every wish list that tracks prices and for every site ([8.6 Owner: track prices](#suivi-prix)). Empty, it's Listo's default name, an ordinary Chrome browser.
 - A shop refuses the page (“Price not found yet”)? Open this tab from the browser you usually use, tap “Use this device's”, then “Save”: shops then see your own browser's name. Applies from the next reading, without restarting.
 - “Default name” empties the field; “Save” then goes back to Listo's name. One line of 8 to 200 plain characters.
+
+**“Agenda” tab**
+
+- “Calendar subscription”: each account that uses the “Agenda” can create a secret address that the calendar of its phone or computer reloads on its own ([5.15 Appointments](#rendez-vous)). Disabled at first; the switch applies right away, for every account.
+- When disabled, addresses already created answer “not found” and the button disappears from the “Agenda”; they work again if you enable it again. To stop just one, the person uses “New address” or “Remove the address”.
+- The address starts with `/agenda/` on Listo's public address: the proxy must let it through without asking to sign in, like the rest of Listo (a calendar cannot sign in). The token is never written in clear, neither in the database nor in the log.
 
 **Can / can't**
 

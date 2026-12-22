@@ -409,4 +409,13 @@ export default {
   'administration.prix.enregistrer': 'Save',
   'administration.prix.rienAChanger': 'Nothing to save',
   'administration.prix.enregistre': 'Saved. Applies from the next reading, for every site.',
+  // “Agenda” tab (21 December 2026, screens/admin-agenda.js): the
+  // calendar subscription enabled or not
+  'administration.onglets.agenda': 'Agenda',
+  'administration.agenda.titre': 'Calendar subscription',
+  'administration.agenda.etat.active': 'Enabled for every account',
+  'administration.agenda.etat.desactive': 'Disabled: no address answers',
+  'administration.agenda.active': 'Calendar subscription enabled.',
+  'administration.agenda.desactive': 'Calendar subscription disabled. Addresses already created will work again if you enable it again.',
+  'administration.agenda.invalide': 'Invalid choice.',
 };

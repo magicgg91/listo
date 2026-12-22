@@ -76,7 +76,7 @@ test('écrans : pas de texte sous « Ajouter à mon calendrier », jamais de HTM
   // l'agenda » tout à droite
   const agenda = code('public/js/screens/deadlines.js');
   assert.match(agenda, /!pc && !isSearching\(query\) && withAppointments\(\) \? agendaExportRow\(\{ withExport: exportShown\(\) \}\) : null/);
-  assert.match(agenda, /class: 'pc-tools' }, viewSwitch, scope, importButton, searchMeta, exportButton/);
+  assert.match(agenda, /class: 'pc-tools' }, viewSwitch, scope, importButton, feedButton, searchMeta, exportButton/);
   assert.match(agenda, /exportShown = \(\) => withAppointments\(\) && agendaFileCount\(\) > 0/);
 });
 

@@ -24,6 +24,7 @@ import { adminNameRoutes } from './admin-names.js';
 import { adminLabelRoutes } from './labels.js';
 import { adminOidcRoutes } from './admin-oidc.js';
 import { adminPriceRoutes } from './admin-prices.js';
+import { adminAgendaRoutes } from './admin-agenda.js';
 import { createAdminConfirmation } from '../admin-confirm.js';
 
 export function adminRoutes(ctx) {
@@ -41,6 +42,8 @@ export function adminRoutes(ctx) {
   router.use(adminOidcRoutes(ctx));
   // Suivi des prix : nom de navigateur envoyé aux boutiques
   router.use(adminPriceRoutes(ctx));
+  // Agenda : l'abonnement du calendrier activé ou non
+  router.use(adminAgendaRoutes(ctx));
   // Jamais d'erreur : en cas de panne, l'état vaut « indisponible »
   router.get('/update-check', async (req, res) => {
     res.json(await ctx.updates.status({ force: req.query.force === '1' }));

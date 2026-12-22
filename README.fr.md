@@ -7,7 +7,7 @@ Version anglaise : [README.md](README.md)
 ## L'essentiel
 
 - **Listes partagées en direct** : courses (par rayon ou par magasin, scan du code-barres en direct avec la caméra, écran qui ne se met pas en veille pendant les courses), tâches (échéance, rappels communs ou propres à chacun, répétition, attribution) et envies (réservations que la personne gâtée ne voit jamais ; suivi du prix sur la page du lien d'un souhait, avec sa courbe, une alerte quand il baisse et une icône pour le vérifier tout de suite ; un bouton rond sur la ligne ouvre le lien). Un article coché sur un téléphone l'est sur les autres en quelques secondes. Une liste dont on n'a plus besoin peut être archivée (en lecture seule, rangée à part) plutôt que supprimée.
-- **Agenda** : vos rendez-vous (aussi sur plusieurs jours) et tout ce qui est daté, en liste ou en calendrier.
+- **Agenda** : vos rendez-vous (aussi sur plusieurs jours) et tout ce qui est daté, en liste ou en calendrier ; en option, une adresse secrète que le calendrier du téléphone suit tout seul (activée par l'Admin).
 - **Notes** : des textes qui s'enregistrent tout seuls, avec une mise en forme simple, des étiquettes et jusqu'à 10 photos ; « Exporter en PDF » en fait un joli PDF, directement sur le téléphone.
 - **Projets** : des tableaux de cartes en colonnes, pour mener un chantier ou préparer une fête à plusieurs ; une carte peut en bloquer une autre, avoir des sous-cartes ou revenir à intervalle régulier.
 - **Accueil** : des tuiles qui montrent l'essentiel d'un coup d'œil, au choix de chacun, avec un Accueil pour le téléphone et un autre pour l'ordinateur ; une tuile peut montrer une liste (à cocher sans l'ouvrir) ou une note.

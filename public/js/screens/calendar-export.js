@@ -18,6 +18,7 @@ import { openSheet, toast } from '../ui.js';
 import { todayKey } from '../format.js';
 import { t } from '../i18n.js';
 import { agendaImportRow } from './calendar-import.js';
+import { agendaFeedRow, agendaFeedOffered } from './agenda-feed.js';
 import { agendaFileUrl, appointmentFileUrl, agendaFileSummary, downloadCalendarFile } from '../calendar-file.js';
 
 const appointmentsNow = () => [...(app.data.appointments?.values?.() ?? [])];
@@ -38,7 +39,9 @@ export function addToCalendarButton(appointmentId) {
 }
 
 // Lignes du bas de la vue « Liste » (téléphone) : « Importer un fichier
-// .ics » (toujours), puis « Exporter l'agenda » (avec un rendez-vous à venir)
+// .ics » (toujours), puis « Exporter l'agenda » (avec un rendez-vous à
+// venir), puis « S'abonner depuis un calendrier » (activé par l'Admin,
+// agenda-feed.js)
 export function agendaExportRow({ withExport = true } = {}) {
   return h('div', { class: 'group agenda-export' },
     agendaImportRow(),
@@ -47,7 +50,8 @@ export function agendaExportRow({ withExport = true } = {}) {
       h('span', { class: 'row__body' },
         h('span', { class: 'row__title' }, t('agenda.ics.exporter')),
         h('span', { class: 'row__sub' }, t('agenda.ics.exporter.sous'))),
-      h('span', { class: 'row__end', 'aria-hidden': 'true' }, icon('chev-r', 'icon--sm'))) : null);
+      h('span', { class: 'row__end', 'aria-hidden': 'true' }, icon('chev-r', 'icon--sm'))) : null,
+    agendaFeedOffered() ? agendaFeedRow() : null);
 }
 
 // Bouton « Exporter l'agenda » (ordinateur, à droite des choix de vue)

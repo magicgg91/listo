@@ -301,6 +301,16 @@ export default {
           'The file contains neither the appointment\'s people nor your tasks or cards: only the title, time, place, note, repeat and reminders.',
           'You need to be online. Unavailable when the “Agenda” is disabled ([[echeances]]).',
         ] },
+        { sub: 'Calendar subscription' },
+        'Rather than a copy, a secret address that the calendar of your phone or computer reloads on its own: it then follows your “Agenda” without you exporting again. Only if the Admin enabled it (Administration, “Agenda” tab, [[role-admin]]).',
+        { ul: [
+          '“Subscribe from a calendar”, at the very bottom of the “List” view of the “Agenda” (on a computer, the “Subscribe” button next to “Import”), then “Create the address”.',
+          '“Subscribe on this device” opens the calendar of the phone or computer, which offers to subscribe (iPhone, Mac, Outlook…). Elsewhere, “Copy the address”, then paste it into the calendar: in Google Calendar on a computer, ‘Other calendars’, ‘+’, ‘From URL’.',
+          'Inside: what your “Agenda” shows, updated on its own: your appointments and those shared with you (series included), your tasks with a due date and the cards of the projects you show in the “Agenda”. Never what is done, never the people of a share, and no alarm: Listo already reminds you.',
+          'The calendar reloads the address at its own pace: every few minutes to every few hours depending on the device. Read only: a change made in the calendar does not come back to Listo.',
+          'Keep the address to yourself: with it, anyone sees your agenda without a password. The sheet says when a calendar last read it. “New address” makes another one, and the old one stops working right away; “Remove the address” stops everything.',
+          'The address stops working if the “Agenda” is disabled ([[echeances]]) or if the account is.',
+        ] },
         { sub: 'Importing an .ics file' },
         'The other way round, appointments from another calendar (Google, Apple, Outlook, the school\'s or club\'s calendar…) can come into Listo: first export them from that calendar as an `.ics` file, then tap “Import an .ics file”, at the very bottom of the “List” view of the “Agenda” (on a computer, the “Import” button next to “All” and “Mine”). Choose the file: the “Import a calendar” sheet says what will be done, without writing anything yet.',
         { ul: [

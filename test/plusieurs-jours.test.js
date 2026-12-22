@@ -143,7 +143,7 @@ const uuid = () => crypto.randomUUID();
 
 test('migration 67 : appointments.days (1 au départ, 1 à 366) et appointment_exceptions.days (NULL : celui de la série)', () => {
   const db = openDatabase(':memory:');
-  assert.equal(schemaVersion(db), 75);
+  assert.equal(schemaVersion(db), 76);
   const columns = (table) => db.prepare(`PRAGMA table_info(${table})`).all().find((c) => c.name === 'days');
   assert.equal(columns('appointments').dflt_value, '1');
   assert.equal(columns('appointments').notnull, 1);

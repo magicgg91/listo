@@ -1058,6 +1058,17 @@ Vos rendez-vous peuvent aller dans le calendrier de votre téléphone ou de votr
 - Le fichier ne contient ni les personnes du rendez-vous, ni vos tâches ou cartes : seulement le titre, l'heure, le lieu, la note, la répétition et les rappels.
 - Il faut être en ligne. Indisponible si l'« Agenda » est désactivé ([5.14 Se déplacer : Accueil, Agenda](#echeances)).
 
+**Abonnement du calendrier**
+
+Plutôt qu'une copie, une adresse secrète que le calendrier de votre téléphone ou de votre ordinateur relit tout seul : il suit alors votre « Agenda » sans que vous refassiez l'export. Seulement si l'Admin l'a activé (Administration, onglet « Agenda », [8.1 Admin](#role-admin)).
+
+- « S'abonner depuis un calendrier », tout en bas de la vue « Liste » de l'« Agenda » (sur ordinateur, le bouton « S'abonner » à côté de « Importer »), puis « Créer l'adresse ».
+- « S'abonner sur cet appareil » ouvre le calendrier du téléphone ou de l'ordinateur, qui propose de s'abonner (iPhone, Mac, Outlook…). Ailleurs, « Copier l'adresse », puis collez-la dans le calendrier : dans Google Agenda sur ordinateur, “Autres agendas”, “+”, “À partir de l'URL”.
+- Dedans : ce que montre votre « Agenda », mis à jour tout seul : vos rendez-vous et ceux qu'on partage avec vous (séries comprises), vos tâches avec échéance et les cartes des projets que vous montrez dans l'« Agenda ». Jamais ce qui est fait, jamais les personnes d'un partage, et pas d'alarme : Listo vous prévient déjà.
+- Le calendrier relit l'adresse à son rythme : de quelques minutes à quelques heures selon l'appareil. Lecture seule : un changement fait dans le calendrier ne revient pas dans Listo.
+- Gardez l'adresse pour vous : avec elle, on voit votre agenda sans mot de passe. La feuille dit quand un calendrier l'a lue pour la dernière fois. « Nouvelle adresse » en fait une autre, et l'ancienne cesse aussitôt de marcher ; « Retirer l'adresse » arrête tout.
+- L'adresse cesse de marcher si l'« Agenda » est désactivé ([5.14 Se déplacer : Accueil, Agenda](#echeances)) ou si le compte l'est.
+
 **Importer un fichier .ics**
 
 Dans l'autre sens, les rendez-vous d'un autre calendrier (Google, Apple, Outlook, l'agenda de l'école ou du club…) peuvent entrer dans Listo : exportez-les d'abord de ce calendrier en fichier `.ics`, puis touchez « Importer un fichier .ics », tout en bas de la vue « Liste » de l'« Agenda » (sur ordinateur, le bouton « Importer » à côté de « Toutes » et « Les miennes »). Choisissez le fichier : la feuille « Importer un calendrier » dit ce qui sera fait, sans rien écrire encore.
@@ -1679,6 +1690,12 @@ Réglages, « Administration » (visible seulement pour un Admin).
 - « Nom du navigateur » : le nom que Listo présente aux boutiques quand il lit la page d'un souhait, pour toutes les listes d'envies qui suivent les prix et pour tous les sites ([8.6 Propriétaire : suivre les prix](#suivi-prix)). Vide, c'est le nom par défaut de Listo, un navigateur Chrome ordinaire.
 - Une boutique refuse la page (« Prix pas trouvé pour l'instant ») ? Ouvrez cet onglet depuis le navigateur que vous utilisez d'habitude, touchez « Utiliser celui de cet appareil », puis « Enregistrer » : les boutiques voient alors le nom de votre propre navigateur. Valable dès la lecture suivante, sans redémarrer.
 - « Nom par défaut » vide le champ ; « Enregistrer » revient alors au nom de Listo. Une ligne de 8 à 200 caractères simples.
+
+**Onglet « Agenda »**
+
+- « Abonnement du calendrier » : chaque compte qui utilise l'« Agenda » peut créer une adresse secrète que le calendrier de son téléphone ou de son ordinateur relit tout seul ([5.15 Les rendez-vous](#rendez-vous)). Désactivé au départ ; l'interrupteur vaut tout de suite, pour tous les comptes.
+- Désactivé, les adresses déjà créées répondent « introuvable » et le bouton disparaît de l'« Agenda » ; elles remarchent si vous le réactivez. Pour en arrêter une seule, la personne fait « Nouvelle adresse » ou « Retirer l'adresse ».
+- L'adresse commence par `/agenda/` sur l'adresse publique de Listo : le proxy doit la laisser passer sans demander de connexion, comme le reste de Listo (un calendrier ne sait pas se connecter). Le jeton n'est jamais écrit en clair, ni en base ni dans le journal.
 
 **Peut / ne peut pas**
 

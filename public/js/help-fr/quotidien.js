@@ -478,7 +478,7 @@ export default {
           'Vos notes, telles que vous les avez écrites, et vos projets : colonnes, cartes, descriptions, liens et commentaires.',
           'Vos rendez-vous, en texte et dans un fichier `.ics` que la plupart des agendas (Apple, Google, Outlook…) savent importer.',
           'Un fichier `listo.json` avec tout, pour un programme, et vos réglages (langue, Accueil, fonctions, notifications).',
-          'Les photos des articles, des cartes et des notes, seulement si vous activez « Avec les photos » (le fichier est alors plus gros).',
+          'Les photos des articles, des cartes et des notes, seulement si vous activez « Avec les photos » (« Avec les photos et les fichiers » quand des cartes ont des fichiers joints : ils suivent la même option ; le fichier est alors plus gros).',
         ] },
         'Pas dans le fichier : la corbeille, l\'historique des cartes, et rien des réservations des listes d\'envies (ni les vôtres, ni celles des autres). Les autres personnes n\'y figurent que par leur prénom. Une fonction désactivée ou non autorisée (Notes, Projets, Agenda…) n\'y est pas.',
         '« Exporter » demande de confirmer que c\'est vous : votre mot de passe, et votre code si la double authentification est activée ; connecté avec un fournisseur d\'identité, la confirmation se fait chez lui ([[sso]]). Le téléchargement commence ensuite. Cinq exports par heure au plus ; indisponible hors ligne.',

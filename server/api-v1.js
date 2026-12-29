@@ -45,8 +45,8 @@ const BODY_LIMIT = 20 * 1024;
 const HOUR_MS = 60 * 60 * 1000;
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 const PHOTO_RESPONSE_BYTES = 8 * 1024 * 1024;
-const PHOTO_IN = ['add_card_photo', 'add_note_photo', 'add_item_photo'];
-const PHOTO_OUT = ['read_card_photo', 'read_note_photo', 'read_item_photo'];
+const PHOTO_IN = ['add_card_photo', 'add_note_photo', 'add_item_photo', 'add_card_file'];
+const PHOTO_OUT = ['read_card_photo', 'read_note_photo', 'read_item_photo', 'read_card_file'];
 const EXCLUDED = new Set(['start_photo_upload']);
 
 // Les opérations de l'API : les outils du MCP, sauf l'envoi par fichier

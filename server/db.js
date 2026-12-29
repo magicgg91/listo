@@ -1803,7 +1803,57 @@ export const MIGRATIONS = [
       UPDATE users SET api_allowed = 0 WHERE guest = 1;
     `);
   },
+
+  // --- Migration 78 : fichiers joints aux cartes (29 décembre 2026) ---
+  // card_files : une ligne par fichier (20 au plus par carte, vérifié par
+  // server/projects.js) ; le contenu est un fichier data/card-files/<id>.bin,
+  // jamais nommé d'après le nom envoyé. name : le nom nettoyé, montré et
+  // proposé au téléchargement ; kind : ce que le serveur a lu dans le
+  // contenu (« pdf », « text » : UTF-8 sans octet nul, « other ») ; bytes :
+  // la taille reçue (10 Mo au plus). Effacé avec sa carte (CASCADE) ; le
+  // fichier part au ménage suivant. card_events recréée pour accepter
+  // « file » et « unfile » dans l'historique.
+  (db) => {
+    db.exec(`
+      CREATE TABLE card_files (
+        id         TEXT    PRIMARY KEY,
+        card_id    TEXT    NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+        created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        created_at TEXT    NOT NULL,
+        name       TEXT    NOT NULL CHECK (length(name) BETWEEN 1 AND 120),
+        kind       TEXT    NOT NULL CHECK (kind IN ('pdf', 'text', 'other')),
+        bytes      INTEGER NOT NULL CHECK (bytes BETWEEN 1 AND 10485760)
+      );
+      CREATE INDEX card_files_card ON card_files(card_id, created_at);
+    `);
+    cardEventsFilesMigration(db);
+  },
 ];
+
+// Migration 78 : la table card_events recréée pour accepter les types
+// 'file' et 'unfile' (comme les migrations 60 et 74).
+export function cardEventsFilesMigration(db) {
+  db.exec(`
+    CREATE TABLE card_events_new (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      project_id TEXT    NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      card_id    TEXT    NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+      user_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      type       TEXT    NOT NULL CHECK (type IN ('create', 'move', 'rename', 'describe', 'task', 'assign', 'unassign', 'due', 'done', 'undone',
+                   'label', 'unlabel', 'link', 'unlink', 'comment', 'delete', 'restore', 'duplicate', 'photo', 'unphoto', 'relate', 'unrelate',
+                   'file', 'unfile')),
+      params     TEXT    NOT NULL DEFAULT '{}' CHECK (length(params) <= 2000),
+      source     TEXT    NOT NULL DEFAULT 'app' CHECK (source IN ('app', 'mcp')),
+      created_at TEXT    NOT NULL
+    );
+    INSERT INTO card_events_new (id, project_id, card_id, user_id, type, params, source, created_at)
+      SELECT id, project_id, card_id, user_id, type, params, source, created_at FROM card_events;
+    DROP TABLE card_events;
+    ALTER TABLE card_events_new RENAME TO card_events;
+    CREATE INDEX card_events_card ON card_events(card_id, id);
+    CREATE INDEX card_events_project ON card_events(project_id, id);
+  `);
+}
 
 // Migration 74 : la table card_events recréée pour accepter les types
 // 'relate' et 'unrelate' (comme la migration 60 : copie des lignes,

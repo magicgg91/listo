@@ -25,6 +25,18 @@
 //                                       lire une photo (tout membre qui voit
 //                                       la carte, Lecture seule compris)
 // (Retirer une photo passe par la file : opération photo.delete.)
+//   PUT  /api/cards/:cardId/files/:fileId?name=<nom>
+//                                       joindre un fichier (corps : le
+//                                       fichier brut, 10 Mo au plus, tout
+//                                       type ; réseau nécessaire ; mêmes
+//                                       droits que modifier la carte)
+//   GET  /api/cards/:cardId/files/:fileId
+//                                       télécharger un fichier (tout membre
+//                                       qui voit la carte)
+//   GET  /api/cards/:cardId/files/:fileId/pdf
+//                                       ouvrir un PDF dans le lecteur du
+//                                       navigateur (seulement un PDF)
+// (Retirer un fichier passe par la file : opération file.delete.)
 //
 // Tout le reste (créer, renommer, colonnes, étiquettes, cartes, corbeille,
 // restaurer) passe par la file d'attente (POST /api/ops, server/projects.js),
@@ -39,7 +51,8 @@
 import express from 'express';
 import { OpError } from '../lists.js';
 import { cleanJpeg, sendPhoto } from '../photos.js';
-import { CARD_PHOTO_MAX_BYTES } from '../../public/js/projects.js';
+import { CARD_PHOTO_MAX_BYTES, CARD_FILE_MAX_BYTES, cleanFileName } from '../../public/js/projects.js';
+import { fileKindOf, sendCardFile } from '../card-files.js';
 
 export function projectRoutes(ctx) {
   const router = express.Router();
@@ -136,6 +149,58 @@ export function projectRoutes(ctx) {
   router.get('/cards/:cardId/photos/:photoId', guard((req, res) => {
     const { photo } = projects().cardPhotoFor(req.user, req.params.cardId, req.params.photoId);
     sendPhoto(res, ctx.cardPhotos, photo.id);
+  }));
+
+  // --- Fichiers joints d'une carte (migration 78, server/card-files.js) ---
+  // Le nom vient de l'adresse (?name=), nettoyé ; la famille (PDF, texte,
+  // autre) est lue dans le contenu ; le fichier est gardé sous son
+  // identifiant. Même plafond d'envois par heure que les photos.
+  const fileCheck = (req, res, next) => {
+    const name = cleanFileName(typeof req.query.name === 'string' ? req.query.name : '');
+    if (!name) return res.status(400).json({ error: req.t('ops.fichierNomInvalide'), code: 'ops.fichierNomInvalide' });
+    req.fileName = name;
+    try {
+      req.fileCheck = projects().fileUploadCheck(req.user, req.params.cardId, req.params.fileId);
+    } catch (err) {
+      if (err instanceof OpError) return refuse(req, res, err);
+      throw err;
+    }
+    if (req.fileCheck.replayed) return res.json({ ok: true });
+    next();
+  };
+  const fileQuota = (req, res, next) => {
+    if (!ctx.uploads.take(req.user.id)) {
+      ctx.audit('file_limit_reached', { user: req.user.username, ip: req.ip });
+      return res.status(429).json({ error: req.t('photos.tropDEnvois') });
+    }
+    next();
+  };
+  const rawFile = express.raw({ type: () => true, limit: CARD_FILE_MAX_BYTES });
+
+  router.put('/cards/:cardId/files/:fileId', fileCheck, fileQuota, rawFile, async (req, res) => {
+    const body = Buffer.isBuffer(req.body) ? req.body : null;
+    if (!body || body.length === 0) return res.status(400).json({ error: req.t('ops.fichierVide'), code: 'ops.fichierVide' });
+    const { id } = req.fileCheck;
+    await ctx.cardFiles.save(id, body);
+    try {
+      const file = projects().addCardFile(req.user, req.params.cardId, id, { name: req.fileName, kind: fileKindOf(body), bytes: body.length });
+      res.json({ file });
+    } catch (err) {
+      if (!ctx.db.prepare('SELECT 1 FROM card_files WHERE id = ?').pluck().get(id)) ctx.cardFiles.remove(id);
+      if (err instanceof OpError) return refuse(req, res, err);
+      throw err;
+    }
+  });
+
+  router.get('/cards/:cardId/files/:fileId', guard((req, res) => {
+    const { file } = projects().cardFileFor(req.user, req.params.cardId, req.params.fileId);
+    sendCardFile(res, ctx.cardFiles, file);
+  }));
+
+  router.get('/cards/:cardId/files/:fileId/pdf', guard((req, res) => {
+    const { file } = projects().cardFileFor(req.user, req.params.cardId, req.params.fileId);
+    if (file.kind !== 'pdf') return res.status(404).json({ error: req.t('ops.fichierCarteIntrouvable') });
+    sendCardFile(res, ctx.cardFiles, file, { inline: true });
   }));
 
   return router;

@@ -109,6 +109,36 @@ export const photoUrl = (item) => `/api/items/${encodeURIComponent(item.id)}/pho
 export const putCardPhoto = (cardId, photoId, jpeg) => request('PUT', `/api/cards/${encodeURIComponent(cardId)}/photos/${encodeURIComponent(photoId)}`, undefined, { raw: jpeg });
 export const cardPhotoUrl = (cardId, photoId) => `/api/cards/${encodeURIComponent(cardId)}/photos/${encodeURIComponent(photoId)}`;
 // Photos jointes à une note (migration 73)
+// Fichiers joints aux cartes (migration 78) : envoi suivi (onProgress de 0
+// à 1, réseau nécessaire), téléchargement, PDF ouvert dans le navigateur
+export const cardFileUrl = (cardId, fileId) => `/api/cards/${encodeURIComponent(cardId)}/files/${encodeURIComponent(fileId)}`;
+export const cardFilePdfUrl = (cardId, fileId) => `${cardFileUrl(cardId, fileId)}/pdf`;
+export function putCardFile(cardId, fileId, file, name, onProgress = () => {}) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', `${cardFileUrl(cardId, fileId)}?name=${encodeURIComponent(name)}`);
+    xhr.withCredentials = true;
+    xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+    xhr.upload.addEventListener('progress', (event) => {
+      if (event.lengthComputable) onProgress(event.loaded / event.total);
+    });
+    xhr.addEventListener('error', () => reject(new NetworkError()));
+    xhr.addEventListener('abort', () => reject(new NetworkError()));
+    xhr.addEventListener('load', () => {
+      let data;
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {
+        data = null;
+      }
+      if (xhr.status >= 200 && xhr.status < 300) return resolve(data);
+      if (xhr.status === 401) handlers.unauthorized();
+      return reject(new ApiError(xhr.status, data?.error ?? (xhr.status === 413 ? t('projets.fichier.tropLourd.court') : messageFor(xhr.status)), data));
+    });
+    xhr.send(file);
+  });
+}
+
 export const putNotePhoto = (noteId, photoId, jpeg) => request('PUT', `/api/notes/${encodeURIComponent(noteId)}/photos/${encodeURIComponent(photoId)}`, undefined, { raw: jpeg });
 export const notePhotoUrl = (noteId, photoId) => `/api/notes/${encodeURIComponent(noteId)}/photos/${encodeURIComponent(photoId)}`;
 

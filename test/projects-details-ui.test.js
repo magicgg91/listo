@@ -107,8 +107,8 @@ test('repères de la face : échéance (faite, en retard, aujourd\'hui), « x/y 
   assert.equal(cardDueState({ ...b, dueDate: TODAY, dueTime: '09:00' }, TODAY, '10:30'), 'late', 'heure passée : en retard');
   assert.equal(cardDueState(c, TODAY, '10:30'), 'done', 'faite : jamais en retard');
   assert.equal(cardDueState(d, TODAY, '10:30'), null);
-  assert.deepEqual(cardMarkers(a), { described: false, tasks: { done: 1, total: 2 }, links: 1, photos: 0 });
-  assert.deepEqual(cardMarkers({ description: 'Texte seul', links: [] }), { described: true, tasks: null, links: 0, photos: 0 });
+  assert.deepEqual(cardMarkers(a), { described: false, tasks: { done: 1, total: 2 }, links: 1, photos: 0, files: 0 });
+  assert.deepEqual(cardMarkers({ description: 'Texte seul', links: [] }), { described: true, tasks: null, links: 0, photos: 0, files: 0 });
   assert.equal(cardMarkers({ description: '', links: [], photos: [{ id: 'f1' }, { id: 'f2' }] }).photos, 2, 'photos comptées sur la face');
 });
 
@@ -415,7 +415,7 @@ test('ordinateur (kit 16.68, 5 décembre 2026) : changer une carte de colonne pa
   const segment = ui.slice(ui.indexOf('function menuSegment('), ui.indexOf('function menuSegment(') + 900);
   assert.match(segment, /class: 'segmented__opt menu__keep'/);
   assert.doesNotMatch(segment, /close\(/);
-  assert.match(ui, /'\.menu__item, \.menu__keep'/);
+  assert.match(ui, /'\.menu__item:not\(:disabled\), \.menu__keep'/);
   for (const file of ['public/css/listo.css', 'design/listo.css']) {
     assert.match(read(file), /\.scrim--clear \{ background: transparent; \}/, file);
     assert.match(read(file), /\.menu__place \{ display: flex;/, file);

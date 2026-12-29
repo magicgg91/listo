@@ -124,17 +124,19 @@ export function cleanJpeg(buffer, { maxSide = MAX_PHOTO_SIDE } = {}) {
 
 // Identifiant d'article (UUID) : le seul nom de fichier possible
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const PHOTO_FILE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.jpg$/;
 const TEMP_FILE = /^\..+\.tmp$/;
 
 // Rangement des fichiers dans un dossier (data/photos)
-export function createPhotoStore(dir) {
+// ext : extension des fichiers du dossier (« jpg » pour les photos, « bin »
+// pour les fichiers joints aux cartes, server/card-files.js)
+export function createPhotoStore(dir, { ext = 'jpg' } = {}) {
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const storedFile = new RegExp(`^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\\.${ext}$`);
 
   const fileOf = (itemId) => {
     const id = String(itemId).toLowerCase();
     if (!UUID.test(id)) throw new Error('Identifiant de photo invalide');
-    return path.join(dir, `${id}.jpg`);
+    return path.join(dir, `${id}.${ext}`);
   };
 
   return {
@@ -192,7 +194,7 @@ export function createPhotoStore(dir) {
     sweep(isKnown, now = Date.now()) {
       let removed = 0;
       for (const name of fs.readdirSync(dir)) {
-        const photo = PHOTO_FILE.exec(name);
+        const photo = storedFile.exec(name);
         const file = path.join(dir, name);
         if (photo && !isKnown(photo[1])) {
           fs.rmSync(file, { force: true });

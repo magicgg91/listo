@@ -213,7 +213,7 @@ test('aller-retour : ce qui était à Léa arrive chez Marie, rien de ce qu\'on 
 
   const done = await f.marie.post('/api/me/import', { ticket: preview.body.ticket });
   assert.equal(done.status, 200, done.text);
-  assert.deepEqual(done.body.created, { lists: 4, notes: 1, projects: 1, appointments: 1, photos: 3 });
+  assert.deepEqual(done.body.created, { lists: 4, notes: 1, projects: 1, appointments: 1, photos: 3, files: 0 });
   assert.equal(done.body.skipped, 0);
 
   // Chez Marie, à elle, partagé avec personne

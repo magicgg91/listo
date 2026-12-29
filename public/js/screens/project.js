@@ -430,13 +430,14 @@ export function cardFace(card, project) {
     marks.tasks ? t('projets.cases.lu', { done: marks.tasks.done, count: marks.tasks.total }) : null,
     subs ? t('projets.relations.sousCartes.lu', { done: subs.done, count: subs.total }) : null,
     marks.photos ? t('projets.face.photos', { count: marks.photos }) : null,
+    marks.files ? t('projets.face.fichiers', { count: marks.files }) : null,
     marks.links ? t('projets.face.liens', { count: marks.links }) : null,
     comments ? t('projets.face.commentaires', { count: comments }) : null,
     people.length ? t('projets.face.personnes', { names: namesList(people) }) : null,
     can.edit ? null : t('projets.carte.lectureSeulePourVous.court'),
     fresh ? t('projets.face.nouveautes') : null,
   ].filter(Boolean);
-  const meta = blocked || due || priority || marks.described || marks.tasks || subs || marks.photos || marks.links || comments || people.length
+  const meta = blocked || due || priority || marks.described || marks.tasks || subs || marks.photos || marks.files || marks.links || comments || people.length
     ? h('div', { class: 'kcard__meta', 'aria-hidden': 'true' },
       blocked ? h('span', { class: 'kblocked' }, icon('lock'), t('projets.relations.bloquee')) : null,
       due ? h('span', { class: `due due--${due.state}` }, icon(due.icon), due.state === 'done' ? t('projets.echeance.faitLe', { when: due.when }) : due.when) : null,
@@ -446,6 +447,7 @@ export function cardFace(card, project) {
       marks.tasks ? h('span', { class: `kcount${marks.tasks.done === marks.tasks.total ? ' kcount--all' : ''}` }, icon('check', 'icon--sm'), `${marks.tasks.done}/${marks.tasks.total}`) : null,
       subs ? h('span', { class: `kcount${subs.done === subs.total ? ' kcount--all' : ''}` }, icon('layers', 'icon--sm'), `${subs.done}/${subs.total}`) : null,
       marks.photos ? h('span', { class: 'kcount' }, icon('image', 'icon--sm'), String(marks.photos)) : null,
+      marks.files ? h('span', { class: 'kcount' }, icon('file', 'icon--sm'), String(marks.files)) : null,
       marks.links ? h('span', { class: 'kcount' }, icon('link', 'icon--sm'), String(marks.links)) : null,
       comments ? h('span', { class: 'kcount' }, icon('comment', 'icon--sm'), String(comments)) : null,
       people.length ? h('span', { class: 'avatars' }, people.slice(0, 3).map((name, i) => avatar(name, { second: (card.assigneeIds ?? [])[i] !== app.user?.id }))) : null)

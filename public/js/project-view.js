@@ -212,13 +212,15 @@ export function cardDueState(card, today, now, project) {
 
 // Ce que montre la face d'une carte : description présente (seulement
 // quand elle n'a pas de cases : « x/y » le dit déjà, maquette projet-1),
-// « x/y » (cases cochées sur cases), nombre de photos, nombre de liens
+// « x/y » (cases cochées sur cases), nombre de photos, de fichiers joints
+// et de liens
 export function cardMarkers(card) {
   const tasks = taskCount(card.description ?? '');
   return {
     described: !tasks.total && Boolean(String(card.description ?? '').trim()),
     tasks: tasks.total ? tasks : null,
     photos: (card.photos ?? []).length,
+    files: (card.files ?? []).length,
     links: (card.links ?? []).length,
   };
 }

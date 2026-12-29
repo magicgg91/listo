@@ -67,14 +67,16 @@ test('un seul composant : champ caché accept="image/*" sans capture, ouvert dan
   // Seul ce composant crée un champ fichier d'image dans l'application (la
   // page publique n'en a pas) ; seule autre exception : le fichier .ics de
   // « Importer un fichier .ics » et le .zip d'« Importer mes données »
-  // (14 décembre 2026), jamais une image
+  // (14 décembre 2026), et les fichiers joints aux cartes (29 décembre 2026,
+  // tout type : jamais traités comme une image), jamais une image
   for (const file of interfaceFiles()) {
     const count = (code(file).match(/type: 'file'/g) ?? []).length;
-    const expected = ['public/js/photo.js', 'public/js/screens/calendar-import.js', 'public/js/screens/import.js'].some((name) => file.endsWith(name)) ? 1 : 0;
+    const expected = ['public/js/photo.js', 'public/js/screens/calendar-import.js', 'public/js/screens/import.js', 'public/js/screens/card-photos.js'].some((name) => file.endsWith(name)) ? 1 : 0;
     assert.equal(count, expected, `${file} : champ fichier hors du composant partagé`);
   }
   assert.match(read('public/js/screens/calendar-import.js'), /h\('input', \{ class: 'visually-hidden', type: 'file', accept: '\.ics,text\/calendar', tabindex: '-1', 'aria-hidden': 'true' \}\)/);
   assert.match(read('public/js/screens/import.js'), /h\('input', \{ class: 'visually-hidden', type: 'file', accept: '\.zip,application\/zip', tabindex: '-1', 'aria-hidden': 'true' \}\)/);
+  assert.match(read('public/js/screens/card-photos.js'), /h\('input', \{ type: 'file', class: 'visually-hidden', tabindex: '-1', 'aria-hidden': 'true', onChange/);
 });
 
 test('tous les points d\'entrée utilisent le même composant', () => {

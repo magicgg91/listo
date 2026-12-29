@@ -55,6 +55,13 @@ export const TASK_TEXT_MAX = 200;         // texte d'une case gardé dans l'hist
 // 1 280 pixels avant l'envoi ; un assistant IA peut en envoyer de plus grandes)
 export const PHOTOS_PER_CARD_MAX = 10;
 export const CARD_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+// Fichiers joints à une carte (29 décembre 2026, migration 78) : tout type,
+// 20 par carte, 10 Mo chacun ; aperçu d'un texte jusqu'à 1 Mo
+export const FILES_PER_CARD_MAX = 20;
+export const CARD_FILE_MAX_BYTES = 10 * 1024 * 1024;
+export const CARD_FILE_NAME_MAX = 120;
+export const CARD_FILE_PREVIEW_MAX = 1024 * 1024;
+export const CARD_FILE_KINDS = ['pdf', 'text', 'other'];
 // Commentaires (étape 3, migration 45)
 export const COMMENT_MAX = 4000;          // caractères d'un commentaire
 export const COMMENTS_PER_CARD_MAX = 500; // commentaires présents sur une carte
@@ -454,8 +461,50 @@ export function daysLeft(deletedAt, now = Date.now()) {
 export const CARD_EVENT_TYPES = [
   'create', 'move', 'rename', 'describe', 'task', 'assign', 'unassign', 'due', 'done', 'undone',
   'label', 'unlabel', 'link', 'unlink', 'comment', 'delete', 'restore', 'duplicate', 'photo', 'unphoto',
-  'relate', 'unrelate',
+  'relate', 'unrelate', 'file', 'unfile',
 ];
+
+// --- Fichiers joints (migration 78) ---
+
+// Nom d'un fichier tel qu'il est gardé et proposé au téléchargement : la
+// dernière partie d'un chemin, sans caractère de contrôle ni d'inversion du
+// sens d'écriture, espaces resserrés, 120 caractères au plus (l'extension
+// gardée). null : rien d'utilisable.
+// eslint-disable-next-line no-control-regex
+const FILE_NAME_STRIP = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
+export function cleanFileName(value) {
+  if (typeof value !== 'string') return null;
+  let name = value.split(/[/\\]/).pop().replace(FILE_NAME_STRIP, '').replace(/\s+/g, ' ').trim();
+  if (!name || /^\.+$/.test(name)) return null;
+  const chars = [...name];
+  if (chars.length > CARD_FILE_NAME_MAX) {
+    const ext = fileExtension(name);
+    const tail = ext && ext.length <= 10 ? `.${ext.toLowerCase()}` : '';
+    name = chars.slice(0, CARD_FILE_NAME_MAX - [...tail].length).join('').trimEnd() + tail;
+  }
+  return name;
+}
+
+// Extension d'un nom (« pdf », « sh »…), sans le point ; '' : aucune
+export function fileExtension(name) {
+  const match = /\.([A-Za-z0-9]{1,10})$/.exec(String(name ?? ''));
+  return match && match.index > 0 ? match[1].toLowerCase() : '';
+}
+
+// Les scripts, reconnus à leur extension (un texte, pour le reste)
+const SCRIPT_EXTENSIONS = new Set(['sh', 'bash', 'zsh', 'fish', 'py', 'js', 'mjs', 'cjs', 'ts', 'ps1', 'bat', 'cmd',
+  'rb', 'pl', 'php', 'lua', 'go', 'rs', 'java', 'kt', 'c', 'h', 'cpp', 'cs', 'swift', 'sql', 'r']);
+
+// Famille d'un fichier, pour son libellé : 'pdf', 'script', 'text' ou 'other'
+export function fileFamily(file) {
+  if (file.kind === 'pdf') return 'pdf';
+  if (file.kind === 'text') return SCRIPT_EXTENSIONS.has(fileExtension(file.name)) ? 'script' : 'text';
+  return 'other';
+}
+
+// Ce qu'on peut voir dans Listo : un texte d'1 Mo au plus, un PDF
+export const canPreviewText = (file) => file.kind === 'text' && file.bytes <= CARD_FILE_PREVIEW_MAX;
+export const canOpenPdf = (file) => file.kind === 'pdf';
 
 // --- Relations entre cartes (migration 74, 21 décembre 2026) ---
 // En base, une relation va d'une carte (from) à une autre (to), d'une de

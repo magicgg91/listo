@@ -78,7 +78,7 @@ import crypto from 'node:crypto';
 import {
   PROJECT_ACCESS, PROJECTS_MAX, COLUMNS_MAX, CARDS_MAX, PROJECT_LABELS_MAX, PROJECT_MEMBERS_MAX,
   PROJECT_TRASH_DAYS, CARD_HISTORY_MAX, DEFAULT_COLUMNS, DEFAULT_COLUMN_COLOR, PROJECT_NAME_MAX,
-  LABELS_PER_CARD_MAX, ASSIGNEES_MAX, LINKS_PER_CARD_MAX, CARD_DESCRIPTION_MAX, TASK_TEXT_MAX, PHOTOS_PER_CARD_MAX,
+  LABELS_PER_CARD_MAX, ASSIGNEES_MAX, LINKS_PER_CARD_MAX, CARD_DESCRIPTION_MAX, TASK_TEXT_MAX, PHOTOS_PER_CARD_MAX, FILES_PER_CARD_MAX, CARD_FILE_NAME_MAX,
   cleanCardDue, isCardDate, isCardPriority, cleanLinkUrl, cleanLinkTitle, cleanDescription,
   roleOfAccess, projectRights, cardRights, deadlinesOn, assignChangeAllowed, assignableRole, isColumnColor,
   cleanProjectName, cleanColumnName, cleanCardTitle, cleanProjectLabelName, nameKey,
@@ -119,6 +119,7 @@ export const PROJECT_CREATION_DENIED = 'ops.creationProjetInterdite';
 export const CARD_CONFLICT = 'ops.carteConflit';
 export const LINK_NOT_FOUND = 'ops.lienIntrouvable';
 export const PHOTO_NOT_FOUND = 'ops.photoCarteIntrouvable';
+export const FILE_NOT_FOUND = 'ops.fichierCarteIntrouvable';
 export const COMMENT_NOT_FOUND = 'ops.commentaireIntrouvable';
 export const COMMENT_OWN = 'ops.commentaireSiensSeulement';
 export const DEADLINES_OFF = 'ops.echeancesProjetCoupees';
@@ -288,6 +289,14 @@ export function createProjectService(ctx, { OpError }) {
     deletePhoto: db.prepare('DELETE FROM card_photos WHERE id = ?'),
     projectPhotos: db.prepare(`SELECT card_photos.* FROM card_photos JOIN cards ON cards.id = card_photos.card_id
       WHERE cards.project_id = ? ORDER BY card_photos.created_at, card_photos.rowid`),
+    // Fichiers joints d'une carte (migration 78 ; toujours cherchés DANS la carte)
+    file: db.prepare('SELECT * FROM card_files WHERE id = ? AND card_id = ?'),
+    anyFile: db.prepare('SELECT card_id FROM card_files WHERE id = ?').pluck(),
+    countFiles: db.prepare('SELECT COUNT(*) FROM card_files WHERE card_id = ?').pluck(),
+    insertFile: db.prepare('INSERT INTO card_files (id, card_id, created_by, created_at, name, kind, bytes) VALUES (?, ?, ?, ?, ?, ?, ?)'),
+    deleteFile: db.prepare('DELETE FROM card_files WHERE id = ?'),
+    projectFiles: db.prepare(`SELECT card_files.* FROM card_files JOIN cards ON cards.id = card_files.card_id
+      WHERE cards.project_id = ? ORDER BY card_files.created_at, card_files.rowid`),
 
     // Relations entre cartes (migration 74)
     relation: db.prepare('SELECT * FROM card_relations WHERE id = ?'),
@@ -372,14 +381,16 @@ export function createProjectService(ctx, { OpError }) {
   // un titre ni un texte
   const activity = [];
   const notifyLater = (entry) => activity.push(entry);
-  // Fichiers des photos retirées : effacés seulement après l'écriture
-  // réussie (une écriture annulée garde sa photo)
+  // Fichiers des photos et des fichiers joints retirés : effacés seulement
+  // après l'écriture réussie (une écriture annulée garde son fichier)
   const filesToRemove = [];
+  const attachmentsToRemove = [];
   function flushNotify() {
     if (touched.size) ctx.events?.notifyProjects?.([...touched]);
     touched.clear();
     for (const entry of activity.splice(0)) ctx.notify?.projectActivity?.(entry);
     for (const id of filesToRemove.splice(0)) ctx.cardPhotos?.remove(id);
+    for (const id of attachmentsToRemove.splice(0)) ctx.cardFiles?.remove(id);
   }
   const clearNotify = () => {
     touched.clear();
@@ -606,7 +617,7 @@ export function createProjectService(ctx, { OpError }) {
   // Une carte. createdByMe : vrai pour les cartes que j'ai créées (avec mon
   // rôle et les personnes attribuées, le téléphone applique cardRights ; le
   // serveur revérifie toujours). Jamais le numéro du compte qui l'a créée.
-  function describeCard(card, user, { labelsOf, assigneesOf, linksOf, photosOf, relationsOf, names }) {
+  function describeCard(card, user, { labelsOf, assigneesOf, linksOf, photosOf, filesOf, relationsOf, names }) {
     return {
       id: card.id,
       projectId: card.project_id,
@@ -645,6 +656,9 @@ export function createProjectService(ctx, { OpError }) {
       // l'a ajoutée (prénom, et byMe), quand, et sa taille ; jamais le
       // numéro d'un compte
       photos: (photosOf?.get(card.id) ?? []).map((photo) => describePhoto(photo, user, names)),
+      // Fichiers joints (migration 78), du plus ancien au plus récent : nom
+      // nettoyé, famille lue dans le contenu, taille, qui et quand
+      files: (filesOf?.get(card.id) ?? []).map((file) => describeFile(file, user, names)),
       // Relations (migration 74), vues depuis cette carte : { id, type,
       // cardId } (l'autre carte, du même projet ; le téléphone cache celles
       // vers une carte supprimée)
@@ -661,6 +675,18 @@ export function createProjectService(ctx, { OpError }) {
       width: photo.width,
       height: photo.height,
       bytes: photo.bytes,
+    };
+  }
+
+  function describeFile(file, user, names) {
+    return {
+      id: file.id,
+      name: file.name,
+      kind: file.kind,
+      bytes: file.bytes,
+      byMe: file.created_by === user.id,
+      byName: file.created_by ? names?.get(file.created_by) ?? null : null,
+      at: file.created_at,
     };
   }
 
@@ -687,6 +713,11 @@ export function createProjectService(ctx, { OpError }) {
       if (!photosOf.has(row.card_id)) photosOf.set(row.card_id, []);
       photosOf.get(row.card_id).push(row);
     }
+    const filesOf = new Map();
+    for (const row of q.projectFiles.all(projectId)) {
+      if (!filesOf.has(row.card_id)) filesOf.set(row.card_id, []);
+      filesOf.get(row.card_id).push(row);
+    }
     // Relations des cartes : chacune vue depuis ses deux cartes (seulement
     // entre cartes de ce projet)
     const relationsOf = new Map();
@@ -699,7 +730,7 @@ export function createProjectService(ctx, { OpError }) {
         relationsOf.get(cardId).push({ id: row.id, type: seen.type, cardId: seen.otherId });
       }
     }
-    return { labelsOf, assigneesOf, linksOf, photosOf, relationsOf };
+    return { labelsOf, assigneesOf, linksOf, photosOf, filesOf, relationsOf };
   }
 
   // --- Relations entre cartes (migration 74) ---
@@ -1431,6 +1462,27 @@ export function createProjectService(ctx, { OpError }) {
       return {};
     },
 
+    // --- Fichiers joints d'une carte (migration 78) ---
+    // Ajoutés par la route PUT /api/cards/:cardId/files/:fileId (réseau
+    // nécessaire) ; retirés ici, par la file d'attente, comme une photo.
+    // Mêmes droits que modifier la carte ; déjà retiré : rien ne change.
+    'file.delete'(user, op, meta) {
+      const { card, project, role, can } = cardFor(user, op.cardId, { projectId: op.projectId });
+      if (!can.edit) throw cardDenied(role, CARD_EDIT_OWN);
+      const id = requireUuid(op.fileId);
+      const file = q.file.get(id, card.id);
+      if (!file) {
+        if (q.anyFile.get(id)) throw new OpError(404, FILE_NOT_FOUND);
+        return {};
+      }
+      q.deleteFile.run(file.id);
+      q.touchCard.run(nowIso(), user.id, card.id);
+      logEvent(card, user, 'unfile', { file: file.id, name: file.name }, meta.source);
+      attachmentsToRemove.push(file.id);
+      changedForProject(project);
+      return {};
+    },
+
     // Déplacer et ordonner : columnId (absent : la même colonne), afterId
     // (null : en haut ; absent : en bas). Une colonne supprimée entre-temps :
     // en bas de la première colonne.
@@ -1895,6 +1947,61 @@ export function createProjectService(ctx, { OpError }) {
     return { card, photo };
   }
 
+  // --- Fichiers joints : routes /api/cards/:cardId/files/:fileId ---
+  // Avant de lire le fichier : carte, droit de la modifier, place (20
+  // fichiers au plus). Renvoie { card, project, id, replayed }.
+  function fileUploadCheck(user, cardId, fileId) {
+    const { card, project, role, can } = cardFor(user, cardId);
+    if (!can.edit) throw cardDenied(role, CARD_EDIT_OWN);
+    const id = requireUuid(fileId);
+    const owner = q.anyFile.get(id);
+    if (owner === card.id) return { card, project, id, replayed: true };
+    if (owner) throw new OpError(409, 'ops.fichierCarteExisteDeja');
+    if (q.countFiles.get(card.id) >= FILES_PER_CARD_MAX) throw new OpError(400, 'ops.fichiersCarteLimite', { max: FILES_PER_CARD_MAX });
+    return { card, project, id, replayed: false };
+  }
+
+  // Après l'écriture du fichier : tout est revérifié, puis le fichier est
+  // noté. info : { name, kind, bytes } (nom nettoyé, famille lue dans le
+  // contenu). source : 'app' ou 'mcp'. Renvoie le fichier décrit.
+  function addCardFile(user, cardId, fileId, info, source = 'app') {
+    let result;
+    try {
+      result = db.transaction(() => {
+        const { card, project, id, replayed } = fileUploadCheck(user, cardId, fileId);
+        if (!replayed) {
+          const now = nowIso();
+          q.insertFile.run(id, card.id, user.id, now, info.name, info.kind, info.bytes);
+          q.touchCard.run(now, user.id, card.id);
+          logEvent(card, user, 'file', { file: id, name: info.name }, source);
+          changedForProject(project);
+        }
+        return q.file.get(id, card.id);
+      })();
+    } catch (err) {
+      clearNotify();
+      throw err;
+    }
+    flushNotify();
+    return describeFile(result, user, new Map(allNames.all().map((row) => [row.id, row.display_name])));
+  }
+
+  // Le fichier d'une carte que le compte voit (Lecture seule comprise) ;
+  // sinon 404, comme une carte inconnue
+  function cardFileFor(user, cardId, fileId) {
+    const { card } = cardFor(user, cardId);
+    if (!isUuid(fileId)) throw new OpError(404, FILE_NOT_FOUND);
+    const file = q.file.get(fileId.toLowerCase(), card.id);
+    if (!file) throw new OpError(404, FILE_NOT_FOUND);
+    return { card, file };
+  }
+
+  // Ménage des fichiers joints dont la ligne n'existe plus
+  const knownFile = db.prepare('SELECT 1 FROM card_files WHERE id = ?').pluck();
+  function sweepCardFiles() {
+    return ctx.cardFiles ? ctx.cardFiles.sweep((id) => knownFile.get(id) === 1, ctx.now()) : 0;
+  }
+
   // Ménage des fichiers : ceux dont la photo n'existe plus (carte ou projet
   // effacés pour de bon, CASCADE) partent. Renvoie le nombre effacé.
   const knownPhoto = db.prepare('SELECT 1 FROM card_photos WHERE id = ?').pluck();
@@ -1918,6 +2025,7 @@ export function createProjectService(ctx, { OpError }) {
     if (emptyTrash) ctx.audit('project_trash_emptied', { user: user.username, projects: purged });
     if (purged) {
       sweepCardPhotos(); // fichiers des photos de leurs cartes
+      sweepCardFiles();
       ctx.events?.notifyProjects?.([user.id]);
     }
     return { purged };
@@ -1954,6 +2062,7 @@ export function createProjectService(ctx, { OpError }) {
     })();
     if (purged) {
       sweepCardPhotos(); // fichiers des photos de ces cartes
+      sweepCardFiles();
       ctx.events?.notifyProjects?.([project.owner_id, ...q.memberIds.all(project.id)]);
       ctx.audit('card_purged', { user: user.username, project: project.id, cards: purged });
     }
@@ -2099,6 +2208,10 @@ export function createProjectService(ctx, { OpError }) {
           params.card = other && other.project_id === project.id ? other.id : null;
           break;
         }
+        // Fichier joint : son nom (gardé dans la ligne, même retiré)
+        case 'file': case 'unfile':
+          params.file = text(p.name, CARD_FILE_NAME_MAX);
+          break;
         default:
       }
       return {
@@ -2229,7 +2342,8 @@ export function createProjectService(ctx, { OpError }) {
       if (project) ctx.events?.notifyProjects?.([project.owner_id, ...q.memberIds.all(id)]);
     }
     const photos = sweepCardPhotos(); // fichiers des photos effacées avec leur carte
-    return { projects, cards, photos };
+    const files = sweepCardFiles();
+    return { projects, cards, photos, files };
   }
 
   // (Les opérations sont appliquées par la file de server/lists.js :
@@ -2238,5 +2352,6 @@ export function createProjectService(ctx, { OpError }) {
     handlers, syncFor, purgeDeleted, flushNotify, clearNotify, projectFor, cardFor, setMembers, leaveProject,
     purgeProjects, purgeProject, purgeCards, describeProject, takeCardReminders, ownReminderTarget, receivesCardReminders, followerIds, cardHistory,
     photoUploadCheck, addCardPhoto, cardPhotoFor, sweepCardPhotos,
+    fileUploadCheck, addCardFile, cardFileFor, sweepCardFiles,
   };
 }

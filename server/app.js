@@ -151,6 +151,7 @@ export const APP_PERMISSIONS_POLICY = PERMISSIONS_POLICY
 // - photosDir : dossier des photos (par défaut data/photos, à côté de la base)
 // - cardPhotosDir : dossier des photos des cartes (par défaut data/card-photos)
 // - notePhotosDir : dossier des photos des notes (par défaut data/note-photos)
+// - cardFilesDir : dossier des fichiers joints aux cartes (par défaut data/card-files)
 // - eventOptions : réglages du temps réel (les tests raccourcissent le délai
 //   du signal de maintien)
 // - backupDir : dossier des sauvegardes nocturnes (par défaut data/backups,
@@ -181,6 +182,7 @@ export function createApp({
   photosDir = path.join(path.dirname(config.dbPath), 'photos'),
   cardPhotosDir = path.join(path.dirname(config.dbPath), 'card-photos'),
   notePhotosDir = path.join(path.dirname(config.dbPath), 'note-photos'),
+  cardFilesDir = path.join(path.dirname(config.dbPath), 'card-files'),
   eventOptions = {},
   backupDir = path.join(path.dirname(config.dbPath), 'backups'),
   githubRequest = fetchGithub,
@@ -206,6 +208,8 @@ export function createApp({
     cardPhotos: createPhotoStore(cardPhotosDir),
     // Photos jointes aux notes (data/note-photos ; migration 73)
     notePhotos: createPhotoStore(notePhotosDir),
+    // Fichiers joints aux cartes (data/card-files ; migration 78)
+    cardFiles: createPhotoStore(cardFilesDir, { ext: 'bin' }),
     uploads: createUploadCounter({ now }),
     // Duplications de listes : 20 par heure et par compte au plus
     duplicates: createUploadCounter({ limit: 20, now }),

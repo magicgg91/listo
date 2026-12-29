@@ -353,7 +353,7 @@ test('écrans et textes : Mon compte, page « Clés d\'API », Administration ; 
 });
 
 test('migration 77 : tables des clés vides, interrupteur absent (désactivé) ; case « Clés d\'API » à 1 pour la famille, 0 pour un invité existant ; 0 ou 1 seulement', (t) => {
-  assert.equal(MIGRATIONS.length, 77);
+  assert.equal(MIGRATIONS.length, 78);
   const file = path.join(tempDir(t), 'old.db');
   const old = databaseAt(file, 76);
   old.prepare("INSERT INTO users (username, display_name, password_hash, role, guest) VALUES ('a', 'A', 'x', 'admin', 0), ('b', 'B', 'y', 'user', 0), ('c', 'C', 'z', 'user', 1)").run();
@@ -362,7 +362,7 @@ test('migration 77 : tables des clés vides, interrupteur absent (désactivé) ;
   db.pragma('foreign_keys = ON');
   migrate(db);
   t.after(() => db.close());
-  assert.equal(schemaVersion(db), 77);
+  assert.equal(schemaVersion(db), 78);
   assert.deepEqual(db.prepare('SELECT api_allowed FROM users ORDER BY id').pluck().all(), [1, 1, 0]);
   for (const table of ['api_settings', 'api_keys', 'api_key_lists', 'api_key_projects']) assert.equal(db.prepare(`SELECT COUNT(*) FROM ${table}`).pluck().get(), 0, table);
   assert.throws(() => db.prepare('UPDATE users SET api_allowed = 2').run(), /CHECK/);

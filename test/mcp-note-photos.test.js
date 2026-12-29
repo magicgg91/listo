@@ -121,7 +121,7 @@ test('add_note_photo : droits comme le texte, métadonnées retirées, jamais de
   // Pas d'outil pour retirer une photo
   const names = (await (await f.as('lea')).rpc('tools/list')).body.result.tools.map((tool) => tool.name);
   assert.ok(names.includes('add_note_photo') && names.includes('read_note_photo'));
-  assert.equal(names.some((name) => /remove|delete_note_photo/.test(name)), false);
+  assert.equal(names.some((name) => /remove_note|delete_note_photo/.test(name)), false);
 });
 
 test('add_note_photo : 10 par note, plafond par heure', async (t) => {

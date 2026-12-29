@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 297,
+      "date": "2026-12-29",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Projets : joignez des fichiers aux cartes (PDF, textes, scripts…), 10 Mo au plus chacun. Un texte s'affiche dans la carte, un PDF s'ouvre dans le navigateur, le reste se télécharge.",
+          "en": "Projects: attach files to cards (PDFs, texts, scripts…), up to 10 MB each. A text shows in the card, a PDF opens in the browser, anything else is downloaded."
+        }
+      ]
+    },
+    {
       "version": 296,
       "date": "2026-12-22",
       "items": [

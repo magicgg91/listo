@@ -26,6 +26,12 @@ export function contentRows(summary) {
   return rows;
 }
 
+// Deuxième ligne, s'il y a des fichiers joints aux cartes (même option)
+export function filesText(summary) {
+  if (!summary.files) return '';
+  return t('export.fichiers.cartes', { count: summary.files, size: sizeText(summary.fileBytes) });
+}
+
 // Sous-titre de « Avec les photos »
 export function photosText(summary) {
   const size = sizeText(summary.photoBytes);

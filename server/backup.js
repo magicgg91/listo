@@ -14,7 +14,8 @@
 // Ce qui n'est PAS copié ici :
 // - la clé secrets/secret.key (jamais dans data/backups : à garder à part) ;
 // - les photos (data/photos, data/card-photos pour les cartes des
-//   projets, data/note-photos pour les notes) : de simples fichiers, couverts par la
+//   projets, data/note-photos pour les notes) et les fichiers joints aux
+//   cartes (data/card-files) : de simples fichiers, couverts par la
 //   sauvegarde habituelle du dossier data de l'hôte.
 
 import fs from 'node:fs';

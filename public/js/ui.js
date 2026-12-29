@@ -524,6 +524,8 @@ export function openMenu(items, { label = t('fenetres.menu'), onClose, anchor = 
         // interrupteur (toggle : allumé ou coupé) : de même, une coche
         role: item.checked === undefined ? 'menuitem' : item.toggle ? 'menuitemcheckbox' : 'menuitemradio',
         'aria-checked': item.checked === undefined ? null : String(item.checked),
+        // Choix indisponible pour l'instant (hors ligne…) : grisé, passé au clavier
+        disabled: item.disabled ? true : null,
         onClick: () => {
           closeMenu();
           // L'action est lancée après la fermeture du menu (elle peut ouvrir
@@ -535,7 +537,7 @@ export function openMenu(items, { label = t('fenetres.menu'), onClose, anchor = 
       }, item.lead ?? icon(item.icon), h('span', { class: 'grow' }, item.label), item.after ?? null, item.checked ? icon('check', 'icon--check') : null,
       item.keys ? h('kbd', { class: 'keycap', 'aria-hidden': 'true' }, item.keys.label) : null)]));
     panel.addEventListener('keydown', (event) => {
-      const choices = [...panel.querySelectorAll('.menu__item, .menu__keep')];
+      const choices = [...panel.querySelectorAll('.menu__item:not(:disabled), .menu__keep')];
       const index = choices.indexOf(document.activeElement);
       const go = { ArrowDown: index + 1, ArrowUp: index < 0 ? choices.length - 1 : index - 1, Home: 0, End: choices.length - 1 }[event.key];
       if (event.key === 'Tab') {
@@ -550,7 +552,7 @@ export function openMenu(items, { label = t('fenetres.menu'), onClose, anchor = 
     return panel;
   }, { role: 'menu', label, pc: pc || inWindow, onClose: () => { trigger?.setAttribute('aria-expanded', 'false'); onClose?.(); } });
   const layer = (pc || inWindow) && onPc() ? pcLayer : host;
-  const firstChoice = lastInputWasKeyboard ? panel.querySelector('.menu__item') : null;
+  const firstChoice = lastInputWasKeyboard ? panel.querySelector('.menu__item:not(:disabled)') : null;
   if (firstChoice) firstChoice.focus();
   if (at) {
     // Clic droit : sous le pointeur, sans sortir de l'écran

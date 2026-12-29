@@ -12,7 +12,7 @@ test('menus : flèches en boucle, Début et Fin, Tab ferme, premier choix au cla
   const ui = read('public/js/ui.js');
   assert.match(ui, /const go = \{ ArrowDown: index \+ 1, ArrowUp: index < 0 \? choices\.length - 1 : index - 1, Home: 0, End: choices\.length - 1 \}\[event\.key\];/);
   assert.match(ui, /if \(event\.key === 'Tab'\) \{\n        closeMenu\(\);/);
-  assert.match(ui, /const firstChoice = lastInputWasKeyboard \? panel\.querySelector\('\.menu__item'\) : null;/);
+  assert.match(ui, /const firstChoice = lastInputWasKeyboard \? panel\.querySelector\('\.menu__item:not\(:disabled\)'\) : null;/);
   assert.match(ui, /trigger\?\.setAttribute\('aria-expanded', 'true'\);/);
   assert.match(ui, /onClose: \(\) => \{ trigger\?\.setAttribute\('aria-expanded', 'false'\); onClose\?\.\(\); \}/);
   assert.match((read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js')), /asMenuButton\(sortButton\);/);

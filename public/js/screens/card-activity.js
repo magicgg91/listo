@@ -105,6 +105,8 @@ export function historySentence(line) {
     case 'unlink': text = t('projets.historique.lien.retire', { name }); break;
     case 'photo': text = t('projets.historique.photo', { name }); break;
     case 'unphoto': text = t('projets.historique.photo.retiree', { name }); break;
+    case 'file': text = t('projets.historique.fichier', { name, file: p.file ?? '' }); break;
+    case 'unfile': text = t('projets.historique.fichier.retire', { name, file: p.file ?? '' }); break;
     case 'comment': text = t('projets.historique.commentaire', { name }); break;
     case 'delete': text = t('projets.historique.supprimee', { name }); break;
     case 'restore': text = t('projets.historique.restauree', { name }); break;

@@ -478,7 +478,7 @@ export default {
           'Your notes, as you wrote them, and your projects: columns, cards, descriptions, links and comments.',
           'Your appointments, as text and in an `.ics` file that most calendars (Apple, Google, Outlook…) can import.',
           'A `listo.json` file with everything, for a program, and your settings (language, Home, features, notifications).',
-          'The photos of items, cards and notes, only if you turn on “With photos” (the file is then bigger).',
+          'The photos of items, cards and notes, only if you turn on “With photos” (“With photos and files” when cards have attached files: they follow the same option; the file is then bigger).',
         ] },
         'Not in the file: the trash, the history of cards, and nothing of the reservations in wish lists (neither yours nor other people\'s). Other people only appear by their first name. A feature that is disabled or not allowed (Notes, Projects, Agenda…) is not in it.',
         '“Export” asks you to confirm it is you: your password, and your code if two-factor authentication is enabled; signed in with an identity provider, you confirm with the provider ([[sso]]). The download then starts. Five exports per hour at most; not available offline.',

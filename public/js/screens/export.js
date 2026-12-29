@@ -22,7 +22,7 @@ import { replaceAddress, goParent } from '../router.js';
 import { openSheet, onPc } from '../ui.js';
 import { providerName } from '../app.js';
 import { t } from '../i18n.js';
-import { contentRows, photosText } from '../export-summary.js';
+import { contentRows, photosText, filesText } from '../export-summary.js';
 import { topbar, row } from './settings.js';
 
 const PHOTOS_KEY = 'listo-export-photos'; // choix gardé pendant le passage chez le fournisseur
@@ -88,7 +88,8 @@ function offlineBody() {
 
 function pageBody(summary, back) {
   const provider = summary.provider ?? providerName();
-  let photos = summary.photos > 0 && (back.provider ? session.get(PHOTOS_KEY) === '1' : false);
+  const extras = summary.photos + (summary.files ?? 0);
+  let photos = extras > 0 && (back.provider ? session.get(PHOTOS_KEY) === '1' : false);
   let providerConfirmed = !!summary.providerConfirmed;
   session.set(PHOTOS_KEY, null);
 
@@ -99,9 +100,10 @@ function pageBody(summary, back) {
     h('div', { class: 'group-after' }, h('p', { class: 'muted' }, t('export.absent'))),
   ];
 
-  // « Photos » (seulement s'il y en a)
+  // « Photos » (seulement s'il y en a ; les fichiers des cartes suivent la
+  // même option)
   let photosBlock = null;
-  if (summary.photos > 0) {
+  if (extras > 0) {
     const titleId = 'export-photos-title';
     const subId = 'export-photos-sub';
     const toggle = h('button', { class: 'switch', type: 'button', role: 'switch', 'aria-checked': String(photos), 'aria-labelledby': titleId, 'aria-describedby': subId });
@@ -110,10 +112,15 @@ function pageBody(summary, back) {
       toggle.setAttribute('aria-checked', String(photos));
     });
     photosBlock = [
-      h('h2', { class: 'section-title' }, t('export.photos.section')),
+      h('h2', { class: 'section-title' }, t(summary.files ? 'export.photosFichiers.section' : 'export.photos.section')),
       h('div', { class: 'group list-options' },
         h('div', { class: 'toggle-row' },
-          h('div', { class: 'grow' }, h('span', { class: 'row__title', id: titleId }, t('export.photos.titre')), h('span', { class: 'row__sub', id: subId }, photosText(summary))),
+          h('div', { class: 'grow' },
+            h('span', { class: 'row__title', id: titleId }, t(summary.files ? 'export.photosFichiers.titre' : 'export.photos.titre')),
+            h('span', { class: 'row__sub', id: subId },
+              summary.photos ? photosText(summary) : null,
+              summary.photos && summary.files ? h('br') : null,
+              summary.files ? filesText(summary) : null)),
           toggle)),
     ];
   }

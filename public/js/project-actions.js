@@ -13,13 +13,13 @@
 // définitivement, vider une corbeille.
 
 import { app, refreshData, dataChanged, flushSoon, queueEntry, queuedEntries, replaceQueuedOp, isQueuedSending } from './app.js';
-import { uuid, get, post, put, cardPhotoUrl } from './api.js';
+import { uuid, get, post, put, cardPhotoUrl, putCardFile } from './api.js';
 import { perform } from './actions.js';
 import { copyName, todayKey, dueDateLabel } from './format.js';
 import { t } from './i18n.js';
 import { DEFAULT_COLUMNS, PROJECT_NAME_MAX, CARD_TITLE_MAX, CARD_DESCRIPTION_MAX, afterIdForStep, cleanDescription, blockedBy, deadlinesOn } from './projects.js';
 import { isRepeatRule, nextDue } from './repeat.js';
-import { columnCards, addLocalCardPhoto } from './project-store.js';
+import { columnCards, addLocalCardPhoto, addLocalCardFile } from './project-store.js';
 
 const enc = encodeURIComponent;
 
@@ -255,6 +255,19 @@ export async function addCardPhoto(cardId, jpeg) {
 // Retirer une photo : par la file (opération photo.delete). Une photo pas
 // encore envoyée ne part plus (queue.js : deletedLater).
 export const removeCardPhoto = (cardId, photoId) => perform({ type: 'photo.delete', cardId, photoId });
+
+// Joindre un fichier (migration 78) : envoyé tout de suite, réseau
+// nécessaire (jamais mis en file d'attente : jusqu'à 10 Mo) ; onProgress de
+// 0 à 1. Renvoie le fichier décrit par le serveur.
+export async function addCardFile(cardId, file, name, onProgress) {
+  const fileId = uuid();
+  const data = await putCardFile(cardId, fileId, file, name, onProgress);
+  if (data?.file && addLocalCardFile(app.data, cardId, data.file)) dataChanged();
+  return data?.file ?? null;
+}
+
+// Retirer un fichier : par la file (opération file.delete), comme une photo
+export const removeCardFile = (cardId, fileId) => perform({ type: 'file.delete', cardId, fileId });
 
 // Adresse à afficher : celle du téléphone tant que la photo attend dans la
 // file, sinon celle du serveur

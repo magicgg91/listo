@@ -185,7 +185,7 @@ export const PROJECT_OP_TYPES = [
   'column.create', 'column.update', 'column.move', 'column.delete',
   'label.create', 'label.update', 'label.delete',
   'card.create', 'card.update', 'card.move', 'card.delete', 'card.restore', 'card.duplicate', 'card.labels', 'card.assign',
-  'card.done', 'card.describe', 'card.task', 'link.create', 'link.update', 'link.delete', 'photo.delete',
+  'card.done', 'card.describe', 'card.task', 'link.create', 'link.update', 'link.delete', 'photo.delete', 'file.delete',
   'comment.create', 'comment.update', 'comment.delete', 'card.follow',
   'relation.create', 'relation.update', 'relation.delete',
 ];
@@ -207,6 +207,17 @@ export function addLocalCardPhoto(state, entry, user) {
     ...card,
     photos: [...photos, { id: entry.photoId, localSeq: entry.seq, byMe: true, byName: user?.displayName ?? null, at: entry.at ?? null }],
   });
+  return true;
+}
+
+// Fichier joint envoyé (migration 78) : noté tout de suite sur la carte,
+// sans attendre la synchronisation ; file : la réponse du serveur
+export function addLocalCardFile(state, cardId, file) {
+  const card = state.cards?.get(cardId);
+  if (!card || !file?.id) return false;
+  const files = card.files ?? [];
+  if (files.some((f) => f.id === file.id)) return false;
+  state.cards.set(card.id, { ...card, files: [...files, file] });
   return true;
 }
 
@@ -511,6 +522,12 @@ function applyCardOp(state, op, { user, me, now }) {
       set({ photos: card.photos.filter((p) => p.id !== op.photoId) });
       return;
     }
+    // Retirer un fichier joint (migration 78)
+    case 'file.delete': {
+      if (card.deletedAt || !can.edit || !(card.files ?? []).some((f) => f.id === op.fileId)) return;
+      set({ files: card.files.filter((f) => f.id !== op.fileId) });
+      return;
+    }
     case 'card.move': {
       if (card.deletedAt || !can.move || op.afterId === card.id) return;
       const column = op.columnId === undefined ? targetColumn(project, card.columnId) : targetColumn(project, op.columnId);
@@ -552,6 +569,7 @@ function applyCardOp(state, op, { user, me, now }) {
         descriptionAt: card.description ? now : null, done: false, doneAt: null,
         links: (card.links ?? []).map((link) => ({ ...link, id: op.linkIds?.[link.id] ?? link.id })),
         photos: [], // les photos ne sont pas copiées (comme le serveur)
+        files: [], // ni les fichiers joints
         relations: [], // ni les relations
       });
       state.projects.set(project.id, { ...project, cardIds: [...(project.cardIds ?? []), op.newCardId] });

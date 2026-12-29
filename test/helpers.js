@@ -55,7 +55,7 @@ const noNetwork = async () => {
   throw new Error('réseau interdit dans les tests');
 };
 
-export async function startTestApp(t, { config = {}, journalFile = null, photosDir = tempDir(t), cardPhotosDir = tempDir(t), notePhotosDir = tempDir(t), eventOptions = {}, backupDir = tempDir(t), githubRequest = noNetwork, productRequest = noNetwork, clientMetadataRequest = noNetwork, pushRequest = noNetwork, vapidKeys = null, oidcRequest = noNetwork, oidcClientSecret = '', priceRequest = async () => ({ ok: false, reason: 'failed' }) } = {}) {
+export async function startTestApp(t, { config = {}, journalFile = null, photosDir = tempDir(t), cardPhotosDir = tempDir(t), notePhotosDir = tempDir(t), cardFilesDir = tempDir(t), eventOptions = {}, backupDir = tempDir(t), githubRequest = noNetwork, productRequest = noNetwork, clientMetadataRequest = noNetwork, pushRequest = noNetwork, vapidKeys = null, oidcRequest = noNetwork, oidcClientSecret = '', priceRequest = async () => ({ ok: false, reason: 'failed' }) } = {}) {
   const clock = { now: Date.UTC(2026, 9, 16, 12, 0, 0) };
   const logs = [];
   const db = openDatabase(':memory:');
@@ -74,6 +74,7 @@ export async function startTestApp(t, { config = {}, journalFile = null, photosD
     photosDir,
     cardPhotosDir,
     notePhotosDir,
+    cardFilesDir,
     eventOptions,
     backupDir,
     githubRequest,
@@ -94,7 +95,7 @@ export async function startTestApp(t, { config = {}, journalFile = null, photosD
     server.close();
   });
   const base = `http://127.0.0.1:${server.address().port}`;
-  return { db, clock, logs, base, photosDir, cardPhotosDir, notePhotosDir, backupDir, ctx: app.locals.ctx, client: (options) => createClient(base, options) };
+  return { db, clock, logs, base, photosDir, cardPhotosDir, notePhotosDir, cardFilesDir, backupDir, ctx: app.locals.ctx, client: (options) => createClient(base, options) };
 }
 
 // Client HTTP qui garde ses cookies, comme un navigateur. Il envoie l'en-tête

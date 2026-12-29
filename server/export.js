@@ -140,7 +140,7 @@ export function collectExport(ctx, user) {
 
 // Photos présentes (fichiers qui existent vraiment), avec leur taille
 function photoFiles(ctx, data) {
-  const out = { items: new Map(), cards: new Map(), notes: new Map() };
+  const out = { items: new Map(), cards: new Map(), notes: new Map(), files: new Map() };
   const sizeOf = (file) => {
     try {
       return fs.statSync(file).size;
@@ -165,6 +165,16 @@ function photoFiles(ctx, data) {
       }
     }
   }
+  // Fichiers joints aux cartes (migration 78), avec la même option
+  if (ctx.cardFiles) {
+    for (const card of data.cards) {
+      for (const attached of card.files ?? []) {
+        const file = ctx.cardFiles.fileOf(attached.id);
+        const size = sizeOf(file);
+        if (size !== null) out.files.set(attached.id, { file, size });
+      }
+    }
+  }
   // Photos jointes aux notes (migration 73)
   if (ctx.notePhotos) {
     for (const note of data.notes) {
@@ -186,6 +196,8 @@ export function exportSummary(ctx, user) {
   for (const p of photos.items.values()) bytes += p.size;
   for (const p of photos.cards.values()) bytes += p.size;
   for (const p of photos.notes.values()) bytes += p.size;
+  let fileBytes = 0;
+  for (const p of photos.files.values()) fileBytes += p.size;
   return {
     lists: data.lists.length,
     archived: data.lists.filter((l) => l.archivedAt).length,
@@ -198,6 +210,9 @@ export function exportSummary(ctx, user) {
     cardPhotos: photos.cards.size,
     notePhotos: photos.notes.size,
     photoBytes: bytes,
+    // Fichiers joints aux cartes : avec la même option que les photos
+    files: photos.files.size,
+    fileBytes,
     // Fonctions utilisées : la page ne montre que celles-ci
     features: {
       lists: data.features.lists !== false,
@@ -230,6 +245,7 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
     notes: say('export.dossier.notes'),
     projects: say('export.dossier.projets'),
     photos: say('export.dossier.photos'),
+    files: say('export.dossier.fichiers'),
   };
   const agendaName = say('export.fichier.agenda');
 
@@ -455,6 +471,7 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
   for (const project of [...data.projects].sort((a, b) => a.name.localeCompare(b.name, locale))) {
     const mdPath = pathOf(dirs.projects, safeName(project.name, untitled), '.md');
     const photoDir = `${dirs.photos}/${dirs.projects}/${mdPath.slice(dirs.projects.length + 1, -3)}`;
+    const fileDir = `${dirs.files}/${mdPath.slice(dirs.projects.length + 1, -3)}`;
     const name = nameIn(project.members);
     const projectLabels = new Map((project.labels ?? []).map((l) => [l.id, l]));
     const projectCards = data.cards.filter((c) => c.projectId === project.id);
@@ -477,6 +494,19 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
             photoPaths.push(path);
             plan.push({ name: path, file: file.file });
           });
+        }
+        // Fichiers joints : sous leur nom, dans fichiers/<projet>/<carte>/
+        const attachedJson = [];
+        for (const attached of card.files ?? []) {
+          const file = photos ? files.files.get(attached.id) : null;
+          let path = null;
+          if (file) {
+            const ext = /\.[A-Za-z0-9]{1,10}$/.exec(attached.name)?.[0] ?? '';
+            const base = safeName(ext ? attached.name.slice(0, -ext.length) : attached.name, untitled);
+            path = pathOf(`${fileDir}/${safeName(card.title, untitled)}`, base, ext.toLowerCase());
+            plan.push({ name: path, file: file.file });
+          }
+          attachedJson.push({ name: attached.name, path, bytes: attached.bytes });
         }
         const labels = (card.labelIds ?? []).map((id) => projectLabels.get(id)?.name).filter(Boolean);
         const people = (card.assigneeIds ?? []).map(name).filter(Boolean);
@@ -521,6 +551,11 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
           for (const path of photoPaths) md.push(`- ../${path}`);
           md.push('');
         }
+        if (attachedJson.length) {
+          md.push(`#### ${say('export.md.carte.fichiers')}`, '');
+          for (const attached of attachedJson) md.push(`- ${attached.path ? `../${attached.path}` : oneLine(attached.name)}`);
+          md.push('');
+        }
         if (cardComments.length) {
           md.push(`#### ${say('export.md.carte.commentaires')}`, '');
           for (const comment of cardComments) {
@@ -542,6 +577,7 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
           links: (card.links ?? []).map((l) => ({ title: l.title || null, url: l.url })),
           relations: relations.map((relation) => ({ type: relation.type, card: relation.cardId })),
           photos: photoPaths,
+          files: attachedJson,
           comments: cardComments.map((c) => ({
             author: c.importedAuthor ?? c.authorName ?? null,
             mine: !!c.byMe && !c.importedAuthor,
@@ -677,6 +713,7 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
       projects: `${dirs.projects}/`,
       agenda: agendaName,
       photos: `${dirs.photos}/`,
+      files: `${dirs.files}/`,
     }).replace(/\n/g, '\r\n'), // lisible aussi par le Bloc-notes de Windows
   });
   // LISEZMOI en tête, puis le reste dans l'ordre de fabrication

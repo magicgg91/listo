@@ -230,7 +230,7 @@ test('migration 60 : card_photos, historique gardé, types photo et unphoto acce
   db.close();
   const migrated = openDatabase(file);
   t.after(() => migrated.close());
-  assert.equal(schemaVersion(migrated), 77);
+  assert.equal(schemaVersion(migrated), 78);
   assert.deepEqual(migrated.prepare('SELECT id, type FROM card_events').all(), [{ id: 41, type: 'link' }]);
   for (const type of ['photo', 'unphoto']) migrated.prepare("INSERT INTO card_events (project_id, card_id, type, created_at) VALUES ('p', 'k', ?, 'x')").run(type);
   assert.ok(migrated.prepare('SELECT MAX(id) FROM card_events').pluck().get() > 41, 'numéros suivants après les anciens');
@@ -246,9 +246,9 @@ test('pièces jointes : photos et liens dans une seule section, un seul « + Ajo
   const read = (file) => fs.readFileSync(path.join(import.meta.dirname, '..', file), 'utf8');
   const attach = read('public/js/screens/card-photos.js');
   // Section cachée pour qui ne peut pas modifier et n'a rien à voir
-  assert.match(attach, /el\.hidden = !found \|\| \(!photos\.length && !links\.length && !can\);/);
+  assert.match(attach, /el\.hidden = !found \|\| \(!photos\.length && !links\.length && !files\.length && !can && !sending\);/);
   // Nombre : photos et liens ensemble
-  assert.match(attach, /const total = photos\.length \+ links\.length;/);
+  assert.match(attach, /const total = photos\.length \+ files\.length \+ links\.length;/);
   // « + Ajouter » : rien sans le droit de modifier ; Photo tant qu'il y a
   // moins de 10 photos, Lien tant qu'il y a moins de 20 liens ; caché sinon
   assert.match(attach, /if \(!canEdit\(found\) \|\| busy\) return \[\];/);

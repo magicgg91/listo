@@ -30,6 +30,8 @@
 import crypto from 'node:crypto';
 import { EXPORT_FORMAT, EXPORT_VERSION, collectExport } from './export.js';
 import { cleanJpeg, MAX_PHOTO_BYTES } from './photos.js';
+import { fileKindOf } from './card-files.js';
+import { CARD_FILE_MAX_BYTES, FILES_PER_CARD_MAX, cleanFileName } from '../public/js/projects.js';
 import { labelKey } from '../public/js/labels.js';
 import { RELATION_TYPES } from '../public/js/projects.js';
 import { isRepeatRule } from '../public/js/repeat.js';
@@ -197,6 +199,7 @@ export function planFor(ctx, user, json) {
 export function runDataImport(ctx, user, plan, zip, data) {
   const created = { lists: [], notes: [], projects: [], appointments: [] };
   let photos = 0;
+  let files = 0;
   let skipped = 0;
   const apply = (ops) => ctx.lists.applyOps(user, ops.map((op) => ({ id: newId(), ...op })), { importing: true });
   const ok = (outcome) => outcome?.status === 200;
@@ -211,6 +214,18 @@ export function runDataImport(ctx, user, plan, zip, data) {
     try {
       const checked = cleanJpeg(zip.read(path, MAX_PHOTO_BYTES));
       return checked.ok && checked.jpeg.length <= MAX_PHOTO_BYTES ? checked : null;
+    } catch {
+      return null;
+    }
+  };
+
+  // Un fichier joint du .zip ({ name, path } de listo.json), ou null
+  const fileOf = (attached) => {
+    const name = cleanFileName(attached?.name);
+    if (!name || typeof attached.path !== 'string' || !zip.has(attached.path) || !ctx.cardFiles) return null;
+    try {
+      const bytes = zip.read(attached.path, CARD_FILE_MAX_BYTES);
+      return bytes.length > 0 && bytes.length <= CARD_FILE_MAX_BYTES ? { name, bytes } : null;
     } catch {
       return null;
     }
@@ -391,6 +406,21 @@ export function runDataImport(ctx, user, plan, zip, data) {
             skipped += 1;
           }
         }
+        // Fichiers joints (migration 78) : relus du .zip, 10 Mo au plus,
+        // famille relue dans le contenu
+        for (const attached of arrayOf(card.files).slice(0, FILES_PER_CARD_MAX)) {
+          const content = fileOf(attached);
+          if (!content) continue;
+          const fileId = newId();
+          ctx.cardFiles.saveSync(fileId, content.bytes);
+          try {
+            ctx.projects.addCardFile(user, cardId, fileId, { name: content.name, kind: fileKindOf(content.bytes), bytes: content.bytes.length }, 'app');
+            files += 1;
+          } catch {
+            ctx.cardFiles.remove(fileId);
+            skipped += 1;
+          }
+        }
         // Commentaires : tous marqués « importé » (auteur d'origine, date
         // d'origine), dans l'ordre du fichier
         for (const comment of arrayOf(card.comments)) {
@@ -449,7 +479,7 @@ export function runDataImport(ctx, user, plan, zip, data) {
 
   return {
     created: {
-      lists: created.lists.length, notes: created.notes.length, projects: created.projects.length, appointments: created.appointments.length, photos,
+      lists: created.lists.length, notes: created.notes.length, projects: created.projects.length, appointments: created.appointments.length, photos, files,
     },
     skipped,
     undo: created,

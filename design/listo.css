@@ -3460,6 +3460,30 @@ span.nf-task__box::after { display: none; }
 .keys-sheet .group[hidden] { display: none; }
 .app--pc .api-keys .body { max-width: 720px; }
 
+/* 17.04 Fichiers joints aux cartes (29 décembre 2026, maquette
+   design/fichiers-cartes) : dans « Pièces jointes », entre les photos et
+   les liens, une ligne par fichier (.kfile : pictogramme avec l'extension,
+   nom, « PDF · 1,2 Mo · Gabriel, hier », ⋮) ; envoi en cours avec sa barre
+   (.kfile__bar) ; aperçu d'un texte en chasse fixe (.kfile-text) ; choix
+   grisé d'un menu (hors ligne). */
+.kfiles { display: flex; flex-direction: column; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); overflow: hidden; }
+.kfiles[hidden] { display: none; }
+.kfile { display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 6px 4px 6px 10px; }
+.kfile + .kfile { border-top: 1px solid var(--color-border); }
+.kfile__open { display: flex; flex: 1; min-width: 0; min-height: 44px; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.kfile.is-sending .kfile__open { cursor: default; }
+.kfile__icon { position: relative; display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--color-neutral-soft); color: var(--color-text-2); }
+.kfile__icon .icon { width: 22px; height: 22px; margin-top: -5px; }
+.kfile__ext { position: absolute; bottom: 3px; font-size: 8px; font-weight: 800; letter-spacing: 0.02em; }
+.kfile__body { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.kfile__name { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.kfile__sub { overflow: hidden; color: var(--color-text-2); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
+.kfile__bar { display: block; height: 4px; margin-top: 6px; border-radius: 2px; background: var(--color-neutral-soft); overflow: hidden; }
+.kfile__bar span { display: block; height: 100%; background: var(--color-primary); transition: width 0.2s; }
+.kfile-text { margin: 0; padding: 12px; overflow: auto; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-bg); color: var(--color-text); font-family: var(--font-mono); font-size: 13px; line-height: 1.5; white-space: pre; tab-size: 4; }
+.menu__item:disabled { opacity: 0.45; cursor: default; }
+.menu__hint { color: var(--color-text-2); font-size: var(--text-sm); }
+
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }
 .stage__row[data-theme="dark"] { --stage: #060A12; }

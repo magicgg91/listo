@@ -78,6 +78,17 @@
     return element.matches('input') && ['button', 'submit', 'reset', 'checkbox', 'radio', 'file', 'range', 'color', 'image', 'hidden'].indexOf(element.type) === -1;
   }
 
+  // Champ qui ouvre le clavier. Une date ou une heure ouvre une roue sur
+  // l'iPhone, jamais le clavier (30 décembre 2026, vidéo du propriétaire :
+  // la feuille « Échéance » se coupait et du noir apparaissait dessous tant
+  // que la roue de l'heure était ouverte, l'application ayant fait la place
+  // d'un clavier qui ne venait pas)
+  var PICKER_INPUTS = ['date', 'time', 'datetime-local', 'month', 'week'];
+  function opensKeyboard(element) {
+    if (!isTextField(element)) return false;
+    return !(element.matches('input') && PICKER_INPUTS.indexOf(String(element.type || '').toLowerCase()) !== -1);
+  }
+
   // Hauteur visible en pixels CSS. Zoom avec deux doigts : la zone visible
   // rétrécit (visualViewport.height), pas l'écran ; on remultiplie par le zoom.
   function visibleHeight(win) {
@@ -389,7 +400,7 @@
     // on relit tout de suite puis un peu plus tard
     doc.addEventListener('focusin', function () {
       panTries = 0; // nouveau champ : on peut de nouveau annuler le glissement
-      if (isTextField(doc.activeElement)) preparing = true;
+      if (opensKeyboard(doc.activeElement)) preparing = true;
       measureSoon();
     });
     doc.addEventListener('focusout', measureSoon);

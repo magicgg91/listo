@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 298,
+      "date": "2026-12-30",
+      "items": [
+        {
+          "kind": "fix",
+          "fr": "iPhone : choisir une heure ou une date ne coupe plus la feuille ouverte.",
+          "en": "iPhone: picking a time or a date no longer cuts off the open sheet."
+        }
+      ]
+    },
+    {
       "version": 297,
       "date": "2026-12-29",
       "items": [

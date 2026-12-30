@@ -756,3 +756,24 @@ test('les écouteurs du toucher : phase de capture, sans option passive: false (
   }
   assert.doesNotMatch(script, /passive:\s*false/);
 });
+
+// 30 décembre 2026, vidéo du propriétaire : sur l'iPhone, la roue de l'heure
+// d'une échéance coupait la feuille (place faite pour un clavier qui ne
+// vient pas). Une date ou une heure ne fait jamais la place du clavier.
+test('iPhone, date ou heure qui prend le curseur : aucune place faite pour le clavier (roue, pas de clavier) ; un champ texte, si', () => {
+  const lastHeight = (b) => b.writes.filter(([n]) => n === '--app-h').at(-1)[1];
+  const text = browser({ height: 800, ios: true, stored: 300 });
+  text.runLater();
+  text.doc.activeElement = textInput();
+  text.fire('document', 'focusin');
+  assert.equal(lastHeight(text), '500px', 'champ texte : place du clavier faite tout de suite');
+  for (const type of ['time', 'date', 'datetime-local', 'month', 'week']) {
+    const b = browser({ height: 800, ios: true, stored: 300 });
+    b.runLater();
+    b.doc.activeElement = { ...textInput(), type };
+    b.fire('document', 'focusin');
+    b.runLater();
+    assert.equal(lastHeight(b), '800px', type);
+    assert.equal(b.doc.documentElement.attributes['data-keyboard'], undefined, type);
+  }
+});

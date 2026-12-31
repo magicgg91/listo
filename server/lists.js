@@ -121,6 +121,8 @@ export function createListService(ctx) {
     aisle: db.prepare('SELECT * FROM aisles WHERE id = ?'),
     allStores: db.prepare('SELECT * FROM stores'),
     allAisles: db.prepare('SELECT * FROM aisles'),
+    // Numéros d'allée (tri par allée, migration 79)
+    allLanes: db.prepare('SELECT store_id, aisle_id, lane FROM aisle_lanes'),
     // Synchronisation (changesSince) : préparées une seule fois (audit
     // PERF-05). Listes de ce compte changées depuis ; éléments changés
     // depuis dans ses listes ; tous les éléments des listes changées (une
@@ -237,7 +239,19 @@ export function createListService(ctx) {
   }
 
   // Tous les rayons, sous la forme des règles partagées (public/js/aisles.js)
-  const allAisles = () => q.allAisles.all().map(describeAisle);
+  // Numéros d'allée de chaque rayon : { [storeId]: numéro } (migration 79)
+  function lanesByAisle() {
+    const lanes = new Map();
+    for (const row of q.allLanes.all()) {
+      if (!lanes.has(row.aisle_id)) lanes.set(row.aisle_id, {});
+      lanes.get(row.aisle_id)[row.store_id] = row.lane;
+    }
+    return lanes;
+  }
+  const allAisles = () => {
+    const lanes = lanesByAisle();
+    return q.allAisles.all().map((row) => describeAisle(row, lanes));
+  };
 
   // Rayon proposé à une liste de ce magasin (storeId : magasin simple de la
   // liste, ou null), ou null pour « Sans rayon ». Un rayon désactivé, ou
@@ -757,6 +771,8 @@ export function createListService(ctx) {
       // keptStore le donne au seul propriétaire, pour que « Modifier la
       // liste » le remette s'il revient à Courses (rien d'autre ne le lit).
       store: shopping ? store : null,
+      // Tri par allée (migration 79) : option des listes de courses
+      ...(shopping ? { laneSort: list.lane_sort === 1 } : {}),
       ...(!shopping && store && list.owner_id === user.id ? { keptStore: store } : {}),
       ownerId: list.owner_id,
       isOwner: list.owner_id === user.id,
@@ -796,8 +812,13 @@ export function createListService(ctx) {
     name: row.name,
     active: row.active === 1,
   });
-  // Rayon : en plus, son magasin (null : « Tous les magasins »)
-  const describeAisle = (row) => ({ ...describeReference(row), storeId: row.store_id ?? null });
+  // Rayon : en plus, son magasin (null : « Tous les magasins ») et ses
+  // numéros d'allée par magasin (lanes : { [storeId]: numéro }, seulement
+  // s'il en a ; voir lanesByAisle)
+  const describeAisle = (row, lanes = null) => {
+    const mine = lanes?.get(row.id);
+    return { ...describeReference(row), storeId: row.store_id ?? null, ...(mine ? { lanes: { ...mine } } : {}) };
+  };
 
   // Magasins : type (simple ou « multi ») et magasins regroupés
   function describeStores() {
@@ -1025,7 +1046,9 @@ export function createListService(ctx) {
     const aisles = aislesForStore(allAisles(), list.store_id);
     const items = q.liveItems.all(list.id).map(describeItem);
     const byStore = shopping && list.store_id !== null && q.store.get(list.store_id).is_multi === 1;
-    const groups = groupItems(items, aisles, shopping, { byStore, stores: q.allStores.all(), locale });
+    // Tri par allée : liste de courses à magasin simple, option activée
+    const laneStore = shopping && !byStore && list.store_id !== null && list.lane_sort === 1 ? list.store_id : null;
+    const groups = groupItems(items, aisles, shopping, { byStore, stores: q.allStores.all(), locale, laneStore });
     // Réservations : seulement pour ceux qui ont le droit de les voir ; pour
     // le bénéficiaire, le champ n'existe pas
     const booked = reservations.forList(user, list);
@@ -1090,7 +1113,7 @@ export function createListService(ctx) {
       items: items.map(describeItem),
       stores: describeStores(),
       // Rayons, avec leur magasin (storeId ; null : « Tous les magasins »)
-      aisles: q.allAisles.all().map(describeAisle),
+      aisles: allAisles(),
       // (lignes utilisées, ou retirées de « Souvent ajoutés », depuis la dernière synchronisation)
       history: q.syncHistory.all(from, from).map(describeHistory),
     }, {
@@ -1351,9 +1374,9 @@ export function createListService(ctx) {
     const now = nowIso();
     const items = withItems ? q.liveItems.all(source.id) : [];
     db.transaction(() => {
-      db.prepare(`INSERT INTO lists (id, name, type, store_id, owner_id, priority_enabled, due_enabled, assign_enabled, subtasks_enabled, icon, add_mode, created_at, updated_at)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-        .run(id, title, typeOf(source), source.store_id, user.id, source.priority_enabled, source.due_enabled, source.assign_enabled ?? 0, source.subtasks_enabled ?? 0, source.icon, source.add_mode, now, now);
+      db.prepare(`INSERT INTO lists (id, name, type, store_id, owner_id, priority_enabled, due_enabled, assign_enabled, subtasks_enabled, lane_sort, icon, add_mode, created_at, updated_at)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .run(id, title, typeOf(source), source.store_id, user.id, source.priority_enabled, source.due_enabled, source.assign_enabled ?? 0, source.subtasks_enabled ?? 0, source.lane_sort ?? 0, source.icon, source.add_mode, now, now);
       db.prepare("INSERT INTO list_members (list_id, user_id, access) VALUES (?, ?, 'modification')").run(id, user.id);
       news.startReading(id, user.id);
       const insert = db.prepare(`INSERT INTO items (id, list_id, name, quantity, note, aisle_id, store_id, priority, due_date, repeat, due_time, reminders, reminders_set_at, ean, created_by, created_at, updated_at)
@@ -1607,7 +1630,7 @@ export function createListService(ctx) {
   return {
     applyOps, myLists, readList, suggestions, changesSince, completeItems, setMembers, convertToWishes, duplicateList, leaveList, purgeDeleted, purgeOwnReminders, directoryFor, news, ownReminders, ownItemTarget,
     deletedLists, restoreList, purgeList, purgeTrash, activeAisles, activeStoreChoices, activeStores,
-    photoItem, setPhotoDate, nowIso, OpError, listForMember, listForEditor, listForCopier, knownProduct, notes,
+    photoItem, setPhotoDate, nowIso, OpError, listForMember, listForEditor, listForCopier, knownProduct, notes, allAisles, requireLists,
   };
 }
 

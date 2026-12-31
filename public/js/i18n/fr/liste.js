@@ -10,6 +10,8 @@ export default {
   // Tri (choix du menu, puis message affiché après le choix)
   'liste.tri.rayon': 'Par rayon',
   'liste.tri.rayon.message': 'Tri : par rayon',
+  'liste.tri.allee': 'Par allée',
+  'liste.tri.allee.message': 'Tri : par allée',
   'liste.tri.alpha': 'Ordre alphabétique',
   'liste.tri.alpha.message': 'Tri : ordre alphabétique',
   'liste.tri.priorite': 'Par priorité',
@@ -66,6 +68,7 @@ export default {
   // entière ; {key} marque la place de la touche, dessinée par l'écran
   'liste.vide.astuce': 'Astuce : appuyez sur {key} pour aller au champ d\'ajout.',
   'liste.sansMagasin': 'Sans magasin',
+  'liste.allee': 'Allée {lane}',
   'liste.sansRayon': 'Sans rayon',
 
   // Pastilles d'une ligne, lues par les lecteurs d'écran

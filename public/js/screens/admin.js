@@ -43,6 +43,7 @@ import { labelChip, labelPalette } from './note-labels.js';
 import { cleanLabelName, labelNameProblem, sortLabels, LABEL_NAME_MAX } from '../labels.js';
 import { renderAdminHome, offlineBlock } from './admin-home.js';
 import { loadApiKeys } from './admin-api-keys.js';
+import { openLanesSheet } from '../lanes-sheet.js';
 
 // Mot des listes de courses (words.js) : « article », « articles »
 const ITEM = itemWords(true);
@@ -1179,7 +1180,19 @@ const openedMulti = new Set();
 // Un magasin : sa ligne, et pour un « multi » le détail repliable des
 // magasins qu'il regroupe (administration-magasins-1 et 2)
 function storeRows(tab, store, simples, reload) {
-  if (!store.isMulti) return [manageRow(tab, store, reload)];
+  // Magasin simple : « Numéros d'allée » (tri par allée), la même fenêtre
+  // que depuis une liste, avec tous les rayons de l'Administration
+  if (!store.isMulti) {
+    const lanes = iconButton('layers', t('allees.admin', { name: store.name }), async () => {
+      try {
+        const { items } = await get('/api/admin/aisles');
+        openLanesSheet({ store, aisles: items, path: `/api/admin/stores/${store.id}/lanes`, onSaved: () => afterChange(reload) });
+      } catch (err) {
+        toast(errorMessage(err), { low: true });
+      }
+    });
+    return [manageRow(tab, store, reload, { lead: lanes })];
+  }
 
   const detail = h('div', { class: 'manage-detail', id: `regroupes-${store.id}`, hidden: !openedMulti.has(store.id) });
   const toggle = iconButton('chev-d', t('administration.magasins.regroupes.voir', { name: store.name }), () => {
@@ -1246,8 +1259,9 @@ const stateLabel = (tab, item) => {
 
 // Ligne d'un élément : nom, état, renommer, interrupteur, supprimer (même
 // déjà utilisé, voir removeReference). extra : bouton ajouté avant
-// l'interrupteur (détail d'un « multi »).
-function manageRow(tab, item, reload, { extra = null, canDelete = true } = {}) {
+// l'interrupteur (détail d'un « multi ») ; lead : bouton avant « Modifier »
+// (numéros d'allée d'un magasin simple).
+function manageRow(tab, item, reload, { extra = null, canDelete = true, lead = null } = {}) {
   const rowEl = h('div', { class: `manage${item.active ? '' : ' is-off'}` });
   const showView = () => {
     rowEl.classList.remove('is-editing');
@@ -1255,6 +1269,7 @@ function manageRow(tab, item, reload, { extra = null, canDelete = true } = {}) {
       h('div', { class: 'grow' },
         h('p', { class: 'manage__name' }, item.name, item.isMulti ? [' ', multiBadge()] : null),
         h('p', { class: 'manage__sub' }, stateLabel(tab, item))),
+      lead,
       iconButton('pencil', t('administration.modifier', { name: item.name }), showEdit),
       canDelete ? iconButton('trash', t('administration.supprimer.element', { name: item.name }), () => removeReference(tab, item, reload)) : null,
       extra,

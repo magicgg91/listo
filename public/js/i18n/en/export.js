@@ -78,6 +78,7 @@ export default {
   'export.md.magasin': 'Store: {name}',
   'export.md.pourQui': 'For {name}',
   'export.md.archivee': 'Archived on {date}',
+  'export.md.allee': 'Aisle {lane} · {name}',
   'export.md.sansRayon': 'No aisle',
   'export.md.sansMagasin': 'No store',
   'export.md.vide': 'Nothing yet.',

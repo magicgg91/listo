@@ -3483,3 +3483,17 @@ span.nf-task__box::after { display: none; }
 .kfile-text { margin: 0; padding: 12px; overflow: auto; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-bg); color: var(--color-text); font-family: var(--font-mono); font-size: 13px; line-height: 1.5; white-space: pre; tab-size: 4; }
 .menu__item:disabled { opacity: 0.45; cursor: default; }
 .menu__hint { color: var(--color-text-2); font-size: var(--text-sm); }
+
+/* 17.05 Tri par allée (31 décembre 2026, maquette design/allees) : numéro
+   d'allée devant le nom d'un rayon (.aisle__lane, « Allée 3 ») ; fenêtre
+   « Numéros d'allée » d'un magasin (.lanes, une ligne .lane par rayon : nom,
+   « Propre à ce magasin », « Allée », champ de 1 à 999). */
+.aisle__lane { flex: none; padding: 2px 6px; border-radius: 6px; background: var(--color-accent-soft); color: var(--color-accent-ink); font-size: 11px; font-weight: 800; letter-spacing: 0.02em; }
+.lanes-sheet { display: grid; gap: 12px; }
+.lanes { display: flex; flex-direction: column; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); overflow: hidden; }
+.lane { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 12px; }
+.lane + .lane { border-top: 1px solid var(--color-border); }
+.lane__name { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.lane__sub { display: block; color: var(--color-text-2); font-size: var(--text-sm); font-weight: 400; }
+.lane__label { color: var(--color-text-2); font-size: var(--text-sm); }
+.lane .input { flex: none; width: 72px; min-height: 44px; text-align: center; }

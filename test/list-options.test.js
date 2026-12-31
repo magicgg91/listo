@@ -80,7 +80,7 @@ test('migration 13 : listes existantes autres que les courses activées, courses
   const before = db.prepare('SELECT * FROM items').all();
   db.close();
   db = openDatabase(file);
-  assert.equal(schemaVersion(db), 78);
+  assert.equal(schemaVersion(db), 79);
   const row = (id) => ({ ...db.prepare('SELECT priority_enabled, due_enabled FROM lists WHERE id = ?').get(id) });
   assert.deepEqual(row('taches'), { priority_enabled: 1, due_enabled: 1 }, 'rien ne change, rien ne disparaît');
   assert.deepEqual(row('courses'), { priority_enabled: 0, due_enabled: 0 }, 'courses : réglages ignorés');
@@ -323,8 +323,9 @@ test('formulaire : le même composant à la création et dans « Modifier la lis
   assert.equal(fr['formulaire.option.priorite'], 'Priorité');
   assert.equal(fr['formulaire.option.echeance'], 'Échéance');
   // Vrai interrupteur : nom = titre de la ligne, description reliée, état dans aria-checked
-  assert.match(form, /const toggle = h\('button', \{ class: 'switch', type: 'button', role: 'switch', 'aria-labelledby': titleId, 'aria-describedby': helpId \}\);/);
-  assert.match(form, /h\('span', \{ class: 'row__title', id: titleId \}, label\), h\('span', \{ class: 'row__sub', id: helpId \}, help\)/);
+  // (« Tri par allée » n'a pas de description : ni ligne, ni aria-describedby)
+  assert.match(form, /const toggle = h\('button', \{ class: 'switch', type: 'button', role: 'switch', 'aria-labelledby': titleId, 'aria-describedby': help \? helpId : null \}\);/);
+  assert.match(form, /h\('span', \{ class: 'row__title', id: titleId \}, label\), help \? h\('span', \{ class: 'row__sub', id: helpId \}, help\) : null/);
   assert.match(form, /toggle\.setAttribute\('aria-checked', String\(current\[key\]\)\);/);
   // Description seule, fixe : ni « Activée · » / « Désactivée · » (la position du
   // bouton montre l'état), ni mention du tri (sous-entendue quand l'option est activée)
@@ -341,9 +342,9 @@ test('formulaire : le même composant à la création et dans « Modifier la lis
   // Nouvelle liste : désactivées (envies comprises, voir
   // test/wish-priority.test.js) ; liste existante : ses réglages enregistrés ;
   // visibles seulement hors courses, aussi quand on change la catégorie
-  assert.match(form, /let options = \{ priority: priorityAtStart\(list\), due: list \? listOptionsOf\(list\)\.due : false, assign: list \? listOptionsOf\(list\)\.assign : false, subtasks: list \? listOptionsOf\(list\)\.subtasks : false, prices: list \? listOptionsOf\(list\)\.prices : false \};/);
+  assert.match(form, /let options = \{ priority: priorityAtStart\(list\), due: list \? listOptionsOf\(list\)\.due : false, assign: list \? listOptionsOf\(list\)\.assign : false, subtasks: list \? listOptionsOf\(list\)\.subtasks : false, prices: list \? listOptionsOf\(list\)\.prices : false, lanes: list \? listOptionsOf\(list\)\.lanes : false \};/);
   // (la carte reste visible pour « Après l'ajout » : seuls les deux interrupteurs se cachent)
-  assert.match(form, /row\.hidden = row\.dataset\.switch === 'priority' \? !usesPriority\(listType\)\s*: row\.dataset\.switch === 'assign' \? !usesAssign\(listType\)\s*: row\.dataset\.switch === 'subtasks' \? !usesSubtasks\(listType\)\s*: row\.dataset\.switch === 'prices' \? !isWishList\(listType\) : !usesDue\(listType\);/);
+  assert.match(form, /row\.hidden = row\.dataset\.switch === 'priority' \? !usesPriority\(listType\)\s*: row\.dataset\.switch === 'assign' \? !usesAssign\(listType\)\s*: row\.dataset\.switch === 'subtasks' \? !usesSubtasks\(listType\)\s*: row\.dataset\.switch === 'prices' \? !isWishList\(listType\)\s*: row\.dataset\.switch === 'lanes' \? !shopping \|\| !stores\.find\(\(s\) => s\.id === storeId && !s\.isMulti\) : !usesDue\(listType\);/);
   assert.match(form, /priorityEnabled: withPriority && options\.priority, dueEnabled: withDue && options\.due/);
   assert.match(form, /if \(withPriority && !convert && options\.priority !== saved\.priority\) switches\.priorityEnabled = options\.priority;/);
   // Réservé au propriétaire : le formulaire de modification renvoie un invité vers la liste

@@ -1828,6 +1828,27 @@ export const MIGRATIONS = [
     `);
     cardEventsFilesMigration(db);
   },
+
+  // --- Migration 79 : tri par allée (31 décembre 2026) ---
+  // Carte « Courses : ordre de parcours du magasin », maquette design/allees.
+  // - lists.lane_sort : option « Tri par allée » d'une liste de courses
+  //   (désactivée par défaut ; gardée, ignorée, pour les autres types et pour
+  //   une liste sans magasin simple).
+  // - aisle_lanes : numéro d'allée (1 à 999) d'un rayon dans un magasin
+  //   simple. Un rayon commun peut avoir un numéro différent dans chaque
+  //   magasin. Effacé avec le magasin ou le rayon (CASCADE).
+  (db) => {
+    db.exec(`
+      ALTER TABLE lists ADD COLUMN lane_sort INTEGER NOT NULL DEFAULT 0 CHECK (lane_sort IN (0, 1));
+      CREATE TABLE aisle_lanes (
+        store_id INTEGER NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
+        aisle_id INTEGER NOT NULL REFERENCES aisles(id) ON DELETE CASCADE,
+        lane     INTEGER NOT NULL CHECK (lane BETWEEN 1 AND 999),
+        PRIMARY KEY (store_id, aisle_id)
+      );
+      CREATE INDEX aisle_lanes_aisle ON aisle_lanes(aisle_id);
+    `);
+  },
 ];
 
 // Migration 78 : la table card_events recréée pour accepter les types

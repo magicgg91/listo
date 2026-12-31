@@ -155,13 +155,15 @@ test('en-tête de groupe : vrai bouton, aria-expanded, aria-controls, replié li
   // Ouvert comme replié : compteur « X/Y » à droite, en texte ; lecteurs
   // d'écran et infobulle : « 2 articles restants sur 5 »
   assert.match(list, /const counter = h\('span', \{ class: 'aisle__count', 'aria-hidden': 'true' \}, progressText\(remaining, total\)\);/);
-  assert.match(list, /speak: `\$\{name\}, \$\{progressLabel\(remaining, total, list\)\}`,/);
+  // Numéro d'allée affiché devant le nom (tri par allée) : lu avec lui
+  assert.match(list, /const said = lead\?\.textContent \? `\$\{lead\.textContent\}, \$\{name\}` : name;/);
+  assert.match(list, /speak: `\$\{said\}, \$\{progressLabel\(remaining, total, list\)\}`,/);
   assert.equal(progressText(2, 5), '2/5');
   assert.equal(progressLabel(2, 5, { type: 'shopping' }), '2 articles restants sur 5');
   assert.equal(progressLabel(3, 3, { type: 'tasks' }), '3 éléments restants sur 3');
   // Les trois sortes de groupes passent par le même en-tête
   assert.match(list, /view\.multi \? foldableGroup\(list, group, group\.store\?\.name \?\? t\('liste\.sansMagasin'\), icon\('store', 'icon--xs'\)\)/);
-  assert.match(list, /: isShoppingList\(list\) \? foldableGroup\(list, group, group\.aisle\?\.name \?\? t\('liste\.sansRayon'\)\)/);
+  assert.match(list, /: isShoppingList\(list\) \? foldableGroup\(list, group, group\.aisle\?\.name \?\? t\('liste\.sansRayon'\), laneTag\(group\.aisle\)\)/);
   assert.equal(fr['liste.sansMagasin'], 'Sans magasin');
   assert.equal(fr['liste.sansRayon'], 'Sans rayon');
   // Textes posés en texte, jamais en HTML

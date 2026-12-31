@@ -21,6 +21,7 @@ import { app, refreshData, pendingCount } from '../app.js';
 import { openSheet, toast, onPc } from '../ui.js';
 import { deleteListWithConfirm } from './list-actions.js';
 import { openCreateReference } from '../create-reference.js';
+import { openListLanes, laneCount } from '../lanes-sheet.js';
 import { LIST_ICONS } from '../list-icons.js';
 import {
   CREATABLE_TYPES, TYPE_LABELS, TYPE_ICONS, typeOf, isShoppingList, isWishList, usesPriority, usesDue, usesAssign, typeChangeWarning, WISHES_LOCKED_HINT,
@@ -121,10 +122,12 @@ export function optionSwitches(values, onChange, leading = null) {
     ['subtasks', t('formulaire.option.sousTaches'), t('formulaire.option.sousTaches.detail')],
     // Listes d'envies : suivi des prix (maquettes design/suivi-prix)
     ['prices', t('prix.option.suivre'), t('prix.option.suivre.detail')],
+    // Listes de courses à magasin simple : « Tri par allée » (maquette design/allees)
+    ['lanes', t('allees.option'), null],
   ].map(([key, label, help]) => {
     const titleId = `option-${key}-title`;
     const helpId = `option-${key}-help`;
-    const toggle = h('button', { class: 'switch', type: 'button', role: 'switch', 'aria-labelledby': titleId, 'aria-describedby': helpId });
+    const toggle = h('button', { class: 'switch', type: 'button', role: 'switch', 'aria-labelledby': titleId, 'aria-describedby': help ? helpId : null });
     const paint = () => {
       toggle.setAttribute('aria-checked', String(current[key]));
     };
@@ -135,7 +138,7 @@ export function optionSwitches(values, onChange, leading = null) {
     });
     paint();
     return h('div', { class: 'toggle-row', 'data-switch': key },
-      h('div', { class: 'grow' }, h('span', { class: 'row__title', id: titleId }, label), h('span', { class: 'row__sub', id: helpId }, help)),
+      h('div', { class: 'grow' }, h('span', { class: 'row__title', id: titleId }, label), help ? h('span', { class: 'row__sub', id: helpId }, help) : null),
       toggle);
   });
   return h('div', { class: 'card list-options' }, leading, rows);
@@ -191,7 +194,7 @@ export function addModeChoice(value, onChange) {
 
 // Réglages enregistrés d'une liste (gardés même pour une liste de courses,
 // qui les ignore). Une copie d'avant ces réglages : activés, comme avant.
-const listOptionsOf = (list) => ({ priority: list.priorityEnabled !== false, due: list.dueEnabled !== false, assign: list.assignEnabled === true, subtasks: list.subtasksEnabled === true, prices: list.priceWatch === true });
+const listOptionsOf = (list) => ({ priority: list.priorityEnabled !== false, due: list.dueEnabled !== false, assign: list.assignEnabled === true, subtasks: list.subtasksEnabled === true, prices: list.priceWatch === true, lanes: list.laneSort === true });
 
 function form(list, users) {
   const me = app.user;
@@ -420,7 +423,7 @@ function form(list, users) {
   // une nouvelle liste suit son type (« Rester sur la liste » pour les
   // courses, « Ouvrir la fiche » sinon) tant qu'on ne l'a pas touché.
   // Priorité : priorityAtStart (store.js) ; échéance : le réglage enregistré
-  let options = { priority: priorityAtStart(list), due: list ? listOptionsOf(list).due : false, assign: list ? listOptionsOf(list).assign : false, subtasks: list ? listOptionsOf(list).subtasks : false, prices: list ? listOptionsOf(list).prices : false };
+  let options = { priority: priorityAtStart(list), due: list ? listOptionsOf(list).due : false, assign: list ? listOptionsOf(list).assign : false, subtasks: list ? listOptionsOf(list).subtasks : false, prices: list ? listOptionsOf(list).prices : false, lanes: list ? listOptionsOf(list).lanes : false };
   // Suivi des prix (listes d'envies) : « Vérifier le prix : Toutes les [N]
   // [heures | jours] », visible quand « Suivre les prix » est activé
   let priceEvery = list?.priceEvery ?? PRICE_EVERY_DEFAULT;
@@ -443,11 +446,29 @@ function form(list, users) {
     addModeChosen = true;
   });
   const optionsLabel = h('span', { class: 'field__label' }, t('formulaire.options.elements'));
+  // « Numéros d'allée › » : sous « Tri par allée » activé, pour le magasin
+  // enregistré de la liste (les numéros valent pour ce magasin)
+  const lanesCount = h('span', { class: 'row__sub' });
+  const lanesRow = h('button', { class: 'row row--btn', type: 'button', 'data-lanes': '', onClick: () => openListLanes(list, paintLanes) },
+    h('span', { class: 'grow' }, h('span', { class: 'row__title' }, t('allees.titre')), lanesCount), icon('chev-r'));
+  const savedSimpleStore = () => {
+    const store = list?.store && stores.find((s) => s.id === list.store.id);
+    return store && !store.isMulti && store.id === storeId ? store : null;
+  };
+  const paintLanes = () => {
+    const store = savedSimpleStore();
+    lanesRow.hidden = !isShoppingList(listType) || !options.lanes || !store;
+    if (!lanesRow.hidden) {
+      const { count, total } = laneCount(app.data.aisles, store.id);
+      lanesCount.textContent = t('allees.numerotes', { count, total });
+    }
+  };
   const optionsCard = optionSwitches(options, (values) => {
     options = values;
     paintPriceEvery();
+    paintLanes();
   }, addModeField.row);
-  optionsCard.append(priceEveryRow);
+  optionsCard.append(priceEveryRow, lanesRow);
   const optionsField = h('div', { class: 'field' }, optionsLabel, optionsCard);
 
   // Conversion en liste d'envies : en ligne seulement (elle dépend du
@@ -518,9 +539,11 @@ function form(list, users) {
       row.hidden = row.dataset.switch === 'priority' ? !usesPriority(listType)
         : row.dataset.switch === 'assign' ? !usesAssign(listType)
           : row.dataset.switch === 'subtasks' ? !usesSubtasks(listType)
-            : row.dataset.switch === 'prices' ? !isWishList(listType) : !usesDue(listType);
+            : row.dataset.switch === 'prices' ? !isWishList(listType)
+              : row.dataset.switch === 'lanes' ? !shopping || !stores.find((s) => s.id === storeId && !s.isMulti) : !usesDue(listType);
     }
     paintPriceEvery();
+    paintLanes();
     optionsLabel.textContent = t('formulaire.options', { items: itemWords(listType === 'tasks' ? false : { type: listType }).many });
     if (!addModeChosen) {
       addMode = defaultAddMode(shopping);
@@ -604,7 +627,7 @@ function form(list, users) {
     }
     if (!list) {
       id = await actions.createList({
-        name: cleanName, listType, storeId: chosenStore, priorityEnabled: withPriority && options.priority, dueEnabled: withDue && options.due, assignEnabled: withAssign && options.assign, subtasksEnabled: withSubtasks && options.subtasks, addMode, icon: chosenIcon,
+        name: cleanName, listType, storeId: chosenStore, priorityEnabled: withPriority && options.priority, dueEnabled: withDue && options.due, assignEnabled: withAssign && options.assign, subtasksEnabled: withSubtasks && options.subtasks, laneSort: shopping && options.lanes, addMode, icon: chosenIcon,
         ...(isWishList(listType) ? { forUserId: beneficiaryId() ?? undefined, forName: forName ?? undefined, priceWatch: options.prices, priceEvery } : {}),
       });
     } else {
@@ -619,6 +642,8 @@ function form(list, users) {
       if (withDue && options.due !== saved.due) switches.dueEnabled = options.due;
       if (withAssign && options.assign !== saved.assign) switches.assignEnabled = options.assign;
       if (withSubtasks && options.subtasks !== saved.subtasks) switches.subtasksEnabled = options.subtasks;
+      // Tri par allée : listes de courses seulement
+      if (shopping && options.lanes !== saved.lanes) switches.laneSort = options.lanes;
       // Suivi des prix : listes d'envies seulement
       if (isWishList(listType) && options.prices !== saved.prices) switches.priceWatch = options.prices;
       if (isWishList(listType) && priceEvery !== (list.priceEvery ?? PRICE_EVERY_DEFAULT)) switches.priceEvery = priceEvery;

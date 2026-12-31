@@ -9,6 +9,8 @@ export default {
   'references.rayon.existe.desactive': 'Le rayon « {name} » existe déjà mais il est désactivé : demandez à l\'Admin de le réactiver.',
   'references.rayon.existe.autreMagasin': 'Le magasin {store} a déjà un rayon « {name} » : choisissez un autre nom (un rayon de « Tous les magasins » ne peut pas porter le même).',
   'references.rayon.horsCourses': 'Un rayon ne se choisit que dans une liste de courses sans magasin « multi ».',
+  'references.allee.magasinSimple': 'Les numéros d\'allée existent seulement pour un magasin simple.',
+  'references.allee.invalide': 'Numéro d\'allée invalide (1 à 999, ou vide).',
   'references.nomInvalide': 'Nom invalide (1 à 100 caractères).',
   'references.tropDeCreations': 'Trop de créations pour le moment. Réessayez dans un moment.',
 

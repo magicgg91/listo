@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 299,
+      "date": "2026-12-31",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Listes de courses : avec « Tri par allée », les rayons suivent les numéros d'allée de votre magasin.",
+          "en": "Shopping lists: with “Sort by aisle number”, aisles follow your store's aisle numbers."
+        }
+      ]
+    },
+    {
       "version": 298,
       "date": "2026-12-30",
       "items": [

@@ -248,6 +248,7 @@ export function runDataImport(ctx, user, plan, zip, data) {
       priorityEnabled: options.priority === true,
       dueEnabled: options.due === true,
       subtasksEnabled: options.subtasks === true,
+      ...(list.type === 'shopping' ? { laneSort: options.aisleSort === true } : {}),
       ...forWho,
     })) continue;
     created.lists.push(listId);

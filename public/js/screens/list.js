@@ -51,7 +51,8 @@ import { mayShareOwn } from '../access.js';
 import { syncPill, openSheet, openMenu, confirmSheet, toast, openLightbox, drawWhenIdle, releaseFocus, offlineBanner, watchMinute } from '../ui.js';
 import { itemWords, byKind, countItems, doneZoneWords, progressText, progressLabel, progressShare } from '../words.js';
 import { listIcon } from '../list-icons.js';
-import { isMultiList } from '../sorting.js';
+import { isMultiList, laneStoreOf } from '../sorting.js';
+import { openListLanes } from '../lanes-sheet.js';
 import { t, lowerFirst, priceIcon } from '../i18n.js';
 import { createScanner, scanAvailable } from './scan.js';
 import { createSwipeController, SWIPE } from '../swipe.js';
@@ -244,9 +245,14 @@ export function renderList(listId, onLeave) {
     ['due', 'calendar', t('liste.tri.echeance'), t('liste.tri.echeance.message')],
     ['person', 'users', t('liste.tri.personne'), t('liste.tri.personne.message')],
   ];
-  // Liste « multi » : le premier choix groupe par magasin, il le dit
-  const sortEntry = ([value, iconName, label, message]) => (value === 'aisle' && isMultiList(currentList())
-    ? [value, 'store', t('liste.tri.magasin'), t('liste.tri.magasin.message')] : [value, iconName, label, message]);
+  // Liste « multi » : le premier choix groupe par magasin, il le dit ;
+  // tri par allée activé : « Par allée »
+  const sortEntry = ([value, iconName, label, message]) => {
+    if (value !== 'aisle') return [value, iconName, label, message];
+    if (isMultiList(currentList())) return [value, 'store', t('liste.tri.magasin'), t('liste.tri.magasin.message')];
+    if (laneStoreOf(currentList()) !== null) return [value, iconName, t('liste.tri.allee'), t('liste.tri.allee.message')];
+    return [value, iconName, label, message];
+  };
   let itemSort = loadItemSort(listId);
   const sortButton = iconButton('az', t('liste.tri.bouton'), () => openSortMenu());
   asMenuButton(sortButton);
@@ -358,6 +364,8 @@ export function renderList(listId, onLeave) {
     const key = groupKey(group);
     const remaining = group.items.length; // le groupe ne contient que des non cochés
     const total = group.total ?? remaining;
+    // Numéro d'allée affiché devant le nom : lu avec lui (« Allée 3, Frais »)
+    const said = lead?.textContent ? `${lead.textContent}, ${name}` : name;
     const listEl = h('ul', { id: `groupe-${listId}-${key.replace(':', '-')}` }, rowsOf(group.items));
     const counter = h('span', { class: 'aisle__count', 'aria-hidden': 'true' }, progressText(remaining, total));
     const toggle = h('button', {
@@ -365,7 +373,7 @@ export function renderList(listId, onLeave) {
       type: 'button',
       'aria-controls': listEl.id,
       // Nom lu « Boulangerie, 1 article restant sur 1 » (speak, audit A11Y-01)
-      speak: `${name}, ${progressLabel(remaining, total, list)}`,
+      speak: `${said}, ${progressLabel(remaining, total, list)}`,
       title: progressLabel(remaining, total, list),
     }, icon('chev-d', 'icon--sm'), h('span', { class: 'aisle__name' }, lead, name), counter);
     const show = (open) => {
@@ -397,6 +405,9 @@ export function renderList(listId, onLeave) {
   // ouvert (même replié : l'état mémorisé n'est pas touché et revient après
   // la recherche), en-tête sans bouton de repli, avec le nombre de résultats
   // au lieu de « X/Y »
+  // Numéro d'allée d'un rayon (tri par allée), ou rien
+  const laneTag = (aisle) => (aisle?.lane ? h('span', { class: 'aisle__lane' }, t('liste.allee', { lane: aisle.lane })) : null);
+
   function resultGroup(group, name, lead) {
     const count = group.items.length;
     return h('section', {},
@@ -568,7 +579,7 @@ export function renderList(listId, onLeave) {
       // Liste de courses en ordre alphabétique : un seul en-tête « À acheter »
       group.all ? foldableGroup(list, group, group.label)
       : view.multi ? foldableGroup(list, group, group.store?.name ?? t('liste.sansMagasin'), icon('store', 'icon--xs'))
-        : isShoppingList(list) ? foldableGroup(list, group, group.aisle?.name ?? t('liste.sansRayon'))
+        : isShoppingList(list) ? foldableGroup(list, group, group.aisle?.name ?? t('liste.sansRayon'), laneTag(group.aisle))
           // Tri par priorité : un en-tête par groupe (« Priorité élevée »…)
           : group.label ? foldableGroup(list, group, group.label)
             // Ordre alphabétique ou par échéance : liste simple, sans en-tête
@@ -1242,6 +1253,10 @@ export function renderList(listId, onLeave) {
   // « Dupliquer ») gardent ainsi leur contexte. Pour actualiser : la
   // pastille d'état.
   const menuActions = () => (view ? [
+    // Tri par allée activé : « Numéros d'allée » en tête, pour qui peut
+    // modifier la liste (le serveur vérifie le droit)
+    laneStoreOf(view.list) !== null && editable()
+      ? { icon: 'layers', label: t('allees.titre'), onSelect: () => openListLanes(view.list) } : null,
     offersWake(view.list) ? (keeper.isOn()
       ? { icon: 'sun', label: t('liste.ecran.couper'), onSelect: () => keeper.stop('off') }
       : { icon: 'sun', label: t('liste.ecran.garder'), onSelect: () => keeper.start() }) : null,

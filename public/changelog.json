@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 300,
+      "date": "2026-12-31",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Projets sur ordinateur : après l'ajout d'une carte, ou un clic à côté, le champ se referme.",
+          "en": "Projects on a computer: after adding a card, or clicking elsewhere, the field closes."
+        }
+      ]
+    },
+    {
       "version": 299,
       "date": "2026-12-31",
       "items": [

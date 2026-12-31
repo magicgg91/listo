@@ -109,6 +109,7 @@ const ALLOWED_FOCUS = new Map([
   // colonne, curseur dans la barre d'ajout (passage de relais à usage
   // unique app.openProjectAdd ; jamais à l'ouverture ordinaire d'un projet)
   ['public/js/screens/list.js: input', 'EXCEPTION voulue : barre d\'ajout d\'une liste, seulement après le « + » de la tuile « Une liste » de l\'Accueil (relais à usage unique app.openListAdd)'],
+  ['public/js/screens/project.js: addButton', 'champ d\'une nouvelle carte refermé après Ajouter, Entrée, Annuler ou Échap : retour à « + Ajouter une carte » de la colonne (un bouton, jamais un champ)'],
   ['public/js/screens/project.js: input', 'EXCEPTION voulue : barre d\'ajout du téléphone, seulement après le « + » de la tuile « Un projet » de l\'Accueil'],
   ['public/js/screens/card-relations.js: field', 'EXCEPTION voulue : titre d\'une nouvelle sous-carte, après un appui sur « + Nouvelle sous-carte » (on ouvre ce champ pour écrire)'],
   ['public/js/screens/project-card.js: input', 'EXCEPTION voulue : titre d\'une carte ouverte, après un appui sur ce titre'],

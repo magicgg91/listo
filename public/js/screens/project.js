@@ -809,6 +809,7 @@ function renderBoard(projectId, onLeave) {
   let filter = loadProjectFilter(projectId);
   let showAllLabels = false;
   let adding = null; // colonne où l'on écrit une nouvelle carte (curseur dans son champ)
+  let shownAdding = null; // colonne du champ au dernier dessin
   // « + » de la tuile « Un projet » : le champ de la première colonne, comme
   // « + Ajouter une carte » (qui met le curseur dedans), une seule fois
   let addAsked = takeAddHandOff(projectId);
@@ -835,10 +836,40 @@ function renderBoard(projectId, onLeave) {
   search.field.append(keycap('/'));
   const filters = h('div', { class: 'kfilters' });
 
-  // Une carte ajoutée depuis « + Ajouter une carte » : le champ reste prêt
-  async function addCard(columnId, field, guess) {
-    await addDatedCard(project(), columnId, field, guess);
+  // Champ d'une nouvelle carte refermé, comme « Annuler » ; après un geste
+  // dans le champ (Ajouter, Entrée, Annuler, Échap), le focus revient sur
+  // « + Ajouter une carte » de la colonne (un bouton, jamais un champ)
+  let addingSince = 0; // moment où le champ s'est ouvert
+  function closeAdding({ refocus = false } = {}) {
+    const columnId = adding;
+    adding = null;
+    draw();
+    if (!refocus || !columnId) return;
+    const addButton = board.querySelector(`[data-add-card="${CSS.escape(columnId)}"]`);
+    addButton?.focus();
   }
+
+  // Une carte ajoutée depuis « + Ajouter une carte » : le champ se referme
+  // (demande du 31 décembre 2026)
+  async function addCard(columnId, field, guess) {
+    const added = addDatedCard(project(), columnId, field, guess);
+    closeAdding({ refocus: true });
+    await added;
+  }
+
+  // Clic ou toucher en dehors du champ : comme « Annuler ». Le geste qui
+  // vient d'ouvrir le champ (« + Ajouter une carte », « Nouvelle carte »)
+  // est plus ancien que son ouverture : il ne compte pas. Écouté aussi sur
+  // l'écran (pas seulement le document) pour que Safari envoie le clic
+  // d'un toucher sur une zone vide.
+  const closeOutside = (event) => {
+    if (!adding || event.timeStamp < addingSince) return;
+    const form = board.querySelector('.kcol__form');
+    if (form && event.target instanceof Node && form.contains(event.target)) return;
+    closeAdding();
+  };
+  document.addEventListener('click', closeOutside);
+  onLeave(() => document.removeEventListener('click', closeOutside));
 
   // Filtres : Personnes (Tout, Moi, chaque membre, Personne) et
   // Étiquettes ; choix multiples, aria-pressed (coche ET contour, jamais la
@@ -960,8 +991,7 @@ function renderBoard(projectId, onLeave) {
         field.addEventListener('keydown', (event) => {
           if (event.key === 'Escape') {
             event.preventDefault();
-            adding = null;
-            draw();
+            closeAdding({ refocus: true });
           }
         });
         foot = h('form', { class: 'kcol__form', novalidate: true, onSubmit: (event) => {
@@ -970,10 +1000,7 @@ function renderBoard(projectId, onLeave) {
         } }, field, guess.element,
         h('div', { class: 'kcol__formbar' },
           h('button', { class: 'btn btn--sm btn--primary', type: 'submit' }, t('projets.ajouter')),
-          h('button', { class: 'btn btn--sm btn--ghost', type: 'button', onClick: () => {
-            adding = null;
-            draw();
-          } }, t('projets.annuler'))));
+          h('button', { class: 'btn btn--sm btn--ghost', type: 'button', onClick: () => closeAdding({ refocus: true }) }, t('projets.annuler'))));
         // Geste fait pour écrire (« + Ajouter une carte », « Nouvelle carte », N)
         queueMicrotask(() => field.focus());
       } else {
@@ -1023,7 +1050,14 @@ function renderBoard(projectId, onLeave) {
     const query = search.value;
     const columns = byPosition(p.columns ?? []);
     if (adding && !columns.some((c) => c.id === adding)) adding = null;
+    if (adding !== shownAdding) {
+      shownAdding = adding;
+      addingSince = performance.now();
+    }
     const held = board.contains(document.activeElement) && !isTextField(document.activeElement) ? document.activeElement.closest('[data-card]')?.dataset.card : null;
+    // « + Ajouter une carte » qui avait le focus (après l'ajout d'une carte,
+    // la colonne redessinée) : il le garde
+    const heldAdd = board.contains(document.activeElement) ? document.activeElement.dataset?.addCard ?? null : null;
     const scrollLeft = board.scrollLeft;
     const scrolls = new Map([...board.querySelectorAll('.kcol__cards')].map((el) => [el.dataset.column, el.scrollTop]));
     searchMeta.textContent = isSearching(query)
@@ -1047,6 +1081,7 @@ function renderBoard(projectId, onLeave) {
     }
     // La carte qui avait le focus clavier le retrouve
     if (held) board.querySelector(`[data-card="${held}"] .kcard__link`)?.focus({ preventScroll: true });
+    if (heldAdd) board.querySelector(`[data-add-card="${CSS.escape(heldAdd)}"]`)?.focus({ preventScroll: true });
   };
 
   // Clavier : flèches haut et bas dans une colonne, gauche et droite d'une
@@ -1102,7 +1137,7 @@ function renderBoard(projectId, onLeave) {
   onLeave(idle.stop);
   draw();
 
-  return h('div', { class: 'screen kproject' },
+  return h('div', { class: 'screen kproject', onClick: closeOutside },
     h('header', { class: 'pc-head' },
       h('div', { class: 'pc-head__main' }, title, sub),
       syncPill(() => refreshData({ full: true })),

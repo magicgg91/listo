@@ -32,7 +32,7 @@ const GLOBALS = [
   // Navigateur
   'window', 'self', 'document', 'navigator', 'location', 'history', 'localStorage', 'sessionStorage',
   'indexedDB', 'caches', 'Worker', 'EventSource', 'Notification', 'XMLHttpRequest', 'createImageBitmap',
-  'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'ResizeObserver', 'CSS',
+  'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'ResizeObserver', 'CSS', 'performance',
   'Node', 'NodeFilter', 'Element', 'Event',
   // Node.js
   'process', 'Buffer', 'setImmediate',

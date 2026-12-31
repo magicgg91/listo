@@ -79,12 +79,14 @@ const OPTIONS = {
   due: { field: 'dueEnabled', listField: 'dueEnabled', fits: usesDue, label: 'due (listes de tâches)' },
   assign: { field: 'assignEnabled', listField: 'assignEnabled', fits: usesAssign, label: 'assign (listes de tâches)' },
   subtasks: { field: 'subtasksEnabled', listField: 'subtasksEnabled', fits: usesSubtasks, label: 'subtasks (listes de tâches)' },
+  aisle_sort: { field: 'laneSort', listField: 'laneSort', fits: isShoppingList, label: 'aisle_sort (listes de courses)' },
 };
 const OPTION_SCHEMAS = {
   priority: { type: 'boolean', description: 'Option « Priorité » (listes de tâches et d\'envies) : chaque élément a une priorité (low, normal, high).' },
   due: { type: 'boolean', description: 'Option « Échéance » (listes de tâches) : date, heure, rappel et répétition des tâches.' },
   assign: { type: 'boolean', description: 'Option « Attribution » (listes de tâches) : une tâche peut être donnée à une personne de la liste.' },
   subtasks: { type: 'boolean', description: 'Option « Sous-tâches » (listes de tâches) : une tâche peut avoir des étapes, sur un seul niveau.' },
+  aisle_sort: { type: 'boolean', description: 'Option « Tri par allée » (listes de courses à magasin simple) : les rayons suivent les numéros d\'allée du magasin (saisis dans Listo), puis les rayons sans numéro par ordre alphabétique.' },
 };
 const LIST_ID = { type: 'string', description: 'Identifiant de la liste (donné par list_lists).' };
 const ICON_SCHEMA = (create) => ({
@@ -99,7 +101,7 @@ export const LIST_ADMIN_TOOLS = [
   {
     name: 'create_list',
     title: 'Créer une liste',
-    description: `Crée une liste Listo au nom du compte qui a autorisé la connexion : il en est le propriétaire, et elle n'est partagée avec personne (la personne partage elle-même dans Listo). name (1 à 100 caractères), type : shopping (liste de courses), tasks (liste de tâches) ou wishes (liste d'envies, des idées cadeaux) ; le type ne change plus ensuite par un assistant. Facultatifs : icon ; pour une liste de courses, store (le nom d'un magasin de Listo, majuscules et accents ignorés ; sans lui, aucun magasin) ; pour une liste de tâches, les options priority, due, assign et subtasks (désactivées sans demande) ; pour une liste d'envies, l'option priority. Une liste d'envies demande pour qui elle est, un seul des trois : for_me (true : la personne elle-même), for_account (le prénom d'un compte de Listo que la personne peut choisir dans l'application ; ce compte devient membre de la liste, « Peut modifier », et en est prévenu, comme dans l'application ; on ne le change plus ensuite) ou for_name (le prénom d'une personne sans compte). Un magasin, une option ou un compte qui ne conviennent pas refusent l'appel entier, et rien n'est créé ; le message donne les noms valables. La réponse donne l'identifiant de la liste (list_id) et ses réglages. Exige une connexion « Toutes mes listes, mes notes, mes projets et mon agenda » (une connexion « Certaines listes » ne crée pas de liste). ${LISTS_CREATED_PER_HOUR} listes par heure au plus. Demandez confirmation avant de créer plus d'une liste à la fois. ${WRITE_NOTE}`,
+    description: `Crée une liste Listo au nom du compte qui a autorisé la connexion : il en est le propriétaire, et elle n'est partagée avec personne (la personne partage elle-même dans Listo). name (1 à 100 caractères), type : shopping (liste de courses), tasks (liste de tâches) ou wishes (liste d'envies, des idées cadeaux) ; le type ne change plus ensuite par un assistant. Facultatifs : icon ; pour une liste de courses, store (le nom d'un magasin de Listo, majuscules et accents ignorés ; sans lui, aucun magasin) et l'option aisle_sort ; pour une liste de tâches, les options priority, due, assign et subtasks (désactivées sans demande) ; pour une liste d'envies, l'option priority. Une liste d'envies demande pour qui elle est, un seul des trois : for_me (true : la personne elle-même), for_account (le prénom d'un compte de Listo que la personne peut choisir dans l'application ; ce compte devient membre de la liste, « Peut modifier », et en est prévenu, comme dans l'application ; on ne le change plus ensuite) ou for_name (le prénom d'une personne sans compte). Un magasin, une option ou un compte qui ne conviennent pas refusent l'appel entier, et rien n'est créé ; le message donne les noms valables. La réponse donne l'identifiant de la liste (list_id) et ses réglages. Exige une connexion « Toutes mes listes, mes notes, mes projets et mon agenda » (une connexion « Certaines listes » ne crée pas de liste). ${LISTS_CREATED_PER_HOUR} listes par heure au plus. Demandez confirmation avant de créer plus d'une liste à la fois. ${WRITE_NOTE}`,
     inputSchema: {
       type: 'object',
       properties: {
@@ -120,7 +122,7 @@ export const LIST_ADMIN_TOOLS = [
   {
     name: 'update_list',
     title: 'Modifier une liste',
-    description: `Modifie les réglages d'une liste Listo (propriétaire de la liste seulement, comme « Modifier la liste » dans l'application) : name, icon (texte vide : l'icône du type), store pour une liste de courses (nom d'un magasin de Listo ; texte vide : aucun magasin), options priority (listes de tâches et d'envies), due, assign et subtasks (listes de tâches). Au moins un de ces champs. Désactiver une option n'efface rien. Jamais le type, les personnes ou leurs droits, ni pour qui est une liste d'envies. Une valeur qui ne convient pas (magasin inconnu, option d'un autre type) refuse l'appel entier, et rien n'est modifié. La réponse donne les réglages obtenus. ${LIST_UPDATES_PER_HOUR} modifications par heure au plus. ${WRITE_NOTE}`,
+    description: `Modifie les réglages d'une liste Listo (propriétaire de la liste seulement, comme « Modifier la liste » dans l'application) : name, icon (texte vide : l'icône du type), store pour une liste de courses (nom d'un magasin de Listo ; texte vide : aucun magasin), options priority (listes de tâches et d'envies), due, assign et subtasks (listes de tâches), aisle_sort (listes de courses à magasin simple ; les numéros d'allée se saisissent dans Listo). Au moins un de ces champs. Désactiver une option n'efface rien. Jamais le type, les personnes ou leurs droits, ni pour qui est une liste d'envies. Une valeur qui ne convient pas (magasin inconnu, option d'un autre type) refuse l'appel entier, et rien n'est modifié. La réponse donne les réglages obtenus. ${LIST_UPDATES_PER_HOUR} modifications par heure au plus. ${WRITE_NOTE}`,
     inputSchema: {
       type: 'object',
       properties: {
@@ -352,7 +354,7 @@ export function createMcpListTools(ctx, { ParamsError, clip, READ_ONLY_GRANT, LI
     text(args.store, 'store');
     const asked = optionsOf(args);
     if (name === undefined && icon === undefined && args.store === undefined && !Object.keys(asked).length) {
-      throw new ParamsError('Au moins un champ à modifier : name, icon, store, priority, due, assign ou subtasks.');
+      throw new ParamsError('Au moins un champ à modifier : name, icon, store, priority, due, assign, subtasks ou aisle_sort.');
     }
     const target = ownedList(access, listId);
     if (target.error) return { error: target.error };

@@ -81,6 +81,7 @@ export default {
   'ops.reglageEcheanceInvalide': 'Invalid “Due date” setting.',
   'ops.reglageAttributionInvalide': 'Invalid “Assignment” setting.',
   'ops.reglageSousTachesInvalide': 'Invalid “Subtasks” setting.',
+  'ops.reglageAlleeInvalide': 'Invalid “Sort by aisle number” setting.',
   'ops.reglageSourdineInvalide': "Invalid “Hide what's new in this list” setting.",
   'ops.reglageNouveautesInvalide': "Invalid “What's new” setting.",
   'ops.reglageSignalerCochesInvalide': 'Invalid “Include checked items” setting.',

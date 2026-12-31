@@ -109,7 +109,10 @@ test('tri propre à chaque téléphone (localStorage) ; aucun droit en jeu, lect
 test('écran : « Par rayon » / « Par magasin » (liste « multi ») et en-tête « À acheter »', () => {
   const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /\['aisle', 'layers', t\('liste\.tri\.rayon'\), t\('liste\.tri\.rayon\.message'\)\],/);
-  assert.match(list, /value === 'aisle' && isMultiList\(currentList\(\)\)\s*\? \[value, 'store', t\('liste\.tri\.magasin'\), t\('liste\.tri\.magasin\.message'\)\]/);
+  assert.match(list, /if \(isMultiList\(currentList\(\)\)\) return \[value, 'store', t\('liste\.tri\.magasin'\), t\('liste\.tri\.magasin\.message'\)\];/);
+  // Tri par allée activé : « Par allée »
+  assert.match(list, /if \(laneStoreOf\(currentList\(\)\) !== null\) return \[value, iconName, t\('liste\.tri\.allee'\), t\('liste\.tri\.allee\.message'\)\];/);
+  assert.equal(fr['liste.tri.allee'], 'Par allée');
   assert.deepEqual(['liste.tri.rayon', 'liste.tri.rayon.message', 'liste.tri.magasin', 'liste.tri.magasin.message'].map((key) => fr[key]), ['Par rayon', 'Tri : par rayon', 'Par magasin', 'Tri : par magasin']);
   assert.match(list, /group\.all \? foldableGroup\(list, group, group\.label\)/);
   // Le choix gardé n'est jamais effacé ; un tri indisponible laisse place au tri par défaut

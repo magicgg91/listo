@@ -46,6 +46,27 @@ export function aisleFits(aisle, storeId) {
 // groupent ses articles et nomment le rayon d'un article
 export const aislesForStore = (aisles, storeId) => aisles.filter((aisle) => aisleFits(aisle, storeId));
 
+// Numéro d'allée d'un rayon dans un magasin simple (tri par allée,
+// migration 79, maquette design/allees) : aisle.lanes = { [storeId]: numéro
+// de 1 à 999 }. Un rayon commun peut avoir un numéro différent dans chaque
+// magasin. Renvoie le numéro, ou null (pas de numéro dans ce magasin).
+export const LANE_MAX = 999;
+export function laneOf(aisle, storeId) {
+  const lane = storeId === null || storeId === undefined ? undefined : aisle?.lanes?.[storeId];
+  return Number.isInteger(lane) && lane >= 1 && lane <= LANE_MAX ? lane : null;
+}
+
+// Numéro saisi : null (vide : pas de numéro), un entier de 1 à 999, ou
+// undefined (invalide)
+export function cleanLane(value) {
+  if (value === null || value === undefined) return null;
+  const text = String(value).trim();
+  if (text === '') return null;
+  if (!/^\d{1,3}$/.test(text)) return undefined;
+  const lane = Number(text);
+  return lane >= 1 && lane <= LANE_MAX ? lane : undefined;
+}
+
 // Rayons proposés (actifs) pour une liste de ce magasin
 export const offeredAisles = (aisles, storeId) => aisles.filter((aisle) => aisle.active && aisleFits(aisle, storeId));
 

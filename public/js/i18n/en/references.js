@@ -9,6 +9,8 @@ export default {
   'references.rayon.existe.desactive': 'The aisle “{name}” already exists but is disabled: ask the Admin to re-enable it.',
   'references.rayon.existe.autreMagasin': 'The store {store} already has an aisle called “{name}”: choose another name (an “All stores” aisle can\'t have the same name).',
   'references.rayon.horsCourses': 'Aisles can only be chosen in a shopping list without a “Multi” store.',
+  'references.allee.magasinSimple': 'Aisle numbers exist only for a single store.',
+  'references.allee.invalide': 'Invalid aisle number (1 to 999, or empty).',
   'references.nomInvalide': 'Invalid name (1 to 100 characters).',
   'references.tropDeCreations': 'Too many new entries right now. Try again in a moment.',
 

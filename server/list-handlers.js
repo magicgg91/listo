@@ -85,6 +85,9 @@ export function createListHandlers(deps) {
       const dueOn = optionOf(op.dueEnabled, 'ops.reglageEcheanceInvalide') ?? false;
       const assignOn = optionOf(op.assignEnabled, 'ops.reglageAttributionInvalide') ?? false;
       const subtasksOn = optionOf(op.subtasksEnabled, 'ops.reglageSousTachesInvalide') ?? false;
+      // Tri par allée (listes de courses, migration 79) : désactivé sauf
+      // demande explicite
+      const laneOn = optionOf(op.laneSort, 'ops.reglageAlleeInvalide') ?? false;
       // Suivi des prix (listes d'envies, design/suivi-prix) : désactivé
       // sauf demande explicite ; fréquence en heures (12 au départ)
       const price = priceOptionsOf(op, type, { watch: false, every: PRICE_EVERY_DEFAULT });
@@ -93,8 +96,8 @@ export function createListHandlers(deps) {
       // de courses, « Ouvrir la fiche » pour les autres
       const addMode = addModeOf(op.addMode) ?? (isShoppingList(type) ? 'quick' : 'detail');
       const now = nowIso();
-      db.prepare('INSERT INTO lists (id, name, type, store_id, owner_id, priority_enabled, due_enabled, assign_enabled, subtasks_enabled, icon, add_mode, for_user_id, for_name, price_watch, price_every, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .run(id, name, type, store?.id ?? null, user.id, Number(priorityOn), Number(dueOn), Number(assignOn), Number(subtasksOn), icon, addMode, forUserId, forName, Number(price.watch), price.every, now, now);
+      db.prepare('INSERT INTO lists (id, name, type, store_id, owner_id, priority_enabled, due_enabled, assign_enabled, subtasks_enabled, lane_sort, icon, add_mode, for_user_id, for_name, price_watch, price_every, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(id, name, type, store?.id ?? null, user.id, Number(priorityOn), Number(dueOn), Number(assignOn), Number(subtasksOn), Number(laneOn), icon, addMode, forUserId, forName, Number(price.watch), price.every, now, now);
       if (price.watch) ctx.audit('price_watch_changed', { user: user.username, list: id, watch: true, every: price.every });
       db.prepare("INSERT INTO list_members (list_id, user_id, access) VALUES (?, ?, 'modification')").run(id, user.id);
       news.startReading(id, user.id);
@@ -130,7 +133,7 @@ export function createListHandlers(deps) {
       if (op.forUserId !== undefined || op.forName !== undefined) {
         throw new OpError(400, 'ops.destinataireFixe');
       }
-      if ([op.name, op.listType, op.storeId, op.priorityEnabled, op.dueEnabled, op.assignEnabled, op.subtasksEnabled, op.icon, op.addMode, op.priceWatch, op.priceEvery].every((value) => value === undefined)) {
+      if ([op.name, op.listType, op.storeId, op.priorityEnabled, op.dueEnabled, op.assignEnabled, op.subtasksEnabled, op.laneSort, op.icon, op.addMode, op.priceWatch, op.priceEvery].every((value) => value === undefined)) {
         throw new OpError(400, 'ops.rienAModifier');
       }
       const priorityOn = optionOf(op.priorityEnabled, 'ops.reglagePrioriteInvalide') ?? list.priority_enabled === 1;
@@ -139,6 +142,8 @@ export function createListHandlers(deps) {
       // Sous-tâches : couper l'option n'efface rien (les tâches s'affichent
       // à plat, et se regroupent quand elle revient)
       const subtasksOn = optionOf(op.subtasksEnabled, 'ops.reglageSousTachesInvalide') ?? list.subtasks_enabled === 1;
+      // Tri par allée : couper l'option n'efface aucun numéro d'allée
+      const laneOn = optionOf(op.laneSort, 'ops.reglageAlleeInvalide') ?? list.lane_sort === 1;
       const name = op.name === undefined ? list.name : listName(op.name);
       const icon = listIconOf(op.icon) ?? list.icon;
       const addMode = addModeOf(op.addMode) ?? list.add_mode;
@@ -172,8 +177,8 @@ export function createListHandlers(deps) {
       // rien : les relevés et l'historique reviennent avec l'option)
       const price = priceOptionsOf(op, type, { watch: list.price_watch === 1, every: list.price_every ?? PRICE_EVERY_DEFAULT });
 
-      db.prepare('UPDATE lists SET name = ?, type = ?, store_id = ?, priority_enabled = ?, due_enabled = ?, assign_enabled = ?, subtasks_enabled = ?, icon = ?, add_mode = ?, price_watch = ?, price_every = ?, updated_at = ? WHERE id = ?')
-        .run(name, type, storeId, Number(priorityOn), Number(dueOn), Number(assignOn), Number(subtasksOn), icon, addMode, Number(price.watch), price.every, nowIso(), list.id);
+      db.prepare('UPDATE lists SET name = ?, type = ?, store_id = ?, priority_enabled = ?, due_enabled = ?, assign_enabled = ?, subtasks_enabled = ?, lane_sort = ?, icon = ?, add_mode = ?, price_watch = ?, price_every = ?, updated_at = ? WHERE id = ?')
+        .run(name, type, storeId, Number(priorityOn), Number(dueOn), Number(assignOn), Number(subtasksOn), Number(laneOn), icon, addMode, Number(price.watch), price.every, nowIso(), list.id);
       if (price.watch !== (list.price_watch === 1) || (price.watch && price.every !== list.price_every)) {
         ctx.audit('price_watch_changed', { user: user.username, list: list.id, watch: price.watch, every: price.every });
       }

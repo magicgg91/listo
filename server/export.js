@@ -27,6 +27,8 @@ import { repeatSentence, appointmentRepeatText } from '../public/js/repeat.js';
 import { remindersSummary, reminderOffset, withoutTimeRules } from '../public/js/reminders.js';
 import { lastDate, occurrenceCount, stepOf, plusDays } from '../public/js/appointments.js';
 import { RELATION_TYPES } from '../public/js/projects.js';
+import { laneStoreOf } from '../public/js/sorting.js';
+import { laneOf } from '../public/js/aisles.js';
 
 export const EXPORT_FORMAT = 'listo-export';
 export const EXPORT_VERSION = 1;
@@ -274,6 +276,7 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
   const storeName = new Map(data.stores.map((s) => [s.id, s.name]));
   const aisleName = new Map(data.aisles.map((a) => [a.id, a.name]));
   const aisleOrder = new Map(data.aisles.map((a, index) => [a.id, index]));
+  const aisleById = new Map(data.aisles.map((a) => [a.id, a]));
   const listsJson = [];
   for (const list of [...data.lists].sort((a, b) => a.name.localeCompare(b.name, locale))) {
     const listBase = safeName(list.name, untitled);
@@ -366,10 +369,16 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(item);
       }
+      // Tri par allée (liste à magasin simple) : les rayons numérotés d'abord,
+      // dans l'ordre des allées, puis les autres comme avant
+      const laneStore = multi ? null : laneStoreOf(list);
+      const laneFor = (key) => (key === null || laneStore === null ? null : laneOf(aisleById.get(key), laneStore));
       const keys = [...groups.keys()].sort((a, b) => (a === null) - (b === null)
+        || (laneFor(a) ?? Infinity) - (laneFor(b) ?? Infinity) || 0
         || (multi ? String(storeName.get(a)).localeCompare(String(storeName.get(b)), locale) : (aisleOrder.get(a) ?? 0) - (aisleOrder.get(b) ?? 0)));
       for (const key of keys) {
-        const title = key === null ? say(multi ? 'export.md.sansMagasin' : 'export.md.sansRayon') : (multi ? storeName.get(key) : aisleName.get(key)) ?? say(multi ? 'export.md.sansMagasin' : 'export.md.sansRayon');
+        const plain = key === null ? say(multi ? 'export.md.sansMagasin' : 'export.md.sansRayon') : (multi ? storeName.get(key) : aisleName.get(key)) ?? say(multi ? 'export.md.sansMagasin' : 'export.md.sansRayon');
+        const title = laneFor(key) !== null ? say('export.md.allee', { lane: laneFor(key), name: plain }) : plain;
         md.push(`## ${oneLine(title)}`, '');
         for (const item of ordered(groups.get(key))) md.push(itemLine(item));
         md.push('');
@@ -410,6 +419,7 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
         due: !!list.dueEnabled,
         assign: !!list.assignEnabled,
         subtasks: !!list.subtasksEnabled,
+        ...(list.type === 'shopping' ? { aisleSort: !!list.laneSort } : {}),
       },
       archivedAt: list.archivedAt ?? null,
       createdAt: list.createdAt ?? null,

@@ -34,7 +34,8 @@ test('actions d\'une liste : Modifier, Dupliquer, Partager, Supprimer, dans cet 
   assert.match(lists, /const actions = listActions\(list\);/);
   // (dans la liste ouverte, « Masquer les terminés » d'une liste de tâches
   // vient en tête : un choix d'affichage, pas une action sur la liste)
-  assert.match(list, /const menuActions = \(\) => \(view \? \[\s*offersWake\(view\.list\) \? \(keeper\.isOn\(\)[\s\S]*?: null,\s*hidesDone\(view\.list\) \? \{[\s\S]*?\} : null,\s*\.\.\.listActions\(view\.list, \{ onDeleted: \(\) => navigate\('lists', \{\}, \{ replace: true \}\) \}\),\s*\]\.filter\(Boolean\) : \[\]\);/);
+  // (« Numéros d'allée » en tête quand le tri par allée est activé)
+  assert.match(list, /const menuActions = \(\) => \(view \? \[\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*laneStoreOf\(view\.list\) !== null && editable\(\)\s*\? \{ icon: 'layers', label: t\('allees\.titre'\), onSelect: \(\) => openListLanes\(view\.list\) \} : null,\s*offersWake\(view\.list\) \? \(keeper\.isOn\(\)[\s\S]*?: null,\s*hidesDone\(view\.list\) \? \{[\s\S]*?\} : null,\s*\.\.\.listActions\(view\.list, \{ onDeleted: \(\) => navigate\('lists', \{\}, \{ replace: true \}\) \}\),\s*\]\.filter\(Boolean\) : \[\]\);/);
   for (const [file, source] of [['lists.js', lists], ['list.js', list]]) {
     assert.doesNotMatch(source, /label: 'Modifier la liste'|label: 'Partager'|label: 'Supprimer la liste'|label: t\('menu\.(modifier|supprimer)'\)|shareEntry\(/, `${file} : pas de seconde liste d'actions`);
   }

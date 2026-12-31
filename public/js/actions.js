@@ -211,7 +211,7 @@ export async function uncheckAll(listId) {
 
 // --- Listes ---
 
-export async function createList({ name, listType, storeId, priorityEnabled = false, dueEnabled = false, assignEnabled = false, subtasksEnabled = false, addMode, icon, forUserId, forName, priceWatch, priceEvery }) {
+export async function createList({ name, listType, storeId, priorityEnabled = false, dueEnabled = false, assignEnabled = false, subtasksEnabled = false, laneSort = false, addMode, icon, forUserId, forName, priceWatch, priceEvery }) {
   const listId = uuid();
   // listType : 'shopping' ou 'tasks' (« type » est le nom de l'opération) ;
   // icon : envoyée seulement si une icône a été choisie ; addMode (« Après
@@ -220,6 +220,7 @@ export async function createList({ name, listType, storeId, priorityEnabled = fa
   await perform({
     type: 'list.create', listId, name, listType, storeId, priorityEnabled, dueEnabled, assignEnabled, subtasksEnabled,
     ...(addMode ? { addMode } : {}), ...(icon ? { icon } : {}),
+    ...(laneSort ? { laneSort: true } : {}), // tri par allée (listes de courses)
     ...(forUserId ? { forUserId } : {}), ...(forName ? { forName } : {}),
     // Suivi des prix (listes d'envies seulement), envoyé s'il est activé
     ...(priceWatch ? { priceWatch: true, priceEvery } : {}),

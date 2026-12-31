@@ -18,6 +18,7 @@
 
 import express from 'express';
 import { requireAdmin } from '../auth.js';
+import { adminLaneRoutes } from './lanes.js';
 import { adminUserRoutes } from './admin-users.js';
 import { adminReferenceRoutes } from './admin-references.js';
 import { adminNameRoutes } from './admin-names.js';
@@ -37,6 +38,7 @@ export function adminRoutes(ctx) {
   router.post('/confirm', ctx.adminConfirm.confirmRoute);
   router.use(adminUserRoutes(ctx));
   router.use(adminReferenceRoutes(ctx));
+  router.use(adminLaneRoutes(ctx)); // numéros d'allée d'un magasin (tri par allée)
   router.use(adminNameRoutes(ctx));
   router.use(adminLabelRoutes(ctx)); // jamais le contenu d'une note : des noms et des nombres
   // Connexion par fournisseur d'identité réglée depuis l'interface

@@ -8,11 +8,16 @@
 // - dans chaque rayon : ordre alphabétique, les articles cochés en bas ;
 // - liste « multi » : même chose, groupée par magasin au lieu du rayon,
 //   « Sans magasin » en dernier ;
+// - tri par allée (option d'une liste de courses à magasin simple,
+//   migration 79, maquette design/allees) : les rayons dans l'ordre de leur
+//   numéro d'allée dans ce magasin, puis les rayons sans numéro par ordre
+//   alphabétique, « Sans rayon » toujours en dernier ;
 // - autre liste (tâches…) : un seul groupe, même ordre.
 // Chaque téléphone peut aussi choisir un autre tri, liste par liste (voir
 // ITEM_SORTS) : seul l'affichage change, jamais les articles.
 
 import { isShoppingList } from './list-types.js';
+import { laneOf } from './aisles.js';
 import { compareDue } from './due-time.js';
 import { translate, getLocale, compareText } from './i18n.js';
 
@@ -34,7 +39,10 @@ export function isMultiList(list) {
 // Range des articles par groupe (rayon ou magasin), « sans » en dernier.
 // refs : rayons ou magasins connus { id, name } (actifs ou non) ;
 // keyOf(item) : identifiant du rayon ou du magasin de l'article.
-function groupBy(items, refs, keyOf, field, locale) {
+// rankOf(ref) : numéro d'allée du rayon (tri par allée), ou null ; les
+// groupes numérotés passent d'abord, dans l'ordre, et gardent leur numéro
+// (lane). Deux rayons dans la même allée : par ordre alphabétique.
+function groupBy(items, refs, keyOf, field, locale, rankOf = null) {
   const byItem = (a, b) => (a.checked === b.checked ? compareNames(a.name, b.name, locale) : a.checked ? 1 : -1);
   const refById = new Map(refs.map((ref) => [ref.id, ref]));
   const groups = new Map(); // id du rayon ou du magasin (ou null) -> articles
@@ -44,14 +52,18 @@ function groupBy(items, refs, keyOf, field, locale) {
     groups.get(key).push(item);
   }
   return [...groups.entries()]
-    .map(([id, list]) => ({
-      [field]: id === null ? null : { id, name: refById.get(id).name },
-      items: list.sort(byItem),
-    }))
+    .map(([id, list]) => {
+      const lane = id === null || !rankOf ? null : rankOf(refById.get(id));
+      return {
+        [field]: id === null ? null : { id, name: refById.get(id).name, ...(lane !== null ? { lane } : {}) },
+        items: list.sort(byItem),
+      };
+    })
     .sort((a, b) => {
       if (a[field] === null) return 1;  // « Sans rayon » / « Sans magasin » toujours en dernier
       if (b[field] === null) return -1;
-      return compareNames(a[field].name, b[field].name, locale);
+      const ranks = (a[field].lane ?? Infinity) - (b[field].lane ?? Infinity);
+      return (Number.isNaN(ranks) ? 0 : ranks) || compareNames(a[field].name, b[field].name, locale);
     });
 }
 
@@ -60,16 +72,27 @@ function groupBy(items, refs, keyOf, field, locale) {
 // isShopping : vrai pour une liste de courses
 // options.stores : magasins connus, pour une liste « multi » (options.byStore)
 // options.locale : langue de l'ordre alphabétique (sans elle : celle des écrans)
-// Renvoie [{ aisle: { id, name } ou null (« Sans rayon »), items: [...] }],
+// options.laneStore : magasin simple de la liste quand le tri par allée est
+// activé (voir laneStoreOf), sinon null : rayons par ordre alphabétique
+// Renvoie [{ aisle: { id, name, lane? } ou null (« Sans rayon »), items: [...] }],
 // ou, pour une liste « multi », [{ store: { id, name } ou null (« Sans
 // magasin »), items: [...] }].
-export function groupItems(items, aisles, isShopping, { byStore = false, stores = [], locale = getLocale() } = {}) {
+export function groupItems(items, aisles, isShopping, { byStore = false, stores = [], locale = getLocale(), laneStore = null } = {}) {
   if (!isShopping) {
     const byItem = (a, b) => (a.checked === b.checked ? compareNames(a.name, b.name, locale) : a.checked ? 1 : -1);
     return items.length ? [{ aisle: null, items: [...items].sort(byItem) }] : [];
   }
   if (byStore) return groupBy(items, stores, (item) => item.storeId, 'store', locale);
-  return groupBy(items, aisles, (item) => item.aisleId, 'aisle', locale);
+  const rankOf = laneStore === null ? null : (aisle) => laneOf(aisle, laneStore);
+  return groupBy(items, aisles, (item) => item.aisleId, 'aisle', locale, rankOf);
+}
+
+// Magasin du tri par allée d'une liste décrite par le serveur ({ type,
+// laneSort, store }) : son magasin simple quand l'option est activée, sinon
+// null (option désactivée, liste sans magasin, liste « multi », autre type)
+export function laneStoreOf(list) {
+  if (!isShoppingList(list) || list?.laneSort !== true || !list.store || list.store.isMulti) return null;
+  return list.store.id ?? null;
 }
 
 // Tri d'une liste (choix de chaque téléphone, par liste) : seulement les

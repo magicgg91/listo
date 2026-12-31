@@ -125,7 +125,7 @@ test('create_list : courses avec magasin par son nom, tâches avec options ; au 
   const f = await family(t);
   const lea = await f.as('lea');
   const shopping = data(await lea.tool('create_list', { name: 'Samedi', type: 'shopping', store: 'e.leclerc', icon: 'basket' }));
-  assert.deepEqual(shopping.list, { id: shopping.list_id, name: 'Samedi', type: 'shopping', icon: 'basket', store: 'E.Leclerc', access: 'owner' });
+  assert.deepEqual(shopping.list, { id: shopping.list_id, name: 'Samedi', type: 'shopping', icon: 'basket', store: 'E.Leclerc', options: { aisle_sort: false }, access: 'owner' });
   assert.equal(f.list(shopping.list_id).owner_id, f.people.lea.id);
   assert.deepEqual(f.members(shopping.list_id), [{ user_id: f.people.lea.id, access: 'modification' }]);
   const tasks = data(await lea.tool('create_list', { name: 'Travaux', type: 'tasks', priority: true, due: true, assign: true, subtasks: false }));
@@ -152,7 +152,7 @@ test('create_list : tout vérifié avant d\'écrire (magasin inconnu, option d\'
   assert.equal(toolError(await lea.tool('create_list', { name: 'Samedi', type: 'shopping', store: 'Auchan' })),
     'Magasin inconnu ou désactivé : « Auchan ». Magasins disponibles : Carrefour, E.Leclerc, Lidl. Rien n\'a été créé.');
   assert.equal(toolError(await lea.tool('create_list', { name: 'Samedi', type: 'shopping', priority: true })),
-    'L\'option priority (listes de tâches et d\'envies) ne va pas avec ce type de liste (shopping) : aucune option pour ce type. Rien n\'a été créé.');
+    'L\'option priority (listes de tâches et d\'envies) ne va pas avec ce type de liste (shopping) : options possibles, aisle_sort. Rien n\'a été créé.');
   assert.equal(toolError(await lea.tool('create_list', { name: 'Noël', type: 'wishes', for_me: true, due: true })),
     'L\'option due (listes de tâches) ne va pas avec ce type de liste (wishes) : options possibles, priority. Rien n\'a été créé.');
   assert.equal(toolError(await lea.tool('create_list', { name: 'Travaux', type: 'tasks', store: 'Lidl' })), 'Le magasin (store) ne se choisit que pour une liste de courses. Rien n\'a été créé.');
@@ -299,7 +299,7 @@ test('update_list : propriétaire seulement (nom, icône, options, magasin) ; «
   assert.equal(toolError(await lea.tool('update_list', { list_id: f.courses, store: 'Auchan', name: 'Autre' })),
     'Magasin inconnu ou désactivé : « Auchan ». Magasins disponibles : Carrefour, E.Leclerc, Lidl. Rien n\'a été modifié.');
   assert.equal(toolError(await lea.tool('update_list', { list_id: f.maison, store: 'Lidl' })), 'Le magasin (store) ne se choisit que pour une liste de courses. Rien n\'a été modifié.');
-  assert.equal(toolError(await lea.tool('update_list', { list_id: f.courses, due: true })), 'L\'option due (listes de tâches) ne va pas avec ce type de liste (shopping) : aucune option pour ce type. Rien n\'a été modifié.');
+  assert.equal(toolError(await lea.tool('update_list', { list_id: f.courses, due: true })), 'L\'option due (listes de tâches) ne va pas avec ce type de liste (shopping) : options possibles, aisle_sort. Rien n\'a été modifié.');
   // Jamais le type, les personnes ni le bénéficiaire : arguments inconnus (-32602)
   for (const args of [{ list_id: f.maison, type: 'shopping' }, { list_id: f.maison, for_account: 'Zoé' }, { list_id: f.maison, members: [] }, { list_id: f.maison }]) {
     assert.equal(rpcError(await lea.tool('update_list', args))?.code, -32602, JSON.stringify(args));

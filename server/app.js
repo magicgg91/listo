@@ -56,6 +56,7 @@ import { newestVersion } from '../public/js/changelog.js';
 import { createProductLookup, fetchProduct } from './products.js';
 import { productRoutes } from './routes/products.js';
 import { referenceRoutes } from './routes/references.js';
+import { laneRoutes } from './routes/lanes.js';
 import { createOAuthService } from './oauth.js';
 import { fetchClientMetadata } from './oauth-clients.js';
 import { createOidc, fetchOidc } from './oidc.js';
@@ -428,6 +429,7 @@ export function createApp({
   api.use(listRoutes(ctx));
   api.use(productRoutes(ctx)); // mode scan (après listRoutes : utilise ctx.lists)
   api.use(referenceRoutes(ctx)); // nouveau magasin ou rayon (après listRoutes : utilise ctx.lists)
+  api.use(laneRoutes(ctx)); // numéros d'allée d'un magasin, depuis une liste (tri par allée)
   // Écran « Autoriser un assistant IA » (LISTO_MCP=on seulement ; sinon « Route inconnue »)
   if (config.mcp) api.use(oauthConsentRoutes(ctx));
   api.use(photoRoutes(ctx));

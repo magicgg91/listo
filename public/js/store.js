@@ -10,7 +10,7 @@
 // Les fonctions « calculer… » sont pures : elles ne dépendent ni du réseau
 // ni de l'écran, et sont testées automatiquement (test/front.test.js).
 
-import { splitDone, compareNames, isMultiList, ITEM_SORTS } from './sorting.js';
+import { splitDone, compareNames, isMultiList, ITEM_SORTS, laneStoreOf } from './sorting.js';
 import { isListIcon } from './list-icons.js';
 import { LIST_TYPES, isListType, isShoppingList, usesPriority, usesDue, usesAssign, typeOf } from './list-types.js';
 import { modeOf, turnAfterCheck } from './assign.js';
@@ -476,6 +476,7 @@ export function applyOp(state, op, { user, now, hint = {} } = {}) {
         dueEnabled: op.dueEnabled === true,
         assignEnabled: op.assignEnabled === true,
         subtasksEnabled: op.subtasksEnabled === true,
+        ...(type === 'shopping' ? { laneSort: op.laneSort === true } : {}),
         ...(type === 'wishes' ? { priceWatch: op.priceWatch === true, priceEvery: Number.isInteger(op.priceEvery) ? op.priceEvery : 12 } : {}),
         addMode: ADD_MODES.includes(op.addMode) ? op.addMode : defaultAddMode(isShoppingList(type)),
         members: [
@@ -515,6 +516,8 @@ export function applyOp(state, op, { user, now, hint = {} } = {}) {
       if (typeof op.dueEnabled === 'boolean') next.dueEnabled = op.dueEnabled;
       if (typeof op.assignEnabled === 'boolean') next.assignEnabled = op.assignEnabled;
       if (typeof op.subtasksEnabled === 'boolean') next.subtasksEnabled = op.subtasksEnabled;
+      // Tri par allée (listes de courses seulement, comme le serveur)
+      if (next.type === 'shopping' && typeof op.laneSort === 'boolean') next.laneSort = op.laneSort;
       if (ADD_MODES.includes(op.addMode)) next.addMode = op.addMode;
       // Suivi des prix (listes d'envies seulement, comme le serveur)
       if (next.type === 'wishes' && typeof op.priceWatch === 'boolean') next.priceWatch = op.priceWatch;
@@ -1619,7 +1622,7 @@ export function computeListView(state, listId, { sort = null, me = null } = {}) 
   // (subtasks : identifiant -> sous-tâches, à faire puis cochées)
   const { tops, childrenOf } = nestItems(items, nestsSubtasks(list));
   const chosen = effectiveSort(list, sort);
-  const { groups, done } = splitDone(tops, aislesForList(state, list), isShoppingList(list), { byStore: multi, stores: state.stores, sort: chosen, people: memberNames(list), me });
+  const { groups, done } = splitDone(tops, aislesForList(state, list), isShoppingList(list), { byStore: multi, stores: state.stores, sort: chosen, people: memberNames(list), me, laneStore: laneStoreOf(list) });
   // Sous-tâches : toujours l'ordre manuel (cochées à leur place)
   const subtasks = new Map([...childrenOf].map(([id, children]) => [id, orderSubtasks(children)]));
   return {

@@ -138,13 +138,15 @@ function referenceRouter(ctx, type) {
     ? db.prepare('SELECT store_id FROM store_members WHERE multi_store_id = ?').pluck()
     : null;
 
+  // Numéros d'allée d'un rayon par magasin (tri par allée, migration 79)
+  const lanesOf = type.hasStore ? db.prepare('SELECT store_id, lane FROM aisle_lanes WHERE aisle_id = ?') : null;
   const describe = (row) => ({
     id: row.id,
     name: row.name,
     active: row.active === 1,
     ...(type.hasMultiFlag ? { isMulti: row.is_multi === 1, storeIds: row.is_multi === 1 ? membersOf.all(row.id) : [] } : {}),
     // Rayon : son magasin (null : « Tous les magasins »)
-    ...(type.hasStore ? { storeId: row.store_id ?? null } : {}),
+    ...(type.hasStore ? { storeId: row.store_id ?? null, lanes: Object.fromEntries(lanesOf.all(row.id).map((l) => [l.store_id, l.lane])) } : {}),
     inUse: used.get({ id: row.id }) === 1,
   });
 
@@ -312,6 +314,9 @@ function referenceRouter(ctx, type) {
     const newActive = active === undefined ? row.active : active ? 1 : 0;
     if (type.hasStore) {
       db.prepare('UPDATE aisles SET name = ?, active = ?, store_id = ? WHERE id = ?').run(name, newActive, place.storeId, row.id);
+      // Rayon passé à un seul magasin : ses numéros d'allée des autres
+      // magasins ne servent plus (tri par allée, migration 79)
+      if (place.storeId !== null) db.prepare('DELETE FROM aisle_lanes WHERE aisle_id = ? AND store_id <> ?').run(row.id, place.storeId);
     } else {
       db.prepare(`UPDATE ${table} SET name = ?, active = ? WHERE id = ?`).run(name, newActive, row.id);
     }

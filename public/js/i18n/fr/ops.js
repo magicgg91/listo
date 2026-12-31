@@ -81,6 +81,7 @@ export default {
   'ops.reglageEcheanceInvalide': 'Réglage « Échéance » invalide.',
   'ops.reglageAttributionInvalide': 'Réglage « Attribution » invalide.',
   'ops.reglageSousTachesInvalide': 'Réglage « Sous-tâches » invalide.',
+  'ops.reglageAlleeInvalide': 'Réglage « Tri par allée » invalide.',
   'ops.reglageSourdineInvalide': 'Réglage « Masquer les nouveautés de cette liste » invalide.',
   'ops.reglageNouveautesInvalide': 'Réglage « Nouveautés » invalide.',
   'ops.reglageSignalerCochesInvalide': 'Réglage « Signaler les éléments cochés » invalide.',

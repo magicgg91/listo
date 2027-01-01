@@ -15,6 +15,8 @@ import {
 import { myExpenseRights } from '../expense-store.js';
 import { balances, formatAmount } from '../expense-calc.js';
 import * as expenseActions from '../expense-actions.js';
+import { mayShareOwn } from '../access.js';
+import { openExpenseShare } from './share-panel.js';
 
 // Un groupe visible (hors corbeille), ou rien
 export const liveGroup = (groupId) => {
@@ -274,11 +276,30 @@ export async function askDeleteGroup(group, onDeleted = () => {}) {
 }
 
 // Menu ⋮ d'un groupe : ouvrir (depuis la liste), réglages, supprimer
+// Partager le groupe : le propriétaire, jamais un invité (l'Admin partage avec lui)
+export const mayShareGroup = (group) => myExpenseRights(group).share && mayShareOwn(app.user?.role);
+
+// Quitter un groupe qu'on m'a partagé (en ligne) : question, puis départ ;
+// un solde non nul est refusé par le serveur, avec la raison
+export async function askLeaveGroup(group, onGone = () => {}) {
+  const ok = await confirmDialog({ title: t('depenses.quitter.question', { name: group.name }), text: t('depenses.quitter.texte'), confirmLabel: t('depenses.quitter'), danger: true });
+  if (!ok) return;
+  try {
+    await expenseActions.leaveExpenseGroup(group.id);
+    onGone();
+    toast(t('depenses.quitter.fait'));
+  } catch (err) {
+    toast(errorMessage(err));
+  }
+}
+
 export function groupMenuItems(group, { inside = false, onGone = () => {} } = {}) {
   const rights = myExpenseRights(group);
   return [
     inside ? null : { icon: 'euro', label: t('depenses.menu.ouvrir'), onSelect: () => navigate('expenseGroup', { id: group.id }) },
     { icon: 'sliders', label: t('depenses.menu.reglages'), onSelect: () => navigate('expenseSettings', { id: group.id }) },
+    mayShareGroup(group) ? { icon: 'users', label: t('depenses.menu.partager'), onSelect: () => openExpenseShare(group.id) } : null,
+    rights.leave ? { icon: 'logout', label: t('depenses.menu.quitter'), danger: true, separated: true, onSelect: () => askLeaveGroup(group, onGone) } : null,
     rights.trash ? { icon: 'trash', label: t('depenses.menu.supprimer'), danger: true, separated: true, onSelect: () => askDeleteGroup(group, onGone) } : null,
   ].filter(Boolean);
 }

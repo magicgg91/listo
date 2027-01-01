@@ -65,9 +65,13 @@ export function accessChoice(label, value, onChange, { three = false } = {}) {
 }
 
 // Une phrase par droit d'un projet, sous la carte des personnes
-export function roleLegend() {
+// (expense : les phrases d'un groupe de dépenses)
+export function roleLegend({ expense = false } = {}) {
+  const texts = expense
+    ? [['partage.droit.modifier', 'partage.legende.depenses.modifier'], ['partage.droit.contribuer', 'partage.legende.depenses.contribuer'], ['partage.droit.lire', 'partage.legende.lire']]
+    : [['partage.droit.modifier', 'partage.legende.modifier'], ['partage.droit.contribuer', 'partage.legende.contribuer'], ['partage.droit.lire', 'partage.legende.lire']];
   return h('ul', { class: 'share-roles' },
-    [['partage.droit.modifier', 'partage.legende.modifier'], ['partage.droit.contribuer', 'partage.legende.contribuer'], ['partage.droit.lire', 'partage.legende.lire']]
+    texts
       .map(([name, text]) => h('li', {}, h('strong', {}, t(name)), t('partage.legende.separateur'), t(text))));
 }
 
@@ -87,7 +91,10 @@ export function roleLegend() {
 // d'envies, ou null ; note : vrai pour une note (« Droit de Léa sur la
 // note ») ; project : vrai pour un projet (trois droits, « Droit de Léa sur
 // le projet »). Renvoie { element, payload() }.
-export function peoplePicker({ me, users, members, beneficiaryId = null, note = false, project = false, appointment = false, initialFocus = true }) {
+// expense : un groupe de dépenses (les trois droits d'un projet, « Droit de
+// Léa sur le groupe », grisé sans les dépenses).
+export function peoplePicker({ me, users, members, beneficiaryId = null, note = false, project = false, appointment = false, expense = false, initialFocus = true }) {
+  const three = project || expense;
   const current = (members ?? []).filter((m) => !m.isOwner);
   const guests = new Set(current.map((m) => m.id));
   const rights = new Map(current.map((m) => [m.id, m.access ?? 'modification']));
@@ -98,7 +105,7 @@ export function peoplePicker({ me, users, members, beneficiaryId = null, note = 
   people.sort((a, b) => compareNames(a.displayName, b.displayName));
   // Destinataire membre : verrouillé (coché, sans choix)
   const lockedBeneficiary = beneficiaryId !== null && guests.has(beneficiaryId);
-  const rightLabel = (name) => (project ? t('partage.droit.choix.projet', { name }) : note ? t('partage.droit.choix.note', { name })
+  const rightLabel = (name) => (expense ? t('partage.droit.choix.groupe', { name }) : project ? t('partage.droit.choix.projet', { name }) : note ? t('partage.droit.choix.note', { name })
     : appointment ? t('partage.droit.choix.rdv', { name }) : t('partage.droit.choix', { name }));
 
   // Ligne verrouillée (moi, le destinataire) : cochée, sans choix
@@ -115,10 +122,10 @@ export function peoplePicker({ me, users, members, beneficiaryId = null, note = 
     const box = h('span', { class: 'tick' });
     // N'utilise pas la fonction (case de l'Admin) : grisée, sauf déjà membre
     // (une liste : un invité à qui l'Admin n'a pas ouvert les listes)
-    const feature = project ? 'projects' : note ? 'notes' : appointment ? 'agenda' : 'lists';
+    const feature = expense ? 'expenses' : project ? 'projects' : note ? 'notes' : appointment ? 'agenda' : 'lists';
     const unused = !guests.has(person.id) && person.uses?.[feature] === false;
     const sub = !person.active ? t('partage.personnes.desactive')
-      : unused ? t({ lists: 'partage.personnes.sansListes', notes: 'partage.personnes.sansNotes', projects: 'partage.personnes.sansProjets', agenda: 'partage.personnes.sansAgenda' }[feature])
+      : unused ? t({ lists: 'partage.personnes.sansListes', notes: 'partage.personnes.sansNotes', projects: 'partage.personnes.sansProjets', agenda: 'partage.personnes.sansAgenda', expenses: 'partage.personnes.sansDepenses' }[feature])
         : beneficiary ? t('partage.personnes.destinataire') : null;
     // Un invité, dans l'annuaire de l'Admin seulement (rôle envoyé à lui seul)
     const discreet = person.role === 'guest' && person.active
@@ -129,7 +136,7 @@ export function peoplePicker({ me, users, members, beneficiaryId = null, note = 
       h('span', { class: 'grow share__name' }, h('span', { class: 'row__title' }, person.displayName),
         sub ? h('span', { class: 'row__sub' }, sub) : discreet));
     // Le destinataire qui a quitté la liste : pas de choix (« Peut modifier »)
-    const access = beneficiary ? null : accessChoice(rightLabel(person.displayName), rights.get(person.id) ?? 'lecture', (value) => rights.set(person.id, value), { three: project });
+    const access = beneficiary ? null : accessChoice(rightLabel(person.displayName), rights.get(person.id) ?? 'lecture', (value) => rights.set(person.id, value), { three });
     // Mise à jour sur place (la case garde le focus) ; personne non cochée :
     // son droit est caché (place réservée, hors lecteurs d'écran ; projet :
     // le choix sous la ligne n'est montré que pour une personne cochée)
@@ -139,7 +146,7 @@ export function peoplePicker({ me, users, members, beneficiaryId = null, note = 
       box.classList.toggle('is-on', on);
       replace(box, on ? icon('check') : null);
       access?.classList.toggle('is-off', !on);
-      if (project && access) access.hidden = !on;
+      if (three && access) access.hidden = !on;
     };
     tick.addEventListener('click', () => {
       if (unused) return;
@@ -148,7 +155,7 @@ export function peoplePicker({ me, users, members, beneficiaryId = null, note = 
       paintRow();
     });
     paintRow();
-    return h('div', { class: `share__person${project ? ' share__person--3' : ''}${unused ? ' is-off' : ''}` }, tick, access);
+    return h('div', { class: `share__person${three ? ' share__person--3' : ''}${unused ? ' is-off' : ''}` }, tick, access);
   };
 
   const element = h('div', { class: 'share share--sheet' },

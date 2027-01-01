@@ -45,6 +45,7 @@ import { shareRoutes } from './routes/shares.js';
 import { createNoteShareService } from './note-shares.js';
 import { noteRoutes } from './routes/notes.js';
 import { projectRoutes } from './routes/projects.js';
+import { expenseRoutes } from './routes/expenses.js';
 import { appointmentRoutes } from './routes/appointments.js';
 import { APPOINTMENT_WRITES_PER_HOUR } from '../public/js/appointments.js';
 import { EXPENSE_WRITES_PER_HOUR } from '../public/js/expenses.js';
@@ -442,6 +443,7 @@ export function createApp({
   api.use(noteRoutes(ctx));    // partage et lien public d'une note (après listRoutes : utilise ctx.notes)
   api.use(labelRoutes(ctx));   // nouvelle étiquette de note (après listRoutes : utilise ctx.labels)
   api.use(projectRoutes(ctx)); // partage, départ, effacements définitifs des projets (après listRoutes : utilise ctx.projects)
+  api.use(expenseRoutes(ctx)); // partage et départ d'un groupe de dépenses (utilise ctx.expenses)
   api.use(appointmentRoutes(ctx)); // partage d'un rendez-vous de l'Agenda (après listRoutes : utilise ctx.appointments)
   api.use(exportRoutes(ctx));  // « Exporter mes données » (après listRoutes : utilise ctx.lists)
   api.use(dataImportRoutes(ctx)); // « Importer mes données » (après listRoutes : utilise ctx.lists)

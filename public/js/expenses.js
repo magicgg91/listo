@@ -40,6 +40,8 @@ export const EXPENSE_ROLES = ['owner', 'editor', 'contributor', 'reader'];
 // Droit gardé en base pour un membre (expense_group_members.access), comme
 // pour les projets, et le rôle qui lui correspond
 export const MEMBER_ACCESS = { modification: 'editor', contribution: 'contributor', lecture: 'reader' };
+// Droits qu'on donne en partageant (expense_group_members.access)
+export const EXPENSE_ACCESS = Object.keys(MEMBER_ACCESS);
 export const ACCESS_OF_ROLE = { editor: 'modification', contributor: 'contribution', reader: 'lecture' };
 
 // Ce qu'un rôle permet dans un groupe (cadrage, section 6). createdByMe :

@@ -197,7 +197,7 @@ test('annuaire : l\'Admin voit tout le monde avec le rôle, la famille ne voit p
   // Champ par champ : id, prénom et fonctions autorisées (étape 2 : notes,
   // projets), ni rôle ni identifiant
   for (const u of lea) assert.deepEqual(Object.keys(u).sort(), ['displayName', 'id', 'uses']);
-  for (const u of lea) assert.deepEqual(Object.keys(u.uses).sort(), ['agenda', 'lists', 'notes', 'projects']);
+  for (const u of lea) assert.deepEqual(Object.keys(u.uses).sort(), ['agenda', 'expenses', 'lists', 'notes', 'projects']);
   assert.deepEqual(await sync(h.lea), lea);
 
   assert.deepEqual(await users(h.max), []);

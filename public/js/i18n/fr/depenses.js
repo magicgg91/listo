@@ -140,4 +140,11 @@ export default {
   'depenses.remboursement.supprimer': 'Supprimer le remboursement',
   'depenses.remboursement.supprimerQuestion': 'Supprimer ce remboursement ?',
   'depenses.remboursement.supprime': 'Remboursement supprimé',
+  'depenses.menu.partager': 'Partager',
+  'depenses.menu.quitter': 'Quitter le groupe',
+  'depenses.quitter': 'Quitter le groupe',
+  'depenses.quitter.question': 'Quitter « {name} » ?',
+  'depenses.quitter.texte': 'Le groupe disparaît de vos écrans. Vos dépenses y restent, sous votre prénom.',
+  'depenses.quitter.fait': 'Vous avez quitté le groupe',
+  'depenses.partager': 'Partager avec un compte',
 };

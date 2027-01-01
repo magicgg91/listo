@@ -642,7 +642,7 @@ test('écrans : Réglages › Fonctions (« Listes » d\'un invité), page d\'un
   assert.match(keys, /else if \(listsShown\(\)\) navigate\('newList'\);\s*else return false;/);
   assert.match(read('public/js/app.js'), /listsOn: \(\) => shownFeatures\(\)\.lists,/);
   // Partage de l'Admin : un invité sans Listes est grisé
-  assert.match(code('public/js/screens/share-picker.js'), /const feature = project \? 'projects' : note \? 'notes' : appointment \? 'agenda' : 'lists';/);
+  assert.match(code('public/js/screens/share-picker.js'), /const feature = expense \? 'expenses' : project \? 'projects' : note \? 'notes' : appointment \? 'agenda' : 'lists';/);
   // Accueil : l'invitation suit les fonctions montrées (Listes comprises)
   assert.match(code('public/js/screens/home.js'), /const hint = welcomeHint\(shownFeatures\(\), allowedNow\(\)\);/);
   // Service worker : nouvelle version

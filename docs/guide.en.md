@@ -146,6 +146,7 @@ The complete Listo manual, the same as the app's “Help” page (Settings › �
 - [8.2 Creating a group, adding people](#depenses-groupes)
 - [8.3 Adding an expense](#depenses-ajouter)
 - [8.4 Balances and repayments](#depenses-soldes)
+- [8.5 Share a group](#depenses-partager)
 
 </details>
 
@@ -1722,6 +1723,17 @@ At the top of a group, next to the total and your share, “Your balance”: ‘
 - “To settle up”: the transfers that bring every balance back to zero, as few as possible (each time, the person who owes the most repays the person who is owed the most).
 - “Repaid”, next to a transfer: the “Repayment” window opens with who, to whom and how much. Change the amount to record a partial repayment, then “Record repayment”. “New repayment”, below the transfers: a free repayment.
 - Repayments are mixed with expenses, on their date, with their own icon (‘Chloé repaid Hugo’). Tap one to edit or delete it: same rights as for expenses.
+
+<a id="depenses-partager"></a>
+
+### 8.5 Share a group
+
+The owner shares a group with other Listo accounts: the group's ⋮ menu, “Share”, or “Share with an account” in “Group settings”. Tick the people, choose each one's access, then “OK”. You need to be online.
+
+- Each account added becomes a person of the group, under their first name, and sees the group, its expenses and the balances.
+- “Can edit”: all expenses, repayments and people without an account. “Contributor”: add expenses and repayments, edit their own. “Read only”: view, without changing anything.
+- Only the owner shares, changes access, renames or deletes the group. A guest account does not share its groups: the Admin does it for them.
+- “Leave group” (⋮ menu or settings): the group disappears from your screens; your expenses stay in it, under your first name. A person whose balance is not zero cannot leave or be removed: first settle what they owe or what they are owed.
 
 <a id="roles"></a>
 

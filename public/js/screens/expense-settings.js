@@ -7,8 +7,9 @@
 // s'ouvre pour être renommée ou retirée (propriétaire, « Peut modifier »),
 // « Ajouter une personne sans compte ». « Supprimer le groupe »
 // (propriétaire). Devise d'un groupe qui a déjà des dépenses : un message
-// court quand on la touche. Le partage avec des comptes et le lien public arrivent
-// avec les parties 5 et 6.
+// court quand on la touche. « Partager avec un compte » (propriétaire, jamais
+// un invité) ouvre la feuille des personnes (share-panel.js) ; « Quitter le
+// groupe » pour les autres membres. Le lien public arrive avec la partie 6.
 
 import { h, icon, iconButton, avatar, replace } from '../dom.js';
 import { navigate, goParent, backLabelNow } from '../router.js';
@@ -19,8 +20,10 @@ import { PEOPLE_MAX } from '../expenses.js';
 import { myExpenseRights } from '../expense-store.js';
 import {
   liveGroup, currencyName, currencyLocked, groupPeople, personLabel, personSub, openGroupName, openGroupCurrency, openPersonSheet, askDeleteGroup,
+  mayShareGroup, askLeaveGroup,
 } from './expense-parts.js';
 import { topbar } from './settings.js';
+import { openExpenseShare } from './share-panel.js';
 
 // Ligne « Nom » ou « Devise » : le libellé au-dessus de la valeur
 function valueRow(label, value, { iconName, onClick }) {
@@ -67,6 +70,12 @@ export function renderExpenseSettings(groupId, onLeave) {
       rights.people ? h('div', { class: 'kset__danger' },
         h('button', { class: 'btn btn--secondary btn--block', type: 'button', disabled: group.people.length >= PEOPLE_MAX, onClick: () => openPersonSheet(groupId) },
           icon('user', 'icon--sm'), t('depenses.personne.ajouter'))) : null,
+      mayShareGroup(group) ? h('div', { class: 'kset__danger' },
+        h('button', { class: 'btn btn--secondary btn--block', type: 'button', 'aria-haspopup': 'dialog', onClick: () => openExpenseShare(groupId) },
+          icon('users', 'icon--sm'), t('depenses.partager'))) : null,
+      rights.leave ? h('div', { class: 'kset__danger' },
+        h('button', { class: 'btn btn--danger btn--block', type: 'button', onClick: () => askLeaveGroup(group, () => navigate('expenses', {}, { replace: true })) },
+          icon('logout', 'icon--sm'), t('depenses.quitter'))) : null,
       rights.trash ? h('div', { class: 'kset__danger' },
         h('button', { class: 'btn btn--danger btn--block', type: 'button', onClick: () => askDeleteGroup(group, () => navigate('expenses', {}, { replace: true })) },
           icon('trash', 'icon--sm'), t('depenses.reglages.supprimer'))) : null);

@@ -19,13 +19,16 @@
 // Les dates sont posées ici, par le serveur. Ni un nom, ni un titre, ni un
 // montant n'est écrit dans le journal de sécurité.
 
+import crypto from 'node:crypto';
 import {
   GROUPS_MAX, PEOPLE_MAX, GROUP_NAME_MAX, PERSON_NAME_MAX, EXPENSE_TRASH_DAYS, DEFAULT_CURRENCY, MEMBER_ACCESS,
   expenseRights, cleanGroupName, cleanPersonName, isCurrency, nameKey,
-  mayEditEntry,
+  mayEditEntry, EXPENSE_ACCESS,
 } from '../public/js/expenses.js';
-import { readExpense, expenseProblem, readRepayment, repaymentProblem } from '../public/js/expense-calc.js';
+import { readExpense, expenseProblem, readRepayment, repaymentProblem, balances } from '../public/js/expense-calc.js';
 import { createFeatures } from './features.js';
+import { createDirectory } from './directory.js';
+import { accountRole, mayShareOwn } from '../public/js/access.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -55,9 +58,13 @@ export function expenseAccess(user, group) {
   return MEMBER_ACCESS[group.member_access] ?? null;
 }
 
+// Droits écrits dans le journal de sécurité (en anglais)
+const JOURNAL_ACCESS = { modification: 'edit', contribution: 'contribute', lecture: 'read' };
+
 export function createExpenseService(ctx, { OpError }) {
   const { db } = ctx;
   const features = ctx.features ?? (ctx.features = createFeatures(db));
+  const directory = ctx.directory ?? (ctx.directory = createDirectory(db));
   const nowIso = () => new Date(ctx.now()).toISOString();
   const purgeLimit = () => new Date(ctx.now() - EXPENSE_TRASH_DAYS * DAY).toISOString();
 
@@ -122,6 +129,12 @@ export function createExpenseService(ctx, { OpError }) {
     members: db.prepare(`SELECT users.id, users.display_name, users.active, m.access
       FROM expense_group_members m JOIN users ON users.id = m.user_id WHERE m.group_id = ? ORDER BY m.added_at, users.id`),
     allNames: db.prepare('SELECT id, display_name FROM users'),
+    addMember: db.prepare('INSERT INTO expense_group_members (group_id, user_id, access, added_at) VALUES (?, ?, ?, ?)'),
+    setAccess: db.prepare('UPDATE expense_group_members SET access = ? WHERE group_id = ? AND user_id = ?'),
+    removeMember: db.prepare('DELETE FROM expense_group_members WHERE group_id = ? AND user_id = ?'),
+    dropState: db.prepare('DELETE FROM expense_group_state WHERE group_id = ? AND user_id = ?'),
+    personOfAccount: db.prepare('SELECT * FROM expense_people WHERE group_id = ? AND user_id = ?'),
+    detachPerson: db.prepare('UPDATE expense_people SET user_id = NULL, name = ? WHERE id = ?'),
     newsEnabled: db.prepare('SELECT news_enabled FROM users WHERE id = ?').pluck(),
     // Mes réglages à moi
     setSeen: db.prepare(`INSERT INTO expense_group_state (group_id, user_id, last_seen_version) VALUES (:id, :userId, :version)
@@ -582,5 +595,114 @@ export function createExpenseService(ctx, { OpError }) {
     return { groups };
   }
 
-  return { handlers, syncFor, flushNotify, clearNotify, groupFor, describe, purgeDeleted, countExpenses: (id) => q.countExpenses.get(id) };
+  // --- Partage (routes, en ligne seulement) ---
+
+  // Solde d'une personne du groupe (même calcul que les écrans)
+  function balanceOf(row, personId) {
+    const group = { people: q.people.all(row.id).map((p) => ({ id: p.id, position: p.position })), expenses: expensesOf(row, null), repayments: repaymentsOf(row, null) };
+    return balances(group).get(personId) ?? 0;
+  }
+
+  // Un compte quitte le groupe (retiré ou parti de lui-même) : refusé tant
+  // que son solde n'est pas nul (409, son nom) ; sa personne garde son nom,
+  // sans compte, si elle figure dans des dépenses ou des remboursements,
+  // sinon elle est retirée. Ses réglages à lui sont effacés.
+  function checkLeaving(row, userId) {
+    const person = q.personOfAccount.get(row.id, userId);
+    if (person && balanceOf(row, person.id) !== 0) {
+      throw new OpError(409, 'ops.personneSoldeNonNul', { name: q.user.get(userId)?.display_name ?? person.name });
+    }
+    return person;
+  }
+  function detach(row, userId, person) {
+    if (person) {
+      if (q.personUsed.get({ id: person.id })) q.detachPerson.run(q.user.get(userId)?.display_name ?? person.name, person.id);
+      else q.removePerson.run(person.id);
+    }
+    q.removeMember.run(row.id, userId);
+    q.dropState.run(row.id, userId);
+  }
+
+  // Partager (propriétaire) : userIds, la liste COMPLÈTE des comptes voulus
+  // (le propriétaire n'en fait jamais partie) ; access (facultatif) :
+  // { "<id>": "modification" | "contribution" | "lecture" } ; une personne
+  // ajoutée sans droit précisé est en lecture seule, un membre déjà là garde
+  // le sien. Une personne ajoutée doit être dans MON annuaire
+  // (directory.canSee ; sinon la réponse d'un compte inconnu) et avoir les
+  // dépenses autorisées par l'Admin ; elle devient une personne du groupe,
+  // sous son prénom. Toutes les vérifications passent AVANT la moindre
+  // écriture.
+  function setMembers(user, groupId, userIds, access = {}) {
+    const { row, role } = groupFor(user, groupId);
+    if (role !== 'owner') throw deny(role);
+    if (!mayShareOwn(accountRole(user))) throw new OpError(403, 'ops.invitePartageInterdit');
+    if (!Array.isArray(userIds) || userIds.length > PEOPLE_MAX || !userIds.every((id) => Number.isSafeInteger(Number(id)) && Number(id) > 0 && String(Number(id)) === String(id))) {
+      throw new OpError(400, 'ops.listePersonnesInvalide');
+    }
+    if (access === null || typeof access !== 'object' || Array.isArray(access)) throw new OpError(400, 'ops.droitsPersonnesInvalides');
+    const wanted = new Set(userIds.map(Number));
+    wanted.delete(row.owner_id);
+    const rights = new Map();
+    for (const [key, value] of Object.entries(access)) {
+      const id = Number(key);
+      if (!Number.isSafeInteger(id) || id <= 0 || String(id) !== key || !EXPENSE_ACCESS.includes(value)) throw new OpError(400, 'ops.droitsPersonnesInvalides');
+      if (id === row.owner_id || !wanted.has(id)) throw new OpError(400, 'ops.droitsPersonnesInvalides');
+      rights.set(id, value);
+    }
+    const before = new Map(q.members.all(row.id).map((m) => [m.id, m.access]));
+    const added = [...wanted].filter((id) => !before.has(id));
+    const removed = [...before.keys()].filter((id) => !wanted.has(id));
+    const changedRights = [...rights].filter(([id, value]) => before.has(id) && before.get(id) !== value);
+    for (const id of added) {
+      if (!directory.canSee(user, id)) {
+        journal.push(['share_unknown_user', { user: user.username, group: row.id, count: directory.unseenCount(user, added) }]);
+        flushNotify();
+        throw new OpError(400, 'ops.utilisateurInconnu');
+      }
+      const name = q.user.get(id).display_name;
+      if (!features.allowedFor(id).expenses) throw new OpError(400, 'ops.personneSansDepenses', { name });
+      if (nameTaken(row, name)) throw new OpError(409, 'ops.personneNomDejaPrisPartage', { name });
+    }
+    if (q.countPeople.get(row.id) + added.length > PEOPLE_MAX) throw new OpError(409, 'ops.personnesLimite', { max: PEOPLE_MAX });
+    const leaving = removed.map((id) => [id, checkLeaving(row, id)]);
+    if (!added.length && !removed.length && !changedRights.length) return {};
+    const now = nowIso();
+    db.transaction(() => {
+      for (const id of added) {
+        q.addMember.run(row.id, id, rights.get(id) ?? 'lecture', now);
+        q.addPerson.run({ id: crypto.randomUUID(), groupId: row.id, userId: id, name: q.user.get(id).display_name, position: q.nextPosition.get(row.id), now });
+        q.setSeen.run({ id: row.id, userId: id, version: row.version + 1 }); // rien n'est une nouveauté pour elle
+      }
+      for (const [id, person] of leaving) detach(row, id, person);
+      for (const [id, value] of changedRights) q.setAccess.run(value, row.id, id);
+      bump(row, user);
+    })();
+    // Temps réel : aussi les personnes retirées (leurs appareils apprennent
+    // qu'elles n'y ont plus accès)
+    for (const id of removed) changedFor(id);
+    const usernameOf = (id) => q.user.get(id)?.username ?? null;
+    for (const id of added) journal.push(['expense_group_shared', { user: user.username, group: row.id, member: usernameOf(id), change: 'added', access: JOURNAL_ACCESS[rights.get(id) ?? 'lecture'] }]);
+    for (const id of removed) journal.push(['expense_group_shared', { user: user.username, group: row.id, member: usernameOf(id), change: 'removed' }]);
+    for (const [id, value] of changedRights) journal.push(['expense_group_shared', { user: user.username, group: row.id, member: usernameOf(id), change: 'access', access: JOURNAL_ACCESS[value] }]);
+    flushNotify();
+    return {};
+  }
+
+  // Quitter un groupe qu'on m'a partagé : le propriétaire ne peut pas
+  // (403) ; un solde non nul : 409
+  function leaveGroup(user, groupId) {
+    const { row, role } = groupFor(user, groupId);
+    if (role === 'owner') throw new OpError(403, 'ops.proprietaireNePeutPasQuitterGroupe');
+    const person = checkLeaving(row, user.id);
+    db.transaction(() => {
+      detach(row, user.id, person);
+      bump(row, user);
+    })();
+    changedFor(user.id);
+    journal.push(['expense_group_left', { user: user.username, group: row.id }]);
+    flushNotify();
+    return {};
+  }
+
+  return { handlers, syncFor, flushNotify, clearNotify, groupFor, describe, purgeDeleted, setMembers, leaveGroup, countExpenses: (id) => q.countExpenses.get(id) };
 }

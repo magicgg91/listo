@@ -140,4 +140,11 @@ export default {
   'depenses.remboursement.supprimer': 'Delete repayment',
   'depenses.remboursement.supprimerQuestion': 'Delete this repayment?',
   'depenses.remboursement.supprime': 'Repayment deleted',
+  'depenses.menu.partager': 'Share',
+  'depenses.menu.quitter': 'Leave group',
+  'depenses.quitter': 'Leave group',
+  'depenses.quitter.question': 'Leave “{name}”?',
+  'depenses.quitter.texte': 'The group disappears from your screens. Your expenses stay in it, under your first name.',
+  'depenses.quitter.fait': 'You left the group',
+  'depenses.partager': 'Share with an account',
 };

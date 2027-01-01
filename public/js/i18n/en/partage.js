@@ -154,6 +154,10 @@ export default {
   'partage.vue.proprietaireSeul': 'Only the owner chooses the people, their access and the link.',
   // Projects: no public link, three access levels to give
   'partage.droit.contribuer': 'Contribute',
+  'partage.droit.choix.groupe': "{name}'s access to the group",
+  'partage.legende.depenses.modifier': 'all expenses, repayments and people without an account.',
+  'partage.legende.depenses.contribuer': 'add expenses and repayments, edit their own.',
+  'partage.personnes.sansDepenses': 'Does not use expenses',
   'partage.droit.choix.projet': "{name}'s access to the project",
   'partage.legende.separateur': ': ',
   'partage.legende.modifier': 'all the cards and the columns.',

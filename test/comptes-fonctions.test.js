@@ -318,7 +318,7 @@ test('projets : autorisés × allumés (synchronisation, opérations, routes) ; 
   const add = await h.gabriel.request('PUT', `/api/projects/${project}/members`, { userIds: [h.ids.max, h.ids.zoe] });
   assert.deepEqual([add.status, add.body.error], [400, fr['ops.personneSansProjets'].replace('{name}', 'Zoé')]);
   const lea = (await h.lea.get('/api/users')).body.users;
-  assert.deepEqual(lea.find((u) => u.id === h.ids.zoe).uses, { lists: true, notes: true, projects: false, agenda: true });
+  assert.deepEqual(lea.find((u) => u.id === h.ids.zoe).uses, { lists: true, notes: true, projects: false, expenses: true, agenda: true });
 });
 
 test('« Peut créer ses propres projets » : sans elle, ni créer, ni dupliquer (application et assistant IA) ; les projets partagés restent', async (t) => {

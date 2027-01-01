@@ -7,7 +7,8 @@
 // dès que possible. Les identifiants sont créés ici, sur le téléphone :
 // tout marche hors ligne. Le serveur revérifie chaque opération.
 
-import { uuid } from './api.js';
+import { uuid, post } from './api.js';
+import { refreshData } from './app.js';
 import { perform } from './actions.js';
 
 // Nouveau groupe : nom et devise ; j'en suis la première personne.
@@ -51,3 +52,11 @@ export async function createRepayment(groupId, fields) {
 }
 export const updateRepayment = (groupId, repaymentId, fields) => perform({ type: 'repayment.update', groupId, repaymentId, fields });
 export const deleteRepayment = (groupId, repaymentId) => perform({ type: 'repayment.delete', groupId, repaymentId });
+
+// Quitter un groupe qu'on m'a partagé (en ligne) : ce qui attend dans la
+// file part d'abord ; le groupe disparaît ensuite de ce téléphone
+export async function leaveExpenseGroup(groupId) {
+  await refreshData({ quiet: true });
+  await post(`/api/expense-groups/${encodeURIComponent(groupId)}/leave`);
+  await refreshData({ quiet: true, full: true });
+}

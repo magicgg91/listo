@@ -6,10 +6,13 @@
 // Euro (€) », le menu ⋮ du groupe (réglages, supprimer). Pas de bandeau du
 // bas dans un groupe ouvert.
 //
-// Dessous : le résumé (total, ma part), puis les dépenses par jour, de la
-// plus récente à la plus ancienne ; « + » (« Nouvelle dépense ») en haut.
-// Sur l'ordinateur, deux colonnes : les dépenses à gauche, le résumé et les
-// personnes à droite.
+// Dessous : le résumé (total, ma part, mon solde), puis deux onglets :
+// « Dépenses » (les dépenses et les remboursements par jour, du plus récent
+// au plus ancien) et « Soldes » (le solde de chacun, puis « Pour tout
+// régler » : les virements proposés, chacun avec « Remboursé »). « + »
+// (« Nouvelle dépense ») en haut. Sur l'ordinateur, deux colonnes sans
+// onglets : les dépenses à gauche ; le résumé, les soldes et les virements
+// à droite.
 
 import { h, icon, iconButton, asMenuButton, avatar, replace } from '../dom.js';
 import { navigate, goParent, backLabelNow } from '../router.js';
@@ -19,10 +22,11 @@ import { t, getLocale, intlTag, formatDate } from '../i18n.js';
 import { keycap } from '../shortcuts.js';
 import { todayKey } from '../format.js';
 import { personOfUser, peopleInOrder } from '../expenses.js';
-import { expenseShares, groupTotals, formatAmount } from '../expense-calc.js';
+import { expenseShares, groupTotals, formatAmount, balances, transfers } from '../expense-calc.js';
 import { myExpenseRights } from '../expense-store.js';
-import { liveGroup, groupMenuItems, currencyName, groupPeople, personLabel, personSub } from './expense-parts.js';
+import { liveGroup, groupMenuItems, currencyName, groupPeople, personLabel, balanceBadge } from './expense-parts.js';
 import { openExpenseSheet, mayEditExpense } from './expense-sheet.js';
+import { openRepaymentSheet, mayEditRepayment } from './expense-repayment.js';
 
 // Groupe introuvable (supprimé, plus partagé, adresse inconnue)
 const gone = () => h('div', { class: 'empty' },
@@ -44,7 +48,7 @@ function dayTitle(key) {
   return text.charAt(0).toLocaleUpperCase(intlTag(getLocale())) + text.slice(1);
 }
 
-// Résumé : total du groupe et ma part (le solde vient avec les soldes)
+// Résumé : total du groupe, ma part et mon solde
 function summary(group, money) {
   const me = personOfUser(group, app.user?.id);
   const { total, mine } = groupTotals(group, me?.id ?? null);
@@ -52,7 +56,10 @@ function summary(group, money) {
     h('span', { class: 'exp-summary__label' }, label), h('span', { class: 'exp-summary__value' }, value));
   return h('div', { class: 'exp-summary' },
     cell(t('depenses.resume.total'), money(total)),
-    me ? cell(t('depenses.resume.maPart'), money(mine)) : null);
+    me ? cell(t('depenses.resume.maPart'), money(mine)) : null,
+    me ? h('div', { class: 'exp-summary__cell exp-summary__cell--wide' },
+      h('span', { class: 'exp-summary__label' }, t('depenses.resume.monSolde')),
+      balanceBadge(group, balances(group).get(me.id) ?? 0)) : null);
 }
 
 // Une dépense : titre, « Payé par Hugo », le montant et ma part ; un bouton
@@ -76,28 +83,93 @@ function expenseRow(group, expense, money) {
     : h('div', { class: 'row exp-row' }, parts);
 }
 
-// Les dépenses, de la plus récente à la plus ancienne, par jour
-function expenseList(group, money) {
-  const days = [];
-  for (const expense of group.expenses ?? []) {
-    const last = days[days.length - 1];
-    if (last?.date === expense.date) last.list.push(expense);
-    else days.push({ date: expense.date, list: [expense] });
-  }
-  return days.map((day) => [
-    h('h2', { class: 'section-title' }, dayTitle(day.date)),
-    h('div', { class: 'group' }, day.list.map((expense) => expenseRow(group, expense, money)))]);
+// Un remboursement : « Chloé a remboursé Léa (vous) », le montant ; un
+// bouton si je peux le modifier
+function repaymentRow(group, repayment, money) {
+  const name = (id) => {
+    const person = group.people.find((p) => p.id === id);
+    return person ? personLabel(person) : '';
+  };
+  const parts = [
+    h('span', { class: 'row__icon', 'aria-hidden': 'true' }, icon('check-double')),
+    h('span', { class: 'row__body' },
+      h('span', { class: 'row__title' }, t('depenses.ligne.remboursement', { from: name(repayment.from), to: name(repayment.to) })),
+      h('span', { class: 'row__sub' }, t('depenses.ligne.remboursementSous'))),
+    h('span', { class: 'exp-row__end' }, h('span', { class: 'exp-row__amount' }, money(repayment.amount))),
+  ];
+  return mayEditRepayment(group, repayment)
+    ? h('button', { class: 'row exp-row exp-row--repay', type: 'button', onClick: () => openRepaymentSheet(group.id, { repaymentId: repayment.id }) }, parts)
+    : h('div', { class: 'row exp-row exp-row--repay' }, parts);
 }
 
-// Les personnes du groupe (ordinateur, colonne de droite ; les soldes
-// viennent avec la partie 4)
-const peopleSection = (group) => [
-  h('h2', { class: 'section-title' }, t('depenses.personnes')),
-  h('div', { class: 'group' }, groupPeople(group).map((person, i) => h('div', { class: 'row exp-person' },
-    avatar(person.name, { second: i % 2 === 1 }),
-    h('span', { class: 'row__body' },
-      h('span', { class: 'row__title' }, personLabel(person)),
-      h('span', { class: 'row__sub' }, personSub(group, person))))))];
+// Les dépenses et les remboursements, du plus récent au plus ancien, par
+// jour (les remboursements d'un jour avant ses dépenses)
+function expenseList(group, money) {
+  const days = new Map();
+  const dayOf = (date) => days.get(date) ?? days.set(date, { repayments: [], expenses: [] }).get(date);
+  for (const repayment of group.repayments ?? []) dayOf(repayment.date).repayments.push(repayment);
+  for (const expense of group.expenses ?? []) dayOf(expense.date).expenses.push(expense);
+  return [...days.keys()].sort().reverse().map((date) => [
+    h('h2', { class: 'section-title' }, dayTitle(date)),
+    h('div', { class: 'group' },
+      days.get(date).repayments.map((repayment) => repaymentRow(group, repayment, money)),
+      days.get(date).expenses.map((expense) => expenseRow(group, expense, money)))]);
+}
+
+// Soldes : le solde de chacun (« +134,13 € on lui doit », « −42,50 €
+// doit », « 0,00 € à jour »)
+function balanceSection(group, money) {
+  const balance = balances(group);
+  const me = personOfUser(group, app.user?.id);
+  const signed = (units) => (units > 0 ? `+${money(units)}` : units < 0 ? `−${money(-units)}` : money(0));
+  return [
+    h('h2', { class: 'section-title' }, t('depenses.soldes')),
+    h('div', { class: 'group' }, groupPeople(group).map((person, i) => {
+      const units = balance.get(person.id) ?? 0;
+      const mine = person.id === me?.id;
+      let kind = 'zero';
+      let word = t('depenses.solde.mot.aJour');
+      if (units > 0) {
+        kind = 'plus';
+        word = t(mine ? 'depenses.solde.mot.onVousDoit' : 'depenses.solde.mot.onLuiDoit');
+      } else if (units < 0) {
+        kind = 'minus';
+        word = t(mine ? 'depenses.solde.mot.vousDevez' : 'depenses.solde.mot.doit');
+      }
+      return h('div', { class: 'row exp-person' },
+        avatar(person.name, { second: i % 2 === 1 }),
+        h('span', { class: 'row__body' },
+          h('span', { class: 'row__title' }, personLabel(person)),
+          person.userId === null ? h('span', { class: 'row__sub' }, t('depenses.personne.sansCompte')) : null),
+        h('span', { class: 'exp-person__end' },
+          h('span', { class: `exp-balance exp-balance--${kind}` }, signed(units)),
+          h('span', { class: 'exp-person__word' }, word)));
+    }))];
+}
+
+// « Pour tout régler » : les virements proposés, chacun avec « Remboursé »
+// (si mon rôle permet d'ajouter), puis « Nouveau remboursement »
+function transferSection(group, money, canAdd) {
+  const moves = transfers(balances(group), group.people);
+  const name = (id) => {
+    const person = group.people.find((p) => p.id === id);
+    return person ? personLabel(person) : '';
+  };
+  return [
+    moves.length ? h('h2', { class: 'section-title' }, t('depenses.regler')) : null,
+    moves.length ? h('div', { class: 'group' }, moves.map((move) => {
+      const spoken = { from: name(move.from), to: name(move.to), amount: money(move.amount) };
+      return h('div', { class: 'row exp-transfer' },
+        h('span', { class: 'row__body', speak: t('depenses.virement.lu', spoken) },
+          h('span', { class: 'exp-transfer__who', 'aria-hidden': 'true' }, spoken.from, icon('chev-r', 'icon--sm'), spoken.to),
+          h('span', { class: 'exp-transfer__amt', 'aria-hidden': 'true' }, spoken.amount)),
+        canAdd ? h('button', { class: 'btn btn--secondary btn--sm', type: 'button', speak: t('depenses.rembourse.lu', spoken), onClick: () => openRepaymentSheet(group.id, { preset: move }) },
+          icon('check', 'icon--sm'), t('depenses.rembourse')) : null);
+    })) : null,
+    canAdd && group.people.length > 1 ? h('button', { class: 'btn btn--secondary btn--block exp-new-repay', type: 'button', onClick: () => openRepaymentSheet(group.id) },
+      icon('check-double', 'icon--sm'), t('depenses.nouveauRemboursement')) : null,
+  ];
+}
 
 export function renderExpenseGroup(groupId, onLeave) {
   const pc = isDesktop();
@@ -117,6 +189,9 @@ export function renderExpenseGroup(groupId, onLeave) {
     ? h('button', { class: 'btn btn--primary', type: 'button', 'data-shortcut': 'n', 'aria-keyshortcuts': 'N', onClick: add }, icon('plus', 'icon--sm'), t('depenses.depense.nouvelle'), keycap('N'))
     : iconButton('plus', t('depenses.depense.nouvelle'), add);
   if (!pc) addButton.classList.add('icon-btn--accent');
+  // Onglet du téléphone : « Dépenses » ou « Soldes » (gardé tant que
+  // l'écran est ouvert)
+  let tab = 'expenses';
 
   const draw = () => {
     if (!app.data.loaded) {
@@ -138,7 +213,7 @@ export function renderExpenseGroup(groupId, onLeave) {
     document.title = `${group.name} · Listo`;
     const locale = intlTag(getLocale());
     const money = (units) => formatAmount(units, group.currency, locale);
-    const list = (group.expenses ?? []).length
+    const list = (group.expenses ?? []).length || (group.repayments ?? []).length
       ? expenseList(group, money)
       : h('div', { class: 'empty' },
         h('div', { class: 'empty__icon' }, icon('euro', 'icon--lg')),
@@ -147,10 +222,22 @@ export function renderExpenseGroup(groupId, onLeave) {
     if (pc) {
       replace(content, h('div', { class: 'exp-pc' },
         h('div', {}, list),
-        h('div', {}, h('h2', { class: 'section-title' }, t('depenses.resume')), summary(group, money), peopleSection(group))));
-    } else {
-      replace(content, summary(group, money), list);
+        h('div', {}, h('h2', { class: 'section-title' }, t('depenses.resume')), summary(group, money), balanceSection(group, money), transferSection(group, money, canAdd))));
+      return;
     }
+    const tabs = h('div', { class: 'segmented exp-tabs', role: 'tablist', 'aria-label': t('depenses.onglets') },
+      [['expenses', t('depenses.onglet.depenses')], ['balances', t('depenses.onglet.soldes')]].map(([value, label]) => h('button', {
+        class: 'segmented__opt',
+        type: 'button',
+        role: 'tab',
+        'aria-selected': String(tab === value),
+        'aria-checked': String(tab === value),
+        onClick: () => {
+          tab = value;
+          draw();
+        },
+      }, label)));
+    replace(content, summary(group, money), tabs, tab === 'expenses' ? list : [balanceSection(group, money), transferSection(group, money, canAdd)]);
   };
   const idle = drawWhenIdle(content, draw);
   onLeave(onDataChange(idle.request));

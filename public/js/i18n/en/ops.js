@@ -356,4 +356,9 @@ export default {
   'ops.payeSomme': 'The amounts paid must add up to the expense total.',
   'ops.pourQuiInvalide': 'Choose who the expense is for, among the people in the group.',
   'ops.partsSomme': 'Each person\'s amounts must add up to the expense total.',
+  'ops.remboursementIntrouvable': 'Repayment not found in this group.',
+  'ops.remboursementPasLeVotre': 'As a Contributor, you only edit the repayments you recorded.',
+  'ops.remboursementExisteDeja': 'This repayment already exists.',
+  'ops.remboursementPersonne': 'Choose who repaid and to whom, among the people in the group.',
+  'ops.remboursementMemePersonne': 'A person cannot repay themselves.',
 };

@@ -356,4 +356,9 @@ export default {
   'ops.payeSomme': 'Les montants payés doivent faire le total de la dépense.',
   'ops.pourQuiInvalide': 'Choisissez pour qui est la dépense, parmi les personnes du groupe.',
   'ops.partsSomme': 'Les montants de chacun doivent faire le total de la dépense.',
+  'ops.remboursementIntrouvable': 'Remboursement introuvable dans ce groupe.',
+  'ops.remboursementPasLeVotre': 'En Contributeur, vous modifiez seulement les remboursements que vous avez notés.',
+  'ops.remboursementExisteDeja': 'Ce remboursement existe déjà.',
+  'ops.remboursementPersonne': 'Choisissez qui a remboursé et à qui, parmi les personnes du groupe.',
+  'ops.remboursementMemePersonne': 'Une personne ne peut pas se rembourser elle-même.',
 };

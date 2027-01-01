@@ -47,5 +47,18 @@ export default {
         'Le groupe montre en haut le total des dépenses et votre part, puis les dépenses par jour, de la plus récente à la plus ancienne : le titre, qui a payé (“Payé par Hugo”), le montant et votre part (« sans vous » quand vous n\'êtes pas concerné). Touchez une dépense pour la modifier ou la supprimer : le propriétaire et « Peut modifier » pour toutes, « Contributeur » pour celles qu\'il a ajoutées.',
       ],
     },
+    {
+      id: 'depenses-soldes',
+      title: 'Soldes et remboursements',
+      blocks: [
+        'En haut d\'un groupe, à côté du total et de votre part, « Votre solde » : “On vous doit 24,50 €”, “Vous devez 12,00 €” ou “À jour”. Le même solde est sur la carte du groupe, dans l\'écran « Dépenses », et sur ordinateur à côté de chaque groupe, dans le menu de gauche.',
+        { ul: [
+          'Sur le téléphone, l\'onglet « Soldes » (sur ordinateur, la colonne de droite) montre le solde de chacun : ce qu\'il a payé et remboursé, moins sa part et ce qu\'on lui a remboursé. En vert, on lui doit de l\'argent ; en rouge, il en doit.',
+          '« Pour tout régler » : les virements qui remettent tous les soldes à zéro, le moins possible (à chaque tour, la personne qui doit le plus rembourse celle à qui l\'on doit le plus).',
+          '« Remboursé », à côté d\'un virement : la fenêtre « Remboursement » s\'ouvre avec de qui, à qui et combien. Changez le montant pour noter un remboursement partiel, puis « Noter le remboursement ». « Nouveau remboursement », sous les virements : un remboursement libre.',
+          'Les remboursements sont mêlés aux dépenses, à leur date, avec leur propre icône (“Chloé a remboursé Hugo”). Touchez-en un pour le modifier ou le supprimer : mêmes droits que pour les dépenses.',
+        ] },
+      ],
+    },
   ],
 };

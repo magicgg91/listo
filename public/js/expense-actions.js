@@ -42,3 +42,12 @@ export async function createExpense(groupId, fields) {
 }
 export const updateExpense = (groupId, expenseId, fields) => perform({ type: 'expense.update', groupId, expenseId, fields });
 export const deleteExpense = (groupId, expenseId) => perform({ type: 'expense.delete', groupId, expenseId });
+
+// Remboursements (« Remboursé ») : fields { from, to, amount, date }
+export async function createRepayment(groupId, fields) {
+  const repaymentId = uuid();
+  await perform({ type: 'repayment.create', groupId, repaymentId, fields });
+  return repaymentId;
+}
+export const updateRepayment = (groupId, repaymentId, fields) => perform({ type: 'repayment.update', groupId, repaymentId, fields });
+export const deleteRepayment = (groupId, repaymentId) => perform({ type: 'repayment.delete', groupId, repaymentId });

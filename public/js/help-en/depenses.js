@@ -47,5 +47,18 @@ export default {
         'The group shows at the top the total of the expenses and your share, then the expenses by day, newest first: the title, who paid (‘Paid by Hugo’), the amount and your share (“not you” when you are not included). Tap an expense to edit or delete it: the owner and “Can edit” for all of them, “Contributor” for the ones they added.',
       ],
     },
+    {
+      id: 'depenses-soldes',
+      title: 'Balances and repayments',
+      blocks: [
+        'At the top of a group, next to the total and your share, “Your balance”: ‘You are owed €24.50’, ‘You owe €12.00’ or ‘Settled up’. The same balance is on the group\'s card, on the “Expenses” screen, and on a computer next to each group, in the left menu.',
+        { ul: [
+          'On a phone, the “Balances” tab (on a computer, the right-hand column) shows everyone\'s balance: what they paid and repaid, minus their share and what was repaid to them. In green, they are owed money; in red, they owe some.',
+          '“To settle up”: the transfers that bring every balance back to zero, as few as possible (each time, the person who owes the most repays the person who is owed the most).',
+          '“Repaid”, next to a transfer: the “Repayment” window opens with who, to whom and how much. Change the amount to record a partial repayment, then “Record repayment”. “New repayment”, below the transfers: a free repayment.',
+          'Repayments are mixed with expenses, on their date, with their own icon (‘Chloé repaid Hugo’). Tap one to edit or delete it: same rights as for expenses.',
+        ] },
+      ],
+    },
   ],
 };

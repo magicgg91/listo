@@ -7,7 +7,7 @@
 // personnes, comptes avec leur rôle, dépenses, remboursements.
 
 import { expenseRights, cleanGroupName, cleanPersonName, isCurrency, nameTaken, PEOPLE_MAX, DEFAULT_CURRENCY, mayEditEntry } from './expenses.js';
-import { readExpense, expenseProblem } from './expense-calc.js';
+import { readExpense, expenseProblem, readRepayment, repaymentProblem } from './expense-calc.js';
 
 export function emptyExpenses() {
   return {
@@ -56,6 +56,7 @@ export const EXPENSE_OP_TYPES = [
   'expenseGroup.create', 'expenseGroup.update', 'expenseGroup.delete', 'expenseGroup.restore', 'expenseGroup.purge',
   'expensePerson.add', 'expensePerson.rename', 'expensePerson.remove',
   'expense.create', 'expense.update', 'expense.delete',
+  'repayment.create', 'repayment.update', 'repayment.delete',
 ];
 
 // --- Opérations (même effet que server/expenses.js) ---
@@ -163,6 +164,33 @@ export function applyExpenseOp(state, op, { user, now }) {
       state.expenseGroups.set(group.id, touched(group, { expenses: group.expenses.filter((e) => e.id !== current.id) }));
       return;
     }
+    case 'repayment.create': {
+      if (!live || !rights.addEntries || !op.repaymentId || (group.repayments ?? []).some((r) => r.id === op.repaymentId)) return;
+      const repayment = readRepayment(op.fields);
+      if (repaymentProblem(repayment, group.people)) return;
+      const entry = {
+        id: op.repaymentId, ...repayment,
+        createdBy: user?.id ?? null, createdByName: user?.displayName ?? null, createdAt: now,
+        updatedAt: now, updatedBy: user?.id ?? null, updatedByName: user?.displayName ?? null,
+      };
+      state.expenseGroups.set(group.id, touched(group, { repayments: sortExpenses([entry, ...(group.repayments ?? [])]) }));
+      return;
+    }
+    case 'repayment.update': {
+      const current = live ? (group.repayments ?? []).find((r) => r.id === op.repaymentId) : null;
+      if (!current || !mayEditEntry(group.access, current.createdBy, user?.id)) return;
+      const repayment = readRepayment(op.fields);
+      if (repaymentProblem(repayment, group.people)) return;
+      const entry = { ...current, ...repayment, updatedAt: now, updatedBy: user?.id ?? null, updatedByName: user?.displayName ?? null };
+      state.expenseGroups.set(group.id, touched(group, { repayments: sortExpenses(group.repayments.map((r) => (r.id === current.id ? entry : r))) }));
+      return;
+    }
+    case 'repayment.delete': {
+      const current = live ? (group.repayments ?? []).find((r) => r.id === op.repaymentId) : null;
+      if (!current || !mayEditEntry(group.access, current.createdBy, user?.id)) return;
+      state.expenseGroups.set(group.id, touched(group, { repayments: group.repayments.filter((r) => r.id !== current.id) }));
+      return;
+    }
     default:
   }
 }
@@ -172,6 +200,6 @@ function validExpense(group, fields) {
   const expense = readExpense(fields);
   return expenseProblem(expense, group.people) ? null : expense;
 }
-// La plus récente d'abord (même ordre que le serveur)
+// La plus récente d'abord (même ordre que le serveur ; dépenses et remboursements)
 const sortExpenses = (list) => [...list].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)
   || (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0) || (a.id < b.id ? -1 : 1));

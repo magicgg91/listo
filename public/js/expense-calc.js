@@ -118,6 +118,23 @@ export function expenseProblem(expense, people) {
   return null;
 }
 
+// Remboursement reçu (« from a remboursé amount à to ») : remis en forme,
+// seuls ces champs gardés
+export function readRepayment(fields) {
+  const source = fields && typeof fields === 'object' ? fields : {};
+  const id = (value) => (typeof value === 'string' ? value.toLowerCase() : '');
+  return { from: id(source.from), to: id(source.to), amount: source.amount, date: source.date };
+}
+// Ce qui ne va pas dans un remboursement, ou null (nom du texte de refus)
+export function repaymentProblem(repayment, people) {
+  const ids = new Set(people.map((p) => p.id));
+  if (!ids.has(repayment.from) || !ids.has(repayment.to)) return 'ops.remboursementPersonne';
+  if (repayment.from === repayment.to) return 'ops.remboursementMemePersonne';
+  if (!isCount(repayment.amount)) return 'ops.montantInvalide';
+  if (!isExpenseDate(repayment.date)) return 'ops.dateDepenseInvalide';
+  return null;
+}
+
 // Solde de chaque personne du groupe : ce qu'elle a payé et remboursé,
 // moins sa part et ce qu'on lui a remboursé. Positif : on lui doit ;
 // négatif : elle doit. Map personId -> montant (toutes les personnes).

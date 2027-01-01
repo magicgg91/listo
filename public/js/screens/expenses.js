@@ -3,7 +3,8 @@
 // écran B ; ordinateur, écran K).
 //
 // Une carte par groupe (par nom) : icône, nom, « 4 personnes · 3 dépenses »,
-// menu ⋮, avatars des personnes. « + » (ordinateur : « Nouveau groupe »)
+// menu ⋮, avatars des personnes et mon solde (« On vous doit 24,50 € »,
+// « Vous devez 12,00 € », « À jour »). « + » (ordinateur : « Nouveau groupe »)
 // ouvre la fenêtre « Nouveau groupe ». Seulement quand la fonction
 // « Dépenses » est utilisée (Réglages › Fonctions, et pour un invité la
 // case de l'Admin ; sinon app.js mène au premier écran).
@@ -19,7 +20,7 @@ import { app, onDataChange, refreshData, isDesktop } from '../app.js';
 import { syncPill, drawWhenIdle, offlineBanner, openMenu, onPc } from '../ui.js';
 import { t } from '../i18n.js';
 import { liveExpenseGroups, expenseGroupUnread } from '../expense-store.js';
-import { openNewGroup, groupMenuItems, groupCounts, groupPeople } from './expense-parts.js';
+import { openNewGroup, groupMenuItems, groupCounts, groupPeople, myBalance, balanceBadge } from './expense-parts.js';
 
 // État vide : aucun groupe
 const empty = () => h('div', { class: 'empty' },
@@ -35,6 +36,7 @@ function groupCard(group) {
   const menuButton = iconButton('more', label, () => openMenu(groupMenuItems(group), { label, anchor: menuButton }));
   asMenuButton(menuButton);
   const unread = expenseGroupUnread(app.data, group.id);
+  const balance = myBalance(group);
   const card = h('article', { class: 'card proj-card exp-card' },
     h('div', { class: 'proj-card__head' },
       h('span', { class: 'proj-card__icon' }, icon('euro'),
@@ -50,9 +52,10 @@ function groupCard(group) {
         }, group.name)),
         h('span', { class: 'proj-card__sub' }, groupCounts(group))),
       menuButton),
-    people.length > 1 ? h('div', { class: 'exp-card__foot' },
-      h('span', { class: 'exp-card__people', role: 'img', 'aria-label': t('depenses.carte.personnes', { names: namesList(people.map((p) => p.name)) }) },
-        people.slice(0, 6).map((p, i) => avatar(p.name, { second: i % 2 === 1 })))) : null);
+    h('div', { class: 'exp-card__foot' },
+      people.length > 1 ? h('span', { class: 'exp-card__people', role: 'img', 'aria-label': t('depenses.carte.personnes', { names: namesList(people.map((p) => p.name)) }) },
+        people.slice(0, 6).map((p, i) => avatar(p.name, { second: i % 2 === 1 }))) : h('span'),
+      balance === null ? null : balanceBadge(group, balance)));
   card.addEventListener('contextmenu', (event) => {
     if (!onPc()) return;
     event.preventDefault();

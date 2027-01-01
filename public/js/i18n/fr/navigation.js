@@ -65,6 +65,9 @@ export default {
   // Projets (docs/cadrage-projets.md, 3.2 et 3.4)
   'navigation.projets': 'Projets',
   'navigation.depenses': 'Dépenses',
+  'navigation.depenses.nombre': { one: 'Dépenses, {count} groupe', other: 'Dépenses, {count} groupes' },
+  'navigation.depenses.libelle': 'Mes groupes de dépenses',
+  'navigation.depenses.aucun': 'Aucun groupe',
   'navigation.projets.nombre': { one: 'Projets, {count} projet', other: 'Projets, {count} projets' },
   'navigation.projets.nombre.nouveautes': { one: 'Projets, {count} projet, nouveautés', other: 'Projets, {count} projets, nouveautés' },
   'navigation.projets.libelle': 'Mes projets',

@@ -135,7 +135,7 @@ test('écrans : #/depenses, parent l\'Accueil ; pas de bouton dans le bandeau du
   // Question 1 du cadrage : pas de septième bouton
   assert.doesNotMatch(read('public/js/tabbar.js'), /expenses|depenses/);
   const side = read('public/js/screens/pc-side.js');
-  assert.match(side, /const expensesLink = fixedLink\('expenses', 'euro', t\('navigation\.depenses'\)\);/);
+  assert.match(side, /const expensesLink = fixedLink\('expenses', 'euro', t\('navigation\.depenses'\), null, expensesCount\);/);
   assert.match(side, /expensesLink\.hidden = !expensesUsed;/);
   // Réglages › Fonctions et page d'un compte (Administration)
   assert.match(read('public/js/screens/features.js'), /expenses: \{ name: \(\) => t\('reglages\.fonctions\.depenses'\), sub: \(\) => t\('reglages\.fonctions\.depenses\.detail'\) \},/);

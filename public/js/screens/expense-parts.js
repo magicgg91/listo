@@ -10,9 +10,10 @@ import { openSheet, toast, confirmDialog } from '../ui.js';
 import { errorMessage } from '../api.js';
 import { t, getLocale, intlTag } from '../i18n.js';
 import {
-  GROUP_NAME_MAX, PERSON_NAME_MAX, DEFAULT_CURRENCY, COMMON_CURRENCIES, cleanGroupName, cleanPersonName, currencyCodes, nameTaken, peopleInOrder,
+  GROUP_NAME_MAX, PERSON_NAME_MAX, DEFAULT_CURRENCY, COMMON_CURRENCIES, cleanGroupName, cleanPersonName, currencyCodes, nameTaken, peopleInOrder, personOfUser,
 } from '../expenses.js';
 import { myExpenseRights } from '../expense-store.js';
+import { balances, formatAmount } from '../expense-calc.js';
 import * as expenseActions from '../expense-actions.js';
 
 // Un groupe visible (hors corbeille), ou rien
@@ -54,6 +55,25 @@ export function personSub(group, person) {
   if (person.userId === null) return t('depenses.personne.sansCompte');
   const member = (group.members ?? []).find((m) => m.id === person.userId);
   return member ? expenseRoleLabel(member.role) : t('depenses.personne.plusPartage');
+}
+
+// Montant dans la devise du groupe, dans la langue de l'écran
+export const groupMoney = (group) => (units) => formatAmount(units, group.currency, intlTag(getLocale()));
+
+// Mon solde dans un groupe (en plus petites unités), ou null si je n'y
+// suis pas une personne
+export function myBalance(group) {
+  const me = personOfUser(group, app.user?.id);
+  return me ? balances(group).get(me.id) ?? 0 : null;
+}
+
+// Pastille de solde : « On vous doit 24,50 € », « Vous devez 12,00 € »,
+// « À jour » (me : pour moi ; sinon « On lui doit », « Doit »)
+export function balanceBadge(group, units, { me = true } = {}) {
+  const money = groupMoney(group);
+  if (units > 0) return h('span', { class: 'exp-balance exp-balance--plus' }, t(me ? 'depenses.solde.onVousDoit' : 'depenses.solde.onLuiDoit', { amount: money(units) }));
+  if (units < 0) return h('span', { class: 'exp-balance exp-balance--minus' }, t(me ? 'depenses.solde.vousDevez' : 'depenses.solde.doit', { amount: money(-units) }));
+  return h('span', { class: 'exp-balance exp-balance--zero' }, t('depenses.solde.aJour'));
 }
 
 // « 4 personnes · 3 dépenses »

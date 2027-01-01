@@ -145,6 +145,7 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 - [8.1 Activer les dépenses](#depenses-activer)
 - [8.2 Créer un groupe, ajouter des personnes](#depenses-groupes)
 - [8.3 Ajouter une dépense](#depenses-ajouter)
+- [8.4 Soldes et remboursements](#depenses-soldes)
 
 </details>
 
@@ -1710,6 +1711,17 @@ Dans un groupe ouvert, « + » en haut à droite (sur ordinateur, « Nouvelle d�
 - « Ajouter la dépense » est refusé, avec la raison, tant qu'il manque quelque chose (un titre, un montant, des montants qui ne font pas le total).
 
 Le groupe montre en haut le total des dépenses et votre part, puis les dépenses par jour, de la plus récente à la plus ancienne : le titre, qui a payé (“Payé par Hugo”), le montant et votre part (« sans vous » quand vous n'êtes pas concerné). Touchez une dépense pour la modifier ou la supprimer : le propriétaire et « Peut modifier » pour toutes, « Contributeur » pour celles qu'il a ajoutées.
+
+<a id="depenses-soldes"></a>
+
+### 8.4 Soldes et remboursements
+
+En haut d'un groupe, à côté du total et de votre part, « Votre solde » : “On vous doit 24,50 €”, “Vous devez 12,00 €” ou “À jour”. Le même solde est sur la carte du groupe, dans l'écran « Dépenses », et sur ordinateur à côté de chaque groupe, dans le menu de gauche.
+
+- Sur le téléphone, l'onglet « Soldes » (sur ordinateur, la colonne de droite) montre le solde de chacun : ce qu'il a payé et remboursé, moins sa part et ce qu'on lui a remboursé. En vert, on lui doit de l'argent ; en rouge, il en doit.
+- « Pour tout régler » : les virements qui remettent tous les soldes à zéro, le moins possible (à chaque tour, la personne qui doit le plus rembourse celle à qui l'on doit le plus).
+- « Remboursé », à côté d'un virement : la fenêtre « Remboursement » s'ouvre avec de qui, à qui et combien. Changez le montant pour noter un remboursement partiel, puis « Noter le remboursement ». « Nouveau remboursement », sous les virements : un remboursement libre.
+- Les remboursements sont mêlés aux dépenses, à leur date, avec leur propre icône (“Chloé a remboursé Hugo”). Touchez-en un pour le modifier ou le supprimer : mêmes droits que pour les dépenses.
 
 <a id="roles"></a>
 

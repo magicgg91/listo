@@ -24,7 +24,7 @@ import {
   expenseRights, cleanGroupName, cleanPersonName, isCurrency, nameKey,
   mayEditEntry,
 } from '../public/js/expenses.js';
-import { readExpense, expenseProblem } from '../public/js/expense-calc.js';
+import { readExpense, expenseProblem, readRepayment, repaymentProblem } from '../public/js/expense-calc.js';
 import { createFeatures } from './features.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -37,9 +37,11 @@ export const GROUP_OWNER_ONLY = 'ops.groupeDepensesProprietaireSeulement';
 export const PERSON_NOT_FOUND = 'ops.personneIntrouvable';
 export const EXPENSE_NOT_FOUND = 'ops.depenseIntrouvable';
 export const EXPENSE_NOT_YOURS = 'ops.depensePasLaVotre';
+export const REPAYMENT_NOT_FOUND = 'ops.remboursementIntrouvable';
+export const REPAYMENT_NOT_YOURS = 'ops.remboursementPasLeVotre';
 
 // Opérations des dépenses (file d'attente, POST /api/ops)
-export const EXPENSE_OP_PREFIXES = ['expenseGroup.', 'expensePerson.', 'expense.'];
+export const EXPENSE_OP_PREFIXES = ['expenseGroup.', 'expensePerson.', 'expense.', 'repayment.'];
 
 // Droit d'un compte sur un groupe : 'owner', 'editor', 'contributor',
 // 'reader' ou null (aucun : le groupe est traité comme inconnu). group : la
@@ -104,6 +106,13 @@ export function createExpenseService(ctx, { OpError }) {
       VALUES (:id, :groupId, :title, :date, :total, :split, :by, :now, :now, :by)`),
     updateExpense: db.prepare('UPDATE expenses SET title = :title, date = :date, total = :total, split = :split, updated_at = :now, updated_by = :by WHERE id = :id'),
     deleteExpense: db.prepare('DELETE FROM expenses WHERE id = ?'),
+    // Remboursements
+    repayment: db.prepare('SELECT * FROM expense_repayments WHERE id = ?'),
+    repaymentsOf: db.prepare('SELECT * FROM expense_repayments WHERE group_id = ? ORDER BY date DESC, created_at DESC, id'),
+    insertRepayment: db.prepare(`INSERT INTO expense_repayments (id, group_id, from_person, to_person, amount, date, created_by, created_at, updated_at, updated_by)
+      VALUES (:id, :groupId, :from, :to, :amount, :date, :by, :now, :now, :by)`),
+    updateRepayment: db.prepare('UPDATE expense_repayments SET from_person = :from, to_person = :to, amount = :amount, date = :date, updated_at = :now, updated_by = :by WHERE id = :id'),
+    deleteRepayment: db.prepare('DELETE FROM expense_repayments WHERE id = ?'),
     clearPaid: db.prepare('DELETE FROM expense_paid WHERE expense_id = ?'),
     clearShares: db.prepare('DELETE FROM expense_shares WHERE expense_id = ?'),
     addPaid: db.prepare('INSERT INTO expense_paid (expense_id, person_id, amount) VALUES (?, ?, ?)'),
@@ -252,6 +261,24 @@ export function createExpenseService(ctx, { OpError }) {
     }));
   }
 
+  // Remboursements d'un groupe, le plus récent d'abord (champ par champ)
+  function repaymentsOf(row, names) {
+    const nameOf = (id) => (id ? (names?.get(id) ?? q.user.get(id)?.display_name ?? null) : null);
+    return q.repaymentsOf.all(row.id).map((r) => ({
+      id: r.id,
+      from: r.from_person,
+      to: r.to_person,
+      amount: r.amount,
+      date: r.date,
+      createdBy: r.created_by ?? null,
+      createdByName: nameOf(r.created_by),
+      createdAt: r.created_at,
+      updatedAt: r.updated_at,
+      updatedBy: r.updated_by ?? null,
+      updatedByName: nameOf(r.updated_by),
+    }));
+  }
+
   function describe(row, user, names = null) {
     const role = expenseAccess(user, row);
     const by = row.updated_by ?? null;
@@ -270,7 +297,7 @@ export function createExpenseService(ctx, { OpError }) {
       })),
       members: membersOf(row, names),
       expenses: expensesOf(row, names),
-      repayments: [],
+      repayments: repaymentsOf(row, names),
       createdAt: row.created_at,
       updatedAt: row.updated_at,
       updatedBy: by,
@@ -472,7 +499,51 @@ export function createExpenseService(ctx, { OpError }) {
       bump(row, user);
       return {};
     },
+
+    // Remboursement (« Remboursé ») : repaymentId (créé par le téléphone),
+    // fields { from, to, amount, date } ; mêmes droits que les dépenses
+    'repayment.create'(user, op) {
+      const { row, role, rights } = groupFor(user, op.groupId);
+      if (!rights.addEntries) throw deny(role);
+      const id = requireUuid(op.repaymentId);
+      if (q.repayment.get(id)) throw new OpError(409, 'ops.remboursementExisteDeja');
+      const repayment = repaymentOf(row, op.fields);
+      q.insertRepayment.run({ id, groupId: row.id, ...repayment, by: user.id, now: nowIso() });
+      bump(row, user);
+      return {};
+    },
+    'repayment.update'(user, op) {
+      const { row, role } = groupFor(user, op.groupId);
+      const current = repaymentIn(row, op.repaymentId);
+      if (!mayEditEntry(role, current.created_by, user.id)) throw role === 'reader' ? deny(role) : new OpError(403, REPAYMENT_NOT_YOURS);
+      const repayment = repaymentOf(row, op.fields);
+      q.updateRepayment.run({ id: current.id, ...repayment, by: user.id, now: nowIso() });
+      bump(row, user);
+      return {};
+    },
+    'repayment.delete'(user, op) {
+      const { row, role } = groupFor(user, op.groupId);
+      const current = repaymentIn(row, op.repaymentId);
+      if (!mayEditEntry(role, current.created_by, user.id)) throw role === 'reader' ? deny(role) : new OpError(403, REPAYMENT_NOT_YOURS);
+      q.deleteRepayment.run(current.id);
+      bump(row, user);
+      return {};
+    },
   });
+
+  // Remboursement reçu, vérifié (expense-calc.js) ; sinon 400
+  function repaymentOf(row, fields) {
+    const repayment = readRepayment(fields);
+    const problem = repaymentProblem(repayment, q.people.all(row.id));
+    if (problem) throw new OpError(400, problem);
+    return repayment;
+  }
+  // Un remboursement du groupe ; sinon 404
+  function repaymentIn(row, repaymentId) {
+    const repayment = q.repayment.get(requireUuid(repaymentId));
+    if (!repayment || repayment.group_id !== row.id) throw new OpError(404, REPAYMENT_NOT_FOUND);
+    return repayment;
+  }
 
   // --- Synchronisation (/api/sync) ---
   // Rien quand le compte n'utilise pas les dépenses. Les groupes changés

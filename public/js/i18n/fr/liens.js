@@ -11,6 +11,7 @@ export default {
   'liens.introuvable': 'Lien introuvable.',
   'liens.nomInvalide': 'Nom du lien invalide : 40 caractères au plus.',
   // Liens publics d'une note (server/routes/notes.js)
+  'liens.plafondGroupe': 'Ce groupe a déjà {max} liens : arrêtez-en un pour en créer un autre.',
   'liens.plafondNote': 'Cette note a déjà {max} liens : arrêtez-en un pour en créer un autre.',
   'liens.sansMotDePasse': 'Ce lien n\'a pas de mot de passe.',
   'liens.arrete': 'Ce lien vient d\'être arrêté.',

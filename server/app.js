@@ -43,6 +43,7 @@ import { PROJECT_CREATIONS_PER_HOUR, COMMENTS_PER_HOUR } from '../public/js/proj
 import { createShareService, createPublicAccess } from './shares.js';
 import { shareRoutes } from './routes/shares.js';
 import { createNoteShareService } from './note-shares.js';
+import { createExpenseShareService } from './expense-shares.js';
 import { noteRoutes } from './routes/notes.js';
 import { projectRoutes } from './routes/projects.js';
 import { expenseRoutes } from './routes/expenses.js';
@@ -252,6 +253,8 @@ export function createApp({
   ctx.shares = createShareService(ctx);
   // Liens publics des notes (étape 3 des notes, server/note-shares.js)
   ctx.noteShares = createNoteShareService(ctx);
+  // Liens publics des groupes de dépenses (server/expense-shares.js)
+  ctx.expenseShares = createExpenseShareService(ctx);
   // L'Agenda en abonnement (server/agenda-feed.js) : le service existe
   // toujours (un compte effacé efface son adresse) ; seules les ROUTES
   // dépendent de l'interrupteur de l'Admin (Administration › Agenda)
@@ -584,6 +587,7 @@ export function createApp({
     step(() => ctx.pending.prune());
     step(() => ctx.shares.purgeOld());       // liens arrêtés ou expirés depuis plus de 30 jours
     step(() => ctx.noteShares.purgeOld());   // (même chose pour les liens des notes)
+    step(() => ctx.expenseShares.purgeOld()); // (et pour ceux des groupes de dépenses)
     step(() => ctx.publicAccess.prune());
     step(() => ctx.products.prune());        // produits périmés du cache du mode scan
     step(() => { for (const limiter of ctx.publicLimiters) limiter.prune(); });

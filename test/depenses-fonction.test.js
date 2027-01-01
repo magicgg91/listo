@@ -77,8 +77,8 @@ test('migration 80 : expenses_enabled à 0 pour tous ; expenses_allowed à 1 pou
   db.pragma('foreign_keys = ON');
   migrate(db);
   t.after(() => db.close());
-  assert.equal(MIGRATIONS.length, 81);
-  assert.equal(schemaVersion(db), 81);
+  assert.equal(MIGRATIONS.length, 82);
+  assert.equal(schemaVersion(db), 82);
   const after = db.prepare('SELECT * FROM users ORDER BY id').all();
   assert.deepEqual(after.map(({ expenses_enabled, expenses_allowed, ...rest }) => rest), before, 'rien d\'autre ne change');
   assert.deepEqual(after.map((user) => [user.expenses_enabled, user.expenses_allowed]), [[0, 1], [0, 1], [0, 0]]);

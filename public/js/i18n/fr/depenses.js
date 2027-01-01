@@ -147,4 +147,11 @@ export default {
   'depenses.quitter.texte': 'Le groupe disparaît de vos écrans. Vos dépenses y restent, sous votre prénom.',
   'depenses.quitter.fait': 'Vous avez quitté le groupe',
   'depenses.partager': 'Partager avec un compte',
+  'depenses.lien.titre': 'Lien public',
+  'depenses.lien': 'Lien public',
+  'depenses.lien.actif': 'Un lien public est actif pour ce groupe.',
+  'depenses.lien.intro': 'Chaque lien donne le groupe en lecture seule, sans compte. Les autres liens continuent quand vous en arrêtez un.',
+  'depenses.lien.nouveau.texte': 'Le lien donnera le groupe en lecture seule, sans compte. Donnez-lui un nom pour le reconnaître.',
+  'depenses.lien.motDePasse.retirer.texte': 'Toute personne avec le lien pourra voir le groupe.',
+  'depenses.lien.sansMotDePasse': 'Toute personne avec ce lien peut voir le groupe.',
 };

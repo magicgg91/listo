@@ -1981,6 +1981,29 @@ export const MIGRATIONS = [
   );
   CREATE INDEX expense_group_state_user ON expense_group_state(user_id);
   `,
+
+  // --- Migration 82 : lien public d'un groupe de dépenses (1er janvier 2027) ---
+  // Carte « Dépenses 6/10 » : mêmes colonnes et mêmes règles que les liens
+  // d'une note (note_public_shares, server/note-shares.js) ; 5 liens au plus
+  // par groupe ; jamais le jeton en clair (son empreinte, et sa version
+  // chiffrée pour le réafficher au propriétaire).
+  `
+  CREATE TABLE expense_public_shares (
+    id             INTEGER PRIMARY KEY,
+    group_id       TEXT    NOT NULL REFERENCES expense_groups(id) ON DELETE CASCADE,
+    name           TEXT    CHECK (name IS NULL OR length(name) <= 40),
+    token_hash     TEXT    NOT NULL UNIQUE,
+    token_sealed   TEXT    NOT NULL,
+    password_hash  TEXT,
+    expires_at     TEXT,
+    created_by     INTEGER NOT NULL REFERENCES users(id),
+    created_at     TEXT    NOT NULL,
+    revoked_at     TEXT,
+    open_count     INTEGER NOT NULL DEFAULT 0,
+    last_opened_at TEXT
+  );
+  CREATE INDEX expense_public_shares_group ON expense_public_shares(group_id) WHERE revoked_at IS NULL;
+  `,
 ];
 
 // Migration 78 : la table card_events recréée pour accepter les types

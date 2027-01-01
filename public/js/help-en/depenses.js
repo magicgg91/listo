@@ -73,5 +73,17 @@ export default {
         ] },
       ],
     },
+    {
+      id: 'depenses-lien',
+      title: 'A group\'s public link',
+      blocks: [
+        'To show a group to someone without an account (Paul, for example), the owner creates a public link: “Group settings”, “Public link” section. As for a list or a note: a name, a duration, an optional password, and 5 links at most.',
+        { ul: [
+          'The link shows the group read only: the total, the balances, “To settle up” (without a button) and the expenses and repayments, day by day. Never who added what, nor the accounts or their access.',
+          'The link stops by itself at the end of its duration. It leads nowhere while the group is in the trash, and works again if it is restored in time.',
+          'A guest account does not create public links.',
+        ] },
+      ],
+    },
   ],
 };

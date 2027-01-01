@@ -141,6 +141,25 @@ const NOTE_TEXTS = {
   open: 'notes.partage.sansMotDePasse',
 };
 
+const EXPENSE_TEXTS = {
+  active: 'depenses.lien.actif',
+  intro: 'depenses.lien.intro',
+  create: 'depenses.lien.nouveau.texte',
+  removePassword: 'depenses.lien.motDePasse.retirer.texte',
+  open: 'depenses.lien.sansMotDePasse',
+};
+
+// Liens publics d'un groupe de dépenses : adresse
+// /api/expense-groups/<id>/shares, propriétaire seulement
+export function expenseLinkPart(group, close) {
+  return linkPart({ id: group.id, publicLink: group.publicLink ?? null }, close, {
+    url: `/api/expense-groups/${encodeURIComponent(group.id)}/shares`,
+    texts: EXPENSE_TEXTS,
+    key: `expense:${group.id}`,
+    name: group.name,
+  });
+}
+
 // Liens publics d'une note : adresse /api/notes/<id>/shares, propriétaire
 // seulement. name : le titre affiché de la note.
 export function noteLinkPart(note, close, name) {

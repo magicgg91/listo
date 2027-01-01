@@ -49,6 +49,7 @@ const TABLES = [
   'price_settings',
   // dépenses à partager (migration 81)
   'expense_groups', 'expense_group_members', 'expense_people', 'expenses', 'expense_paid', 'expense_shares', 'expense_repayments', 'expense_group_state',
+  'expense_public_shares', // lien public d'un groupe de dépenses (migration 82)
 ];
 
 // Base en mémoire avec un compte et une liste, pour les tests

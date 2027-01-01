@@ -5,6 +5,7 @@
 
 import express from 'express';
 import { OpError } from '../lists.js';
+import { linkRoutes, LINK_EVENTS } from './shares.js';
 
 export function expenseRoutes(ctx) {
   const router = express.Router();
@@ -28,6 +29,24 @@ export function expenseRoutes(ctx) {
   // Quitter un groupe qu'on m'a partagé
   router.post('/expense-groups/:id/leave', guard((req, res) => {
     res.json(expenses().leaveGroup(req.user, req.params.id));
+  }));
+
+  // Liens publics du groupe (mêmes routes que pour une liste ou une note,
+  // server/routes/shares.js) : propriétaire seulement, groupe hors
+  // corbeille ; sinon la réponse d'un groupe inconnu (404)
+  router.use(linkRoutes(ctx, {
+    base: '/expense-groups',
+    service: ctx.expenseShares,
+    own: (req, res, next) => {
+      const row = expenses().ownedGroup(req.user, req.params.id);
+      if (!row) return res.status(404).json({ error: req.t('ops.groupeDepensesIntrouvable') });
+      req.owned = row;
+      next();
+    },
+    events: LINK_EVENTS.expense_link,
+    field: 'group',
+    full: 'liens.plafondGroupe',
+    changed: (req) => expenses().touchForOwner(req.owned),
   }));
 
   return router;

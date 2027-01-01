@@ -108,11 +108,11 @@ function loadPages(publicDir) {
   const sprite = index.slice(index.indexOf('<svg class="sprite"'), index.indexOf('</defs></svg>') + '</defs></svg>'.length);
   const page = (name, folder) => Buffer.from(fs.readFileSync(new URL(`${folder}${name}`, PAGES), 'utf8').replace('<!-- sprite -->', sprite));
   return Object.fromEntries(Object.entries({ fr: '', en: 'en/' })
-    .map(([locale, folder]) => [locale, { list: page('lien-public.html', folder), note: page('lien-note.html', folder), invalid: page('lien-invalide.html', folder) }]));
+    .map(([locale, folder]) => [locale, { list: page('lien-public.html', folder), note: page('lien-note.html', folder), expense: page('lien-depenses.html', folder), invalid: page('lien-invalide.html', folder) }]));
 }
 
 export function publicRoutes(ctx, { publicDir }) {
-  const { db, shares, noteShares, publicAccess, audit } = ctx;
+  const { db, shares, noteShares, expenseShares, publicAccess, audit } = ctx;
   const allPages = loadPages(publicDir);
   // Pages dans la langue de la requête (navigateur, sinon LISTO_LANG). La
   // page « lien invalide » reste la même, au caractère près, quelle que soit
@@ -154,8 +154,13 @@ export function publicRoutes(ctx, { publicDir }) {
 
   // Le lien valable de ce jeton : celui d'une liste, sinon celui d'une note
   // (share.kind === 'note'), sinon null. Contrôle complet à chaque appel.
-  const lookup = (token) => shares.validShare(token) ?? noteShares.validShare(token);
+  const lookup = (token) => shares.validShare(token) ?? noteShares.validShare(token) ?? expenseShares.validShare(token);
   const isNote = (share) => share.kind === 'note';
+  // Groupe de dépenses (share.kind === 'expense', server/expense-shares.js)
+  const isExpense = (share) => share.kind === 'expense';
+  // Préfixe des événements du journal : chaque sorte de lien a les siens
+  const eventPrefix = (share) => (isNote(share) ? 'note_link' : isExpense(share) ? 'expense_link' : 'public_link');
+  const serviceOf = (share) => (isNote(share) ? noteShares : isExpense(share) ? expenseShares : shares);
 
 
   // En-têtes de toutes les routes publiques
@@ -221,11 +226,11 @@ export function publicRoutes(ctx, { publicDir }) {
   // n'est relu que pour ce lien. Rien n'est écrit dans le journal. Le
   // propriétaire qui ouvre son propre lien (session lue seulement) ne compte
   // pas.
-  const seenCookie = (share) => `${ctx.config.production ? '__Host-' : ''}listo_vu_${isNote(share) ? 'n' : 'l'}${share.id}`;
+  const seenCookie = (share) => `${ctx.config.production ? '__Host-' : ''}listo_vu_${isNote(share) ? 'n' : isExpense(share) ? 'e' : 'l'}${share.id}`;
   function countOpen(req, res, share) {
     if (parseCookies(req.headers.cookie)[seenCookie(share)] === '1') return;
     if (peekSession(req)?.id === share.created_by) return;
-    (isNote(share) ? noteShares : shares).recordOpen(share);
+    serviceOf(share).recordOpen(share);
     res.cookie(seenCookie(share), '1', { httpOnly: true, secure: ctx.config.production, sameSite: 'lax', path: '/', maxAge: SEEN_MS });
   }
 
@@ -381,7 +386,7 @@ export function publicRoutes(ctx, { publicDir }) {
   pageRouter.get('/:token', (req, res) => {
     const share = findShare(req, res, refusePage);
     if (!share) return;
-    res.type('html').send(isNote(share) ? pagesFor(req).note : pagesFor(req).list);
+    res.type('html').send(isNote(share) ? pagesFor(req).note : isExpense(share) ? pagesFor(req).expense : pagesFor(req).list);
   });
   // Toute autre adresse sous /p/ : même réponse qu'un lien inconnu
   pageRouter.use((req, res) => {
@@ -403,6 +408,12 @@ export function publicRoutes(ctx, { publicDir }) {
       countOpen(req, res, share);
       return res.json(publicNoteView(share, req.params.token));
     }
+    if (isExpense(share)) {
+      const group = ctx.expenses.publicView(share.group_id);
+      if (!group) return refuseJson(res, 404);
+      countOpen(req, res, share);
+      return res.json({ group, expiresAt: share.expires_at });
+    }
     const list = q.list.get(share.list_id);
     // Liste d'envies : un visiteur voit l'état des réservations ; le
     // bénéficiaire reconnu par sa session, jamais (réponse de la lecture
@@ -423,7 +434,7 @@ export function publicRoutes(ctx, { publicDir }) {
     return (req, res) => {
       const share = findShare(req, res, refuseJson);
       if (!share) return;
-      if (isNote(share)) return refuseJson(res, 404); // une note n'a pas de souhaits
+      if (isNote(share) || isExpense(share)) return refuseJson(res, 404); // ni une note ni un groupe n'ont de souhaits
       if (!hasAccess(req, share)) return res.status(401).json({ error: req.t(PASSWORD_REQUIRED), passwordRequired: true });
       const list = q.list.get(share.list_id);
       if (!isWishList(list) || isBeneficiary(req, list)) return refuseJson(res, 404);
@@ -487,9 +498,9 @@ export function publicRoutes(ctx, { publicDir }) {
     const still = lookup(req.params.token);
     if (!ok || !still || still.password_hash !== share.password_hash) {
       // (un lien de note a ses propres événements, note_link_…)
-      audit(isNote(share) ? 'note_link_password_refused' : 'public_link_password_refused', { share: share.id, ip: req.ip });
+      audit(`${eventPrefix(share)}_password_refused`, { share: share.id, ip: req.ip });
       if (passwordLimiter.isBlocked(keys)) {
-        audit(isNote(share) ? 'note_link_entry_blocked' : 'public_link_entry_blocked', { share: share.id, ip: req.ip });
+        audit(`${eventPrefix(share)}_entry_blocked`, { share: share.id, ip: req.ip });
         return res.status(429).json({ error: req.t(TOO_MANY), blocked: true });
       }
       return res.status(401).json({ error: req.t(WRONG_PASSWORD) });
@@ -506,7 +517,7 @@ export function publicRoutes(ctx, { publicDir }) {
       path: `/api/public/${req.params.token}`,
       maxAge: access.maxAge,
     });
-    audit(isNote(share) ? 'note_link_opened' : 'public_link_opened', { share: share.id, ip: req.ip });
+    audit(`${eventPrefix(share)}_opened`, { share: share.id, ip: req.ip });
     res.json({ ok: true });
   });
 
@@ -515,6 +526,7 @@ export function publicRoutes(ctx, { publicDir }) {
     if (!share) return;
     if (!hasAccess(req, share)) return res.status(401).json({ error: req.t(PASSWORD_REQUIRED), passwordRequired: true });
     const itemId = String(req.params.itemId).toLowerCase();
+    if (isExpense(share)) return res.status(404).json({ error: req.t('liens.public.photoIntrouvable') }); // un groupe n'a pas de photo
     // Photo jointe à une note : de CETTE note seulement
     if (isNote(share)) {
       const photo = q.notePhoto.get(itemId, share.note_id);

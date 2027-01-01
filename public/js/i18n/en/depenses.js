@@ -147,4 +147,11 @@ export default {
   'depenses.quitter.texte': 'The group disappears from your screens. Your expenses stay in it, under your first name.',
   'depenses.quitter.fait': 'You left the group',
   'depenses.partager': 'Share with an account',
+  'depenses.lien.titre': 'Public link',
+  'depenses.lien': 'Public link',
+  'depenses.lien.actif': 'A public link is active for this group.',
+  'depenses.lien.intro': 'Each link shows the group read only, without an account. Stopping one link leaves the others working.',
+  'depenses.lien.nouveau.texte': 'The link will show the group read only, without an account. Give it a name to recognize it.',
+  'depenses.lien.motDePasse.retirer.texte': 'Anyone with the link will be able to see the group.',
+  'depenses.lien.sansMotDePasse': 'Anyone with this link can see the group.',
 };

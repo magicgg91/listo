@@ -73,5 +73,17 @@ export default {
         ] },
       ],
     },
+    {
+      id: 'depenses-lien',
+      title: 'Lien public d\'un groupe',
+      blocks: [
+        'Pour montrer un groupe à une personne sans compte (Paul, par exemple), le propriétaire crée un lien public : « Réglages du groupe », section « Lien public ». Comme pour une liste ou une note : un nom, une durée, un mot de passe facultatif, et 5 liens au plus.',
+        { ul: [
+          'Le lien montre le groupe en lecture seule : le total, les soldes, « Pour tout régler » (sans bouton) et les dépenses et remboursements, jour par jour. Jamais qui a ajouté quoi, ni les comptes ou leurs droits.',
+          'Le lien s\'arrête seul à la fin de sa durée. Il ne mène plus à rien quand le groupe est dans la corbeille, et remarche s\'il est restauré à temps.',
+          'Un compte invité ne crée pas de lien public.',
+        ] },
+      ],
+    },
   ],
 };

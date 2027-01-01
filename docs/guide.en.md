@@ -147,6 +147,7 @@ The complete Listo manual, the same as the app's “Help” page (Settings › �
 - [8.3 Adding an expense](#depenses-ajouter)
 - [8.4 Balances and repayments](#depenses-soldes)
 - [8.5 Share a group](#depenses-partager)
+- [8.6 A group's public link](#depenses-lien)
 
 </details>
 
@@ -1734,6 +1735,16 @@ The owner shares a group with other Listo accounts: the group's ⋮ menu, “Sha
 - “Can edit”: all expenses, repayments and people without an account. “Contributor”: add expenses and repayments, edit their own. “Read only”: view, without changing anything.
 - Only the owner shares, changes access, renames or deletes the group. A guest account does not share its groups: the Admin does it for them.
 - “Leave group” (⋮ menu or settings): the group disappears from your screens; your expenses stay in it, under your first name. A person whose balance is not zero cannot leave or be removed: first settle what they owe or what they are owed.
+
+<a id="depenses-lien"></a>
+
+### 8.6 A group's public link
+
+To show a group to someone without an account (Paul, for example), the owner creates a public link: “Group settings”, “Public link” section. As for a list or a note: a name, a duration, an optional password, and 5 links at most.
+
+- The link shows the group read only: the total, the balances, “To settle up” (without a button) and the expenses and repayments, day by day. Never who added what, nor the accounts or their access.
+- The link stops by itself at the end of its duration. It leads nowhere while the group is in the trash, and works again if it is restored in time.
+- A guest account does not create public links.
 
 <a id="roles"></a>
 

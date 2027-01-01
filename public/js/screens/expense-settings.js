@@ -8,8 +8,9 @@
 // « Ajouter une personne sans compte ». « Supprimer le groupe »
 // (propriétaire). Devise d'un groupe qui a déjà des dépenses : un message
 // court quand on la touche. « Partager avec un compte » (propriétaire, jamais
-// un invité) ouvre la feuille des personnes (share-panel.js) ; « Quitter le
-// groupe » pour les autres membres. Le lien public arrive avec la partie 6.
+// un invité) ouvre la feuille des personnes (share-panel.js) ; « Lien
+// public » ouvre celle des liens (share.js) ; « Quitter le groupe » pour les
+// autres membres.
 
 import { h, icon, iconButton, avatar, replace } from '../dom.js';
 import { navigate, goParent, backLabelNow } from '../router.js';
@@ -23,7 +24,7 @@ import {
   mayShareGroup, askLeaveGroup,
 } from './expense-parts.js';
 import { topbar } from './settings.js';
-import { openExpenseShare } from './share-panel.js';
+import { openExpenseShare, openExpenseLinks, expenseLinkSummary } from './share-panel.js';
 
 // Ligne « Nom » ou « Devise » : le libellé au-dessus de la valeur
 function valueRow(label, value, { iconName, onClick }) {
@@ -47,7 +48,7 @@ export function renderExpenseSettings(groupId, onLeave) {
       return;
     }
     const rights = myExpenseRights(group);
-    const key = JSON.stringify([group.name, group.currency, group.access, group.people, group.members, currencyLocked(group)]);
+    const key = JSON.stringify([group.name, group.currency, group.access, group.people, group.members, group.publicLink ?? null, currencyLocked(group)]);
     if (key === drawn) return;
     drawn = key;
     replace(scroll,
@@ -67,12 +68,20 @@ export function renderExpenseSettings(groupId, onLeave) {
           ? h('button', { class: 'row exp-person', type: 'button', onClick: () => openPersonSheet(groupId, person.id) }, inner, icon('chev-r'))
           : h('div', { class: 'row exp-person' }, inner);
       })),
-      rights.people ? h('div', { class: 'kset__danger' },
-        h('button', { class: 'btn btn--secondary btn--block', type: 'button', disabled: group.people.length >= PEOPLE_MAX, onClick: () => openPersonSheet(groupId) },
-          icon('user', 'icon--sm'), t('depenses.personne.ajouter'))) : null,
       mayShareGroup(group) ? h('div', { class: 'kset__danger' },
         h('button', { class: 'btn btn--secondary btn--block', type: 'button', 'aria-haspopup': 'dialog', onClick: () => openExpenseShare(groupId) },
           icon('users', 'icon--sm'), t('depenses.partager'))) : null,
+      rights.people ? h('div', { class: 'kset__danger' },
+        h('button', { class: 'btn btn--secondary btn--block', type: 'button', disabled: group.people.length >= PEOPLE_MAX, onClick: () => openPersonSheet(groupId) },
+          icon('user', 'icon--sm'), t('depenses.personne.ajouter'))) : null,
+      mayShareGroup(group) ? [
+        h('h2', { class: 'section-title' }, t('depenses.lien.titre')),
+        h('div', { class: 'group' },
+          h('button', { class: 'row exp-link', type: 'button', 'aria-haspopup': 'dialog', onClick: () => openExpenseLinks(groupId) },
+            h('span', { class: 'row__icon', 'aria-hidden': 'true' }, icon('link')),
+            h('span', { class: 'row__body' }, h('span', { class: 'row__title' }, t('depenses.lien')), h('span', { class: 'row__sub' }, expenseLinkSummary(group))),
+            icon('chev-r'))),
+      ] : null,
       rights.leave ? h('div', { class: 'kset__danger' },
         h('button', { class: 'btn btn--danger btn--block', type: 'button', onClick: () => askLeaveGroup(group, () => navigate('expenses', {}, { replace: true })) },
           icon('logout', 'icon--sm'), t('depenses.quitter'))) : null,

@@ -147,6 +147,7 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 - [8.3 Ajouter une dépense](#depenses-ajouter)
 - [8.4 Soldes et remboursements](#depenses-soldes)
 - [8.5 Partager un groupe](#depenses-partager)
+- [8.6 Lien public d'un groupe](#depenses-lien)
 
 </details>
 
@@ -1734,6 +1735,16 @@ Le propriétaire partage un groupe avec d'autres comptes de Listo : menu ⋮ du 
 - « Peut modifier » : toutes les dépenses, les remboursements et les personnes sans compte. « Contributeur » : ajouter des dépenses et des remboursements, modifier les siens. « Lecture seule » : voir, sans rien changer.
 - Seul le propriétaire partage, change les droits, renomme ou supprime le groupe. Un compte invité ne partage pas ses groupes : l'Admin le fait pour lui.
 - « Quitter le groupe » (menu ⋮ ou réglages) : le groupe disparaît de vos écrans ; vos dépenses y restent, sous votre prénom. Une personne dont le solde n'est pas nul ne peut pas partir ni être retirée : réglez d'abord ce qu'elle doit ou ce qu'on lui doit.
+
+<a id="depenses-lien"></a>
+
+### 8.6 Lien public d'un groupe
+
+Pour montrer un groupe à une personne sans compte (Paul, par exemple), le propriétaire crée un lien public : « Réglages du groupe », section « Lien public ». Comme pour une liste ou une note : un nom, une durée, un mot de passe facultatif, et 5 liens au plus.
+
+- Le lien montre le groupe en lecture seule : le total, les soldes, « Pour tout régler » (sans bouton) et les dépenses et remboursements, jour par jour. Jamais qui a ajouté quoi, ni les comptes ou leurs droits.
+- Le lien s'arrête seul à la fin de sa durée. Il ne mène plus à rien quand le groupe est dans la corbeille, et remarche s'il est restauré à temps.
+- Un compte invité ne crée pas de lien public.
 
 <a id="roles"></a>
 

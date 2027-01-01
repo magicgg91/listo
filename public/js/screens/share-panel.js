@@ -52,7 +52,7 @@ import { openSheet, toast } from '../ui.js';
 import { isWishList } from '../list-types.js';
 import { isNoteOwner } from '../store.js';
 import { noteTitle } from '../notes.js';
-import { linkPart, noteLinkPart, knownLinks } from './share.js';
+import { linkPart, noteLinkPart, expenseLinkPart, knownLinks } from './share.js';
 import { peoplePicker, roleLegend } from './share-picker.js';
 import { peopleSummary, linkSummary, membersChanged, linkExpired } from '../sharing.js';
 import { mayShareOwn } from '../access.js';
@@ -160,6 +160,8 @@ function expenseSubject(groupId) {
     project: true,
     expense: true,
     url: `/api/expense-groups/${encodeURIComponent(groupId)}/members`,
+    link: (group, close) => expenseLinkPart(group, close),
+    linkKey: `expense:${groupId}`,
     sheetTitle: (group) => t('partage.projet.titre', { name: group.name }),
     intro: () => null,
     level: (person) => t(ROLE_TEXTS[person.role] ?? ROLE_TEXTS.reader),
@@ -173,6 +175,17 @@ export function openExpenseShare(groupId) {
   if (!item || !subject.owner(item) || !sharesOwn()) return null;
   return openPeopleSheet(subject);
 }
+
+// Groupe de dépenses : la feuille de ses liens publics (propriétaire, jamais un invité)
+export function openExpenseLinks(groupId) {
+  const subject = expenseSubject(groupId);
+  const item = subject.current();
+  if (!item || !subject.owner(item) || !sharesOwn()) return null;
+  return openLinkSheet(subject);
+}
+
+// Résumé des liens publics d'un groupe (« Aucun lien », « Lien actif · expire dans 6 jours »…)
+export const expenseLinkSummary = (group) => linkSummary(group.publicLink ?? null).text;
 
 // Le compte connecté peut-il partager ce qu'il possède ? Jamais un invité
 // (docs/cadrage-comptes.md) : propriétaire invité, « Personnes » en lecture

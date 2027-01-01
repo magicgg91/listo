@@ -198,10 +198,10 @@ export function createFeatures(db) {
   const expensesOn = (userId) => expensesRefusal(userId) === null;
 
   // Le propriétaire d'un lien public peut-il (encore) en avoir un ? kind :
-  // 'lists' (lien d'une liste) ou 'notes' (lien d'une note). Renvoie null
+  // 'lists' (lien d'une liste), 'notes' (lien d'une note) ou 'expenses' (lien d'un groupe de dépenses). Renvoie null
   // s'il le peut, sinon { status, key } : la réponse des contrôles
   // habituels (compte désactivé : celle d'une session fermée ; invité :
-  // « ne partage jamais » ; listes non utilisées ; notes non autorisées).
+  // « ne partage jamais » ; listes non utilisées ; notes ou dépenses non autorisées).
   // Une seule lecture de sa ligne (par son numéro). Sert deux fois :
   // - à la création du lien, APRÈS le calcul du mot de passe (qui laisse
   //   la main) : l'Admin a pu faire de lui un invité, lui retirer Notes ou
@@ -215,6 +215,7 @@ export function createFeatures(db) {
     if (!row || row.active !== 1) return { status: 401, key: 'comptes.connexionRequise' };
     if (!mayShareOwn(accountRole(row))) return { status: 403, key: 'ops.invitePartageInterdit' };
     if (kind === 'notes') return allowedFromRow(row).notes ? null : { status: 403, key: NOTES_NOT_ALLOWED };
+    if (kind === 'expenses') return allowedFromRow(row).expenses ? null : { status: 403, key: EXPENSES_NOT_ALLOWED };
     const refusal = listsRefusalOf(row);
     return refusal ? { status: 403, key: refusal } : null;
   }

@@ -11,6 +11,7 @@ export default {
   'liens.introuvable': 'Link not found.',
   'liens.nomInvalide': 'Invalid link name: 40 characters at most.',
   // Liens publics d'une note (server/routes/notes.js)
+  'liens.plafondGroupe': 'This group already has {max} links: stop one to create another.',
   'liens.plafondNote': 'This note already has {max} links: stop one to create another.',
   'liens.sansMotDePasse': 'This link has no password.',
   'liens.arrete': 'This link has just been stopped.',

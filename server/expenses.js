@@ -25,7 +25,7 @@ import {
   expenseRights, cleanGroupName, cleanPersonName, isCurrency, nameKey,
   mayEditEntry, EXPENSE_ACCESS,
 } from '../public/js/expenses.js';
-import { readExpense, expenseProblem, readRepayment, repaymentProblem, balances } from '../public/js/expense-calc.js';
+import { readExpense, expenseProblem, readRepayment, repaymentProblem, balances, transfers, expenseShares } from '../public/js/expense-calc.js';
 import { createFeatures } from './features.js';
 import { createDirectory } from './directory.js';
 import { accountRole, mayShareOwn } from '../public/js/access.js';
@@ -83,6 +83,7 @@ export function createExpenseService(ctx, { OpError }) {
     // la synchronisation de ceux qui le voient
     bump: db.prepare('UPDATE expense_groups SET version = version + 1, updated_at = :now, updated_by = :by, changed_at = :now WHERE id = :id'),
     trash: db.prepare('UPDATE expense_groups SET deleted_at = :now, deleted_by = :by, version = version + 1, updated_at = :now, updated_by = :by, changed_at = :now WHERE id = :id'),
+    touch: db.prepare('UPDATE expense_groups SET changed_at = ? WHERE id = ?'),
     untrash: db.prepare('UPDATE expense_groups SET deleted_at = NULL, deleted_by = NULL, changed_at = ? WHERE id = ?'),
     erase: db.prepare('DELETE FROM expense_groups WHERE id = ?'),
     // Personnes
@@ -311,6 +312,8 @@ export function createExpenseService(ctx, { OpError }) {
       members: membersOf(row, names),
       expenses: expensesOf(row, names),
       repayments: repaymentsOf(row, names),
+      // Liens publics actifs (propriétaire seulement) : { count, expiresAt, until } ou null
+      ...(role === 'owner' && ctx.expenseShares ? { publicLink: ctx.expenseShares.badgeFor(row.id) } : {}),
       createdAt: row.created_at,
       updatedAt: row.updated_at,
       updatedBy: by,
@@ -704,5 +707,57 @@ export function createExpenseService(ctx, { OpError }) {
     return {};
   }
 
-  return { handlers, syncFor, flushNotify, clearNotify, groupFor, describe, purgeDeleted, setMembers, leaveGroup, countExpenses: (id) => q.countExpenses.get(id) };
+  // Lien public créé, changé ou arrêté : le groupe revient dans la
+  // synchronisation de son propriétaire (badge « lien »), sans nouveauté
+  function touchForOwner(row) {
+    q.touch.run(nowIso(), row.id);
+    ctx.events?.notifyExpenses?.([row.owner_id]);
+  }
+
+  // --- Lien public : ce que voit un visiteur (server/routes/public.js) ---
+  // Construit champ par champ : le nom et la devise du groupe, les
+  // personnes (un numéro d'ordre et le nom affiché, jamais un identifiant
+  // ni un compte), les soldes, les virements proposés, les dépenses (titre,
+  // date, montant, qui a payé, pour qui) et les remboursements. Jamais les
+  // membres, les droits, qui a ajouté ou modifié quoi, ni le propriétaire.
+  function publicView(groupId) {
+    const row = q.row.get(groupId);
+    if (!row || row.deleted_at) return null;
+    const people = q.people.all(row.id);
+    const ref = new Map(people.map((person, index) => [person.id, index + 1]));
+    const expenses = expensesOf(row, null);
+    const repayments = repaymentsOf(row, null);
+    const calc = { people: people.map((p) => ({ id: p.id, position: p.position })), expenses, repayments };
+    const money = balances(calc);
+    return {
+      name: row.name,
+      currency: row.currency,
+      people: people.map((person) => ({ ref: ref.get(person.id), name: shownName(person), account: person.user_id !== null })),
+      balances: people.map((person) => ({ person: ref.get(person.id), amount: money.get(person.id) ?? 0 })),
+      transfers: transfers(money, calc.people).map((t) => ({ from: ref.get(t.from), to: ref.get(t.to), amount: t.amount })),
+      expenses: expenses.map((e) => ({
+        title: e.title,
+        date: e.date,
+        total: e.total,
+        paid: e.paid.map((p) => ({ person: ref.get(p.personId), amount: p.amount })),
+        shares: expenseSharesOf(e, calc.people).map(([personId, amount]) => ({ person: ref.get(personId), amount })),
+      })),
+      repayments: repayments.map((r) => ({ from: ref.get(r.from), to: ref.get(r.to), amount: r.amount, date: r.date })),
+    };
+  }
+  // Part de chacun d'une dépense (montant), dans l'ordre des personnes, sans les parts nulles
+  const expenseSharesOf = (expense, people) => [...expenseShares(expense, people)].filter(([, amount]) => amount > 0);
+
+  // Groupe du propriétaire, hors corbeille, pour ses liens publics ; sinon null
+  function ownedGroup(user, groupId) {
+    try {
+      const { row, role } = groupFor(user, groupId);
+      return role === 'owner' ? row : null;
+    } catch (err) {
+      if (err instanceof OpError) return null;
+      throw err;
+    }
+  }
+
+  return { handlers, syncFor, flushNotify, clearNotify, groupFor, describe, purgeDeleted, setMembers, leaveGroup, touchForOwner, publicView, ownedGroup, countExpenses: (id) => q.countExpenses.get(id) };
 }

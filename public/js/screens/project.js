@@ -48,7 +48,7 @@
 
 import { h, icon, iconButton, asMenuButton, avatar, replace } from '../dom.js';
 import { navigate, goParent, backLabelNow, pathFor } from '../router.js';
-import { namesList, dueDateLabel, todayKey } from '../format.js';
+import { namesList, dueDateLabel, todayKey, compactDateLabel } from '../format.js';
 import { nowTime, timeLabel } from '../due-time.js';
 import { app, onDataChange, refreshData, isDesktop } from '../app.js';
 import { mayShareOwn } from '../access.js';
@@ -391,7 +391,13 @@ export function cardDue(card, project) {
   const when = time ? t('format.echeance.jourHeure', { day, time }) : day;
   const spoken = time ? t('format.jourAHeure', { day: spokenDay, time }) : spokenDay;
   const label = { done: 'projets.echeance.lu.fait', late: 'projets.echeance.lu.retard' }[state] ?? 'projets.echeance.lu';
-  return { state, icon: { done: 'check', late: 'alert' }[state] ?? 'calendar', when, label: t(label, { when: spoken }) };
+  // Face de la carte (maquette fait-court, 1er janvier 2027) : une seule
+  // forme, à venir, en retard ou faite : le signe (l'icône), la date courte,
+  // l'heure ; jamais de mot « Fait » (la coche ET le fond vert le disent,
+  // le texte lu aussi)
+  const shortDay = card.dueDate === today ? day : compactDateLabel(card.dueDate, today);
+  const face = time ? t('format.echeance.jourHeure', { day: shortDay, time }) : shortDay;
+  return { state, icon: { done: 'check', late: 'alert' }[state] ?? 'calendar', when, face, label: t(label, { when: spoken }) };
 }
 
 // Priorité d'une carte (option du projet allumée)
@@ -440,7 +446,7 @@ export function cardFace(card, project) {
   const meta = blocked || due || priority || marks.described || marks.tasks || subs || marks.photos || marks.files || marks.links || comments || people.length
     ? h('div', { class: 'kcard__meta', 'aria-hidden': 'true' },
       blocked ? h('span', { class: 'kblocked' }, icon('lock'), t('projets.relations.bloquee')) : null,
-      due ? h('span', { class: `due due--${due.state}` }, icon(due.icon), due.state === 'done' ? t('projets.echeance.faitLe', { when: due.when }) : due.when) : null,
+      due ? h('span', { class: `due due--${due.state}` }, icon(due.icon), h('span', { class: 'due__text' }, due.face)) : null,
       repeats ? h('span', { class: 'kcount' }, icon('repeat', 'icon--sm')) : null,
       priority ? h('span', { class: `chip kprio-chip${priority === 'high' ? ' chip--high' : ''}` }, icon(priority === 'high' ? 'arrow-up' : 'arrow-down', 'icon--xs'), t(PRIORITY_TEXTS[priority])) : null,
       marks.described ? h('span', { class: 'kcount' }, icon('menu-lines', 'icon--sm')) : null,

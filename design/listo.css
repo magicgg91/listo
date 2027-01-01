@@ -1669,8 +1669,10 @@ span.nf-task__box::after { display: none; }
    qui couvre toute la carte), étiquettes (.labels, 16.32), repères
    (.kcard__meta : échéance .due, compteurs .kcount, personnes ; 16.46).
    - .due : date ; --late : en retard (fond rouge doux, texte rouge ET
-     icône d'alerte) ; --done : fait (fond vert plein, coche ET « fait »
-     écrit) ; --today : aujourd'hui (liseré vert).
+     icône d'alerte) ; --done : fait (fond vert plein ET coche) ;
+     --today : aujourd'hui (liseré vert). Sur la face : signe, date courte,
+     heure (« 17 déc. · 7:45 ») ; .due__text finit par « … » si la carte
+     est trop étroite.
    - .kcard.is-news : point des nouveautés en haut à gauche (16.13).
    - Glisser (project-drag.js) : .kghost, la carte tenue qui suit le doigt
      (un peu tournée, avec une ombre ; sans rotation si le téléphone
@@ -1691,6 +1693,8 @@ span.nf-task__box::after { display: none; }
 .kcard > .news-badge--dot { top: 10px; left: -6px; }
 .due { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border: 2px solid transparent; border-radius: 8px; background: var(--color-neutral-soft); color: var(--color-text-2); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
 .due .icon { width: 14px; height: 14px; }
+.kcard__meta .due { max-width: 100%; min-width: 0; }
+.due__text { overflow: hidden; text-overflow: ellipsis; }
 .due--late { background: var(--color-danger-soft); color: var(--color-danger-ink); }
 .due--today { border-color: var(--color-success-ink); color: var(--color-success-ink); background: transparent; }
 .due--done { background: var(--color-success-ink); color: var(--color-surface); }

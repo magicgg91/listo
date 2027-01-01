@@ -272,7 +272,6 @@ export default {
   'projets.echeance.ajouter': 'Ajouter une échéance',
   'projets.echeance.aucune': 'Aucune échéance',
   'projets.echeance.fait': 'Fait',
-  'projets.echeance.faitLe': 'Fait · {when}',
   'projets.echeance.lu': 'Échéance {when}',
   'projets.echeance.lu.retard': 'Échéance {when}, en retard',
   'projets.echeance.lu.fait': 'Échéance {when}, fait',

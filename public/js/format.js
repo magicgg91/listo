@@ -170,6 +170,20 @@ export function dueDateLabel(key, today = todayKey()) {
   });
 }
 
+// Date courte d'une pastille de carte (maquette fait-court, 1er janvier
+// 2027) : le jour et le mois, sans le jour de la semaine (« 17 déc. ») ;
+// l'année seulement pour une date à plus de 11 mois d'aujourd'hui, dans un
+// sens ou dans l'autre (« 20 août 2025 »)
+export const COMPACT_YEAR_DAYS = 335;
+export function compactDateLabel(key, today = todayKey()) {
+  const [y, m, d] = key.split('-').map(Number);
+  const [ty, tm, td] = today.split('-').map(Number);
+  const far = Math.abs(Date.UTC(y, m - 1, d) - Date.UTC(ty, tm - 1, td)) > COMPACT_YEAR_DAYS * 86400000;
+  return formatDate(new Date(Date.UTC(y, m - 1, d)), {
+    day: 'numeric', month: 'short', ...(far ? { year: 'numeric' } : {}), timeZone: 'UTC',
+  });
+}
+
 // Pastille d'échéance d'un élément, ou null sans échéance.
 // state : 'late' (en retard), 'today', 'tomorrow', 'later', 'done' (coché :
 // sa date, en gris, jamais « en retard »)

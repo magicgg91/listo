@@ -121,16 +121,19 @@ export function peoplePicker({ me, users, members, beneficiaryId = null, note = 
     if (beneficiary && lockedBeneficiary) return lockedRow(person, person.displayName, t('partage.personnes.destinataire'));
     const box = h('span', { class: 'tick' });
     // N'utilise pas la fonction (case de l'Admin) : grisée, sauf déjà membre
-    // (une liste : un invité à qui l'Admin n'a pas ouvert les listes)
+    // (une liste : un invité à qui l'Admin n'a pas ouvert les listes). Un
+    // groupe de dépenses : la personne se coche quand même (elle était là),
+    // la mention reste dessous
     const feature = expense ? 'expenses' : project ? 'projects' : note ? 'notes' : appointment ? 'agenda' : 'lists';
     const unused = !guests.has(person.id) && person.uses?.[feature] === false;
+    const blocked = unused && !expense;
     const sub = !person.active ? t('partage.personnes.desactive')
       : unused ? t({ lists: 'partage.personnes.sansListes', notes: 'partage.personnes.sansNotes', projects: 'partage.personnes.sansProjets', agenda: 'partage.personnes.sansAgenda', expenses: 'partage.personnes.sansDepenses' }[feature])
         : beneficiary ? t('partage.personnes.destinataire') : null;
     // Un invité, dans l'annuaire de l'Admin seulement (rôle envoyé à lui seul)
     const discreet = person.role === 'guest' && person.active
       ? h('span', { class: 'discreet-tag' }, icon('eye-off'), t('partage.personnes.invite')) : null;
-    const tick = h('button', { class: 'tick-row', type: 'button', role: 'checkbox', disabled: unused, 'aria-disabled': unused ? 'true' : null },
+    const tick = h('button', { class: 'tick-row', type: 'button', role: 'checkbox', disabled: blocked, 'aria-disabled': blocked ? 'true' : null },
       box,
       avatar(person.displayName, { second: true }),
       h('span', { class: 'grow share__name' }, h('span', { class: 'row__title' }, person.displayName),
@@ -149,13 +152,13 @@ export function peoplePicker({ me, users, members, beneficiaryId = null, note = 
       if (three && access) access.hidden = !on;
     };
     tick.addEventListener('click', () => {
-      if (unused) return;
+      if (blocked) return;
       if (guests.has(person.id)) guests.delete(person.id);
       else guests.add(person.id);
       paintRow();
     });
     paintRow();
-    return h('div', { class: `share__person${three ? ' share__person--3' : ''}${unused ? ' is-off' : ''}` }, tick, access);
+    return h('div', { class: `share__person${three ? ' share__person--3' : ''}${blocked ? ' is-off' : ''}` }, tick, access);
   };
 
   const element = h('div', { class: 'share share--sheet' },

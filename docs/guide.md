@@ -1739,6 +1739,7 @@ En haut d'un groupe, à côté du total et de votre part, « Votre solde » : �
 Le propriétaire partage un groupe avec d'autres comptes de Listo : menu ⋮ du groupe, « Partager », ou « Partager avec un compte » dans « Réglages du groupe ». Cochez les personnes, choisissez le droit de chacune, puis « OK ». Il faut être en ligne.
 
 - Chaque compte ajouté devient une personne du groupe, sous son prénom, et voit le groupe, ses dépenses et les soldes.
+- Un compte marqué « N'utilise pas les dépenses » se coche quand même : il compte dans les dépenses et les soldes comme les autres, mais ne voit le groupe, ses nouveautés et ses notifications qu'une fois les dépenses activées pour lui (pour un invité, ouvertes d'abord par l'Admin).
 - « Peut modifier » : toutes les dépenses, les remboursements et les personnes sans compte. « Contributeur » : ajouter des dépenses et des remboursements, modifier les siens. « Lecture seule » : voir, sans rien changer.
 - Seul le propriétaire partage, change les droits, renomme ou supprime le groupe. Un compte invité ne partage pas ses groupes : l'Admin le fait pour lui.
 - « Quitter le groupe » (menu ⋮ ou réglages) : le groupe disparaît de vos écrans ; vos dépenses y restent, sous votre prénom. Une personne dont le solde n'est pas nul ne peut pas partir ni être retirée : réglez d'abord ce qu'elle doit ou ce qu'on lui doit.

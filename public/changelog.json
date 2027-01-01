@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 304,
+      "date": "2027-01-02",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Dépenses : un groupe se partage aussi avec une personne qui n'utilise pas les dépenses ; elle compte dans les soldes et le verra dès qu'elle les aura activées.",
+          "en": "Expenses: a group can also be shared with someone who does not use expenses; they count in the balances and will see it once they enable expenses."
+        }
+      ]
+    },
+    {
       "version": 303,
       "date": "2027-01-01",
       "items": [

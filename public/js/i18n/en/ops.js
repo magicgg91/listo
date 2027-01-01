@@ -363,7 +363,6 @@ export default {
   'ops.remboursementPersonne': 'Choose who repaid and to whom, among the people in the group.',
   'ops.remboursementMemePersonne': 'A person cannot repay themselves.',
   'ops.personneSoldeNonNul': '{name} still has a balance in this group: settle it before removing their account.',
-  'ops.personneSansDepenses': '{name} does not have expenses: the Admin allows them.',
   'ops.personneNomDejaPrisPartage': 'The group already has a person “{name}”: rename them before sharing with this account.',
   'ops.proprietaireNePeutPasQuitterGroupe': 'The owner cannot leave their group.',
 };

@@ -1739,6 +1739,7 @@ At the top of a group, next to the total and your share, “Your balance”: ‘
 The owner shares a group with other Listo accounts: the group's ⋮ menu, “Share”, or “Share with an account” in “Group settings”. Tick the people, choose each one's access, then “OK”. You need to be online.
 
 - Each account added becomes a person of the group, under their first name, and sees the group, its expenses and the balances.
+- An account marked “Does not use expenses” can still be ticked: it counts in the expenses and balances like the others, but only sees the group, its news and its notifications once expenses are enabled for it (for a guest, opened first by the Admin).
 - “Can edit”: all expenses, repayments and people without an account. “Contributor”: add expenses and repayments, edit their own. “Read only”: view, without changing anything.
 - Only the owner shares, changes access, renames or deletes the group. A guest account does not share its groups: the Admin does it for them.
 - “Leave group” (⋮ menu or settings): the group disappears from your screens; your expenses stay in it, under your first name. A person whose balance is not zero cannot leave or be removed: first settle what they owe or what they are owed.

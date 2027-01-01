@@ -706,7 +706,10 @@ export function createExpenseService(ctx, { OpError }) {
         throw new OpError(400, 'ops.utilisateurInconnu');
       }
       const name = q.user.get(id).display_name;
-      if (!features.allowedFor(id).expenses) throw new OpError(400, 'ops.personneSansDepenses', { name });
+      // Un compte qui n'utilise pas les dépenses se partage quand même (il
+      // était là) : il compte dans le groupe, mais ne le voit, ni ses
+      // nouveautés ni ses notifications, qu'une fois les dépenses ouvertes
+      // et activées pour lui (syncFor, visibleTo, expensesRefusal)
       if (nameTaken(row, name)) throw new OpError(409, 'ops.personneNomDejaPrisPartage', { name });
     }
     if (q.countPeople.get(row.id) + added.length > PEOPLE_MAX) throw new OpError(409, 'ops.personnesLimite', { max: PEOPLE_MAX });

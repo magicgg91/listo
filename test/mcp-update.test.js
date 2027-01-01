@@ -16,7 +16,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { addUser, login, databaseAt, tempDir } from './helpers.js';
-import { uuid, SECOND, PASSWORD, MARIE_PASSWORD, CALLBACK, household, connect, claude, data, raw, PROJECT_TOOL_NAMES, AGENDA_TOOL_NAMES } from './mcp-helpers.js';
+import { uuid, SECOND, PASSWORD, MARIE_PASSWORD, CALLBACK, household, connect, claude, data, raw, PROJECT_TOOL_NAMES, AGENDA_TOOL_NAMES, EXPENSE_TOOL_NAMES } from './mcp-helpers.js';
 import { TOOLS, UPDATE_MAX, UPDATES_PER_HOUR, READ_ONLY_GRANT, LIST_NOT_FOUND } from '../server/mcp-tools.js';
 import { INSTRUCTIONS } from '../server/mcp.js';
 import { SCOPES, GRANT_SCOPES, parseScope } from '../server/oauth.js';
@@ -52,7 +52,7 @@ test('deux niveaux : « Lecture seule » n\'écrit rien (appel direct refusé) ;
   separateApp(h);
   const writer = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   // Puis les outils des notes (test/mcp-notes.test.js) et des projets (test/mcp-projects.test.js)
-  const all = ['list_lists', 'read_list', ...WRITE_TOOLS, 'create_list', 'update_list', 'trash_list', 'read_item_photo', 'add_item_photo', 'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', 'read_note_photo', 'add_note_photo', ...PROJECT_TOOL_NAMES, ...AGENDA_TOOL_NAMES, 'start_photo_upload', 'set_my_reminders'];
+  const all = ['list_lists', 'read_list', ...WRITE_TOOLS, 'create_list', 'update_list', 'trash_list', 'read_item_photo', 'add_item_photo', 'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', 'read_note_photo', 'add_note_photo', ...PROJECT_TOOL_NAMES, ...AGENDA_TOOL_NAMES, ...EXPENSE_TOOL_NAMES, 'start_photo_upload', 'set_my_reminders'];
   assert.deepEqual(await names(readOnly), all, 'outils décrits à tous ; l\'écriture est refusée à l\'appel');
   assert.deepEqual(await names(writer), all);
   assert.deepEqual(TOOLS.map((tool) => tool.name), all);

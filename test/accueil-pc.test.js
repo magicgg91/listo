@@ -28,7 +28,8 @@ const code = (file) => read(file).split('\n').filter((line) => !line.trim().star
 const rowsOf = (names, wide, columns) => pcRows(pcTileSpans(names, wide, columns), columns)
   .map((row) => row.map((tile) => `${tile.name}${tile.span}`));
 const DEFAULT = fullTiles(defaultHome()); // Agenda, À offrir, Projets
-const ALL = [...HOME_TILES];
+// (toutes les tuiles montrées au départ : « Dépenses » est désactivée)
+const ALL = HOME_TILES.filter((name) => name !== 'expenses');
 
 test('ordinateur : réglages de départ, trois lignes pleines à trois colonnes', () => {
   assert.equal(PC_COLUMNS, 3);

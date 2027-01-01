@@ -22,13 +22,15 @@
 
 import fs from 'node:fs';
 import { createZipWriter } from './zip.js';
-import { translate, formatDate, formatTime, formatList, formatMoney } from '../public/js/i18n.js';
+import { translate, formatDate, formatTime, formatList, formatMoney, intlTag } from '../public/js/i18n.js';
 import { repeatSentence, appointmentRepeatText } from '../public/js/repeat.js';
 import { remindersSummary, reminderOffset, withoutTimeRules } from '../public/js/reminders.js';
 import { lastDate, occurrenceCount, stepOf, plusDays } from '../public/js/appointments.js';
 import { RELATION_TYPES } from '../public/js/projects.js';
 import { laneStoreOf } from '../public/js/sorting.js';
 import { laneOf } from '../public/js/aisles.js';
+import { expenseShares, balances, transfers, groupTotals, formatAmount } from '../public/js/expense-calc.js';
+import { currencyDigits, peopleInOrder } from '../public/js/expenses.js';
 
 export const EXPORT_FORMAT = 'listo-export';
 export const EXPORT_VERSION = 1;
@@ -127,8 +129,12 @@ export function collectExport(ctx, user) {
   const comments = (sync.comments ?? []).filter((c) => alive(c) && keptCards.has(c.cardId));
   const appointmentIds = new Set(sync.appointmentIds ?? []);
   const appointments = (sync.appointments ?? []).filter((a) => alive(a) && appointmentIds.has(a.id));
+  // Groupes de dépenses (partie 10 du cadrage des dépenses) : rien quand le
+  // compte ne les utilise pas (la synchronisation n'en donne alors aucun)
+  const expenseGroupIds = new Set(sync.expenseGroupIds ?? []);
+  const expenseGroups = used.expenses ? (sync.expenseGroups ?? []).filter((g) => alive(g) && expenseGroupIds.has(g.id)) : [];
   return {
-    lists, items, notes, projects, cards, comments, appointments,
+    lists, items, notes, projects, cards, comments, appointments, expenseGroups,
     stores: sync.stores ?? [],
     aisles: sync.aisles ?? [],
     labels: sync.labels ?? [],
@@ -207,6 +213,7 @@ export function exportSummary(ctx, user) {
     projects: data.projects.length,
     cards: data.cards.length,
     appointments: data.appointments.length,
+    expenseGroups: data.expenseGroups.length,
     photos: photos.items.size + photos.cards.size + photos.notes.size,
     itemPhotos: photos.items.size,
     cardPhotos: photos.cards.size,
@@ -221,6 +228,7 @@ export function exportSummary(ctx, user) {
       notes: !!data.features.notes,
       projects: !!data.features.projects,
       agenda: !!data.features.deadlines,
+      expenses: !!data.features.expenses,
     },
   };
 }
@@ -248,6 +256,7 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
     projects: say('export.dossier.projets'),
     photos: say('export.dossier.photos'),
     files: say('export.dossier.fichiers'),
+    expenses: say('export.dossier.depenses'),
   };
   const agendaName = say('export.fichier.agenda');
 
@@ -691,6 +700,84 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
     plan.push({ name: `${agendaName}.ics`, text: appointmentsIcs(appointments, now) });
   }
 
+  // --- Dépenses à partager : un fichier par groupe (soldes, « Pour tout
+  // régler », dépenses, remboursements) ; dans listo.json, les montants en
+  // plus petites unités de la devise (currencyDigits : les décimales) et
+  // les personnes par un identifiant propre au groupe, jamais un numéro de
+  // compte ---
+  const expensesJson = [];
+  for (const group of [...data.expenseGroups].sort((a, b) => a.name.localeCompare(b.name, locale))) {
+    const mdPath = pathOf(dirs.expenses, safeName(group.name, untitled), '.md');
+    const money = (units) => formatAmount(units, group.currency, intlTag(locale));
+    const people = peopleInOrder(group);
+    const personName = new Map(people.map((p) => [p.id, p.name]));
+    const who = (id) => personName.get(id) ?? '?';
+    const rank = new Map(people.map((p, index) => [p.id, index]));
+    const inOrder = (entries) => [...entries].sort((a, b) => (rank.get(a.personId) ?? 0) - (rank.get(b.personId) ?? 0));
+    const name = nameIn(group.members);
+    const map = balances(group);
+    const md = [`# ${oneLine(group.name)}`, '', ...paragraphs(sharingLines(group.members))];
+    md.push(`- ${say('export.md.depenses.devise', { currency: group.currency })}`);
+    md.push(`- ${say('export.md.depenses.total', { amount: money(groupTotals(group).total) })}`, '');
+    md.push(`## ${say('export.md.depenses.soldes')}`, '');
+    for (const person of people) {
+      const units = map.get(person.id) ?? 0;
+      const key = units > 0 ? 'export.md.depenses.solde.plus' : units < 0 ? 'export.md.depenses.solde.moins' : 'export.md.depenses.solde.zero';
+      md.push(`- ${say(key, { name: oneLine(person.name), amount: money(Math.abs(units)) })}`);
+    }
+    md.push('', `## ${say('export.md.depenses.regler')}`, '');
+    const settle = transfers(map, group.people);
+    if (!settle.length) md.push(say('export.md.depenses.aJour'));
+    for (const tr of settle) md.push(`- ${say('export.md.depenses.virement', { from: oneLine(who(tr.from)), to: oneLine(who(tr.to)), amount: money(tr.amount) })}`);
+    md.push('', `## ${say('export.md.depenses.liste')}`, '');
+    if (!group.expenses.length) md.push(say('export.md.depenses.aucune'));
+    for (const expense of group.expenses) {
+      const shares = expenseShares(expense, group.people);
+      const payers = f.list(inOrder(expense.paid).map((p) => (expense.paid.length > 1 ? say('export.md.depenses.avecMontant', { name: oneLine(who(p.personId)), amount: money(p.amount) }) : oneLine(who(p.personId)))));
+      md.push(`- ${say('export.md.depenses.depense', { date: f.day(expense.date), title: oneLine(expense.title), amount: money(expense.total), payers })}`);
+      md.push(`  - ${say('export.md.depenses.pourQui', { people: f.list(inOrder(expense.shares).map((s) => say('export.md.depenses.avecMontant', { name: oneLine(who(s.personId)), amount: money(shares.get(s.personId) ?? 0) }))) })}`);
+    }
+    if (group.repayments.length) {
+      md.push('', `## ${say('export.md.depenses.remboursements')}`, '');
+      for (const r of group.repayments) md.push(`- ${say('export.md.depenses.remboursement', { date: f.day(r.date), from: oneLine(who(r.from)), to: oneLine(who(r.to)), amount: money(r.amount) })}`);
+    }
+    plan.push({ name: mdPath, text: `${md.join('\n').trimEnd()}\n` });
+    expensesJson.push({
+      id: group.id,
+      name: group.name,
+      currency: group.currency,
+      currencyDigits: currencyDigits(group.currency),
+      owner: ownerOf(group.members),
+      role: group.access ?? null,
+      sharedWith: peopleJson(group.members),
+      people: people.map((p) => ({ id: p.id, name: p.name, isMe: p.userId === user.id, hasAccount: p.userId !== null })),
+      expenses: group.expenses.map((e) => ({
+        id: e.id,
+        title: e.title,
+        date: e.date,
+        total: e.total,
+        split: e.split,
+        paid: e.paid.map((p) => ({ person: p.personId, amount: p.amount })),
+        shares: e.shares.map((x) => ({ person: x.personId, value: x.value })),
+        addedBy: e.createdByName ?? name(e.createdBy),
+        createdAt: e.createdAt ?? null,
+        updatedBy: e.updatedByName ?? name(e.updatedBy),
+        updatedAt: e.updatedAt ?? null,
+      })),
+      repayments: group.repayments.map((r) => ({
+        id: r.id,
+        from: r.from,
+        to: r.to,
+        amount: r.amount,
+        date: r.date,
+        addedBy: r.createdByName ?? name(r.createdBy),
+        createdAt: r.createdAt ?? null,
+      })),
+      createdAt: group.createdAt ?? null,
+      updatedAt: group.updatedAt ?? null,
+    });
+  }
+
   // --- Version complète et LISEZMOI ---
   const json = {
     format: EXPORT_FORMAT,
@@ -711,6 +798,7 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
     notes: notesJson,
     projects: projectsJson,
     agenda: agendaJson,
+    expenses: expensesJson,
   };
   plan.push({ name: 'listo.json', text: `${JSON.stringify(json, null, 2)}\n` });
   plan.push({
@@ -724,6 +812,7 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
       agenda: agendaName,
       photos: `${dirs.photos}/`,
       files: `${dirs.files}/`,
+      expenses: `${dirs.expenses}/`,
     }).replace(/\n/g, '\r\n'), // lisible aussi par le Bloc-notes de Windows
   });
   // LISEZMOI en tête, puis le reste dans l'ordre de fabrication

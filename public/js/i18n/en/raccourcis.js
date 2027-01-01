@@ -61,4 +61,6 @@ export default {
   // Agenda (step 2)
   'raccourcis.agenda': 'Agenda',
   'raccourcis.agenda.nouveau': 'New appointment',
+  'raccourcis.depenses': 'Expenses',
+  'raccourcis.depenses.nouvelle': 'New expense',
 };

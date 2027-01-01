@@ -32,6 +32,10 @@ export default {
   'lienpublic.sansExpiration': 'This link has no expiration date',
 
   // Page publique d'une note (étape 3 des notes)
+  'lienpublic.depenses.reseau': 'Expenses unavailable',
+  'lienpublic.depenses.protegee': 'Protected expenses',
+  'lienpublic.depenses.nombre': 'Expenses',
+  'lienpublic.depenses.vide': 'No expenses yet.',
   'lienpublic.note.protegee': 'Protected note',
   'lienpublic.note.reseau': 'Note unavailable',
   'lienpublic.note.sansTitre': 'Untitled note',

@@ -30,21 +30,24 @@
 //   nofollow"). Même saisie du mot de passe, même page « Lien expiré ou
 //   inexistant ».
 
-import { h, icon, replace, passwordInput } from './dom.js';
+import { h, icon, replace, passwordInput, avatar } from './dom.js';
 import { codeCopy } from './code-copy.js';
 import { prepareAnnouncer, announce as speak } from './announce.js';
 import { dateTimeLabel, dueChip, priorityChip, todayKey, publicItemDetails } from './format.js';
 import { itemWords, wordKind, byKind, countItems, doneZoneWords } from './words.js';
 import { typeLabel, typeIcon, isWishList } from './list-types.js';
 import { cleanLink, formatPrice } from './wishes.js';
-import { setLocale, loadLocale, setCurrency, resolveLocale, t, formatTime, lowerFirst, priceIcon } from './i18n.js';
+import { setLocale, loadLocale, setCurrency, resolveLocale, t, formatTime, lowerFirst, priceIcon, getLocale, intlTag, formatDate } from './i18n.js';
 import { repeatChip, repeatSentence } from './repeat.js';
 import { noteTitle } from './notes.js';
 import { renderNoteText } from './note-format.js';
+import { formatAmount } from './expense-calc.js';
 
 const root = document.getElementById('app');
 // Page d'une note (lien-note.html) ou d'une liste (lien-public.html)
 const isNotePage = root.dataset.kind === 'note';
+// … ou d'un groupe de dépenses (lien-depenses.html)
+const isExpensePage = root.dataset.kind === 'expense';
 prepareAnnouncer();
 const token = location.pathname.split('/')[2] ?? '';
 const apiUrl = (path = '') => `/api/public/${encodeURIComponent(token)}${path}`;
@@ -75,7 +78,7 @@ function message(iconName, title, text) {
 }
 
 const showInvalid = () => message('link-off', t('lienpublic.invalide'), t('lienpublic.invalide.texte'));
-const showNetwork = () => message('cloud-off', isNotePage ? t('lienpublic.note.reseau') : t('lienpublic.reseau'), t('lienpublic.reseau.texte'));
+const showNetwork = () => message('cloud-off', isNotePage ? t('lienpublic.note.reseau') : isExpensePage ? t('lienpublic.depenses.reseau') : t('lienpublic.reseau'), t('lienpublic.reseau.texte'));
 
 // Charge la liste (une requête) et affiche le résultat
 async function load() {
@@ -88,7 +91,7 @@ async function load() {
   }
   if (res.status === 200) {
     const data = await res.json();
-    return data.note ? showNote(data) : showList(data);
+    return data.note ? showNote(data) : data.group ? showExpenses(data) : showList(data);
   }
   if (res.status === 401) return showGate();
   if (res.status === 429) return message('clock', t('lienpublic.tropEssais'), tooMany());
@@ -154,7 +157,7 @@ function showGate() {
   replace(root, h('div', { class: 'gate' },
     h('div', { class: 'gate__head' },
       h('span', { class: 'empty__icon' }, icon('lock', 'icon--lg')),
-      h('h1', { class: 'empty__title' }, isNotePage ? t('lienpublic.note.protegee') : t('lienpublic.protegee')),
+      h('h1', { class: 'empty__title' }, isNotePage ? t('lienpublic.note.protegee') : isExpensePage ? t('lienpublic.depenses.protegee') : t('lienpublic.protegee')),
       h('p', { class: 'empty__text' }, t('lienpublic.protegee.texte'))),
     form));
   // Pas de curseur automatique : le clavier s'ouvre quand on touche le champ
@@ -255,6 +258,94 @@ function showNote({ note, expiresAt }) {
       refresh),
     h('div', { class: 'scroll scroll--flat' }, h('div', { class: 'note-edit' }, body)),
     notePhotos(note.photos ?? [], title),
+    h('footer', { class: 'public-foot' }, icon('clock', 'icon--sm'),
+      expiresAt ? t('lienpublic.expire', { date: dateTimeLabel(expiresAt) }) : t('lienpublic.sansExpiration'))));
+}
+
+// --- Un groupe de dépenses en lecture seule (maquette I des dépenses) ---
+// Le nom, « 4 personnes · euro », le total et le nombre de dépenses, les
+// soldes, les virements proposés (sans bouton) et les dépenses et
+// remboursements par jour. Tout est calculé par le serveur ; les
+// personnes sont désignées par un numéro d'ordre (ref), jamais par un
+// identifiant.
+function showExpenses({ group, expiresAt }) {
+  document.title = `${group.name} · Listo`;
+  const locale = intlTag(getLocale());
+  const money = (units) => formatAmount(units, group.currency, locale);
+  const signed = (units) => (units > 0 ? `+${money(units)}` : units < 0 ? `−${money(-units)}` : money(0));
+  const names = new Map(group.people.map((person) => [person.ref, person.name]));
+  const name = (ref) => names.get(ref) ?? '';
+  const list = (refs) => new Intl.ListFormat(locale, { type: 'conjunction' }).format(refs.map(name));
+  let currencyLabel = group.currency;
+  try {
+    currencyLabel = new Intl.DisplayNames([locale], { type: 'currency' }).of(group.currency) ?? group.currency;
+  } catch { /* devise inconnue du navigateur : son code */ }
+  const total = group.expenses.reduce((sum, expense) => sum + expense.total, 0);
+  const refresh = h('button', { class: 'btn btn--secondary btn--sm', type: 'button' }, icon('sync', 'icon--sm'), t('lienpublic.actualiser'));
+  refresh.addEventListener('click', () => {
+    refresh.disabled = true;
+    load();
+  });
+  const cell = (label, value) => h('div', { class: 'exp-summary__cell' }, h('span', { class: 'exp-summary__label' }, label), h('span', { class: 'exp-summary__value' }, value));
+  const balanceRows = group.people.map((person, i) => {
+    const units = group.balances.find((b) => b.person === person.ref)?.amount ?? 0;
+    const kind = units > 0 ? 'plus' : units < 0 ? 'minus' : 'zero';
+    const word = units > 0 ? t('depenses.solde.mot.onLuiDoit') : units < 0 ? t('depenses.solde.mot.doit') : t('depenses.solde.mot.aJour');
+    return h('div', { class: 'row exp-person' },
+      avatar(person.name, { second: i % 2 === 1 }),
+      h('span', { class: 'row__body' },
+        h('span', { class: 'row__title' }, person.name),
+        person.account ? null : h('span', { class: 'row__sub' }, t('depenses.personne.sansCompte'))),
+      h('span', { class: 'exp-person__end' },
+        h('span', { class: `exp-balance exp-balance--${kind}` }, signed(units)),
+        h('span', { class: 'exp-person__word' }, word)));
+  });
+  const transferRows = group.transfers.map((move) => {
+    const spoken = { from: name(move.from), to: name(move.to), amount: money(move.amount) };
+    return h('div', { class: 'row exp-transfer' },
+      h('span', { class: 'row__body', speak: t('depenses.virement.lu', spoken) },
+        h('span', { class: 'exp-transfer__who', 'aria-hidden': 'true' }, spoken.from, icon('chev-r', 'icon--sm'), spoken.to),
+        h('span', { class: 'exp-transfer__amt', 'aria-hidden': 'true' }, spoken.amount)));
+  });
+  // Par jour, le plus récent d'abord (les remboursements d'un jour avant ses dépenses)
+  const days = new Map();
+  const dayOf = (date) => days.get(date) ?? days.set(date, []).get(date);
+  for (const repayment of group.repayments) {
+    dayOf(repayment.date).push(h('div', { class: 'row exp-row exp-row--repay' },
+      h('span', { class: 'row__icon', 'aria-hidden': 'true' }, icon('check-double')),
+      h('span', { class: 'row__body' },
+        h('span', { class: 'row__title' }, t('depenses.ligne.remboursement', { from: name(repayment.from), to: name(repayment.to) })),
+        h('span', { class: 'row__sub' }, t('depenses.ligne.remboursementSous'))),
+      h('span', { class: 'exp-row__end' }, h('span', { class: 'exp-row__amount' }, money(repayment.amount)))));
+  }
+  for (const expense of group.expenses) {
+    dayOf(expense.date).push(h('div', { class: 'row exp-row' },
+      h('span', { class: 'row__icon', 'aria-hidden': 'true' }, icon(group.currency === 'EUR' ? 'euro' : 'tag')), // l'euro pour l'euro seulement
+      h('span', { class: 'row__body' },
+        h('span', { class: 'row__title' }, expense.title),
+        h('span', { class: 'row__sub' }, t('depenses.ligne.payePar', { names: list(expense.paid.map((p) => p.person)) }))),
+      h('span', { class: 'exp-row__end' }, h('span', { class: 'exp-row__amount' }, money(expense.total)))));
+  }
+  const dayTitle = (key) => {
+    const [y, m, d] = key.split('-').map(Number);
+    const text = formatDate(new Date(Date.UTC(y, m - 1, d)), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+  };
+  replace(root, h('div', { class: 'screen exp-public' },
+    h('p', { class: 'readonly-banner' }, icon('eye', 'icon--sm'), t('lienpublic.lectureSeule')),
+    h('header', { class: 'public-head' },
+      h('div', { class: 'public-head__main' },
+        h('h1', { class: 'public-head__title' }, group.name),
+        h('p', { class: 'public-head__sub' }, icon('users', 'icon--xs'), `${t('depenses.nombrePersonnes', { count: group.people.length })} · ${currencyLabel}`)),
+      refresh),
+    h('div', { class: 'scroll' }, h('div', {},
+      h('div', { class: 'exp-summary' }, cell(t('depenses.resume.total'), money(total)), cell(t('lienpublic.depenses.nombre'), String(group.expenses.length))),
+      h('h2', { class: 'section-title' }, t('depenses.soldes')),
+      h('div', { class: 'group' }, balanceRows),
+      transferRows.length ? [h('h2', { class: 'section-title' }, t('depenses.regler')), h('div', { class: 'group' }, transferRows)] : null,
+      group.expenses.length || group.repayments.length
+        ? [...days.keys()].sort().reverse().map((date) => [h('h2', { class: 'section-title' }, dayTitle(date)), h('div', { class: 'group' }, days.get(date))])
+        : h('p', { class: 'muted exp-public__empty' }, t('lienpublic.depenses.vide')))),
     h('footer', { class: 'public-foot' }, icon('clock', 'icon--sm'),
       expiresAt ? t('lienpublic.expire', { date: dateTimeLabel(expiresAt) }) : t('lienpublic.sansExpiration'))));
 }

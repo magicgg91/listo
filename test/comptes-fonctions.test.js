@@ -33,8 +33,8 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const code = (file) => read(file).split('\n').map((line) => line.replace(/^\s*\/\/.*$/, '')).join('\n');
 const pass = (name) => `MotDePasse-${name}`;
 const columns = () => [{ columnId: uuid(), name: 'À faire', color: 'gris' }, { columnId: uuid(), name: 'Fait', color: 'vert' }];
-const NONE = { lists: false, agenda: false, notes: false, projects: false, projectsCreate: false, mcp: false, api: false };
-const ALL = { lists: true, agenda: true, notes: true, projects: true, projectsCreate: true, mcp: true, api: true };
+const NONE = { lists: false, agenda: false, notes: false, projects: false, projectsCreate: false, expenses: false, mcp: false, api: false };
+const ALL = { lists: true, agenda: true, notes: true, projects: true, projectsCreate: true, expenses: true, mcp: true, api: true };
 
 async function ops(client, list) {
   const res = await client.post('/api/ops', { ops: list.map((op) => ({ id: uuid(), ...op })) });
@@ -79,7 +79,7 @@ const listsRow = (h, name) => h.app.db.prepare('SELECT lists_allowed, lists_enab
 // --- Règles pures (public/js/access.js, public/js/features.js) ---
 
 test('règles : cases de départ par rôle, changement valable, invité allumé aussitôt, Utilisateur seulement autorisé', () => {
-  assert.deepEqual(PERMISSIONS, ['lists', 'agenda', 'notes', 'projects', 'projectsCreate', 'mcp', 'api']);
+  assert.deepEqual(PERMISSIONS, ['lists', 'agenda', 'notes', 'projects', 'projectsCreate', 'expenses', 'mcp', 'api']);
   assert.deepEqual(defaultAllowed('user'), ALL);
   assert.deepEqual(defaultAllowed('admin'), ALL);
   assert.deepEqual(defaultAllowed('guest'), NONE);
@@ -119,7 +119,7 @@ test('fonction utilisée = autorisée ET allumée (les quatre cas, notes et proj
   for (const allowed of [true, false]) {
     for (const on of [true, false]) {
       const used = usedFeatures({ notes: on, projects: on }, { notes: allowed, projects: allowed });
-      assert.deepEqual(used, { deadlines: true, lists: true, notes: allowed && on, projects: allowed && on, dictation: false }, `autorisée ${allowed}, allumée ${on}`);
+      assert.deepEqual(used, { deadlines: true, lists: true, notes: allowed && on, projects: allowed && on, expenses: false, dictation: false }, `autorisée ${allowed}, allumée ${on}`);
       // Listes : un invité seulement (un Utilisateur les a toujours)
       assert.equal(usedFeatures({ lists: on }, { lists: allowed }, 'guest').lists, allowed && on);
       assert.equal(usedFeatures({ lists: on }, { lists: allowed }, 'user').lists, true);
@@ -201,16 +201,16 @@ test('migration 48 : quatre colonnes à 1 pour les comptes existants, 0 ou 1 seu
   db.pragma('foreign_keys = ON');
   migrate(db);
   t.after(() => db.close());
-  assert.equal(schemaVersion(db), 79);
-  assert.equal(MIGRATIONS.length, 79);
+  assert.equal(schemaVersion(db), 83);
+  assert.equal(MIGRATIONS.length, 83);
   const after = db.prepare('SELECT * FROM users ORDER BY id').all();
-  assert.deepEqual(after.map(({ notes_allowed, projects_allowed, projects_create, mcp_allowed, lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, api_allowed, home_options, changelog_seen, changelog_dismissed, home_layouts, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ notes_allowed, projects_allowed, projects_create, mcp_allowed, lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, api_allowed, home_options, changelog_seen, changelog_dismissed, home_layouts, expenses_allowed, expenses_enabled, ...rest }) => rest), before);
   for (const user of after) assert.deepEqual([user.notes_allowed, user.projects_allowed, user.projects_create, user.mcp_allowed], [1, 1, 1, 1]);
   for (const column of ['notes_allowed', 'projects_allowed', 'projects_create', 'mcp_allowed']) {
     assert.throws(() => db.prepare(`UPDATE users SET ${column} = 2 WHERE id = 2`).run(), /CHECK/, column);
   }
   migrate(db);
-  assert.equal(schemaVersion(db), 79);
+  assert.equal(schemaVersion(db), 83);
 });
 
 test('nouveau compte : Utilisateur tout autorisé ; invité rien d\'autorisé ni d\'allumé ; cases choisies dans « Nouveau compte », allumées pour un invité ; journal', async (t) => {
@@ -221,20 +221,20 @@ test('nouveau compte : Utilisateur tout autorisé ; invité rien d\'autorisé ni
   const max = await addGuest(h, 'max', 'Max');
   assert.deepEqual(max.allowed, NONE);
   assert.deepEqual(row(h, 'max'), { notes_allowed: 0, projects_allowed: 0, projects_create: 0, mcp_allowed: 0, notes_enabled: 0, projects_enabled: 0 });
-  assert.deepEqual((await h.max.get('/api/me')).body.user.features, { deadlines: true, lists: false, notes: false, projects: false, dictation: false }, '« Échéances » activée au départ, invité compris');
+  assert.deepEqual((await h.max.get('/api/me')).body.user.features, { deadlines: true, lists: false, notes: false, projects: false, expenses: false, dictation: false }, '« Échéances » activée au départ, invité compris');
   assert.deepEqual(listsRow(h, 'max'), { lists_allowed: 0, lists_enabled: 0 });
   assert.deepEqual((await h.max.get('/api/me')).body.user.allowed, NONE);
   const ines = await addGuest(h, 'ines', 'Inès', { projects: true });
   assert.deepEqual(ines.allowed, { ...NONE, projects: true });
-  assert.deepEqual((await h.ines.get('/api/sync')).body.features, { deadlines: true, lists: false, notes: false, projects: true, dictation: false }, 'cochés : allumés aussitôt');
+  assert.deepEqual((await h.ines.get('/api/sync')).body.features, { deadlines: true, lists: false, notes: false, projects: true, expenses: false, dictation: false }, 'cochés : allumés aussitôt');
   assert.deepEqual((await h.ines.get('/api/sync')).body.allowed, { ...NONE, projects: true });
   // Cases invalides : rien n'est créé
   const bad = await h.gabriel.post('/api/admin/users', { username: 'x.login', role: 'user', password: pass('x'), allowed: { lists: false } });
   assert.equal(bad.status, 400);
   assert.equal(h.app.db.prepare("SELECT COUNT(*) FROM users WHERE username = 'x.login'").pluck().get(), 0);
   const journal = h.app.logs.join('\n');
-  assert.match(journal, /admin_account_created admin="g\.admin" user="ines\.login" role="guest" lists=0 agenda=0 notes=0 projects=1 create=0 mcp=0/);
-  assert.match(journal, /admin_account_created admin="g\.admin" user="paul\.login" role="user" lists=1 agenda=1 notes=1 projects=1 create=1 mcp=1/);
+  assert.match(journal, /admin_account_created admin="g\.admin" user="ines\.login" role="guest" lists=0 agenda=0 notes=0 projects=1 create=0 expenses=0 mcp=0/);
+  assert.match(journal, /admin_account_created admin="g\.admin" user="paul\.login" role="user" lists=1 agenda=1 notes=1 projects=1 create=1 expenses=1 mcp=1/);
 });
 
 // --- Route de l'Admin ---
@@ -258,7 +258,7 @@ test('route des cases : Admin seulement ; invité allumé aussitôt, Utilisateur
   // Utilisateur : la case autorise seulement
   await ok(h.zoe, { type: 'account.features', notes: false });
   assert.equal((await setAllowed(h, 'zoe', { notes: false, projects: false })).status, 200);
-  assert.deepEqual((await h.zoe.get('/api/sync')).body.features, { deadlines: true, lists: true, notes: false, projects: false, dictation: false });
+  assert.deepEqual((await h.zoe.get('/api/sync')).body.features, { deadlines: true, lists: true, notes: false, projects: false, expenses: false, dictation: false });
   assert.equal((await setAllowed(h, 'zoe', { notes: true, projects: true })).status, 200);
   assert.deepEqual(row(h, 'zoe'), { notes_allowed: 1, projects_allowed: 1, projects_create: 1, mcp_allowed: 1, notes_enabled: 0, projects_enabled: 0 }, 'interrupteurs de Zoé inchangés');
   // Un Admin : pas de cases ; valeurs invalides : refusées, rien d'écrit
@@ -268,8 +268,8 @@ test('route des cases : Admin seulement ; invité allumé aussitôt, Utilisateur
   assert.equal((await setAllowed(h, 'zoe', {})).status, 400);
   assert.equal((await h.gabriel.request('PATCH', '/api/admin/users/99999', { allowed: { notes: false } })).status, 404);
   const journal = h.app.logs.join('\n');
-  assert.match(journal, /admin_access_changed admin="g\.admin" user="max\.login" ip="[^"]+" lists=0 agenda=0 notes=0 projects=1 create=0 mcp=0 api=0 previous="lists=0 agenda=0 notes=0 projects=0 create=0 mcp=0 api=0" turned_on="projects"/);
-  assert.match(journal, /admin_access_changed admin="g\.admin" user="zoe\.login" ip="[^"]+" lists=1 agenda=1 notes=0 projects=0 create=1 mcp=1 api=1 previous="lists=1 agenda=1 notes=1 projects=1 create=1 mcp=1 api=1"/);
+  assert.match(journal, /admin_access_changed admin="g\.admin" user="max\.login" ip="[^"]+" lists=0 agenda=0 notes=0 projects=1 create=0 expenses=0 mcp=0 api=0 previous="lists=0 agenda=0 notes=0 projects=0 create=0 expenses=0 mcp=0 api=0" turned_on="projects"/);
+  assert.match(journal, /admin_access_changed admin="g\.admin" user="zoe\.login" ip="[^"]+" lists=1 agenda=1 notes=0 projects=0 create=1 expenses=1 mcp=1 api=1 previous="lists=1 agenda=1 notes=1 projects=1 create=1 expenses=1 mcp=1 api=1"/);
   assert.doesNotMatch(journal, /admin_access_changed[^\n]*Zoé|admin_access_changed[^\n]*Max"/, 'jamais le nom affiché, seulement les identifiants');
   // Une fonction non autorisée ne s'allume ni ne s'éteint par la personne
   assert.equal((await setAllowed(h, 'zoe', { projects: false })).status, 200);
@@ -307,7 +307,7 @@ test('projets : autorisés × allumés (synchronisation, opérations, routes) ; 
   assert.deepEqual([refused.status, refused.error], [403, fr['ops.projetsNonAutorises']]);
   assert.equal((await h.max.post(`/api/projects/${project}/leave`)).status, 403);
   assert.equal((await h.max.get(`/api/projects/${project}/cards/${uuid()}/history`)).status, 403);
-  assert.deepEqual((await h.max.get('/api/sync')).body.features, { deadlines: true, lists: false, notes: false, projects: false, dictation: false });
+  assert.deepEqual((await h.max.get('/api/sync')).body.features, { deadlines: true, lists: false, notes: false, projects: false, expenses: false, dictation: false });
   // Rien n'est effacé : membre, cartes ; recochés, tout revient (allumés aussitôt)
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM project_members WHERE user_id = ?').pluck().get(h.ids.max), 1);
   assert.equal((await setAllowed(h, 'max', { projects: true })).status, 200);
@@ -318,7 +318,7 @@ test('projets : autorisés × allumés (synchronisation, opérations, routes) ; 
   const add = await h.gabriel.request('PUT', `/api/projects/${project}/members`, { userIds: [h.ids.max, h.ids.zoe] });
   assert.deepEqual([add.status, add.body.error], [400, fr['ops.personneSansProjets'].replace('{name}', 'Zoé')]);
   const lea = (await h.lea.get('/api/users')).body.users;
-  assert.deepEqual(lea.find((u) => u.id === h.ids.zoe).uses, { lists: true, notes: true, projects: false, agenda: true });
+  assert.deepEqual(lea.find((u) => u.id === h.ids.zoe).uses, { lists: true, notes: true, projects: false, expenses: true, agenda: true });
 });
 
 test('« Peut créer ses propres projets » : sans elle, ni créer, ni dupliquer (application et assistant IA) ; les projets partagés restent', async (t) => {

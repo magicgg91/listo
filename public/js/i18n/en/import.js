@@ -28,6 +28,7 @@ export default {
   'import.ajout.photos': { one: '{count} photo', other: '{count} photos' },
   'import.deja.titre': 'Already here, not copied',
   'import.deja.projets': { one: '{count} project', other: '{count} projects' },
+  'import.deja.depenses': { one: '{count} expense group', other: '{count} expense groups' },
   'import.deja.autres': { one: '{count} more', other: '{count} more' },
   'import.deja.agenda': 'Same title, same date and same time',
   'import.cote.titre': 'Left aside',

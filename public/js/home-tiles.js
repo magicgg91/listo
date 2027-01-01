@@ -93,7 +93,10 @@ import { projectRights } from './projects.js';
 // ordre gardé égal à l'ancien ordre de départ (la personne avait seulement
 // masqué une tuile) prend le nouveau (migration 54, server/db.js,
 // FORMER_HOME_ORDER).
-export const HOME_TILES = ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects'];
+// « Dépenses » (cadrage des dépenses à partager, 1er janvier 2027) : en
+// dernier, pour la même raison ; montrée seulement quand les dépenses sont
+// utilisées (screenAllowed).
+export const HOME_TILES = ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects', 'expenses'];
 // Les tuiles « Projets » en plus (10 décembre 2026) : leurs noms, dans
 // l'ordre où elles sont prises ; six tuiles Projets au plus en tout
 export const EXTRA_PROJECTS_TILES = ['projects2', 'projects3', 'projects4', 'projects5', 'projects6'];
@@ -134,7 +137,7 @@ export const ALWAYS_SHOWN = 'account';
 // côte à côte et les rendez-vous du jour ; « À offrir », « Projets » : leurs
 // lignes ont deux étages). Depuis le 1er décembre 2026, chacun choisit la
 // largeur de chaque tuile (widths) ; celles-ci sont les valeurs de départ.
-export const WIDE_TILES = ['deadlines', 'gifts', 'projects'];
+export const WIDE_TILES = ['deadlines', 'gifts', 'projects', 'expenses'];
 // Largeurs possibles d'une tuile : « Moitié », « Pleine largeur »
 export const TILE_WIDTHS = ['half', 'full'];
 // Écrans possibles quand l'Accueil est coupé (« Projets » seulement quand
@@ -691,6 +694,8 @@ export const notesShown = (home, pc = false) => normalizeHome(home).notesTile.co
 //   qui peut y créer des cartes (projectRights : propriétaire, « Peut
 //   modifier », Contributeur ; jamais « Lecture seule »), et s'il a une
 //   colonne au moins.
+// - expenses « Nouvelle dépense » : Dépenses utilisées (le groupe se choisit
+//   quand il y en a plusieurs ; aucun groupe : « Nouveau groupe »).
 // features : les fonctions montrées (features.js, screenFeatures).
 export function tileQuickAdds({ features = {}, appointments = false, project = null } = {}) {
   return {
@@ -699,6 +704,7 @@ export function tileQuickAdds({ features = {}, appointments = false, project = n
     notes: Boolean(features.notes),
     projects: Boolean(features.projects && project && !project.deletedAt
       && projectRights(project.role).createCards && (project.columns ?? []).length > 0),
+    expenses: Boolean(features.expenses),
   };
 }
 

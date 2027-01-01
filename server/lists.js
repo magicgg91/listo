@@ -39,6 +39,7 @@
 // server/list-fields.js (13 décembre 2026), réexportés ici.
 import { createNewsService } from './news.js';
 import { createNoteService } from './notes.js';
+import { createExpenseService } from './expenses.js';
 import { createProjectService } from './projects.js';
 import { createAppointmentService } from './appointments.js';
 import { createInbox, inboxHandlers } from './inbox.js';
@@ -87,6 +88,8 @@ export function createListService(ctx) {
   const projects = ctx.projects ?? (ctx.projects = createProjectService(ctx, { OpError }));
   // Rendez-vous de l'Agenda (server/appointments.js, migration 55) : de même
   const appointments = ctx.appointments ?? (ctx.appointments = createAppointmentService(ctx, { OpError }));
+  // Dépenses à partager (server/expenses.js, migrations 80 et 81) : de même
+  const expenses = ctx.expenses ?? (ctx.expenses = createExpenseService(ctx, { OpError }));
   // Rappels propres à chacun (server/own-reminders.js, migration 69) :
   // seul module qui lit le choix de chaque personne
   const ownReminders = ctx.ownReminders ?? (ctx.ownReminders = createOwnReminders(ctx));
@@ -903,6 +906,8 @@ export function createListService(ctx) {
   for (const [type, handler] of Object.entries(projects.handlers)) handlers[type] = handler;
   // Opérations des rendez-vous (server/appointments.js)
   for (const [type, handler] of Object.entries(appointments.handlers)) handlers[type] = handler;
+  // Opérations des dépenses (server/expenses.js)
+  for (const [type, handler] of Object.entries(expenses.handlers)) handlers[type] = handler;
   // Rappels propres à chacun : « reminders.own » { targetType, targetId,
   // reminders } (null : « Comme tout le monde » ; [] : « Aucun rappel
   // pour moi » ; une ou deux règles : « Mes propres rappels »).
@@ -989,6 +994,7 @@ export function createListService(ctx) {
     notes.clearNotify();
     projects.clearNotify();
     appointments.clearNotify();
+    expenses.clearNotify();
     try {
       result = db.transaction(() => {
         if (!handler) throw new OpError(400, 'ops.operationInconnue');
@@ -1000,12 +1006,14 @@ export function createListService(ctx) {
       notes.flushNotify();
       projects.flushNotify();
       appointments.flushNotify();
+      expenses.flushNotify();
     } catch (err) {
       touched.clear(); // refus ou panne : rien n'a changé, personne n'est prévenu
       touchedMine.clear();
       notes.clearNotify();
       projects.clearNotify();
       appointments.clearNotify();
+      expenses.clearNotify();
       if (!(err instanceof OpError)) throw err; // vraie panne : erreur 500
       // Un refus est lui aussi mémorisé : renvoyée, l'opération donnera le
       // même refus (sans rien modifier). extra : ce que le refus apporte en
@@ -1166,6 +1174,9 @@ export function createListService(ctx) {
       // Rendez-vous de l'Agenda que je vois et mes réglages
       // (server/appointments.js ; rien quand je n'utilise pas l'Agenda)
       ...appointments.syncFor(user, since),
+      // Groupes de dépenses que je vois et mes réglages (server/expenses.js ;
+      // rien quand je n'utilise pas les dépenses)
+      ...expenses.syncFor(user, since),
       // Mes rappels propres (server/own-reminders.js) : mes seuls choix, en
       // entier à chaque synchronisation ; jamais ceux d'une autre personne
       ownReminders: ownReminders.forUser(user.id),

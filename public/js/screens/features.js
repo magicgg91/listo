@@ -44,6 +44,7 @@ const FEATURE_INFO = {
   lists: { name: () => t('reglages.fonctions.listes'), sub: () => t('reglages.fonctions.listes.detail') },
   notes: { name: () => t('reglages.fonctions.notes'), sub: () => t('reglages.fonctions.notes.detail') },
   projects: { name: () => t('reglages.fonctions.projets'), sub: () => t('reglages.fonctions.projets.detail') },
+  expenses: { name: () => t('reglages.fonctions.depenses'), sub: () => t('reglages.fonctions.depenses.detail') },
   // Groupe « Saisie »
   dictation: { name: () => t('reglages.fonctions.dictee'), sub: () => t('reglages.fonctions.dictee.detail') },
 };

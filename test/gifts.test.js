@@ -63,8 +63,8 @@ async function household(t, options = {}) {
 
 test('migration 39 : table gift_bought (clé personne + souhait), effacée avec le compte, le souhait, et la participation (déclencheur)', () => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 79);
-  assert.equal(schemaVersion(db), 79);
+  assert.equal(MIGRATIONS.length, 83);
+  assert.equal(schemaVersion(db), 83);
   const columns = db.prepare('PRAGMA table_info(gift_bought)').all().map((c) => c.name);
   assert.deepEqual(columns, ['user_id', 'item_id', 'created_at']);
   db.prepare("INSERT INTO users (id, username, display_name, password_hash) VALUES (1, 'g', 'G', 'x'), (2, 'm', 'M', 'x')").run();
@@ -352,7 +352,7 @@ test('Accueil : tuile « À offrir » (toute la largeur, après l\'Agenda, Liste
   // Toujours toute la largeur du téléphone (WIDE_TILES, posé par tileLayout :
   // test/home-tiles.test.js ; « Projets » aussi, depuis le 25 novembre 2026 ;
   // « Agenda », depuis le 1er décembre 2026)
-  assert.match(read('public/js/home-tiles.js'), /export const WIDE_TILES = \['deadlines', 'gifts', 'projects'\];/);
+  assert.match(read('public/js/home-tiles.js'), /export const WIDE_TILES = \['deadlines', 'gifts', 'projects', 'expenses'\];/);
   // (« Pleine largeur » au départ, au choix de chacun depuis le 1er décembre 2026)
   assert.match(home, /present\.forEach\(\(\[, el, wide\]\) => el\.classList\.toggle\('tile--wide', wide\)\);/);
   assert.doesNotMatch(tile, /voirTout|Voir tout/);

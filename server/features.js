@@ -69,9 +69,9 @@ import { accountRole, normalizeAllowed, PERMISSIONS, SWITCHED_PERMISSIONS, allow
 
 // Colonne de la table users de chaque fonction (liste fixe : jamais un nom
 // venu d'une requête) : l'interrupteur de la personne…
-const COLUMNS = { deadlines: 'deadlines_enabled', lists: 'lists_enabled', notes: 'notes_enabled', projects: 'projects_enabled', dictation: 'dictation_enabled' };
-// … et la case de l'Admin (migrations 48 et 49)
-export const ALLOWED_COLUMNS = { lists: 'lists_allowed', notes: 'notes_allowed', projects: 'projects_allowed', projectsCreate: 'projects_create', mcp: 'mcp_allowed', agenda: 'agenda_allowed', api: 'api_allowed' };
+const COLUMNS = { deadlines: 'deadlines_enabled', lists: 'lists_enabled', notes: 'notes_enabled', projects: 'projects_enabled', expenses: 'expenses_enabled', dictation: 'dictation_enabled' };
+// … et la case de l'Admin (migrations 48 et 49 ; « Dépenses » : migration 80)
+export const ALLOWED_COLUMNS = { lists: 'lists_allowed', notes: 'notes_allowed', projects: 'projects_allowed', projectsCreate: 'projects_create', expenses: 'expenses_allowed', mcp: 'mcp_allowed', agenda: 'agenda_allowed', api: 'api_allowed' };
 
 // Refus des listes (noms des textes, public/js/i18n/fr/ops.js) : pas
 // autorisées par l'Admin (il s'en charge), ou éteintes par la personne
@@ -85,6 +85,10 @@ export const NOTES_NOT_ALLOWED = 'ops.notesNonAutorisees';
 // personne (Réglages › Fonctions)
 export const AGENDA_NOT_ALLOWED = 'ops.agendaNonAutorise';
 export const AGENDA_OFF = 'ops.agendaCoupe';
+// Refus des dépenses (repris par server/expenses.js) : pas autorisées par
+// l'Admin, ou désactivées par la personne (Réglages › Fonctions)
+export const EXPENSES_NOT_ALLOWED = 'ops.depensesNonAutorisees';
+export const EXPENSES_OFF = 'ops.depensesCoupees';
 
 // Adresses de l'API qui appartiennent aux listes (sous /api) : listes et
 // leur partage, lien public, mode scan, articles, photos, réservations,
@@ -180,11 +184,24 @@ export function createFeatures(db) {
   }
   const agendaOn = (userId) => agendaRefusal(userId) === null;
 
+  // LE contrôle des dépenses (cadrage des dépenses à partager, section 9) :
+  // null quand le compte les utilise (case de l'Admin ET interrupteur de la
+  // personne), sinon le nom du texte de refus (EXPENSES_NOT_ALLOWED ou
+  // EXPENSES_OFF). Relu dans la base à chaque demande. Un compte inconnu
+  // ou désactivé n'en a pas.
+  function expensesRefusal(userId) {
+    const row = read.get(userId);
+    if (!row || row.active !== 1) return EXPENSES_NOT_ALLOWED;
+    if (!allowedFromRow(row).expenses) return EXPENSES_NOT_ALLOWED;
+    return switchesFromRow(row).expenses ? null : EXPENSES_OFF;
+  }
+  const expensesOn = (userId) => expensesRefusal(userId) === null;
+
   // Le propriétaire d'un lien public peut-il (encore) en avoir un ? kind :
-  // 'lists' (lien d'une liste) ou 'notes' (lien d'une note). Renvoie null
+  // 'lists' (lien d'une liste), 'notes' (lien d'une note) ou 'expenses' (lien d'un groupe de dépenses). Renvoie null
   // s'il le peut, sinon { status, key } : la réponse des contrôles
   // habituels (compte désactivé : celle d'une session fermée ; invité :
-  // « ne partage jamais » ; listes non utilisées ; notes non autorisées).
+  // « ne partage jamais » ; listes non utilisées ; notes ou dépenses non autorisées).
   // Une seule lecture de sa ligne (par son numéro). Sert deux fois :
   // - à la création du lien, APRÈS le calcul du mot de passe (qui laisse
   //   la main) : l'Admin a pu faire de lui un invité, lui retirer Notes ou
@@ -198,6 +215,7 @@ export function createFeatures(db) {
     if (!row || row.active !== 1) return { status: 401, key: 'comptes.connexionRequise' };
     if (!mayShareOwn(accountRole(row))) return { status: 403, key: 'ops.invitePartageInterdit' };
     if (kind === 'notes') return allowedFromRow(row).notes ? null : { status: 403, key: NOTES_NOT_ALLOWED };
+    if (kind === 'expenses') return allowedFromRow(row).expenses ? null : { status: 403, key: EXPENSES_NOT_ALLOWED };
     const refusal = listsRefusalOf(row);
     return refusal ? { status: 403, key: refusal } : null;
   }
@@ -272,5 +290,5 @@ export function createFeatures(db) {
     })();
   }
 
-  return { featuresFor, allowedFor, switchesFor, listsRefusal, listsUsed, agendaRefusal, agendaOn, publicLinkRefusal, setFeatures, setAllowed, initAllowed, keepListsForNewGuest };
+  return { featuresFor, allowedFor, switchesFor, listsRefusal, listsUsed, agendaRefusal, agendaOn, expensesRefusal, expensesOn, publicLinkRefusal, setFeatures, setAllowed, initAllowed, keepListsForNewGuest };
 }

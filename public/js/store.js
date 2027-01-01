@@ -25,9 +25,10 @@ import { NOTE_TITLE_MAX, NOTE_BODY_MAX, PHOTOS_PER_NOTE_MAX } from './notes.js';
 import { cleanLabelIds } from './labels.js';
 import { normalizeHome, homeChangeProblem, applyHomeChange } from './home-tiles.js';
 import { changelogChangeProblem, applyChangelogChange } from './changelog.js';
-import { normalizeFeatures, featuresChangeProblem, applyFeaturesChange, notesOn, projectsOn, listsOn, deadlinesFeatureOn } from './features.js';
+import { normalizeFeatures, featuresChangeProblem, applyFeaturesChange, notesOn, projectsOn, listsOn, deadlinesFeatureOn, expensesOn } from './features.js';
 import { emptyProjects, projectsSnapshot, projectsFromSnapshot, loadProjects, applyProjectOp, PROJECT_OP_TYPES } from './project-store.js';
 import { emptyAppointments, appointmentsSnapshot, appointmentsFromSnapshot, loadAppointments, applyAppointmentOp, APPOINTMENT_OP_TYPES } from './appointment-store.js';
+import { emptyExpenses, expensesSnapshot, expensesFromSnapshot, loadExpenses, applyExpenseOp, EXPENSE_OP_TYPES } from './expense-store.js';
 
 // --- État vide ---
 export function emptyState() {
@@ -113,6 +114,9 @@ export function emptyState() {
     // Rendez-vous de l'Agenda (appointment-store.js, server/appointments.js) :
     // ceux que je vois et mes réglages ; rien quand je n'utilise pas l'Agenda
     ...emptyAppointments(),
+    // Groupes de dépenses (expense-store.js, server/expenses.js) : ceux que
+    // je vois et mes réglages ; rien quand je n'utilise pas les dépenses
+    ...emptyExpenses(),
   };
 }
 
@@ -223,6 +227,7 @@ export function toSnapshot(state, savedAt = new Date().toISOString()) {
     inbox: state.inbox,
     ...projectsSnapshot(state),
     ...appointmentsSnapshot(state),
+    ...expensesSnapshot(state),
   };
 }
 
@@ -275,6 +280,7 @@ export function fromSnapshot(snapshot) {
     // (copie d'avant les rendez-vous : aucun ; ils arrivent tous à la
     // synchronisation suivante : aucun n'existait avant)
     appointmentsFromSnapshot(state, snapshot);
+    expensesFromSnapshot(state, snapshot);
     state.loaded = true;
     refreshListReferences(state);
     return state;
@@ -332,6 +338,7 @@ export function loadSync(state, data) {
   loadNotes(state, data, { full: true });
   loadProjects(state, data, { full: true });
   loadAppointments(state, data, { full: true });
+  loadExpenses(state, data, { full: true });
   state.loaded = true;
   refreshListReferences(state);
   return state;
@@ -391,6 +398,8 @@ export function mergeSync(state, data) {
     if (listsOn(data.features) && !listsOn(state.features)) state.projectsReload = true;
     // Agenda réactivé : de même pour les rendez-vous
     if (deadlinesFeatureOn(data.features) && !deadlinesFeatureOn(state.features)) state.projectsReload = true;
+    // Dépenses réactivées : de même pour les groupes de dépenses
+    if (expensesOn(data.features) && !expensesOn(state.features)) state.projectsReload = true;
     state.features = normalizeFeatures(data.features);
   }
   // Case « Agenda » cochée par l'Admin (un invité) : tout recharger aussi
@@ -409,6 +418,7 @@ export function mergeSync(state, data) {
   loadNotes(state, data, { full: false });
   loadProjects(state, data, { full: false });
   loadAppointments(state, data, { full: false });
+  loadExpenses(state, data, { full: false });
   refreshListReferences(state);
   // Historique : la ligne du serveur remplace la ligne locale du même article
   // et du même magasin
@@ -443,6 +453,11 @@ export function applyOp(state, op, { user, now, hint = {} } = {}) {
   // server/appointments.js)
   if (APPOINTMENT_OP_TYPES.includes(op.type)) {
     applyAppointmentOp(state, op, { user, now });
+    return;
+  }
+  // Groupes de dépenses (expense-store.js, même effet que server/expenses.js)
+  if (EXPENSE_OP_TYPES.includes(op.type)) {
+    applyExpenseOp(state, op, { user, now });
     return;
   }
   const item = op.itemId ? state.items.get(op.itemId) : null;
@@ -865,14 +880,15 @@ export const inboxUnread = (state) => inboxShownRows(state).filter((row) => !row
 // Lignes non lues dont la cible est cette liste (ou un de ses éléments),
 // cette note, ou l'écran Échéances : ouvrir la cible les rend lues (une
 // notification du téléphone touchée ouvre sa cible)
-export function inboxRowsFor(state, { listId = null, noteId = null, deadlines = false, projectId = null, cardId = null, appointmentId = null }) {
+export function inboxRowsFor(state, { listId = null, noteId = null, deadlines = false, projectId = null, cardId = null, appointmentId = null, groupId = null }) {
   return (state.inbox?.rows ?? []).filter((row) => !row.read && row.target && (
     (listId && row.target.listId === listId)
     || (noteId && row.target.noteId === noteId)
     || (deadlines && row.target.type === 'deadlines')
     || (projectId && row.target.type === 'project' && row.target.projectId === projectId)
     || (cardId && row.target.type === 'card' && row.target.cardId === cardId)
-    || (appointmentId && row.target.type === 'appointment' && row.target.appointmentId === appointmentId))).map((row) => row.id);
+    || (appointmentId && row.target.type === 'appointment' && row.target.appointmentId === appointmentId)
+    || (groupId && row.target.type === 'expenseGroup' && row.target.groupId === groupId))).map((row) => row.id);
 }
 
 // Cible d'une ligne encore ouverte sur CE téléphone ? (copie locale : une
@@ -902,6 +918,11 @@ export function inboxTargetAvailable(state, target) {
     case 'appointment': {
       const appointment = state.appointments?.get(target.appointmentId);
       return Boolean(appointment) && !appointment.deletedAt;
+    }
+    // Groupe de dépenses (partie 8 des dépenses)
+    case 'expenseGroup': {
+      const group = state.expenseGroups?.get(target.groupId);
+      return Boolean(group) && !group.deletedAt;
     }
     case 'features': return true;
     default: return false;

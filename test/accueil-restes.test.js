@@ -42,7 +42,7 @@ test('tuile « Projets » de base masquée : la première tuile Projets affiché
   // Dév Listo (projects2) devient la tuile de base, à sa place, avec sa largeur
   assert.deepEqual(home.projectsTile, { mode: 'project', projectId: LISTO });
   assert.deepEqual(home.projectsTiles, { projects3: { mode: 'project', projectId: POPOTE } });
-  assert.deepEqual(home.order, ['lists', 'notes', 'deadlines', 'projects', 'projects3', 'gifts', 'account']);
+  assert.deepEqual(home.order, ['lists', 'notes', 'deadlines', 'projects', 'projects3', 'gifts', 'account', 'expenses']);
   assert.deepEqual(home.hidden, ['gifts', 'account']);
   assert.equal(home.widths.projects, 'full');
   assert.equal(home.widths.projects2, undefined);

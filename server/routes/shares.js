@@ -53,6 +53,14 @@ export const LINK_EVENTS = {
     passwordRemoved: 'public_link_password_removed',
     stopped: 'public_link_stopped',
   },
+  expense_link: {
+    created: 'expense_link_created',
+    renamed: 'expense_link_renamed',
+    durationChanged: 'expense_link_duration_changed',
+    newPassword: 'expense_link_new_password',
+    passwordRemoved: 'expense_link_password_removed',
+    stopped: 'expense_link_stopped',
+  },
   note_link: {
     created: 'note_link_created',
     renamed: 'note_link_renamed',

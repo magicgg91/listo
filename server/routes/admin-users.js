@@ -94,7 +94,7 @@ import { PERSONAL_FEATURES } from '../../public/js/features.js';
 
 // Cases d'un compte écrites dans le journal (en anglais, en chiffres) :
 // notes=1 projects=0 create=0 mcp=0
-const JOURNAL_NAMES = { lists: 'lists', notes: 'notes', projects: 'projects', projectsCreate: 'create', mcp: 'mcp', agenda: 'agenda', api: 'api' };
+const JOURNAL_NAMES = { lists: 'lists', notes: 'notes', projects: 'projects', projectsCreate: 'create', expenses: 'expenses', mcp: 'mcp', agenda: 'agenda', api: 'api' };
 const journalAccess = (allowed) => Object.fromEntries(PERMISSIONS.map((name) => [JOURNAL_NAMES[name], allowed[name] ? 1 : 0]));
 
 // Cases reçues pour un compte à créer (facultatives : sinon celles du
@@ -436,6 +436,7 @@ export function adminUserRoutes(ctx) {
     const stopLinks = changes.active === 0 || becomesGuest;
     const stoppedLinks = stopLinks ? ctx.shares.stopForOwner(user.id) : 0;
     const stoppedNoteLinks = stopLinks ? ctx.noteShares.stopForOwner(user.id) : 0;
+    const stoppedExpenseLinks = stopLinks ? ctx.expenseShares.stopForOwner(user.id) : 0;
     const stopReason = changes.active === 0 ? 'account disabled' : 'account became a guest';
 
     // Utilisateur devenu invité : il garde ses Listes (autorisées et
@@ -449,6 +450,7 @@ export function adminUserRoutes(ctx) {
     // de ce qu'il possède s'arrêtent (rien n'est effacé)
     const removed = (name) => Boolean(access && access.before[name] && !access.after[name]);
     const stoppedForNotes = !stopLinks && removed('notes') ? ctx.noteShares.stopForOwner(user.id) : 0;
+    const stoppedForExpenses = !stopLinks && removed('expenses') ? ctx.expenseShares.stopForOwner(user.id) : 0;
     const stoppedForLists = !stopLinks && removed('lists') ? ctx.shares.stopForOwner(user.id) : 0;
     // « Assistants IA » décoché : ses connexions sont révoquées tout de suite
     const revokedGrants = access && access.before.mcp && !access.after.mcp ? ctx.oauth.revokeAllForUser(user.id, 'AI assistants no longer allowed by the admin') : 0;
@@ -464,6 +466,8 @@ export function adminUserRoutes(ctx) {
     if (stoppedNoteLinks) audit('note_link_stopped', { ...who, count: stoppedNoteLinks, reason: stopReason });
     if (stoppedForLists) audit('public_link_stopped', { ...who, count: stoppedForLists, reason: 'lists no longer allowed by the admin' });
     if (stoppedForNotes) audit('note_link_stopped', { ...who, count: stoppedForNotes, reason: 'notes no longer allowed by the admin' });
+    if (stoppedExpenseLinks) audit('expense_link_stopped', { ...who, count: stoppedExpenseLinks, reason: stopReason });
+    if (stoppedForExpenses) audit('expense_link_stopped', { ...who, count: stoppedForExpenses, reason: 'expenses no longer allowed by the admin' });
     // Rôle changé : les annuaires changent (le sien, et celui des autres) ;
     // tous les appareils connectés relisent (message sans données)
     if (after !== before) ctx.events?.notifyReferences();

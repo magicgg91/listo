@@ -148,6 +148,21 @@ export default {
       ],
     },
     {
+      id: 'claude-depenses',
+      title: 'Les dépenses à partager',
+      blocks: [
+        'Un assistant IA voit vos groupes de dépenses comme vous ([[depenses-groupes]]) : les vôtres et ceux qu\'on vous a partagés, avec votre rôle dans chacun, jamais votre corbeille. Il agit à votre nom : les personnes du groupe sont prévenues comme si vous l\'aviez fait vous-même ([[depenses-notifications]]).',
+        { ul: [
+          'Lire : vos groupes, avec le total et votre solde ; puis un groupe entier : les personnes et leurs soldes, « Pour tout régler », les dépenses (qui a payé, pour qui) et les remboursements.',
+          'Ajouter une dépense (propriétaire, « Peut modifier » et « Contributeur ») : titre, montant, date, qui a payé, pour qui, en parts égales, par montants ou par parts, comme la feuille « Nouvelle dépense ». Il désigne les personnes par leur nom, tel qu\'il est dans le groupe.',
+          'Noter un remboursement (mêmes rôles), par exemple un virement de « Pour tout régler ». Il doit vous demander confirmation avant.',
+          'Avec le rôle « Lecture seule » dans un groupe, il ne peut que le lire, même en « Lecture et écriture ».',
+        ] },
+        'Jamais : modifier ou supprimer une dépense ou un remboursement, créer, renommer ou supprimer un groupe, ajouter une personne, partager un groupe, gérer son lien public, ni toucher à vos réglages à vous (nouveautés, notifications) : vous le faites dans Listo.',
+        'Les dépenses désactivées pour vous dans Réglages, « Fonctions » ([[depenses-activer]]), ou que l\'Admin n\'a pas autorisées pour votre compte : l\'assistant n\'a pas accès à vos groupes, et il vous le dit. Une connexion limitée à « Certaines listes » ne voit aucun groupe : reconnectez l\'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([[claude-connecter]]).',
+      ],
+    },
+    {
       id: 'claude-limites',
       title: 'Limites',
       blocks: [{ ul: [

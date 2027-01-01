@@ -52,7 +52,7 @@ import { openSheet, toast } from '../ui.js';
 import { isWishList } from '../list-types.js';
 import { isNoteOwner } from '../store.js';
 import { noteTitle } from '../notes.js';
-import { linkPart, noteLinkPart, knownLinks } from './share.js';
+import { linkPart, noteLinkPart, expenseLinkPart, knownLinks } from './share.js';
 import { peoplePicker, roleLegend } from './share-picker.js';
 import { peopleSummary, linkSummary, membersChanged, linkExpired } from '../sharing.js';
 import { mayShareOwn } from '../access.js';
@@ -140,6 +140,52 @@ function appointmentSubject(appointmentId) {
     intro: () => t('partage.rdv.intro'),
   };
 }
+
+// … ou un groupe de dépenses (cadrage des dépenses à partager : les
+// rôles des projets, pas de lien public dans cette feuille ; PUT
+// /api/expense-groups/:id/members ; propriétaire seulement, les autres
+// voient les personnes et leur rôle dans « Réglages du groupe »)
+function expenseSubject(groupId) {
+  return {
+    current: () => {
+      const group = app.data.expenseGroups?.get(groupId);
+      if (!group || group.deletedAt) return null;
+      const members = (group.members ?? []).map((m) => ({ ...m, isOwner: m.role === 'owner', access: ACCESS_OF_ROLE[m.role] ?? null }));
+      return { ...group, members };
+    },
+    owner: (group) => group.access === 'owner',
+    name: (group) => group.name,
+    beneficiaryId: () => null,
+    note: false,
+    project: true,
+    expense: true,
+    url: `/api/expense-groups/${encodeURIComponent(groupId)}/members`,
+    link: (group, close) => expenseLinkPart(group, close),
+    linkKey: `expense:${groupId}`,
+    sheetTitle: (group) => t('partage.projet.titre', { name: group.name }),
+    intro: () => null,
+    level: (person) => t(ROLE_TEXTS[person.role] ?? ROLE_TEXTS.reader),
+  };
+}
+
+// Groupe de dépenses : la feuille des personnes (propriétaire, jamais un invité)
+export function openExpenseShare(groupId) {
+  const subject = expenseSubject(groupId);
+  const item = subject.current();
+  if (!item || !subject.owner(item) || !sharesOwn()) return null;
+  return openPeopleSheet(subject);
+}
+
+// Groupe de dépenses : la feuille de ses liens publics (propriétaire, jamais un invité)
+export function openExpenseLinks(groupId) {
+  const subject = expenseSubject(groupId);
+  const item = subject.current();
+  if (!item || !subject.owner(item) || !sharesOwn()) return null;
+  return openLinkSheet(subject);
+}
+
+// Résumé des liens publics d'un groupe (« Aucun lien », « Lien actif · expire dans 6 jours »…)
+export const expenseLinkSummary = (group) => linkSummary(group.publicLink ?? null).text;
 
 // Le compte connecté peut-il partager ce qu'il possède ? Jamais un invité
 // (docs/cadrage-comptes.md) : propriétaire invité, « Personnes » en lecture
@@ -229,6 +275,7 @@ function openPeopleSheet(subject, onClosed) {
     note: subject.note,
     project: Boolean(subject.project),
     appointment: Boolean(subject.appointment),
+    expense: Boolean(subject.expense),
   });
   const offlineNote = h('p', { class: 'note', role: 'status', hidden: true }, icon('cloud-off', 'icon--sm'), h('span', {}, t('partage.personnes.horsLigne')));
   const error = errorNote();
@@ -290,7 +337,7 @@ function openPeopleSheet(subject, onClosed) {
     title: subject.sheetTitle ? subject.sheetTitle(item) : t('partage.personnes.titre'),
     sub: subject.intro ? subject.intro(item) : subject.name(item),
     tools: subject.project ? null : ok,
-    content: [offlineNote, error.note, picker.element, subject.project ? [roleLegend(), h('div', { class: 'dialog__actions share-actions' },
+    content: [offlineNote, error.note, picker.element, subject.project ? [roleLegend({ expense: Boolean(subject.expense) }), h('div', { class: 'dialog__actions share-actions' },
       h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => sheet.close() }, t('fenetres.annuler')), ok)] : null],
     scroll: true,
     pc: 'modal',

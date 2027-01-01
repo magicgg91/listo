@@ -107,7 +107,7 @@ test('Accueil : tuile Notes entre Listes et Compte (nombre, dernières notes, «
   // sous l'Agenda, avant « À offrir » (seulement si j'ai des réservations)
   // et Compte ; chacun peut le changer (Réglages › Accueil) ; « Projets »
   // (25 novembre 2026) vient après, quand la fonction est allumée
-  assert.deepEqual(HOME_TILES, ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects']);
+  assert.deepEqual(HOME_TILES, ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects', 'expenses']);
   assert.match(home, /notes: \(wide, columns\) => notesTile\(pc, quick\.notes, columns\)/);
   // (trois sur le téléphone, cinq sur ordinateur au départ depuis le
   // 2 décembre 2026 ; au choix de chacun depuis le 1er décembre 2026,
@@ -133,7 +133,7 @@ test('ordinateur : « Notes » dans les entrées fixes, « Nouvelle note » (N) 
   const side = code('public/js/screens/pc-side.js');
   assert.match(side, /const notesLink = fixedLink\('notes', 'note', t\('navigation\.notes'\), notesNews, notesCount\);/);
   assert.match(side, /export const NOTE_SCREENS = \['notes', 'note', 'newNote'\];/);
-  assert.match(side, /newList\.hidden = !listsUsed \|\| onProjects \|\| \(notesUsed && NOTE_SCREENS\.includes\(selected\.name\)\);\s*newNote\.hidden = onProjects \|\| !\(notesUsed && NOTE_SCREENS\.includes\(selected\.name\)\);/);
+  assert.match(side, /newList\.hidden = !listsUsed \|\| onProjects \|\| onExpenses \|\| \(notesUsed && NOTE_SCREENS\.includes\(selected\.name\)\);\s*newNote\.hidden = onProjects \|\| !\(notesUsed && NOTE_SCREENS\.includes\(selected\.name\)\);/);
   const app = code('public/js/app.js');
   // Une note (et une nouvelle note) : son propre écran, sur le téléphone comme sur l'ordinateur
   assert.match(app, /case 'note':\s*case 'newNote': \{\s*const id = name === 'note' \? params\.id : null;\s*mount\(\(onLeave\) => renderNote\(id, onLeave\)\);\s*break;\s*\}/);

@@ -132,7 +132,15 @@ const FEATURE_DETAIL = {
   notes: 'reglages.fonctions.detail.notes', '': 'reglages.fonctions.detail.aucune',
   'deadlines,lists': 'reglages.fonctions.detail.listes', 'deadlines,lists,notes': 'reglages.fonctions.detail.listesNotes', 'deadlines,lists,projects': 'reglages.fonctions.detail.listesProjets', 'deadlines,lists,notes,projects': 'reglages.fonctions.detail.tout',
 };
-const featuresDetail = () => t(FEATURE_DETAIL[offeredFeatures(allowedNow(), app.user?.role).join(',')]);
+// « Dépenses » (1er janvier 2027) : hors de la table, nommée à la suite des
+// autres (« Agenda, Notes, Projets, Dépenses »), ou seule
+const featuresDetail = () => {
+  const offered = offeredFeatures(allowedNow(), app.user?.role);
+  const others = offered.filter((name) => name !== 'expenses');
+  const base = t(FEATURE_DETAIL[others.join(',')]);
+  if (!offered.includes('expenses')) return base;
+  return others.length ? t('reglages.fonctions.detail.avecDepenses', { features: base }) : t('reglages.fonctions.detail.depenses');
+};
 const featuresRow = () => row({ iconName: 'layers', title: t('reglages.fonctions'), sub: featuresDetail(), onClick: () => navigate('features') });
 // Listes utilisées (un invité peut ne pas les avoir) : sinon, pas d'Archives
 const listsUsed = () => app.user?.role !== 'guest' || listsOn(app.data.features);

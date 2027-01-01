@@ -48,9 +48,11 @@ import { LIST_TYPES, TYPE_LABELS, TYPE_ICONS, typeOf, isListType } from '../list
 import { computeSummaries, loadListSort, newsBadge, listCountsByType, notesHaveNews } from '../store.js';
 import { liveNotes } from '../notes.js';
 import { app, onDataChange, openingScreen, shownFeatures, canCreateProjects } from '../app.js';
-import { notesOn, projectsOn } from '../features.js';
+import { notesOn, projectsOn, expensesOn } from '../features.js';
 import { cardCount, projectUnread } from '../project-view.js';
 import { projectsInOrder, openNewProject } from './projects.js';
+import { liveExpenseGroups, expenseGroupUnread } from '../expense-store.js';
+import { myBalance, groupMoney } from './expense-parts.js';
 import { drawWhenIdle, watchNewDay, watchMinute } from '../ui.js';
 import { deadlineBadges, deadlinesLabel, badgeText } from '../deadlines.js';
 import { keepFieldFocus } from '../tap.js';
@@ -80,6 +82,8 @@ const LIST_SCREENS = ['lists', 'list', 'editList', 'newList', 'gifts'];
 export const NOTE_SCREENS = ['notes', 'note', 'newNote'];
 // Écrans des projets : « Projets » mis en avant, les projets dessous
 export const PROJECT_SCREENS = ['projects', 'project', 'projectCard', 'projectSettings', 'projectSettingsTab', 'projectTrash'];
+// Écrans des dépenses (l'écran des groupes, un groupe ouvert et ses réglages)
+const EXPENSE_SCREENS = ['expenses', 'expenseGroup', 'expenseSettings'];
 // Écrans d'un projet ouvert (« Nouvelle carte » en bas du menu)
 const BOARD_SCREENS = ['project', 'projectCard'];
 
@@ -95,7 +99,7 @@ const countNotes = () => liveNotes([...app.data.notes.values()]).length;
 
 // Crée le menu. Renvoie { el, select(route), goList(delta), dispose() }.
 export function createPcSide() {
-  let selected = { name: null, listId: null, projectId: null, key: null };
+  let selected = { name: null, listId: null, projectId: null, groupId: null, key: null };
 
   // --- Recherche des listes (sur le nom, listes partagées comprises) ---
   const input = h('input', {
@@ -169,7 +173,12 @@ export function createPcSide() {
   const projectsCount = h('span', { class: 'pc-nav__count', 'aria-hidden': 'true' });
   const projectsNews = h('span', { class: 'news-badge news-badge--dot', 'aria-hidden': 'true', hidden: true });
   const projectsLink = fixedLink('projects', 'kanban', t('navigation.projets'), projectsNews, projectsCount);
-  const main = h('div', { class: 'pc-side__main' }, homeLink, deadlinesLink, listsLink, notesLink, projectsLink);
+  // « Dépenses » (cadrage des dépenses à partager, 1er janvier 2027) :
+  // seulement quand la fonction est utilisée (désactivée au départ)
+  const expensesCount = h('span', { class: 'pc-nav__count', 'aria-hidden': 'true' });
+  const expensesNews = h('span', { class: 'news-badge news-badge--dot', 'aria-hidden': 'true', hidden: true });
+  const expensesLink = fixedLink('expenses', 'euro', t('navigation.depenses'), expensesNews, expensesCount);
+  const main = h('div', { class: 'pc-side__main' }, homeLink, deadlinesLink, listsLink, notesLink, projectsLink, expensesLink);
 
   // Bouton du bas : « Nouvelle liste », ou « Nouvelle note » sur les écrans
   // des notes (même touche N)
@@ -261,7 +270,18 @@ export function createPcSide() {
     // propres projets » (case de l'Admin, docs/cadrage-comptes.md, étape 2)
     const inBoard = onProjects && BOARD_SCREENS.includes(selected.name);
     newProject.hidden = !onProjects || inBoard || !canCreateProjects();
-    newList.hidden = !listsUsed || onProjects || (notesUsed && NOTE_SCREENS.includes(selected.name));
+    // Dépenses : ni « Nouvelle liste » ni « Nouvelle note »
+    const expensesUsed = expensesOn(app.data.features);
+    expensesLink.hidden = !expensesUsed;
+    // (l'écran des groupes, un groupe ouvert et ses réglages)
+    const onExpenses = expensesUsed && EXPENSE_SCREENS.includes(selected.name);
+    const groups = app.data.loaded && expensesUsed ? liveExpenseGroups(app.data) : [];
+    expensesCount.textContent = app.data.loaded ? String(groups.length) : '';
+    const expensesNew = groups.some((group) => expenseGroupUnread(app.data, group.id));
+    expensesNews.hidden = !expensesNew;
+    speakAs(expensesLink, app.data.loaded ? t(expensesNew ? 'navigation.depenses.nombre.nouveautes' : 'navigation.depenses.nombre', { count: groups.length }) : null);
+    markCurrent(expensesLink, onExpenses);
+    newList.hidden = !listsUsed || onProjects || onExpenses || (notesUsed && NOTE_SCREENS.includes(selected.name));
     newNote.hidden = onProjects || !(notesUsed && NOTE_SCREENS.includes(selected.name));
     newNoteRow.hidden = newNote.hidden;
   };
@@ -392,6 +412,39 @@ export function createPcSide() {
           : h('p', { class: 'pc-nav__empty' }, t('navigation.projets.aucun')));
       return;
     }
+    // Écrans des dépenses : « Dépenses » et mes groupes, avec mon solde
+    // (maquette K), le groupe ouvert mis en avant
+    if (EXPENSE_SCREENS.includes(selected.name) && expensesOn(app.data.features)) {
+      showNav(true);
+      nav.setAttribute('aria-label', t('navigation.depenses.libelle'));
+      const groups = liveExpenseGroups(app.data);
+      replace(nav,
+        h('p', { class: 'pc-nav__group', id: 'pc-nav-depenses' }, t('navigation.depenses')),
+        groups.length
+          ? h('ul', { 'aria-labelledby': 'pc-nav-depenses' }, groups.map((group) => {
+            const current = selected.groupId === group.id;
+            const balance = myBalance(group);
+            const money = groupMoney(group);
+            const amount = balance === null ? '' : `${balance > 0 ? '+' : balance < 0 ? '−' : ''}${money(Math.abs(balance))}`;
+            const news = expenseGroupUnread(app.data, group.id);
+            return h('li', {}, h('a', {
+              class: 'pc-nav__item',
+              href: pathFor('expenseGroup', { id: group.id }),
+              'aria-current': current ? (selected.name === 'expenseGroup' ? 'page' : 'true') : null,
+              'aria-label': news ? t('navigation.depenses.groupe.nouveautes', { name: group.name }) : null,
+              onClick: (event) => {
+                event.preventDefault();
+                navigate('expenseGroup', { id: group.id }, { replace: current && selected.name === 'expenseGroup' });
+              },
+            },
+            h('span', { class: 'pc-nav__icon' }, icon('euro', 'icon--sm')),
+            h('span', { class: 'pc-nav__name' }, group.name),
+            news ? h('span', { class: 'news-badge news-badge--dot', 'aria-hidden': 'true' }) : null,
+            amount ? h('span', { class: 'pc-nav__count' }, amount) : null));
+          }))
+          : h('p', { class: 'pc-nav__empty' }, t('navigation.depenses.aucun')));
+      return;
+    }
     // Autres écrans : seulement les entrées fixes (et rien des listes pour
     // un compte qui ne les utilise pas)
     if (!LIST_SCREENS.includes(selected.name) || !shownFeatures().lists) {
@@ -465,10 +518,11 @@ export function createPcSide() {
     select(route) {
       const listId = ['list', 'editList'].includes(route?.name) ? route.params.id : null;
       const projectId = PROJECT_SCREENS.includes(route?.name) ? route.params?.id ?? null : null;
+      const groupId = ['expenseGroup', 'expenseSettings'].includes(route?.name) ? route.params?.id ?? null : null;
       const name = route?.name ?? null;
-      const key = JSON.stringify([name, listId, projectId, pcType]);
+      const key = JSON.stringify([name, listId, projectId, groupId, pcType]);
       if (key === selected.key) return;
-      selected = { name, listId, projectId, key };
+      selected = { name, listId, projectId, groupId, key };
       draw();
     },
     // Touches [ et ] : liste précédente ou suivante, dans l'ordre du menu

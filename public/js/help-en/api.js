@@ -45,6 +45,7 @@ export default {
             ['Notes', '`list_notes`, `read_note`, `read_note_photo`', '`create_note`, `append_to_note`, `replace_note_text`, `set_note_labels`, `create_label`, `delete_note`, `add_note_photo`'],
             ['Projects', '`list_projects`, `read_project`, `read_card`, `read_card_photo`', '`create_project`, `update_project`, `trash_project`, columns, labels, `create_cards`, `update_cards`, `move_cards`, `add_comments`, `delete_cards`, `set_relations`, `add_card_photo`'],
             ['Agenda', '`list_events`, `read_event`', '`create_event`, `update_event`, `delete_event`'],
+            ['Expenses', '`list_expense_groups`, `read_expense_group`', '`add_expense`, `add_repayment`'],
             ['Reminders', '', '`set_my_reminders`'],
           ],
         } },

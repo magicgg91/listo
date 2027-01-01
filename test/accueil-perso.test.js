@@ -38,7 +38,7 @@ const at = { today: TODAY, now: NOW };
 
 test('largeurs : celles de départ reproduisent l\'Accueil d\'avant (Agenda, À offrir, Projets pleine largeur ; Listes, Notes, Compte moitié)', () => {
   assert.deepEqual(fullTiles(null), WIDE_TILES);
-  assert.deepEqual(HOME_TILES.map((name) => tileWidth(null, name)), ['full', 'half', 'half', 'full', 'half', 'full']);
+  assert.deepEqual(HOME_TILES.map((name) => tileWidth(null, name)), ['full', 'half', 'half', 'full', 'half', 'full', 'full']);
   // Même disposition qu'avant pour l'ordre de départ (Compte, seul, s'étire)
   const before = tileLayout(['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects']);
   const after = tileLayout(['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects'], fullTiles(defaultHome()));
@@ -109,7 +109,7 @@ test('homeChangeProblem : chaque tuile envoyée entière et connue ; sinon refus
   for (const change of refused) assert.equal(homeChangeProblem(change), 'ops.accueilTuileInvalide', JSON.stringify(change));
   // Largeurs : une tuile à la fois, les autres gardées ; une tuile entière remplace l'ancienne
   const home = applyHomeChange(applyHomeChange(null, { widths: { account: 'full' } }), { widths: { lists: 'full' } });
-  assert.deepEqual(fullTiles(home), ['deadlines', 'lists', 'gifts', 'account', 'projects']);
+  assert.deepEqual(fullTiles(home), ['deadlines', 'lists', 'gifts', 'account', 'projects', 'expenses']);
   // (gardé pour le téléphone ; l'ordinateur, copié au premier changement,
   // ne le suit plus : gardé tel quel, au départ)
   assert.deepEqual(homeToKeep(home), { phone: { widths: { ...defaultHome().widths, lists: 'full', account: 'full' } }, pc: {} });
@@ -293,8 +293,8 @@ const run = async (client, op) => {
 
 test('migration 56 : colonne home_options, vide au départ, 1 000 caractères au plus ; texte abîmé = l\'Accueil d\'avant', () => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 79);
-  assert.equal(schemaVersion(db), 79);
+  assert.equal(MIGRATIONS.length, 83);
+  assert.equal(schemaVersion(db), 83);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.equal(db.prepare('SELECT home_options FROM users WHERE id = ?').pluck().get(id), null);
   assert.throws(() => db.prepare('UPDATE users SET home_options = ? WHERE id = ?').run('x'.repeat(1001), id), /CHECK/);

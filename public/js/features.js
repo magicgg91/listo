@@ -69,7 +69,7 @@ import { deadlinesOn } from './projects.js';
 // Les fonctions, dans l'ordre de l'écran, avec leur valeur de départ
 // (« Échéances » en tête, comme dans le bandeau du bas et sur l'Accueil ;
 // « Dictée vocale » à part, dans le groupe « Saisie »)
-export const FEATURE_DEFAULTS = { deadlines: true, lists: true, notes: true, projects: false, dictation: false };
+export const FEATURE_DEFAULTS = { deadlines: true, lists: true, notes: true, projects: false, expenses: false, dictation: false };
 export const FEATURES = Object.keys(FEATURE_DEFAULTS);
 // Fonctions sans case de l'Admin : le choix de la personne seulement
 // (« Échéances », « Dictée vocale » ; les autres ont leur case, access.js,
@@ -91,6 +91,7 @@ export const FEATURE_ROUTES = {
   lists: ['lists', 'list', 'newList', 'editList', 'gifts'],
   notes: ['notes', 'newNote', 'note'],
   projects: ['projects', 'project', 'projectCard', 'projectSettings', 'projectSettingsTab', 'projectTrash'],
+  expenses: ['expenses', 'expenseGroup', 'expenseSettings'],
   dictation: [], // une façon d'écrire, aucun écran à elle
 };
 
@@ -193,6 +194,7 @@ export const featureOn = (features, name) => normalizeFeatures(features)[name] =
 export const listsOn = (features) => featureOn(features, 'lists');
 export const notesOn = (features) => featureOn(features, 'notes');
 export const projectsOn = (features) => featureOn(features, 'projects');
+export const expensesOn = (features) => featureOn(features, 'expenses');
 export const deadlinesFeatureOn = (features) => featureOn(features, 'deadlines');
 // « Dictée vocale » choisie (le micro n'apparaît en plus que si le
 // navigateur sait reconnaître la voix : dictation.js, dictationAvailable)

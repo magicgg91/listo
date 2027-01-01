@@ -155,6 +155,10 @@ export default {
   // Projets (docs/cadrage-projets.md, 4.6) : pas de lien public, trois
   // droits à donner (quatre rôles avec le propriétaire)
   'partage.droit.contribuer': 'Contribuer',
+  'partage.droit.choix.groupe': 'Droit de {name} sur le groupe',
+  'partage.legende.depenses.modifier': 'toutes les dépenses, les remboursements et les personnes sans compte.',
+  'partage.legende.depenses.contribuer': 'ajouter des dépenses et des remboursements, modifier les siens.',
+  'partage.personnes.sansDepenses': 'N\'utilise pas les dépenses',
   'partage.droit.choix.projet': 'Droit de {name} sur le projet',
   'partage.legende.separateur': ' : ',
   'partage.legende.modifier': 'toutes les cartes et les colonnes.',

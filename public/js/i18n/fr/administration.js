@@ -122,6 +122,9 @@ export default {
   'administration.fonctions.projets': 'Projets',
   'administration.fonctions.projets.detail': 'Ses projets et ceux qu\'on lui partage.',
   'administration.fonctions.projets.detail.invite': 'Les projets qu\'on lui partage.',
+  'administration.fonctions.depenses': 'Dépenses',
+  'administration.fonctions.depenses.detail': 'Ses groupes de dépenses à partager et ceux qu\'on lui partage.',
+  'administration.fonctions.depenses.detail.invite': 'Les groupes de dépenses qu\'on lui partage.',
   'administration.fonctions.creer': 'Peut créer ses propres projets',
   'administration.fonctions.creer.detail': 'Nouveau projet, Dupliquer le projet.',
   'administration.fonctions.ia': 'Assistants IA',
@@ -151,6 +154,8 @@ export default {
   'administration.acces.notes': 'Notes',
   'administration.acces.projets': 'Projets',
   'administration.acces.aucune': 'aucune fonction',
+  // Invité qui n'a que « Dépenses »
+  'administration.acces.depenses': 'Dépenses',
   'administration.acces.sansNotesProjets': 'sans notes ni projets',
   'administration.acces.sansNotes': 'sans notes',
   'administration.acces.sansProjets': 'sans projets',

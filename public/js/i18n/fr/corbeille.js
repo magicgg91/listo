@@ -72,4 +72,7 @@ export default {
   'corbeille.onglet.rdv': 'Rendez-vous',
   'corbeille.onglet.rdv.nombre': 'Rendez-vous ({count})',
   'corbeille.onglet.rdv.label': { one: 'Rendez-vous, {count} rendez-vous supprimé', other: 'Rendez-vous, {count} rendez-vous supprimés' },
+  'corbeille.onglet.depenses': 'Dépenses',
+  'corbeille.onglet.depenses.nombre': 'Dépenses ({count})',
+  'corbeille.onglet.depenses.label': { one: 'Dépenses, {count} groupe supprimé', other: 'Dépenses, {count} groupes supprimés' },
 };

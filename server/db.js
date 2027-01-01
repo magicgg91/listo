@@ -1849,6 +1849,167 @@ export const MIGRATIONS = [
       CREATE INDEX aisle_lanes_aisle ON aisle_lanes(aisle_id);
     `);
   },
+
+  // --- Migration 80 : la fonction « Dépenses » (1er janvier 2027) ---
+  // Carte « Dépenses 1/10 : fonction et interrupteur » (cadrage des
+  // dépenses à partager, maquette validée le même jour).
+  // - expenses_enabled : interrupteur « Dépenses » de la personne
+  //   (Réglages › Fonctions), désactivé au départ pour tous les comptes ;
+  // - expenses_allowed : case « Dépenses » de l'Admin (page du compte) :
+  //   1 pour un Admin et un Utilisateur (ignorée pour un Admin), 0 pour un
+  //   invité déjà créé (rien ne change pour lui tant que l'Admin ne l'a pas
+  //   cochée ; un nouvel invité reçoit 0, public/js/access.js).
+  `
+  ALTER TABLE users ADD COLUMN expenses_enabled INTEGER NOT NULL DEFAULT 0 CHECK (expenses_enabled IN (0, 1));
+  ALTER TABLE users ADD COLUMN expenses_allowed INTEGER NOT NULL DEFAULT 1 CHECK (expenses_allowed IN (0, 1));
+  UPDATE users SET expenses_allowed = 0 WHERE guest = 1;
+  `,
+
+  // --- Migration 81 : les groupes de dépenses (1er janvier 2027) ---
+  // Cadrage des dépenses à partager, section 10 ; toutes les tables de la
+  // fonction, créées en une fois (cartes « Dépenses 2/10 » à « 8/10 »).
+  // - expense_groups : un groupe (nom, devise ISO 4217), à son
+  //   propriétaire ; version : monte à chaque changement (Nouveautés) ;
+  //   changed_at : date de synchronisation ; deleted_at : corbeille.
+  // - expense_group_members : les comptes avec qui il est partagé, avec
+  //   leur droit (comme project_members).
+  // - expense_people : les personnes du calcul, un compte (user_id) ou un
+  //   simple nom ; name est toujours gardé (le prénom du compte au moment
+  //   de l'ajout, pour un compte effacé depuis) ; position : l'ordre des
+  //   arrondis. Une personne qui figure dans une dépense ou un
+  //   remboursement ne peut pas être effacée (clés étrangères vérifiées à
+  //   la fin de chaque instruction : l'effacement d'un groupe entier, lui,
+  //   passe).
+  // - expenses, expense_paid, expense_shares : une dépense (montant en
+  //   centimes, c'est-à-dire en plus petite unité de la devise), qui a payé
+  //   combien, et la répartition (value : 1 en parts égales, un montant en
+  //   « Montants », un nombre de parts en « Parts »).
+  // - expense_repayments : « X a remboursé N à Y ».
+  // - expense_group_state : les réglages de chaque personne (version vue,
+  //   nouveautés masquées, notifications coupées).
+  `
+  CREATE TABLE expense_groups (
+    id         TEXT    PRIMARY KEY,
+    owner_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name       TEXT    NOT NULL CHECK (length(name) BETWEEN 1 AND 60),
+    currency   TEXT    NOT NULL CHECK (length(currency) = 3),
+    version    INTEGER NOT NULL DEFAULT 1 CHECK (version >= 1),
+    created_at TEXT    NOT NULL,
+    updated_at TEXT    NOT NULL,
+    updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    changed_at TEXT    NOT NULL,
+    deleted_at TEXT,
+    deleted_by INTEGER REFERENCES users(id) ON DELETE SET NULL
+  );
+  CREATE INDEX expense_groups_owner ON expense_groups(owner_id);
+  CREATE INDEX expense_groups_deleted ON expense_groups(deleted_at) WHERE deleted_at IS NOT NULL;
+
+  CREATE TABLE expense_group_members (
+    group_id TEXT    NOT NULL REFERENCES expense_groups(id) ON DELETE CASCADE,
+    user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    access   TEXT    NOT NULL DEFAULT 'lecture' CHECK (access IN ('modification', 'contribution', 'lecture')),
+    added_at TEXT    NOT NULL,
+    PRIMARY KEY (group_id, user_id)
+  );
+  CREATE INDEX expense_group_members_user ON expense_group_members(user_id);
+
+  CREATE TABLE expense_people (
+    id         TEXT    PRIMARY KEY,
+    group_id   TEXT    NOT NULL REFERENCES expense_groups(id) ON DELETE CASCADE,
+    user_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    name       TEXT    NOT NULL CHECK (length(name) BETWEEN 1 AND 100),
+    position   INTEGER NOT NULL CHECK (position >= 0),
+    created_at TEXT    NOT NULL
+  );
+  CREATE INDEX expense_people_group ON expense_people(group_id, position);
+  CREATE UNIQUE INDEX expense_people_account ON expense_people(group_id, user_id) WHERE user_id IS NOT NULL;
+
+  CREATE TABLE expenses (
+    id         TEXT    PRIMARY KEY,
+    group_id   TEXT    NOT NULL REFERENCES expense_groups(id) ON DELETE CASCADE,
+    title      TEXT    NOT NULL CHECK (length(title) BETWEEN 1 AND 100),
+    date       TEXT    NOT NULL CHECK (length(date) = 10),
+    total      INTEGER NOT NULL CHECK (total BETWEEN 1 AND 100000000000),
+    split      TEXT    NOT NULL CHECK (split IN ('equal', 'amounts', 'parts')),
+    created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at TEXT    NOT NULL,
+    updated_at TEXT    NOT NULL,
+    updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL
+  );
+  CREATE INDEX expenses_group ON expenses(group_id, date);
+
+  CREATE TABLE expense_paid (
+    expense_id TEXT    NOT NULL REFERENCES expenses(id) ON DELETE CASCADE,
+    person_id  TEXT    NOT NULL REFERENCES expense_people(id),
+    amount     INTEGER NOT NULL CHECK (amount BETWEEN 1 AND 100000000000),
+    PRIMARY KEY (expense_id, person_id)
+  );
+  CREATE INDEX expense_paid_person ON expense_paid(person_id);
+
+  CREATE TABLE expense_shares (
+    expense_id TEXT    NOT NULL REFERENCES expenses(id) ON DELETE CASCADE,
+    person_id  TEXT    NOT NULL REFERENCES expense_people(id),
+    value      INTEGER NOT NULL CHECK (value BETWEEN 0 AND 100000000000),
+    PRIMARY KEY (expense_id, person_id)
+  );
+  CREATE INDEX expense_shares_person ON expense_shares(person_id);
+
+  CREATE TABLE expense_repayments (
+    id          TEXT    PRIMARY KEY,
+    group_id    TEXT    NOT NULL REFERENCES expense_groups(id) ON DELETE CASCADE,
+    from_person TEXT    NOT NULL REFERENCES expense_people(id),
+    to_person   TEXT    NOT NULL REFERENCES expense_people(id),
+    amount      INTEGER NOT NULL CHECK (amount BETWEEN 1 AND 100000000000),
+    date        TEXT    NOT NULL CHECK (length(date) = 10),
+    created_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at  TEXT    NOT NULL,
+    updated_at  TEXT    NOT NULL,
+    updated_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    CHECK (from_person <> to_person)
+  );
+  CREATE INDEX expense_repayments_group ON expense_repayments(group_id, date);
+  CREATE INDEX expense_repayments_from ON expense_repayments(from_person);
+  CREATE INDEX expense_repayments_to ON expense_repayments(to_person);
+
+  CREATE TABLE expense_group_state (
+    group_id          TEXT    NOT NULL REFERENCES expense_groups(id) ON DELETE CASCADE,
+    user_id           INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    last_seen_version INTEGER NOT NULL DEFAULT 0 CHECK (last_seen_version >= 0),
+    muted_news        INTEGER NOT NULL DEFAULT 0 CHECK (muted_news IN (0, 1)),
+    muted_push        INTEGER NOT NULL DEFAULT 0 CHECK (muted_push IN (0, 1)),
+    PRIMARY KEY (group_id, user_id)
+  );
+  CREATE INDEX expense_group_state_user ON expense_group_state(user_id);
+  `,
+
+  // --- Migration 82 : lien public d'un groupe de dépenses (1er janvier 2027) ---
+  // Carte « Dépenses 6/10 » : mêmes colonnes et mêmes règles que les liens
+  // d'une note (note_public_shares, server/note-shares.js) ; 5 liens au plus
+  // par groupe ; jamais le jeton en clair (son empreinte, et sa version
+  // chiffrée pour le réafficher au propriétaire).
+  `
+  CREATE TABLE expense_public_shares (
+    id             INTEGER PRIMARY KEY,
+    group_id       TEXT    NOT NULL REFERENCES expense_groups(id) ON DELETE CASCADE,
+    name           TEXT    CHECK (name IS NULL OR length(name) <= 40),
+    token_hash     TEXT    NOT NULL UNIQUE,
+    token_sealed   TEXT    NOT NULL,
+    password_hash  TEXT,
+    expires_at     TEXT,
+    created_by     INTEGER NOT NULL REFERENCES users(id),
+    created_at     TEXT    NOT NULL,
+    revoked_at     TEXT,
+    open_count     INTEGER NOT NULL DEFAULT 0,
+    last_opened_at TEXT
+  );
+  CREATE INDEX expense_public_shares_group ON expense_public_shares(group_id) WHERE revoked_at IS NULL;
+  `,
+
+  // --- Migration 83 : la page Notifications accepte la cible
+  // 'expense_group' (carte « Dépenses 8/10 » : nouvelles dépenses,
+  // remboursements, partage d'un groupe) ; ses lignes gardées : voir
+  // inboxExpenseTargetMigration ---
+  (db) => inboxExpenseTargetMigration(db),
 ];
 
 // Migration 78 : la table card_events recréée pour accepter les types
@@ -2032,6 +2193,38 @@ export function priceWatchMigration(db) {
       text_key    TEXT    NOT NULL CHECK (length(text_key) BETWEEN 1 AND 60),
       params      TEXT    NOT NULL DEFAULT '{}' CHECK (length(params) <= 4000),
       target_type TEXT    CHECK (target_type IN ('list', 'item', 'note', 'deadlines', 'project', 'card', 'appointment')),
+      target_id   TEXT,
+      group_key   TEXT,
+      count       INTEGER NOT NULL DEFAULT 1 CHECK (count >= 1),
+      created_at  TEXT    NOT NULL,
+      updated_at  TEXT    NOT NULL,
+      read_at     TEXT
+    );
+    INSERT INTO inbox_new (id, user_id, num, category, text_key, params, target_type, target_id, group_key, count, created_at, updated_at, read_at)
+      SELECT id, user_id, num, category, text_key, params, target_type, target_id, group_key, count, created_at, updated_at, read_at FROM inbox;
+    DROP TABLE inbox;
+    ALTER TABLE inbox_new RENAME TO inbox;
+    CREATE UNIQUE INDEX inbox_user_num ON inbox(user_id, num);
+    CREATE INDEX inbox_user ON inbox(user_id, updated_at);
+    CREATE INDEX inbox_group ON inbox(user_id, group_key) WHERE group_key IS NOT NULL;
+    CREATE INDEX inbox_updated ON inbox(updated_at);
+  `);
+}
+
+// Migration 83 : la table inbox recréée pour accepter la cible
+// 'expense_group' (SQLite ne sait pas changer une contrainte CHECK), comme
+// les migrations 45, 55 et 70 : copie des lignes, ancienne table effacée,
+// nouvelle renommée, index refaits ; numéros (id, num) gardés.
+export function inboxExpenseTargetMigration(db) {
+  db.exec(`
+    CREATE TABLE inbox_new (
+      id          INTEGER PRIMARY KEY,
+      user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      num         INTEGER NOT NULL CHECK (num >= 1),
+      category    TEXT    NOT NULL CHECK (category IN ('changes', 'due', 'wishes', 'sharing', 'prices')),
+      text_key    TEXT    NOT NULL CHECK (length(text_key) BETWEEN 1 AND 60),
+      params      TEXT    NOT NULL DEFAULT '{}' CHECK (length(params) <= 4000),
+      target_type TEXT    CHECK (target_type IN ('list', 'item', 'note', 'deadlines', 'project', 'card', 'appointment', 'expense_group')),
       target_id   TEXT,
       group_key   TEXT,
       count       INTEGER NOT NULL DEFAULT 1 CHECK (count >= 1),

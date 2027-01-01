@@ -85,6 +85,7 @@ const TILE_INFO = {
   gifts: { iconName: 'gift', name: () => t('offrir.titre'), sub: () => t('reglages.accueil.offrir.detail') },
   notes: { iconName: 'note', name: () => t('accueil.notes') },
   projects: { iconName: 'kanban', name: () => t('accueil.projets') },
+  expenses: { iconName: 'euro', name: () => t('accueil.depenses') },
   // (phrase lue : toujours affichée sans la barre de menu sur l'Accueil,
   // facultative avec elle)
   account: { iconName: 'user', name: () => t('accueil.compte'), sub: (home) => (accountLocked(home) ? t('reglages.accueil.compte.detail') : t('reglages.accueil.compte.facultative')) },
@@ -654,7 +655,7 @@ export function renderHomeSettings(onLeave = () => {}) {
 
   // Contenu de la tuile choisie, sous sa largeur : les choix des anciennes
   // feuilles « Tuile … » (Agenda, Listes, Notes, « À offrir », Projets,
-  // « Une liste », « Une note » ; « Compte » : sa phrase). onProjectsChange :
+  // « Une liste », « Une note » ; « Compte » : sa phrase ; « Dépenses » : rien). onProjectsChange :
   // appelée quand une tuile Projets change de choix (le cadenas de la
   // largeur suit « Un projet »).
   const contentOf = (name, home, onProjectsChange) => {
@@ -668,6 +669,7 @@ export function renderHomeSettings(onLeave = () => {}) {
         notes: () => countSheet('notesTile', 'reglages.accueil.notes.combien', t('reglages.accueil.notes.detail')),
         gifts: () => countSheet('giftsTile', 'reglages.accueil.offrir.combien', t('reglages.accueil.offrir.detail')),
         account: () => [sheetHint(TILE_INFO.account.sub(home))],
+        expenses: () => [],
       }[name]();
     }
   };

@@ -32,6 +32,10 @@ export default {
   'lienpublic.sansExpiration': 'Ce lien n\'a pas de date d\'expiration',
 
   // Page publique d'une note (étape 3 des notes)
+  'lienpublic.depenses.reseau': 'Dépenses indisponibles',
+  'lienpublic.depenses.protegee': 'Dépenses protégées',
+  'lienpublic.depenses.nombre': 'Dépenses',
+  'lienpublic.depenses.vide': 'Aucune dépense pour l\'instant.',
   'lienpublic.note.protegee': 'Note protégée',
   'lienpublic.note.reseau': 'Note indisponible',
   'lienpublic.note.sansTitre': 'Note sans titre',

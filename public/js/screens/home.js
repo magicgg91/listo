@@ -76,7 +76,10 @@ import { TYPE_LABELS } from '../list-types.js';
 import { listCountsByType, saveTypeFilter, listNews, loadListSort, loadItemSort, canEditList } from '../store.js';
 import { app, onDataChange, refreshData, isDesktop, shownFeatures, canCreateProjects, allowedNow } from '../app.js';
 import { welcomeHint } from '../access.js';
-import { syncPill, toast, drawWhenIdle, offlineBanner, watchNewDay, watchMinute } from '../ui.js';
+import { syncPill, toast, drawWhenIdle, offlineBanner, watchNewDay, watchMinute, openMenu } from '../ui.js';
+import { liveExpenseGroups, myExpenseRights, expenseGroupUnread } from '../expense-store.js';
+import { myBalance, groupMoney, openNewGroup } from './expense-parts.js';
+import { openExpenseSheet } from './expense-sheet.js';
 import { effectiveMine, loadDeadlineScope, deadlineProjects, agendaAppointments } from '../deadlines.js';
 import { repeats, dayOfOccurrence } from '../appointments.js';
 import { tileAppointments, TILE_APPOINTMENTS } from '../agenda-calendar.js';
@@ -467,6 +470,42 @@ function notesTile(pc, withQuick = false, columns = 1) {
 // achetés (2, 3 ou 5 au choix depuis le 1er décembre 2026, giftsShown ;
 // « Lego Technic grue » / « Pour Zoé · réservé »), chacun ouvre le
 // souhait dans sa liste. Tout acheté : « Tout est acheté ».
+// « Dépenses » (maquette A des dépenses) : chaque groupe avec mon solde
+// (« +134,13 € » en vert, « −42,50 € » en rouge, dans sa devise ; le mot
+// dans le nom lu, jamais la couleur seule), cinq au plus ; « + » : une
+// nouvelle dépense (le groupe se choisit s'il y en a plusieurs où j'ai le
+// droit d'en ajouter ; aucun : « Nouveau groupe »).
+const EXPENSE_TILE_ROWS = 5;
+function expensesTile(withQuick = false, columns = 1) {
+  const groups = liveExpenseGroups(app.data);
+  const open = () => navigate('expenses');
+  const writable = groups.filter((group) => myExpenseRights(group).addEntries);
+  const add = (event) => {
+    if (!writable.length) return openNewGroup();
+    if (writable.length === 1) return openExpenseSheet(writable[0].id);
+    openMenu(writable.map((group) => ({ icon: 'euro', label: group.name, onSelect: () => openExpenseSheet(group.id) })), { label: t('accueil.depenses.choisir'), anchor: event.currentTarget });
+  };
+  const quick = withQuick ? quickButton('expenses', t('accueil.plus.depenses'), add, { dialog: writable.length <= 1 }) : null;
+  if (quick && writable.length > 1) quick.setAttribute('aria-haspopup', 'menu');
+  if (!groups.length) return tile(t('accueil.depenses'), 'euro', open, emptyText(t('accueil.depenses.aucun')), { quick });
+  const shown = groups.slice(0, filledCount(EXPENSE_TILE_ROWS, columns));
+  return tile(t('accueil.depenses'), 'euro', open, rowsOf(shown.map((group) => {
+    const units = myBalance(group);
+    const money = groupMoney(group);
+    const amount = units === null ? null : units > 0 ? `+${money(units)}` : units < 0 ? `−${money(-units)}` : money(0);
+    const said = units === null ? group.name
+      : t(units > 0 ? 'accueil.depenses.lu.plus' : units < 0 ? 'accueil.depenses.lu.moins' : 'accueil.depenses.lu.zero', { name: group.name, amount: money(Math.abs(units)) });
+    // Nouveautés du groupe : le point (et dans le nom lu)
+    const news = expenseGroupUnread(app.data, group.id);
+    const spoken = news ? t('navigation.depenses.groupe.nouveautes', { name: said }) : said;
+    return speakAs(h('button', { class: 'tile__row', type: 'button', onClick: () => navigate('expenseGroup', { id: group.id }) },
+      h('span', { class: 'tile__label' }, group.name),
+      news ? h('span', { class: 'tile__dot', 'aria-hidden': 'true' }) : null,
+      amount === null ? null : h('span', { class: `exp-balance exp-balance--${units > 0 ? 'plus' : units < 0 ? 'minus' : 'zero'}`, 'aria-hidden': 'true' }, amount),
+      icon('chev-r', 'icon--sm')), spoken);
+  }), columns), { spoken: t('accueil.depenses.nombre', { count: groups.length }), quick });
+}
+
 function giftsTile(columns = 1) {
   const { total, toBuy } = computeGifts(app.data, app.user.id);
   if (!total) return null;
@@ -924,6 +963,7 @@ export function renderHome(onLeave) {
       gifts: (wide, columns) => giftsTile(columns),
       notes: (wide, columns) => notesTile(pc, quick.notes, columns),
       account: (wide, columns) => accountTile(columns),
+      expenses: (wide, columns) => expensesTile(quick.expenses, columns),
     };
     // (un emplacement vide de l'ordinateur : une case vide, cachée aux
     // lecteurs d'écran)

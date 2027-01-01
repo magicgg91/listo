@@ -66,4 +66,7 @@ export default {
   'corbeille.onglet.rdv': 'Appointments',
   'corbeille.onglet.rdv.nombre': 'Appointments ({count})',
   'corbeille.onglet.rdv.label': { one: 'Appointments, {count} deleted appointment', other: 'Appointments, {count} deleted appointments' },
+  'corbeille.onglet.depenses': 'Expenses',
+  'corbeille.onglet.depenses.nombre': 'Expenses ({count})',
+  'corbeille.onglet.depenses.label': { one: 'Expenses, {count} deleted group', other: 'Expenses, {count} deleted groups' },
 };

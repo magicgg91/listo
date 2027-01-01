@@ -17,6 +17,9 @@
 const PARENTS = {
   list: 'lists',
   gifts: 'lists',
+  expenses: 'home',
+  expenseGroup: 'expenses',
+  expenseSettings: 'expenseGroup',
   note: 'notes',
   newNote: 'notes',
   project: 'projects',
@@ -63,6 +66,8 @@ export function parentOf(route, { opening = 'home' } = {}) {
   if (parent === 'opening') return { name: opening, params: {} };
   // (une carte, les réglages et les cartes supprimées d'un projet : ce projet)
   if (parent === 'project') return { name: 'project', params: { id: route.params?.id ?? '' } };
+  // (les réglages d'un groupe de dépenses : ce groupe)
+  if (parent === 'expenseGroup') return { name: 'expenseGroup', params: { id: route.params?.id ?? '' } };
   // (la page d'un compte : Administration › Comptes)
   if (parent === 'admin') return { name: 'admin', params: { tab: 'comptes' } };
   // (une adresse d'avant les pages, #/administration/connexion… : c'est
@@ -94,6 +99,8 @@ const BACK_LABELS = {
   notes: 'navigation.retour.notes',
   projects: 'navigation.retour.projets',
   project: 'navigation.retour.projet',
+  expenses: 'navigation.retour.depenses',
+  expenseGroup: 'navigation.retour.groupe',
   settings: 'navigation.retour.reglages',
   account: 'navigation.retour.compte',
   claudeConnections: 'navigation.retour.assistants',

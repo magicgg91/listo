@@ -113,6 +113,8 @@ export function openRow(row) {
       app.openAppointment = target.appointmentId;
       navigate('deadlines');
       break;
+    // Un groupe de dépenses (partie 8 des dépenses)
+    case 'expenseGroup': navigate('expenseGroup', { id: target.groupId }); break;
     case 'features': navigate('features'); break;
     default:
   }

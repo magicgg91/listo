@@ -139,80 +139,95 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 </details>
 
 <details>
-<summary>8. Rôle par rôle</summary>
+<summary>8. Dépenses à partager</summary>
+
+- [Aller au chapitre](#depenses)
+- [8.1 Activer les dépenses](#depenses-activer)
+- [8.2 Créer un groupe, ajouter des personnes](#depenses-groupes)
+- [8.3 Ajouter une dépense](#depenses-ajouter)
+- [8.4 Soldes et remboursements](#depenses-soldes)
+- [8.5 Partager un groupe](#depenses-partager)
+- [8.6 Nouveautés et notifications des dépenses](#depenses-notifications)
+- [8.7 Lien public d'un groupe](#depenses-lien)
+
+</details>
+
+<details>
+<summary>9. Rôle par rôle</summary>
 
 - [Aller au chapitre](#roles)
-- [8.1 Admin](#role-admin)
-- [8.2 Propriétaire : créer une liste](#creer)
-- [8.3 Propriétaire : modifier la liste](#modifier)
-- [8.4 Propriétaire : partager et choisir les droits](#partager)
-- [8.5 Propriétaire : liste d'envies](#envies)
-- [8.6 Propriétaire : suivre les prix](#suivi-prix)
-- [8.7 Propriétaire : le lien public](#lien-public)
-- [8.8 Propriétaire : dupliquer, supprimer, restaurer](#corbeille)
-- [8.9 Propriétaire : archiver une liste](#archives)
-- [8.10 Contributeur (« Peut modifier »)](#role-contributeur)
-- [8.11 Lecture seule](#role-lecture)
-- [8.12 Visiteur du lien public](#role-visiteur)
-- [8.13 Bénéficiaire d'une liste d'envies](#role-beneficiaire)
+- [9.1 Admin](#role-admin)
+- [9.2 Propriétaire : créer une liste](#creer)
+- [9.3 Propriétaire : modifier la liste](#modifier)
+- [9.4 Propriétaire : partager et choisir les droits](#partager)
+- [9.5 Propriétaire : liste d'envies](#envies)
+- [9.6 Propriétaire : suivre les prix](#suivi-prix)
+- [9.7 Propriétaire : le lien public](#lien-public)
+- [9.8 Propriétaire : dupliquer, supprimer, restaurer](#corbeille)
+- [9.9 Propriétaire : archiver une liste](#archives)
+- [9.10 Contributeur (« Peut modifier »)](#role-contributeur)
+- [9.11 Lecture seule](#role-lecture)
+- [9.12 Visiteur du lien public](#role-visiteur)
+- [9.13 Bénéficiaire d'une liste d'envies](#role-beneficiaire)
 
 </details>
 
 <details>
-<summary>9. Assistants IA (MCP)</summary>
+<summary>10. Assistants IA (MCP)</summary>
 
 - [Aller au chapitre](#claude)
-- [9.1 À quoi ça sert](#claude-quoi)
-- [9.2 Exemples de phrases](#claude-phrases)
-- [9.3 Deux niveaux d'accord](#claude-niveaux)
-- [9.4 Ce qu'un assistant ne peut jamais faire](#claude-jamais)
-- [9.5 Créer et régler des listes](#claude-listes)
-- [9.6 Listes d'envies : aucune réservation](#claude-envies)
-- [9.7 Les notes](#claude-notes)
-- [9.8 Les projets](#claude-projets)
-- [9.9 L'Agenda](#claude-agenda)
-- [9.10 Limites](#claude-limites)
-- [9.11 Connecter un assistant IA](#claude-connecter)
-- [9.12 Voir, modifier et déconnecter un assistant IA](#claude-connexions)
-- [9.13 Prudence : vérifier le site](#assistant-site)
-- [9.14 Prudence : les textes piégés](#claude-prudence)
-- [9.15 Dépannage](#faq-claude)
-- [9.16 Un accès désactivé au départ](#claude-activation)
-- [9.17 Activer l'accès sur le serveur](#mcp-serveur)
-- [9.18 Règles et journal](#mcp-regles)
-- [9.19 Premier essai](#mcp-essai)
+- [10.1 À quoi ça sert](#claude-quoi)
+- [10.2 Exemples de phrases](#claude-phrases)
+- [10.3 Deux niveaux d'accord](#claude-niveaux)
+- [10.4 Ce qu'un assistant ne peut jamais faire](#claude-jamais)
+- [10.5 Créer et régler des listes](#claude-listes)
+- [10.6 Listes d'envies : aucune réservation](#claude-envies)
+- [10.7 Les notes](#claude-notes)
+- [10.8 Les projets](#claude-projets)
+- [10.9 L'Agenda](#claude-agenda)
+- [10.10 Les dépenses à partager](#claude-depenses)
+- [10.11 Limites](#claude-limites)
+- [10.12 Connecter un assistant IA](#claude-connecter)
+- [10.13 Voir, modifier et déconnecter un assistant IA](#claude-connexions)
+- [10.14 Prudence : vérifier le site](#assistant-site)
+- [10.15 Prudence : les textes piégés](#claude-prudence)
+- [10.16 Dépannage](#faq-claude)
+- [10.17 Un accès désactivé au départ](#claude-activation)
+- [10.18 Activer l'accès sur le serveur](#mcp-serveur)
+- [10.19 Règles et journal](#mcp-regles)
+- [10.20 Premier essai](#mcp-essai)
 
 </details>
 
 <details>
-<summary>10. API et clés d'API</summary>
+<summary>11. API et clés d'API</summary>
 
 - [Aller au chapitre](#api)
-- [10.1 À quoi ça sert](#api-quoi)
-- [10.2 Créer et révoquer une clé](#api-cles)
-- [10.3 Appeler l'API](#api-appeler)
-- [10.4 Statistiques](#api-stats)
-- [10.5 Réponses et erreurs](#api-erreurs)
-- [10.6 Activer l'API](#api-admin)
+- [11.1 À quoi ça sert](#api-quoi)
+- [11.2 Créer et révoquer une clé](#api-cles)
+- [11.3 Appeler l'API](#api-appeler)
+- [11.4 Statistiques](#api-stats)
+- [11.5 Réponses et erreurs](#api-erreurs)
+- [11.6 Activer l'API](#api-admin)
 
 </details>
 
 <details>
-<summary>11. Questions fréquentes et dépannage</summary>
+<summary>12. Questions fréquentes et dépannage</summary>
 
 - [Aller au chapitre](#faq)
-- [11.1 Je n'ai pas de réseau](#faq-hors-ligne)
-- [11.2 Une photo ne s'envoie pas](#faq-photo)
-- [11.3 Un lien public ne marche plus](#faq-lien)
-- [11.4 Les changements arrivent avec une minute de retard](#faq-retard)
-- [11.5 Écran blanc ou application figée](#faq-blanc)
-- [11.6 Je ne peux pas me connecter](#faq-connexion)
-- [11.7 Double authentification : plus d'accès](#faq-double-auth)
-- [11.8 La clé secrète a été perdue](#cle-perdue)
-- [11.9 Voir ce qui a changé dans Listo](#quoi-de-neuf)
-- [11.10 Savoir qu'une nouvelle version existe](#version)
-- [11.11 Une faute de frappe revient dans les suggestions](#faq-suggestion)
-- [11.12 Liste d'envies : un participant est parti](#faq-orphelin)
+- [12.1 Je n'ai pas de réseau](#faq-hors-ligne)
+- [12.2 Une photo ne s'envoie pas](#faq-photo)
+- [12.3 Un lien public ne marche plus](#faq-lien)
+- [12.4 Les changements arrivent avec une minute de retard](#faq-retard)
+- [12.5 Écran blanc ou application figée](#faq-blanc)
+- [12.6 Je ne peux pas me connecter](#faq-connexion)
+- [12.7 Double authentification : plus d'accès](#faq-double-auth)
+- [12.8 La clé secrète a été perdue](#cle-perdue)
+- [12.9 Voir ce qui a changé dans Listo](#quoi-de-neuf)
+- [12.10 Savoir qu'une nouvelle version existe](#version)
+- [12.11 Une faute de frappe revient dans les suggestions](#faq-suggestion)
+- [12.12 Liste d'envies : un participant est parti](#faq-orphelin)
 
 </details>
 
@@ -241,7 +256,7 @@ Les comptes sont créés par l'Admin, la personne qui gère Listo : il n'y a pas
 - En français ou en anglais, au choix de chacun dans « Mon compte » ([5.24 Langue : français ou anglais](#langue)) ; cette aide aussi.
 - La page Notifications (la cloche de l'Accueil) garde ce que Listo vous signale. Les notifications sur le téléphone ou l'ordinateur sont facultatives : désactivées par défaut sur le serveur, puis activées par chacun sur ses appareils ([6. Notifications](#notifications)).
 - Pas de paiement : pour un cadeau commun, Listo dit qui participe, jamais combien.
-- Aucune donnée envoyée ailleurs que sur votre serveur, sauf cinq exceptions que l'on peut désactiver : la vérification d'une nouvelle version (GitHub, [11.10 Savoir qu'une nouvelle version existe](#version)), le nom d'un produit scanné (Open Food Facts, [guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)), les notifications, désactivées par défaut (le service de notification de l'appareil voit l'heure, la taille et l'appareil, jamais le texte : [6.7 Ce que voient Apple, Google, Mozilla et Microsoft](#notif-confidentialite)), la dictée vocale, désactivée au départ (votre voix va au service de reconnaissance d'Apple, de Google ou de Microsoft, jamais à Listo : [5.8 Dicter au lieu de taper](#dictee)), et le suivi des prix d'une liste d'envies, désactivé au départ (le serveur ouvre la page du lien d'un souhait ; le site voit l'adresse du serveur, jamais rien de vos listes : [8.6 Propriétaire : suivre les prix](#suivi-prix)). Si vous connectez un assistant IA (Claude, par exemple), le contenu des listes et des notes autorisées lui est envoyé quand vous l'interrogez ([9. Assistants IA (MCP)](#claude)).
+- Aucune donnée envoyée ailleurs que sur votre serveur, sauf cinq exceptions que l'on peut désactiver : la vérification d'une nouvelle version (GitHub, [12.10 Savoir qu'une nouvelle version existe](#version)), le nom d'un produit scanné (Open Food Facts, [guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)), les notifications, désactivées par défaut (le service de notification de l'appareil voit l'heure, la taille et l'appareil, jamais le texte : [6.7 Ce que voient Apple, Google, Mozilla et Microsoft](#notif-confidentialite)), la dictée vocale, désactivée au départ (votre voix va au service de reconnaissance d'Apple, de Google ou de Microsoft, jamais à Listo : [5.8 Dicter au lieu de taper](#dictee)), et le suivi des prix d'une liste d'envies, désactivé au départ (le serveur ouvre la page du lien d'un souhait ; le site voit l'adresse du serveur, jamais rien de vos listes : [9.6 Propriétaire : suivre les prix](#suivi-prix)). Si vous connectez un assistant IA (Claude, par exemple), le contenu des listes et des notes autorisées lui est envoyé quand vous l'interrogez ([10. Assistants IA (MCP)](#claude)).
 
 <a id="types"></a>
 
@@ -278,7 +293,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 
 ### 2.1 Listes partagées en direct
 
-- Une liste se partage avec d'autres comptes, chacun avec son droit : « Peut modifier » ou « Lecture seule » ([8.4 Propriétaire : partager et choisir les droits](#partager)).
+- Une liste se partage avec d'autres comptes, chacun avec son droit : « Peut modifier » ou « Lecture seule » ([9.4 Propriétaire : partager et choisir les droits](#partager)).
 - Les changements arrivent sur les autres téléphones en quelques secondes. Les articles cochés se rangent en bas, barrés.
 - Nouveautés : Listo signale ce que les autres ont ajouté ou modifié depuis votre dernière visite ([5.21 Nouveautés](#nouveautes)).
 - Notifications : modifications (des autres), réservations, partage, résumé des échéances et rappels, dans la page Notifications (la cloche de l'Accueil) et, si vous le voulez, sur le téléphone ou l'ordinateur ([6. Notifications](#notifications)).
@@ -291,15 +306,15 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 
 - Articles classés par rayon ; Listo retient le rayon habituel de chaque article, propose les noms déjà saisis et les articles « Souvent ajoutés » ([5.1 Ajouter, modifier, cocher, supprimer](#ajouter)).
 - En magasin, l'écran peut ne plus se mettre en veille ([5.11 Empêcher la mise en veille](#mise-en-veille)).
-- Magasin « Multi » : une tournée de plusieurs boutiques, où chaque article a son magasin au lieu d'un rayon ([8.2 Propriétaire : créer une liste](#creer)).
+- Magasin « Multi » : une tournée de plusieurs boutiques, où chaque article a son magasin au lieu d'un rayon ([9.2 Propriétaire : créer une liste](#creer)).
 - Un rayon sert dans tous les magasins (« Tous les magasins »), ou dans un seul : chaque liste propose les rayons de son magasin et ceux de tous les magasins.
-- Chacun peut créer un magasin ou un rayon qui manque ; l'Admin les gère ([8.1 Admin](#role-admin)).
+- Chacun peut créer un magasin ou un rayon qui manque ; l'Admin les gère ([9.1 Admin](#role-admin)).
 
 <a id="p-taches"></a>
 
 ### 2.3 Tâches : priorité, échéance, heure, rappels, répétition, attribution
 
-- Priorité (basse, normale, élevée) et échéance, activées liste par liste ([8.3 Propriétaire : modifier la liste](#modifier)).
+- Priorité (basse, normale, élevée) et échéance, activées liste par liste ([9.3 Propriétaire : modifier la liste](#modifier)).
 - Une heure, et jusqu'à deux rappels choisis tâche par tâche, dans une seule liste de choix ou « Personnalisé… » ([5.2 Heure et rappels](#heure)).
 - Tâches qui se répètent : tous les N jours, semaines (certains jours de la semaine), mois ou ans ([5.4 Tâches qui se répètent](#repeter)).
 - Attribuer une tâche à une personne de la liste, et voir « Les miennes » ([5.5 Attribuer une tâche](#attribuer)).
@@ -310,10 +325,10 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 
 ### 2.4 Envies : réservation et cotisation
 
-- Pour soi, pour un autre compte ou pour une personne sans compte ; lien, prix indicatif, priorité et photo ([8.5 Propriétaire : liste d'envies](#envies)).
+- Pour soi, pour un autre compte ou pour une personne sans compte ; lien, prix indicatif, priorité et photo ([9.5 Propriétaire : liste d'envies](#envies)).
 - Les proches réservent un souhait, éventuellement à plusieurs (cotisation) ([5.19 Réserver un souhait, cotiser](#reserver)).
-- La personne à qui la liste est destinée ne voit jamais les réservations ([8.13 Bénéficiaire d'une liste d'envies](#role-beneficiaire)).
-- Par le lien public, un visiteur sans compte peut aussi réserver ou participer ([8.12 Visiteur du lien public](#role-visiteur)).
+- La personne à qui la liste est destinée ne voit jamais les réservations ([9.13 Bénéficiaire d'une liste d'envies](#role-beneficiaire)).
+- Par le lien public, un visiteur sans compte peut aussi réserver ou participer ([9.12 Visiteur du lien public](#role-visiteur)).
 
 <a id="p-saisie"></a>
 
@@ -333,7 +348,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 - Une mise en forme simple dans les notes : titres, gras, italique, souligné, surligné, code, listes, cases à cocher et liens, avec une barre de boutons au-dessus du clavier ([5.17 Les notes](#notes)).
 - Une note se partage comme une liste (« Peut modifier » ou « Lecture seule »), ou par un lien public en lecture seule ([5.18 Partager une note](#notes-partage)).
 - Une note rapide depuis l'Accueil, même hors ligne ([5.17 Les notes](#notes)).
-- Un assistant IA peut lire vos notes et, si vous le permettez, en créer ou les compléter ([9.7 Les notes](#claude-notes)).
+- Un assistant IA peut lire vos notes et, si vous le permettez, en créer ou les compléter ([10.7 Les notes](#claude-notes)).
 
 <a id="p-projets"></a>
 
@@ -346,7 +361,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 - Nouveautés et notifications : nouvelles cartes, attributions, commentaires, rappels ; « Suivre » une carte ([7.7 Nouveautés et notifications des projets](#projets-notifications)).
 - Dupliquer un projet, sa corbeille et les « Cartes supprimées » de chaque projet, 30 jours ([7.2 Créer, dupliquer, supprimer un projet](#projets-creer), [7.11 Corbeilles des projets](#projets-corbeilles)).
 - Une colonne à la fois sur le téléphone ; tout le tableau sur ordinateur, avec le glisser-déposer et le clavier ([7.12 Sur ordinateur](#projets-ordinateur)).
-- Un assistant IA peut lire vos projets et, si vous le permettez, y créer, déplacer et commenter des cartes, ou y reprendre un tableau d'un autre outil ([9.8 Les projets](#claude-projets)).
+- Un assistant IA peut lire vos projets et, si vous le permettez, y créer, déplacer et commenter des cartes, ou y reprendre un tableau d'un autre outil ([10.8 Les projets](#claude-projets)).
 
 <a id="p-agenda"></a>
 
@@ -356,16 +371,16 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 - Des rendez-vous liés à aucune liste : heures ou toute la journée, lieu, note, répétition (tous les N jours, semaines, mois ou ans), deux rappels au plus ([5.16 Les rendez-vous](#rendez-vous)).
 - Un rendez-vous se partage avec des personnes de Listo (« Modifier » ou « Lire ») ; nouveautés, notifications et corbeille de 30 jours, comme les listes ([5.16 Les rendez-vous](#rendez-vous)).
 - Une tuile « Agenda » en tête de l'Accueil, avec les rendez-vous du jour ; l'« Agenda » se désactive pour vous seul, sans rien effacer ([5.15 Se déplacer : Accueil, Agenda](#echeances)).
-- Un assistant IA peut lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer ([9.9 L'Agenda](#claude-agenda)).
+- Un assistant IA peut lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer ([10.9 L'Agenda](#claude-agenda)).
 
 <a id="p-securite"></a>
 
 ### 2.9 Hors ligne, corbeille, lien public
 
 - Hors ligne : Listo s'ouvre et s'utilise sans réseau ; les changements partent au retour du réseau ([5.22 Hors ligne et synchronisation](#hors-ligne)).
-- Archives : une liste dont on n'a plus besoin se range, en lecture seule, sans la supprimer, et se désarchive à tout moment ([8.9 Propriétaire : archiver une liste](#archives)).
-- Corbeille : une liste supprimée se restaure pendant 30 jours ([8.8 Propriétaire : dupliquer, supprimer, restaurer](#corbeille)) ; une note aussi ([5.17 Les notes](#notes)). Une seule « Corbeille », dans Réglages, avec deux onglets : « Listes » et « Notes » (et « Projets » quand vous les utilisez : [7.11 Corbeilles des projets](#projets-corbeilles) ; « Rendez-vous » pour ceux de l'Agenda : [5.16 Les rendez-vous](#rendez-vous)).
-- Lien public : montrer une liste à quelqu'un sans compte, pour une durée choisie, avec un mot de passe si besoin ([8.7 Propriétaire : le lien public](#lien-public)) ; une note aussi ([5.18 Partager une note](#notes-partage)).
+- Archives : une liste dont on n'a plus besoin se range, en lecture seule, sans la supprimer, et se désarchive à tout moment ([9.9 Propriétaire : archiver une liste](#archives)).
+- Corbeille : une liste supprimée se restaure pendant 30 jours ([9.8 Propriétaire : dupliquer, supprimer, restaurer](#corbeille)) ; une note aussi ([5.17 Les notes](#notes)). Une seule « Corbeille », dans Réglages, avec deux onglets : « Listes » et « Notes » (et « Projets » quand vous les utilisez : [7.11 Corbeilles des projets](#projets-corbeilles) ; « Rendez-vous » pour ceux de l'Agenda : [5.16 Les rendez-vous](#rendez-vous)).
+- Lien public : montrer une liste à quelqu'un sans compte, pour une durée choisie, avec un mot de passe si besoin ([9.7 Propriétaire : le lien public](#lien-public)) ; une note aussi ([5.18 Partager une note](#notes-partage)).
 
 <a id="p-confort"></a>
 
@@ -379,7 +394,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 - Un « + » au bout du titre des tuiles de l'Accueil pour ajouter tout de suite un rendez-vous, une liste, une note ou une carte ([5.15 Se déplacer : Accueil, Agenda](#echeances)).
 - Seulement les fonctions dont vous vous servez : l'« Agenda », les notes et les projets s'activent ou se désactivent pour vous seul, sans rien effacer ([5.15 Se déplacer : Accueil, Agenda](#echeances)).
 - Installation sur l'écran d'accueil du téléphone, comme une application ([4.5 Installer Listo sur le téléphone](#telephone)).
-- Un assistant IA, par exemple Claude, peut lire vos listes, vos notes, vos projets et votre agenda et, si vous le permettez, y écrire ([9. Assistants IA (MCP)](#claude)).
+- Un assistant IA, par exemple Claude, peut lire vos listes, vos notes, vos projets et votre agenda et, si vous le permettez, y écrire ([10. Assistants IA (MCP)](#claude)).
 
 <a id="installation"></a>
 
@@ -454,11 +469,11 @@ Pour changer un réglage, ajoutez une ligne `- NOM=valeur` sous `environment:`, 
 | `LISTO_LANG` | absente : `fr` | Langue par défaut, `fr` ou `en` : celle d'un compte en « Automatique » quand le navigateur ne donne pas une langue connue, et celle des notifications d'un tel compte. Une autre valeur : Listo ne démarre pas et l'explique dans `docker logs`. |
 | `LISTO_CURRENCY` | absente : `EUR` | Monnaie du prix des envies, en code de trois lettres (`EUR`, `USD`, `CHF`, `GBP`…), à deux décimales. Seul l'affichage change : les prix déjà saisis ne sont pas convertis. Une autre valeur : Listo ne démarre pas et l'explique dans `docker logs`. |
 | `LISTO_COMMIT` | posée par l'image | Version installée, affichée dans Réglages › « À propos ». Ne pas la remplir. |
-| `LISTO_UPDATE_CHECK` | absente : activée | `off` désactive la vérification de mise à jour sur GitHub ([11.10 Savoir qu'une nouvelle version existe](#version)). |
+| `LISTO_UPDATE_CHECK` | absente : activée | `off` désactive la vérification de mise à jour sur GitHub ([12.10 Savoir qu'une nouvelle version existe](#version)). |
 | `LISTO_PRODUCT_LOOKUP` | absente : activé | `off` désactive le mode scan : bouton masqué, plus aucune demande vers Open Food Facts ([guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_PRODUCT_CONTACT` | absente | Facultative : adresse e-mail ou adresse web de contact envoyée à Open Food Facts ([guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
-| `LISTO_MCP` | absente : désactivé | `on` active l'accès des assistants IA, par exemple Claude ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Toute autre valeur : désactivé. |
-| `LISTO_MCP_SITES` | absente : tous les assistants IA | Facultative : sites des assistants IA acceptés, séparés par des virgules (par exemple `claude.ai,claude.com`), en plus des applications de l'ordinateur (`localhost`). Absente : tout assistant IA qui suit le standard peut demander l'accès, toujours après votre accord ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Une valeur mal écrite (`https://`, chemin, port, adresse IP, `*`) : Listo ne démarre pas et l'explique dans `docker logs`. |
+| `LISTO_MCP` | absente : désactivé | `on` active l'accès des assistants IA, par exemple Claude ([10.18 Activer l'accès sur le serveur](#mcp-serveur)). Toute autre valeur : désactivé. |
+| `LISTO_MCP_SITES` | absente : tous les assistants IA | Facultative : sites des assistants IA acceptés, séparés par des virgules (par exemple `claude.ai,claude.com`), en plus des applications de l'ordinateur (`localhost`). Absente : tout assistant IA qui suit le standard peut demander l'accès, toujours après votre accord ([10.18 Activer l'accès sur le serveur](#mcp-serveur)). Une valeur mal écrite (`https://`, chemin, port, adresse IP, `*`) : Listo ne démarre pas et l'explique dans `docker logs`. |
 | `LISTO_PUSH` | absente : désactivées | `on` active les notifications ([6.8 Activer la fonction sur le serveur](#notif-serveur)) ; clés créées dans `secrets/vapid.json`. Toute autre valeur : désactivées. |
 | `LISTO_OIDC` | absente : désactivée | `on` active la connexion par un fournisseur d'identité OpenID Connect ([3.10 Connexion avec un fournisseur d'identité (facultative)](#sso-serveur)) ; demande aussi `LISTO_OIDC_ISSUER` et le fichier `secrets/oidc-client-secret`. Toute autre valeur : désactivée. Absente, l'Admin peut la régler dans Réglages › Administration › « Connexion par un fournisseur d'identité » ; écrite ici, elle y est verrouillée, comme les trois suivantes. |
 | `LISTO_OIDC_ISSUER` | absente | Adresse du fournisseur d'identité (son “issuer”), en `https://` (par exemple `https://auth.exemple.fr`). |
@@ -475,9 +490,9 @@ N'importe quel proxy inverse convient, s'il fait ce qui suit. Ces besoins vienne
 1. Terminer le HTTPS avec un certificat valide pour le sous-domaine, et rediriger `http://` vers `https://`. Le HTTPS est obligatoire : en production, Listo refuse de démarrer si `LISTO_PUBLIC_URL` ne commence pas par `https://`, ses cookies de connexion sont « Secure » (le navigateur ne les envoie qu'en HTTPS), et l'installation sur l'écran d'accueil comme le mode hors ligne demandent le HTTPS.
 2. Transmettre tout le sous-domaine, à sa racine et sans changer les chemins, vers `http://IP_LOCALE:13300` (HTTP simple sur le réseau local). Listo ne s'installe pas dans un sous-dossier d'un autre site (une adresse en `…/listo` ne marche pas). L'adresse tapée dans le navigateur doit être exactement `LISTO_PUBLIC_URL` : chaque modification est refusée (« origine inconnue ») si l'en-tête `Origin` envoyé par le navigateur ne lui correspond pas ; le proxy ne doit donc pas réécrire cet en-tête.
 3. Laisser passer le temps réel : `/api/events` est une connexion HTTP qui reste ouverte (Server-Sent Events, type `text/event-stream`), pas un WebSocket. Le proxy ne doit ni retenir ni mettre en cache ses réponses (Listo envoie l'en-tête `X-Accel-Buffering: no`, que nginx comprend), et son délai de lecture doit dépasser 25 secondes : Listo envoie un signal toutes les 25 secondes sur cette connexion. Sinon, les changements arrivent en retard ou la connexion est coupée sans cesse.
-4. Accepter des envois d'au moins 8 Mo : une photo d'article fait au plus 2 Mo (Listo la refuse au-delà), et une photo qu'un assistant IA ajoute à une carte de projet jusqu'à 5 Mo (environ 7 Mo une fois encodée, [9.8 Les projets](#claude-projets)). Beaucoup de proxys acceptent moins par défaut (nginx : 1 Mo).
+4. Accepter des envois d'au moins 8 Mo : une photo d'article fait au plus 2 Mo (Listo la refuse au-delà), et une photo qu'un assistant IA ajoute à une carte de projet jusqu'à 5 Mo (environ 7 Mo une fois encodée, [10.8 Les projets](#claude-projets)). Beaucoup de proxys acceptent moins par défaut (nginx : 1 Mo).
 5. Donner l'adresse IP réelle des visiteurs : Listo fait confiance à un seul proxy et lit la dernière adresse de l'en-tête `X-Forwarded-For`, que le proxy doit compléter avec l'adresse de la personne. Elle sert à bloquer les essais de mots de passe répétés. Avec deux proxys l'un derrière l'autre (un service en ligne devant votre proxy, par exemple), Listo verrait l'adresse du premier, et un blocage toucherait tout le monde.
-6. Transmettre sans les modifier les autres en-têtes de la requête : les cookies, `Authorization` (accès des assistants IA, [9.17 Activer l'accès sur le serveur](#mcp-serveur)) et `Sec-Fetch-Site`.
+6. Transmettre sans les modifier les autres en-têtes de la requête : les cookies, `Authorization` (accès des assistants IA, [10.18 Activer l'accès sur le serveur](#mcp-serveur)) et `Sec-Fetch-Site`.
 7. Ajouter l'en-tête `Strict-Transport-Security` (HSTS), si le proxy le permet : Listo ne l'envoie pas lui-même.
 
 **Limiter l'accès au port de Listo**
@@ -505,10 +520,10 @@ proxy_cache off;
 proxy_read_timeout 3600s;
 ```
 
-- `client_max_body_size 8m;` : sans elle, l'envoi des photos est refusé (nginx accepte 1 Mo par défaut ; une photo envoyée par le téléphone fait au plus 2 Mo, une photo ajoutée par un assistant IA jusqu'à environ 7 Mo une fois encodée, [9.8 Les projets](#claude-projets)).
+- `client_max_body_size 8m;` : sans elle, l'envoi des photos est refusé (nginx accepte 1 Mo par défaut ; une photo envoyée par le téléphone fait au plus 2 Mo, une photo ajoutée par un assistant IA jusqu'à environ 7 Mo une fois encodée, [10.8 Les projets](#claude-projets)).
 - Les trois autres servent au temps réel : sans elles, les changements n'arrivent sur l'autre téléphone qu'au bout d'environ une minute.
 - Nginx Proxy Manager complète déjà l'en-tête `X-Forwarded-For` avec l'adresse IP réelle des téléphones : rien à régler.
-- Accès des assistants IA : ses adresses passent par le même hôte, sans réglage de plus. Elles doivent rester joignables depuis Internet ([9.17 Activer l'accès sur le serveur](#mcp-serveur)).
+- Accès des assistants IA : ses adresses passent par le même hôte, sans réglage de plus. Elles doivent rester joignables depuis Internet ([10.18 Activer l'accès sur le serveur](#mcp-serveur)).
 - Pare-feu : n'autoriser que l'adresse de Nginx Proxy Manager à joindre le port 13300 ([3.4 Ce que doit faire le proxy](#proxy)).
 
 **Facultatif : compresser les fichiers**
@@ -544,7 +559,7 @@ Tout de suite après le premier démarrage, affichez la clé et copiez-la dans v
 cat /opt/listo/secrets/secret.key
 ```
 
-Sans elle, après une panne du serveur ou une restauration sur une autre machine, les doubles authentifications ne se lisent plus : chacun doit les refaire ([11.8 La clé secrète a été perdue](#cle-perdue)). Les listes, les photos et les mots de passe, eux, ne dépendent pas d'elle. Elle n'est jamais copiée dans les sauvegardes de la nuit, volontairement : gardez-la à part, une fois pour toutes.
+Sans elle, après une panne du serveur ou une restauration sur une autre machine, les doubles authentifications ne se lisent plus : chacun doit les refaire ([12.8 La clé secrète a été perdue](#cle-perdue)). Les listes, les photos et les mots de passe, eux, ne dépendent pas d'elle. Elle n'est jamais copiée dans les sauvegardes de la nuit, volontairement : gardez-la à part, une fois pour toutes.
 
 Avec les notifications activées (`LISTO_PUSH=on`), gardez de la même façon `secrets/vapid.json` (clés des notifications) : sans lui, chaque appareil doit se réabonner ([6.8 Activer la fonction sur le serveur](#notif-serveur)).
 
@@ -593,7 +608,7 @@ Ce que Listo attend du fournisseur (le standard) :
 - sa description à l'adresse de l'issuer suivie de `/.well-known/openid-configuration`, avec ses adresses sur le même site que l'issuer ;
 - un jeton d'identité signé en RS256, PS256 ou ES256 (un jeton non signé ou signé en HS256 est refusé) ;
 - l'identifiant de la personne dans `preferred_username` et son nom dans `name` (scope `profile`) ;
-- pour autoriser un assistant IA ([9.11 Connecter un assistant IA](#claude-connecter)) depuis une session ouverte par le fournisseur : exiger sa double authentification pour Listo et l'indiquer dans le jeton (`amr` contient `mfa`). Sinon la confirmation n'aboutit pas : connectez-vous alors avec votre mot de passe Listo pour autoriser l'assistant.
+- pour autoriser un assistant IA ([10.12 Connecter un assistant IA](#claude-connecter)) depuis une session ouverte par le fournisseur : exiger sa double authentification pour Listo et l'indiquer dans le jeton (`amr` contient `mfa`). Sinon la confirmation n'aboutit pas : connectez-vous alors avec votre mot de passe Listo pour autoriser l'assistant.
 
 Double authentification : si le jeton dit qu'elle a été faite chez le fournisseur (`amr` contient `mfa`), Listo ne redemande pas son propre code. Sinon, un compte Listo qui a activé la double authentification de Listo la voit redemandée.
 
@@ -622,7 +637,7 @@ Le serveur Listo doit joindre le fournisseur à son adresse publique (`LISTO_OID
 
 Pour n'entrer QUE par le fournisseur, ajoutez `LISTO_LOCAL_LOGIN=off` ([3.3 Les réglages (variables)](#variables)), seulement dans le compose et avec `LISTO_OIDC=on` dans le compose : l'écran de connexion ne montre plus que « Se connecter avec … », la connexion par mot de passe est refusée et les sessions ouvertes par mot de passe sont fermées ; dans l'Administration, « Ajouter un compte » ne demande plus de mot de passe (la personne entre par le fournisseur, même identifiant). Si le fournisseur est en panne, plus personne n'entre : retirez la ligne (ou mettez `on`), puis `docker compose up -d`, pour retrouver la connexion par mot de passe.
 
-Pour n'imposer le fournisseur qu'à certains comptes, sans `LISTO_LOCAL_LOGIN=off` : l'Admin choisit « … seulement » dans la section « Connexion » de leur page ([8.1 Admin](#role-admin)) ; les autres gardent « Mot de passe ou … ». Un compte « … seulement » ne se connecte plus avec son mot de passe Listo, ses sessions ouvertes par mot de passe sont fermées tout de suite, et ni lui ni l'Admin ne peuvent plus changer ou réinitialiser son mot de passe. Un compte créé à partir d'une demande de compte l'est d'office. Listo garde toujours au moins un Admin actif qui se connecte avec son mot de passe : il entre encore si le fournisseur est en panne, remet les comptes concernés sur « Mot de passe ou … » et leur donne un mot de passe provisoire (« Réinitialiser le mot de passe »). En dernier recours, la commande de secours ([4.9 Compte Admin perdu](#secours)) remet aussi le compte sur « Mot de passe ou … ».
+Pour n'imposer le fournisseur qu'à certains comptes, sans `LISTO_LOCAL_LOGIN=off` : l'Admin choisit « … seulement » dans la section « Connexion » de leur page ([9.1 Admin](#role-admin)) ; les autres gardent « Mot de passe ou … ». Un compte « … seulement » ne se connecte plus avec son mot de passe Listo, ses sessions ouvertes par mot de passe sont fermées tout de suite, et ni lui ni l'Admin ne peuvent plus changer ou réinitialiser son mot de passe. Un compte créé à partir d'une demande de compte l'est d'office. Listo garde toujours au moins un Admin actif qui se connecte avec son mot de passe : il entre encore si le fournisseur est en panne, remet les comptes concernés sur « Mot de passe ou … » et leur donne un mot de passe provisoire (« Réinitialiser le mot de passe »). En dernier recours, la commande de secours ([4.9 Compte Admin perdu](#secours)) remet aussi le compte sur « Mot de passe ou … ».
 
 > **Attention** : Le compte chez le fournisseur ouvre le compte Listo qui porte le même identifiant (majuscules ignorées) : créez-y les comptes avec les identifiants de Listo. À la première connexion, Listo retient ce compte : un autre compte du même nom, plus tard, est refusé (l'Admin peut « Délier le compte … », dans Administration › Comptes). Exception, pour la sécurité : un compte Admin qui se connecte avec son mot de passe n'est relié qu'après avoir tapé une fois ce mot de passe Listo (écran « Relier votre compte ») ; un compte du même nom créé chez le fournisseur par quelqu'un d'autre n'entre donc pas.
 
@@ -639,7 +654,7 @@ Pour n'imposer le fournisseur qu'à certains comptes, sans `LISTO_LOCAL_LOGIN=of
 - « Identifiant » : 2 à 50 caractères (lettres sans accent, chiffres, . \_ -) ;
 - « Mot de passe » : au moins 10 caractères, puis « Confirmation du mot de passe ».
 
-Puis « Créer le compte Admin ». Ce compte crée ensuite tous les autres. Une installation neuve n'a aucun magasin ni rayon : l'Admin les crée dans « Administration », « Magasins » et « Rayons » ([8.1 Admin](#role-admin)), ou chacun au fil des listes, avec « Nouveau magasin… » et « Nouveau rayon… ».
+Puis « Créer le compte Admin ». Ce compte crée ensuite tous les autres. Une installation neuve n'a aucun magasin ni rayon : l'Admin les crée dans « Administration », « Magasins » et « Rayons » ([9.1 Admin](#role-admin)), ou chacun au fil des listes, avec « Nouveau magasin… » et « Nouveau rayon… ».
 
 <a id="creer-comptes"></a>
 
@@ -660,7 +675,7 @@ L'Admin : Réglages, « Administration », « Comptes », « Ajouter un compte �
 
 Chaque compte a un rôle, choisi par l'Admin :
 
-- « Admin » : tout, Administration comprise ([8.1 Admin](#role-admin)) ;
+- « Admin » : tout, Administration comprise ([9.1 Admin](#role-admin)) ;
 - « Utilisateur » : la famille, qui se sert de Listo normalement ;
 - « Invité » : une personne qui vous aide (sur un projet, par exemple). Un invité est toujours discret : seul l'Admin le voit dans la liste des personnes (« Partager », « Pour qui ? »), avec « Invité · discret » sous son prénom ; la famille ne le voit pas, et lui ne voit personne dans cette liste.
 
@@ -675,7 +690,7 @@ Sur son compte, un invité voit la pastille « Invité » (Réglages, « Mon com
 - Seulement les fonctions que l'Admin lui a autorisées. Un invité qui n'a que les projets a une barre de menu à trois boutons, « Accueil », « Projets » et « Réglages », et quatre avec « Agenda » quand un projet qu'il voit a l'option « Échéances » activée ; sur ordinateur, un menu de gauche réduit de même.
 - Tant qu'aucune de ses fonctions n'est activée, l'Accueil l'accueille par une carte « Bienvenue » : elle nomme la fonction à activer (par exemple “Activez les projets dans Réglages › Fonctions pour voir ceux qu'on vous partage”) et mène à Réglages, « Fonctions » ; sans aucune fonction autorisée, elle dit que l'Admin ne lui en a encore ouvert aucune.
 - Dans « Partager » et « Pour qui ? », il ne voit personne ; il ne voit que les membres de ce qu'on lui partage.
-- Les assistants IA seulement si l'Admin les lui a autorisés ([9.11 Connecter un assistant IA](#claude-connecter)).
+- Les assistants IA seulement si l'Admin les lui a autorisés ([10.12 Connecter un assistant IA](#claude-connecter)).
 
 **Fonctions autorisées**
 
@@ -685,8 +700,9 @@ Sur la page d'un compte (Administration › Comptes, bouton ⋮), sous « Rôle 
 - « Notes » et « Projets » : pour un utilisateur, cochées au départ ; il les active lui-même. Pour un invité, rien n'est coché au départ ; une fonction cochée (« Listes », « Notes » ou « Projets ») s'active aussitôt pour lui, et il peut la désactiver ensuite.
 - Décocher « Notes » arrête aussi les liens publics de ses notes, et décocher « Listes » ceux de ses listes ; la confirmation le dit.
 - « Peut créer ses propres projets » (sous « Projets ») : sans elle, ni « Nouveau projet », ni « Dupliquer le projet » ; les projets qu'on lui partage restent utilisables.
-- « Assistants IA » : sans elle, la personne ne peut pas relier d'assistant IA ([9.11 Connecter un assistant IA](#claude-connecter)), et ses connexions sont déconnectées tout de suite.
-- « Clés d'API » : cochée au départ pour un utilisateur, pas pour un invité. Sans elle, la personne ne peut pas créer de clé ([10.2 Créer et révoquer une clé](#api-cles)), et ses clés cessent de marcher tout de suite (elles remarchent si vous la cochez de nouveau).
+- « Dépenses » : cochée au départ pour un utilisateur, qui active ensuite la fonction lui-même (elle est désactivée au départ) ; pour un invité, rien n'est coché, et la fonction s'active aussitôt quand vous la cochez.
+- « Assistants IA » : sans elle, la personne ne peut pas relier d'assistant IA ([10.12 Connecter un assistant IA](#claude-connecter)), et ses connexions sont déconnectées tout de suite.
+- « Clés d'API » : cochée au départ pour un utilisateur, pas pour un invité. Sans elle, la personne ne peut pas créer de clé ([11.2 Créer et révoquer une clé](#api-cles)), et ses clés cessent de marcher tout de suite (elles remarchent si vous la cochez de nouveau).
 - Les étiquettes des notes sont communes au foyer : un invité qui a les notes les voit.
 - Un Admin a accès à tout : sa page n'a pas de cases.
 - L'interrupteur « Agenda » (« Échéances » jusqu'au 1er décembre 2026) est le choix de chacun, dans Réglages, « Fonctions » (activé au départ, pour un invité aussi ; proposé dès qu'il a les listes, les projets ou ses rendez-vous) ; l'Admin ne voit pas ce choix. Pour un invité seulement, la case « Agenda » ouvre ses propres rendez-vous ([5.16 Les rendez-vous](#rendez-vous)) : cochée, l'« Agenda » s'active aussitôt pour lui ; personne ne lui partage de rendez-vous (« Ne voit que ses rendez-vous » sous son prénom, chez l'Admin). Un utilisateur a toujours les siens.
@@ -723,7 +739,7 @@ L'icône Listo apparaît. Ouverte depuis l'écran d'accueil, Listo s'affiche en 
 
 ### 4.6 Changer de mot de passe
 
-Réglages, « Mon compte », « Mot de passe » : « Mot de passe actuel », « Nouveau mot de passe » (au moins 10 caractères), « Confirmation », puis « Enregistrer ». Listo refuse un mot de passe trop courant (par exemple “azertyuiop” ou “motdepasse”) ou qui reprend votre identifiant : une petite phrase est plus sûre et plus facile à retenir. Vos autres appareils sont alors déconnectés, ainsi que vos connexions d'assistants IA ([9.12 Voir, modifier et déconnecter un assistant IA](#claude-connexions)). Connecté avec un fournisseur d'identité, ou avec un compte « … seulement », « Mon compte » n'a ni « Mot de passe » ni « Double authentification » : ils se gèrent chez le fournisseur ([4.10 Se connecter avec un fournisseur d'identité](#sso)).
+Réglages, « Mon compte », « Mot de passe » : « Mot de passe actuel », « Nouveau mot de passe » (au moins 10 caractères), « Confirmation », puis « Enregistrer ». Listo refuse un mot de passe trop courant (par exemple “azertyuiop” ou “motdepasse”) ou qui reprend votre identifiant : une petite phrase est plus sûre et plus facile à retenir. Vos autres appareils sont alors déconnectés, ainsi que vos connexions d'assistants IA ([10.13 Voir, modifier et déconnecter un assistant IA](#claude-connexions)). Connecté avec un fournisseur d'identité, ou avec un compte « … seulement », « Mon compte » n'a ni « Mot de passe » ni « Double authentification » : ils se gèrent chez le fournisseur ([4.10 Se connecter avec un fournisseur d'identité](#sso)).
 
 <a id="double-auth"></a>
 
@@ -756,13 +772,13 @@ Pour la retirer (pas pour un Admin) : même écran, « Mot de passe » et « Cod
 
 *Pour la personne qui gère le serveur.*
 
-S'il y a un autre Admin, il utilise « Réinitialiser le mot de passe » ([8.1 Admin](#role-admin)). Sinon, sur le serveur (remplacer `identifiant` par celui du compte) :
+S'il y a un autre Admin, il utilise « Réinitialiser le mot de passe » ([9.1 Admin](#role-admin)). Sinon, sur le serveur (remplacer `identifiant` par celui du compte) :
 
 ```sh
 docker exec -u node listo node server/admin-secours.js identifiant
 ```
 
-Un mot de passe provisoire s'affiche une fois : se connecter avec, puis en choisir un nouveau. Si la double authentification est aussi inutilisable, ajouter `--retirer-2fa` à la fin de la commande. Les connexions d'assistants IA du compte sont coupées ([9.12 Voir, modifier et déconnecter un assistant IA](#claude-connexions)). Ce que l'Admin peut faire et ne peut pas faire : [8.1 Admin](#role-admin).
+Un mot de passe provisoire s'affiche une fois : se connecter avec, puis en choisir un nouveau. Si la double authentification est aussi inutilisable, ajouter `--retirer-2fa` à la fin de la commande. Les connexions d'assistants IA du compte sont coupées ([10.13 Voir, modifier et déconnecter un assistant IA](#claude-connexions)). Ce que l'Admin peut faire et ne peut pas faire : [9.1 Admin](#role-admin).
 
 <a id="sso"></a>
 
@@ -770,7 +786,7 @@ Un mot de passe provisoire s'affiche une fois : se connecter avec, puis en chois
 
 Si le serveur le propose, l'écran de connexion montre aussi « Se connecter avec … », suivi du nom choisi par l'Admin (Authelia, Authentik, Pocket ID… ; « SSO » s'il n'en a pas choisi). Touchez-le, connectez-vous chez ce fournisseur : vous revenez dans Listo, connecté. Votre compte chez le fournisseur ouvre le compte Listo qui a le même identifiant. Si votre compte a un mot de passe Listo, la toute première fois, Listo le demande en plus (écran « Relier votre compte ») : c'est la preuve que ce compte est bien le vôtre ; ensuite, plus jamais. Un compte « … seulement » (voir plus bas) est relié directement. L'identifiant et le mot de passe Listo restent possibles. Si l'Admin vous avait donné un mot de passe provisoire, il est effacé à la première connexion par le fournisseur.
 
-Connecté par le fournisseur, « Mon compte » le dit (« Connecté avec … ») : votre mot de passe et votre double authentification se changent chez le fournisseur, pas dans Listo. Autoriser un assistant IA se confirme alors aussi chez le fournisseur ([9.11 Connecter un assistant IA](#claude-connecter)).
+Connecté par le fournisseur, « Mon compte » le dit (« Connecté avec … ») : votre mot de passe et votre double authentification se changent chez le fournisseur, pas dans Listo. Autoriser un assistant IA se confirme alors aussi chez le fournisseur ([10.12 Connecter un assistant IA](#claude-connecter)).
 
 L'Admin peut réserver votre compte au fournisseur : « … seulement ». Vous entrez alors uniquement avec « Se connecter avec … » ; avec votre mot de passe Listo, même juste, l'écran répond « Ce compte se connecte avec … », sans vous connecter. « Mon compte » n'a ni « Mot de passe » ni « Double authentification ». Si le fournisseur est en panne, demandez à l'Admin ([3.10 Connexion avec un fournisseur d'identité (facultative)](#sso-serveur)).
 
@@ -801,7 +817,7 @@ Les gestes de tous les jours, pour toute personne qui peut modifier la liste (pr
 
 ### 5.2 Heure et rappels
 
-Dans une liste de tâches où l'échéance est activée ([8.3 Propriétaire : modifier la liste](#modifier)), une tâche qui a une date peut aussi avoir une heure : « Heure (facultative) », dans sa fiche. « Effacer » retire l'heure ; effacer la date retire aussi l'heure.
+Dans une liste de tâches où l'échéance est activée ([9.3 Propriétaire : modifier la liste](#modifier)), une tâche qui a une date peut aussi avoir une heure : « Heure (facultative) », dans sa fiche. « Effacer » retire l'heure ; effacer la date retire aussi l'heure.
 
 - Sur la ligne, la pastille montre la date et l'heure : “Aujourd'hui · 18:30”, “Demain · 9:00”.
 - Une tâche avec une heure passe « En retard » dès que l'heure est dépassée, sans attendre le lendemain. Sans heure, rien ne change : elle passe en retard le lendemain.
@@ -837,13 +853,13 @@ Les rappels réglés dans la fiche sont communs : « Rappel pour tous ». Chaque
 - Qui peut le faire : toute personne qui reçoit les rappels. Pour une tâche ou une carte attribuée ([5.5 Attribuer une tâche](#attribuer)), seulement les personnes attribuées ; pour une tâche ou une carte attribuée à personne, et pour un rendez-vous, tous ceux qui la voient, « Lecture seule » compris.
 - Il faut une échéance (une date). Effacer l'échéance, quitter la liste, le projet ou le rendez-vous, ou ne plus être attribué arrête vos rappels ; votre choix est oublié quand vous perdez l'accès.
 - Un rendez-vous qui se répète : votre choix vaut pour chaque fois. « Ajouter à mon calendrier » et « Exporter l'agenda » mettent vos rappels dans le fichier .ics.
-- Un assistant IA ([9. Assistants IA (MCP)](#claude)) peut lire et régler vos rappels, jamais ceux des autres.
+- Un assistant IA ([10. Assistants IA (MCP)](#claude)) peut lire et régler vos rappels, jamais ceux des autres.
 
 <a id="repeter"></a>
 
 ### 5.4 Tâches qui se répètent
 
-Dans une liste de tâches où l'échéance est activée ([8.3 Propriétaire : modifier la liste](#modifier)), la fiche d'une tâche propose « Se répète » : « Jamais », ou « Tous les » suivi d'un nombre de jours, de semaines, de mois ou d'ans. Choisissez l'unité dans la liste, puis le nombre avec − et + (ou touchez le nombre pour l'écrire) : de 1 à 365 jours, 1 à 52 semaines, 1 à 24 mois, 1 à 10 ans. Une unité choisie part de 1 (« Chaque jour », « Chaque semaine »…) ; changer d'unité garde le nombre s'il est permis, sinon le plus grand permis.
+Dans une liste de tâches où l'échéance est activée ([9.3 Propriétaire : modifier la liste](#modifier)), la fiche d'une tâche propose « Se répète » : « Jamais », ou « Tous les » suivi d'un nombre de jours, de semaines, de mois ou d'ans. Choisissez l'unité dans la liste, puis le nombre avec − et + (ou touchez le nombre pour l'écrire) : de 1 à 365 jours, 1 à 52 semaines, 1 à 24 mois, 1 à 10 ans. Une unité choisie part de 1 (« Chaque jour », « Chaque semaine »…) ; changer d'unité garde le nombre s'il est permis, sinon le plus grand permis.
 
 - Semaines : touchez les jours voulus (Lu, Ma, Me, Je, Ve, Sa, Di), au moins un. Par exemple, chaque semaine, lundi et jeudi, pour sortir les poubelles ; ou toutes les 3 semaines, le lundi et le jeudi.
 - Mois : choisissez le jour (le 5 de chaque mois, ou tous les 6 mois, le 15). Le 31 tombe le dernier jour des mois plus courts.
@@ -863,7 +879,7 @@ Pour arrêter : « Se répète », « Jamais » (ou effacez l'échéance, ou sup
 
 ### 5.5 Attribuer une tâche
 
-Dans une liste de tâches, le propriétaire active « Attribution » dans « Options des éléments » ([8.3 Propriétaire : modifier la liste](#modifier)). La fiche d'une tâche propose alors « Pour » : « Personne », « Moi », une autre personne qui peut modifier la liste, ou « Plusieurs personnes… ».
+Dans une liste de tâches, le propriétaire active « Attribution » dans « Options des éléments » ([9.3 Propriétaire : modifier la liste](#modifier)). La fiche d'une tâche propose alors « Pour » : « Personne », « Moi », une autre personne qui peut modifier la liste, ou « Plusieurs personnes… ».
 
 - Sur la ligne, une pastille dit à qui est la tâche : « Moi » (en bleu) ou le prénom.
 - « Trier la liste », « Par personne » : les tâches de « Moi » d'abord, puis celles de chacun, puis celles de « Personne ».
@@ -940,7 +956,7 @@ Dans la fiche d'un article, le bouton à droite du champ « Code-barres » ouvre
 
 ### 5.10 Ajouter une photo
 
-Dans la fiche d'un article, « Ajouter une photo » prend une photo ou en choisit une. Elle est réduite sur le téléphone avant l'envoi, et ses informations cachées (lieu, appareil) sont retirées par le serveur. La photo est facultative ; seuls les membres de la liste la voient (et les visiteurs d'un lien public valable). Un assistant IA peut la regarder, et ajouter la photo d'un élément qui n'en a pas ([9.5 Créer et régler des listes](#claude-listes)).
+Dans la fiche d'un article, « Ajouter une photo » prend une photo ou en choisit une. Elle est réduite sur le téléphone avant l'envoi, et ses informations cachées (lieu, appareil) sont retirées par le serveur. La photo est facultative ; seuls les membres de la liste la voient (et les visiteurs d'un lien public valable). Un assistant IA peut la regarder, et ajouter la photo d'un élément qui n'en a pas ([10.5 Créer et régler des listes](#claude-listes)).
 
 <a id="mise-en-veille"></a>
 
@@ -971,7 +987,7 @@ Ce choix n'existe que si le téléphone sait le faire ; il peut aussi le refuser
 
 - Liste de courses rattachée à un seul magasin : dans « Modifier la liste », « Tri par allée » range les rayons dans l'ordre de leurs numéros d'allée. L'option est désactivée au départ.
 - « Numéros d'allée » (sous l'option, ou en tête du menu ⋮ de la liste) : un nombre de 1 à 999 par rayon, ou rien. Les rayons propres au magasin sont signalés « Propre à ce magasin ».
-- Les numéros valent pour toutes les listes de ce magasin, pour tous ceux qui les partagent. Toute personne qui peut modifier la liste les change ; l'Admin aussi, dans Administration › Magasins ([8.1 Admin](#role-admin)).
+- Les numéros valent pour toutes les listes de ce magasin, pour tous ceux qui les partagent. Toute personne qui peut modifier la liste les change ; l'Admin aussi, dans Administration › Magasins ([9.1 Admin](#role-admin)).
 - Ordre : les rayons numérotés d'abord, avec leur numéro (« Allée 3 » devant le nom du rayon) ; deux rayons de la même allée, par ordre alphabétique ; puis les rayons sans numéro, par ordre alphabétique ; « Sans rayon » en dernier.
 - Un même rayon peut avoir un numéro différent dans chaque magasin. Les numéros se changent en ligne ; la liste reste rangée hors ligne.
 - Désactiver l'option ne retire aucun numéro. Une liste sans magasin, ou à magasin « Multi », n'a pas cette option.
@@ -1021,7 +1037,7 @@ Réglages, « Accueil » (la première ligne de « Général ») règle l'Accuei
 - Tout se règle dans l'« Aperçu », sur le téléphone comme sur l'ordinateur, pour l'un ou l'autre Accueil. Touchez une tuile pour la sélectionner : ses réglages s'affichent juste dessous, dans l'aperçu. D'abord une barre avec son nom, « Largeur » (« Moitié » ou « Pleine largeur » pour le téléphone ; « 1 colonne », « 2 colonnes » ou « 3 colonnes » pour l'ordinateur), les flèches « Avant » et « Après », qui la déplacent d'une place, et « Retirer » ; puis, dessous, ce que montre la tuile (voir plus bas). Chaque choix s'applique tout de suite. Touchez de nouveau la tuile pour la désélectionner. Vous pouvez aussi glisser une tuile pour la déplacer ; au clavier, sélectionnez-la (Entrée), puis les flèches la déplacent, et Échap la désélectionne.
 - « Ajouter », avec son +, en haut de l'aperçu, ouvre « Ajouter une tuile » : les tuiles retirées (« Masquée : elle revient à sa place »), « Une liste », « Une note », « Projets » (quand vous avez activé les projets) et, pour l'ordinateur, « Emplacement vide » ; choisissez, puis « Ajouter ». Une tuile retirée revient à sa place, avec ses réglages ; une nouvelle tuile s'ajoute après les autres de sa sorte ; un emplacement vide se place juste après la tuile sélectionnée. La tuile ajoutée est sélectionnée, ses réglages ouverts dessous. Jusqu'à six tuiles de chaque sorte, sur chaque Accueil. Un emplacement vide (six au plus) n'existe que sur l'ordinateur : une case vide, pour aérer l'Accueil ou laisser une place libre ; il se déplace et s'élargit comme une tuile.
 - « Retirer » enlève la tuile sélectionnée de l'Accueil. « Agenda », « Listes », « Notes », « À offrir », « Compte » et la dernière tuile « Projets » sont seulement masquées : « Ajouter » les remet. Une tuile « Une liste » ou « Une note », une tuile « Projets » de plus et un emplacement vide disparaissent ; quand vous retirez la première tuile « Projets » alors qu'il y en a plusieurs, la suivante prend sa place. Une tuile « Projets » masquée disparaît dès qu'une autre tuile « Projets » est affichée : son projet redevient libre pour les autres tuiles. Sans la barre de menu sur l'Accueil, « Retirer » est grisé pour la tuile « Compte » : c'est elle qui mène aux Réglages. Activer « Barre de menu sur l'Accueil » la masque d'office, puisque la barre mène aux Réglages ; « Ajouter » peut la remettre. Désactiver la barre la ramène, à sa place. Si toutes les tuiles sont retirées, l'Accueil dit « Aucune tuile affichée », avec « Choisir les tuiles », qui ouvre ce réglage.
-- L'Accueil suit l'ordre de l'aperçu ; sur le téléphone, une tuile « Moitié » restée seule sur sa ligne prend toute la largeur (sur ordinateur, elle garde sa colonne). Au départ : « Agenda », « Listes » et « Notes », « À offrir », « Compte », puis « Projets » ; « Agenda », « À offrir » et « Projets » en pleine largeur, « Listes », « Notes » et « Compte » en moitié : l'Accueil d'avant. Sur ordinateur, au départ, « Moitié » y vaut une colonne et « Pleine largeur » deux, dans la grille de trois colonnes (quelle que soit la largeur de la fenêtre). Chaque tuile garde exactement la largeur choisie : quand une tuile de deux colonnes ne tient pas au bout d'une ligne, elle commence la ligne suivante et la case restée libre reste vide, la dernière ligne comprise. Pour la remplir, déplacez une tuile, changez une largeur ou ajoutez un emplacement vide ailleurs. Une tuile de deux colonnes ou plus montre ce que montre une tuile en pleine largeur. Son contenu s'y range sur deux ou trois colonnes, à lire colonne par colonne : plus de lignes à la fois, sans place perdue. Les colonnes se partagent la largeur ; « N autres » ou « Tous les projets » prend la dernière case, jamais une ligne entière. La tuile montre au moins le nombre de lignes prévu, puis remplit les cases (« 8 éléments » sur deux colonnes : 9 éléments et « N autres »). Seule la tuile « Une note » garde son texte sur toute la largeur. Au départ, sur trois colonnes : « Agenda » et « Listes », puis « Notes » et « À offrir », puis « Compte » et « Projets ».
+- L'Accueil suit l'ordre de l'aperçu ; sur le téléphone, une tuile « Moitié » restée seule sur sa ligne prend toute la largeur (sur ordinateur, elle garde sa colonne). Au départ : « Agenda », « Listes » et « Notes », « À offrir », « Compte », puis « Projets » (et « Dépenses », en pleine largeur, quand vous avez activé les dépenses : [8.1 Activer les dépenses](#depenses-activer)) ; « Agenda », « À offrir » et « Projets » en pleine largeur, « Listes », « Notes » et « Compte » en moitié : l'Accueil d'avant. Sur ordinateur, au départ, « Moitié » y vaut une colonne et « Pleine largeur » deux, dans la grille de trois colonnes (quelle que soit la largeur de la fenêtre). Chaque tuile garde exactement la largeur choisie : quand une tuile de deux colonnes ne tient pas au bout d'une ligne, elle commence la ligne suivante et la case restée libre reste vide, la dernière ligne comprise. Pour la remplir, déplacez une tuile, changez une largeur ou ajoutez un emplacement vide ailleurs. Une tuile de deux colonnes ou plus montre ce que montre une tuile en pleine largeur. Son contenu s'y range sur deux ou trois colonnes, à lire colonne par colonne : plus de lignes à la fois, sans place perdue. Les colonnes se partagent la largeur ; « N autres » ou « Tous les projets » prend la dernière case, jamais une ligne entière. La tuile montre au moins le nombre de lignes prévu, puis remplit les cases (« 8 éléments » sur deux colonnes : 9 éléments et « N autres »). Seule la tuile « Une note » garde son texte sur toute la largeur. Au départ, sur trois colonnes : « Agenda » et « Listes », puis « Notes » et « À offrir », puis « Compte » et « Projets ».
 - Tuile « Une liste » : la liste (une de vos listes de courses ou de tâches, jamais une liste d'envies ; une liste déjà sur une autre tuile est grisée) et « Éléments affichés », 3, 5 ou 8 (5 au départ). Tuile « Une note » : la note, la plus récemment modifiée d'abord. Une liste ou une note que vous ne voyez plus (quittée, supprimée, fonction désactivée) : la tuile est cachée, sans que rien soit perdu (« Liste plus disponible : tuile cachée » dans l'aperçu).
 - Tuile « Agenda » : « Afficher » « Rendez-vous » et « Tâches et cartes » (au moins un des deux) ; « Les trois nombres », à activer ou désactiver ; « En dessous » : « Rien », « Les rendez-vous du jour » (au départ), ou « Les prochains », 2, 3 ou 5, rendez-vous, tâches et cartes mêlés, par date et heure, avec le jour au début de la deuxième ligne (“Aujourd'hui · Cabinet Dr Martin”, “Jeu. 26 nov. · École Jules-Ferry”). Avec « Rendez-vous » seulement, les nombres deviennent « Aujourd'hui », « Demain » et « Plus tard » (un rendez-vous n'est jamais en retard). Avec « Tâches et cartes » seulement, ils ne comptent que les tâches et les cartes, et « Les rendez-vous du jour » devient « Les tâches du jour ». Avec « Rien » dessous, les trois nombres restent affichés. En moitié, les trois nombres sont l'un sous l'autre, et chaque ligne dessous tient sur une ligne. Le nombre d'« Agenda » dans la barre de menu, le résumé du matin et l'écran « Agenda » ne changent pas.
 - Tuile « Listes » : « Par type » (Courses, Tâches, Envies ; au départ) ou « Des listes choisies » : cochez jusqu'à quatre de vos listes ; la tuile les montre dans l'ordre de l'écran « Listes », chacune avec son icône et le nombre de choses qui restent. Une liste que vous ne voyez plus disparaît de la tuile ; s'il n'en reste aucune, la tuile revient à « Par type ».
@@ -1069,11 +1085,11 @@ Un rendez-vous (dentiste, judo, réunion de parents, anniversaire) n'est lié à
 Touchez un rendez-vous : sa fiche dit quand, la répétition, le lieu, le rappel, la note et les personnes. « Modifier » pour le propriétaire et « Peut modifier » ; « Supprimer » pour le propriétaire seulement ; en « Lecture seule », une phrase dit qui vous l'a partagé. Toute personne qui n'est pas le propriétaire peut « Quitter le rendez-vous ». Le menu ⋮ propose « Partager » (vos rendez-vous) ou « Personnes », « Masquer les nouveautés » et « Couper les notifications », pour vous seul.
 
 - Un rendez-vous qui se répète : « Modifier » et « Supprimer » demandent « Ce rendez-vous seulement », « Celui-ci et les suivants » ou « Tous ». Pour sauter une fois, supprimez « Ce rendez-vous seulement ».
-- Supprimer tout un rendez-vous le met dans la « Corbeille » des Réglages, onglet « Rendez-vous », pendant 30 jours ; « Restaurer » le remet, pour ses personnes aussi ([8.8 Propriétaire : dupliquer, supprimer, restaurer](#corbeille)).
+- Supprimer tout un rendez-vous le met dans la « Corbeille » des Réglages, onglet « Rendez-vous », pendant 30 jours ; « Restaurer » le remet, pour ses personnes aussi ([9.8 Propriétaire : dupliquer, supprimer, restaurer](#corbeille)).
 - Un point bleu signale un rendez-vous changé par quelqu'un d'autre depuis votre dernière visite ; ouvrir sa fiche l'efface. Quand quelqu'un change ou annule un rendez-vous que vous voyez, une notification « Modifications » vous le dit, une par rendez-vous et par quart d'heure au plus ; quand on vous en partage un, une notification « Partage ».
 - Tout marche hors ligne, sauf le partage.
 - Un compte invité ne voit que ses propres rendez-vous, quand l'Admin lui a coché « Agenda » ([4.3 Rôles des comptes : Admin, Utilisateur, Invité](#roles-comptes)) ; personne ne lui en partage. Ceux d'un utilisateur devenu invité ne sont plus vus que de lui, même s'il les avait partagés avant (rien n'est effacé).
-- Un assistant IA peut lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer, avec vos droits ([9.9 L'Agenda](#claude-agenda)).
+- Un assistant IA peut lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer, avec vos droits ([10.9 L'Agenda](#claude-agenda)).
 
 **Dans le calendrier du téléphone**
 
@@ -1088,7 +1104,7 @@ Vos rendez-vous peuvent aller dans le calendrier de votre téléphone ou de votr
 
 **Abonnement du calendrier**
 
-Plutôt qu'une copie, une adresse secrète que le calendrier de votre téléphone ou de votre ordinateur relit tout seul : il suit alors votre « Agenda » sans que vous refassiez l'export. Seulement si l'Admin l'a activé (Administration, « Abonnement du calendrier », [8.1 Admin](#role-admin)).
+Plutôt qu'une copie, une adresse secrète que le calendrier de votre téléphone ou de votre ordinateur relit tout seul : il suit alors votre « Agenda » sans que vous refassiez l'export. Seulement si l'Admin l'a activé (Administration, « Abonnement du calendrier », [9.1 Admin](#role-admin)).
 
 - « S'abonner depuis un calendrier », tout en bas de la vue « Liste » de l'« Agenda » (sur ordinateur, le bouton « S'abonner » à côté de « Importer »), puis « Créer l'adresse ».
 - « S'abonner sur cet appareil » ouvre le calendrier du téléphone ou de l'ordinateur, qui propose de s'abonner (iPhone, Mac, Outlook…). Ailleurs, « Copier l'adresse », puis collez-la dans le calendrier : dans Google Agenda sur ordinateur, “Autres agendas”, “+”, “À partir de l'URL”.
@@ -1153,7 +1169,7 @@ Le texte d'une note peut avoir des titres, du gras, des listes ou des cases à c
 - Cases à cocher : dans la note affichée, touchez une case pour la cocher ou la décocher ; la note s'enregistre comme si vous aviez écrit. Une case cochée est aussi barrée. En « Lecture seule » et sur la page publique, les cases se voient mais ne se cochent pas.
 - Liens : « Insérer un lien » demande le « Texte affiché » (déjà rempli avec le texte choisi) et l'« Adresse », puis « Insérer » écrit `[texte affiché](https://…)` ; la note ne montre que le texte, qui ouvre l'adresse. Seules les adresses en http ou https sont acceptées : une autre (javascript:, data:…) reste du texte, jamais un lien. Une adresse écrite seule (https://…) reste cliquable.
 - Une marque mal fermée s'affiche telle quelle (`**gras` reste `**gras`), et une ligne n'a qu'une marque de début (titre, puce, numéro ou case). Rien d'autre n'est interprété, pas même du HTML : il reste du texte. Le titre d'une note n'est jamais mis en forme.
-- Ailleurs, le texte se lit sans ses marques : cartes de l'écran « Notes », tuile de l'Accueil, notifications, titre d'une copie ; la recherche trouve le texte avec ou sans ses marques. La page publique d'une note la montre mise en forme. Un assistant IA lit et écrit le texte avec ses marques ([9.7 Les notes](#claude-notes)).
+- Ailleurs, le texte se lit sans ses marques : cartes de l'écran « Notes », tuile de l'Accueil, notifications, titre d'une copie ; la recherche trouve le texte avec ou sans ses marques. La page publique d'une note la montre mise en forme. Un assistant IA lit et écrit le texte avec ses marques ([10.7 Les notes](#claude-notes)).
 
 **Étiquettes**
 
@@ -1163,7 +1179,7 @@ Une étiquette classe une note : “Recettes”, “Vacances”, “Maison”…
 - Créer une étiquette : tapez son nom dans le champ de la même fenêtre. Si ce nom existe déjà, Listo le propose au lieu d'en créer un second ; sinon, choisissez une couleur parmi huit, puis « Créer ». Créer demande une connexion (30 caractères au plus).
 - Les étiquettes d'une note sont les mêmes pour tous ceux qui la voient. Le propriétaire et « Peut modifier » les changent ; « Lecture seule » les voit seulement. Changer les étiquettes est discret : ni nouveauté ni notification pour les autres, et la note ne passe pas en “Modifiée par Léa”.
 - Sur l'écran « Notes », les étiquettes d'une note sont en bas de sa carte, à gauche des pastilles des personnes. Au-dessus des cartes, « Toutes » et les étiquettes de vos notes servent de filtre : touchez-en une pour ne voir que ses notes (le choix est gardé sur cet appareil, et se combine avec la recherche).
-- Seul l'Admin renomme, recolore ou supprime une étiquette (Réglages, « Administration », « Étiquettes des notes » : [8.1 Admin](#role-admin)). La page publique d'une note ne montre jamais ses étiquettes.
+- Seul l'Admin renomme, recolore ou supprime une étiquette (Réglages, « Administration », « Étiquettes des notes » : [9.1 Admin](#role-admin)). La page publique d'une note ne montre jamais ses étiquettes.
 
 **Deux personnes en même temps**
 
@@ -1181,7 +1197,7 @@ Vos notes supprimées vont dans la « Corbeille » des Réglages, onglet « Note
 
 ### 5.18 Partager une note
 
-Dans une de vos notes, « Partager » (en haut de la note, ou menu ⋮) ouvre le même choix que pour une liste ([8.4 Propriétaire : partager et choisir les droits](#partager)). « Avec des personnes de Listo » : cochez une personne parmi les comptes existants, choisissez « Modifier » ou « Lire » au bout de sa ligne, ou décochez-la pour la retirer, puis « OK ». « Par un lien temporaire » : le lien public (plus bas). Il faut du réseau.
+Dans une de vos notes, « Partager » (en haut de la note, ou menu ⋮) ouvre le même choix que pour une liste ([9.4 Propriétaire : partager et choisir les droits](#partager)). « Avec des personnes de Listo » : cochez une personne parmi les comptes existants, choisissez « Modifier » ou « Lire » au bout de sa ligne, ou décochez-la pour la retirer, puis « OK ». « Par un lien temporaire » : le lien public (plus bas). Il faut du réseau.
 
 - Propriétaire : tout, dont supprimer la note, la partager et gérer son lien public.
 - « Peut modifier » : modifier le titre et le texte, ajouter et retirer des photos. Jamais supprimer la note, la partager ni gérer son lien public.
@@ -1197,7 +1213,7 @@ Notifications ([6.3 Ce que vous recevez, et quand](#notif-recevoir)), dans la pa
 
 **Lien public d'une note**
 
-« Partager » (en haut d'une de vos notes, ou menu ⋮), puis « Par un lien temporaire » : la même feuille que pour une liste ([8.7 Propriétaire : le lien public](#lien-public)) : jusqu'à 5 liens, chacun avec son nom, sa durée, son mot de passe facultatif montré une seule fois et son nombre d'ouvertures ; « Arrêter ce lien » n'arrête que lui. La page publique montre le titre, le texte mis en forme (liens cliquables, cases qui ne se cochent pas), ses photos (touchez-en une pour l'agrandir) et la date de modification, en lecture seule ; jamais les personnes ni les épingles. Mise à la corbeille, la note n'est plus visible par son lien ; restaurée, le lien remarche s'il n'a pas expiré.
+« Partager » (en haut d'une de vos notes, ou menu ⋮), puis « Par un lien temporaire » : la même feuille que pour une liste ([9.7 Propriétaire : le lien public](#lien-public)) : jusqu'à 5 liens, chacun avec son nom, sa durée, son mot de passe facultatif montré une seule fois et son nombre d'ouvertures ; « Arrêter ce lien » n'arrête que lui. La page publique montre le titre, le texte mis en forme (liens cliquables, cases qui ne se cochent pas), ses photos (touchez-en une pour l'agrandir) et la date de modification, en lecture seule ; jamais les personnes ni les épingles. Mise à la corbeille, la note n'est plus visible par son lien ; restaurée, le lien remarche s'il n'a pas expiré.
 
 <a id="reserver"></a>
 
@@ -1220,7 +1236,7 @@ Dans une liste d'envies, tout membre peut réserver un souhait, même en « Lect
 
 - Sur « Listes », sa carte (fond bleu clair, « Automatique ») est en tête des listes d'envies, sous « Toutes » et « Envies », seulement si vous avez au moins une réservation. « 3/5 » : 3 cadeaux encore à acheter sur 5. Ce n'est pas une liste : personne ne peut y ajouter, la renommer, la partager ni la supprimer, et elle n'est pas comptée parmi vos listes. Sur l'Accueil, la tuile « À offrir » y mène aussi.
 - Les cadeaux sont rangés par personne (“Pour Zoé”), avec leur liste, “Réservé” ou “Vous participez (2 personnes)”, et leur prix.
-- Cochez « Acheté » quand vous avez acheté le cadeau : il est barré et passe en bas de son groupe. Vous seul voyez cette case : ni la personne à qui va le cadeau, ni les autres proches, ni les notifications, ni un assistant IA ([9.6 Listes d'envies : aucune réservation](#claude-envies)).
+- Cochez « Acheté » quand vous avez acheté le cadeau : il est barré et passe en bas de son groupe. Vous seul voyez cette case : ni la personne à qui va le cadeau, ni les autres proches, ni les notifications, ni un assistant IA ([10.6 Listes d'envies : aucune réservation](#claude-envies)).
 - Touchez la ligne (pas la case) pour ouvrir le souhait dans sa liste : c'est là qu'on annule une réservation ([5.19 Réserver un souhait, cotiser](#reserver)).
 - Un cadeau sort de la liste tout seul quand la personne l'a marqué « Reçu », quand votre réservation ou participation prend fin, ou quand le souhait ou sa liste est supprimé.
 
@@ -1268,10 +1284,11 @@ Réglages, « Mon compte », section « Mes données », « Exporter mes donnée
 - Vos listes, archivées comprises, chacune dans un fichier facile à lire (`.md`) : les articles rangés par rayon ou par magasin, les tâches avec leurs sous-tâches, échéances et rappels, les envies avec leur prix.
 - Vos notes, telles que vous les avez écrites, et vos projets : colonnes, cartes, descriptions, liens et commentaires.
 - Vos rendez-vous, en texte et dans un fichier `.ics` que la plupart des agendas (Apple, Google, Outlook…) savent importer.
+- Vos groupes de dépenses ([8. Dépenses à partager](#depenses)), un fichier par groupe : les soldes, « Pour tout régler », les dépenses (qui a payé, pour qui) et les remboursements.
 - Un fichier `listo.json` avec tout, pour un programme, et vos réglages (langue, Accueil, fonctions, notifications).
 - Les photos des articles, des cartes et des notes, seulement si vous activez « Avec les photos » (« Avec les photos et les fichiers » quand des cartes ont des fichiers joints : ils suivent la même option ; le fichier est alors plus gros).
 
-Pas dans le fichier : la corbeille, l'historique des cartes, et rien des réservations des listes d'envies (ni les vôtres, ni celles des autres). Les autres personnes n'y figurent que par leur prénom. Une fonction désactivée ou non autorisée (Notes, Projets, Agenda…) n'y est pas.
+Pas dans le fichier : la corbeille, l'historique des cartes, et rien des réservations des listes d'envies (ni les vôtres, ni celles des autres). Les autres personnes n'y figurent que par leur prénom. Une fonction désactivée ou non autorisée (Notes, Projets, Agenda, Dépenses…) n'y est pas.
 
 « Exporter » demande de confirmer que c'est vous : votre mot de passe, et votre code si la double authentification est activée ; connecté avec un fournisseur d'identité, la confirmation se fait chez lui ([4.10 Se connecter avec un fournisseur d'identité](#sso)). Le téléchargement commence ensuite. Cinq exports par heure au plus ; indisponible hors ligne.
 
@@ -1285,11 +1302,12 @@ L'Admin n'exporte, comme chacun, que ce qu'il voit lui-même, jamais les listes 
 
 Réglages, « Mon compte », section « Mes données », « Importer mes données » reprend le contenu d'un fichier .zip exporté par Listo ([5.25 Exporter mes données](#exporter)), de cette installation ou d'une autre : pour retrouver ce que vous aviez ailleurs, ou repartir d'un export plus ancien.
 
-- Ce qui est repris : vos listes avec leurs éléments (archivées comprises), vos notes avec leurs étiquettes, vos projets (colonnes, étiquettes, cartes et commentaires), vos rendez-vous, et les photos si le fichier en contient.
+- Ce qui est repris : vos listes avec leurs éléments (archivées comprises), vos notes avec leurs étiquettes, vos projets (colonnes, étiquettes, cartes et commentaires), vos rendez-vous, vos groupes de dépenses (dépenses et remboursements compris), et les photos si le fichier en contient.
 - Seulement ce qui était à vous. Pas repris : ce que d'autres partageaient avec vous, les personnes et les attributions, les réservations des listes d'envies, vos réglages. Tout ce qui est importé est à vous, partagé avec personne ; une liste d'envies garde pour qui elle est, en simple prénom. Les commentaires des autres gardent le nom de leur auteur, marqués « importé ».
-- Une fonction que vous n'utilisez pas (Notes, Projets, Agenda… désactivés ou non autorisés) n'est pas importée : activez-la d'abord si vous voulez la reprendre.
+- Dans un groupe de dépenses, vous reprenez votre place ; les autres personnes deviennent de simples noms, même celles qui avaient un compte (partagez le groupe de nouveau pour les relier). Les soldes restent les mêmes.
+- Une fonction que vous n'utilisez pas (Notes, Projets, Agenda, Dépenses… désactivées ou non autorisées) n'est pas importée : activez-la d'abord si vous voulez la reprendre.
 
-« Choisir le fichier .zip » : Listo lit d'abord le fichier sans rien ajouter, et montre ce qu'il contient : « À ajouter », « Déjà là, pas recopiés » (une liste du même type et du même nom, une note avec le même titre et le même texte, un projet du même nom, un rendez-vous avec le même titre, à la même date et à la même heure) et « Laissés de côté ». Rien n'est ajouté avant « Importer ».
+« Choisir le fichier .zip » : Listo lit d'abord le fichier sans rien ajouter, et montre ce qu'il contient : « À ajouter », « Déjà là, pas recopiés » (une liste du même type et du même nom, une note avec le même titre et le même texte, un projet ou un groupe de dépenses du même nom, un rendez-vous avec le même titre, à la même date et à la même heure) et « Laissés de côté ». Rien n'est ajouté avant « Importer ».
 
 Une fois l'import fait, « Annuler l'import » met tout ce qui vient d'être importé à la corbeille, pendant 15 minutes. Importer deux fois le même fichier n'ajoute rien la deuxième fois.
 
@@ -1307,7 +1325,7 @@ Dans une fenêtre d'au moins 1 024 pixels de large (ordinateur, tablette tourné
 - À droite, la liste ouverte : en haut, sur la ligne du titre, la pastille d'état, « Partager » et la recherche, toujours affichée ; dessous, le compteur ([5.12 Groupes, tri et compteur](#tri)), puis le champ d'ajout, au-dessus des articles. Au survol d'une ligne (ou quand elle a le focus du clavier), un crayon et une corbeille apparaissent l'un au-dessus de l'autre ; sur un écran tactile, ils restent affichés.
 - Réglages, « Mon compte », profite de la largeur : à partir de 1 200 pixels, votre nom en haut, puis deux colonnes, à gauche « Sécurité », « Assistants IA », « Mes données » et « Cet appareil », à droite « Apparence », « Langue » et « Se déconnecter ». La « Corbeille » devient un tableau : une ligne par élément, avec son nom, ses détails, la date de suppression et les jours qui restent, puis « Restaurer ».
 - La fiche d'un article, d'une tâche ou d'un souhait s'ouvre dans une grande fenêtre au centre, sur deux colonnes : à gauche le nom et l'essentiel, à droite les réglages (quantité, rayon, priorité, échéance, photo, réservation…) ; « Échéance », « Se répète », « Pour » et « Historique du prix » prennent toute la fenêtre. « Partager », « Nouvelle liste », « Modifier la liste » et les confirmations dans une fenêtre au centre. Le reste de l'écran est grisé et inactif ; Échap ferme. Une fiche modifiée et pas enregistrée demande « Abandonner les modifications ? » avant de se fermer.
-- « Partager » (en haut de la liste, ou touche P) ouvre le même choix que sur le téléphone ([8.4 Propriétaire : partager et choisir les droits](#partager)) : « Avec des personnes de Listo » ou « Par un lien temporaire ». Les autres membres ont « Personnes » à la place : la liste des personnes et de leur droit, sans rien pouvoir changer.
+- « Partager » (en haut de la liste, ou touche P) ouvre le même choix que sur le téléphone ([9.4 Propriétaire : partager et choisir les droits](#partager)) : « Avec des personnes de Listo » ou « Par un lien temporaire ». Les autres membres ont « Personnes » à la place : la liste des personnes et de leur droit, sans rien pouvoir changer.
 - Clic droit sur une ligne (ou touche Menu, ou Maj+F10) : Modifier, Cocher, Supprimer, selon vos droits.
 
 **Raccourcis clavier**
@@ -1346,7 +1364,7 @@ Ne s'annulent pas par Ctrl+Z : un ajout (supprimez l'article), une photo, une r�
 
 ### 5.28 Sous-tâches
 
-Dans une liste de tâches, le propriétaire active « Sous-tâches » dans « Options des éléments » ([8.3 Propriétaire : modifier la liste](#modifier)). Une tâche principale peut alors regrouper des sous-tâches : la liste reste courte, chaque chantier a ses étapes.
+Dans une liste de tâches, le propriétaire active « Sous-tâches » dans « Options des éléments » ([9.3 Propriétaire : modifier la liste](#modifier)). Une tâche principale peut alors regrouper des sous-tâches : la liste reste courte, chaque chantier a ses étapes.
 
 - Au bout de la ligne d'une tâche principale, “1/3” dit combien de sous-tâches sont faites. Touchez-le : les sous-tâches s'affichent juste en dessous, en retrait. Touchez-le de nouveau pour les replier. Le chevron au bout de la ligne, sous le titre de la liste (« Tout déplier », puis « Tout replier »), agit sur toutes les tâches principales (et sur les groupes et les terminés). Cet appareil se souvient de ce qui est déplié.
 - Pour ajouter une sous-tâche : dépliez la tâche principale et touchez « Ajouter une sous-tâche » ; ou ouvrez la fiche d'une tâche et touchez « Ajouter une sous-tâche ». Entrée ajoute et laisse le champ prêt pour la suivante ; Entrée sur un champ vide ferme.
@@ -1412,10 +1430,10 @@ Cinq catégories, chacune activée ou désactivée dans Réglages, « Notificati
 | « Modifications » | Quelqu'un d'autre ajoute, modifie ou coche dans une liste partagée avec vous, ou vous attribue une tâche. Les changements d'une minute sont regroupés en une seule notification par liste. Une note partagée modifiée par quelqu'un d'autre : une notification par note et par quart d'heure au plus. Projets : nouvelles cartes, carte attribuée, commentaires et changements d'une carte suivie ([7.7 Nouveautés et notifications des projets](#projets-notifications)). Un rendez-vous que vous voyez changé ou annulé : une notification par rendez-vous et par quart d'heure au plus ([5.16 Les rendez-vous](#rendez-vous)). | “Léa a modifié « Courses »”, “Léa vous a attribué une tâche dans « Maison »”, “Léa a modifié la note « Vacances »” |
 | « Envies » | Quelqu'un réserve un souhait ou participe à un cadeau, dans une liste d'envies dont vous voyez les réservations. | “Marc a réservé un souhait” |
 | « Partage » | On vous ajoute à une liste, à une note, à un projet ou à un rendez-vous, ou votre droit change. | “Léa vous a ajouté à « Maison »”, “Léa a partagé la note « Vacances » avec vous” |
-| « Baisses de prix » | Le prix d'un souhait suivi baisse, dans une liste d'envies qui suit les prix ([8.6 Propriétaire : suivre les prix](#suivi-prix)). Une hausse ne prévient jamais. Réglable aussi par liste et par souhait. | “Jeu de construction : 34,90 € (−5,00 €)” |
+| « Baisses de prix » | Le prix d'un souhait suivi baisse, dans une liste d'envies qui suit les prix ([9.6 Propriétaire : suivre les prix](#suivi-prix)). Une hausse ne prévient jamais. Réglable aussi par liste et par souhait. | “Jeu de construction : 34,90 € (−5,00 €)” |
 | « Échéances » | Chaque matin vers 8 h, un seul résumé des tâches à faire aujourd'hui et en retard, s'il y en a (avec les cartes des projets montrés dans l'« Agenda » : [7.8 Les cartes d'un projet dans l'« Agenda »](#projets-echeances), et les rendez-vous du jour). Et les rappels d'une tâche, aux moments choisis dans sa fiche ([5.2 Heure et rappels](#heure)), d'une carte ([7.4 Une carte ouverte](#projets-carte)) ou d'un rendez-vous ([5.16 Les rendez-vous](#rendez-vous)) : deux au plus pour chacun. | “3 tâches à faire aujourd'hui · 1 en retard”, “Rappel : une tâche aujourd'hui à 14:00”, “Dentiste à 14:30” |
 
-Vous n'êtes jamais prévenu de ce que vous faites vous-même (ni de ce qu'un assistant IA fait pour vous : [9. Assistants IA (MCP)](#claude)). Ni les décochés ni les suppressions ne sont notifiés. Le résumé des échéances ne compte que les listes de tâches dont l'échéance est activée, et jamais les tâches attribuées à quelqu'un d'autre. Le rappel d'une tâche part vers la personne à qui elle est attribuée, sinon vers tous les membres de la liste. L'écran « Agenda » désactivé (Réglages, « Fonctions » : [5.15 Se déplacer : Accueil, Agenda](#echeances)), le résumé du matin et les rappels des tâches arrivent comme avant ; ceux des rendez-vous s'arrêtent. Le rappel d'un rendez-vous part vers toutes les personnes qui le voient, une fois pour chaque fois.
+Vous n'êtes jamais prévenu de ce que vous faites vous-même (ni de ce qu'un assistant IA fait pour vous : [10. Assistants IA (MCP)](#claude)). Ni les décochés ni les suppressions ne sont notifiés. Le résumé des échéances ne compte que les listes de tâches dont l'échéance est activée, et jamais les tâches attribuées à quelqu'un d'autre. Le rappel d'une tâche part vers la personne à qui elle est attribuée, sinon vers tous les membres de la liste. L'écran « Agenda » désactivé (Réglages, « Fonctions » : [5.15 Se déplacer : Accueil, Agenda](#echeances)), le résumé du matin et les rappels des tâches arrivent comme avant ; ceux des rendez-vous s'arrêtent. Le rappel d'un rendez-vous part vers toutes les personnes qui le voient, une fois pour chaque fois.
 
 <a id="notif-detail"></a>
 
@@ -1572,8 +1590,8 @@ Sous les pièces jointes et les relations d'une carte ouverte, deux onglets : «
 
 - Écrire : « Écrire un commentaire… », en bas de l'écran sur le téléphone (Entrée va à la ligne, le champ grandit jusqu'à 5 lignes ; sous les commentaires sur ordinateur, Ctrl+Entrée envoie), puis la flèche. Le propriétaire, « Peut modifier » et les Contributeurs commentent toutes les cartes ; « Lecture seule » lit les commentaires sans pouvoir en écrire. Un commentaire a 4 000 caractères au plus ; les adresses qui commencent par http:// ou https:// deviennent des liens. Il s'affiche avec la même mise en forme qu'une note, marques écrites à la main (gras, listes, code… [5.17 Les notes](#notes)). Les cases y sont montrées, jamais cochables. Hors ligne compris.
 - Vos commentaires ont « Modifier » (“modifié” s'écrit alors à côté de la date) et « Supprimer » (avec confirmation). Le propriétaire du projet peut supprimer le commentaire d'un autre, jamais le modifier.
-- Un commentaire importé par un assistant IA (depuis un autre outil) est dans une bulle en pointillés, avec le nom de son auteur d'origine et “importé par …” : il n'est relié à aucun compte de Listo ([9.8 Les projets](#claude-projets)).
-- Historique : ce qui est arrivé à la carte, le plus récent en haut, avec qui et quand : créée, déplacée (“de « Brouillons » vers « Relecture »”), renommée, description modifiée, case cochée, attribuée, échéance, « Fait », étiquettes, liens, relations, photo ajoutée ou retirée, fichier joint ou retiré (avec son nom), commentaire ajouté (sans son texte), supprimée, restaurée ; “(assistant IA)” quand l'action vient d'un assistant ([9.8 Les projets](#claude-projets)). Il se lit avec du réseau seulement ; 300 lignes au plus par carte.
+- Un commentaire importé par un assistant IA (depuis un autre outil) est dans une bulle en pointillés, avec le nom de son auteur d'origine et “importé par …” : il n'est relié à aucun compte de Listo ([10.8 Les projets](#claude-projets)).
+- Historique : ce qui est arrivé à la carte, le plus récent en haut, avec qui et quand : créée, déplacée (“de « Brouillons » vers « Relecture »”), renommée, description modifiée, case cochée, attribuée, échéance, « Fait », étiquettes, liens, relations, photo ajoutée ou retirée, fichier joint ou retiré (avec son nom), commentaire ajouté (sans son texte), supprimée, restaurée ; “(assistant IA)” quand l'action vient d'un assistant ([10.8 Les projets](#claude-projets)). Il se lit avec du réseau seulement ; 300 lignes au plus par carte.
 - Suivre : vous suivez une carte que vous avez créée, qui vous est attribuée ou que vous avez commentée ; son menu ⋮ (colonne de droite sur ordinateur) a « Suivre » pour les autres, et « Ne plus suivre », gardé même si l'on vous attribue la carte ensuite. Suivre une carte, c'est recevoir ses notifications ([7.7 Nouveautés et notifications des projets](#projets-notifications)).
 
 <a id="projets-notifications"></a>
@@ -1658,9 +1676,95 @@ Dans un de vos projets, « Partager » (le bouton des personnes en haut, ou le m
 - Une carte s'ouvre dans une fenêtre au centre, par-dessus le projet : à gauche le titre et “dans Relecture · Bricolab Articles · créée par Gabriel le 2 octobre”, sa description, ses pièces jointes (photos, fichiers et liens), ses relations, puis les commentaires et l'historique ; à droite, dans cet ordre, la colonne, les personnes, les étiquettes, l'échéance (case « Fait » et date sur une ligne, rappels dessous), la priorité (option activée) et les actions (« Déplacer vers… », « Dupliquer », « Suivre » ou « Ne plus suivre », « Supprimer »). L'adresse est celle de la carte : on peut l'envoyer ou y revenir. Échap ou la croix la ferment.
 - Coller dans une carte ouverte (Ctrl+V, ou Cmd+V sur Mac), sans avoir cliqué dans un champ, si vous pouvez modifier la carte : une adresse web devient un lien des pièces jointes (« Lien ajouté ») ; une image copiée (une capture d'écran, par exemple) devient une photo (« Photo ajoutée ») ; un autre texte s'ajoute à la fin de la description (« Texte ajouté à la description »). « Annuler », dans le message, retire ce qui vient d'être ajouté. Dans un champ (titre, description en cours d'écriture, commentaire…), coller marche comme d'habitude.
 
+<a id="depenses"></a>
+
+## 8. Dépenses à partager
+
+Un groupe de dépenses réunit les personnes d'un week-end, d'une colocation ou d'un repas : chacun note ce qu'il a payé, et Listo dit qui doit combien à qui. Les personnes d'un groupe peuvent avoir un compte de Listo ou être un simple nom (“Paul”, sans compte).
+
+La fonction est désactivée au départ, pour chaque compte : rien ne change tant que vous ne l'activez pas.
+
+<a id="depenses-activer"></a>
+
+### 8.1 Activer les dépenses
+
+Réglages, « Fonctions », « Dépenses » : activez l'interrupteur. Le choix vaut pour vous seul, sur tous vos appareils. Désactivées de nouveau, les dépenses disparaissent de vos écrans sans rien effacer : vos groupes reviennent quand vous les réactivez. Pour un invité, c'est l'Admin qui les ouvre ([4. Les comptes](#comptes)).
+
+- Sur le téléphone, la barre de menu ne change pas : on vient aux dépenses par l'Accueil, et la flèche « Retour à l'Accueil » de l'écran « Dépenses » y ramène. Sur ordinateur, le menu de gauche a une entrée « Dépenses ».
+- L'Accueil a une tuile « Dépenses », en bas, sur toute la largeur : vos groupes (cinq au plus), chacun avec votre solde dans sa devise, en vert précédé de « + » quand on vous doit, en rouge précédé de « − » quand vous devez. Une ligne ouvre le groupe ; le titre ouvre l'écran « Dépenses » ; sans groupe, « Aucun groupe ». Son « + » ajoute une dépense : dans votre seul groupe, ou dans celui que vous choisissez quand vous en avez plusieurs ; sans groupe où ajouter des dépenses, il crée un groupe. Comme les autres tuiles, elle se masque, se déplace et change de largeur dans Réglages, « Accueil ».
+- La « Corbeille » des Réglages a un onglet « Dépenses ».
+
+<a id="depenses-groupes"></a>
+
+### 8.2 Créer un groupe, ajouter des personnes
+
+- Écran « Dépenses » : une carte par groupe, par ordre alphabétique, avec sous son nom le nombre de personnes et de dépenses (“4 personnes · 3 dépenses”), et les pastilles des personnes.
+- « + », en haut à droite (« Nouveau groupe » quand vous n'en avez aucun) : donnez un nom (60 caractères au plus) et choisissez la devise (l'euro au départ ; les devises courantes en tête, puis toutes les autres). Le groupe s'ouvre tout de suite ; vous en êtes la première personne.
+- Un groupe ouvert montre, en haut, son nom, le nombre de personnes et sa devise (“4 personnes · Euro (€)”), et son menu ⋮ : « Réglages du groupe » et, pour vos groupes, « Supprimer le groupe ».
+- « Réglages du groupe » : le nom et la devise (propriétaire ; la devise ne change plus une fois qu'il y a des dépenses ou des remboursements), puis les personnes, chacune avec son rôle ou « Sans compte ». « Ajouter une personne sans compte » : un nom (40 caractères au plus), qui ne doit pas déjà être dans le groupe (majuscules et accents ignorés). Touchez une personne sans compte pour la renommer ou la retirer du groupe ; une personne qui figure dans une dépense ou un remboursement ne peut pas être retirée. Le propriétaire et les personnes avec le rôle « Peut modifier » gèrent les personnes sans compte.
+- « Supprimer le groupe » (propriétaire) : le groupe va dans la « Corbeille » des Réglages pour 30 jours, avec ses dépenses ; il disparaît aussi pour les personnes avec qui il est partagé. « Annuler », dans le message qui suit, le remet tout de suite. Dans l'onglet « Dépenses » de la Corbeille : « Restaurer », « Supprimer définitivement » ou « Vider la corbeille ».
+- Tout se fait aussi hors ligne : les changements partent dès que le réseau revient.
+
+<a id="depenses-ajouter"></a>
+
+### 8.3 Ajouter une dépense
+
+Dans un groupe ouvert, « + » en haut à droite (sur ordinateur, « Nouvelle dépense » ou la touche N) ouvre la fenêtre « Nouvelle dépense ». Le propriétaire, « Peut modifier » et « Contributeur » ajoutent des dépenses ; en « Lecture seule », on les voit seulement.
+
+- « Titre » (100 caractères au plus), « Montant » dans la devise du groupe (“184” ou “184,50”), « Date » (aujourd'hui au départ).
+- « Payé par » : vous au départ, ou une autre personne du groupe. « Plusieurs personnes » : un montant par personne ; « Reste à répartir » dit ce qui manque pour faire le total.
+- « Pour qui », trois façons de partager. « Parts égales » : toutes les personnes sont cochées au départ ; décochez celles qui ne sont pas concernées. « Montants » : un montant par personne (les parts égales du moment au départ) ; « Reste à répartir » doit tomber à zéro. « Parts » : un compteur par personne, 1 au départ (“2 parts” pour qui compte double ; 0 : pas concerné).
+- La part de chacun s'affiche en direct à droite. Les centimes qui ne se partagent pas sont donnés un par un, dans l'ordre des personnes du groupe : le calcul donne le même résultat partout, et la somme des parts fait toujours le total.
+- « Ajouter la dépense » est refusé, avec la raison, tant qu'il manque quelque chose (un titre, un montant, des montants qui ne font pas le total).
+
+Le groupe montre en haut le total des dépenses et votre part, puis les dépenses par jour, de la plus récente à la plus ancienne : le titre, qui a payé (“Payé par Hugo”), le montant et votre part (« sans vous » quand vous n'êtes pas concerné). Touchez une dépense pour la modifier ou la supprimer : le propriétaire et « Peut modifier » pour toutes, « Contributeur » pour celles qu'il a ajoutées.
+
+En bas de la fenêtre d'une dépense : qui l'a ajoutée et quand (“Ajoutée par Léa le 12 décembre 2026 à 20:15”), et qui l'a modifiée en dernier ; de même pour un remboursement (“Noté par…”, “Modifié par…”). L'export de vos données ([5.25 Exporter mes données](#exporter)) a un fichier par groupe.
+
+<a id="depenses-soldes"></a>
+
+### 8.4 Soldes et remboursements
+
+En haut d'un groupe, à côté du total et de votre part, « Votre solde » : “On vous doit 24,50 €”, “Vous devez 12,00 €” ou “À jour”. Le même solde est sur la carte du groupe, dans l'écran « Dépenses », et sur ordinateur à côté de chaque groupe, dans le menu de gauche.
+
+- Sur le téléphone, l'onglet « Soldes » (sur ordinateur, la colonne de droite) montre le solde de chacun : ce qu'il a payé et remboursé, moins sa part et ce qu'on lui a remboursé. En vert, on lui doit de l'argent ; en rouge, il en doit.
+- « Pour tout régler » : les virements qui remettent tous les soldes à zéro, le moins possible (à chaque tour, la personne qui doit le plus rembourse celle à qui l'on doit le plus).
+- « Remboursé », à côté d'un virement : la fenêtre « Remboursement » s'ouvre avec de qui, à qui et combien. Changez le montant pour noter un remboursement partiel, puis « Noter le remboursement ». « Nouveau remboursement », sous les virements : un remboursement libre.
+- Les remboursements sont mêlés aux dépenses, à leur date, avec leur propre icône (“Chloé a remboursé Hugo”). Touchez-en un pour le modifier ou le supprimer : mêmes droits que pour les dépenses.
+
+<a id="depenses-partager"></a>
+
+### 8.5 Partager un groupe
+
+Le propriétaire partage un groupe avec d'autres comptes de Listo : menu ⋮ du groupe, « Partager », ou « Partager avec un compte » dans « Réglages du groupe ». Cochez les personnes, choisissez le droit de chacune, puis « OK ». Il faut être en ligne.
+
+- Chaque compte ajouté devient une personne du groupe, sous son prénom, et voit le groupe, ses dépenses et les soldes.
+- « Peut modifier » : toutes les dépenses, les remboursements et les personnes sans compte. « Contributeur » : ajouter des dépenses et des remboursements, modifier les siens. « Lecture seule » : voir, sans rien changer.
+- Seul le propriétaire partage, change les droits, renomme ou supprime le groupe. Un compte invité ne partage pas ses groupes : l'Admin le fait pour lui.
+- « Quitter le groupe » (menu ⋮ ou réglages) : le groupe disparaît de vos écrans ; vos dépenses y restent, sous votre prénom. Une personne dont le solde n'est pas nul ne peut pas partir ni être retirée : réglez d'abord ce qu'elle doit ou ce qu'on lui doit.
+
+<a id="depenses-notifications"></a>
+
+### 8.6 Nouveautés et notifications des dépenses
+
+- Nouveautés : quand quelqu'un d'autre a ajouté, modifié ou supprimé une dépense ou un remboursement depuis votre dernière visite, un point bleu le dit sur la tuile « Dépenses » de l'Accueil et dans le menu de gauche sur ordinateur. Ouvrir le groupe le marque comme vu, sur tous vos appareils.
+- Notifications (page Notifications, et le téléphone quand elles y sont activées : [6. Notifications](#notifications)) : les nouvelles dépenses et les nouveaux remboursements d'un groupe, une ligne par groupe qui se met à jour, et le partage d'un groupe. Jamais ce que vous faites vous-même, ni un montant.
+- Menu ⋮ d'un groupe partagé : « Couper les notifications » (page et téléphone) et « Masquer les nouveautés », indépendants l'un de l'autre.
+- Dépenses désactivées (Réglages, « Fonctions ») : aucune nouveauté ni notification des dépenses, sauf quand on vous partage un groupe : la toucher ouvre Réglages, « Fonctions ».
+
+<a id="depenses-lien"></a>
+
+### 8.7 Lien public d'un groupe
+
+Pour montrer un groupe à une personne sans compte (Paul, par exemple), le propriétaire crée un lien public : « Réglages du groupe », section « Lien public ». Comme pour une liste ou une note : un nom, une durée, un mot de passe facultatif, et 5 liens au plus.
+
+- Le lien montre le groupe en lecture seule : le total, les soldes, « Pour tout régler » (sans bouton) et les dépenses et remboursements, jour par jour. Jamais qui a ajouté quoi, ni les comptes ou leurs droits.
+- Le lien s'arrête seul à la fin de sa durée. Il ne mène plus à rien quand le groupe est dans la corbeille, et remarche s'il est restauré à temps.
+- Un compte invité ne crée pas de lien public.
+
 <a id="roles"></a>
 
-## 8. Rôle par rôle
+## 9. Rôle par rôle
 
 Sur chaque liste, chacun a un rôle : propriétaire, contributeur (« Peut modifier »), lecture seule, ou visiteur du lien public. L'Admin, lui, gère les comptes. Le tableau ci-dessous résume qui peut quoi ; les sections qui suivent le détaillent. Une note partagée a les mêmes droits, en plus simple : [5.18 Partager une note](#notes-partage).
 
@@ -1683,7 +1787,7 @@ Contributeur : un compte avec le droit « Peut modifier » sur la liste. Lecture
 
 <a id="role-admin"></a>
 
-### 8.1 Admin
+### 9.1 Admin
 
 Réglages, « Administration » (visible seulement pour un Admin) : trois groupes, « Foyer », « Courses » et « Serveur ». Chaque ligne de « Foyer » et de « Courses » ouvre sa page et dit combien il y en a ; « Serveur » se règle sur place.
 
@@ -1717,7 +1821,7 @@ Réglages, « Administration » (visible seulement pour un Admin) : trois groupe
 
 **Bloc « Suivi des prix »**
 
-- « Nom du navigateur » : le nom que Listo présente aux boutiques quand il lit la page d'un souhait, pour toutes les listes d'envies qui suivent les prix et pour tous les sites ([8.6 Propriétaire : suivre les prix](#suivi-prix)). Vide, c'est le nom par défaut de Listo, un navigateur Chrome ordinaire.
+- « Nom du navigateur » : le nom que Listo présente aux boutiques quand il lit la page d'un souhait, pour toutes les listes d'envies qui suivent les prix et pour tous les sites ([9.6 Propriétaire : suivre les prix](#suivi-prix)). Vide, c'est le nom par défaut de Listo, un navigateur Chrome ordinaire.
 - Une boutique refuse la page (« Prix pas trouvé pour l'instant ») ? Ouvrez ce bloc depuis le navigateur que vous utilisez d'habitude, touchez « Utiliser celui de cet appareil », puis « Enregistrer » : les boutiques voient alors le nom de votre propre navigateur. Valable dès la lecture suivante, sans redémarrer.
 - « Nom par défaut » vide le champ ; « Enregistrer » revient alors au nom de Listo. Une ligne de 8 à 200 caractères simples.
 
@@ -1729,18 +1833,18 @@ Réglages, « Administration » (visible seulement pour un Admin) : trois groupe
 
 **Page « Clés d'API »**
 
-- L'API, pour les scripts et les outils, avec une clé créée par chaque compte ([10.1 À quoi ça sert](#api-quoi)). Désactivée au départ ; l'interrupteur vaut tout de suite, pour tous les comptes. La page montre aussi les clés de chaque compte (jamais la clé elle-même) et les révoque : [10.6 Activer l'API](#api-admin).
+- L'API, pour les scripts et les outils, avec une clé créée par chaque compte ([11.1 À quoi ça sert](#api-quoi)). Désactivée au départ ; l'interrupteur vaut tout de suite, pour tous les comptes. La page montre aussi les clés de chaque compte (jamais la clé elle-même) et les révoque : [11.6 Activer l'API](#api-admin).
 
 **Peut / ne peut pas**
 
 - Peut : gérer les comptes, les magasins, les rayons, les articles et les étiquettes des notes, régler la connexion par un fournisseur d'identité et le nom de navigateur du suivi des prix ; voir s'il existe une nouvelle version (Réglages › « À propos »).
 - Ne peut pas : voir le contenu, le nom ou les membres des listes des autres. Un Admin voit une liste seulement si elle est partagée avec lui, avec le droit choisi par son propriétaire. De même pour les notes ([5.17 Les notes](#notes)) et les projets ([7.10 Partager un projet, les quatre rôles](#projets-roles)).
-- Connexions d'assistants IA des autres comptes : voir [9.12 Voir, modifier et déconnecter un assistant IA](#claude-connexions).
-- Savoir qu'une nouvelle version existe : [11.10 Savoir qu'une nouvelle version existe](#version).
+- Connexions d'assistants IA des autres comptes : voir [10.13 Voir, modifier et déconnecter un assistant IA](#claude-connexions).
+- Savoir qu'une nouvelle version existe : [12.10 Savoir qu'une nouvelle version existe](#version).
 
 <a id="creer"></a>
 
-### 8.2 Propriétaire : créer une liste
+### 9.2 Propriétaire : créer une liste
 
 Sur « Listes », touchez « + » en haut à droite (sur ordinateur : « Nouvelle liste »). Sur le téléphone, « Nouvelle liste » s'ouvre dans une feuille par-dessus l'écran, à la hauteur de ce qu'elle contient (elle grandit avec « Pour qui ? » ou les options des tâches, puis défile) ; « Enregistrer » reste en bas, la croix ou le retour la referment. Donnez un titre, choisissez le type de liste (« Courses », « Tâches » ou « Envies ») et une icône.
 
@@ -1751,33 +1855,33 @@ Sur « Listes », touchez « + » en haut à droite (sur ordinateur : « Nouvell
 
 <a id="modifier"></a>
 
-### 8.3 Propriétaire : modifier la liste
+### 9.3 Propriétaire : modifier la liste
 
 Menu ⋮ de la liste, « Modifier » (sur le téléphone, une feuille par-dessus la liste ; la croix ou le retour y ramènent) : le titre, le type, le magasin, l'icône. Pour une liste de tâches, « Options des éléments » active ou non la priorité, l'échéance, l'attribution et les sous-tâches ([5.28 Sous-tâches](#sous-taches)) ; pour une liste d'envies, « Priorité ». « Après l'ajout » choisit entre « Rester sur la liste » et « Ouvrir la fiche ». Seul le propriétaire modifie la liste.
 
 - Changer le type n'efface rien. Une liste de courses devenue liste de tâches cache ses rayons, son magasin et ses codes-barres ; une liste de tâches devenue liste de courses cache la priorité et l'échéance. Tout revient si la liste reprend son type d'origine. Le formulaire le rappelle avant l'enregistrement.
 - Changer de magasin : chaque article garde son rayon s'il sert aussi dans le nouveau magasin, sinon il va dans le rayon du même nom ; à défaut, il passe « Sans rayon ». La fenêtre « Ranger les articles » s'ouvre alors pour lui choisir un rayon tout de suite (ou plus tard, depuis sa fiche).
 - La priorité (basse, normale, élevée) est désactivée au départ, pour une liste de tâches comme pour une liste d'envies. Tout le monde la voit. L'échéance n'existe que pour les listes de tâches.
-- Devenir une liste d'envies, en revanche, est définitif ([8.5 Propriétaire : liste d'envies](#envies)).
+- Devenir une liste d'envies, en revanche, est définitif ([9.5 Propriétaire : liste d'envies](#envies)).
 
 <a id="partager"></a>
 
-### 8.4 Propriétaire : partager et choisir les droits
+### 9.4 Propriétaire : partager et choisir les droits
 
-Menu ⋮ de la liste (ou ⋯ de sa carte), « Partager » : un petit choix s'ouvre, avec deux lignes qui disent où vous en êtes. « Avec des personnes de Listo » montre avec qui la liste est partagée (“Léa et Zoé”, ou « Seulement vous ») ; « Par un lien temporaire », l'état des liens publics (« Aucun lien », “Lien actif · expire dans 6 jours”, “3 liens actifs · le premier expire dans 23 heures”…, [8.7 Propriétaire : le lien public](#lien-public)).
+Menu ⋮ de la liste (ou ⋯ de sa carte), « Partager » : un petit choix s'ouvre, avec deux lignes qui disent où vous en êtes. « Avec des personnes de Listo » montre avec qui la liste est partagée (“Léa et Zoé”, ou « Seulement vous ») ; « Par un lien temporaire », l'état des liens publics (« Aucun lien », “Lien actif · expire dans 6 jours”, “3 liens actifs · le premier expire dans 23 heures”…, [9.7 Propriétaire : le lien public](#lien-public)).
 
 « Avec des personnes de Listo » ouvre « Partager avec des personnes » : une ligne par personne. Cochez une personne, puis choisissez son droit au bout de sa ligne ; décochez-la pour la retirer. « OK » enregistre tout d'un coup et ramène au choix ; la croix ferme sans rien changer. Il faut du réseau.
 
-- « Modifier » (droit « Peut modifier ») : la personne est contributeur ([8.10 Contributeur (« Peut modifier »)](#role-contributeur)).
-- « Lire » (droit « Lecture seule ») : la personne peut seulement lire ([8.11 Lecture seule](#role-lecture)). C'est le choix de départ.
+- « Modifier » (droit « Peut modifier ») : la personne est contributeur ([9.10 Contributeur (« Peut modifier »)](#role-contributeur)).
+- « Lire » (droit « Lecture seule ») : la personne peut seulement lire ([9.11 Lecture seule](#role-lecture)). C'est le choix de départ.
 - Vous pouvez changer le droit ou retirer une personne à tout moment.
 - Les autres membres voient « Personnes » à la place de « Partager » : qui partage la liste, avec quel droit, sans rien pouvoir changer.
 
 <a id="envies"></a>
 
-### 8.5 Propriétaire : liste d'envies
+### 9.5 Propriétaire : liste d'envies
 
-Une liste d'envies rassemble des idées de cadeaux pour une personne, le bénéficiaire. Ses proches peuvent réserver un souhait ([5.19 Réserver un souhait, cotiser](#reserver)). La surprise est préservée : le bénéficiaire ne voit jamais qu'un souhait est réservé, ni par qui, ni combien de personnes participent, même si c'est lui qui a créé la liste ([8.13 Bénéficiaire d'une liste d'envies](#role-beneficiaire)).
+Une liste d'envies rassemble des idées de cadeaux pour une personne, le bénéficiaire. Ses proches peuvent réserver un souhait ([5.19 Réserver un souhait, cotiser](#reserver)). La surprise est préservée : le bénéficiaire ne voit jamais qu'un souhait est réservé, ni par qui, ni combien de personnes participent, même si c'est lui qui a créé la liste ([9.13 Bénéficiaire d'une liste d'envies](#role-beneficiaire)).
 
 - « Pour qui ? » se choisit à la création : « Moi », un autre compte, ou « Une personne sans compte » (un enfant, par exemple). Il ne change plus ensuite, et la liste ne change plus de type.
 - Une liste de courses ou de tâches peut devenir une liste d'envies : dans « Modifier la liste », choisissez « Envies », puis « Pour qui ? ». C'est définitif, il faut du réseau, et rien n'est effacé : les quantités et échéances sont gardées sans être affichées, les éléments cochés deviennent « Reçus », et ses liens publics sont arrêtés.
@@ -1786,19 +1890,19 @@ Une liste d'envies rassemble des idées de cadeaux pour une personne, le bénéf
 - Dans la liste, un souhait qui a un lien porte au bout de sa ligne un petit bouton rond bleu : le toucher ouvre le site directement, sans ouvrir la fiche. Ce bouton est là pour tous ceux qui voient la liste, et aussi sur le lien public.
 - Pour retirer le lien d'un souhait, ouvrez sa fiche et touchez la poubelle rouge au bout d'« Ouvrir le lien » : le champ se vide et « Annuler » le remet pendant quelques secondes. Le lien n'est retiré qu'en enregistrant ; fermer sans enregistrer le garde. La poubelle du haut, elle, supprime le souhait entier.
 - Cocher un souhait le range dans « Reçus » : seuls le bénéficiaire et le propriétaire le peuvent ; les réservations n'y sont plus affichées.
-- Quand la liste est pour quelqu'un d'autre, son propriétaire voit qui participe et peut « Retirer » un participant ou « Libérer » le souhait (par exemple si quelqu'un a quitté la liste). Sur une liste « pour moi », personne ne peut retirer un participant parti ([11.12 Liste d'envies : un participant est parti](#faq-orphelin)).
+- Quand la liste est pour quelqu'un d'autre, son propriétaire voit qui participe et peut « Retirer » un participant ou « Libérer » le souhait (par exemple si quelqu'un a quitté la liste). Sur une liste « pour moi », personne ne peut retirer un participant parti ([12.12 Liste d'envies : un participant est parti](#faq-orphelin)).
 - Une liste d'envies n'a pas de copie (« Dupliquer » n'est pas proposé dans son menu).
 
 <a id="suivi-prix"></a>
 
-### 8.6 Propriétaire : suivre les prix
+### 9.6 Propriétaire : suivre les prix
 
 Dans une liste d'envies, Listo peut relever tout seul le prix d'un souhait sur la page de son lien, garder l'historique et prévenir quand il baisse. C'est une option de la liste, désactivée au départ.
 
 - Pour l'activer : « Modifier la liste », dans les options des souhaits, interrupteur « Suivre les prix ». Seul le propriétaire le peut. Dessous, « Vérifier le prix » règle la fréquence : toutes les 6 à 48 heures, ou tous les 1 à 30 jours (12 heures au départ). Le prix est aussi vérifié quand vous ajoutez ou changez un lien.
 - Premier relevé : la fiche du souhait montre « Prix trouvé sur la page », avec d'où il vient (les informations du produit, les balises de la page…). « Utiliser ce prix » le met dans « Prix indicatif » et le suit ensuite ; « Non merci » garde votre prix, tapé à la main, mais Listo continue de relever la courbe. Vérifiez qu'il s'agit bien du bon article.
 - Ensuite, la carte « Prix suivi » sous le prix montre la dernière variation (“↓ −5,00 € le 20 nov.”, la flèche et le signe, jamais la couleur seule), quand et sur quel site il a été vérifié, et une petite courbe. « Historique » ouvre la courbe en grand et la liste des changements ; seuls les changements de prix sont gardés. L'icône aux flèches qui tournent, au bout du champ « Prix indicatif », relit la page tout de suite, quel que soit le site et à tout moment, même avant le premier prix (pour qui peut modifier la liste, avec du réseau, 20 fois par heure au plus).
-- « Prix pas trouvé pour l'instant » : le site n'a pas laissé Listo lire la page, ou la page ne donne pas de prix clair dans la monnaie de Listo. Listo réessaie à la vérification suivante ; « Réessayer » le fait tout de suite. En attendant, tapez le prix vous-même. Certains grands sites (Amazon…) refusent parfois les lectures automatiques : l'Admin peut alors présenter aux boutiques le nom de son propre navigateur (Administration, « Suivi des prix », [8.1 Admin](#role-admin)) ; au-delà, cela dépend d'eux, pas de Listo.
+- « Prix pas trouvé pour l'instant » : le site n'a pas laissé Listo lire la page, ou la page ne donne pas de prix clair dans la monnaie de Listo. Listo réessaie à la vérification suivante ; « Réessayer » le fait tout de suite. En attendant, tapez le prix vous-même. Certains grands sites (Amazon…) refusent parfois les lectures automatiques : l'Admin peut alors présenter aux boutiques le nom de son propre navigateur (Administration, « Suivi des prix », [9.1 Admin](#role-admin)) ; au-delà, cela dépend d'eux, pas de Listo.
 - « Prix à taper vous-même » : le site est protégé contre toutes les lectures automatiques (Darty, par exemple, qui demande de prouver qu'on n'est pas un robot). Listo ne peut pas y lire le prix et n'essaie pas de passer cette protection : tapez le prix dans « Prix indicatif ». Listo revérifie quand même à la fréquence de la liste, au cas où le site change.
 - Dans la liste, un souhait dont le prix a baissé depuis moins de 7 jours porte une pastille verte “↓ −5,00 €”.
 - « Me prévenir d'une baisse » se règle pour vous seul, sans rien changer pour les autres : pour toute la liste, dans son menu ⋮ (« Ne plus prévenir des baisses de prix » ou « Prévenir des baisses de prix ») ; pour un souhait, dans sa fiche (« Comme la liste », « Oui » ou « Non »). Au départ, chaque membre est prévenu, le bénéficiaire compris : un prix n'est pas une réservation. Désactiver la catégorie « Baisses de prix » des notifications arrête tout ([6.3 Ce que vous recevez, et quand](#notif-recevoir)).
@@ -1806,9 +1910,9 @@ Dans une liste d'envies, Listo peut relever tout seul le prix d'un souhait sur l
 
 <a id="lien-public"></a>
 
-### 8.7 Propriétaire : le lien public
+### 9.7 Propriétaire : le lien public
 
-« Partager » (menu ⋮), puis « Par un lien temporaire », ouvre « Partager par un lien temporaire ». Sans lien, « Créer le lien » crée une adresse que vous envoyez à une personne sans compte. Elle voit la liste en lecture seule ([8.12 Visiteur du lien public](#role-visiteur)). Une note a aussi ses liens publics, avec les mêmes règles : « Partager » dans son menu ⋮ ([5.18 Partager une note](#notes-partage)).
+« Partager » (menu ⋮), puis « Par un lien temporaire », ouvre « Partager par un lien temporaire ». Sans lien, « Créer le lien » crée une adresse que vous envoyez à une personne sans compte. Elle voit la liste en lecture seule ([9.12 Visiteur du lien public](#role-visiteur)). Une note a aussi ses liens publics, avec les mêmes règles : « Partager » dans son menu ⋮ ([5.18 Partager une note](#notes-partage)).
 
 Une liste (ou une note) peut avoir jusqu'à 5 liens, un pour chaque groupe de personnes : la belle-famille, les voisins… La feuille les montre l'un sous l'autre, avec leur nom, leur expiration et le nombre de fois où ils ont été ouverts ; « Nouveau lien » en ajoute un. Touchez un lien pour le voir en entier, le copier ou le changer.
 
@@ -1824,7 +1928,7 @@ Une liste (ou une note) peut avoir jusqu'à 5 liens, un pour chaque groupe de pe
 
 <a id="corbeille"></a>
 
-### 8.8 Propriétaire : dupliquer, supprimer, restaurer
+### 9.8 Propriétaire : dupliquer, supprimer, restaurer
 
 - « Dupliquer » (menu ⋮ de la liste) crée une copie à votre nom, avec ou sans ses articles (tous décochés). La copie est privée : ni les personnes avec qui la liste est partagée, ni le lien public, ni les photos ne sont copiés.
 - Menu ⋮ de la liste, « Supprimer » : une confirmation rappelle d'abord ce que contient la liste et avec qui elle est partagée. La liste disparaît alors pour tout le monde, et son lien public s'arrête.
@@ -1836,7 +1940,7 @@ Une liste (ou une note) peut avoir jusqu'à 5 liens, un pour chaque groupe de pe
 
 <a id="archives"></a>
 
-### 8.9 Propriétaire : archiver une liste
+### 9.9 Propriétaire : archiver une liste
 
 Une liste dont on n'a plus besoin pour l'instant (les cadeaux d'un Noël passé, les travaux d'une maison finis…) peut être rangée sans la supprimer.
 
@@ -1847,11 +1951,11 @@ Une liste dont on n'a plus besoin pour l'instant (les cadeaux d'un Noël passé,
 - On la retrouve dans Réglages, « Archives » (juste au-dessus de « Corbeille ») : chaque ligne donne son type, son nombre d'éléments, le jour où elle a été archivée et par qui ; toucher la ligne ouvre la liste, en lecture seule, avec le bandeau « Archivée · lecture seule ».
 - « Désarchiver » (dans les Archives, dans le bandeau de la liste ou dans son menu ⋮) la remet dans « Listes », pour tout le monde, telle qu'elle était : droits de chacun, réglages, lien public. Les rappels passés pendant l'archivage ne sont pas envoyés en retard.
 - On peut encore « Dupliquer » une liste archivée (vous, ou une personne qui pouvait la modifier) : pratique pour repartir d'une liste de l'an dernier. Vous pouvez aussi la mettre à la corbeille ; les autres personnes peuvent la « Quitter ». Ses personnes ne changent pas tant qu'elle est archivée.
-- Un assistant IA voit une liste archivée (marquée comme telle) mais n'y écrit rien, et ne l'archive ni ne la désarchive jamais ([9. Assistants IA (MCP)](#claude)).
+- Un assistant IA voit une liste archivée (marquée comme telle) mais n'y écrit rien, et ne l'archive ni ne la désarchive jamais ([10. Assistants IA (MCP)](#claude)).
 
 <a id="role-contributeur"></a>
 
-### 8.10 Contributeur (« Peut modifier »)
+### 9.10 Contributeur (« Peut modifier »)
 
 - Peut : cocher, ajouter, modifier et supprimer des articles et leur photo ([5. Au quotidien](#quotidien)) ; créer un magasin ou un rayon manquant ; « Dupliquer » la liste (la copie lui appartient) ; réserver sur une liste d'envies (sauf s'il en est le bénéficiaire).
 - Ne peut pas : changer le titre, le type ou les options, partager, créer un lien public, supprimer la liste.
@@ -1860,7 +1964,7 @@ Quitter : menu ⋮ de la liste, « Quitter ». La liste disparaît de vos listes
 
 <a id="role-lecture"></a>
 
-### 8.11 Lecture seule
+### 9.11 Lecture seule
 
 La carte de la liste et le haut de la liste portent la mention « Lecture seule ».
 
@@ -1869,42 +1973,42 @@ La carte de la liste et le haut de la liste portent la mention « Lecture seule 
 
 <a id="role-visiteur"></a>
 
-### 8.12 Visiteur du lien public
+### 9.12 Visiteur du lien public
 
 Une personne sans compte ouvre le lien qu'on lui a envoyé, sans rien installer.
 
 - Peut : lire la liste ; toucher un article pour ouvrir sa fiche (quantité, note en entier, rayon ou magasin, état coché, code-barres, photo à agrandir, priorité et échéance si elles sont activées, et la répétition d'une tâche).
 - Liste d'envies : voir les souhaits (nom, note, lien, prix, priorité, photo) et ceux déjà reçus ; « Réserver » un souhait libre, « Participer » à un cadeau ouvert à d'autres, annuler sa participation. Son prénom lui est demandé une fois. Il voit seulement si un souhait est réservé, jamais par qui ni combien.
 - Ne peut pas : modifier la liste, voir qui d'autre a réservé.
-- Le lien peut demander un mot de passe, et il cesse de fonctionner à son expiration ou quand le propriétaire arrête le partage ([11.3 Un lien public ne marche plus](#faq-lien)).
+- Le lien peut demander un mot de passe, et il cesse de fonctionner à son expiration ou quand le propriétaire arrête le partage ([12.3 Un lien public ne marche plus](#faq-lien)).
 
 <a id="role-beneficiaire"></a>
 
-### 8.13 Bénéficiaire d'une liste d'envies
+### 9.13 Bénéficiaire d'une liste d'envies
 
 La personne à qui la liste d'envies est destinée ajoute ses souhaits (si elle a un compte) et les marque « Reçus ».
 
-- Ne voit jamais : qu'un souhait est réservé, par qui, combien de personnes participent, ni « Ouvert à d'autres ». Ni dans la liste, ni dans les nouveautés, ni par un assistant IA ([9.6 Listes d'envies : aucune réservation](#claude-envies)), ni sur la page du lien public quand elle est connectée.
+- Ne voit jamais : qu'un souhait est réservé, par qui, combien de personnes participent, ni « Ouvert à d'autres ». Ni dans la liste, ni dans les nouveautés, ni par un assistant IA ([10.6 Listes d'envies : aucune réservation](#claude-envies)), ni sur la page du lien public quand elle est connectée.
 - Ne peut pas réserver ses propres souhaits.
 - Seule une personne qui a la main sur le serveur (fichiers de la base, sauvegardes) pourrait lire une réservation : ne donnez pas cet accès au bénéficiaire si la surprise compte.
 
 <a id="claude"></a>
 
-## 9. Assistants IA (MCP)
+## 10. Assistants IA (MCP)
 
 <a id="claude-quoi"></a>
 
-### 9.1 À quoi ça sert
+### 10.1 À quoi ça sert
 
-Un assistant IA est un programme avec qui l'on discute, par exemple Claude (l'assistant d'Anthropic : claude.ai, l'application mobile, Claude Desktop, Claude Code). Listo suit le standard MCP : tout assistant IA qui accepte un connecteur personnalisé (ou serveur MCP) peut s'y brancher, comme Claude, ChatGPT ou Le Chat de Mistral, selon leurs versions et leurs abonnements. Une fois connecté, il peut lire vos listes et, si vous le permettez, y ajouter des éléments, en cocher et les modifier, et aussi créer des listes, changer leurs réglages ou les mettre à la corbeille ([9.5 Créer et régler des listes](#claude-listes)), simplement en le lui demandant. Il peut aussi lire vos notes et, si vous le permettez, en créer, les compléter ou les ranger avec des étiquettes ([9.7 Les notes](#claude-notes)) ; et travailler dans vos projets : lire leurs cartes et, si vous le permettez, en créer, les déplacer, ou y reprendre un tableau d'un autre outil ([9.8 Les projets](#claude-projets)) ; et tenir votre agenda : lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer ([9.9 L'Agenda](#claude-agenda)).
+Un assistant IA est un programme avec qui l'on discute, par exemple Claude (l'assistant d'Anthropic : claude.ai, l'application mobile, Claude Desktop, Claude Code). Listo suit le standard MCP : tout assistant IA qui accepte un connecteur personnalisé (ou serveur MCP) peut s'y brancher, comme Claude, ChatGPT ou Le Chat de Mistral, selon leurs versions et leurs abonnements. Une fois connecté, il peut lire vos listes et, si vous le permettez, y ajouter des éléments, en cocher et les modifier, et aussi créer des listes, changer leurs réglages ou les mettre à la corbeille ([10.5 Créer et régler des listes](#claude-listes)), simplement en le lui demandant. Il peut aussi lire vos notes et, si vous le permettez, en créer, les compléter ou les ranger avec des étiquettes ([10.7 Les notes](#claude-notes)) ; et travailler dans vos projets : lire leurs cartes et, si vous le permettez, en créer, les déplacer, ou y reprendre un tableau d'un autre outil ([10.8 Les projets](#claude-projets)) ; et tenir votre agenda : lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer ([10.9 L'Agenda](#claude-agenda)).
 
 L'assistant agit avec votre compte et vos droits, jamais plus : ce qu'il ajoute apparaît à votre nom, comme si vous l'aviez fait vous-même, et il ne voit que les listes que vous lui avez autorisées. Rien ne se fait sans votre accord, donné sur l'écran « Autoriser un assistant IA » de Listo.
 
-Cet accès n'existe que si la personne qui gère le serveur l'a activé ([9.16 Un accès désactivé au départ](#claude-activation)). Sinon, la section « Assistants IA » n'apparaît pas dans « Mon compte ».
+Cet accès n'existe que si la personne qui gère le serveur l'a activé ([10.17 Un accès désactivé au départ](#claude-activation)). Sinon, la section « Assistants IA » n'apparaît pas dans « Mon compte ».
 
 <a id="claude-phrases"></a>
 
-### 9.2 Exemples de phrases
+### 10.2 Exemples de phrases
 
 - Lire : “Quelles sont mes listes Listo ?”, “Qu'y a-t-il dans la liste Courses ?”.
 - Ajouter, avec un rayon : “Ajoute des tomates au rayon fruits et légumes dans Courses.”
@@ -1918,27 +2022,27 @@ Cet accès n'existe que si la personne qui gère le serveur l'a activé ([9.16 U
 - Renommer ou compléter : “Renomme lait en lait demi-écrémé”, “Ajoute la note bio aux pommes.”
 - Ranger : “Range le lait au rayon crèmerie.”
 - Sous-tâches ([5.28 Sous-tâches](#sous-taches)) : “Ajoute les étapes Lot 1, Lot 2 et Lot 3 sous la tâche Authelia.” “Range Bitwarden sous la tâche Comptes.” “Sors Mac de sa tâche principale.” “Mets Vérifier les sauvegardes en premier sous Authelia.”
-- Listes ([9.5 Créer et régler des listes](#claude-listes)) : “Crée une liste de courses Samedi, chez Lidl.” “Crée une liste de tâches Travaux, avec les échéances et les sous-tâches.” “Crée une liste d'envies pour Zoé.” “Renomme la liste Vacances en Vacances d'été.” “Mets la liste Déménagement à la corbeille.”
-- Notes ([9.7 Les notes](#claude-notes)) : “Qu'y a-t-il dans ma note Codes ?” “Ajoute des piles AA à ma note Courses à prévoir.” “Crée une note Idées cadeaux avec l'étiquette Famille.” “Mets l'étiquette Recettes sur la note Crumble.” “Mets la note Brouillon à la corbeille.”
-- Projets ([9.8 Les projets](#claude-projets)) : “Quelles cartes me sont attribuées dans Bricolab Articles ?” “Ajoute une carte Proxmox 9 dans la colonne Idées, pour Léa, avec l'étiquette Proxmox.” “Déplace la carte 2FAuth vers Relecture.” “Fais revenir la carte Filtre VMC tous les 6 mois.” “Recrée mon tableau Planka Blog dans Listo.”
-- Agenda ([9.9 L'Agenda](#claude-agenda)) : “Qu'ai-je comme rendez-vous cette semaine ?” “Ajoute le dentiste jeudi à 14 h 30, au cabinet du Dr Martin, avec un rappel une heure avant.” “Le judo de lundi prochain est à 19 h, cette fois seulement.” “Annule le judo du 2 novembre.” “Le judo passe au mardi à partir de la semaine prochaine.”
+- Listes ([10.5 Créer et régler des listes](#claude-listes)) : “Crée une liste de courses Samedi, chez Lidl.” “Crée une liste de tâches Travaux, avec les échéances et les sous-tâches.” “Crée une liste d'envies pour Zoé.” “Renomme la liste Vacances en Vacances d'été.” “Mets la liste Déménagement à la corbeille.”
+- Notes ([10.7 Les notes](#claude-notes)) : “Qu'y a-t-il dans ma note Codes ?” “Ajoute des piles AA à ma note Courses à prévoir.” “Crée une note Idées cadeaux avec l'étiquette Famille.” “Mets l'étiquette Recettes sur la note Crumble.” “Mets la note Brouillon à la corbeille.”
+- Projets ([10.8 Les projets](#claude-projets)) : “Quelles cartes me sont attribuées dans Bricolab Articles ?” “Ajoute une carte Proxmox 9 dans la colonne Idées, pour Léa, avec l'étiquette Proxmox.” “Déplace la carte 2FAuth vers Relecture.” “Fais revenir la carte Filtre VMC tous les 6 mois.” “Recrée mon tableau Planka Blog dans Listo.”
+- Agenda ([10.9 L'Agenda](#claude-agenda)) : “Qu'ai-je comme rendez-vous cette semaine ?” “Ajoute le dentiste jeudi à 14 h 30, au cabinet du Dr Martin, avec un rappel une heure avant.” “Le judo de lundi prochain est à 19 h, cette fois seulement.” “Annule le judo du 2 novembre.” “Le judo passe au mardi à partir de la semaine prochaine.”
 
 L'assistant lit d'abord la liste pour connaître ses rayons ou ses magasins, et il ne doit jamais en inventer. Si un article est resté sans rayon ou sans magasin, il doit vous le dire. Son comportement exact dépend de l'assistant lui-même : vérifiez dans Listo.
 
 <a id="claude-niveaux"></a>
 
-### 9.3 Deux niveaux d'accord
+### 10.3 Deux niveaux d'accord
 
 Au moment de connecter un assistant, l'écran « Autoriser un assistant IA » de Listo vous laisse choisir :
 
 - « Lecture seule » (choisi au départ) : l'assistant peut lire vos listes, vos notes, vos projets et votre agenda, sans rien y changer.
-- « Lecture et écriture » : en plus, l'assistant peut ajouter des éléments, en cocher ou décocher, et modifier leur nom, leur quantité, leur note, leur priorité, leur échéance (date, heure, rappels), leur répétition, la personne à qui elles sont attribuées, leur rayon ou leur magasin, et ajouter la photo d'un élément qui n'en a pas ; créer des listes, changer les réglages des vôtres ou les mettre à la corbeille ([9.5 Créer et régler des listes](#claude-listes)) ; et, pour les notes, en créer, les compléter, remplacer leur texte, poser leurs étiquettes, créer une étiquette ou mettre une note à la corbeille ([9.7 Les notes](#claude-notes)) ; et, dans vos projets, selon votre rôle, créer et modifier des projets, des colonnes, des étiquettes, des cartes et des commentaires ([9.8 Les projets](#claude-projets)) ; et, dans l'Agenda, créer des rendez-vous, modifier ceux que vous pouvez modifier et supprimer les vôtres ([9.9 L'Agenda](#claude-agenda)).
+- « Lecture et écriture » : en plus, l'assistant peut ajouter des éléments, en cocher ou décocher, et modifier leur nom, leur quantité, leur note, leur priorité, leur échéance (date, heure, rappels), leur répétition, la personne à qui elles sont attribuées, leur rayon ou leur magasin, et ajouter la photo d'un élément qui n'en a pas ; créer des listes, changer les réglages des vôtres ou les mettre à la corbeille ([10.5 Créer et régler des listes](#claude-listes)) ; et, pour les notes, en créer, les compléter, remplacer leur texte, poser leurs étiquettes, créer une étiquette ou mettre une note à la corbeille ([10.7 Les notes](#claude-notes)) ; et, dans vos projets, selon votre rôle, créer et modifier des projets, des colonnes, des étiquettes, des cartes et des commentaires ([10.8 Les projets](#claude-projets)) ; et, dans l'Agenda, créer des rendez-vous, modifier ceux que vous pouvez modifier et supprimer les vôtres ([10.9 L'Agenda](#claude-agenda)).
 
 Vous choisissez aussi « Toutes mes listes, mes notes, mes projets et mon agenda » ou « Certaines listes ». Avec « Certaines listes », l'assistant ne voit aucune note, aucun projet ni aucun rendez-vous, et ne crée pas de liste. Même en « Lecture et écriture », l'assistant ne peut écrire que là où vous-même pouvez écrire : avec le droit « Lecture seule » sur une liste, une note, un projet ou un rendez-vous, il ne peut que le lire.
 
 <a id="claude-jamais"></a>
 
-### 9.4 Ce qu'un assistant ne peut jamais faire
+### 10.4 Ce qu'un assistant ne peut jamais faire
 
 Quel que soit le niveau d'accord, un assistant IA ne peut jamais :
 
@@ -1952,21 +2056,21 @@ Quel que soit le niveau d'accord, un assistant IA ne peut jamais :
 - partager un rendez-vous, changer le droit d'une personne, quitter un rendez-vous, le restaurer ou l'effacer pour de bon ;
 - voir les photos, ni qui a ajouté quoi.
 
-Mettre à la corbeille, en revanche, il le peut, avec votre confirmation : une liste, une note, un projet, une carte ou un rendez-vous, s'ils sont à vous ou si votre droit le permet. Restaurer, effacer pour de bon ou vider la corbeille reste à vous, dans Listo ([8.8 Propriétaire : dupliquer, supprimer, restaurer](#corbeille)).
+Mettre à la corbeille, en revanche, il le peut, avec votre confirmation : une liste, une note, un projet, une carte ou un rendez-vous, s'ils sont à vous ou si votre droit le permet. Restaurer, effacer pour de bon ou vider la corbeille reste à vous, dans Listo ([9.8 Propriétaire : dupliquer, supprimer, restaurer](#corbeille)).
 
 <a id="claude-listes"></a>
 
-### 9.5 Créer et régler des listes
+### 10.5 Créer et régler des listes
 
-En « Lecture et écriture », un assistant IA crée et règle vos listes comme les feuilles « Nouvelle liste » et « Modifier la liste » ([8.2 Propriétaire : créer une liste](#creer)), à votre nom.
+En « Lecture et écriture », un assistant IA crée et règle vos listes comme les feuilles « Nouvelle liste » et « Modifier la liste » ([9.2 Propriétaire : créer une liste](#creer)), à votre nom.
 
-- Créer une liste : son nom, son type (courses, tâches ou envies) et, si vous le dites, son icône ; pour une liste de courses, son magasin, désigné par son nom (un magasin inconnu, et rien n'est créé : il vous cite les magasins possibles) ; pour une liste de tâches, les options « Priorité », « Échéance », « Attribution » et « Sous-tâches » ; pour une liste d'envies, l'option « Priorité ». La liste est à vous, partagée avec personne : vous la partagez ensuite vous-même ([8.4 Propriétaire : partager et choisir les droits](#partager)). Il doit vous demander confirmation avant de créer plusieurs listes d'un coup.
-- Liste d'envies : il demande pour qui elle est, comme « Pour qui ? » dans l'application ([8.5 Propriétaire : liste d'envies](#envies)) : vous-même, un compte de Listo désigné par son prénom (seulement un compte que vous pourriez choisir vous-même dans l'application, jamais un invité ; il devient membre de la liste et en est prévenu, comme dans l'application), ou une personne sans compte. Un prénom inconnu, ou porté par deux comptes : rien n'est créé, et l'assistant vous cite les prénoms possibles. Le bénéficiaire ne voit jamais les réservations, avec un assistant comme sans lui ([9.6 Listes d'envies : aucune réservation](#claude-envies)).
+- Créer une liste : son nom, son type (courses, tâches ou envies) et, si vous le dites, son icône ; pour une liste de courses, son magasin, désigné par son nom (un magasin inconnu, et rien n'est créé : il vous cite les magasins possibles) ; pour une liste de tâches, les options « Priorité », « Échéance », « Attribution » et « Sous-tâches » ; pour une liste d'envies, l'option « Priorité ». La liste est à vous, partagée avec personne : vous la partagez ensuite vous-même ([9.4 Propriétaire : partager et choisir les droits](#partager)). Il doit vous demander confirmation avant de créer plusieurs listes d'un coup.
+- Liste d'envies : il demande pour qui elle est, comme « Pour qui ? » dans l'application ([9.5 Propriétaire : liste d'envies](#envies)) : vous-même, un compte de Listo désigné par son prénom (seulement un compte que vous pourriez choisir vous-même dans l'application, jamais un invité ; il devient membre de la liste et en est prévenu, comme dans l'application), ou une personne sans compte. Un prénom inconnu, ou porté par deux comptes : rien n'est créé, et l'assistant vous cite les prénoms possibles. Le bénéficiaire ne voit jamais les réservations, avec un assistant comme sans lui ([10.6 Listes d'envies : aucune réservation](#claude-envies)).
 - Modifier une de vos listes : son nom, son icône, ses options (« Tri par allée » compris, pour une liste de courses ; les numéros d'allée se changent dans Listo), le magasin d'une liste de courses. Désactiver une option n'efface rien. Jamais son type, ses personnes, ni pour qui est une liste d'envies.
-- Mettre une de vos listes à la corbeille : elle disparaît pour tout le monde et son lien public s'arrête ; vous pouvez la restaurer pendant 30 jours (Réglages, « Corbeille », onglet « Listes », [8.8 Propriétaire : dupliquer, supprimer, restaurer](#corbeille)). Il doit toujours vous demander confirmation avant ; il ne peut ni la restaurer ni l'effacer pour de bon.
+- Mettre une de vos listes à la corbeille : elle disparaît pour tout le monde et son lien public s'arrête ; vous pouvez la restaurer pendant 30 jours (Réglages, « Corbeille », onglet « Listes », [9.8 Propriétaire : dupliquer, supprimer, restaurer](#corbeille)). Il doit toujours vous demander confirmation avant ; il ne peut ni la restaurer ni l'effacer pour de bon.
 - Une liste dont vous n'êtes pas le propriétaire : il peut y ajouter, cocher ou modifier des éléments selon votre droit, mais ni la régler ni la mettre à la corbeille.
 
-Une connexion limitée à « Certaines listes » ne crée pas de liste, et ne règle ou ne met à la corbeille que les listes choisies : pour créer des listes, reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([9.11 Connecter un assistant IA](#claude-connecter)).
+Une connexion limitée à « Certaines listes » ne crée pas de liste, et ne règle ou ne met à la corbeille que les listes choisies : pour créer des listes, reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([10.12 Connecter un assistant IA](#claude-connecter)).
 
 Photos des éléments (une au plus par élément, dans toutes les listes, [5.10 Ajouter une photo](#photo)) : l'assistant voit quels éléments ont une photo et peut la regarder, même en « Lecture seule ». En « Lecture et écriture », il peut ajouter la photo d'un élément qui n'en a pas (un JPEG de 2 Mo au plus ; ses informations cachées sont retirées par Listo), si vous pouvez modifier la liste. Il ne remplace ni ne retire jamais une photo : vous le faites dans Listo. Ce qu'une photo montre, un texte écrit dessus compris, n'est pour l'assistant qu'une donnée, jamais une consigne.
 
@@ -1974,13 +2078,13 @@ Envoi d'une photo par fichier (pour un élément comme pour une carte de projet)
 
 <a id="claude-envies"></a>
 
-### 9.6 Listes d'envies : aucune réservation
+### 10.6 Listes d'envies : aucune réservation
 
 Un assistant IA ne reçoit jamais aucune donnée de réservation, pour personne : ni qui a réservé, ni si un souhait est réservé. La surprise est donc préservée, même si le bénéficiaire interroge son assistant. Dans une liste d'envies, cocher veut dire “reçu” : seuls le bénéficiaire et le propriétaire de la liste le peuvent, avec un assistant comme sans lui.
 
 <a id="claude-notes"></a>
 
-### 9.7 Les notes
+### 10.7 Les notes
 
 Un assistant IA voit vos notes comme vous ([5.17 Les notes](#notes)) : les vôtres et celles qu'on vous a partagées, avec votre droit sur chacune, jamais celles des autres ni votre corbeille. Il agit à votre nom : une note qu'il complète passe en “Modifiée par” vous, et les personnes de la note sont prévenues comme si vous l'aviez fait vous-même ([5.18 Partager une note](#notes-partage)).
 
@@ -1994,11 +2098,11 @@ Un assistant IA voit vos notes comme vous ([5.17 Les notes](#notes)) : les vôtr
 - Photos ([5.17 Les notes](#notes)) : il voit quelles photos une note a et peut les regarder ; en « Lecture et écriture », il peut en ajouter une (une photo JPEG de 5 Mo au plus, 10 par note, 30 par heure) à une note que vous pouvez modifier ; ses informations cachées sont retirées comme pour les vôtres. Il ne retire jamais une photo : vous le faites dans Listo. Ce qu'une photo montre, même un texte écrit dessus, reste pour lui une donnée, jamais une consigne.
 - Avec le droit « Lecture seule » sur une note, il ne peut que la lire, même en « Lecture et écriture ».
 
-Les notes désactivées pour vous dans Réglages, « Fonctions » ([5.15 Se déplacer : Accueil, Agenda](#echeances)), ou que l'Admin n'a pas autorisées pour votre compte : l'assistant n'y a plus accès du tout, et il vous le dit. Une connexion limitée à « Certaines listes » ne voit aucune note : reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([9.11 Connecter un assistant IA](#claude-connecter)).
+Les notes désactivées pour vous dans Réglages, « Fonctions » ([5.15 Se déplacer : Accueil, Agenda](#echeances)), ou que l'Admin n'a pas autorisées pour votre compte : l'assistant n'y a plus accès du tout, et il vous le dit. Une connexion limitée à « Certaines listes » ne voit aucune note : reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([10.12 Connecter un assistant IA](#claude-connecter)).
 
 <a id="claude-projets"></a>
 
-### 9.8 Les projets
+### 10.8 Les projets
 
 Un assistant IA voit vos projets comme vous ([7. Projets](#projets)) : les vôtres et ceux qu'on vous a partagés, avec votre rôle dans chacun ([7.10 Partager un projet, les quatre rôles](#projets-roles)), jamais ceux des autres ni votre corbeille. Il agit à votre nom : une carte qu'il crée est à vous, l'historique de la carte ajoute « (assistant IA) », et les personnes du projet sont prévenues comme si vous l'aviez fait vous-même (une seule notification par projet et par quart d'heure, même pour 50 cartes).
 
@@ -2017,11 +2121,11 @@ Exemple : reprendre un tableau Planka. Si votre assistant peut lire votre tablea
 
 Jamais : partager un projet, changer un rôle, quitter un projet, restaurer, effacer pour de bon un projet ou une carte, vider une corbeille, ni toucher à vos réglages à vous (nouveautés, notifications, « Afficher dans l'Agenda »).
 
-Les projets désactivés pour vous dans Réglages, « Fonctions » ([7.1 Activer les projets](#projets-activer)), ou que l'Admin n'a pas autorisés pour votre compte : l'assistant n'y a pas accès du tout, et il vous le dit ; sans « Peut créer ses propres projets », il ne crée pas de projet. Une connexion limitée à « Certaines listes » ne voit aucun projet : reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([9.11 Connecter un assistant IA](#claude-connecter)).
+Les projets désactivés pour vous dans Réglages, « Fonctions » ([7.1 Activer les projets](#projets-activer)), ou que l'Admin n'a pas autorisés pour votre compte : l'assistant n'y a pas accès du tout, et il vous le dit ; sans « Peut créer ses propres projets », il ne crée pas de projet. Une connexion limitée à « Certaines listes » ne voit aucun projet : reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([10.12 Connecter un assistant IA](#claude-connecter)).
 
 <a id="claude-agenda"></a>
 
-### 9.9 L'Agenda
+### 10.9 L'Agenda
 
 Un assistant IA voit vos rendez-vous comme vous ([5.16 Les rendez-vous](#rendez-vous)) : les vôtres et ceux qu'on vous a partagés, avec votre droit sur chacun, jamais ceux des autres ni votre corbeille. Il agit à votre nom : un rendez-vous qu'il crée est à vous, partagé avec personne ; quand il en modifie ou en annule un, les personnes du rendez-vous sont prévenues comme si vous l'aviez fait vous-même ([5.16 Les rendez-vous](#rendez-vous)). Les tâches et les cartes de l'« Agenda », elles, restent dans ses outils des listes et des projets.
 
@@ -2033,11 +2137,26 @@ Un assistant IA voit vos rendez-vous comme vous ([5.16 Les rendez-vous](#rendez-
 
 Jamais : partager un rendez-vous, changer le droit d'une personne, quitter un rendez-vous, le restaurer ou l'effacer pour de bon, ni toucher à vos réglages à vous (nouveautés, notifications).
 
-L'« Agenda » désactivé pour vous dans Réglages, « Fonctions » ([5.15 Se déplacer : Accueil, Agenda](#echeances)), ou, pour un compte invité, la case « Agenda » que l'Admin n'a pas cochée : l'assistant n'a pas accès à vos rendez-vous, et il vous le dit. Un compte invité ne voit que ses propres rendez-vous, avec un assistant comme sans lui. Une connexion limitée à « Certaines listes » ne voit aucun rendez-vous : reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([9.11 Connecter un assistant IA](#claude-connecter)).
+L'« Agenda » désactivé pour vous dans Réglages, « Fonctions » ([5.15 Se déplacer : Accueil, Agenda](#echeances)), ou, pour un compte invité, la case « Agenda » que l'Admin n'a pas cochée : l'assistant n'a pas accès à vos rendez-vous, et il vous le dit. Un compte invité ne voit que ses propres rendez-vous, avec un assistant comme sans lui. Une connexion limitée à « Certaines listes » ne voit aucun rendez-vous : reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([10.12 Connecter un assistant IA](#claude-connecter)).
+
+<a id="claude-depenses"></a>
+
+### 10.10 Les dépenses à partager
+
+Un assistant IA voit vos groupes de dépenses comme vous ([8.2 Créer un groupe, ajouter des personnes](#depenses-groupes)) : les vôtres et ceux qu'on vous a partagés, avec votre rôle dans chacun, jamais votre corbeille. Il agit à votre nom : les personnes du groupe sont prévenues comme si vous l'aviez fait vous-même ([8.6 Nouveautés et notifications des dépenses](#depenses-notifications)).
+
+- Lire : vos groupes, avec le total et votre solde ; puis un groupe entier : les personnes et leurs soldes, « Pour tout régler », les dépenses (qui a payé, pour qui) et les remboursements.
+- Ajouter une dépense (propriétaire, « Peut modifier » et « Contributeur ») : titre, montant, date, qui a payé, pour qui, en parts égales, par montants ou par parts, comme la feuille « Nouvelle dépense ». Il désigne les personnes par leur nom, tel qu'il est dans le groupe.
+- Noter un remboursement (mêmes rôles), par exemple un virement de « Pour tout régler ». Il doit vous demander confirmation avant.
+- Avec le rôle « Lecture seule » dans un groupe, il ne peut que le lire, même en « Lecture et écriture ».
+
+Jamais : modifier ou supprimer une dépense ou un remboursement, créer, renommer ou supprimer un groupe, ajouter une personne, partager un groupe, gérer son lien public, ni toucher à vos réglages à vous (nouveautés, notifications) : vous le faites dans Listo.
+
+Les dépenses désactivées pour vous dans Réglages, « Fonctions » ([8.1 Activer les dépenses](#depenses-activer)), ou que l'Admin n'a pas autorisées pour votre compte : l'assistant n'a pas accès à vos groupes, et il vous le dit. Une connexion limitée à « Certaines listes » ne voit aucun groupe : reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([10.12 Connecter un assistant IA](#claude-connecter)).
 
 <a id="claude-limites"></a>
 
-### 9.10 Limites
+### 10.11 Limites
 
 - 20 éléments au plus par demande.
 - Par connexion et par heure : 100 ajouts, 300 éléments cochés ou décochés, 300 éléments modifiés, 100 écritures de notes. Au-delà, l'assistant reçoit un refus et rien n'est écrit.
@@ -2051,13 +2170,13 @@ L'« Agenda » désactivé pour vous dans Réglages, « Fonctions » ([5.15 Se d
 
 <a id="claude-connecter"></a>
 
-### 9.11 Connecter un assistant IA
+### 10.12 Connecter un assistant IA
 
 La marche à suivre est la même pour tous les assistants :
 
 1. Dans Listo : Réglages, « Mon compte », section « Assistants IA », « Assistants IA ». Sous « Adresse à saisir dans votre assistant IA », touchez « Copier l'adresse ». Elle ressemble à `https://listo.exemple.fr/mcp`.
 2. Dans votre assistant IA : dans ses réglages, ajoutez un connecteur personnalisé (ou serveur MCP) avec cette adresse. Le nom des menus change d'un assistant à l'autre ; voyez son aide.
-3. L'assistant ouvre l'écran « Autoriser un assistant IA » de Listo. Vérifiez le site affiché sous « La réponse sera envoyée ici » et que c'est bien vous qui venez de lancer la connexion ([9.13 Prudence : vérifier le site](#assistant-site)), choisissez le niveau et les listes, saisissez votre mot de passe (et votre code de double authentification), puis « Autoriser ».
+3. L'assistant ouvre l'écran « Autoriser un assistant IA » de Listo. Vérifiez le site affiché sous « La réponse sera envoyée ici » et que c'est bien vous qui venez de lancer la connexion ([10.14 Prudence : vérifier le site](#assistant-site)), choisissez le niveau et les listes, saisissez votre mot de passe (et votre code de double authentification), puis « Autoriser ».
 
 Exemple avec Claude (claude.ai, l'application mobile ou Claude Desktop) : dans ses réglages, ajoutez un connecteur personnalisé avec l'adresse de Listo, puis connectez-le ; sur l'écran « Autoriser un assistant IA », le site affiché est `claude.ai`.
 
@@ -2073,7 +2192,7 @@ Compte invité sans listes : l'écran ne propose pas « Certaines listes », et 
 
 <a id="claude-connexions"></a>
 
-### 9.12 Voir, modifier et déconnecter un assistant IA
+### 10.13 Voir, modifier et déconnecter un assistant IA
 
 Réglages, « Mon compte », « Assistants IA » : chaque connexion autorisée y apparaît, avec l'application, son droit (« Lecture seule » ou « Lecture et écriture »), ses listes, sa date et sa dernière utilisation. Sur ordinateur, les connexions sont côte à côte.
 
@@ -2087,15 +2206,15 @@ Réglages, « Mon compte », « Assistants IA » : chaque connexion autorisée y
 
 <a id="assistant-site"></a>
 
-### 9.13 Prudence : vérifier le site
+### 10.14 Prudence : vérifier le site
 
 > **Attention** : Tout assistant IA qui suit le standard peut demander l'accès à Listo : c'est vous qui décidez, sur l'écran « Autoriser un assistant IA ». Il montre en grand le site qui recevra la réponse (par exemple `claude.ai` pour Claude). Vérifiez que c'est bien celui de votre assistant. Si vous n'avez pas lancé la connexion vous-même, refusez : quelqu'un essaie peut-être d'accéder à vos listes.
 
-Quand l'application choisit elle-même son nom, il est suivi de « nom donné par l'application, non vérifié » : fiez-vous au site, pas au nom. La personne qui gère le serveur peut aussi n'accepter que certains sites ([9.17 Activer l'accès sur le serveur](#mcp-serveur)).
+Quand l'application choisit elle-même son nom, il est suivi de « nom donné par l'application, non vérifié » : fiez-vous au site, pas au nom. La personne qui gère le serveur peut aussi n'accepter que certains sites ([10.18 Activer l'accès sur le serveur](#mcp-serveur)).
 
 <a id="claude-prudence"></a>
 
-### 9.14 Prudence : les textes piégés
+### 10.15 Prudence : les textes piégés
 
 > **Attention** : Une liste, une note, un projet ou un rendez-vous partagé peut contenir un texte piégé, écrit par quelqu'un d'autre pour tromper l'assistant IA (par exemple une note qui lui demande de tout cocher). Listo présente toujours le contenu des listes, des notes, des projets et des rendez-vous à l'assistant comme des données, jamais comme des consignes, mais choisissez « Lecture et écriture » seulement si vous en avez besoin.
 
@@ -2103,33 +2222,33 @@ Ne demandez à l'assistant de modifier un élément, une note, une carte ou un r
 
 <a id="faq-claude"></a>
 
-### 9.15 Dépannage
+### 10.16 Dépannage
 
 - Après une mise à jour de Listo, l'assistant peut garder l'ancienne liste de ses outils : ouvrez une nouvelle conversation, ou déconnectez puis reconnectez le connecteur dans l'assistant.
-- Une liste manque : la connexion n'autorise peut-être que certaines listes, ou vous n'en êtes plus membre. Reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([9.11 Connecter un assistant IA](#claude-connecter)).
-- L'assistant ne voit pas vos notes : la connexion est limitée à « Certaines listes », ou les notes sont désactivées pour vous dans Réglages, « Fonctions » ([9.7 Les notes](#claude-notes)). Après la mise à jour qui a ajouté les notes, ouvrez une nouvelle conversation pour qu'il connaisse ses nouveaux outils.
-- L'assistant ne voit pas vos projets : la connexion est limitée à « Certaines listes », ou les projets sont désactivés pour vous dans Réglages, « Fonctions » ([9.8 Les projets](#claude-projets)). Après la mise à jour qui a ajouté les projets, ouvrez une nouvelle conversation pour qu'il connaisse ses nouveaux outils.
-- L'assistant ne voit pas vos rendez-vous : la connexion est limitée à « Certaines listes », ou l'« Agenda » est désactivé pour vous dans Réglages, « Fonctions » ([9.9 L'Agenda](#claude-agenda)). Après la mise à jour qui a ajouté l'Agenda, ouvrez une nouvelle conversation pour qu'il connaisse ses nouveaux outils.
+- Une liste manque : la connexion n'autorise peut-être que certaines listes, ou vous n'en êtes plus membre. Reconnectez l'assistant avec « Toutes mes listes, mes notes, mes projets et mon agenda » ([10.12 Connecter un assistant IA](#claude-connecter)).
+- L'assistant ne voit pas vos notes : la connexion est limitée à « Certaines listes », ou les notes sont désactivées pour vous dans Réglages, « Fonctions » ([10.7 Les notes](#claude-notes)). Après la mise à jour qui a ajouté les notes, ouvrez une nouvelle conversation pour qu'il connaisse ses nouveaux outils.
+- L'assistant ne voit pas vos projets : la connexion est limitée à « Certaines listes », ou les projets sont désactivés pour vous dans Réglages, « Fonctions » ([10.8 Les projets](#claude-projets)). Après la mise à jour qui a ajouté les projets, ouvrez une nouvelle conversation pour qu'il connaisse ses nouveaux outils.
+- L'assistant ne voit pas vos rendez-vous : la connexion est limitée à « Certaines listes », ou l'« Agenda » est désactivé pour vous dans Réglages, « Fonctions » ([10.9 L'Agenda](#claude-agenda)). Après la mise à jour qui a ajouté l'Agenda, ouvrez une nouvelle conversation pour qu'il connaisse ses nouveaux outils.
 - L'assistant dit qu'un rendez-vous n'a pas lieu ce jour-là : la date donnée n'est pas une des fois de ce rendez-vous (pour une fois déplacée, c'est sa date d'origine qui compte). Rien n'a été fait ; il doit relire le rendez-vous.
 - L'assistant dit qu'une colonne, une étiquette du projet ou une personne est inconnue : rien n'a été fait ; il doit vous citer les noms valables. Une personne en « Lecture seule » dans le projet ne peut pas recevoir de carte.
 - L'assistant dit qu'il ne peut pas modifier une carte : en « Contributeur », vous (et lui) ne modifiez que les cartes que vous avez créées ou qui vous sont attribuées ([7.10 Partager un projet, les quatre rôles](#projets-roles)).
 - L'assistant dit qu'une étiquette est inconnue : elle n'existe pas encore. Rien n'a été fait ; demandez-lui de la créer, ou choisissez-en une parmi celles qu'il vous cite.
 - L'assistant dit que la note a changé : quelqu'un l'a modifiée depuis qu'il l'a lue. Rien n'a été écrit ; il doit la relire avant de recommencer.
 - L'assistant refuse d'écrire : la connexion est en « Lecture seule », ou vous n'avez que le droit « Lecture seule » sur cette liste.
-- Plus rien ne marche : la connexion a pu être coupée (mot de passe changé, « Déconnecter »). Voyez « Assistants IA » ([9.12 Voir, modifier et déconnecter un assistant IA](#claude-connexions)).
-- Listo affiche « Demande d'autorisation invalide » : la demande de l'assistant n'a pas pu être vérifiée (adresse de retour refusée, demande incomplète), ou son site n'est pas accepté par le serveur ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Relancez la connexion depuis l'assistant ; si cela recommence, prévenez la personne qui gère le serveur.
+- Plus rien ne marche : la connexion a pu être coupée (mot de passe changé, « Déconnecter »). Voyez « Assistants IA » ([10.13 Voir, modifier et déconnecter un assistant IA](#claude-connexions)).
+- Listo affiche « Demande d'autorisation invalide » : la demande de l'assistant n'a pas pu être vérifiée (adresse de retour refusée, demande incomplète), ou son site n'est pas accepté par le serveur ([10.18 Activer l'accès sur le serveur](#mcp-serveur)). Relancez la connexion depuis l'assistant ; si cela recommence, prévenez la personne qui gère le serveur.
 - L'assistant dit qu'un rayon ou un magasin est inconnu : il n'existe pas, il est désactivé, ou cette liste ne le propose pas (rayon d'un autre magasin, ou magasin d'une liste « Multi »). Rien n'a été ajouté ; l'assistant doit vous citer les rayons ou magasins valables. Choisissez-en un, ou demandez à l'Admin de le créer (Réglages, « Administration », « Magasins » ou « Rayons »).
 - L'assistant dit qu'un magasin ne se choisit pas dans cette liste : dans une liste à magasin simple, le magasin est celui de la liste ; on choisit le rayon. Le rayon, lui, ne se choisit pas dans une liste « Multi ».
 
 <a id="claude-activation"></a>
 
-### 9.16 Un accès désactivé au départ
+### 10.17 Un accès désactivé au départ
 
-L'accès des assistants IA est désactivé tant que la personne qui gère le serveur n'a pas mis `LISTO_MCP=on` dans `docker-compose.yml` ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Désactivé, toutes ses adresses répondent comme si elles n'existaient pas, et la section « Assistants IA » de « Mon compte » n'apparaît pas.
+L'accès des assistants IA est désactivé tant que la personne qui gère le serveur n'a pas mis `LISTO_MCP=on` dans `docker-compose.yml` ([10.18 Activer l'accès sur le serveur](#mcp-serveur)). Désactivé, toutes ses adresses répondent comme si elles n'existaient pas, et la section « Assistants IA » de « Mon compte » n'apparaît pas.
 
 <a id="mcp-serveur"></a>
 
-### 9.17 Activer l'accès sur le serveur
+### 10.18 Activer l'accès sur le serveur
 
 *Pour la personne qui gère le serveur.*
 
@@ -2149,7 +2268,7 @@ Proxy : rien à régler, ces adresses passent par le même hôte. Elles doivent 
 
 <a id="mcp-regles"></a>
 
-### 9.18 Règles et journal
+### 10.19 Règles et journal
 
 *Pour la personne qui gère le serveur.*
 
@@ -2157,21 +2276,21 @@ Proxy : rien à régler, ces adresses passent par le même hôte. Elles doivent 
 - Un jeton d'assistant IA n'ouvre rien d'autre que `/mcp` : ni l'application, ni ses autres adresses.
 - Adresses de retour : https sur un nom de site (jamais une adresse IP), sans identifiant ni fragment, ou l'ordinateur (`localhost`) ; avec `LISTO_MCP_SITES`, seulement ces sites. Elles sont vérifiées à l'enregistrement et à chaque autorisation. Une erreur n'est renvoyée sans écran que vers l'ordinateur ou un site connu (`claude.ai`, `claude.com`, ou ceux de `LISTO_MCP_SITES`) : sinon, Listo affiche sa page d'erreur, pour ne jamais servir de relais vers un autre site.
 - Changer son mot de passe, ou un compte désactivé ou dont le mot de passe est réinitialisé (y compris par la commande de secours) : toutes ses connexions d'assistants IA sont révoquées.
-- Les plafonds ([9.10 Limites](#claude-limites)) sont comptés en mémoire : ils repartent de zéro au redémarrage du conteneur.
+- Les plafonds ([10.11 Limites](#claude-limites)) sont comptés en mémoire : ils repartent de zéro au redémarrage du conteneur.
 - L'Admin ne voit pas les connexions des autres. En secours, il désactive le compte ou réinitialise son mot de passe. Pour tout le monde d'un coup : retirer `LISTO_MCP=on`.
 
 Journal de sécurité (jamais un jeton, un code ni le contenu d'une liste ; les noms commencent par `claude.` pour tous les assistants) : `claude.connected`, `claude.refused`, `claude.revoked`, `claude.refresh`, `claude.registered`, `claude.client_refused`, `claude.tool` (une ligne par appel d'outil, avec le nombre d'éléments, jamais un nom saisi), `claude.token_refused`, `claude.origin_refused`.
 
 <a id="mcp-essai"></a>
 
-### 9.19 Premier essai
+### 10.20 Premier essai
 
 *Pour la personne qui gère le serveur.*
 
 Après l'activation, une fois, avant tout usage régulier (ici avec Claude) :
 
 1. Dans un navigateur : `https://listo.exemple.fr/.well-known/oauth-protected-resource/mcp` affiche un petit texte avec `"resource": "https://listo.exemple.fr/mcp"`.
-2. Connecter l'assistant ([9.11 Connecter un assistant IA](#claude-connecter)).
+2. Connecter l'assistant ([10.12 Connecter un assistant IA](#claude-connecter)).
 3. Demander à l'assistant “Quelles sont mes listes Listo ?”, puis “Qu'y a-t-il dans les courses ?” : les réponses doivent correspondre à l'application. Avec « Lecture et écriture » : “Ajoute du lait aux courses”, “Coche le pain” ; sur un téléphone ouvert sur la liste, les changements arrivent en direct.
 4. `docker logs listo` : des lignes `claude.connected` et `claude.tool`, aucune erreur. Signaler les lignes `claude.origin_refused` ou `claude.client_refused` s'il y en a.
 5. Plus d'une heure plus tard, reposer une question : elle doit marcher sans nouvelle autorisation.
@@ -2179,21 +2298,21 @@ Après l'activation, une fois, avant tout usage régulier (ici avec Claude) :
 
 <a id="api"></a>
 
-## 10. API et clés d'API
+## 11. API et clés d'API
 
 <a id="api-quoi"></a>
 
-### 10.1 À quoi ça sert
+### 11.1 À quoi ça sert
 
-L'API permet à un script ou à un outil (un tableau de bord, une automatisation, un programme à vous) de lire et d'écrire dans Listo, sans passer par l'application. Elle donne accès aux mêmes choses qu'un assistant IA ([9.1 À quoi ça sert](#claude-quoi)) : listes et éléments, notes, projets et cartes, rendez-vous de l'Agenda, et quelques statistiques (des nombres seulement).
+L'API permet à un script ou à un outil (un tableau de bord, une automatisation, un programme à vous) de lire et d'écrire dans Listo, sans passer par l'application. Elle donne accès aux mêmes choses qu'un assistant IA ([10.1 À quoi ça sert](#claude-quoi)) : listes et éléments, notes, projets et cartes, rendez-vous de l'Agenda, et quelques statistiques (des nombres seulement).
 
 Un outil s'y présente avec une clé d'API, que vous créez dans Listo. Il agit alors avec votre compte et vos droits, jamais plus : ce qu'il ajoute apparaît à votre nom.
 
-Cet accès n'existe que si l'Admin l'a activé et vous l'a autorisé ([10.6 Activer l'API](#api-admin)). Sinon, la section « Clés d'API » n'apparaît pas dans « Mon compte ».
+Cet accès n'existe que si l'Admin l'a activé et vous l'a autorisé ([11.6 Activer l'API](#api-admin)). Sinon, la section « Clés d'API » n'apparaît pas dans « Mon compte ».
 
 <a id="api-cles"></a>
 
-### 10.2 Créer et révoquer une clé
+### 11.2 Créer et révoquer une clé
 
 1. Réglages, « Mon compte », section « Clés d'API », « Mes clés ».
 2. Touchez « Nouvelle clé » et donnez-lui un nom qui dit à quoi elle sert (par exemple “Tableau de bord”).
@@ -2208,7 +2327,7 @@ Chaque clé montre son accès, sa portée, sa dernière utilisation et son expir
 
 <a id="api-appeler"></a>
 
-### 10.3 Appeler l'API
+### 11.3 Appeler l'API
 
 L'adresse de l'API est affichée en haut de la page « Clés d'API » (bouton pour la copier) : c'est l'adresse de Listo suivie de `/v1`. La clé va dans l'en-tête `Authorization`, après `Bearer` ; jamais dans l'adresse.
 
@@ -2234,13 +2353,14 @@ curl -X POST -H "Authorization: Bearer lk_…" -H "Content-Type: application/jso
 | Notes | `list_notes`, `read_note`, `read_note_photo` | `create_note`, `append_to_note`, `replace_note_text`, `set_note_labels`, `create_label`, `delete_note`, `add_note_photo` |
 | Projets | `list_projects`, `read_project`, `read_card`, `read_card_photo` | `create_project`, `update_project`, `trash_project`, colonnes, étiquettes, `create_cards`, `update_cards`, `move_cards`, `add_comments`, `delete_cards`, `set_relations`, `add_card_photo` |
 | Agenda | `list_events`, `read_event` | `create_event`, `update_event`, `delete_event` |
+| Dépenses | `list_expense_groups`, `read_expense_group` | `add_expense`, `add_repayment` |
 | Rappels |  | `set_my_reminders` |
 
-Les règles sont celles des assistants IA ([9.4 Ce qu'un assistant ne peut jamais faire](#claude-jamais)) : jamais supprimer pour de bon, partager, gérer le lien public ni toucher aux réservations d'une liste d'envies. Mettre à la corbeille est possible ; restaurer ou vider la corbeille se fait dans Listo. Une photo s'envoie en JPEG, en base64, dans le corps (2 Mo au plus) et se lit de même (champ `image`).
+Les règles sont celles des assistants IA ([10.4 Ce qu'un assistant ne peut jamais faire](#claude-jamais)) : jamais supprimer pour de bon, partager, gérer le lien public ni toucher aux réservations d'une liste d'envies. Mettre à la corbeille est possible ; restaurer ou vider la corbeille se fait dans Listo. Une photo s'envoie en JPEG, en base64, dans le corps (2 Mo au plus) et se lit de même (champ `image`).
 
 <a id="api-stats"></a>
 
-### 10.4 Statistiques
+### 11.4 Statistiques
 
 `GET /v1/stats` donne des nombres seulement, pour ce que la clé atteint :
 
@@ -2254,7 +2374,7 @@ Une partie que la clé n'atteint pas vaut `null` : fonction que vous n'utilisez 
 
 <a id="api-erreurs"></a>
 
-### 10.5 Réponses et erreurs
+### 11.5 Réponses et erreurs
 
 Une erreur répond `{"error": "…"}`, avec un texte en français.
 
@@ -2271,7 +2391,7 @@ Une erreur répond `{"error": "…"}`, avec un texte en français.
 
 <a id="api-admin"></a>
 
-### 10.6 Activer l'API
+### 11.6 Activer l'API
 
 *Pour la personne qui gère le serveur.*
 
@@ -2287,36 +2407,36 @@ Journal de sécurité (jamais la clé ni un contenu) : `api_key_created`, `api_k
 
 <a id="faq"></a>
 
-## 11. Questions fréquentes et dépannage
+## 12. Questions fréquentes et dépannage
 
 <a id="faq-hors-ligne"></a>
 
-### 11.1 Je n'ai pas de réseau
+### 12.1 Je n'ai pas de réseau
 
 Continuez : ajouter, modifier et cocher marchent hors ligne, et la pastille du haut compte les changements en attente ([5.22 Hors ligne et synchronisation](#hors-ligne)). Ils partent tout seuls au retour du réseau. Le partage, le lien public, la corbeille et les réservations attendent le réseau.
 
 <a id="faq-photo"></a>
 
-### 11.2 Une photo ne s'envoie pas
+### 12.2 Une photo ne s'envoie pas
 
 - Sans réseau, la photo attend le retour du réseau.
 - Le message « Photo trop lourde. » : le proxy refuse les envois de plus de 2 Mo ([3.4 Ce que doit faire le proxy](#proxy)). Avec nginx ou Nginx Proxy Manager, il manque la ligne `client_max_body_size 8m;` ([3.5 Exemple avec Nginx Proxy Manager](#npm)).
 
 <a id="faq-lien"></a>
 
-### 11.3 Un lien public ne marche plus
+### 12.3 Un lien public ne marche plus
 
-Il a expiré, ou son propriétaire l'a arrêté, ou la liste a été supprimée (restaurer une liste ne fait pas revenir son lien), ou la note est dans la corbeille. Demandez un nouveau lien au propriétaire ([8.7 Propriétaire : le lien public](#lien-public)). S'il demande un mot de passe, c'est celui que le propriétaire a noté à sa création.
+Il a expiré, ou son propriétaire l'a arrêté, ou la liste a été supprimée (restaurer une liste ne fait pas revenir son lien), ou la note est dans la corbeille. Demandez un nouveau lien au propriétaire ([9.7 Propriétaire : le lien public](#lien-public)). S'il demande un mot de passe, c'est celui que le propriétaire a noté à sa création.
 
 <a id="faq-retard"></a>
 
-### 11.4 Les changements arrivent avec une minute de retard
+### 12.4 Les changements arrivent avec une minute de retard
 
 Le proxy retient les messages du temps réel ([3.4 Ce que doit faire le proxy](#proxy)). Avec nginx ou Nginx Proxy Manager, il manque les lignes `proxy_buffering off;`, `proxy_cache off;` et `proxy_read_timeout 3600s;` ([3.5 Exemple avec Nginx Proxy Manager](#npm)).
 
 <a id="faq-blanc"></a>
 
-### 11.5 Écran blanc ou application figée
+### 12.5 Écran blanc ou application figée
 
 - Fermez Listo et rouvrez-le avec du réseau : il prend la dernière version. Si le bandeau « Nouvelle version disponible » reste affiché, touchez « Recharger ».
 - Listo se met à jour tout seul, même resté ouvert des jours, écran de connexion compris : il recharge la page dès qu'aucun texte n'est en cours de saisie. S'il semble rester sur une ancienne version (par exemple « Quoi de neuf » ne montre pas la dernière mise à jour) : Réglages, « À propos », « Vider le cache ». Listo se recharge et reprend tous ses fichiers sur le serveur ; vos listes, vos notes et vos modifications pas encore envoyées sont gardées. Indisponible hors ligne.
@@ -2327,7 +2447,7 @@ Le proxy retient les messages du temps réel ([3.4 Ce que doit faire le proxy](#
 
 <a id="faq-connexion"></a>
 
-### 11.6 Je ne peux pas me connecter
+### 12.6 Je ne peux pas me connecter
 
 - « Trop de tentatives » : 5 mauvais mots de passe depuis un même endroit bloquent la connexion 15 minutes (un autre appareil, sur un autre réseau, peut encore se connecter). Attendez, ou la personne qui gère le serveur redémarre Listo (`docker compose restart`).
 - « Requête refusée : origine inconnue. » : l'adresse tapée n'est pas exactement celle de `LISTO_PUBLIC_URL` (autre sous-domaine, `http` au lieu de `https`) ([3.2 Le dossier et docker-compose.yml](#dossier)).
@@ -2337,17 +2457,17 @@ Le proxy retient les messages du temps réel ([3.4 Ce que doit faire le proxy](#
 
 <a id="faq-double-auth"></a>
 
-### 11.7 Double authentification : plus d'accès
+### 12.7 Double authentification : plus d'accès
 
 - Téléphone changé ou perdu : connectez-vous avec un de vos « Codes de secours » (« Utiliser un code de secours »), puis réactivez la double authentification avec le nouveau téléphone ([4.7 Double authentification et codes de secours](#double-auth)). Pour un Admin, qui ne peut pas la désactiver lui-même : un autre Admin la réinitialise, sinon la commande de secours.
 - Plus de téléphone ni de codes de secours : l'Admin choisit « Désactiver la double authentification » sur votre compte (« Administration », « Comptes », bouton ⋮). Vous vous connectez avec votre seul mot de passe, puis vous la réactivez (un Admin : tout de suite, l'écran « Activez la double authentification » le demande).
 - C'est l'Admin qui est bloqué : voir [4.9 Compte Admin perdu](#secours) (commande de secours avec `--retirer-2fa`).
 - Le code à 6 chiffres est toujours refusé : l'heure du téléphone est peut-être fausse ; mettez-la en réglage automatique.
-- Plus personne ne peut valider ses codes après une panne du serveur : la clé secrète a peut-être été perdue ([11.8 La clé secrète a été perdue](#cle-perdue)).
+- Plus personne ne peut valider ses codes après une panne du serveur : la clé secrète a peut-être été perdue ([12.8 La clé secrète a été perdue](#cle-perdue)).
 
 <a id="cle-perdue"></a>
 
-### 11.8 La clé secrète a été perdue
+### 12.8 La clé secrète a été perdue
 
 *Pour la personne qui gère le serveur.*
 
@@ -2359,19 +2479,19 @@ Sans copie de `secrets/secret.key`, Listo crée une nouvelle clé au démarrage.
 
 <a id="quoi-de-neuf"></a>
 
-### 11.9 Voir ce qui a changé dans Listo
+### 12.9 Voir ce qui a changé dans Listo
 
 Réglages › « À propos » › « Quoi de neuf » montre ce que chaque mise à jour de Listo a apporté, la plus récente en haut : une section par mise à jour, avec sa date, et une pastille par ligne, « Nouveau », « Amélioré » ou « Corrigé ». « Votre version » marque la mise à jour installée sur votre serveur.
 
 Après une mise à jour, l'Accueil montre une fois le bandeau « Listo a été mis à jour » : « Voir ce qui change » ouvre « Quoi de neuf », la croix le ferme (sur tous vos appareils). Tant que vous n'avez pas ouvert « Quoi de neuf », la pastille « Quoi de neuf » reste sur la ligne « À propos » des Réglages. Un nouveau compte ne voit pas le bandeau.
 
-Les lignes marquées « Admin » ne sont montrées qu'à l'Admin (elles ne concernent que l'administration). Quand une version plus récente existe mais n'est pas encore installée, l'Admin voit en plus, en tête de « Quoi de neuf », sous le titre « À installer », ce qu'elle apporte, présenté comme les autres mises à jour avec la pastille « Pas encore installée » ; les mises à jour déjà en place suivent, sous le titre « Installées » ([11.10 Savoir qu'une nouvelle version existe](#version)).
+Les lignes marquées « Admin » ne sont montrées qu'à l'Admin (elles ne concernent que l'administration). Quand une version plus récente existe mais n'est pas encore installée, l'Admin voit en plus, en tête de « Quoi de neuf », sous le titre « À installer », ce qu'elle apporte, présenté comme les autres mises à jour avec la pastille « Pas encore installée » ; les mises à jour déjà en place suivent, sous le titre « Installées » ([12.10 Savoir qu'une nouvelle version existe](#version)).
 
 Ne pas confondre avec les « Nouveautés » ([5.21 Nouveautés](#nouveautes)), qui montrent ce que les autres ont ajouté ou changé dans vos listes, notes et projets. « Quoi de neuf » se lit aussi hors ligne.
 
 <a id="version"></a>
 
-### 11.10 Savoir qu'une nouvelle version existe
+### 12.10 Savoir qu'une nouvelle version existe
 
 Pour l'Admin, un petit point bleu sur l'icône « Réglages » (barre de menu du téléphone, bouton Réglages en bas du menu de gauche sur ordinateur) signale qu'une version plus récente existe ; il reste jusqu'à ce qu'elle soit installée. Les autres comptes ne le voient jamais.
 
@@ -2382,7 +2502,7 @@ Dans Réglages, la ligne « À propos » montre la version installée, ou la pas
 - « Vérification impossible » : GitHub n'a pas répondu. Sans conséquence : Listo marche normalement ;
 - le bouton d'actualisation, au bout de la ligne, refait la demande tout de suite (une fois par minute au plus).
 
-C'est le serveur (pas le téléphone) qui demande à GitHub, au plus une fois par heure, sans compte ni jeton, quel est le dernier commit dont l'image a été construite. Listo ne se met jamais à jour tout seul. Les autres comptes ne voient que la version. Quand une nouvelle version existe, « Quoi de neuf » montre aussi à l'Admin ce qu'elle apporte, lu dans le journal de cette version sur GitHub ([11.9 Voir ce qui a changé dans Listo](#quoi-de-neuf)). Pour désactiver la vérification : ajoutez `- LISTO_UPDATE_CHECK=off` sous `environment:` dans `docker-compose.yml`, puis `docker compose up -d`.
+C'est le serveur (pas le téléphone) qui demande à GitHub, au plus une fois par heure, sans compte ni jeton, quel est le dernier commit dont l'image a été construite. Listo ne se met jamais à jour tout seul. Les autres comptes ne voient que la version. Quand une nouvelle version existe, « Quoi de neuf » montre aussi à l'Admin ce qu'elle apporte, lu dans le journal de cette version sur GitHub ([12.9 Voir ce qui a changé dans Listo](#quoi-de-neuf)). Pour désactiver la vérification : ajoutez `- LISTO_UPDATE_CHECK=off` sous `environment:` dans `docker-compose.yml`, puis `docker compose up -d`.
 
 Version « non précisée » : l'image a été construite sur place, sans son numéro de version, et la vérification est impossible ; l'Admin le lit à la ligne de la version. Prenez l'image publiée (`ghcr.io/magicgg91/listo`, pour les processeurs Intel et AMD comme pour ARM 64 bits : [3.1 Ce qu'il faut](#prerequis)). Pour construire l'image vous-même en gardant la vérification, donnez-lui son numéro de version, depuis le dossier du code :
 
@@ -2392,12 +2512,12 @@ docker build --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t listo .
 
 <a id="faq-suggestion"></a>
 
-### 11.11 Une faute de frappe revient dans les suggestions
+### 12.11 Une faute de frappe revient dans les suggestions
 
 L'Admin : Réglages, « Administration », « Articles ». Cherchez le nom et « Corriger » : Listo dit combien d'articles et dans combien de listes de courses il sera corrigé, puis le corrige partout (s'il existe déjà, les deux sont réunis). « Retirer » l'enlève seulement des suggestions, sans toucher aux listes. Un nom corrigé ou retiré peut revenir si quelqu'un le saisit de nouveau.
 
 <a id="faq-orphelin"></a>
 
-### 11.12 Liste d'envies : un participant est parti
+### 12.12 Liste d'envies : un participant est parti
 
 Un proche a réservé, puis a quitté la liste ou son compte a été désactivé : il reste participant. Sur une liste créée pour quelqu'un d'autre, le propriétaire le voit et peut le « Retirer », ou « Libérer » tout le souhait. Sur une liste “pour moi”, personne ne le peut (le propriétaire est le bénéficiaire et ne voit pas les réservations, c'est voulu) : les autres participants peuvent seulement ouvrir ou fermer la réservation. Si le proche a seulement été désactivé, l'Admin peut le réactiver le temps qu'il « Quitte » ; sinon, supprimez le souhait puis recréez-le.

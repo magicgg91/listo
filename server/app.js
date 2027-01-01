@@ -43,10 +43,13 @@ import { PROJECT_CREATIONS_PER_HOUR, COMMENTS_PER_HOUR } from '../public/js/proj
 import { createShareService, createPublicAccess } from './shares.js';
 import { shareRoutes } from './routes/shares.js';
 import { createNoteShareService } from './note-shares.js';
+import { createExpenseShareService } from './expense-shares.js';
 import { noteRoutes } from './routes/notes.js';
 import { projectRoutes } from './routes/projects.js';
+import { expenseRoutes } from './routes/expenses.js';
 import { appointmentRoutes } from './routes/appointments.js';
 import { APPOINTMENT_WRITES_PER_HOUR } from '../public/js/appointments.js';
+import { EXPENSE_WRITES_PER_HOUR } from '../public/js/expenses.js';
 import { labelRoutes } from './routes/labels.js';
 import { publicRoutes } from './routes/public.js';
 import { createBackups } from './backup.js';
@@ -233,6 +236,9 @@ export function createApp({
     // Écritures des rendez-vous de l'Agenda : 600 par heure et par compte
     // au plus (server/appointments.js, compté par la route POST /api/ops)
     appointmentWrites: createSaveCounter({ limit: APPOINTMENT_WRITES_PER_HOUR, now }),
+    // Écritures des dépenses : 600 par heure et par compte au plus
+    // (server/expenses.js, compté par la route POST /api/ops)
+    expenseWrites: createSaveCounter({ limit: EXPENSE_WRITES_PER_HOUR, now }),
   };
   // Annuaire de chaque compte (server/directory.js) : qui il peut choisir
   // pour partager ; un invité n'y apparaît que pour les Admin
@@ -247,6 +253,8 @@ export function createApp({
   ctx.shares = createShareService(ctx);
   // Liens publics des notes (étape 3 des notes, server/note-shares.js)
   ctx.noteShares = createNoteShareService(ctx);
+  // Liens publics des groupes de dépenses (server/expense-shares.js)
+  ctx.expenseShares = createExpenseShareService(ctx);
   // L'Agenda en abonnement (server/agenda-feed.js) : le service existe
   // toujours (un compte effacé efface son adresse) ; seules les ROUTES
   // dépendent de l'interrupteur de l'Admin (Administration › Agenda)
@@ -438,6 +446,7 @@ export function createApp({
   api.use(noteRoutes(ctx));    // partage et lien public d'une note (après listRoutes : utilise ctx.notes)
   api.use(labelRoutes(ctx));   // nouvelle étiquette de note (après listRoutes : utilise ctx.labels)
   api.use(projectRoutes(ctx)); // partage, départ, effacements définitifs des projets (après listRoutes : utilise ctx.projects)
+  api.use(expenseRoutes(ctx)); // partage et départ d'un groupe de dépenses (utilise ctx.expenses)
   api.use(appointmentRoutes(ctx)); // partage d'un rendez-vous de l'Agenda (après listRoutes : utilise ctx.appointments)
   api.use(exportRoutes(ctx));  // « Exporter mes données » (après listRoutes : utilise ctx.lists)
   api.use(dataImportRoutes(ctx)); // « Importer mes données » (après listRoutes : utilise ctx.lists)
@@ -560,12 +569,14 @@ export function createApp({
     step(() => ctx.notes.purgeDeleted());     // notes dans la corbeille depuis plus de 30 jours
     step(() => ctx.projects.purgeDeleted());  // projets et cartes dans une corbeille depuis plus de 30 jours
     step(() => ctx.appointments.purgeDeleted()); // rendez-vous dans la corbeille depuis plus de 30 jours
+    step(() => ctx.expenses.purgeDeleted());  // groupes de dépenses dans la corbeille depuis plus de 30 jours
     step(() => ctx.lists.purgeOwnReminders()); // rappels propres à chacun d'une personne qui ne les reçoit plus
     step(() => ctx.noteSaves.prune());
     step(() => ctx.projectCreations.prune());
     step(() => ctx.cardSaves.prune());
     step(() => ctx.commentWrites.prune());
     step(() => ctx.appointmentWrites.prune());
+    step(() => ctx.expenseWrites.prune());
     step(() => ctx.lists.news.purgeOld());   // nouveautés : journal de plus de 30 jours, 500 événements par liste
     step(() => ctx.limiter.prune());
     step(() => apiV1.prune());
@@ -576,6 +587,7 @@ export function createApp({
     step(() => ctx.pending.prune());
     step(() => ctx.shares.purgeOld());       // liens arrêtés ou expirés depuis plus de 30 jours
     step(() => ctx.noteShares.purgeOld());   // (même chose pour les liens des notes)
+    step(() => ctx.expenseShares.purgeOld()); // (et pour ceux des groupes de dépenses)
     step(() => ctx.publicAccess.prune());
     step(() => ctx.products.prune());        // produits périmés du cache du mode scan
     step(() => { for (const limiter of ctx.publicLimiters) limiter.prune(); });

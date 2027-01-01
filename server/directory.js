@@ -35,7 +35,7 @@ import { compareText } from '../public/js/i18n.js';
 import { allowedFromRow } from './features.js';
 
 export function createDirectory(db) {
-  const actives = db.prepare('SELECT id, display_name, role, guest, lists_allowed, notes_allowed, projects_allowed FROM users WHERE active = 1');
+  const actives = db.prepare('SELECT id, display_name, role, guest, lists_allowed, notes_allowed, projects_allowed, expenses_allowed FROM users WHERE active = 1');
   const account = db.prepare('SELECT id, role, guest, active FROM users WHERE id = ?');
 
   // Annuaire de viewer (sa ligne de la table users, ou au moins id, role,
@@ -49,7 +49,7 @@ export function createDirectory(db) {
       const allowed = allowedFromRow(row);
       // agenda : peut recevoir le partage d'un rendez-vous (jamais un
       // invité : il ne voit que les siens ; docs/cadrage-agenda.md)
-      return { lists: allowed.lists, notes: allowed.notes, projects: allowed.projects, agenda: mayReceiveAppointments(accountRole(row)) };
+      return { lists: allowed.lists, notes: allowed.notes, projects: allowed.projects, expenses: allowed.expenses, agenda: mayReceiveAppointments(accountRole(row)) };
     };
     return actives.all()
       .filter((row) => directorySees(viewerRole, accountRole(row)))

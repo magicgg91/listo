@@ -91,7 +91,7 @@ const SWITCH_WORDS = /(?<!\p{L})(?:r?allum\p{L}*|éteint\p{L}*|éteind\p{L}*|cou
 const ALLOWED_SWITCH_WORDS = [
   /Couper les notifications/g,                                  // sourdine d'une liste, d'une note, d'un projet
   /coupé les notifications/g,                                   // « dont vous avez coupé les notifications »
-  /[Nn]otifications (?:de (?:cette|la) (?:liste|note)|de ce projet)(?: ne)? (?:sont )?(?:pas )?coupées/g,
+  /[Nn]otifications (?:de (?:cette|la) (?:liste|note)|de ce (?:projet|groupe))(?: ne)? (?:sont )?(?:pas )?coupées/g,
   /ordinateur toujours allumé/g,                                // le serveur
   /connexions? [^.;:]{0,45}coupées?/g,                          // connexions d'assistants IA, réseau
   /« Déconnecter » coupe une connexion/g,

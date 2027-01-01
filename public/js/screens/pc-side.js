@@ -51,7 +51,7 @@ import { app, onDataChange, openingScreen, shownFeatures, canCreateProjects } fr
 import { notesOn, projectsOn, expensesOn } from '../features.js';
 import { cardCount, projectUnread } from '../project-view.js';
 import { projectsInOrder, openNewProject } from './projects.js';
-import { liveExpenseGroups } from '../expense-store.js';
+import { liveExpenseGroups, expenseGroupUnread } from '../expense-store.js';
 import { myBalance, groupMoney } from './expense-parts.js';
 import { drawWhenIdle, watchNewDay, watchMinute } from '../ui.js';
 import { deadlineBadges, deadlinesLabel, badgeText } from '../deadlines.js';
@@ -176,7 +176,8 @@ export function createPcSide() {
   // « Dépenses » (cadrage des dépenses à partager, 1er janvier 2027) :
   // seulement quand la fonction est utilisée (désactivée au départ)
   const expensesCount = h('span', { class: 'pc-nav__count', 'aria-hidden': 'true' });
-  const expensesLink = fixedLink('expenses', 'euro', t('navigation.depenses'), null, expensesCount);
+  const expensesNews = h('span', { class: 'news-badge news-badge--dot', 'aria-hidden': 'true', hidden: true });
+  const expensesLink = fixedLink('expenses', 'euro', t('navigation.depenses'), expensesNews, expensesCount);
   const main = h('div', { class: 'pc-side__main' }, homeLink, deadlinesLink, listsLink, notesLink, projectsLink, expensesLink);
 
   // Bouton du bas : « Nouvelle liste », ou « Nouvelle note » sur les écrans
@@ -276,7 +277,9 @@ export function createPcSide() {
     const onExpenses = expensesUsed && EXPENSE_SCREENS.includes(selected.name);
     const groups = app.data.loaded && expensesUsed ? liveExpenseGroups(app.data) : [];
     expensesCount.textContent = app.data.loaded ? String(groups.length) : '';
-    speakAs(expensesLink, app.data.loaded ? t('navigation.depenses.nombre', { count: groups.length }) : null);
+    const expensesNew = groups.some((group) => expenseGroupUnread(app.data, group.id));
+    expensesNews.hidden = !expensesNew;
+    speakAs(expensesLink, app.data.loaded ? t(expensesNew ? 'navigation.depenses.nombre.nouveautes' : 'navigation.depenses.nombre', { count: groups.length }) : null);
     markCurrent(expensesLink, onExpenses);
     newList.hidden = !listsUsed || onProjects || onExpenses || (notesUsed && NOTE_SCREENS.includes(selected.name));
     newNote.hidden = onProjects || !(notesUsed && NOTE_SCREENS.includes(selected.name));
@@ -423,10 +426,12 @@ export function createPcSide() {
             const balance = myBalance(group);
             const money = groupMoney(group);
             const amount = balance === null ? '' : `${balance > 0 ? '+' : balance < 0 ? '−' : ''}${money(Math.abs(balance))}`;
+            const news = expenseGroupUnread(app.data, group.id);
             return h('li', {}, h('a', {
               class: 'pc-nav__item',
               href: pathFor('expenseGroup', { id: group.id }),
               'aria-current': current ? (selected.name === 'expenseGroup' ? 'page' : 'true') : null,
+              'aria-label': news ? t('navigation.depenses.groupe.nouveautes', { name: group.name }) : null,
               onClick: (event) => {
                 event.preventDefault();
                 navigate('expenseGroup', { id: group.id }, { replace: current && selected.name === 'expenseGroup' });
@@ -434,6 +439,7 @@ export function createPcSide() {
             },
             h('span', { class: 'pc-nav__icon' }, icon('euro', 'icon--sm')),
             h('span', { class: 'pc-nav__name' }, group.name),
+            news ? h('span', { class: 'news-badge news-badge--dot', 'aria-hidden': 'true' }) : null,
             amount ? h('span', { class: 'pc-nav__count' }, amount) : null));
           }))
           : h('p', { class: 'pc-nav__empty' }, t('navigation.depenses.aucun')));

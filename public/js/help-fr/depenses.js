@@ -75,6 +75,18 @@ export default {
       ],
     },
     {
+      id: 'depenses-notifications',
+      title: 'Nouveautés et notifications des dépenses',
+      blocks: [
+        { ul: [
+          'Nouveautés : quand quelqu\'un d\'autre a ajouté, modifié ou supprimé une dépense ou un remboursement depuis votre dernière visite, un point bleu le dit sur la tuile « Dépenses » de l\'Accueil et dans le menu de gauche sur ordinateur. Ouvrir le groupe le marque comme vu, sur tous vos appareils.',
+          'Notifications (page Notifications, et le téléphone quand elles y sont activées : [[notifications]]) : les nouvelles dépenses et les nouveaux remboursements d\'un groupe, une ligne par groupe qui se met à jour, et le partage d\'un groupe. Jamais ce que vous faites vous-même, ni un montant.',
+          'Menu ⋮ d\'un groupe partagé : « Couper les notifications » (page et téléphone) et « Masquer les nouveautés », indépendants l\'un de l\'autre.',
+          'Dépenses désactivées (Réglages, « Fonctions ») : aucune nouveauté ni notification des dépenses, sauf quand on vous partage un groupe : la toucher ouvre Réglages, « Fonctions ».',
+        ] },
+      ],
+    },
+    {
       id: 'depenses-lien',
       title: 'Lien public d\'un groupe',
       blocks: [

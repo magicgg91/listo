@@ -297,6 +297,7 @@ export default {
   'ops.rdvInvalides': 'Invalid appointments.',
   'ops.rdvProprietaireNePeutPasQuitter': 'You own this appointment: delete it instead.',
   'ops.rdvReglageInvalide': 'Invalid appointment setting.',
+  'ops.groupeReglageInvalide': 'Invalid group setting.',
   'ops.rdvTropVite': 'Too many appointment changes for now. Try again in a moment.',
   'ops.proprietaireTousDroitsRdv': 'The owner has every right on their appointment.',
   'ops.droitSansPartageRdv': 'A right is given to someone who doesn\'t see the appointment.',

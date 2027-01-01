@@ -75,6 +75,18 @@ export default {
       ],
     },
     {
+      id: 'depenses-notifications',
+      title: 'Expense activity and notifications',
+      blocks: [
+        { ul: [
+          'New activity: when someone else has added, edited or deleted an expense or a repayment since your last visit, a blue dot says so on the Home “Expenses” tile and in the left menu on a computer. Opening the group marks it as seen, on all your devices.',
+          'Notifications (Notifications page, and the phone when enabled there: [[notifications]]): new expenses and new repayments in a group, one line per group that updates itself, and a group shared with you. Never what you do yourself, nor an amount.',
+          'A shared group\'s ⋮ menu: “Turn off notifications” (page and phone) and “Hide new activity”, independent of each other.',
+          'Expenses disabled (Settings, “Features”): no expense activity or notifications, except when a group is shared with you: tapping it opens Settings, “Features”.',
+        ] },
+      ],
+    },
+    {
       id: 'depenses-lien',
       title: 'A group\'s public link',
       blocks: [

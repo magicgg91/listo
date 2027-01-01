@@ -57,6 +57,7 @@ export const EXPENSE_OP_TYPES = [
   'expensePerson.add', 'expensePerson.rename', 'expensePerson.remove',
   'expense.create', 'expense.update', 'expense.delete',
   'repayment.create', 'repayment.update', 'repayment.delete',
+  'expenseGroup.state',
 ];
 
 // --- Opérations (même effet que server/expenses.js) ---
@@ -189,6 +190,19 @@ export function applyExpenseOp(state, op, { user, now }) {
       const current = live ? (group.repayments ?? []).find((r) => r.id === op.repaymentId) : null;
       if (!current || !mayEditEntry(group.access, current.createdBy, user?.id)) return;
       state.expenseGroups.set(group.id, touched(group, { repayments: group.repayments.filter((r) => r.id !== current.id) }));
+      return;
+    }
+    // Mes réglages à moi (sourdines) et la version vue (Nouveautés)
+    case 'expenseGroup.state': {
+      if (!live) return;
+      const mine = { ...(state.expenseMine[group.id] ?? { mutedNews: false, mutedPush: false, unread: false }) };
+      if (typeof op.mutedNews === 'boolean') {
+        mine.mutedNews = op.mutedNews;
+        if (op.mutedNews) mine.unread = false;
+      }
+      if (typeof op.mutedPush === 'boolean') mine.mutedPush = op.mutedPush;
+      if (Number.isSafeInteger(op.seen) && op.seen >= (group.version ?? 1)) mine.unread = false;
+      state.expenseMine = { ...state.expenseMine, [group.id]: mine };
       return;
     }
     default:

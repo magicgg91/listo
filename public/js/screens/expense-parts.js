@@ -293,12 +293,35 @@ export async function askLeaveGroup(group, onGone = () => {}) {
   }
 }
 
+// Groupe partagé (au moins une autre personne avec un compte) : les deux
+// sourdines à moi, « Masquer les nouveautés » et « Couper les
+// notifications », comme un projet
+const sharedGroup = (group) => (group.people ?? []).some((person) => person.userId !== null && person.userId !== app.user?.id);
+
 export function groupMenuItems(group, { inside = false, onGone = () => {} } = {}) {
   const rights = myExpenseRights(group);
+  const mine = app.data.expenseMine?.[group.id] ?? {};
+  const shared = sharedGroup(group);
   return [
     inside ? null : { icon: 'euro', label: t('depenses.menu.ouvrir'), onSelect: () => navigate('expenseGroup', { id: group.id }) },
     { icon: 'sliders', label: t('depenses.menu.reglages'), onSelect: () => navigate('expenseSettings', { id: group.id }) },
     mayShareGroup(group) ? { icon: 'users', label: t('depenses.menu.partager'), onSelect: () => openExpenseShare(group.id) } : null,
+    shared ? {
+      icon: 'bell',
+      label: t(mine.mutedPush ? 'depenses.menu.notifications.reactiver' : 'depenses.menu.notifications.couper'),
+      onSelect: () => {
+        expenseActions.setExpenseGroupState(group.id, { mutedPush: !mine.mutedPush });
+        toast(t(mine.mutedPush ? 'depenses.notifications.reactivees' : 'depenses.notifications.coupees'), { low: true });
+      },
+    } : null,
+    shared ? {
+      icon: mine.mutedNews ? 'eye' : 'eye-off',
+      label: t(mine.mutedNews ? 'depenses.menu.nouveautes.afficher' : 'depenses.menu.nouveautes.masquer'),
+      onSelect: () => {
+        expenseActions.setExpenseGroupState(group.id, { mutedNews: !mine.mutedNews });
+        toast(t(mine.mutedNews ? 'depenses.nouveautes.affichees' : 'depenses.nouveautes.masquees'), { low: true });
+      },
+    } : null,
     rights.leave ? { icon: 'logout', label: t('depenses.menu.quitter'), danger: true, separated: true, onSelect: () => askLeaveGroup(group, onGone) } : null,
     rights.trash ? { icon: 'trash', label: t('depenses.menu.supprimer'), danger: true, separated: true, onSelect: () => askDeleteGroup(group, onGone) } : null,
   ].filter(Boolean);

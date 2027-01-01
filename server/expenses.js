@@ -141,6 +141,9 @@ export function createExpenseService(ctx, { OpError }) {
     setSeen: db.prepare(`INSERT INTO expense_group_state (group_id, user_id, last_seen_version) VALUES (:id, :userId, :version)
       ON CONFLICT (group_id, user_id) DO UPDATE SET last_seen_version = MAX(last_seen_version, :version)`),
     myStates: db.prepare('SELECT * FROM expense_group_state WHERE user_id = ?'),
+    state: db.prepare('SELECT last_seen_version, muted_news, muted_push FROM expense_group_state WHERE group_id = ? AND user_id = ?'),
+    setMutes: db.prepare(`INSERT INTO expense_group_state (group_id, user_id, muted_news, muted_push) VALUES (:id, :userId, :news, :push)
+      ON CONFLICT (group_id, user_id) DO UPDATE SET muted_news = :news, muted_push = :push`),
     // Ce que je vois : les miens (corbeille comprise) et ceux qu'on m'a
     // partagés (hors corbeille)
     visible: db.prepare(`SELECT expense_groups.*, m.access AS member_access
@@ -153,14 +156,23 @@ export function createExpenseService(ctx, { OpError }) {
   const touched = new Set();
   const changedFor = (userId) => touched.add(userId);
   const journal = [];
+  // Notifications (page Notifications et téléphone, server/notify.js) :
+  // ['changed', { kind ('expense', 'repayment'), groupId, actorId, version,
+  // people }] ou ['shared', { groupId, userId, actorId }]
+  const alerts = [];
   function flushNotify() {
     if (touched.size) ctx.events?.notifyExpenses?.([...touched]);
     touched.clear();
     for (const [type, fields] of journal.splice(0)) ctx.audit(type, fields);
+    for (const [type, entry] of alerts.splice(0)) {
+      if (type === 'changed') ctx.notify?.expenseChanged?.(entry);
+      else ctx.notify?.expenseShared?.(entry);
+    }
   }
   const clearNotify = () => {
     touched.clear();
     journal.length = 0;
+    alerts.length = 0;
   };
 
   // Personnes qui voient le groupe (corbeille mise à part) : le
@@ -490,6 +502,7 @@ export function createExpenseService(ctx, { OpError }) {
       q.insertExpense.run({ id, groupId: row.id, title: expense.title, date: expense.date, total: expense.total, split: expense.split, by: user.id, now: nowIso() });
       writeSplit(id, expense);
       bump(row, user);
+      alerts.push(['changed', { kind: 'expense', groupId: row.id, actorId: user.id, version: row.version + 1, people: peopleOf(row) }]);
       return {};
     },
 
@@ -526,6 +539,7 @@ export function createExpenseService(ctx, { OpError }) {
       const repayment = repaymentOf(row, op.fields);
       q.insertRepayment.run({ id, groupId: row.id, ...repayment, by: user.id, now: nowIso() });
       bump(row, user);
+      alerts.push(['changed', { kind: 'repayment', groupId: row.id, actorId: user.id, version: row.version + 1, people: peopleOf(row) }]);
       return {};
     },
     'repayment.update'(user, op) {
@@ -543,6 +557,35 @@ export function createExpenseService(ctx, { OpError }) {
       if (!mayEditEntry(role, current.created_by, user.id)) throw role === 'reader' ? deny(role) : new OpError(403, REPAYMENT_NOT_YOURS);
       q.deleteRepayment.run(current.id);
       bump(row, user);
+      return {};
+    },
+
+    // Mes réglages à moi, quel que soit mon rôle : mutedNews (« Masquer les
+    // nouveautés »), mutedPush (« Couper les notifications »), seen (la
+    // version que j'ai vue : Nouveautés ; ne fait que monter, jamais
+    // au-delà de la version actuelle). Rejouable sans effet.
+    'expenseGroup.state'(user, op) {
+      const { row } = groupFor(user, op.groupId);
+      const has = (name) => op[name] !== undefined;
+      if (!has('mutedNews') && !has('mutedPush') && !has('seen')) throw new OpError(400, 'ops.rienAModifier');
+      if ((has('mutedNews') && typeof op.mutedNews !== 'boolean') || (has('mutedPush') && typeof op.mutedPush !== 'boolean')) throw new OpError(400, 'ops.groupeReglageInvalide');
+      if (has('seen') && (!Number.isSafeInteger(op.seen) || op.seen < 0)) throw new OpError(400, 'ops.groupeReglageInvalide');
+      const before = q.state.get(row.id, user.id) ?? { last_seen_version: 0, muted_news: 0, muted_push: 0 };
+      if (has('mutedNews') || has('mutedPush')) {
+        const news = has('mutedNews') ? Number(op.mutedNews) : before.muted_news;
+        const pushMuted = has('mutedPush') ? Number(op.mutedPush) : before.muted_push;
+        if (news !== before.muted_news || pushMuted !== before.muted_push) {
+          q.setMutes.run({ id: row.id, userId: user.id, news, push: pushMuted });
+          changedFor(user.id);
+        }
+      }
+      if (has('seen')) {
+        const target = Math.min(op.seen, row.version);
+        if (target > before.last_seen_version) {
+          q.setSeen.run({ id: row.id, userId: user.id, version: target });
+          changedFor(user.id);
+        }
+      }
       return {};
     },
   });
@@ -687,6 +730,7 @@ export function createExpenseService(ctx, { OpError }) {
     for (const id of added) journal.push(['expense_group_shared', { user: user.username, group: row.id, member: usernameOf(id), change: 'added', access: JOURNAL_ACCESS[rights.get(id) ?? 'lecture'] }]);
     for (const id of removed) journal.push(['expense_group_shared', { user: user.username, group: row.id, member: usernameOf(id), change: 'removed' }]);
     for (const [id, value] of changedRights) journal.push(['expense_group_shared', { user: user.username, group: row.id, member: usernameOf(id), change: 'access', access: JOURNAL_ACCESS[value] }]);
+    for (const id of added) alerts.push(['shared', { groupId: row.id, userId: id, actorId: user.id }]);
     flushNotify();
     return {};
   }
@@ -759,5 +803,16 @@ export function createExpenseService(ctx, { OpError }) {
     }
   }
 
-  return { handlers, syncFor, flushNotify, clearNotify, groupFor, describe, purgeDeleted, setMembers, leaveGroup, touchForOwner, publicView, ownedGroup, countExpenses: (id) => q.countExpenses.get(id) };
+  // Pour les notifications (server/notify.js, server/inbox.js) : le groupe
+  // tel que ce compte le voit maintenant (hors corbeille), avec ses
+  // réglages à lui ; sinon null. Le contrôle de la fonction est fait par
+  // l'appelant (features).
+  function visibleTo(userId, groupId) {
+    if (typeof groupId !== 'string' || !UUID.test(groupId)) return null;
+    const row = q.forUser.get({ userId, id: groupId.toLowerCase() });
+    if (!row || row.deleted_at || !expenseAccess({ id: userId }, row)) return null;
+    return { row, state: q.state.get(row.id, userId) ?? { last_seen_version: 0, muted_news: 0, muted_push: 0 }, access: row.owner_id === userId ? 'owner' : row.member_access };
+  }
+
+  return { handlers, syncFor, flushNotify, clearNotify, visibleTo, groupFor, describe, purgeDeleted, setMembers, leaveGroup, touchForOwner, publicView, ownedGroup, countExpenses: (id) => q.countExpenses.get(id) };
 }

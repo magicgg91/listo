@@ -27,6 +27,9 @@ import { myExpenseRights } from '../expense-store.js';
 import { liveGroup, groupMenuItems, currencyName, groupPeople, personLabel, balanceBadge } from './expense-parts.js';
 import { openExpenseSheet, mayEditExpense } from './expense-sheet.js';
 import { openRepaymentSheet, mayEditRepayment } from './expense-repayment.js';
+import { markExpenseGroupSeen } from '../expense-actions.js';
+import { inboxRowsFor } from '../store.js';
+import { markInboxRead } from '../actions.js';
 
 // Groupe introuvable (supprimé, plus partagé, adresse inconnue)
 const gone = () => h('div', { class: 'empty' },
@@ -211,6 +214,11 @@ export function renderExpenseGroup(groupId, onLeave) {
     title.textContent = group.name;
     sub.textContent = groupLine(group);
     document.title = `${group.name} · Listo`;
+    // Ouvert : ses nouveautés sont vues, ses lignes de la page
+    // Notifications lues (sur tous mes appareils)
+    markExpenseGroupSeen(groupId);
+    const rows = inboxRowsFor(app.data, { groupId });
+    if (rows.length) markInboxRead(rows);
     const locale = intlTag(getLocale());
     const money = (units) => formatAmount(units, group.currency, locale);
     const list = (group.expenses ?? []).length || (group.repayments ?? []).length

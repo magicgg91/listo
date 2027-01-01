@@ -77,8 +77,8 @@ test('migration 80 : expenses_enabled à 0 pour tous ; expenses_allowed à 1 pou
   db.pragma('foreign_keys = ON');
   migrate(db);
   t.after(() => db.close());
-  assert.equal(MIGRATIONS.length, 82);
-  assert.equal(schemaVersion(db), 82);
+  assert.equal(MIGRATIONS.length, 83);
+  assert.equal(schemaVersion(db), 83);
   const after = db.prepare('SELECT * FROM users ORDER BY id').all();
   assert.deepEqual(after.map(({ expenses_enabled, expenses_allowed, ...rest }) => rest), before, 'rien d\'autre ne change');
   assert.deepEqual(after.map((user) => [user.expenses_enabled, user.expenses_allowed]), [[0, 1], [0, 1], [0, 0]]);
@@ -135,7 +135,7 @@ test('écrans : #/depenses, parent l\'Accueil ; pas de bouton dans le bandeau du
   // Question 1 du cadrage : pas de septième bouton
   assert.doesNotMatch(read('public/js/tabbar.js'), /expenses|depenses/);
   const side = read('public/js/screens/pc-side.js');
-  assert.match(side, /const expensesLink = fixedLink\('expenses', 'euro', t\('navigation\.depenses'\), null, expensesCount\);/);
+  assert.match(side, /const expensesLink = fixedLink\('expenses', 'euro', t\('navigation\.depenses'\), expensesNews, expensesCount\);/);
   assert.match(side, /expensesLink\.hidden = !expensesUsed;/);
   // Réglages › Fonctions et page d'un compte (Administration)
   assert.match(read('public/js/screens/features.js'), /expenses: \{ name: \(\) => t\('reglages\.fonctions\.depenses'\), sub: \(\) => t\('reglages\.fonctions\.depenses\.detail'\) \},/);

@@ -147,7 +147,8 @@ The complete Listo manual, the same as the app's “Help” page (Settings › �
 - [8.3 Adding an expense](#depenses-ajouter)
 - [8.4 Balances and repayments](#depenses-soldes)
 - [8.5 Share a group](#depenses-partager)
-- [8.6 A group's public link](#depenses-lien)
+- [8.6 Expense activity and notifications](#depenses-notifications)
+- [8.7 A group's public link](#depenses-lien)
 
 </details>
 
@@ -1737,9 +1738,18 @@ The owner shares a group with other Listo accounts: the group's ⋮ menu, “Sha
 - Only the owner shares, changes access, renames or deletes the group. A guest account does not share its groups: the Admin does it for them.
 - “Leave group” (⋮ menu or settings): the group disappears from your screens; your expenses stay in it, under your first name. A person whose balance is not zero cannot leave or be removed: first settle what they owe or what they are owed.
 
+<a id="depenses-notifications"></a>
+
+### 8.6 Expense activity and notifications
+
+- New activity: when someone else has added, edited or deleted an expense or a repayment since your last visit, a blue dot says so on the Home “Expenses” tile and in the left menu on a computer. Opening the group marks it as seen, on all your devices.
+- Notifications (Notifications page, and the phone when enabled there: [6. Notifications](#notifications)): new expenses and new repayments in a group, one line per group that updates itself, and a group shared with you. Never what you do yourself, nor an amount.
+- A shared group's ⋮ menu: “Turn off notifications” (page and phone) and “Hide new activity”, independent of each other.
+- Expenses disabled (Settings, “Features”): no expense activity or notifications, except when a group is shared with you: tapping it opens Settings, “Features”.
+
 <a id="depenses-lien"></a>
 
-### 8.6 A group's public link
+### 8.7 A group's public link
 
 To show a group to someone without an account (Paul, for example), the owner creates a public link: “Group settings”, “Public link” section. As for a list or a note: a name, a duration, an optional password, and 5 links at most.
 

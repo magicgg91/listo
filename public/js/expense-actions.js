@@ -8,7 +8,7 @@
 // tout marche hors ligne. Le serveur revérifie chaque opération.
 
 import { uuid, post } from './api.js';
-import { refreshData } from './app.js';
+import { app, refreshData } from './app.js';
 import { perform } from './actions.js';
 
 // Nouveau groupe : nom et devise ; j'en suis la première personne.
@@ -20,6 +20,14 @@ export async function createExpenseGroup({ name, currency }) {
 }
 // Nom, devise (propriétaire) : les champs changés seulement
 export const updateExpenseGroup = (groupId, change) => perform({ type: 'expenseGroup.update', groupId, ...change });
+// Mes réglages à moi : { mutedNews }, { mutedPush } (sourdines du groupe)
+export const setExpenseGroupState = (groupId, change) => perform({ type: 'expenseGroup.state', groupId, ...change });
+// Nouveautés : le groupe ouvert est vu (sur tous mes appareils)
+export function markExpenseGroupSeen(groupId) {
+  const group = app.data.expenseGroups?.get(groupId);
+  if (!group || app.data.expenseMine?.[groupId]?.unread !== true) return null;
+  return perform({ type: 'expenseGroup.state', groupId, seen: group.version ?? 1 });
+}
 // Corbeille (propriétaire)
 export const deleteExpenseGroup = (groupId) => perform({ type: 'expenseGroup.delete', groupId });
 export const restoreExpenseGroup = (groupId) => perform({ type: 'expenseGroup.restore', groupId });

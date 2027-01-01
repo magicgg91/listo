@@ -880,14 +880,15 @@ export const inboxUnread = (state) => inboxShownRows(state).filter((row) => !row
 // Lignes non lues dont la cible est cette liste (ou un de ses éléments),
 // cette note, ou l'écran Échéances : ouvrir la cible les rend lues (une
 // notification du téléphone touchée ouvre sa cible)
-export function inboxRowsFor(state, { listId = null, noteId = null, deadlines = false, projectId = null, cardId = null, appointmentId = null }) {
+export function inboxRowsFor(state, { listId = null, noteId = null, deadlines = false, projectId = null, cardId = null, appointmentId = null, groupId = null }) {
   return (state.inbox?.rows ?? []).filter((row) => !row.read && row.target && (
     (listId && row.target.listId === listId)
     || (noteId && row.target.noteId === noteId)
     || (deadlines && row.target.type === 'deadlines')
     || (projectId && row.target.type === 'project' && row.target.projectId === projectId)
     || (cardId && row.target.type === 'card' && row.target.cardId === cardId)
-    || (appointmentId && row.target.type === 'appointment' && row.target.appointmentId === appointmentId))).map((row) => row.id);
+    || (appointmentId && row.target.type === 'appointment' && row.target.appointmentId === appointmentId)
+    || (groupId && row.target.type === 'expenseGroup' && row.target.groupId === groupId))).map((row) => row.id);
 }
 
 // Cible d'une ligne encore ouverte sur CE téléphone ? (copie locale : une
@@ -917,6 +918,11 @@ export function inboxTargetAvailable(state, target) {
     case 'appointment': {
       const appointment = state.appointments?.get(target.appointmentId);
       return Boolean(appointment) && !appointment.deletedAt;
+    }
+    // Groupe de dépenses (partie 8 des dépenses)
+    case 'expenseGroup': {
+      const group = state.expenseGroups?.get(target.groupId);
+      return Boolean(group) && !group.deletedAt;
     }
     case 'features': return true;
     default: return false;

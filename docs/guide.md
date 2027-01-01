@@ -147,7 +147,8 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 - [8.3 Ajouter une dépense](#depenses-ajouter)
 - [8.4 Soldes et remboursements](#depenses-soldes)
 - [8.5 Partager un groupe](#depenses-partager)
-- [8.6 Lien public d'un groupe](#depenses-lien)
+- [8.6 Nouveautés et notifications des dépenses](#depenses-notifications)
+- [8.7 Lien public d'un groupe](#depenses-lien)
 
 </details>
 
@@ -1737,9 +1738,18 @@ Le propriétaire partage un groupe avec d'autres comptes de Listo : menu ⋮ du 
 - Seul le propriétaire partage, change les droits, renomme ou supprime le groupe. Un compte invité ne partage pas ses groupes : l'Admin le fait pour lui.
 - « Quitter le groupe » (menu ⋮ ou réglages) : le groupe disparaît de vos écrans ; vos dépenses y restent, sous votre prénom. Une personne dont le solde n'est pas nul ne peut pas partir ni être retirée : réglez d'abord ce qu'elle doit ou ce qu'on lui doit.
 
+<a id="depenses-notifications"></a>
+
+### 8.6 Nouveautés et notifications des dépenses
+
+- Nouveautés : quand quelqu'un d'autre a ajouté, modifié ou supprimé une dépense ou un remboursement depuis votre dernière visite, un point bleu le dit sur la tuile « Dépenses » de l'Accueil et dans le menu de gauche sur ordinateur. Ouvrir le groupe le marque comme vu, sur tous vos appareils.
+- Notifications (page Notifications, et le téléphone quand elles y sont activées : [6. Notifications](#notifications)) : les nouvelles dépenses et les nouveaux remboursements d'un groupe, une ligne par groupe qui se met à jour, et le partage d'un groupe. Jamais ce que vous faites vous-même, ni un montant.
+- Menu ⋮ d'un groupe partagé : « Couper les notifications » (page et téléphone) et « Masquer les nouveautés », indépendants l'un de l'autre.
+- Dépenses désactivées (Réglages, « Fonctions ») : aucune nouveauté ni notification des dépenses, sauf quand on vous partage un groupe : la toucher ouvre Réglages, « Fonctions ».
+
 <a id="depenses-lien"></a>
 
-### 8.6 Lien public d'un groupe
+### 8.7 Lien public d'un groupe
 
 Pour montrer un groupe à une personne sans compte (Paul, par exemple), le propriétaire crée un lien public : « Réglages du groupe », section « Lien public ». Comme pour une liste ou une note : un nom, une durée, un mot de passe facultatif, et 5 liens au plus.
 

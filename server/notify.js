@@ -129,7 +129,7 @@ import { userLocale } from './locale.js';
 import { noteAccess } from './notes.js';
 import { noteTitle, noteExcerpt } from '../public/js/notes.js';
 import { projectAccess } from './projects.js';
-import { createFeatures, LISTS_NOT_ALLOWED } from './features.js';
+import { createFeatures, LISTS_NOT_ALLOWED, EXPENSES_NOT_ALLOWED } from './features.js';
 import { occurrenceAt } from '../public/js/appointments.js';
 
 export const CATEGORIES = ['changes', 'due', 'wishes', 'sharing', 'prices'];
@@ -194,6 +194,7 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
   const projectUrl = (projectId) => `${origin}/#/projets/${encodeURIComponent(projectId)}`;
   const cardUrl = (projectId, cardId) => `${projectUrl(projectId)}/cartes/${encodeURIComponent(cardId)}`;
   const appointmentUrl = (id) => `${origin}/#/agenda/rendez-vous/${encodeURIComponent(id)}`;
+  const expenseGroupUrl = (id) => `${origin}/#/depenses/${encodeURIComponent(id)}`;
 
   const q = {
     settings: db.prepare('SELECT changes, due, wishes, sharing, prices, detail FROM push_settings WHERE user_id = ?'),
@@ -574,7 +575,7 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
   // pour qu'un groupe gardé en mémoire ne soit pas perdu par un redémarrage
   // (mise à jour). La règle « une fois par quart d'heure » reste vraie.
   async function flushDue(wait = GROUP_MS) {
-    await Promise.all([flushLists(wait), flushNotes(wait), flushProjects(wait), flushAppointments(wait)]);
+    await Promise.all([flushLists(wait), flushNotes(wait), flushProjects(wait), flushAppointments(wait), flushExpenses(wait)]);
   }
   async function flushLists(wait) {
     const due = [...groups.values()].filter((group) => ctx.now() - group.firstAt >= wait);
@@ -1033,6 +1034,102 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
     }));
   }
 
+  // --- Dépenses à partager (cadrage des dépenses, partie 8) ---
+  // « Modifications » : quelqu'un ajoute une dépense ou un remboursement
+  // dans un groupe que je vois ; regroupées comme les rendez-vous (la
+  // première une minute après la première action, puis une seule par
+  // groupe et par personne par quart d'heure), jamais à l'auteur ; déjà vu
+  // (le groupe ouvert a dépassé cette version) : rien. « Couper les
+  // notifications » du groupe (expense_group_state.muted_push) ; dépenses
+  // non utilisées : rien. Ni le nom du groupe, ni un titre, ni un montant
+  // ne sont gardés par la page Notifications : le nom est relu à
+  // l'affichage (server/inbox.js). En attendant l'envoi : des identifiants
+  // et des nombres.
+  const expenseGroups = new Map(); // `${compte}:${groupe}` -> groupe
+  const expenseSentAt = new Map(); // `${compte}:${groupe}` -> dernier envoi
+  // entry (server/expenses.js, après une écriture réussie) : { kind
+  // ('expense', 'repayment'), groupId, actorId, version, people (qui le
+  // voyait à ce moment) }
+  function expenseChanged({ kind, groupId, actorId, version = 0, people = [] }) {
+    if (!actorId || !groupId) return;
+    for (const userId of new Set(people)) {
+      if (userId === actorId) continue;
+      const key = `${userId}:${groupId}`;
+      let group = expenseGroups.get(key);
+      if (!group) {
+        group = { userId, groupId, firstAt: ctx.now(), actors: [], expenses: 0, repayments: 0, version: 0 };
+        expenseGroups.set(key, group);
+      }
+      if (!group.actors.includes(actorId)) group.actors.push(actorId);
+      if (kind === 'repayment') group.repayments += 1;
+      else group.expenses += 1;
+      group.version = Math.max(group.version, version);
+    }
+  }
+  // Le texte d'un groupe de changements : dépenses, remboursements ou les deux
+  // Titre de la notification (le groupe est toujours nommé : il est vu)
+  const expenseChangesKey = (group) => (group.expenses && group.repayments ? 'inbox.depenses.nouvellesEtRemboursements'
+    : group.repayments ? 'inbox.depenses.remboursements' : 'inbox.depenses.nouvelles');
+
+  async function flushExpenses(wait) {
+    const now = ctx.now();
+    const work = [];
+    for (const [key, group] of [...expenseGroups]) {
+      if (now - group.firstAt < wait) continue;
+      if (now - (expenseSentAt.get(key) ?? -Infinity) < NOTE_QUIET_MS) continue;
+      expenseGroups.delete(key);
+      if (!settingsOf(group.userId).changes || !features.expensesOn(group.userId)) continue;
+      const seen = ctx.expenses?.visibleTo(group.userId, group.groupId);
+      if (!seen || seen.state.muted_push === 1) continue;
+      if (seen.state.last_seen_version >= group.version) continue; // déjà vu
+      expenseSentAt.set(key, now);
+      const locale = localeOf(group.userId);
+      const actors = group.actors.map((id) => q.name.get(id)).filter(Boolean);
+      const count = group.expenses && group.repayments ? group.actors.length : group.expenses || group.repayments;
+      const entry = {
+        category: 'changes',
+        textKey: 'expense.changes',
+        params: { actors, expenses: group.expenses, repayments: group.repayments },
+        targetType: 'expense_group',
+        targetId: seen.row.id,
+        groupKey: `changes:expense_group:${seen.row.id}`,
+      };
+      work.push(deliver(group.userId, entry, () => buildMessage({
+        title: translate(locale, expenseChangesKey(group), { people: people(group.actors, locale), count, group: seen.row.name }),
+        body: '',
+        navigate: expenseGroupUrl(seen.row.id), tag: `depenses-${seen.row.id}`, locale,
+      })));
+    }
+    await Promise.all(work);
+  }
+
+  // « Partage » : on m'ajoute à un groupe. Remise même si la personne a
+  // désactivé les dépenses (avec l'invitation à les activer, comme les
+  // projets) ; jamais à un compte qui ne les a pas autorisées par l'Admin.
+  function expenseShared({ groupId, userId, actorId }) {
+    if (userId === actorId || !settingsOf(userId).sharing) return;
+    const refusal = features.expensesRefusal(userId);
+    if (refusal === EXPENSES_NOT_ALLOWED) return;
+    const seen = ctx.expenses?.visibleTo(userId, groupId);
+    if (!seen || seen.access === 'owner') return;
+    const off = refusal !== null;
+    const locale = localeOf(userId);
+    const actor = q.name.get(actorId) ?? translate(locale, 'alertes.quelquun');
+    const entry = {
+      category: 'sharing',
+      textKey: 'expense.shared',
+      params: { actor: q.name.get(actorId) ?? null },
+      targetType: 'expense_group',
+      targetId: seen.row.id,
+    };
+    const role = { modification: 'alertes.depenses.droit.modifier', contribution: 'alertes.depenses.droit.contribuer' }[seen.access] ?? 'alertes.depenses.droit.lire';
+    deliver(userId, entry, () => buildMessage({
+      title: translate(locale, 'inbox.depenses.partage', { actor, group: seen.row.name }),
+      body: translate(locale, off ? 'alertes.depenses.activer' : role),
+      navigate: off ? `${origin}/#/reglages/fonctions` : expenseGroupUrl(seen.row.id), tag: `partage-depenses-${seen.row.id}`, locale,
+    }));
+  }
+
   // Rappel d'une fois : page Notifications (ni titre ni lieu : relus à
   // l'affichage) ; téléphone : le titre (c'est le rendez-vous lui-même),
   // l'heure, et avec le détail le lieu
@@ -1410,13 +1507,14 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
 
   return {
     activity, assigned, wish, sharing, priceDrop, flushDue, flushAll, runDigest, runReminders, settingsOf, setSettings, mutedLists, setMuted, isMember,
-    noteChanged, noteShared, mutedNotes, setNoteMuted, seesNote, projectActivity, projectShared, appointmentChanged, appointmentShared,
-    pending: () => groups.size + noteGroups.size + projectGroups.size + cardGroups.size + appointmentGroups.size,
+    noteChanged, noteShared, mutedNotes, setNoteMuted, seesNote, projectActivity, projectShared, appointmentChanged, appointmentShared, expenseChanged, expenseShared,
+    pending: () => groups.size + noteGroups.size + projectGroups.size + cardGroups.size + appointmentGroups.size + expenseGroups.size,
     prune: () => {
       for (const [userId, times] of sentAt) if (!times.some((t) => t > ctx.now() - HOUR)) sentAt.delete(userId);
       for (const [key, at] of noteSentAt) if (ctx.now() - at >= NOTE_QUIET_MS) noteSentAt.delete(key);
       for (const [key, at] of projectSentAt) if (ctx.now() - at >= NOTE_QUIET_MS) projectSentAt.delete(key);
       for (const [key, at] of appointmentSentAt) if (ctx.now() - at >= NOTE_QUIET_MS) appointmentSentAt.delete(key);
+      for (const [key, at] of expenseSentAt) if (ctx.now() - at >= NOTE_QUIET_MS) expenseSentAt.delete(key);
       for (const [key, at] of visitorWishSeen) if (ctx.now() - at >= HOUR) visitorWishSeen.delete(key);
       for (const [key, times] of visitorWishAt) if (!times.some((t) => t > ctx.now() - HOUR)) visitorWishAt.delete(key);
     },

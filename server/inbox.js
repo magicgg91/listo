@@ -40,6 +40,12 @@
 // garde la ligne « Partage » d'un projet, qui ouvre alors Réglages ›
 // Fonctions (cible 'features').
 //
+// Groupes de dépenses (cadrage des dépenses, partie 8, migration 83) :
+// cible 'expense_group'. Ni le nom du groupe, ni un titre, ni un montant
+// ne sont gardés : le nom est relu à l'affichage, avec les droits du
+// moment (groupe quitté ou supprimé : la ligne reste, sans nom, et
+// n'ouvre plus rien).
+//
 // Rendez-vous de l'Agenda (docs/cadrage-agenda.md, étape 2, migration 55) :
 // cible 'appointment'. Ni le titre, ni le lieu, ni la note ne sont gardés :
 // le titre est relu à l'affichage, avec les droits du moment (rendez-vous
@@ -57,13 +63,13 @@ import { userLocale } from './locale.js';
 import { cutText } from './text.js';
 import { noteAccess } from './notes.js';
 import { projectAccess } from './projects.js';
-import { createFeatures, LISTS_NOT_ALLOWED } from './features.js';
+import { createFeatures, LISTS_NOT_ALLOWED, EXPENSES_NOT_ALLOWED } from './features.js';
 
 export const INBOX_DAYS = 30;
 export const INBOX_MAX = 300;
 export const INBOX_GROUP_MS = 30 * 60 * 1000;
 export const INBOX_CATEGORIES = ['changes', 'due', 'wishes', 'sharing', 'prices'];
-export const INBOX_TARGETS = ['list', 'item', 'note', 'deadlines', 'project', 'card', 'appointment'];
+export const INBOX_TARGETS = ['list', 'item', 'note', 'deadlines', 'project', 'card', 'appointment', 'expense_group'];
 const DAY = 24 * 60 * 60 * 1000;
 const NAMES_MAX = 8;          // noms cités au plus dans une ligne
 const PARAMS_MAX = 4000;      // taille du JSON des valeurs (contrainte de la base)
@@ -136,7 +142,7 @@ export function mergeParams(old, next) {
 // card, column : le projet, la carte et la colonne tels que la personne
 // les voit encore (ou null), relus de même ; projectsOff : elle a coupé
 // les projets.
-export function renderRow(textKey, params, category, locale, { note = null, project = null, card = null, column = null, projectsOff = false, listsOff = false, appointment = null, agendaOff = false } = {}) {
+export function renderRow(textKey, params, category, locale, { note = null, project = null, card = null, column = null, projectsOff = false, listsOff = false, appointment = null, agendaOff = false, group = null, expensesOff = false } = {}) {
   const p = params && typeof params === 'object' ? params : {};
   const label = translate(locale, CATEGORY_LABELS[category] ?? CATEGORY_LABELS.changes);
   const withContext = (context) => (context ? translate(locale, 'inbox.sous', { label, context }) : label);
@@ -331,6 +337,30 @@ export function renderRow(textKey, params, category, locale, { note = null, proj
         kind: 'sharing',
         text: appointment ? translate(locale, 'inbox.rdv.partage', { actor, title: appointment.title }) : translate(locale, 'inbox.rdv.partage.sansTitre', { actor }),
         sub: agendaOff && appointment ? translate(locale, 'alertes.rdv.activer') : label,
+      };
+    }
+    // --- Dépenses à partager (partie 8) : le nom du groupe n'est jamais
+    // gardé, relu à l'affichage (group : le groupe tel que la personne le
+    // voit encore, ou null) ; ni titre ni montant ---
+    case 'expense.changes': {
+      const actors = names(p.actors);
+      const expenses = Number.isSafeInteger(p.expenses) && p.expenses > 0 ? p.expenses : 0;
+      const repayments = Number.isSafeInteger(p.repayments) && p.repayments > 0 ? p.repayments : 0;
+      // Noms des textes écrits en entier (jamais de nom calculé) : avec le
+      // nom du groupe, ou sans (groupe quitté ou supprimé)
+      const [named, unnamed] = expenses && repayments ? ['inbox.depenses.nouvellesEtRemboursements', 'inbox.depenses.nouvellesEtRemboursements.sansNom']
+        : repayments ? ['inbox.depenses.remboursements', 'inbox.depenses.remboursements.sansNom']
+          : ['inbox.depenses.nouvelles', 'inbox.depenses.nouvelles.sansNom'];
+      const count = expenses && repayments ? actors.length : Math.max(1, expenses || repayments);
+      const values = { people: peopleList(locale, actors), count };
+      return { kind: 'changes', text: group ? translate(locale, named, { ...values, group: group.name }) : translate(locale, unnamed, values), sub: label };
+    }
+    case 'expense.shared': {
+      const actor = text(p.actor, 100) || translate(locale, 'alertes.quelquun');
+      return {
+        kind: 'sharing',
+        text: group ? translate(locale, 'inbox.depenses.partage', { actor, group: group.name }) : translate(locale, 'inbox.depenses.partage.sansNom', { actor }),
+        sub: expensesOff && group ? translate(locale, 'alertes.depenses.activer') : label,
       };
     }
     // Rappel d'un rendez-vous : « Dentiste à 14:30 », « … demain à 14:30 »,
@@ -532,6 +562,19 @@ export function createInbox(ctx) {
         if (refusal) return { target: { type: 'features' }, appointment, agendaOff: true };
         return { target: appointment ? { type: 'appointment', appointmentId: appointment.id } : null, appointment };
       }
+      case 'expense_group': {
+        // Groupe de dépenses : jamais pour un compte à qui l'Admin ne les a
+        // pas autorisées ; dépenses désactivées : seulement la ligne
+        // « Partage », qui ouvre Réglages › Fonctions
+        const refusal = features.expensesRefusal(user.id);
+        if (refusal === EXPENSES_NOT_ALLOWED) return { hidden: true };
+        if (refusal && row.category !== 'sharing') return { hidden: true };
+        const seen = id && ctx.expenses ? ctx.expenses.visibleTo(user.id, id) : null;
+        if (!seen && refusal) return { target: null };
+        const group = seen ? { id: seen.row.id, name: seen.row.name } : null;
+        if (refusal) return { target: { type: 'features' }, group, expensesOff: true };
+        return { target: group ? { type: 'expenseGroup', groupId: group.id } : null, group };
+      }
       default: return { target: null };
     }
   }
@@ -563,9 +606,9 @@ export function createInbox(ctx) {
       const row = stored.text_key === 'project.assigned' && Array.isArray(params.cards) && params.cards.length > 1 && typeof params.project === 'string'
         ? { ...stored, target_type: 'project', target_id: params.project }
         : stored;
-      const { target, note = null, hidden = false, project = null, card = null, column = null, projectsOff = false, listsOff = false, appointment = null, agendaOff = false } = resolve(user, row);
+      const { target, note = null, hidden = false, project = null, card = null, column = null, projectsOff = false, listsOff = false, appointment = null, agendaOff = false, group = null, expensesOff = false } = resolve(user, row);
       if (hidden) continue;
-      const rendered = renderRow(row.text_key, params, row.category, locale, { note, project, card, column, projectsOff, listsOff, appointment, agendaOff });
+      const rendered = renderRow(row.text_key, params, row.category, locale, { note, project, card, column, projectsOff, listsOff, appointment, agendaOff, group, expensesOff });
       out.push({
         id: row.num,
         category: row.category,

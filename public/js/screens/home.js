@@ -77,7 +77,7 @@ import { listCountsByType, saveTypeFilter, listNews, loadListSort, loadItemSort,
 import { app, onDataChange, refreshData, isDesktop, shownFeatures, canCreateProjects, allowedNow } from '../app.js';
 import { welcomeHint } from '../access.js';
 import { syncPill, toast, drawWhenIdle, offlineBanner, watchNewDay, watchMinute, openMenu } from '../ui.js';
-import { liveExpenseGroups, myExpenseRights } from '../expense-store.js';
+import { liveExpenseGroups, myExpenseRights, expenseGroupUnread } from '../expense-store.js';
 import { myBalance, groupMoney, openNewGroup } from './expense-parts.js';
 import { openExpenseSheet } from './expense-sheet.js';
 import { effectiveMine, loadDeadlineScope, deadlineProjects, agendaAppointments } from '../deadlines.js';
@@ -493,10 +493,14 @@ function expensesTile(withQuick = false, columns = 1) {
     const units = myBalance(group);
     const money = groupMoney(group);
     const amount = units === null ? null : units > 0 ? `+${money(units)}` : units < 0 ? `−${money(-units)}` : money(0);
-    const spoken = units === null ? group.name
+    const said = units === null ? group.name
       : t(units > 0 ? 'accueil.depenses.lu.plus' : units < 0 ? 'accueil.depenses.lu.moins' : 'accueil.depenses.lu.zero', { name: group.name, amount: money(Math.abs(units)) });
+    // Nouveautés du groupe : le point (et dans le nom lu)
+    const news = expenseGroupUnread(app.data, group.id);
+    const spoken = news ? t('navigation.depenses.groupe.nouveautes', { name: said }) : said;
     return speakAs(h('button', { class: 'tile__row', type: 'button', onClick: () => navigate('expenseGroup', { id: group.id }) },
       h('span', { class: 'tile__label' }, group.name),
+      news ? h('span', { class: 'tile__dot', 'aria-hidden': 'true' }) : null,
       amount === null ? null : h('span', { class: `exp-balance exp-balance--${units > 0 ? 'plus' : units < 0 ? 'minus' : 'zero'}`, 'aria-hidden': 'true' }, amount),
       icon('chev-r', 'icon--sm')), spoken);
   }), columns), { spoken: t('accueil.depenses.nombre', { count: groups.length }), quick });

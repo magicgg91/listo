@@ -297,6 +297,7 @@ export default {
   'ops.rdvInvalides': 'Rendez-vous invalides.',
   'ops.rdvProprietaireNePeutPasQuitter': 'Vous êtes le propriétaire de ce rendez-vous : supprimez-le plutôt.',
   'ops.rdvReglageInvalide': 'Réglage du rendez-vous invalide.',
+  'ops.groupeReglageInvalide': 'Réglage du groupe invalide.',
   'ops.rdvTropVite': 'Trop de modifications de rendez-vous pour le moment. Réessayez dans un moment.',
   'ops.proprietaireTousDroitsRdv': 'Le propriétaire a tous les droits sur son rendez-vous.',
   'ops.droitSansPartageRdv': 'Un droit est donné à une personne qui ne voit pas le rendez-vous.',

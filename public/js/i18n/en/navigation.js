@@ -61,6 +61,8 @@ export default {
   'navigation.projets': 'Projects',
   'navigation.depenses': 'Expenses',
   'navigation.depenses.nombre': { one: 'Expenses, {count} group', other: 'Expenses, {count} groups' },
+  'navigation.depenses.nombre.nouveautes': { one: 'Expenses, {count} group, new activity', other: 'Expenses, {count} groups, new activity' },
+  'navigation.depenses.groupe.nouveautes': '{name}, new activity',
   'navigation.depenses.libelle': 'My expense groups',
   'navigation.depenses.aucun': 'No groups',
   'navigation.projets.nombre': { one: 'Projects, {count} project', other: 'Projects, {count} projects' },

@@ -2004,6 +2004,12 @@ export const MIGRATIONS = [
   );
   CREATE INDEX expense_public_shares_group ON expense_public_shares(group_id) WHERE revoked_at IS NULL;
   `,
+
+  // --- Migration 83 : la page Notifications accepte la cible
+  // 'expense_group' (carte « Dépenses 8/10 » : nouvelles dépenses,
+  // remboursements, partage d'un groupe) ; ses lignes gardées : voir
+  // inboxExpenseTargetMigration ---
+  (db) => inboxExpenseTargetMigration(db),
 ];
 
 // Migration 78 : la table card_events recréée pour accepter les types
@@ -2187,6 +2193,38 @@ export function priceWatchMigration(db) {
       text_key    TEXT    NOT NULL CHECK (length(text_key) BETWEEN 1 AND 60),
       params      TEXT    NOT NULL DEFAULT '{}' CHECK (length(params) <= 4000),
       target_type TEXT    CHECK (target_type IN ('list', 'item', 'note', 'deadlines', 'project', 'card', 'appointment')),
+      target_id   TEXT,
+      group_key   TEXT,
+      count       INTEGER NOT NULL DEFAULT 1 CHECK (count >= 1),
+      created_at  TEXT    NOT NULL,
+      updated_at  TEXT    NOT NULL,
+      read_at     TEXT
+    );
+    INSERT INTO inbox_new (id, user_id, num, category, text_key, params, target_type, target_id, group_key, count, created_at, updated_at, read_at)
+      SELECT id, user_id, num, category, text_key, params, target_type, target_id, group_key, count, created_at, updated_at, read_at FROM inbox;
+    DROP TABLE inbox;
+    ALTER TABLE inbox_new RENAME TO inbox;
+    CREATE UNIQUE INDEX inbox_user_num ON inbox(user_id, num);
+    CREATE INDEX inbox_user ON inbox(user_id, updated_at);
+    CREATE INDEX inbox_group ON inbox(user_id, group_key) WHERE group_key IS NOT NULL;
+    CREATE INDEX inbox_updated ON inbox(updated_at);
+  `);
+}
+
+// Migration 83 : la table inbox recréée pour accepter la cible
+// 'expense_group' (SQLite ne sait pas changer une contrainte CHECK), comme
+// les migrations 45, 55 et 70 : copie des lignes, ancienne table effacée,
+// nouvelle renommée, index refaits ; numéros (id, num) gardés.
+export function inboxExpenseTargetMigration(db) {
+  db.exec(`
+    CREATE TABLE inbox_new (
+      id          INTEGER PRIMARY KEY,
+      user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      num         INTEGER NOT NULL CHECK (num >= 1),
+      category    TEXT    NOT NULL CHECK (category IN ('changes', 'due', 'wishes', 'sharing', 'prices')),
+      text_key    TEXT    NOT NULL CHECK (length(text_key) BETWEEN 1 AND 60),
+      params      TEXT    NOT NULL DEFAULT '{}' CHECK (length(params) <= 4000),
+      target_type TEXT    CHECK (target_type IN ('list', 'item', 'note', 'deadlines', 'project', 'card', 'appointment', 'expense_group')),
       target_id   TEXT,
       group_key   TEXT,
       count       INTEGER NOT NULL DEFAULT 1 CHECK (count >= 1),

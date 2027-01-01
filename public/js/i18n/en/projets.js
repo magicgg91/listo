@@ -270,7 +270,6 @@ export default {
   'projets.echeance.ajouter': 'Add a due date',
   'projets.echeance.aucune': 'No due date',
   'projets.echeance.fait': 'Done',
-  'projets.echeance.faitLe': 'Done · {when}',
   'projets.echeance.lu': 'Due {when}',
   'projets.echeance.lu.retard': 'Due {when}, overdue',
   'projets.echeance.lu.fait': 'Due {when}, done',

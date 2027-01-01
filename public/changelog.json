@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 301,
+      "date": "2027-01-01",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Projets : les échéances des cartes sont plus courtes et tiennent sur une ligne.",
+          "en": "Projects: card due dates are shorter and fit on one line."
+        }
+      ]
+    },
+    {
       "version": 300,
       "date": "2026-12-31",
       "items": [

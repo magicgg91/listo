@@ -310,7 +310,7 @@ test('fichiers gardés hors ligne, kit identique dans les deux feuilles de style
   const kit = (file) => read(file).split('/* 16.46')[1]?.split('/* ----------')[0];
   assert.ok(kit('design/listo.css'));
   assert.equal(kit('design/listo.css').trim(), kit('public/css/listo.css').trim());
-  for (const key of ['projets.echeance.faitLe', 'projets.pourVous', 'projets.filtre.personne', 'projets.conflit.deux.texte', 'accueil.projets.aucuneCarte']) {
+  for (const key of ['projets.pourVous', 'projets.filtre.personne', 'projets.conflit.deux.texte', 'accueil.projets.aucuneCarte']) {
     assert.notEqual(translate('fr', key, { count: 2, when: 'x' }), key, key);
     assert.notEqual(translate('en', key, { count: 2, when: 'x' }), translate('fr', key, { count: 2, when: 'x' }), key);
   }

@@ -72,7 +72,7 @@ test('règles : ajouter prend le premier choix libre et se place après la derni
   assert.equal(next.name, 'projects2');
   assert.deepEqual(next.change.projectsTiles, { projects2: { mode: 'projects' } });
   home = applyHomeChange(home, next.change);
-  assert.deepEqual(home.order.slice(-2), ['projects', 'projects2']);
+  assert.deepEqual(home.order.slice(-3), ['projects', 'projects2', 'expenses']);
   // Puis le premier projet pas encore sur une tuile
   next = addProjectsTileChange(home, projects);
   assert.deepEqual(next.change.projectsTiles.projects3, { mode: 'project', projectId: id(1) });
@@ -80,7 +80,7 @@ test('règles : ajouter prend le premier choix libre et se place après la derni
   // Placée juste après la dernière tuile Projets, même déplacée plus haut
   home = applyHomeChange(home, { order: ['projects3', 'deadlines', 'lists', 'notes', 'gifts', 'account', 'projects', 'projects2'] });
   next = addProjectsTileChange(home, projects);
-  assert.deepEqual(applyHomeChange(home, next.change).order.slice(-2), ['projects2', 'projects4']);
+  assert.deepEqual(applyHomeChange(home, next.change).order.slice(-3), ['projects2', 'projects4', 'expenses']);
   // Jusqu'à six ; ensuite, plus rien à ajouter
   for (let i = 0; i < 3; i += 1) home = applyHomeChange(home, addProjectsTileChange(home, projects).change);
   assert.equal(projectsTileNames(home).length, 6);
@@ -116,7 +116,7 @@ test('règles : retirer la première tuile Projets, la suivante prend sa place (
   home = applyHomeChange(home, change);
   assert.deepEqual(home.projectsTile, { mode: 'projects', projectId: null });
   assert.deepEqual(home.projectsTiles, { projects2: { mode: 'project', projectId: id(1) } });
-  assert.deepEqual(home.order, ['deadlines', 'lists', 'projects', 'notes', 'gifts', 'account', 'projects2']);
+  assert.deepEqual(home.order, ['deadlines', 'lists', 'projects', 'notes', 'gifts', 'account', 'projects2', 'expenses']);
   assert.deepEqual(home.hidden, []);
   assert.equal(home.widths.projects, 'half');
   assert.equal(home.widths.projects3, undefined);
@@ -125,7 +125,7 @@ test('règles : retirer la première tuile Projets, la suivante prend sa place (
   home = applyHomeChange(home, removeProjectsTileChange(home, 'projects'));
   assert.deepEqual(home.projectsTile, { mode: 'project', projectId: id(1) });
   assert.deepEqual(home.projectsTiles, {});
-  assert.deepEqual(home.order, ['deadlines', 'lists', 'projects', 'notes', 'gifts', 'account']);
+  assert.deepEqual(home.order, ['deadlines', 'lists', 'projects', 'notes', 'gifts', 'account', 'expenses']);
   // Il n'en reste qu'une : plus rien à retirer
   assert.equal(removeProjectsTileChange(home, 'projects'), null);
 });

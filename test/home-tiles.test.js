@@ -46,10 +46,10 @@ test('réglage de départ : Accueil affiché, toutes les tuiles dans l\'ordre d\
   // B) : « Agenda » en tête, sur toute la largeur, puis Listes et Notes
   // côte à côte, « À offrir », Compte ; l'ancien ordre est gardé pour la
   // migration 54
-  assert.deepEqual(HOME_TILES, ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects']);
+  assert.deepEqual(HOME_TILES, ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects', 'expenses']);
   assert.deepEqual(FORMER_HOME_ORDER, ['deadlines', 'lists', 'gifts', 'notes', 'account', 'projects']);
   assert.deepEqual(START_SCREENS, ['deadlines', 'lists', 'notes', 'projects']);
-  assert.deepEqual(WIDE_TILES, ['deadlines', 'gifts', 'projects']);
+  assert.deepEqual(WIDE_TILES, ['deadlines', 'gifts', 'projects', 'expenses']);
   // (Accueil à la carte, 1er décembre 2026 : largeurs et contenu des
   // tuiles, valeurs de départ = l'Accueil d'avant ; test/accueil-perso.test.js)
   // (2 décembre 2026 : trois notes au départ, « + » dans le titre des tuiles)
@@ -59,11 +59,11 @@ test('réglage de départ : Accueil affiché, toutes les tuiles dans l\'ordre d\
   // vide ; test/accueil-appareils.test.js)
   const { pc, ...phone } = defaultHome();
   const { enabled, start, tabbar, ...layout } = phone;
-  assert.deepEqual(pc, { ...layout, widths: { deadlines: 2, lists: 1, notes: 1, gifts: 2, account: 1, projects: 2 } });
+  assert.deepEqual(pc, { ...layout, widths: { deadlines: 2, lists: 1, notes: 1, gifts: 2, account: 1, projects: 2, expenses: 2 } });
   assert.deepEqual(phone, {
     listTiles: {}, noteTiles: {}, gaps: [],
     enabled: true, start: 'lists', order: HOME_TILES, hidden: [], projectsTile: { mode: 'cards', projectId: null }, projectsTiles: {},
-    widths: { deadlines: 'full', lists: 'half', notes: 'half', gifts: 'full', account: 'half', projects: 'full' },
+    widths: { deadlines: 'full', lists: 'half', notes: 'half', gifts: 'full', account: 'half', projects: 'full', expenses: 'full' },
     agendaTile: { appointments: true, tasks: true, counts: true, below: 'today', next: 3 },
     listsTile: { mode: 'types', listIds: [] }, notesTile: { count: 3 }, giftsTile: { count: 3 },
     // (3 décembre 2026 : pas de barre de menu sur l'Accueil au départ ; test/barre-accueil.test.js)
@@ -71,12 +71,13 @@ test('réglage de départ : Accueil affiché, toutes les tuiles dans l\'ordre d\
   });
   for (const value of [null, undefined, 'abîmé', 42, {}]) assert.deepEqual(normalizeHome(value), defaultHome());
   assert.equal(firstScreen(null), 'home');
-  assert.deepEqual(shownTiles(null), HOME_TILES.filter((name) => name !== 'projects'));
-  assert.deepEqual(shownTiles(null, { projects: true }), HOME_TILES);
+  assert.deepEqual(shownTiles(null), HOME_TILES.filter((name) => name !== 'projects' && name !== 'expenses'));
+  assert.deepEqual(shownTiles(null, { projects: true }), HOME_TILES.filter((name) => name !== 'expenses'));
+  assert.deepEqual(shownTiles(null, { projects: true, expenses: true }), HOME_TILES);
 });
 
 test('normalizeHome : tuiles inconnues et doublons écartés, tuiles manquantes ajoutées à la fin, Compte jamais masqué sans la barre de menu', () => {
-  assert.deepEqual(normalizeHome({ order: ['notes', 'inconnue', 'notes', 'lists'] }).order, ['notes', 'lists', 'deadlines', 'gifts', 'account', 'projects']);
+  assert.deepEqual(normalizeHome({ order: ['notes', 'inconnue', 'notes', 'lists'] }).order, ['notes', 'lists', 'deadlines', 'gifts', 'account', 'projects', 'expenses']);
   assert.deepEqual(normalizeHome({ hidden: ['account', 'notes', 'x', 'notes'] }).hidden, ['notes']);
   // (avec la barre de menu sur l'Accueil, Compte peut être masquée)
   assert.deepEqual(normalizeHome({ tabbar: true, hidden: ['account', 'notes', 'x', 'notes'] }).hidden, ['notes', 'account']);
@@ -104,7 +105,7 @@ test('homeChangeProblem : tuile inconnue, en double, Compte masqué, premier éc
   assert.equal(homeChangeProblem({ enabled: false }), null);
   assert.equal(homeChangeProblem({ start: 'notes' }), null);
   assert.equal(homeChangeProblem({ order: ['notes', 'lists'] }), null);
-  assert.deepEqual(applyHomeChange(null, { order: ['notes', 'lists'] }).order, ['notes', 'lists', 'deadlines', 'gifts', 'account', 'projects']);
+  assert.deepEqual(applyHomeChange(null, { order: ['notes', 'lists'] }).order, ['notes', 'lists', 'deadlines', 'gifts', 'account', 'projects', 'expenses']);
   assert.deepEqual(applyHomeChange({ enabled: false, start: 'notes' }, { hidden: ['gifts'] }), { ...defaultHome(), enabled: false, start: 'notes', hidden: ['gifts'] });
   // Textes de refus, dans les deux langues
   for (const key of ['ops.accueilReglageInvalide', 'ops.accueilPremierEcranInvalide', 'ops.accueilTuilesInvalides', 'ops.accueilCompteToujours']) {
@@ -186,9 +187,9 @@ test('migration 54 (Agenda, 1er décembre 2026) : un ordre gardé égal à l\'an
   const home = (username) => homeFromRow(db.prepare('SELECT * FROM users WHERE username = ?').get(username));
   assert.equal(tiles('rien'), null);
   assert.deepEqual(home('rien').order, HOME_TILES);
-  assert.deepEqual(JSON.parse(tiles('masque')), { order: HOME_TILES, hidden: ['gifts'] });
+  assert.deepEqual(JSON.parse(tiles('masque')), { order: ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects'], hidden: ['gifts'] });
   assert.deepEqual(home('masque').hidden, ['gifts']);
-  assert.deepEqual(JSON.parse(tiles('ancien')), { order: HOME_TILES, hidden: ['notes'] });
+  assert.deepEqual(JSON.parse(tiles('ancien')), { order: ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects'], hidden: ['notes'] });
   assert.deepEqual(JSON.parse(tiles('choisi')).order, ['notes', 'deadlines', 'lists', 'gifts', 'account', 'projects'], 'ordre choisi : gardé tel quel');
   assert.equal(tiles('abime'), 'abîmé', 'texte abîmé laissé tel quel (lu comme l\'ordre de départ)');
   assert.deepEqual(home('abime').order, HOME_TILES);
@@ -199,7 +200,7 @@ test('migration 54 (Agenda, 1er décembre 2026) : un ordre gardé égal à l\'an
   homeOrderMigration(db);
   homeOrderMigration(db);
   assert.equal(tiles('rien'), null);
-  assert.deepEqual(JSON.parse(tiles('masque')), { order: HOME_TILES, hidden: ['gifts'] });
+  assert.deepEqual(JSON.parse(tiles('masque')), { order: ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects'], hidden: ['gifts'] });
   db.close();
 });
 
@@ -218,7 +219,7 @@ test('serveur : chacun modifie son seul réglage ; /api/me et la synchronisation
   assert.deepEqual(await run(admin, { type: 'account.home', hidden: ['notes'] }), { status: 200 });
   assert.deepEqual(await run(admin, { type: 'account.home', order: ['lists', 'notes', 'deadlines', 'gifts', 'account'] }), { status: 200 });
   assert.deepEqual(await run(admin, { type: 'account.home', enabled: false, start: 'notes' }), { status: 200 });
-  const expected = { ...defaultHome(), enabled: false, start: 'notes', order: ['lists', 'notes', 'deadlines', 'gifts', 'account', 'projects'], hidden: ['notes'] };
+  const expected = { ...defaultHome(), enabled: false, start: 'notes', order: ['lists', 'notes', 'deadlines', 'gifts', 'account', 'projects', 'expenses'], hidden: ['notes'] };
   assert.deepEqual((await admin.get('/api/sync')).body.home, expected);
   assert.deepEqual((await admin.get('/api/me')).body.user.home, expected);
   // Un autre appareil du même compte reçoit le même réglage
@@ -263,13 +264,13 @@ test('serveur : une tuile connue absente de l\'ordre est remise à la fin ; reto
   const app = await startTestApp(t);
   const admin = await setupAdmin(app);
   assert.deepEqual(await run(admin, { type: 'account.home', order: ['notes', 'lists'] }), { status: 200 });
-  assert.deepEqual((await admin.get('/api/sync')).body.home.order, ['notes', 'lists', 'deadlines', 'gifts', 'account', 'projects']);
-  assert.deepEqual(JSON.parse(app.db.prepare('SELECT home_layouts FROM users WHERE id = 1').pluck().get()), { phone: { order: ['notes', 'lists', 'deadlines', 'gifts', 'account', 'projects'] }, pc: {} });
+  assert.deepEqual((await admin.get('/api/sync')).body.home.order, ['notes', 'lists', 'deadlines', 'gifts', 'account', 'projects', 'expenses']);
+  assert.deepEqual(JSON.parse(app.db.prepare('SELECT home_layouts FROM users WHERE id = 1').pluck().get()), { phone: { order: ['notes', 'lists', 'deadlines', 'gifts', 'account', 'projects', 'expenses'] }, pc: {} });
   // Une ancienne valeur gardée sans une tuile (ajoutée plus tard) : complétée à la lecture
   // (un compte pas encore passé à la migration 64 : home_layouts vide, les
   // colonnes d'avant ; l'ordinateur suit le téléphone)
   app.db.prepare('UPDATE users SET home_layouts = NULL, home_tiles = ? WHERE id = 1').run(JSON.stringify({ order: ['account', 'lists'], hidden: ['lists', 'inconnue'] }));
-  const legacy = { order: ['account', 'lists', 'deadlines', 'notes', 'gifts', 'projects'], hidden: ['lists'] };
+  const legacy = { order: ['account', 'lists', 'deadlines', 'notes', 'gifts', 'projects', 'expenses'], hidden: ['lists'] };
   assert.deepEqual((await admin.get('/api/sync')).body.home, { ...defaultHome(), ...legacy, pc: { ...defaultHome().pc, ...legacy } });
   // Au premier changement, tout passe dans home_layouts, colonnes d'avant
   // vidées ; l'ordinateur garde la copie d'avant le changement
@@ -301,7 +302,7 @@ test('copie locale : synchronisation, opération hors ligne (mêmes règles), co
   const state = emptyState();
   assert.deepEqual(state.home, defaultHome());
   loadSync(state, { serverTime: 't', listIds: [], lists: [], items: [], stores: [], aisles: [], history: [], home: { enabled: false, start: 'notes', order: ['notes'], hidden: [] } });
-  const order = ['notes', 'deadlines', 'lists', 'gifts', 'account', 'projects'];
+  const order = ['notes', 'deadlines', 'lists', 'gifts', 'account', 'projects', 'expenses'];
   assert.deepEqual(state.home, { ...defaultHome(), enabled: false, start: 'notes', order, pc: { ...defaultHome().pc, order } });
   applyOp(state, { type: 'account.home', enabled: true, hidden: ['gifts'] }, { user: { id: 1 } });
   assert.equal(state.home.enabled, true);

@@ -132,8 +132,8 @@ test('tuiles : la tuile Notes n\'est ni affichée ni proposée quand les notes s
   assert.deepEqual(tilesFor(home, OFF), ['lists', 'account', 'deadlines', 'gifts']);
   assert.deepEqual(shownTiles(home, OFF), ['lists', 'account', 'deadlines']);
   assert.deepEqual(shownTiles(home, null), ['notes', 'lists', 'account', 'deadlines']);
-  // (« Projets » : coupés au départ et dans OFF, leur tuile non plus)
-  assert.deepEqual(shownTiles(null, OFF), HOME_TILES.filter((name) => name !== 'notes' && name !== 'projects'));
+  // (« Projets » et « Dépenses » : coupés au départ et dans OFF, leur tuile non plus)
+  assert.deepEqual(shownTiles(null, OFF), HOME_TILES.filter((name) => name !== 'notes' && name !== 'projects' && name !== 'expenses'));
   // Réordonner sans la tuile Notes : elle garde sa place dans l'ordre complet
   assert.deepEqual(mergeTileOrder(['deadlines', 'lists', 'gifts', 'notes', 'account'], ['deadlines', 'lists', 'account', 'gifts']), ['deadlines', 'lists', 'account', 'notes', 'gifts']);
   assert.deepEqual(mergeTileOrder(['notes', 'deadlines', 'lists', 'gifts', 'account'], ['account', 'deadlines', 'lists', 'gifts']), ['notes', 'account', 'deadlines', 'lists', 'gifts']);

@@ -107,7 +107,7 @@ test('Accueil : tuile Notes entre Listes et Compte (nombre, dernières notes, «
   // sous l'Agenda, avant « À offrir » (seulement si j'ai des réservations)
   // et Compte ; chacun peut le changer (Réglages › Accueil) ; « Projets »
   // (25 novembre 2026) vient après, quand la fonction est allumée
-  assert.deepEqual(HOME_TILES, ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects']);
+  assert.deepEqual(HOME_TILES, ['deadlines', 'lists', 'notes', 'gifts', 'account', 'projects', 'expenses']);
   assert.match(home, /notes: \(wide, columns\) => notesTile\(pc, quick\.notes, columns\)/);
   // (trois sur le téléphone, cinq sur ordinateur au départ depuis le
   // 2 décembre 2026 ; au choix de chacun depuis le 1er décembre 2026,

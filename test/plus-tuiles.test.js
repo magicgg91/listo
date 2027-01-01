@@ -40,12 +40,14 @@ const ONE = { projectsTile: { mode: 'project', projectId: 'p1' } };
 
 test('règle : un « + » seulement pour ce que la personne peut faire (fonctions, rendez-vous, « Un projet »)', () => {
   // Rien de montré : aucun « + »
-  assert.deepEqual(tileQuickAdds(), { deadlines: false, lists: false, notes: false, projects: false });
+  assert.deepEqual(tileQuickAdds(), { deadlines: false, lists: false, notes: false, projects: false, expenses: false });
+  // Dépenses utilisées : « Nouvelle dépense »
+  assert.equal(tileQuickAdds({ features: { expenses: true } }).expenses, true);
   // Un Utilisateur, réglages de départ : Agenda, Listes, Notes ; Projets
   // en « Mes cartes » : pas de « + »
   const family = { features: { notes: true, projects: true } };
-  assert.deepEqual(quickFor(family, 'user'), { deadlines: true, lists: true, notes: true, projects: false });
-  assert.deepEqual(quickFor(family, 'admin'), { deadlines: true, lists: true, notes: true, projects: false });
+  assert.deepEqual(quickFor(family, 'user'), { deadlines: true, lists: true, notes: true, projects: false, expenses: false });
+  assert.deepEqual(quickFor(family, 'admin'), { deadlines: true, lists: true, notes: true, projects: false, expenses: false });
   // Notes désactivées : pas de « + » des notes ; Agenda désactivé : pas de « + » des rendez-vous
   assert.equal(quickFor({ features: { notes: false } }, 'user').notes, false);
   assert.equal(quickFor({ features: { deadlines: false } }, 'user').deadlines, false);
@@ -59,7 +61,7 @@ test('invités : sans Listes, sans la case « Agenda », sans Notes : aucun « +
   // Invité « projets seulement » (étape 3 des comptes) : ni Listes, ni Notes,
   // ni rendez-vous (case « Agenda » de l'Admin décochée)
   const guest = { features: { lists: false, notes: false, projects: true }, allowed: { ...NONE, projects: true } };
-  assert.deepEqual(quickFor(guest, 'guest'), { deadlines: false, lists: false, notes: false, projects: false });
+  assert.deepEqual(quickFor(guest, 'guest'), { deadlines: false, lists: false, notes: false, projects: false, expenses: false });
   // Case « Agenda » cochée par l'Admin : le « + » des rendez-vous
   const agenda = { ...guest, allowed: { ...NONE, projects: true, agenda: true } };
   assert.equal(quickFor(agenda, 'guest').deadlines, true);
@@ -100,7 +102,7 @@ test('balisage : le « + » est un bouton à côté du titre (.tile__top), jamai
   // (une règle par tuile Projets, 10 décembre 2026 : celle de son projet)
   assert.match(home, /const quickFor = \(project = null\) => tileQuickAdds\(\{\s*features: shownFeatures\(\),\s*appointments: appointmentsOn\(app\.data, app\.user\?\.role\),\s*project,\s*\}\);/);
   assert.match(home, /return projectsTile\(wide, shown, quickFor\(shown\?\.project\)\.projects, name === firstProjects, columns\);/);
-  assert.equal((home.match(/withQuick \? quickButton\(/g) ?? []).length, 4);
+  assert.equal((home.match(/withQuick \? quickButton\(/g) ?? []).length, 5);
   // Agenda : la feuille « Nouveau rendez-vous » du jour, sur l'Accueil (aucun curseur)
   assert.match(home, /quickButton\('agenda', t\('accueil\.plus\.agenda'\), \(event\) => openAppointmentForm\(\{ date: todayKey\(\), returnTo: event\.currentTarget \}\), \{ dialog: true \}\)/);
   // Listes : le formulaire « Nouvelle liste », comme le « + » de l'écran Listes

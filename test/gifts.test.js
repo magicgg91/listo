@@ -352,7 +352,7 @@ test('Accueil : tuile « À offrir » (toute la largeur, après l\'Agenda, Liste
   // Toujours toute la largeur du téléphone (WIDE_TILES, posé par tileLayout :
   // test/home-tiles.test.js ; « Projets » aussi, depuis le 25 novembre 2026 ;
   // « Agenda », depuis le 1er décembre 2026)
-  assert.match(read('public/js/home-tiles.js'), /export const WIDE_TILES = \['deadlines', 'gifts', 'projects'\];/);
+  assert.match(read('public/js/home-tiles.js'), /export const WIDE_TILES = \['deadlines', 'gifts', 'projects', 'expenses'\];/);
   // (« Pleine largeur » au départ, au choix de chacun depuis le 1er décembre 2026)
   assert.match(home, /present\.forEach\(\(\[, el, wide\]\) => el\.classList\.toggle\('tile--wide', wide\)\);/);
   assert.doesNotMatch(tile, /voirTout|Voir tout/);

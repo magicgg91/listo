@@ -211,7 +211,7 @@ test('Accueil : ni barre de menu ni loupe au départ ; nombres lus avec leur lib
   // (Accueil à la carte : chaque tuile reçoit sa largeur, home-tiles.js)
   // (2 décembre 2026 : chaque tuile reçoit aussi son « + », tileQuickAdds ;
   // test/plus-tuiles.test.js)
-  assert.match(home, /const build = \{\s*deadlines: \(wide, columns\) => deadlinesTile\(wide, quick\.deadlines, columns\),\s*lists: \(wide, columns\) => listsTile\(pc, quick\.lists, columns\),\s*gifts: \(wide, columns\) => giftsTile\(columns\),\s*notes: \(wide, columns\) => notesTile\(pc, quick\.notes, columns\),\s*account: \(wide, columns\) => accountTile\(columns\),\s*\};/);
+  assert.match(home, /const build = \{\s*deadlines: \(wide, columns\) => deadlinesTile\(wide, quick\.deadlines, columns\),\s*lists: \(wide, columns\) => listsTile\(pc, quick\.lists, columns\),\s*gifts: \(wide, columns\) => giftsTile\(columns\),\s*notes: \(wide, columns\) => notesTile\(pc, quick\.notes, columns\),\s*account: \(wide, columns\) => accountTile\(columns\),\s*expenses: \(wide, columns\) => expensesTile\(quick\.expenses, columns\),\s*\};/);
   // (tuiles Projets, une ou plusieurs : projectsBuild, 10 décembre 2026)
   assert.match(home, /const buildOf = \(name\) => kinds\[baseTile\(name\)\]\?\.\(name\) \?\? build\[name\];/);
   assert.match(home, /const names = shownTiles\(home, shownFeatures\(\)\)\.filter\(\(name\) => \(name !== 'gifts' \|\| hasGifts\(app\.data, app\.user\.id\)\)\s*&& \(baseTile\(name\) !== 'projects' \|\| \(projectsNow\[name\] && \(anyProject \|\| name === firstShown\)\)\)\s*&& \(baseTile\(name\) !== 'list' \|\| listsNow\[name\]\) && \(baseTile\(name\) !== 'note' \|\| notesNow\[name\]\)\);/);

@@ -124,19 +124,19 @@ test('règles : téléphone et ordinateur séparés ; au départ, l\'ordinateur 
   assert.deepEqual(pc.gaps, []);
   // Le téléphone change : l'ordinateur garde l'Accueil d'avant (gardé à part)
   const before = deviceHome(home, 'pc').order;
-  home = applyHomeChange(home, { order: ['notes', 'lists', 'deadlines', 'gifts', 'account', 'projects'] });
+  home = applyHomeChange(home, { order: ['notes', 'lists', 'deadlines', 'gifts', 'account', 'projects', 'expenses'] });
   assert.deepEqual(deviceHome(home, 'pc').order, before);
   assert.deepEqual(Object.keys(homeToKeep(home)).sort(), ['pc', 'phone']);
   // L'ordinateur change : il garde sa disposition, le téléphone ne bouge pas
-  home = applyHomeChange(home, { device: 'pc', order: ['projects', 'notes', 'lists', 'deadlines', 'gifts', 'account'], gaps: ['gap1'], widths: { projects: 3 } });
-  assert.deepEqual(home.order, ['notes', 'lists', 'deadlines', 'gifts', 'account', 'projects']);
+  home = applyHomeChange(home, { device: 'pc', order: ['projects', 'notes', 'lists', 'deadlines', 'gifts', 'account', 'expenses'], gaps: ['gap1'], widths: { projects: 3 } });
+  assert.deepEqual(home.order, ['notes', 'lists', 'deadlines', 'gifts', 'account', 'projects', 'expenses']);
   assert.deepEqual(home.gaps, []);
   assert.equal(home.widths.projects, 'full');
   assert.equal(deviceHome(home, 'pc').order[0], 'projects');
   assert.equal(tileWidth(deviceHome(home, 'pc'), 'projects'), 3);
   assert.deepEqual(Object.keys(homeToKeep(home)).sort(), ['pc', 'phone']);
   // … et ne suit plus le téléphone
-  home = applyHomeChange(home, { order: ['account', 'notes', 'lists', 'deadlines', 'gifts', 'projects'], listTiles: { list1: { listId: id(1), count: 3 } } });
+  home = applyHomeChange(home, { order: ['account', 'notes', 'lists', 'deadlines', 'gifts', 'projects', 'expenses'], listTiles: { list1: { listId: id(1), count: 3 } } });
   assert.equal(deviceHome(home, 'pc').order[0], 'projects');
   assert.deepEqual(deviceHome(home, 'pc').listTiles, {});
   // Réglages communs : la barre de menu sur l'Accueil, Afficher l'Accueil,

@@ -32,3 +32,13 @@ export async function addExpensePerson(groupId, name) {
 }
 export const renameExpensePerson = (groupId, personId, name) => perform({ type: 'expensePerson.rename', groupId, personId, name });
 export const removeExpensePerson = (groupId, personId) => perform({ type: 'expensePerson.remove', groupId, personId });
+
+// Dépenses : fields { title, date, total, split, paid, shares } (voir
+// expense-calc.js). Renvoie l'identifiant de la nouvelle dépense.
+export async function createExpense(groupId, fields) {
+  const expenseId = uuid();
+  await perform({ type: 'expense.create', groupId, expenseId, fields });
+  return expenseId;
+}
+export const updateExpense = (groupId, expenseId, fields) => perform({ type: 'expense.update', groupId, expenseId, fields });
+export const deleteExpense = (groupId, expenseId) => perform({ type: 'expense.delete', groupId, expenseId });

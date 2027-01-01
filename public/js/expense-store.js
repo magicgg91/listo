@@ -6,7 +6,8 @@
 // Un groupe est décrit comme le serveur l'envoie (describe) : nom, devise,
 // personnes, comptes avec leur rôle, dépenses, remboursements.
 
-import { expenseRights, cleanGroupName, cleanPersonName, isCurrency, nameTaken, PEOPLE_MAX, DEFAULT_CURRENCY } from './expenses.js';
+import { expenseRights, cleanGroupName, cleanPersonName, isCurrency, nameTaken, PEOPLE_MAX, DEFAULT_CURRENCY, mayEditEntry } from './expenses.js';
+import { readExpense, expenseProblem } from './expense-calc.js';
 
 export function emptyExpenses() {
   return {
@@ -54,6 +55,7 @@ export const expenseGroupUnread = (state, id) => state.expenseMine?.[id]?.unread
 export const EXPENSE_OP_TYPES = [
   'expenseGroup.create', 'expenseGroup.update', 'expenseGroup.delete', 'expenseGroup.restore', 'expenseGroup.purge',
   'expensePerson.add', 'expensePerson.rename', 'expensePerson.remove',
+  'expense.create', 'expense.update', 'expense.delete',
 ];
 
 // --- Opérations (même effet que server/expenses.js) ---
@@ -134,6 +136,42 @@ export function applyExpenseOp(state, op, { user, now }) {
       state.expenseGroups.set(group.id, touched(group, { people: group.people.filter((p) => p.id !== person.id) }));
       return;
     }
+    case 'expense.create': {
+      if (!live || !rights.addEntries || !op.expenseId || (group.expenses ?? []).some((e) => e.id === op.expenseId)) return;
+      const expense = validExpense(group, op.fields);
+      if (!expense) return;
+      const entry = {
+        id: op.expenseId, ...expense,
+        createdBy: user?.id ?? null, createdByName: user?.displayName ?? null, createdAt: now,
+        updatedAt: now, updatedBy: user?.id ?? null, updatedByName: user?.displayName ?? null,
+      };
+      state.expenseGroups.set(group.id, touched(group, { expenses: sortExpenses([entry, ...(group.expenses ?? [])]) }));
+      return;
+    }
+    case 'expense.update': {
+      const current = live ? (group.expenses ?? []).find((e) => e.id === op.expenseId) : null;
+      if (!current || !mayEditEntry(group.access, current.createdBy, user?.id)) return;
+      const expense = validExpense(group, op.fields);
+      if (!expense) return;
+      const entry = { ...current, ...expense, updatedAt: now, updatedBy: user?.id ?? null, updatedByName: user?.displayName ?? null };
+      state.expenseGroups.set(group.id, touched(group, { expenses: sortExpenses(group.expenses.map((e) => (e.id === current.id ? entry : e))) }));
+      return;
+    }
+    case 'expense.delete': {
+      const current = live ? (group.expenses ?? []).find((e) => e.id === op.expenseId) : null;
+      if (!current || !mayEditEntry(group.access, current.createdBy, user?.id)) return;
+      state.expenseGroups.set(group.id, touched(group, { expenses: group.expenses.filter((e) => e.id !== current.id) }));
+      return;
+    }
     default:
   }
 }
+
+// Dépense reçue, remise en forme et vérifiée comme sur le serveur ; sinon null
+function validExpense(group, fields) {
+  const expense = readExpense(fields);
+  return expenseProblem(expense, group.people) ? null : expense;
+}
+// La plus récente d'abord (même ordre que le serveur)
+const sortExpenses = (list) => [...list].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)
+  || (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0) || (a.id < b.id ? -1 : 1));

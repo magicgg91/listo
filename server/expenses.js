@@ -22,7 +22,9 @@
 import {
   GROUPS_MAX, PEOPLE_MAX, GROUP_NAME_MAX, PERSON_NAME_MAX, EXPENSE_TRASH_DAYS, DEFAULT_CURRENCY, MEMBER_ACCESS,
   expenseRights, cleanGroupName, cleanPersonName, isCurrency, nameKey,
+  mayEditEntry,
 } from '../public/js/expenses.js';
+import { readExpense, expenseProblem } from '../public/js/expense-calc.js';
 import { createFeatures } from './features.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -33,9 +35,11 @@ export const GROUP_NOT_FOUND = 'ops.groupeDepensesIntrouvable';
 export const GROUP_READ_ONLY = 'ops.groupeDepensesLectureSeule';
 export const GROUP_OWNER_ONLY = 'ops.groupeDepensesProprietaireSeulement';
 export const PERSON_NOT_FOUND = 'ops.personneIntrouvable';
+export const EXPENSE_NOT_FOUND = 'ops.depenseIntrouvable';
+export const EXPENSE_NOT_YOURS = 'ops.depensePasLaVotre';
 
 // Opérations des dépenses (file d'attente, POST /api/ops)
-export const EXPENSE_OP_PREFIXES = ['expenseGroup.', 'expensePerson.'];
+export const EXPENSE_OP_PREFIXES = ['expenseGroup.', 'expensePerson.', 'expense.'];
 
 // Droit d'un compte sur un groupe : 'owner', 'editor', 'contributor',
 // 'reader' ou null (aucun : le groupe est traité comme inconnu). group : la
@@ -89,6 +93,21 @@ export function createExpenseService(ctx, { OpError }) {
     hasEntries: db.prepare(`SELECT EXISTS (SELECT 1 FROM expenses WHERE group_id = :id)
       OR EXISTS (SELECT 1 FROM expense_repayments WHERE group_id = :id)`).pluck(),
     countExpenses: db.prepare('SELECT COUNT(*) FROM expenses WHERE group_id = ?').pluck(),
+    // Dépenses : la dépense, qui a payé, pour qui
+    expense: db.prepare('SELECT * FROM expenses WHERE id = ?'),
+    expensesOf: db.prepare('SELECT * FROM expenses WHERE group_id = ? ORDER BY date DESC, created_at DESC, id'),
+    paidOf: db.prepare(`SELECT expense_paid.* FROM expense_paid JOIN expenses ON expenses.id = expense_paid.expense_id
+      WHERE expenses.group_id = ?`),
+    sharesOf: db.prepare(`SELECT expense_shares.* FROM expense_shares JOIN expenses ON expenses.id = expense_shares.expense_id
+      WHERE expenses.group_id = ?`),
+    insertExpense: db.prepare(`INSERT INTO expenses (id, group_id, title, date, total, split, created_by, created_at, updated_at, updated_by)
+      VALUES (:id, :groupId, :title, :date, :total, :split, :by, :now, :now, :by)`),
+    updateExpense: db.prepare('UPDATE expenses SET title = :title, date = :date, total = :total, split = :split, updated_at = :now, updated_by = :by WHERE id = :id'),
+    deleteExpense: db.prepare('DELETE FROM expenses WHERE id = ?'),
+    clearPaid: db.prepare('DELETE FROM expense_paid WHERE expense_id = ?'),
+    clearShares: db.prepare('DELETE FROM expense_shares WHERE expense_id = ?'),
+    addPaid: db.prepare('INSERT INTO expense_paid (expense_id, person_id, amount) VALUES (?, ?, ?)'),
+    addShare: db.prepare('INSERT INTO expense_shares (expense_id, person_id, value) VALUES (?, ?, ?)'),
     // Comptes
     user: db.prepare('SELECT id, username, display_name, active, role, guest FROM users WHERE id = ?'),
     members: db.prepare(`SELECT users.id, users.display_name, users.active, m.access
@@ -207,6 +226,32 @@ export function createExpenseService(ctx, { OpError }) {
     return people;
   }
 
+  // Dépenses d'un groupe, la plus récente d'abord (construites champ par
+  // champ) : qui a payé, pour qui, qui l'a ajoutée et modifiée
+  function expensesOf(row, names) {
+    const paid = new Map();
+    const shares = new Map();
+    const push = (map, id, entry) => (map.get(id) ?? map.set(id, []).get(id)).push(entry);
+    for (const p of q.paidOf.all(row.id)) push(paid, p.expense_id, { personId: p.person_id, amount: p.amount });
+    for (const s of q.sharesOf.all(row.id)) push(shares, s.expense_id, { personId: s.person_id, value: s.value });
+    const nameOf = (id) => (id ? (names?.get(id) ?? q.user.get(id)?.display_name ?? null) : null);
+    return q.expensesOf.all(row.id).map((e) => ({
+      id: e.id,
+      title: e.title,
+      date: e.date,
+      total: e.total,
+      split: e.split,
+      paid: paid.get(e.id) ?? [],
+      shares: shares.get(e.id) ?? [],
+      createdBy: e.created_by ?? null,
+      createdByName: nameOf(e.created_by),
+      createdAt: e.created_at,
+      updatedAt: e.updated_at,
+      updatedBy: e.updated_by ?? null,
+      updatedByName: nameOf(e.updated_by),
+    }));
+  }
+
   function describe(row, user, names = null) {
     const role = expenseAccess(user, row);
     const by = row.updated_by ?? null;
@@ -224,7 +269,7 @@ export function createExpenseService(ctx, { OpError }) {
         position: person.position,
       })),
       members: membersOf(row, names),
-      expenses: [],
+      expenses: expensesOf(row, names),
       repayments: [],
       createdAt: row.created_at,
       updatedAt: row.updated_at,
@@ -367,6 +412,67 @@ export function createExpenseService(ctx, { OpError }) {
       return {};
     },
   };
+
+  // Écrit qui a payé et pour qui (après avoir vidé les anciennes lignes)
+  function writeSplit(expenseId, expense) {
+    q.clearPaid.run(expenseId);
+    q.clearShares.run(expenseId);
+    for (const p of expense.paid) q.addPaid.run(expenseId, p.personId, p.amount);
+    for (const s of expense.shares) q.addShare.run(expenseId, s.personId, s.value);
+  }
+  // Dépense reçue, remise en forme et vérifiée (expense-calc.js) ; sinon 400
+  function expenseOf(row, fields) {
+    const expense = readExpense(fields);
+    const problem = expenseProblem(expense, q.people.all(row.id).map((p) => ({ id: p.id, position: p.position })));
+    if (problem) throw new OpError(400, problem);
+    return expense;
+  }
+  // Une dépense du groupe ; sinon 404
+  function expenseIn(row, expenseId) {
+    const expense = q.expense.get(requireUuid(expenseId));
+    if (!expense || expense.group_id !== row.id) throw new OpError(404, EXPENSE_NOT_FOUND);
+    return expense;
+  }
+
+  Object.assign(handlers, {
+    // Nouvelle dépense (propriétaire, « Peut modifier », Contributeur) :
+    // expenseId (créé par le téléphone), fields { title, date, total,
+    // split, paid, shares }
+    'expense.create'(user, op) {
+      const { row, role, rights } = groupFor(user, op.groupId);
+      if (!rights.addEntries) throw deny(role);
+      const id = requireUuid(op.expenseId);
+      if (q.expense.get(id)) throw new OpError(409, 'ops.depenseExisteDeja');
+      const expense = expenseOf(row, op.fields);
+      q.insertExpense.run({ id, groupId: row.id, title: expense.title, date: expense.date, total: expense.total, split: expense.split, by: user.id, now: nowIso() });
+      writeSplit(id, expense);
+      bump(row, user);
+      return {};
+    },
+
+    // Modifier une dépense : tous ses champs sont remplacés (propriétaire,
+    // « Peut modifier » ; Contributeur : les siennes)
+    'expense.update'(user, op) {
+      const { row, role } = groupFor(user, op.groupId);
+      const current = expenseIn(row, op.expenseId);
+      if (!mayEditEntry(role, current.created_by, user.id)) throw role === 'reader' ? deny(role) : new OpError(403, EXPENSE_NOT_YOURS);
+      const expense = expenseOf(row, op.fields);
+      q.updateExpense.run({ id: current.id, title: expense.title, date: expense.date, total: expense.total, split: expense.split, by: user.id, now: nowIso() });
+      writeSplit(current.id, expense);
+      bump(row, user);
+      return {};
+    },
+
+    // Supprimer une dépense (mêmes droits) ; déjà supprimée : 404
+    'expense.delete'(user, op) {
+      const { row, role } = groupFor(user, op.groupId);
+      const current = expenseIn(row, op.expenseId);
+      if (!mayEditEntry(role, current.created_by, user.id)) throw role === 'reader' ? deny(role) : new OpError(403, EXPENSE_NOT_YOURS);
+      q.deleteExpense.run(current.id);
+      bump(row, user);
+      return {};
+    },
+  });
 
   // --- Synchronisation (/api/sync) ---
   // Rien quand le compte n'utilise pas les dépenses. Les groupes changés

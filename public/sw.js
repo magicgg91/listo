@@ -281,6 +281,8 @@ const APP_FILES = [
   '/js/screens/expense-settings.js',
   '/js/screens/expense-parts.js',
   '/js/screens/expense-trash.js',
+  '/js/screens/expense-sheet.js',
+  '/js/expense-calc.js',
   '/js/expenses.js',
   '/js/expense-store.js',
   '/js/expense-actions.js',

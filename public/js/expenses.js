@@ -74,6 +74,8 @@ export function mayEditEntry(role, createdBy, userId) {
 // interdit ; null s'il n'est pas valable (règle des noms des projets)
 export const cleanGroupName = (value) => cleanName(value, GROUP_NAME_MAX);
 export const cleanPersonName = (value) => cleanName(value, PERSON_NAME_MAX);
+// Titre d'une dépense (« Restaurant Le Chalet ») : de même, 100 caractères au plus
+export const cleanExpenseTitle = (value) => cleanName(value, 100);
 
 // Deux noms sont-ils « le même » dans un groupe ? (majuscules et accents
 // ignorés : « Paul » et « paul » ne peuvent pas être deux personnes)

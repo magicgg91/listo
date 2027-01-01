@@ -8,6 +8,7 @@
 //   Projet ouvert (docs/cadrage-projets.md, 14) : N nouvelle carte, P
 //   partager, flèches d'une carte à l'autre, Entrée ouvrir, M « Déplacer
 //   vers… » (screens/project.js et project-card.js)
+//   Groupe de dépenses ouvert : N « Nouvelle dépense » (screens/expense-group.js)
 //   ↓ ↑  article suivant, précédent    Espace  cocher ou décocher
 //   Entrée  ouvrir la fiche        E  modifier            Suppr  supprimer (annulable)
 //   Échap  fermer, effacer la recherche (géré par chaque fenêtre et chaque champ) ;
@@ -80,6 +81,8 @@ let listsShown = () => true;
 // Rendez-vous de l'Agenda utilisés ? (interrupteur « Agenda », et pour un
 // invité la case de l'Admin) : sinon, pas de groupe « Agenda » ni de R
 let agendaShown = () => true;
+// Dépenses utilisées ? Sinon, pas de groupe « Dépenses »
+let expensesShown = () => false;
 
 // Ce que fait N, dans la fenêtre des raccourcis : « Nouvelle liste »
 // (« … nouvelle note sur les écrans des notes » quand les notes sont là
@@ -123,6 +126,9 @@ export function shortcuts() {
     ] } : null,
     agendaShown() ? { group: t('raccourcis.agenda'), keys: [
       [['R'], t('raccourcis.agenda.nouveau')],
+    ] } : null,
+    expensesShown() ? { group: t('raccourcis.depenses'), keys: [
+      [['N'], t('raccourcis.depenses.nouvelle')],
     ] } : null,
     { group: t('raccourcis.aide'), keys: [
       [['S'], t('raccourcis.aide.sommaire')],
@@ -250,7 +256,8 @@ let spaceHandled = false;
 // onGoList(delta) : [ et ], liste précédente ou suivante, dans l'ordre du
 // menu de gauche (pc-side.js : le menu ne nomme plus les listes une à une
 // depuis le 23 novembre 2026, il donne donc lui-même cet ordre)
-export function startShortcuts({ onUndo, onGoList, notesOn = () => true, projectsOn = () => false, listsOn = () => true, agendaOn = () => true }) {
+export function startShortcuts({ onUndo, onGoList, notesOn = () => true, projectsOn = () => false, listsOn = () => true, agendaOn = () => true, expensesOn = () => false }) {
+  expensesShown = expensesOn;
   notesShown = notesOn;
   projectsShown = projectsOn;
   listsShown = listsOn;
@@ -336,6 +343,12 @@ export function startShortcuts({ onUndo, onGoList, notesOn = () => true, project
       // première (seulement si le rôle permet d'ajouter) ; autres écrans des
       // projets : « Nouveau projet », le bouton du bas du menu de gauche
       n: () => {
+        // Groupe de dépenses ouvert : « Nouvelle dépense » (si le rôle permet d'ajouter)
+        const expense = $('.pc-head [data-shortcut="n"]');
+        if (location.hash.startsWith('#/depenses/') && visible(expense)) {
+          expense.click();
+          return true;
+        }
         const board = $('.kboard');
         const addCard = board?.querySelector('.kcol:focus-within [data-add-card]') ?? board?.querySelector('[data-add-card]');
         if (location.hash.startsWith('#/projets') && addCard) {

@@ -61,4 +61,6 @@ export default {
   // Agenda (étape 2)
   'raccourcis.agenda': 'Agenda',
   'raccourcis.agenda.nouveau': 'Nouveau rendez-vous',
+  'raccourcis.depenses': 'Dépenses',
+  'raccourcis.depenses.nouvelle': 'Nouvelle dépense',
 };

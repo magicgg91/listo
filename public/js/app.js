@@ -779,6 +779,8 @@ startShortcuts({
   listsOn: () => shownFeatures().lists,
   // Rendez-vous de l'Agenda non utilisés : ni groupe « Agenda », ni R
   agendaOn: () => appointmentsOn(app.data, app.user?.role),
+  // Dépenses désactivées : pas de groupe « Dépenses » dans les raccourcis
+  expensesOn: () => expensesOn(app.data.features),
 });
 desktop.addEventListener('change', () => {
   // Fenêtres ouvertes refermées d'abord (tiroir, fenêtre centrée, feuille),

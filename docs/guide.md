@@ -144,6 +144,7 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 - [Aller au chapitre](#depenses)
 - [8.1 Activer les dépenses](#depenses-activer)
 - [8.2 Créer un groupe, ajouter des personnes](#depenses-groupes)
+- [8.3 Ajouter une dépense](#depenses-ajouter)
 
 </details>
 
@@ -1695,6 +1696,20 @@ Réglages, « Fonctions », « Dépenses » : activez l'interrupteur. Le choix v
 - « Réglages du groupe » : le nom et la devise (propriétaire ; la devise ne change plus une fois qu'il y a des dépenses ou des remboursements), puis les personnes, chacune avec son rôle ou « Sans compte ». « Ajouter une personne sans compte » : un nom (40 caractères au plus), qui ne doit pas déjà être dans le groupe (majuscules et accents ignorés). Touchez une personne sans compte pour la renommer ou la retirer du groupe ; une personne qui figure dans une dépense ou un remboursement ne peut pas être retirée. Le propriétaire et les personnes avec le rôle « Peut modifier » gèrent les personnes sans compte.
 - « Supprimer le groupe » (propriétaire) : le groupe va dans la « Corbeille » des Réglages pour 30 jours, avec ses dépenses ; il disparaît aussi pour les personnes avec qui il est partagé. « Annuler », dans le message qui suit, le remet tout de suite. Dans l'onglet « Dépenses » de la Corbeille : « Restaurer », « Supprimer définitivement » ou « Vider la corbeille ».
 - Tout se fait aussi hors ligne : les changements partent dès que le réseau revient.
+
+<a id="depenses-ajouter"></a>
+
+### 8.3 Ajouter une dépense
+
+Dans un groupe ouvert, « + » en haut à droite (sur ordinateur, « Nouvelle dépense » ou la touche N) ouvre la fenêtre « Nouvelle dépense ». Le propriétaire, « Peut modifier » et « Contributeur » ajoutent des dépenses ; en « Lecture seule », on les voit seulement.
+
+- « Titre » (100 caractères au plus), « Montant » dans la devise du groupe (“184” ou “184,50”), « Date » (aujourd'hui au départ).
+- « Payé par » : vous au départ, ou une autre personne du groupe. « Plusieurs personnes » : un montant par personne ; « Reste à répartir » dit ce qui manque pour faire le total.
+- « Pour qui », trois façons de partager. « Parts égales » : toutes les personnes sont cochées au départ ; décochez celles qui ne sont pas concernées. « Montants » : un montant par personne (les parts égales du moment au départ) ; « Reste à répartir » doit tomber à zéro. « Parts » : un compteur par personne, 1 au départ (“2 parts” pour qui compte double ; 0 : pas concerné).
+- La part de chacun s'affiche en direct à droite. Les centimes qui ne se partagent pas sont donnés un par un, dans l'ordre des personnes du groupe : le calcul donne le même résultat partout, et la somme des parts fait toujours le total.
+- « Ajouter la dépense » est refusé, avec la raison, tant qu'il manque quelque chose (un titre, un montant, des montants qui ne font pas le total).
+
+Le groupe montre en haut le total des dépenses et votre part, puis les dépenses par jour, de la plus récente à la plus ancienne : le titre, qui a payé (“Payé par Hugo”), le montant et votre part (« sans vous » quand vous n'êtes pas concerné). Touchez une dépense pour la modifier ou la supprimer : le propriétaire et « Peut modifier » pour toutes, « Contributeur » pour celles qu'il a ajoutées.
 
 <a id="roles"></a>
 

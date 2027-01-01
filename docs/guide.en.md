@@ -144,6 +144,7 @@ The complete Listo manual, the same as the app's “Help” page (Settings › �
 - [Go to chapter](#depenses)
 - [8.1 Enabling expenses](#depenses-activer)
 - [8.2 Creating a group, adding people](#depenses-groupes)
+- [8.3 Adding an expense](#depenses-ajouter)
 
 </details>
 
@@ -1695,6 +1696,20 @@ Settings, “Features”, “Expenses”: turn the switch on. The choice is your
 - “Group settings”: the name and the currency (owner; the currency can't change once there are expenses or repayments), then the people, each with their role or “No account”. “Add a person without an account”: a name (40 characters at most), which must not already be in the group (case and accents ignored). Tap a person without an account to rename them or remove them from the group; a person who appears in an expense or a repayment can't be removed. The owner and the people with the “Can edit” role manage the people without an account.
 - “Delete group” (owner): the group goes to the “Trash” in Settings for 30 days, with its expenses; it also disappears for the people it's shared with. “Cancel”, in the message that follows, brings it back right away. In the “Expenses” tab of the Trash: “Restore”, “Delete for good” or “Empty the trash”.
 - Everything also works offline: changes go out as soon as the network is back.
+
+<a id="depenses-ajouter"></a>
+
+### 8.3 Adding an expense
+
+In an open group, “+” at the top right (on a computer, “New expense” or the N key) opens the “New expense” window. The owner, “Can edit” and “Contributor” add expenses; with “Read only”, you only see them.
+
+- “Title” (100 characters at most), “Amount” in the group's currency (‘184’ or ‘184.50’), “Date” (today at first).
+- “Paid by”: you at first, or another person in the group. “Several people”: one amount per person; “Left to split” says what is missing to reach the total.
+- “For whom”, three ways to share. “Equal shares”: everyone is ticked at first; untick the people who are not included. “Amounts”: one amount per person (the current equal shares at first); “Left to split” must come down to zero. “Parts”: a counter per person, 1 at first (‘2 parts’ for someone who counts double; 0: not included).
+- Each person's share shows live on the right. Cents that cannot be split are given one by one, in the order of the people in the group: the calculation gives the same result everywhere, and the shares always add up to the total.
+- “Add expense” is refused, with the reason, while something is missing (a title, an amount, amounts that do not add up to the total).
+
+The group shows at the top the total of the expenses and your share, then the expenses by day, newest first: the title, who paid (‘Paid by Hugo’), the amount and your share (“not you” when you are not included). Tap an expense to edit or delete it: the owner and “Can edit” for all of them, “Contributor” for the ones they added.
 
 <a id="roles"></a>
 

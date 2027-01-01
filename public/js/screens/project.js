@@ -1155,12 +1155,3 @@ function renderBoard(projectId, onLeave) {
     offlineBanner(),
     board);
 }
-
-// « Nouvelle carte » (bas du menu de gauche, touche N) : le champ de la
-// colonne qui a le focus, sinon de la première (pour qui peut créer des
-// cartes ; le bouton n'existe pas sinon)
-export function startNewCard() {
-  const board = document.querySelector('.kboard');
-  const button = board?.querySelector('.kcol:focus-within [data-add-card]') ?? board?.querySelector('[data-add-card]');
-  button?.click();
-}

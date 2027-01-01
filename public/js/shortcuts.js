@@ -331,10 +331,17 @@ export function startShortcuts({ onUndo, onGoList, notesOn = () => true, project
       '?': () => (openShortcuts(), true),
       // N : « Nouvelle liste », ou « Nouvelle note » sur les écrans des notes
       // (le curseur va alors dans le texte : geste fait pour écrire) ;
-      // notes coupées : toujours « Nouvelle liste ». Écrans des projets : le
-      // bouton du bas du menu de gauche, « Nouveau projet » ou « Nouvelle
-      // carte » (seulement s'il existe pour le rôle)
+      // notes coupées : toujours « Nouvelle liste ». Projet ouvert : le champ
+      // « + Ajouter une carte » de la colonne où l'on est, sinon de la
+      // première (seulement si le rôle permet d'ajouter) ; autres écrans des
+      // projets : « Nouveau projet », le bouton du bas du menu de gauche
       n: () => {
+        const board = $('.kboard');
+        const addCard = board?.querySelector('.kcol:focus-within [data-add-card]') ?? board?.querySelector('[data-add-card]');
+        if (location.hash.startsWith('#/projets') && addCard) {
+          addCard.click();
+          return true;
+        }
         const project = $('.pc-side__foot [data-shortcut="n"]:not([hidden])');
         if (location.hash.startsWith('#/projets') && visible(project)) {
           project.click();

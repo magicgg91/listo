@@ -49,10 +49,8 @@ import { computeSummaries, loadListSort, newsBadge, listCountsByType, notesHaveN
 import { liveNotes } from '../notes.js';
 import { app, onDataChange, openingScreen, shownFeatures, canCreateProjects } from '../app.js';
 import { notesOn, projectsOn } from '../features.js';
-import { projectRights } from '../projects.js';
 import { cardCount, projectUnread } from '../project-view.js';
 import { projectsInOrder, openNewProject } from './projects.js';
-import { startNewCard } from './project.js';
 import { drawWhenIdle, watchNewDay, watchMinute } from '../ui.js';
 import { deadlineBadges, deadlinesLabel, badgeText } from '../deadlines.js';
 import { keepFieldFocus } from '../tap.js';
@@ -186,7 +184,6 @@ export function createPcSide() {
   // projet (le champ « Ajouter une carte » de la colonne qui a le focus,
   // sinon de la première : geste fait pour écrire)
   const newProject = h('button', { class: 'btn btn--primary btn--block', type: 'button', 'aria-keyshortcuts': 'N', 'data-shortcut': 'n', hidden: true, onClick: () => openNewProject() }, icon('plus', 'icon--sm'), t('navigation.nouveauProjet'), keycap('N'));
-  const newCard = h('button', { class: 'btn btn--primary btn--block', type: 'button', 'aria-keyshortcuts': 'N', 'data-shortcut': 'n', hidden: true, onClick: () => startNewCard() }, icon('plus', 'icon--sm'), t('navigation.nouvelleCarte'), keycap('N'));
 
   // --- Marque ---
   // La marque mène au premier écran : l'Accueil, ou l'écran choisi quand il
@@ -258,12 +255,12 @@ export function createPcSide() {
     speakAs(projectsLink, app.data.loaded ? t(projectsNew ? 'navigation.projets.nombre.nouveautes' : 'navigation.projets.nombre', { count: projects.length }) : null);
     markCurrent(projectsLink, selected.name === 'projects');
     const onProjects = projectsUsed && PROJECT_SCREENS.includes(selected.name);
-    const board = onProjects && BOARD_SCREENS.includes(selected.name) ? app.data.projects.get(selected.projectId) : null;
-    const canAdd = Boolean(board && !board.deletedAt && projectRights(board.role).createCards);
-    newCard.hidden = !canAdd;
-    // « Nouveau projet » : seulement avec « Peut créer ses propres
-    // projets » (case de l'Admin, docs/cadrage-comptes.md, étape 2)
-    newProject.hidden = !onProjects || canAdd || !canCreateProjects();
+    // Projet ouvert : pas de bouton en bas (« + Ajouter une carte » est dans
+    // chaque colonne, touche N : demande du 1er janvier 2027). Ailleurs dans
+    // les projets, « Nouveau projet » : seulement avec « Peut créer ses
+    // propres projets » (case de l'Admin, docs/cadrage-comptes.md, étape 2)
+    const inBoard = onProjects && BOARD_SCREENS.includes(selected.name);
+    newProject.hidden = !onProjects || inBoard || !canCreateProjects();
     newList.hidden = !listsUsed || onProjects || (notesUsed && NOTE_SCREENS.includes(selected.name));
     newNote.hidden = onProjects || !(notesUsed && NOTE_SCREENS.includes(selected.name));
     newNoteRow.hidden = newNote.hidden;
@@ -450,7 +447,6 @@ export function createPcSide() {
       newList,
       newNoteRow,
       newProject,
-      newCard,
       h('div', { class: 'pc-user' },
         avatar(user.displayName),
         h('span', { class: 'pc-user__text' },

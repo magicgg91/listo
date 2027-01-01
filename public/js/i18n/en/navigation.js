@@ -64,5 +64,4 @@ export default {
   'navigation.projet.lu': { one: '{name}, {count} card', other: '{name}, {count} cards' },
   'navigation.projet.lu.nouveautes': { one: '{name}, {count} card, new activity', other: '{name}, {count} cards, new activity' },
   'navigation.nouveauProjet': 'New project',
-  'navigation.nouvelleCarte': 'New card',
 };

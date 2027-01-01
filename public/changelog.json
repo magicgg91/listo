@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 302,
+      "date": "2027-01-01",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Projets sur ordinateur : plus de bouton « Nouvelle carte » dans le menu de gauche ; chaque colonne a le sien.",
+          "en": "Projects on a computer: no more “New card” button in the left menu; each column has its own."
+        }
+      ]
+    },
+    {
       "version": 301,
       "date": "2027-01-01",
       "items": [

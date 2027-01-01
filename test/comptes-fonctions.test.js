@@ -351,7 +351,7 @@ test('« Peut créer ses propres projets » : sans elle, ni créer, ni dupliquer
   // Écrans : pas de « + », de « Nouveau projet » ni de « Dupliquer le projet » sans elle
   assert.ok(!projectMenuEntries({ id: 'p', role: 'contributor', members: [] }, { canCreate: false }).includes('duplicate'));
   assert.match(code('public/js/screens/projects.js'), /if \(plus\) plus\.hidden = !canCreateProjects\(\);/);
-  assert.match(code('public/js/screens/pc-side.js'), /newProject\.hidden = !onProjects \|\| canAdd \|\| !canCreateProjects\(\);/);
+  assert.match(code('public/js/screens/pc-side.js'), /newProject\.hidden = !onProjects \|\| inBoard \|\| !canCreateProjects\(\);/);
   assert.match(code('public/js/screens/home.js'), /canCreateProjects\(\) \? rowsOf\(\[addRow\(t\('accueil\.projets\.nouveau'\)/);
   assert.match(code('public/js/app.js'), /export const canCreateProjects = \(\) => mayCreateProjects\(allowedNow\(\), app\.data\.features\);/);
 });

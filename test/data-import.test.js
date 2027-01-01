@@ -203,8 +203,8 @@ test('aller-retour : ce qui était à Léa arrive chez Marie, rien de ce qu\'on 
   assert.equal(preview.status, 200, preview.text);
   assert.equal(countOf(f.app, 'SELECT COUNT(*) FROM lists'), listsBefore);
   assert.equal(preview.body.exportedBy, 'Léa');
-  assert.deepEqual(preview.body.add, { lists: 4, archived: 1, notes: 1, projects: 1, cards: 1, comments: 2, appointments: 1, photos: 3 });
-  assert.deepEqual(preview.body.shared, { lists: 2, notes: 1, projects: 0, appointments: 0 });
+  assert.deepEqual(preview.body.add, { lists: 4, archived: 1, notes: 1, projects: 1, cards: 1, comments: 2, appointments: 1, expenseGroups: 0, photos: 3 });
+  assert.deepEqual(preview.body.shared, { lists: 2, notes: 1, projects: 0, appointments: 0, expenseGroups: 0 });
   assert.equal(preview.body.already.lists.count, 0);
   assert.ok(typeof preview.body.ticket === 'string' && preview.body.ticket.length > 20);
 
@@ -213,7 +213,7 @@ test('aller-retour : ce qui était à Léa arrive chez Marie, rien de ce qu\'on 
 
   const done = await f.marie.post('/api/me/import', { ticket: preview.body.ticket });
   assert.equal(done.status, 200, done.text);
-  assert.deepEqual(done.body.created, { lists: 4, notes: 1, projects: 1, appointments: 1, photos: 3, files: 0 });
+  assert.deepEqual(done.body.created, { lists: 4, notes: 1, projects: 1, appointments: 1, expenseGroups: 0, photos: 3, files: 0 });
   assert.equal(done.body.skipped, 0);
 
   // Chez Marie, à elle, partagé avec personne
@@ -274,7 +274,7 @@ test('aller-retour : ce qui était à Léa arrive chez Marie, rien de ce qu\'on 
   // Deuxième fois : tout est déjà là
   const again = await upload(f.app, f.marie, file);
   assert.equal(again.status, 200);
-  assert.deepEqual(again.body.add, { lists: 0, archived: 0, notes: 0, projects: 0, cards: 0, comments: 0, appointments: 0, photos: 0 });
+  assert.deepEqual(again.body.add, { lists: 0, archived: 0, notes: 0, projects: 0, cards: 0, comments: 0, appointments: 0, expenseGroups: 0, photos: 0 });
   assert.equal(again.body.already.lists.count, 4);
   assert.deepEqual(again.body.already.notes.names, ['Recette crêpes']);
   assert.equal(again.body.already.appointments, 1);
@@ -405,8 +405,8 @@ test('fonctions non utilisées : laissées de côté', () => {
   };
   const plan = planDataImport(json, { lists: [], notes: [], projects: [], appointments: [] }, { lists: true, notes: false, projects: false, agenda: false });
   assert.equal(plan.lists.length, 1);
-  assert.deepEqual(plan.unused, { lists: 0, notes: 1, projects: 1, appointments: 1 });
-  assert.deepEqual(plan.shared, { lists: 0, notes: 0, projects: 0, appointments: 1 });
+  assert.deepEqual(plan.unused, { lists: 0, notes: 1, projects: 1, appointments: 1, expenseGroups: 0 });
+  assert.deepEqual(plan.shared, { lists: 0, notes: 0, projects: 0, appointments: 1, expenseGroups: 0 });
 });
 
 test('textes : mêmes noms en français et en anglais', () => {

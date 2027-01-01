@@ -23,6 +23,8 @@ export function contentRows(summary) {
     rows.push({ iconName: 'kanban', title: t('export.contenu.projets.titre'), sub: t('export.contenu.projets', { count: summary.projects, cards: t('export.contenu.cartes', { count: summary.cards }) }) });
   }
   if (summary.features.agenda) rows.push({ iconName: 'calendar', title: t('export.contenu.agenda.titre'), sub: t('export.contenu.agenda', { count: summary.appointments }) });
+  // Dépenses à partager (partie 10 du cadrage des dépenses)
+  if (summary.features.expenses) rows.push({ iconName: 'euro', title: t('export.contenu.depenses.titre'), sub: t('export.contenu.depenses', { count: summary.expenseGroups ?? 0 }) });
   return rows;
 }
 

@@ -8,7 +8,7 @@ import { navigate } from '../router.js';
 import { app } from '../app.js';
 import { openSheet, toast, confirmDialog } from '../ui.js';
 import { errorMessage } from '../api.js';
-import { t, getLocale, intlTag } from '../i18n.js';
+import { t, getLocale, intlTag, formatDate } from '../i18n.js';
 import {
   GROUP_NAME_MAX, PERSON_NAME_MAX, DEFAULT_CURRENCY, COMMON_CURRENCIES, cleanGroupName, cleanPersonName, currencyCodes, nameTaken, peopleInOrder, personOfUser,
 } from '../expenses.js';
@@ -297,6 +297,22 @@ export async function askLeaveGroup(group, onGone = () => {}) {
 // sourdines à moi, « Masquer les nouveautés » et « Couper les
 // notifications », comme un projet
 const sharedGroup = (group) => (group.people ?? []).some((person) => person.userId !== null && person.userId !== app.user?.id);
+
+// Historique d'une dépense ou d'un remboursement (partie 10) : qui l'a
+// ajouté, qui l'a modifié en dernier, et quand ; kind : 'expense' ou
+// 'repayment' (accords du français). null pour une entrée pas encore
+// enregistrée.
+export function historyLine(entry, kind) {
+  if (!entry?.createdAt) return null;
+  const when = (iso) => formatDate(iso, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const who = (name) => name || t('alertes.quelquun');
+  const expense = kind === 'expense';
+  const lines = [t(expense ? 'depenses.historique.ajoutee' : 'depenses.historique.note', { name: who(entry.createdByName), date: when(entry.createdAt) })];
+  if (entry.updatedAt && entry.updatedAt !== entry.createdAt) {
+    lines.push(t(expense ? 'depenses.historique.modifiee' : 'depenses.historique.modifie', { name: who(entry.updatedByName), date: when(entry.updatedAt) }));
+  }
+  return h('p', { class: 'exp-history muted' }, ...lines.flatMap((line, i) => (i ? [h('br'), line] : [line])));
+}
 
 export function groupMenuItems(group, { inside = false, onGone = () => {} } = {}) {
   const rights = myExpenseRights(group);

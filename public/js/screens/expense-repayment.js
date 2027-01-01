@@ -14,7 +14,7 @@ import { todayKey, dueDateLabel } from '../format.js';
 import { peopleInOrder, personOfUser, mayEditEntry } from '../expenses.js';
 import { readRepayment, repaymentProblem, parseAmount, amountInputValue, currencySymbol } from '../expense-calc.js';
 import * as expenseActions from '../expense-actions.js';
-import { liveGroup, personLabel } from './expense-parts.js';
+import { liveGroup, personLabel, historyLine } from './expense-parts.js';
 
 // Un remboursement que je peux modifier ou supprimer
 export const mayEditRepayment = (group, repayment) => mayEditEntry(group.access, repayment.createdBy, app.user?.id);
@@ -97,7 +97,8 @@ export function openRepaymentSheet(groupId, { preset = null, repaymentId = null 
     field(t('depenses.depense.date'), h('div', { class: 'exp-pick due-picker' }, dateText, icon('calendar', 'icon--sm'), dateInput)).field,
     error.note,
     h('button', { class: 'btn btn--primary btn--block', type: 'submit' }, repayment ? t('depenses.enregistrer') : [icon('check', 'icon--sm'), t('depenses.remboursement.noter')]),
-    remove);
+    remove,
+    historyLine(repayment, 'repayment'));
   const sheet = openSheet({
     title: repayment ? t('depenses.remboursement.modifierTitre') : t('depenses.remboursement.titre'),
     content: form,

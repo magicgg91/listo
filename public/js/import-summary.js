@@ -24,11 +24,12 @@ export function projectsText({ projects = 0, cards = 0, comments = 0 }) {
 
 // Nombres par sorte de chose, assemblés en une énumération lisible
 // (« 3 listes et 1 note ») ; rien quand tout vaut zéro
-export function countsText({ lists = 0, notes = 0, projects = 0, appointments = 0 } = {}) {
+export function countsText({ lists = 0, notes = 0, projects = 0, appointments = 0, expenseGroups = 0 } = {}) {
   const parts = [];
   if (lists) parts.push(t('export.contenu.listes', { count: lists }));
   if (notes) parts.push(t('export.contenu.notes', { count: notes }));
   if (projects) parts.push(t('import.deja.projets', { count: projects }));
   if (appointments) parts.push(t('export.contenu.agenda', { count: appointments }));
+  if (expenseGroups) parts.push(t('import.deja.depenses', { count: expenseGroups }));
   return formatList(parts);
 }

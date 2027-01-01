@@ -173,7 +173,7 @@ export function dataImportRoutes(ctx) {
       throw err;
     }
     const { plan, zip, data } = opened;
-    if (!plan.lists.length && !plan.notes.length && !plan.projects.length && !plan.appointments.length) {
+    if (!plan.lists.length && !plan.notes.length && !plan.projects.length && !plan.appointments.length && !plan.expenseGroups.length) {
       zip.close();
       forget(req.user.id);
       return refuse(res, req, 400, 'import.rien');

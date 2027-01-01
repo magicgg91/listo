@@ -1284,10 +1284,11 @@ Settings, “My account”, “My data” section, “Export my data”: a .zip 
 - Your lists, archived ones included, each in an easy-to-read file (`.md`): items sorted by aisle or by store, tasks with their subtasks, due dates and reminders, wishes with their price.
 - Your notes, as you wrote them, and your projects: columns, cards, descriptions, links and comments.
 - Your appointments, as text and in an `.ics` file that most calendars (Apple, Google, Outlook…) can import.
+- Your expense groups ([8. Shared expenses](#depenses)), one file per group: the balances, “To settle up”, the expenses (who paid, for whom) and the repayments.
 - A `listo.json` file with everything, for a program, and your settings (language, Home, features, notifications).
 - The photos of items, cards and notes, only if you turn on “With photos” (“With photos and files” when cards have attached files: they follow the same option; the file is then bigger).
 
-Not in the file: the trash, the history of cards, and nothing of the reservations in wish lists (neither yours nor other people's). Other people only appear by their first name. A feature that is disabled or not allowed (Notes, Projects, Agenda…) is not in it.
+Not in the file: the trash, the history of cards, and nothing of the reservations in wish lists (neither yours nor other people's). Other people only appear by their first name. A feature that is disabled or not allowed (Notes, Projects, Agenda, Expenses…) is not in it.
 
 “Export” asks you to confirm it is you: your password, and your code if two-factor authentication is enabled; signed in with an identity provider, you confirm with the provider ([4.10 Signing in with an identity provider](#sso)). The download then starts. Five exports per hour at most; not available offline.
 
@@ -1301,11 +1302,12 @@ Like everyone, the Admin only exports what they see themselves, never the lists 
 
 Settings, “My account”, “My data” section, “Import my data” brings back the content of a .zip file exported by Listo ([5.25 Export my data](#exporter)), from this installation or another one: to get back what you had elsewhere, or to start again from an older export.
 
-- What is brought back: your lists with their items (archived ones included), your notes with their labels, your projects (columns, labels, cards and comments), your appointments, and the photos if the file has any.
+- What is brought back: your lists with their items (archived ones included), your notes with their labels, your projects (columns, labels, cards and comments), your appointments, your expense groups (expenses and repayments included), and the photos if the file has any.
 - Only what was yours. Not brought back: what others shared with you, people and assignments, wish list reservations, your settings. Everything imported is yours, shared with no one; a wish list keeps who it is for, as a plain first name. Other people's comments keep their author's name, marked “imported”.
-- A feature you don't use (Notes, Projects, Agenda… disabled or not allowed) is not imported: enable it first if you want it back.
+- In an expense group, you take your own place back; the other people become plain names, even those who had an account (share the group again to link them). The balances stay the same.
+- A feature you don't use (Notes, Projects, Agenda, Expenses… disabled or not allowed) is not imported: enable it first if you want it back.
 
-“Choose the .zip file”: Listo first reads the file without adding anything, and shows what it contains: “To add”, “Already here, not copied” (a list of the same type with the same name, a note with the same title and the same text, a project with the same name, an appointment with the same title, on the same date at the same time) and “Left aside”. Nothing is added before “Import”.
+“Choose the .zip file”: Listo first reads the file without adding anything, and shows what it contains: “To add”, “Already here, not copied” (a list of the same type with the same name, a note with the same title and the same text, a project or an expense group with the same name, an appointment with the same title, on the same date at the same time) and “Left aside”. Nothing is added before “Import”.
 
 Once the import is done, “Undo the import” moves everything just imported to the trash, for 15 minutes. Importing the same file twice adds nothing the second time.
 
@@ -1716,6 +1718,8 @@ In an open group, “+” at the top right (on a computer, “New expense” or 
 - “Add expense” is refused, with the reason, while something is missing (a title, an amount, amounts that do not add up to the total).
 
 The group shows at the top the total of the expenses and your share, then the expenses by day, newest first: the title, who paid (‘Paid by Hugo’), the amount and your share (“not you” when you are not included). Tap an expense to edit or delete it: the owner and “Can edit” for all of them, “Contributor” for the ones they added.
+
+At the bottom of an expense's window: who added it and when (‘Added by Léa on December 12, 2026, 8:15 PM’), and who last edited it; the same for a repayment (‘Recorded by…’, ‘Edited by…’). The export of your data ([5.25 Export my data](#exporter)) has one file per group.
 
 <a id="depenses-soldes"></a>
 

@@ -20,7 +20,11 @@
 // - réglages non repris ; jamais une réservation (le fichier n'en contient
 //   pas, et rien ici n'en écrit) ;
 // - les fonctions que la personne n'utilise pas (listes, notes, projets,
-//   Agenda) : laissées de côté ;
+//   Agenda, dépenses) : laissées de côté ;
+// - les groupes de dépenses (partie 10 du cadrage des dépenses) : la
+//   personne « moi » du fichier devient mon compte ; les autres, comptes
+//   compris, deviennent des noms sans compte (jamais un compte deviné) ;
+//   dépenses et remboursements recréés entre ces personnes ;
 // - les photos : contrôlées comme celles de l'application (cleanJpeg :
 //   JPEG seulement, métadonnées retirées).
 // Toutes les écritures passent par les opérations de l'application
@@ -35,6 +39,7 @@ import { CARD_FILE_MAX_BYTES, FILES_PER_CARD_MAX, cleanFileName } from '../publi
 import { labelKey } from '../public/js/labels.js';
 import { RELATION_TYPES } from '../public/js/projects.js';
 import { isRepeatRule } from '../public/js/repeat.js';
+import { isCurrency, nameKey } from '../public/js/expenses.js';
 
 export const IMPORT_FILE_BYTES_MAX = 200 * 1024 * 1024; // fichier envoyé : 200 Mo au plus
 export const IMPORT_JSON_BYTES_MAX = 64 * 1024 * 1024;  // listo.json : 64 Mo au plus
@@ -83,10 +88,10 @@ export function planDataImport(json, data, used) {
   const plan = {
     exportedAt: typeof json.exportedAt === 'string' ? json.exportedAt : null,
     exportedBy: typeof json.account?.name === 'string' ? json.account.name : null,
-    lists: [], notes: [], projects: [], appointments: [],
-    already: { lists: [], notes: [], projects: [], appointments: 0 },
-    shared: { lists: 0, notes: 0, projects: 0, appointments: 0 },
-    unused: { lists: 0, notes: 0, projects: 0, appointments: 0 },
+    lists: [], notes: [], projects: [], appointments: [], expenseGroups: [],
+    already: { lists: [], notes: [], projects: [], appointments: 0, expenseGroups: [] },
+    shared: { lists: 0, notes: 0, projects: 0, appointments: 0, expenseGroups: 0 },
+    unused: { lists: 0, notes: 0, projects: 0, appointments: 0, expenseGroups: 0 },
   };
 
   // Listes : à moi (mine) ; déjà là : même nom et même type
@@ -137,6 +142,16 @@ export function planDataImport(json, data, used) {
       plan.appointments.push(a);
     }
   }
+
+  // Groupes de dépenses : à moi (owner) ; déjà là : même nom
+  const liveGroups = (data.expenseGroups ?? []).filter((g) => !g.deletedAt);
+  for (const group of arrayOf(json.expenses)) {
+    if (group.role !== 'owner') plan.shared.expenseGroups += 1;
+    else if (!used.expenses) plan.unused.expenseGroups += 1;
+    else if (liveGroups.some((g) => sameName(g.name, group.name)) || plan.expenseGroups.some((g) => sameName(g.name, group.name))) {
+      plan.already.expenseGroups.push(textOf(group.name));
+    } else plan.expenseGroups.push(group);
+  }
   return plan;
 }
 
@@ -168,6 +183,7 @@ export function importPreview(plan, zip) {
       cards: cards.length,
       comments: cards.reduce((sum, card) => sum + arrayOf(card.comments).length, 0),
       appointments: plan.appointments.length,
+      expenseGroups: plan.expenseGroups.length,
       photos: planPhotos(plan, zip).length,
     },
     already: {
@@ -175,6 +191,7 @@ export function importPreview(plan, zip) {
       notes: names(plan.already.notes),
       projects: names(plan.already.projects),
       appointments: plan.already.appointments,
+      expenseGroups: names(plan.already.expenseGroups),
     },
     shared: { ...plan.shared },
     unused: { ...plan.unused },
@@ -189,6 +206,7 @@ export function planFor(ctx, user, json) {
     notes: !!data.features.notes,
     projects: !!data.features.projects,
     agenda: ctx.features.agendaRefusal(user.id) === null,
+    expenses: ctx.features.expensesRefusal(user.id) === null,
   };
   return { plan: planDataImport(json, data, used), data };
 }
@@ -197,7 +215,7 @@ export function planFor(ctx, user, json) {
 
 // Applique le plan ; renvoie ce qui a été ajouté et de quoi l'annuler
 export function runDataImport(ctx, user, plan, zip, data) {
-  const created = { lists: [], notes: [], projects: [], appointments: [] };
+  const created = { lists: [], notes: [], projects: [], appointments: [], expenseGroups: [] };
   let photos = 0;
   let files = 0;
   let skipped = 0;
@@ -478,9 +496,54 @@ export function runDataImport(ctx, user, plan, zip, data) {
     }
   }
 
+  // --- Groupes de dépenses ---
+  for (const group of plan.expenseGroups) {
+    const groupId = newId();
+    const people = arrayOf(group.people);
+    const mine = people.find((p) => p.isMe === true) ?? null;
+    const myPersonId = newId();
+    if (!one({ type: 'expenseGroup.create', groupId, personId: myPersonId, name: group.name, ...(isCurrency(group.currency) ? { currency: group.currency } : {}) })) continue;
+    created.expenseGroups.push(groupId);
+    // Personnes : « moi » est déjà là ; les autres, des noms sans compte.
+    // Un nom déjà pris (mon prénom d'aujourd'hui, par exemple) : « Nom (2) »
+    const personOf = new Map();
+    if (mine && typeof mine.id === 'string') personOf.set(mine.id, myPersonId);
+    const taken = new Set([nameKey(user.display_name ?? '')]);
+    for (const person of people) {
+      if (person === mine || typeof person.id !== 'string' || typeof person.name !== 'string') continue;
+      let name = person.name;
+      for (let n = 2; taken.has(nameKey(name)) && n < 10; n++) name = `${person.name} (${n})`;
+      const personId = newId();
+      if (!one({ type: 'expensePerson.add', groupId, personId, name })) continue;
+      taken.add(nameKey(name));
+      personOf.set(person.id, personId);
+    }
+    const mapped = (list, key) => arrayOf(list).map((entry) => ({ personId: personOf.get(entry.person) ?? '', [key]: entry[key] }));
+    // Dépenses : de la plus ancienne à la plus récente (l'ordre d'origine)
+    for (const e of [...arrayOf(group.expenses)].reverse()) {
+      const paid = mapped(e.paid, 'amount');
+      const shares = mapped(e.shares, 'value');
+      if ([...paid, ...shares].some((entry) => !entry.personId)) {
+        skipped += 1;
+        continue;
+      }
+      one({ type: 'expense.create', groupId, expenseId: newId(), fields: { title: e.title, date: e.date, total: e.total, split: e.split, paid, shares } });
+    }
+    for (const r of [...arrayOf(group.repayments)].reverse()) {
+      const from = personOf.get(r.from);
+      const to = personOf.get(r.to);
+      if (!from || !to) {
+        skipped += 1;
+        continue;
+      }
+      one({ type: 'repayment.create', groupId, repaymentId: newId(), fields: { from, to, amount: r.amount, date: r.date } });
+    }
+  }
+
   return {
     created: {
-      lists: created.lists.length, notes: created.notes.length, projects: created.projects.length, appointments: created.appointments.length, photos, files,
+      lists: created.lists.length, notes: created.notes.length, projects: created.projects.length, appointments: created.appointments.length,
+      expenseGroups: created.expenseGroups.length, photos, files,
     },
     skipped,
     undo: created,
@@ -496,6 +559,7 @@ export function undoDataImport(ctx, user, undo) {
     ...undo.notes.map((noteId) => ({ type: 'note.delete', noteId })),
     ...undo.projects.map((projectId) => ({ type: 'project.delete', projectId })),
     ...undo.appointments.map((appointmentId) => ({ type: 'appointment.delete', appointmentId, scope: 'all' })),
+    ...(undo.expenseGroups ?? []).map((groupId) => ({ type: 'expenseGroup.delete', groupId })),
   ].map((op) => ({ id: newId(), ...op }));
   return ctx.lists.applyOps(user, ops).filter((outcome) => outcome.status === 200).length;
 }

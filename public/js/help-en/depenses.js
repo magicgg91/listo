@@ -46,6 +46,7 @@ export default {
           '“Add expense” is refused, with the reason, while something is missing (a title, an amount, amounts that do not add up to the total).',
         ] },
         'The group shows at the top the total of the expenses and your share, then the expenses by day, newest first: the title, who paid (‘Paid by Hugo’), the amount and your share (“not you” when you are not included). Tap an expense to edit or delete it: the owner and “Can edit” for all of them, “Contributor” for the ones they added.',
+        'At the bottom of an expense\'s window: who added it and when (‘Added by Léa on December 12, 2026, 8:15 PM’), and who last edited it; the same for a repayment (‘Recorded by…’, ‘Edited by…’). The export of your data ([[exporter]]) has one file per group.',
       ],
     },
     {

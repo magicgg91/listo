@@ -125,7 +125,7 @@ function createPage(body) {
     const fileLine = date
       ? noteFile('download', preview.exportedBy ? t('import.fichier', { name: file.name, date, person: preview.exportedBy }) : t('import.fichier.sansNom', { name: file.name, date }))
       : null;
-    const nothing = !add.lists && !add.notes && !add.projects && !add.appointments;
+    const nothing = !add.lists && !add.notes && !add.projects && !add.appointments && !add.expenseGroups;
 
     const toAdd = [];
     if (add.lists) toAdd.push(row({ iconName: 'tasks', title: t('export.contenu.listes.titre'), sub: add.archived ? t('export.contenu.listes.archives', { count: add.archived, lists: t('export.contenu.listes', { count: add.lists }) }) : t('export.contenu.listes', { count: add.lists }) }));
@@ -134,6 +134,7 @@ function createPage(body) {
       toAdd.push(row({ iconName: 'kanban', title: t('export.contenu.projets.titre'), sub: projectsText(add) }));
     }
     if (add.appointments) toAdd.push(row({ iconName: 'calendar', title: t('export.contenu.agenda.titre'), sub: t('export.contenu.agenda', { count: add.appointments }) }));
+    if (add.expenseGroups) toAdd.push(row({ iconName: 'euro', title: t('export.contenu.depenses.titre'), sub: t('export.contenu.depenses', { count: add.expenseGroups }) }));
     if (add.photos) toAdd.push(row({ iconName: 'image', title: t('import.repris.photos.titre'), sub: t('import.ajout.photos', { count: add.photos }) }));
 
     const here = [];
@@ -141,6 +142,7 @@ function createPage(body) {
     if (already.notes.count) here.push(row({ iconName: 'check-double', title: t('export.contenu.notes', { count: already.notes.count }), sub: namesText(already.notes) }));
     if (already.projects.count) here.push(row({ iconName: 'check-double', title: t('import.deja.projets', { count: already.projects.count }), sub: namesText(already.projects) }));
     if (already.appointments) here.push(row({ iconName: 'check-double', title: t('export.contenu.agenda', { count: already.appointments }), sub: t('import.deja.agenda') }));
+    if (already.expenseGroups?.count) here.push(row({ iconName: 'check-double', title: t('import.deja.depenses', { count: already.expenseGroups.count }), sub: namesText(already.expenseGroups) }));
 
     const aside = [];
     const sharedText = countsText(shared);

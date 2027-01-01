@@ -25,7 +25,7 @@ import {
   EXPENSE_TITLE_MAX, PARTS_MAX, expenseShares, expenseProblem, readExpense, parseAmount, amountInputValue, formatAmount, currencySymbol,
 } from '../expense-calc.js';
 import * as expenseActions from '../expense-actions.js';
-import { liveGroup, personLabel } from './expense-parts.js';
+import { liveGroup, personLabel, historyLine } from './expense-parts.js';
 
 const MULTI = 'multi'; // « Payé par : Plusieurs personnes »
 
@@ -263,7 +263,8 @@ export function openExpenseSheet(groupId, expenseId = null) {
     sharesBox,
     error.note,
     h('button', { class: 'btn btn--primary btn--block', type: 'submit' }, expense ? t('depenses.enregistrer') : t('depenses.depense.ajouter')),
-    remove);
+    remove,
+    historyLine(expense, 'expense'));
   const sheet = openSheet({
     title: expense ? t('depenses.depense.modifierTitre') : t('depenses.depense.nouvelle'),
     content: form,

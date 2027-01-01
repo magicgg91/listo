@@ -46,6 +46,7 @@ export default {
           '« Ajouter la dépense » est refusé, avec la raison, tant qu\'il manque quelque chose (un titre, un montant, des montants qui ne font pas le total).',
         ] },
         'Le groupe montre en haut le total des dépenses et votre part, puis les dépenses par jour, de la plus récente à la plus ancienne : le titre, qui a payé (“Payé par Hugo”), le montant et votre part (« sans vous » quand vous n\'êtes pas concerné). Touchez une dépense pour la modifier ou la supprimer : le propriétaire et « Peut modifier » pour toutes, « Contributeur » pour celles qu\'il a ajoutées.',
+        'En bas de la fenêtre d\'une dépense : qui l\'a ajoutée et quand (“Ajoutée par Léa le 12 décembre 2026 à 20:15”), et qui l\'a modifiée en dernier ; de même pour un remboursement (“Noté par…”, “Modifié par…”). L\'export de vos données ([[exporter]]) a un fichier par groupe.',
       ],
     },
     {

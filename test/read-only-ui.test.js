@@ -38,12 +38,12 @@ test('un seul composant : accessChoice, dans la feuille « Partager avec des per
   assert.equal(fr['partage.droit.lire'], 'Lire');
   assert.match(picker, /for \(const option of options\) option\.setAttribute\('aria-checked', String\(option\.dataset\.value === current\)\);/);
   assert.match(picker, /h\('div', \{ class: `segmented share__access\$\{three \? ' share__access--3' : ''\}`, role: 'radiogroup', 'aria-label': label \}, options\)/);
-  assert.match(picker, /const rightLabel = \(name\) => \(project \? t\('partage\.droit\.choix\.projet', \{ name \}\) : note \? t\('partage\.droit\.choix\.note', \{ name \}\)\s*: appointment \? t\('partage\.droit\.choix\.rdv', \{ name \}\) : t\('partage\.droit\.choix', \{ name \}\)\);/);
+  assert.match(picker, /const rightLabel = \(name\) => \(expense \? t\('partage\.droit\.choix\.groupe', \{ name \}\) : project \? t\('partage\.droit\.choix\.projet', \{ name \}\) : note \? t\('partage\.droit\.choix\.note', \{ name \}\)\s*: appointment \? t\('partage\.droit\.choix\.rdv', \{ name \}\) : t\('partage\.droit\.choix', \{ name \}\)\);/);
   assert.equal(fr['partage.droit.choix'], 'Droit de {name} sur la liste');
   assert.match(read('public/css/listo.css'), /\.segmented__opt\[aria-checked="true"\] \{ border-color: var\(--color-border\); background: var\(--color-surface\); color: var\(--color-text\); box-shadow: var\(--shadow-1\); \}/);
   // Chaque personne (pas le propriétaire) : son choix, caché (place gardée) tant qu'elle n'est pas cochée ;
   // une personne ajoutée commence en lecture seule
-  assert.match(picker, /const access = beneficiary \? null : accessChoice\(rightLabel\(person\.displayName\), rights\.get\(person\.id\) \?\? 'lecture', \(value\) => rights\.set\(person\.id, value\), \{ three: project \}\);/);
+  assert.match(picker, /const access = beneficiary \? null : accessChoice\(rightLabel\(person\.displayName\), rights\.get\(person\.id\) \?\? 'lecture', \(value\) => rights\.set\(person\.id, value\), \{ three \}\);/);
   assert.match(picker, /access\?\.classList\.toggle\('is-off', !on\);/);
   assert.match(read('public/css/app.css'), /\.share__access\.is-off \{ visibility: hidden; \}/);
   assert.equal((picker.match(/accessChoice\(/g) ?? []).length, 2, 'défini une fois, utilisé une fois');

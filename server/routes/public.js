@@ -153,13 +153,12 @@ export function publicRoutes(ctx, { publicDir }) {
   };
 
   // Le lien valable de ce jeton : celui d'une liste, sinon celui d'une note
-  // (share.kind === 'note'), sinon null. Contrôle complet à chaque appel.
+  // (share.kind === 'note'), sinon celui d'un groupe de dépenses, sinon null. Contrôle complet à chaque appel.
   const lookup = (token) => shares.validShare(token) ?? noteShares.validShare(token) ?? expenseShares.validShare(token);
   const isNote = (share) => share.kind === 'note';
   // Groupe de dépenses (share.kind === 'expense', server/expense-shares.js)
   const isExpense = (share) => share.kind === 'expense';
-  // Préfixe des événements du journal : chaque sorte de lien a les siens
-  const eventPrefix = (share) => (isNote(share) ? 'note_link' : isExpense(share) ? 'expense_link' : 'public_link');
+  // Le service de cette sorte de lien
   const serviceOf = (share) => (isNote(share) ? noteShares : isExpense(share) ? expenseShares : shares);
 
 
@@ -498,9 +497,9 @@ export function publicRoutes(ctx, { publicDir }) {
     const still = lookup(req.params.token);
     if (!ok || !still || still.password_hash !== share.password_hash) {
       // (un lien de note a ses propres événements, note_link_…)
-      audit(`${eventPrefix(share)}_password_refused`, { share: share.id, ip: req.ip });
+      audit(isNote(share) ? 'note_link_password_refused' : isExpense(share) ? 'expense_link_password_refused' : 'public_link_password_refused', { share: share.id, ip: req.ip });
       if (passwordLimiter.isBlocked(keys)) {
-        audit(`${eventPrefix(share)}_entry_blocked`, { share: share.id, ip: req.ip });
+        audit(isNote(share) ? 'note_link_entry_blocked' : isExpense(share) ? 'expense_link_entry_blocked' : 'public_link_entry_blocked', { share: share.id, ip: req.ip });
         return res.status(429).json({ error: req.t(TOO_MANY), blocked: true });
       }
       return res.status(401).json({ error: req.t(WRONG_PASSWORD) });
@@ -517,7 +516,7 @@ export function publicRoutes(ctx, { publicDir }) {
       path: `/api/public/${req.params.token}`,
       maxAge: access.maxAge,
     });
-    audit(`${eventPrefix(share)}_opened`, { share: share.id, ip: req.ip });
+    audit(isNote(share) ? 'note_link_opened' : isExpense(share) ? 'expense_link_opened' : 'public_link_opened', { share: share.id, ip: req.ip });
     res.json({ ok: true });
   });
 

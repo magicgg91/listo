@@ -217,10 +217,10 @@ test('partager un projet : directement la feuille des personnes, trois droits so
   assert.match(picker, /role: 'radiogroup', 'aria-label': label/);
   assert.match(picker, /option\.setAttribute\('aria-checked', String\(option\.dataset\.value === current\)\)/);
   // Seulement pour une personne cochée (projet) ; une personne ajoutée commence en « Lire »
-  assert.match(picker, /if \(project && access\) access\.hidden = !on;/);
+  assert.match(picker, /if \(three && access\) access\.hidden = !on;/);
   assert.match(picker, /rights\.get\(person\.id\) \?\? 'lecture'/);
   // Une phrase par droit, sous la carte
-  assert.match(picker, /export function roleLegend\(\) \{/);
+  assert.match(picker, /export function roleLegend\(\{ expense = false \} = \{\}\) \{/);
   const panel = code('public/js/screens/share-panel.js');
   // Pas de choix « lien » pour un projet : la feuille des personnes ou « Personnes »
   assert.match(panel, /return subject\.owner\(item\) && sharesOwn\(\) \? openPeopleSheet\(subject\) : openPeopleView\(subject\);/);

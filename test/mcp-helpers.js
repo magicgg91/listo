@@ -110,3 +110,7 @@ export const PROJECT_TOOL_NAMES = [
 // Les cinq outils de l'Agenda, dans l'ordre de tools/list (section 11 du
 // cadrage docs/cadrage-agenda.md)
 export const AGENDA_TOOL_NAMES = ['list_events', 'read_event', 'create_event', 'update_event', 'delete_event'];
+
+// Les quatre outils des dépenses à partager, dans l'ordre de tools/list
+// (partie 9 du cadrage des dépenses)
+export const EXPENSE_TOOL_NAMES = ['list_expense_groups', 'read_expense_group', 'add_expense', 'add_repayment'];

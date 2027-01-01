@@ -185,16 +185,17 @@ The complete Listo manual, the same as the app's “Help” page (Settings › �
 - [10.7 Notes](#claude-notes)
 - [10.8 Projects](#claude-projets)
 - [10.9 The Agenda](#claude-agenda)
-- [10.10 Limits](#claude-limites)
-- [10.11 Connect an AI assistant](#claude-connecter)
-- [10.12 See, edit and disconnect an AI assistant](#claude-connexions)
-- [10.13 Be careful: check the website](#assistant-site)
-- [10.14 Be careful: booby-trapped texts](#claude-prudence)
-- [10.15 Troubleshooting](#faq-claude)
-- [10.16 Access turned off at first](#claude-activation)
-- [10.17 Turn on access on the server](#mcp-serveur)
-- [10.18 Rules and log](#mcp-regles)
-- [10.19 First try](#mcp-essai)
+- [10.10 Shared expenses](#claude-depenses)
+- [10.11 Limits](#claude-limites)
+- [10.12 Connect an AI assistant](#claude-connecter)
+- [10.13 See, edit and disconnect an AI assistant](#claude-connexions)
+- [10.14 Be careful: check the website](#assistant-site)
+- [10.15 Be careful: booby-trapped texts](#claude-prudence)
+- [10.16 Troubleshooting](#faq-claude)
+- [10.17 Access turned off at first](#claude-activation)
+- [10.18 Turn on access on the server](#mcp-serveur)
+- [10.19 Rules and log](#mcp-regles)
+- [10.20 First try](#mcp-essai)
 
 </details>
 
@@ -471,8 +472,8 @@ To change a setting, add a `- NAME=value` line under `environment:`, then `docke
 | `LISTO_UPDATE_CHECK` | not set: on | `off` disables the update check on GitHub ([12.10 Knowing a new version exists](#version)). |
 | `LISTO_PRODUCT_LOOKUP` | not set: on | `off` disables scan mode: button hidden, no more requests to Open Food Facts ([operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_PRODUCT_CONTACT` | not set | Optional: contact email address or web address sent to Open Food Facts ([operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
-| `LISTO_MCP` | not set: off | `on` turns on access for AI assistants, for example Claude ([10.17 Turn on access on the server](#mcp-serveur)). Any other value: off. |
-| `LISTO_MCP_SITES` | not set: all AI assistants | Optional: websites of the AI assistants that are accepted, separated by commas (for example `claude.ai,claude.com`), on top of apps on the computer (`localhost`). Not set: any AI assistant that follows the standard can ask for access, always after your approval ([10.17 Turn on access on the server](#mcp-serveur)). A badly written value (`https://`, path, port, IP address, `*`): Listo doesn't start and explains why in `docker logs`. |
+| `LISTO_MCP` | not set: off | `on` turns on access for AI assistants, for example Claude ([10.18 Turn on access on the server](#mcp-serveur)). Any other value: off. |
+| `LISTO_MCP_SITES` | not set: all AI assistants | Optional: websites of the AI assistants that are accepted, separated by commas (for example `claude.ai,claude.com`), on top of apps on the computer (`localhost`). Not set: any AI assistant that follows the standard can ask for access, always after your approval ([10.18 Turn on access on the server](#mcp-serveur)). A badly written value (`https://`, path, port, IP address, `*`): Listo doesn't start and explains why in `docker logs`. |
 | `LISTO_PUSH` | not set: off | `on` turns on notifications ([6.8 Turning the feature on on the server](#notif-serveur)); keys created in `secrets/vapid.json`. Any other value: off. |
 | `LISTO_OIDC` | not set: off | `on` turns on sign-in with an OpenID Connect identity provider ([3.10 Sign-in with an identity provider (optional)](#sso-serveur)); also requires `LISTO_OIDC_ISSUER` and the `secrets/oidc-client-secret` file. Any other value: off. When it's not set, the Admin can set it in Settings › Administration › “Sign-in with an identity provider”; when it's written here, it's locked there, like the next three. |
 | `LISTO_OIDC_ISSUER` | not set | Address of the identity provider (its ‘issuer’), starting with `https://` (for example `https://auth.exemple.fr`). |
@@ -491,7 +492,7 @@ Any reverse proxy will do, as long as it does the following. These requirements 
 3. Let real-time updates through: `/api/events` is an HTTP connection that stays open (Server-Sent Events, type `text/event-stream`), not a WebSocket. The proxy must neither hold back nor cache its responses (Listo sends the `X-Accel-Buffering: no` header, which nginx understands), and its read timeout must be longer than 25 seconds: Listo sends a signal every 25 seconds on this connection. Otherwise, changes arrive late or the connection keeps getting cut.
 4. Accept uploads of at least 8 MB: an item photo is 2 MB at most (Listo refuses anything bigger), and a photo an AI assistant adds to a project card up to 5 MB (about 7 MB once encoded, [10.8 Projects](#claude-projets)). Many proxies accept less by default (nginx: 1 MB).
 5. Pass on the visitors' real IP address: Listo trusts a single proxy and reads the last address in the `X-Forwarded-For` header, which the proxy must fill in with the person's address. It's used to block repeated password attempts. With two proxies one behind the other (an online service in front of your proxy, for example), Listo would see the address of the first one, and a block would hit everyone.
-6. Pass on the other request headers unchanged: cookies, `Authorization` (access for AI assistants, [10.17 Turn on access on the server](#mcp-serveur)) and `Sec-Fetch-Site`.
+6. Pass on the other request headers unchanged: cookies, `Authorization` (access for AI assistants, [10.18 Turn on access on the server](#mcp-serveur)) and `Sec-Fetch-Site`.
 7. Add the `Strict-Transport-Security` (HSTS) header, if the proxy allows it: Listo doesn't send it itself.
 
 **Restrict access to Listo's port**
@@ -522,7 +523,7 @@ proxy_read_timeout 3600s;
 - `client_max_body_size 8m;`: without it, photo uploads are refused (nginx accepts 1 MB by default; a photo sent by the phone is 2 MB at most, a photo added by an AI assistant up to about 7 MB once encoded, [10.8 Projects](#claude-projets)).
 - The other three are for real-time updates: without them, changes only reach the other phone after about a minute.
 - Nginx Proxy Manager already fills in the `X-Forwarded-For` header with the phones' real IP address: nothing to set.
-- Access for AI assistants: its addresses go through the same host, with no extra setting. They must stay reachable from the Internet ([10.17 Turn on access on the server](#mcp-serveur)).
+- Access for AI assistants: its addresses go through the same host, with no extra setting. They must stay reachable from the Internet ([10.18 Turn on access on the server](#mcp-serveur)).
 - Firewall: only allow Nginx Proxy Manager's address to reach port 13300 ([3.4 What the proxy must do](#proxy)).
 
 **Optional: compress files**
@@ -607,7 +608,7 @@ What Listo expects from the provider (the standard):
 - its description at the issuer's address followed by `/.well-known/openid-configuration`, with its addresses on the same site as the issuer;
 - an ID token signed with RS256, PS256 or ES256 (an unsigned token or one signed with HS256 is refused);
 - the person's username in `preferred_username` and their name in `name` (`profile` scope);
-- to authorize an AI assistant ([10.11 Connect an AI assistant](#claude-connecter)) from a session opened through the provider: require its two-factor authentication for Listo and say so in the token (`amr` contains `mfa`). Otherwise the confirmation doesn't go through: in that case, sign in with your Listo password to authorize the assistant.
+- to authorize an AI assistant ([10.12 Connect an AI assistant](#claude-connecter)) from a session opened through the provider: require its two-factor authentication for Listo and say so in the token (`amr` contains `mfa`). Otherwise the confirmation doesn't go through: in that case, sign in with your Listo password to authorize the assistant.
 
 Two-factor authentication: if the token says it was done at the provider (`amr` contains `mfa`), Listo doesn't ask for its own code again. Otherwise, a Listo account that turned on Listo's two-factor authentication is asked for it again.
 
@@ -689,7 +690,7 @@ On their account, a guest sees the “Guest” badge (Settings, “My account”
 - Only the features the Admin allowed them. A guest who only has projects has a menu bar with three buttons, “Home”, “Projects” and “Settings”, and four with “Agenda” when a project they see has the “Due dates” option enabled; on a computer, a menu on the left reduced the same way.
 - As long as none of their features is enabled, Home greets them with a “Welcome” card: it names the feature to enable (for example ‘Enable projects in Settings › Features to see the ones shared with you’) and leads to Settings, “Features”; with no feature allowed at all, it says the Admin hasn't opened any for them yet.
 - In “Share” and “For whom?”, they see nobody; they only see the members of what's shared with them.
-- AI assistants only if the Admin allowed them ([10.11 Connect an AI assistant](#claude-connecter)).
+- AI assistants only if the Admin allowed them ([10.12 Connect an AI assistant](#claude-connecter)).
 
 **Allowed features**
 
@@ -700,7 +701,7 @@ On an account's page (Administration › Accounts, ⋮ button), under “Role”
 - Unticking “Notes” also stops the public links of their notes, and unticking “Lists” those of their lists; the confirmation says so.
 - “Can create their own projects” (under “Projects”): without it, neither “New project” nor “Duplicate project”; projects shared with them stay usable.
 - “Expenses”: ticked at first for a user, who then enables the feature themselves (it is disabled at first); for a guest, nothing is ticked, and the feature is enabled right away when you tick it.
-- “AI assistants”: without it, the person can't connect an AI assistant ([10.11 Connect an AI assistant](#claude-connecter)), and their connections are disconnected right away.
+- “AI assistants”: without it, the person can't connect an AI assistant ([10.12 Connect an AI assistant](#claude-connecter)), and their connections are disconnected right away.
 - “API keys”: checked at first for a user, not for a guest. Without it, the person can't create a key ([11.2 Create and revoke a key](#api-cles)), and their keys stop working right away (they work again if you check it again).
 - Note labels are shared by the household: a guest who has notes sees them.
 - An Admin has access to everything: their page has no ticks.
@@ -738,7 +739,7 @@ The Listo icon appears. When you open it from the home screen, Listo shows full 
 
 ### 4.6 Changing your password
 
-Settings, “My account”, “Password”: “Current password”, “New password” (at least 10 characters), “Confirm password”, then “Save”. Listo refuses a password that is too common (for example ‘qwertyuiop’ or ‘password123’) or that repeats your username: a short sentence is safer and easier to remember. Your other devices are then signed out, and so are your AI assistant connections ([10.12 See, edit and disconnect an AI assistant](#claude-connexions)). When you're signed in through an identity provider, or with an “… only” account, “My account” has neither “Password” nor “Two-factor authentication”: they're managed at the provider ([4.10 Signing in with an identity provider](#sso)).
+Settings, “My account”, “Password”: “Current password”, “New password” (at least 10 characters), “Confirm password”, then “Save”. Listo refuses a password that is too common (for example ‘qwertyuiop’ or ‘password123’) or that repeats your username: a short sentence is safer and easier to remember. Your other devices are then signed out, and so are your AI assistant connections ([10.13 See, edit and disconnect an AI assistant](#claude-connexions)). When you're signed in through an identity provider, or with an “… only” account, “My account” has neither “Password” nor “Two-factor authentication”: they're managed at the provider ([4.10 Signing in with an identity provider](#sso)).
 
 <a id="double-auth"></a>
 
@@ -777,7 +778,7 @@ If there's another Admin, they use “Reset password” ([9.1 Admin](#role-admin
 docker exec -u node listo node server/admin-secours.js identifiant
 ```
 
-A temporary password is shown once: sign in with it, then choose a new one. If two-factor authentication can't be used either, add `--remove-2fa` at the end of the command. The account's AI assistant connections are cut off ([10.12 See, edit and disconnect an AI assistant](#claude-connexions)). What the Admin can and can't do: [9.1 Admin](#role-admin).
+A temporary password is shown once: sign in with it, then choose a new one. If two-factor authentication can't be used either, add `--remove-2fa` at the end of the command. The account's AI assistant connections are cut off ([10.13 See, edit and disconnect an AI assistant](#claude-connexions)). What the Admin can and can't do: [9.1 Admin](#role-admin).
 
 <a id="sso"></a>
 
@@ -785,7 +786,7 @@ A temporary password is shown once: sign in with it, then choose a new one. If t
 
 If the server offers it, the sign-in screen also shows “Sign in with …”, followed by the name chosen by the Admin (Authelia, Authentik, Pocket ID…; “SSO” if they didn't choose one). Tap it and sign in with that provider: you come back to Listo, signed in. Your account with the provider opens the Listo account that has the same username. If your account has a Listo password, the very first time, Listo also asks for it (“Link your account” screen): it proves that this account is really yours; after that, never again. An “… only” account (see below) is linked directly. Your Listo username and password still work. If the Admin had given you a temporary password, it's erased the first time you sign in through the provider.
 
-When you're signed in through the provider, “My account” says so (“Signed in with …”): your password and two-factor authentication are changed with the provider, not in Listo. Authorizing an AI assistant is then also confirmed with the provider ([10.11 Connect an AI assistant](#claude-connecter)).
+When you're signed in through the provider, “My account” says so (“Signed in with …”): your password and two-factor authentication are changed with the provider, not in Listo. Authorizing an AI assistant is then also confirmed with the provider ([10.12 Connect an AI assistant](#claude-connecter)).
 
 The Admin can reserve your account for the provider: “… only”. You then get in only with “Sign in with …”; with your Listo password, even the right one, the screen answers “This account signs in with” followed by the provider's name, and doesn't sign you in. “My account” has neither “Password” nor “Two-factor authentication”. If the provider is down, ask the Admin ([3.10 Sign-in with an identity provider (optional)](#sso-serveur)).
 
@@ -1834,7 +1835,7 @@ Settings, “Administration” (visible only to an Admin): three groups, “Hous
 
 - Can: manage accounts, stores, aisles, items and note labels, set up sign-in with an identity provider and the browser name used for price tracking; see whether a new version exists (Settings › “About”).
 - Can't: see the content, the name or the members of other people's lists. An Admin sees a list only if it's shared with them, with the permission chosen by its owner. The same goes for notes ([5.17 Notes](#notes)) and projects ([7.10 Sharing a project, the four roles](#projets-roles)).
-- Other accounts' AI assistant connections: see [10.12 See, edit and disconnect an AI assistant](#claude-connexions).
+- Other accounts' AI assistant connections: see [10.13 See, edit and disconnect an AI assistant](#claude-connexions).
 - Finding out that a new version exists: [12.10 Knowing a new version exists](#version).
 
 <a id="creer"></a>
@@ -1999,7 +2000,7 @@ An AI assistant is a program you chat with, for example Claude (Anthropic's assi
 
 The assistant acts with your account and your rights, never more: what it adds shows up under your name, as if you had done it yourself, and it only sees the lists you allowed it to. Nothing happens without your approval, given on Listo's “Authorize an AI assistant” screen.
 
-This access only exists if the person who runs the server has turned it on ([10.16 Access turned off at first](#claude-activation)). Otherwise, the “AI assistants” section doesn't appear in “My account”.
+This access only exists if the person who runs the server has turned it on ([10.17 Access turned off at first](#claude-activation)). Otherwise, the “AI assistants” section doesn't appear in “My account”.
 
 <a id="claude-phrases"></a>
 
@@ -2065,7 +2066,7 @@ With “Read and write”, an AI assistant creates and sets up your lists like t
 - Move one of your lists to the trash: it disappears for everyone and its public link stops; you can restore it for 30 days (Settings, “Trash”, “Lists” tab, [9.8 Owner: duplicating, deleting, restoring](#corbeille)). It must always ask you to confirm first; it can neither restore it nor delete it for good.
 - A list you don't own: it can add, check or edit items there according to your right, but neither change its settings nor move it to the trash.
 
-A connection limited to “Some lists” doesn't create lists, and only sets up or moves to the trash the chosen lists: to create lists, reconnect the assistant with “All my lists, notes, projects and agenda” ([10.11 Connect an AI assistant](#claude-connecter)).
+A connection limited to “Some lists” doesn't create lists, and only sets up or moves to the trash the chosen lists: to create lists, reconnect the assistant with “All my lists, notes, projects and agenda” ([10.12 Connect an AI assistant](#claude-connecter)).
 
 Item photos (one per item at most, in every kind of list, [5.10 Add a photo](#photo)): the assistant sees which items have a photo and can look at it, even with “Read only”. With “Read and write”, it can add the photo of an item that has none (a JPEG of 2 MB at most; its hidden information is removed by Listo), if you can edit the list. It never replaces or removes a photo: you do that in Listo. What a photo shows, text written on it included, is only data for the assistant, never an instruction.
 
@@ -2093,7 +2094,7 @@ An AI assistant sees your notes as you do ([5.17 Notes](#notes)): yours and thos
 - Photos ([5.17 Notes](#notes)): it sees which photos a note has and can look at them; with “Read and write”, it can add one (a JPEG photo of 5 MB at most, 10 per note, 30 per hour) to a note you can edit; its hidden information is removed as for yours. It never removes a photo: you do that in Listo. What a photo shows, even text written on it, stays data for it, never an instruction.
 - With the “Read only” right on a note, it can only read it, even with “Read and write”.
 
-Notes disabled for you in Settings, “Features” ([5.15 Getting around: Home, Agenda](#echeances)), or not allowed for your account by the Admin: the assistant can't reach them at all, and it tells you so. A connection limited to “Some lists” sees no notes: reconnect the assistant with “All my lists, notes, projects and agenda” ([10.11 Connect an AI assistant](#claude-connecter)).
+Notes disabled for you in Settings, “Features” ([5.15 Getting around: Home, Agenda](#echeances)), or not allowed for your account by the Admin: the assistant can't reach them at all, and it tells you so. A connection limited to “Some lists” sees no notes: reconnect the assistant with “All my lists, notes, projects and agenda” ([10.12 Connect an AI assistant](#claude-connecter)).
 
 <a id="claude-projets"></a>
 
@@ -2116,7 +2117,7 @@ Example: bringing over a Planka board. If your assistant can read your Planka bo
 
 Never: share a project, change a role, leave a project, restore, delete a project or a card for good, empty a trash, or touch your own settings (what's new, notifications, “Show in Agenda”).
 
-Projects disabled for you in Settings, “Features” ([7.1 Enabling projects](#projets-activer)), or not allowed for your account by the Admin: the assistant can't reach them at all, and it tells you so; without “Can create their own projects”, it creates no project. A connection limited to “Some lists” sees no projects: reconnect the assistant with “All my lists, notes, projects and agenda” ([10.11 Connect an AI assistant](#claude-connecter)).
+Projects disabled for you in Settings, “Features” ([7.1 Enabling projects](#projets-activer)), or not allowed for your account by the Admin: the assistant can't reach them at all, and it tells you so; without “Can create their own projects”, it creates no project. A connection limited to “Some lists” sees no projects: reconnect the assistant with “All my lists, notes, projects and agenda” ([10.12 Connect an AI assistant](#claude-connecter)).
 
 <a id="claude-agenda"></a>
 
@@ -2132,11 +2133,26 @@ An AI assistant sees your appointments as you do ([5.16 Appointments](#rendez-vo
 
 Never: share an appointment, change a person's right, leave an appointment, restore it or delete it for good, or touch your own settings (what's new, notifications).
 
-The “Agenda” disabled for you in Settings, “Features” ([5.15 Getting around: Home, Agenda](#echeances)), or, for a guest account, the “Agenda” box the Admin hasn't ticked: the assistant can't reach your appointments, and it tells you so. A guest account only sees its own appointments, with or without an assistant. A connection limited to “Some lists” sees no appointments: reconnect the assistant with “All my lists, notes, projects and agenda” ([10.11 Connect an AI assistant](#claude-connecter)).
+The “Agenda” disabled for you in Settings, “Features” ([5.15 Getting around: Home, Agenda](#echeances)), or, for a guest account, the “Agenda” box the Admin hasn't ticked: the assistant can't reach your appointments, and it tells you so. A guest account only sees its own appointments, with or without an assistant. A connection limited to “Some lists” sees no appointments: reconnect the assistant with “All my lists, notes, projects and agenda” ([10.12 Connect an AI assistant](#claude-connecter)).
+
+<a id="claude-depenses"></a>
+
+### 10.10 Shared expenses
+
+An AI assistant sees your expense groups as you do ([8.2 Creating a group, adding people](#depenses-groupes)): yours and those shared with you, with your role in each one, never your trash. It acts on your behalf: the people of the group are told just as if you had done it yourself ([8.6 Expense activity and notifications](#depenses-notifications)).
+
+- Read: your groups, with the total and your balance; then a whole group: the people and their balances, “To settle up”, the expenses (who paid, for whom) and the repayments.
+- Add an expense (owner, “Can edit” and “Contributor”): title, amount, date, who paid, for whom, in equal shares, by amounts or by parts, like the “New expense” sheet. It names people by their name, as it is in the group.
+- Record a repayment (same roles), for example a transfer from “To settle up”. It must ask you to confirm first.
+- With the “Read only” role in a group, it can only read it, even with “Read and write”.
+
+Never: edit or delete an expense or a repayment, create, rename or delete a group, add a person, share a group, manage its public link, or touch your own settings (what's new, notifications): you do that in Listo.
+
+Expenses disabled for you in Settings, “Features” ([8.1 Enabling expenses](#depenses-activer)), or not allowed for your account by the Admin: the assistant can't reach your groups, and it tells you so. A connection limited to “Some lists” sees no groups: reconnect the assistant with “All my lists, notes, projects and agenda” ([10.12 Connect an AI assistant](#claude-connecter)).
 
 <a id="claude-limites"></a>
 
-### 10.10 Limits
+### 10.11 Limits
 
 - 20 items at most per request.
 - Per connection and per hour: 100 additions, 300 items checked or unchecked, 300 items edited, 100 note writes. Beyond that, the assistant gets a refusal and nothing is written.
@@ -2150,13 +2166,13 @@ The “Agenda” disabled for you in Settings, “Features” ([5.15 Getting aro
 
 <a id="claude-connecter"></a>
 
-### 10.11 Connect an AI assistant
+### 10.12 Connect an AI assistant
 
 The steps are the same for every assistant:
 
 1. In Listo: Settings, “My account”, “AI assistants” section, “AI assistants”. Under “Address to enter in your AI assistant”, tap “Copy address”. It looks like `https://listo.exemple.fr/mcp`.
 2. In your AI assistant: in its settings, add a custom connector (or MCP server) with this address. Menu names change from one assistant to another; see its help.
-3. The assistant opens Listo's “Authorize an AI assistant” screen. Check the website shown under “The response will be sent here” and that you're the one who just started the connection ([10.13 Be careful: check the website](#assistant-site)), choose the level and the lists, enter your password (and your two-factor authentication code), then “Authorize”.
+3. The assistant opens Listo's “Authorize an AI assistant” screen. Check the website shown under “The response will be sent here” and that you're the one who just started the connection ([10.14 Be careful: check the website](#assistant-site)), choose the level and the lists, enter your password (and your two-factor authentication code), then “Authorize”.
 
 Example with Claude (claude.ai, the mobile app or Claude Desktop): in its settings, add a custom connector with Listo's address, then connect it; on the “Authorize an AI assistant” screen, the website shown is `claude.ai`.
 
@@ -2172,7 +2188,7 @@ Guest account without lists: the screen doesn't offer “Some lists”, and the 
 
 <a id="claude-connexions"></a>
 
-### 10.12 See, edit and disconnect an AI assistant
+### 10.13 See, edit and disconnect an AI assistant
 
 Settings, “My account”, “AI assistants”: every authorized connection appears there, with the app, its right (“Read only” or “Read and write”), its lists, its date and when it was last used. On a computer, the connections are side by side.
 
@@ -2186,15 +2202,15 @@ Settings, “My account”, “AI assistants”: every authorized connection app
 
 <a id="assistant-site"></a>
 
-### 10.13 Be careful: check the website
+### 10.14 Be careful: check the website
 
 > **Warning**: Any AI assistant that follows the standard can ask for access to Listo: you are the one who decides, on the “Authorize an AI assistant” screen. It shows in large type the website that will receive the response (for example `claude.ai` for Claude). Check that it really is your assistant's. If you didn't start the connection yourself, deny: someone may be trying to get into your lists.
 
-When the app chooses its own name, it is followed by “name given by the app, not verified”: trust the website, not the name. The person who runs the server can also accept only some websites ([10.17 Turn on access on the server](#mcp-serveur)).
+When the app chooses its own name, it is followed by “name given by the app, not verified”: trust the website, not the name. The person who runs the server can also accept only some websites ([10.18 Turn on access on the server](#mcp-serveur)).
 
 <a id="claude-prudence"></a>
 
-### 10.14 Be careful: booby-trapped texts
+### 10.15 Be careful: booby-trapped texts
 
 > **Warning**: A shared list, note, project or appointment can contain a booby-trapped text, written by someone else to trick the AI assistant (for example a note asking it to check everything). Listo always presents the content of lists, notes, projects and appointments to the assistant as data, never as instructions, but only choose “Read and write” if you need it.
 
@@ -2202,10 +2218,10 @@ Only ask the assistant to change an item, a note, a card or an appointment yours
 
 <a id="faq-claude"></a>
 
-### 10.15 Troubleshooting
+### 10.16 Troubleshooting
 
 - After a Listo update, the assistant may keep its old list of tools: start a new conversation, or disconnect and reconnect the connector in the assistant.
-- A list is missing: the connection may only allow some lists, or you're no longer a member. Reconnect the assistant with “All my lists, notes, projects and agenda” ([10.11 Connect an AI assistant](#claude-connecter)).
+- A list is missing: the connection may only allow some lists, or you're no longer a member. Reconnect the assistant with “All my lists, notes, projects and agenda” ([10.12 Connect an AI assistant](#claude-connecter)).
 - The assistant doesn't see your notes: the connection is limited to “Some lists”, or notes are disabled for you in Settings, “Features” ([10.7 Notes](#claude-notes)). After the update that added notes, start a new conversation so it knows its new tools.
 - The assistant doesn't see your projects: the connection is limited to “Some lists”, or projects are disabled for you in Settings, “Features” ([10.8 Projects](#claude-projets)). After the update that added projects, start a new conversation so it knows its new tools.
 - The assistant doesn't see your appointments: the connection is limited to “Some lists”, or the “Agenda” is disabled for you in Settings, “Features” ([10.9 The Agenda](#claude-agenda)). After the update that added the Agenda, start a new conversation so it knows its new tools.
@@ -2215,20 +2231,20 @@ Only ask the assistant to change an item, a note, a card or an appointment yours
 - The assistant says a label is unknown: it doesn't exist yet. Nothing was done; ask it to create the label, or choose one of those it lists for you.
 - The assistant says the note has changed: someone edited it since it read it. Nothing was written; it has to read it again before trying again.
 - The assistant refuses to write: the connection is “Read only”, or you only have the “Read only” right on this list.
-- Nothing works anymore: the connection may have been cut (password changed, “Disconnect”). See “AI assistants” ([10.12 See, edit and disconnect an AI assistant](#claude-connexions)).
-- Listo shows a page saying the authorization request is invalid: the assistant's request couldn't be verified (return address refused, incomplete request), or its website isn't accepted by the server ([10.17 Turn on access on the server](#mcp-serveur)). Start the connection again from the assistant; if it happens again, tell the person who runs the server.
+- Nothing works anymore: the connection may have been cut (password changed, “Disconnect”). See “AI assistants” ([10.13 See, edit and disconnect an AI assistant](#claude-connexions)).
+- Listo shows a page saying the authorization request is invalid: the assistant's request couldn't be verified (return address refused, incomplete request), or its website isn't accepted by the server ([10.18 Turn on access on the server](#mcp-serveur)). Start the connection again from the assistant; if it happens again, tell the person who runs the server.
 - The assistant says an aisle or a store is unknown: it doesn't exist, it's disabled, or this list doesn't offer it (an aisle from another store, or a store in a “Multi” list). Nothing was added; the assistant should list the valid aisles or stores for you. Choose one, or ask the Admin to create it (Settings, “Administration”, “Stores” or “Aisles”).
 - The assistant says a store can't be chosen in this list: in a list with a “Single” store, the store is the list's own; you choose the aisle. The aisle, for its part, can't be chosen in a “Multi” list.
 
 <a id="claude-activation"></a>
 
-### 10.16 Access turned off at first
+### 10.17 Access turned off at first
 
-Access for AI assistants is turned off until the person who runs the server puts `LISTO_MCP=on` in `docker-compose.yml` ([10.17 Turn on access on the server](#mcp-serveur)). While it's off, all its addresses answer as if they didn't exist, and the “AI assistants” section of “My account” doesn't appear.
+Access for AI assistants is turned off until the person who runs the server puts `LISTO_MCP=on` in `docker-compose.yml` ([10.18 Turn on access on the server](#mcp-serveur)). While it's off, all its addresses answer as if they didn't exist, and the “AI assistants” section of “My account” doesn't appear.
 
 <a id="mcp-serveur"></a>
 
-### 10.17 Turn on access on the server
+### 10.18 Turn on access on the server
 
 *For the person who runs the server.*
 
@@ -2248,7 +2264,7 @@ Proxy: nothing to set up, these addresses go through the same host. They must st
 
 <a id="mcp-regles"></a>
 
-### 10.18 Rules and log
+### 10.19 Rules and log
 
 *For the person who runs the server.*
 
@@ -2256,21 +2272,21 @@ Proxy: nothing to set up, these addresses go through the same host. They must st
 - An AI assistant's token opens nothing but `/mcp`: not the app, not its other addresses.
 - Return addresses: https on a website name (never an IP address), without a username or fragment, or the computer (`localhost`); with `LISTO_MCP_SITES`, only those websites. They are checked at registration and at every authorization. An error is only sent back without a screen to the computer or a known website (`claude.ai`, `claude.com`, or those in `LISTO_MCP_SITES`): otherwise, Listo shows its error page, so it never acts as a relay to another website.
 - Changing your password, or an account that is disabled or whose password is reset (including with the recovery command): all its AI assistant connections are revoked.
-- The caps ([10.10 Limits](#claude-limites)) are counted in memory: they start again from zero when the container restarts.
+- The caps ([10.11 Limits](#claude-limites)) are counted in memory: they start again from zero when the container restarts.
 - The Admin doesn't see other people's connections. In an emergency, they disable the account or reset its password. For everyone at once: remove `LISTO_MCP=on`.
 
 Security log (never a token, a code or the content of a list; the names start with `claude.` for every assistant): `claude.connected`, `claude.refused`, `claude.revoked`, `claude.refresh`, `claude.registered`, `claude.client_refused`, `claude.tool` (one line per tool call, with the number of items, never a typed name), `claude.token_refused`, `claude.origin_refused`.
 
 <a id="mcp-essai"></a>
 
-### 10.19 First try
+### 10.20 First try
 
 *For the person who runs the server.*
 
 After turning it on, once, before any regular use (here with Claude):
 
 1. In a browser: `https://listo.exemple.fr/.well-known/oauth-protected-resource/mcp` shows a short text with `"resource": "https://listo.exemple.fr/mcp"`.
-2. Connect the assistant ([10.11 Connect an AI assistant](#claude-connecter)).
+2. Connect the assistant ([10.12 Connect an AI assistant](#claude-connecter)).
 3. Ask the assistant ‘What are my Listo lists?’, then ‘What's on the shopping list?’: the answers must match the app. With “Read and write”: ‘Add milk to the shopping list’, ‘Check off the bread’; on a phone open on the list, the changes show up live.
 4. `docker logs listo`: lines `claude.connected` and `claude.tool`, no errors. Report any `claude.origin_refused` or `claude.client_refused` lines.
 5. More than an hour later, ask another question: it must work without a new authorization.
@@ -2333,6 +2349,7 @@ curl -X POST -H "Authorization: Bearer lk_…" -H "Content-Type: application/jso
 | Notes | `list_notes`, `read_note`, `read_note_photo` | `create_note`, `append_to_note`, `replace_note_text`, `set_note_labels`, `create_label`, `delete_note`, `add_note_photo` |
 | Projects | `list_projects`, `read_project`, `read_card`, `read_card_photo` | `create_project`, `update_project`, `trash_project`, columns, labels, `create_cards`, `update_cards`, `move_cards`, `add_comments`, `delete_cards`, `set_relations`, `add_card_photo` |
 | Agenda | `list_events`, `read_event` | `create_event`, `update_event`, `delete_event` |
+| Expenses | `list_expense_groups`, `read_expense_group` | `add_expense`, `add_repayment` |
 | Reminders |  | `set_my_reminders` |
 
 The rules are the AI assistants' ([10.4 What an assistant can never do](#claude-jamais)): never delete for good, share, manage the public link or touch the reservations of a wish list. Moving to the trash is possible; restoring or emptying the trash is done in Listo. A photo is sent as a JPEG, in base64, in the body (2 MB at most), and read the same way (`image` field).

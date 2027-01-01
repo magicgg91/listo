@@ -148,6 +148,21 @@ export default {
       ],
     },
     {
+      id: 'claude-depenses',
+      title: 'Shared expenses',
+      blocks: [
+        'An AI assistant sees your expense groups as you do ([[depenses-groupes]]): yours and those shared with you, with your role in each one, never your trash. It acts on your behalf: the people of the group are told just as if you had done it yourself ([[depenses-notifications]]).',
+        { ul: [
+          'Read: your groups, with the total and your balance; then a whole group: the people and their balances, “To settle up”, the expenses (who paid, for whom) and the repayments.',
+          'Add an expense (owner, “Can edit” and “Contributor”): title, amount, date, who paid, for whom, in equal shares, by amounts or by parts, like the “New expense” sheet. It names people by their name, as it is in the group.',
+          'Record a repayment (same roles), for example a transfer from “To settle up”. It must ask you to confirm first.',
+          'With the “Read only” role in a group, it can only read it, even with “Read and write”.',
+        ] },
+        'Never: edit or delete an expense or a repayment, create, rename or delete a group, add a person, share a group, manage its public link, or touch your own settings (what\'s new, notifications): you do that in Listo.',
+        'Expenses disabled for you in Settings, “Features” ([[depenses-activer]]), or not allowed for your account by the Admin: the assistant can\'t reach your groups, and it tells you so. A connection limited to “Some lists” sees no groups: reconnect the assistant with “All my lists, notes, projects and agenda” ([[claude-connecter]]).',
+      ],
+    },
+    {
       id: 'claude-limites',
       title: 'Limits',
       blocks: [{ ul: [

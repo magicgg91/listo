@@ -1864,6 +1864,123 @@ export const MIGRATIONS = [
   ALTER TABLE users ADD COLUMN expenses_allowed INTEGER NOT NULL DEFAULT 1 CHECK (expenses_allowed IN (0, 1));
   UPDATE users SET expenses_allowed = 0 WHERE guest = 1;
   `,
+
+  // --- Migration 81 : les groupes de dépenses (1er janvier 2027) ---
+  // Cadrage des dépenses à partager, section 10 ; toutes les tables de la
+  // fonction, créées en une fois (cartes « Dépenses 2/10 » à « 8/10 »).
+  // - expense_groups : un groupe (nom, devise ISO 4217), à son
+  //   propriétaire ; version : monte à chaque changement (Nouveautés) ;
+  //   changed_at : date de synchronisation ; deleted_at : corbeille.
+  // - expense_group_members : les comptes avec qui il est partagé, avec
+  //   leur droit (comme project_members).
+  // - expense_people : les personnes du calcul, un compte (user_id) ou un
+  //   simple nom ; name est toujours gardé (le prénom du compte au moment
+  //   de l'ajout, pour un compte effacé depuis) ; position : l'ordre des
+  //   arrondis. Une personne qui figure dans une dépense ou un
+  //   remboursement ne peut pas être effacée (clés étrangères vérifiées à
+  //   la fin de chaque instruction : l'effacement d'un groupe entier, lui,
+  //   passe).
+  // - expenses, expense_paid, expense_shares : une dépense (montant en
+  //   centimes, c'est-à-dire en plus petite unité de la devise), qui a payé
+  //   combien, et la répartition (value : 1 en parts égales, un montant en
+  //   « Montants », un nombre de parts en « Parts »).
+  // - expense_repayments : « X a remboursé N à Y ».
+  // - expense_group_state : les réglages de chaque personne (version vue,
+  //   nouveautés masquées, notifications coupées).
+  `
+  CREATE TABLE expense_groups (
+    id         TEXT    PRIMARY KEY,
+    owner_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name       TEXT    NOT NULL CHECK (length(name) BETWEEN 1 AND 60),
+    currency   TEXT    NOT NULL CHECK (length(currency) = 3),
+    version    INTEGER NOT NULL DEFAULT 1 CHECK (version >= 1),
+    created_at TEXT    NOT NULL,
+    updated_at TEXT    NOT NULL,
+    updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    changed_at TEXT    NOT NULL,
+    deleted_at TEXT,
+    deleted_by INTEGER REFERENCES users(id) ON DELETE SET NULL
+  );
+  CREATE INDEX expense_groups_owner ON expense_groups(owner_id);
+  CREATE INDEX expense_groups_deleted ON expense_groups(deleted_at) WHERE deleted_at IS NOT NULL;
+
+  CREATE TABLE expense_group_members (
+    group_id TEXT    NOT NULL REFERENCES expense_groups(id) ON DELETE CASCADE,
+    user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    access   TEXT    NOT NULL DEFAULT 'lecture' CHECK (access IN ('modification', 'contribution', 'lecture')),
+    added_at TEXT    NOT NULL,
+    PRIMARY KEY (group_id, user_id)
+  );
+  CREATE INDEX expense_group_members_user ON expense_group_members(user_id);
+
+  CREATE TABLE expense_people (
+    id         TEXT    PRIMARY KEY,
+    group_id   TEXT    NOT NULL REFERENCES expense_groups(id) ON DELETE CASCADE,
+    user_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    name       TEXT    NOT NULL CHECK (length(name) BETWEEN 1 AND 100),
+    position   INTEGER NOT NULL CHECK (position >= 0),
+    created_at TEXT    NOT NULL
+  );
+  CREATE INDEX expense_people_group ON expense_people(group_id, position);
+  CREATE UNIQUE INDEX expense_people_account ON expense_people(group_id, user_id) WHERE user_id IS NOT NULL;
+
+  CREATE TABLE expenses (
+    id         TEXT    PRIMARY KEY,
+    group_id   TEXT    NOT NULL REFERENCES expense_groups(id) ON DELETE CASCADE,
+    title      TEXT    NOT NULL CHECK (length(title) BETWEEN 1 AND 100),
+    date       TEXT    NOT NULL CHECK (length(date) = 10),
+    total      INTEGER NOT NULL CHECK (total BETWEEN 1 AND 100000000000),
+    split      TEXT    NOT NULL CHECK (split IN ('equal', 'amounts', 'parts')),
+    created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at TEXT    NOT NULL,
+    updated_at TEXT    NOT NULL,
+    updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL
+  );
+  CREATE INDEX expenses_group ON expenses(group_id, date);
+
+  CREATE TABLE expense_paid (
+    expense_id TEXT    NOT NULL REFERENCES expenses(id) ON DELETE CASCADE,
+    person_id  TEXT    NOT NULL REFERENCES expense_people(id),
+    amount     INTEGER NOT NULL CHECK (amount BETWEEN 1 AND 100000000000),
+    PRIMARY KEY (expense_id, person_id)
+  );
+  CREATE INDEX expense_paid_person ON expense_paid(person_id);
+
+  CREATE TABLE expense_shares (
+    expense_id TEXT    NOT NULL REFERENCES expenses(id) ON DELETE CASCADE,
+    person_id  TEXT    NOT NULL REFERENCES expense_people(id),
+    value      INTEGER NOT NULL CHECK (value BETWEEN 0 AND 100000000000),
+    PRIMARY KEY (expense_id, person_id)
+  );
+  CREATE INDEX expense_shares_person ON expense_shares(person_id);
+
+  CREATE TABLE expense_repayments (
+    id          TEXT    PRIMARY KEY,
+    group_id    TEXT    NOT NULL REFERENCES expense_groups(id) ON DELETE CASCADE,
+    from_person TEXT    NOT NULL REFERENCES expense_people(id),
+    to_person   TEXT    NOT NULL REFERENCES expense_people(id),
+    amount      INTEGER NOT NULL CHECK (amount BETWEEN 1 AND 100000000000),
+    date        TEXT    NOT NULL CHECK (length(date) = 10),
+    created_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at  TEXT    NOT NULL,
+    updated_at  TEXT    NOT NULL,
+    updated_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    CHECK (from_person <> to_person)
+  );
+  CREATE INDEX expense_repayments_group ON expense_repayments(group_id, date);
+  CREATE INDEX expense_repayments_from ON expense_repayments(from_person);
+  CREATE INDEX expense_repayments_to ON expense_repayments(to_person);
+
+  CREATE TABLE expense_group_state (
+    group_id          TEXT    NOT NULL REFERENCES expense_groups(id) ON DELETE CASCADE,
+    user_id           INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    last_seen_version INTEGER NOT NULL DEFAULT 0 CHECK (last_seen_version >= 0),
+    muted_news        INTEGER NOT NULL DEFAULT 0 CHECK (muted_news IN (0, 1)),
+    muted_push        INTEGER NOT NULL DEFAULT 0 CHECK (muted_push IN (0, 1)),
+    PRIMARY KEY (group_id, user_id)
+  );
+  CREATE INDEX expense_group_state_user ON expense_group_state(user_id);
+  `,
 ];
 
 // Migration 78 : la table card_events recréée pour accepter les types

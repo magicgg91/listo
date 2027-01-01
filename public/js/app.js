@@ -33,13 +33,15 @@ import { renderNotes } from './screens/notes.js';
 import { renderNote } from './screens/note.js';
 import { renderProjects } from './screens/projects.js';
 import { renderExpenses } from './screens/expenses.js';
+import { renderExpenseGroup } from './screens/expense-group.js';
+import { renderExpenseSettings } from './screens/expense-settings.js';
 import { renderProject } from './screens/project.js';
 import { renderProjectCard, openProjectCardPanel } from './screens/project-card.js';
 import { renderProjectSettings } from './screens/project-settings.js';
 import { renderProjectTrash } from './screens/project-trash.js';
 import { tabBar, hasTabs, tabOf } from './tabbar.js';
 import { firstScreen, normalizeHome } from './home-tiles.js';
-import { normalizeFeatures, screenAllowed, notesOn, projectsOn, screenFeatures, appointmentsOn } from './features.js';
+import { normalizeFeatures, screenAllowed, notesOn, projectsOn, screenFeatures, appointmentsOn, expensesOn } from './features.js';
 import { normalizeAllowed, mayCreateProjects } from './access.js';
 import { askedTrashTab } from './trash-tabs.js';
 import { askedSettingsTab } from './project-settings-tabs.js';
@@ -104,8 +106,10 @@ export const openingScreen = () => firstScreen(app.data.home, shownFeatures());
 setParentRule(() => parentTarget(app.route, {
   opening: openingScreen(),
   allowed: (name) => screenAllowed(name, shownFeatures()) && ((name !== 'admin' && name !== 'adminHome') || app.user?.role === 'admin'),
-  visible: (route) => route.name !== 'project' || !app.data.loaded
-    || Boolean(app.data.projects?.get(route.params.id) && !app.data.projects.get(route.params.id).deletedAt),
+  visible: (route) => !app.data.loaded
+    || (route.name === 'project' ? Boolean(app.data.projects?.get(route.params.id) && !app.data.projects.get(route.params.id).deletedAt)
+      : route.name === 'expenseGroup' ? Boolean(app.data.expenseGroups?.get(route.params.id) && !app.data.expenseGroups.get(route.params.id).deletedAt)
+        : true),
 }));
 
 // Ce que les écrans montrent (features.js, screenFeatures) : les fonctions
@@ -1043,6 +1047,9 @@ function show(route) {
     case 'projects': mount((onLeave) => renderProjects(onLeave)); break;
     // Dépenses (cadrage des dépenses à partager) : l'écran des groupes
     case 'expenses': mount((onLeave) => renderExpenses(onLeave)); break;
+    // Un groupe ouvert, ses réglages (expense-group.js, expense-settings.js)
+    case 'expenseGroup': mount((onLeave) => renderExpenseGroup(params.id, onLeave)); break;
+    case 'expenseSettings': mount((onLeave) => renderExpenseSettings(params.id, onLeave)); break;
     case 'project':
       if (isDesktop() && mountedOnPc && mountedBoard === params.id) pcSide?.select(route);
       else mount((onLeave) => renderProject(params.id, onLeave), { board: params.id });
@@ -1112,7 +1119,7 @@ function show(route) {
     case 'archives': mount((onLeave) => renderArchives(onLeave)); break;
     case 'trash': mount((onLeave) => renderTrash(null, onLeave)); break;
     case 'trashTab': {
-      const tab = askedTrashTab(params.tab, notesOn(app.data.features), projectsOn(app.data.features), shownFeatures().lists, appointmentsOn(app.data, app.user?.role));
+      const tab = askedTrashTab(params.tab, notesOn(app.data.features), projectsOn(app.data.features), shownFeatures().lists, appointmentsOn(app.data, app.user?.role), expensesOn(app.data.features));
       if (tab) mount((onLeave) => renderTrash(tab, onLeave));
       else navigate('trash', {}, { replace: true });
       break;

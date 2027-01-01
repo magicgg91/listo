@@ -19,26 +19,26 @@
 // elle s'affiche seule, sans onglets (singleTrash).
 
 // Les onglets, dans l'ordre de l'écran (noms écrits dans l'adresse)
-export const TRASH_TABS = ['listes', 'notes', 'projets', 'rendez-vous'];
+export const TRASH_TABS = ['listes', 'notes', 'projets', 'rendez-vous', 'depenses'];
 
 // Corbeilles des fonctions utilisées : « Listes » (sauf un invité sans
 // Listes), « Notes », « Projets », « Rendez-vous » (Agenda utilisé, étape 2
 // de docs/cadrage-agenda.md)
-const usedTrashes = (notes, projects, lists, appointments) => TRASH_TABS.filter((tab) => (tab === 'listes' && lists) || (tab === 'notes' && notes)
-  || (tab === 'projets' && projects) || (tab === 'rendez-vous' && appointments));
+const usedTrashes = (notes, projects, lists, appointments, expenses) => TRASH_TABS.filter((tab) => (tab === 'listes' && lists) || (tab === 'notes' && notes)
+  || (tab === 'projets' && projects) || (tab === 'rendez-vous' && appointments) || (tab === 'depenses' && expenses));
 
 // Onglets proposés : « Listes », puis « Notes » et « Projets » selon les
 // fonctions utilisées ; aucun s'il ne reste qu'une corbeille
-export function trashTabs(notes, projects = false, lists = true, appointments = false) {
-  const tabs = usedTrashes(notes, projects, lists, appointments);
+export function trashTabs(notes, projects = false, lists = true, appointments = false, expenses = false) {
+  const tabs = usedTrashes(notes, projects, lists, appointments, expenses);
   return tabs.length > 1 ? tabs : [];
 }
 
 // La corbeille affichée seule, sans onglets (quand trashTabs n'en propose
 // pas) : celle de la seule fonction utilisée, « Listes » d'abord ; null
 // quand aucune fonction n'est utilisée (la page le dit)
-export function singleTrash(notes, projects = false, lists = true, appointments = false) {
-  return usedTrashes(notes, projects, lists, appointments)[0] ?? null;
+export function singleTrash(notes, projects = false, lists = true, appointments = false, expenses = false) {
+  return usedTrashes(notes, projects, lists, appointments, expenses)[0] ?? null;
 }
 
 // Onglet de départ, quand l'adresse n'en donne pas : « Listes », sauf si la
@@ -46,17 +46,18 @@ export function singleTrash(notes, projects = false, lists = true, appointments 
 // d'abord, puis « Projets »). lists, notes, projects : les nombres, ou null
 // tant qu'ils ne sont pas connus (chargement, hors ligne) ; un nombre
 // inconnu ne compte pas pour vide.
-export function defaultTrashTab({ lists = null, notes = null, projects = null, appointments = null } = {}) {
+export function defaultTrashTab({ lists = null, notes = null, projects = null, appointments = null, expenses = null } = {}) {
   if (lists !== 0) return 'listes';
   if (notes > 0) return 'notes';
   if (projects > 0) return 'projets';
-  return appointments > 0 ? 'rendez-vous' : 'listes';
+  if (appointments > 0) return 'rendez-vous';
+  return expenses > 0 ? 'depenses' : 'listes';
 }
 
 // Onglet demandé par l'adresse (#/reglages/corbeille/<onglet>) : celui à
 // ouvrir, ou null pour revenir à #/reglages/corbeille (onglet inconnu, ou
 // d'une fonction coupée). « listes » s'ouvre toujours.
-export function askedTrashTab(tab, notes, projects = false, lists = true, appointments = false) {
+export function askedTrashTab(tab, notes, projects = false, lists = true, appointments = false, expenses = false) {
   if (tab === 'listes' && lists) return 'listes';
-  return trashTabs(notes, projects, lists, appointments).includes(tab) ? tab : null;
+  return trashTabs(notes, projects, lists, appointments, expenses).includes(tab) ? tab : null;
 }

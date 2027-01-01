@@ -253,7 +253,7 @@ test('ordinateur : menu de gauche qui suit l\'écran (entrées fixes ; Types sur
   const side = code('public/js/screens/pc-side.js');
   // Entrées fixes, dans l'ordre du bandeau : Accueil, Échéances, Listes,
   // Notes (étape 2), Projets (quand la fonction est allumée, 25 novembre 2026)
-  assert.match(side, /const main = h\('div', \{ class: 'pc-side__main' \}, homeLink, deadlinesLink, listsLink, notesLink, projectsLink\);/);
+  assert.match(side, /const main = h\('div', \{ class: 'pc-side__main' \}, homeLink, deadlinesLink, listsLink, notesLink, projectsLink, expensesLink\);/);
   assert.match(side, /const homeLink = fixedLink\('home', 'home', t\('navigation\.accueil'\)\);/);
   assert.match(side, /const listsLink = fixedLink\('lists', 'tasks', t\('navigation\.listes'\), listsCount\);/);
   // Écrans des listes seulement : « Types » ; ailleurs, rien de plus

@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 303,
+      "date": "2027-01-01",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Dépenses à partager : un groupe par week-end, colocation ou repas, avec ses personnes, même sans compte. À activer dans Réglages › Fonctions.",
+          "en": "Shared expenses: one group per weekend, flat share or dinner, with its people, even without an account. Enable it in Settings › Features."
+        }
+      ]
+    },
+    {
       "version": 302,
       "date": "2027-01-01",
       "items": [

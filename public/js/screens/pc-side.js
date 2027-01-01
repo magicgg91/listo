@@ -267,8 +267,9 @@ export function createPcSide() {
     // Dépenses : ni « Nouvelle liste » ni « Nouvelle note »
     const expensesUsed = expensesOn(app.data.features);
     expensesLink.hidden = !expensesUsed;
-    markCurrent(expensesLink, selected.name === 'expenses');
-    const onExpenses = expensesUsed && selected.name === 'expenses';
+    // (l'écran des groupes, un groupe ouvert et ses réglages)
+    const onExpenses = expensesUsed && ['expenses', 'expenseGroup', 'expenseSettings'].includes(selected.name);
+    markCurrent(expensesLink, onExpenses);
     newList.hidden = !listsUsed || onProjects || onExpenses || (notesUsed && NOTE_SCREENS.includes(selected.name));
     newNote.hidden = onProjects || !(notesUsed && NOTE_SCREENS.includes(selected.name));
     newNoteRow.hidden = newNote.hidden;

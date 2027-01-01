@@ -85,6 +85,10 @@ export const NOTES_NOT_ALLOWED = 'ops.notesNonAutorisees';
 // personne (Réglages › Fonctions)
 export const AGENDA_NOT_ALLOWED = 'ops.agendaNonAutorise';
 export const AGENDA_OFF = 'ops.agendaCoupe';
+// Refus des dépenses (repris par server/expenses.js) : pas autorisées par
+// l'Admin, ou désactivées par la personne (Réglages › Fonctions)
+export const EXPENSES_NOT_ALLOWED = 'ops.depensesNonAutorisees';
+export const EXPENSES_OFF = 'ops.depensesCoupees';
 
 // Adresses de l'API qui appartiennent aux listes (sous /api) : listes et
 // leur partage, lien public, mode scan, articles, photos, réservations,
@@ -180,6 +184,19 @@ export function createFeatures(db) {
   }
   const agendaOn = (userId) => agendaRefusal(userId) === null;
 
+  // LE contrôle des dépenses (cadrage des dépenses à partager, section 9) :
+  // null quand le compte les utilise (case de l'Admin ET interrupteur de la
+  // personne), sinon le nom du texte de refus (EXPENSES_NOT_ALLOWED ou
+  // EXPENSES_OFF). Relu dans la base à chaque demande. Un compte inconnu
+  // ou désactivé n'en a pas.
+  function expensesRefusal(userId) {
+    const row = read.get(userId);
+    if (!row || row.active !== 1) return EXPENSES_NOT_ALLOWED;
+    if (!allowedFromRow(row).expenses) return EXPENSES_NOT_ALLOWED;
+    return switchesFromRow(row).expenses ? null : EXPENSES_OFF;
+  }
+  const expensesOn = (userId) => expensesRefusal(userId) === null;
+
   // Le propriétaire d'un lien public peut-il (encore) en avoir un ? kind :
   // 'lists' (lien d'une liste) ou 'notes' (lien d'une note). Renvoie null
   // s'il le peut, sinon { status, key } : la réponse des contrôles
@@ -272,5 +289,5 @@ export function createFeatures(db) {
     })();
   }
 
-  return { featuresFor, allowedFor, switchesFor, listsRefusal, listsUsed, agendaRefusal, agendaOn, publicLinkRefusal, setFeatures, setAllowed, initAllowed, keepListsForNewGuest };
+  return { featuresFor, allowedFor, switchesFor, listsRefusal, listsUsed, agendaRefusal, agendaOn, expensesRefusal, expensesOn, publicLinkRefusal, setFeatures, setAllowed, initAllowed, keepListsForNewGuest };
 }

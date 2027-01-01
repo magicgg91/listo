@@ -27,6 +27,8 @@ export default {
   'navigation.retour.notes': 'Retour aux notes',
   'navigation.retour.projets': 'Retour aux projets',
   'navigation.retour.projet': 'Retour au projet',
+  'navigation.retour.depenses': 'Retour aux dépenses',
+  'navigation.retour.groupe': 'Retour au groupe',
   'navigation.retour.reglages': 'Retour aux réglages',
   'navigation.retour.compte': 'Retour à Mon compte',
   'navigation.retour.assistants': 'Retour aux assistants IA',

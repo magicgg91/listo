@@ -47,6 +47,8 @@ const TABLES = [
   'price_watch', 'price_history', 'price_sites', 'price_alerts',
   // Migration 71 : nom de navigateur du suivi des prix (Administration)
   'price_settings',
+  // dépenses à partager (migration 81)
+  'expense_groups', 'expense_group_members', 'expense_people', 'expenses', 'expense_paid', 'expense_shares', 'expense_repayments', 'expense_group_state',
 ];
 
 // Base en mémoire avec un compte et une liste, pour les tests

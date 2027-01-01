@@ -47,6 +47,7 @@ import { noteRoutes } from './routes/notes.js';
 import { projectRoutes } from './routes/projects.js';
 import { appointmentRoutes } from './routes/appointments.js';
 import { APPOINTMENT_WRITES_PER_HOUR } from '../public/js/appointments.js';
+import { EXPENSE_WRITES_PER_HOUR } from '../public/js/expenses.js';
 import { labelRoutes } from './routes/labels.js';
 import { publicRoutes } from './routes/public.js';
 import { createBackups } from './backup.js';
@@ -233,6 +234,9 @@ export function createApp({
     // Écritures des rendez-vous de l'Agenda : 600 par heure et par compte
     // au plus (server/appointments.js, compté par la route POST /api/ops)
     appointmentWrites: createSaveCounter({ limit: APPOINTMENT_WRITES_PER_HOUR, now }),
+    // Écritures des dépenses : 600 par heure et par compte au plus
+    // (server/expenses.js, compté par la route POST /api/ops)
+    expenseWrites: createSaveCounter({ limit: EXPENSE_WRITES_PER_HOUR, now }),
   };
   // Annuaire de chaque compte (server/directory.js) : qui il peut choisir
   // pour partager ; un invité n'y apparaît que pour les Admin
@@ -560,12 +564,14 @@ export function createApp({
     step(() => ctx.notes.purgeDeleted());     // notes dans la corbeille depuis plus de 30 jours
     step(() => ctx.projects.purgeDeleted());  // projets et cartes dans une corbeille depuis plus de 30 jours
     step(() => ctx.appointments.purgeDeleted()); // rendez-vous dans la corbeille depuis plus de 30 jours
+    step(() => ctx.expenses.purgeDeleted());  // groupes de dépenses dans la corbeille depuis plus de 30 jours
     step(() => ctx.lists.purgeOwnReminders()); // rappels propres à chacun d'une personne qui ne les reçoit plus
     step(() => ctx.noteSaves.prune());
     step(() => ctx.projectCreations.prune());
     step(() => ctx.cardSaves.prune());
     step(() => ctx.commentWrites.prune());
     step(() => ctx.appointmentWrites.prune());
+    step(() => ctx.expenseWrites.prune());
     step(() => ctx.lists.news.purgeOld());   // nouveautés : journal de plus de 30 jours, 500 événements par liste
     step(() => ctx.limiter.prune());
     step(() => apiV1.prune());

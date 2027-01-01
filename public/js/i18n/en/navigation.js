@@ -22,6 +22,8 @@ export default {
   'navigation.retour.listes': 'Back to lists',
   'navigation.retour.notes': 'Back to notes',
   'navigation.retour.projets': 'Back to projects',
+  'navigation.retour.depenses': 'Back to expenses',
+  'navigation.retour.groupe': 'Back to the group',
   'navigation.retour.projet': 'Back to the project',
   'navigation.retour.reglages': 'Back to settings',
   'navigation.retour.compte': 'Back to My account',

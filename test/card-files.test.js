@@ -344,7 +344,7 @@ test('migration 78 : card_files, historique gardÃ©, types file et unfile acceptÃ
   db.close();
   const migrated = openDatabase(file);
   t.after(() => migrated.close());
-  assert.equal(schemaVersion(migrated), 80);
+  assert.equal(schemaVersion(migrated), 81);
   assert.deepEqual(migrated.prepare('SELECT id, type FROM card_events').all(), [{ id: 41, type: 'relate' }]);
   for (const type of ['file', 'unfile']) migrated.prepare("INSERT INTO card_events (project_id, card_id, type, created_at) VALUES ('p', 'k', ?, 'x')").run(type);
   migrated.prepare("INSERT INTO card_files (id, card_id, created_by, created_at, name, kind, bytes) VALUES ('f', 'k', 1, 'x', 'a.txt', 'text', 10)").run();

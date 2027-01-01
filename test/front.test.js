@@ -328,7 +328,7 @@ test('copie locale : enregistrée puis relue à l\'identique ; illisible ou d\'u
   // seul ; « home » : mon réglage Réglages › Accueil ; projets : ceux que
   // je vois, leurs cartes et mes réglages à moi ; ownReminders : mes
   // rappels à moi seul, jamais ceux des autres)
-  assert.deepEqual(Object.keys(snapshot).sort(), ['aisles', 'allowed', 'appointmentIds', 'appointmentMine', 'appointments', 'cardComments', 'cardConflicts', 'cardFollows', 'cards', 'changelog', 'features', 'gifts', 'history', 'home', 'inbox', 'items', 'labels', 'listIds', 'lists', 'news', 'noteConflicts', 'noteIds', 'noteNews', 'notes', 'ownReminders', 'pinnedNotes', 'prices', 'projectIds', 'projectMine', 'projects', 'projectsReload', 'reservations', 'savedAt', 'serverTime', 'stores', 'users', 'version']);
+  assert.deepEqual(Object.keys(snapshot).sort(), ['aisles', 'allowed', 'appointmentIds', 'appointmentMine', 'appointments', 'cardComments', 'cardConflicts', 'cardFollows', 'cards', 'changelog', 'expenseGroupIds', 'expenseGroups', 'expenseMine', 'features', 'gifts', 'history', 'home', 'inbox', 'items', 'labels', 'listIds', 'lists', 'news', 'noteConflicts', 'noteIds', 'noteNews', 'notes', 'ownReminders', 'pinnedNotes', 'prices', 'projectIds', 'projectMine', 'projects', 'projectsReload', 'reservations', 'savedAt', 'serverTime', 'stores', 'users', 'version']);
 });
 
 test('copie locale : trop ancienne au-delà de 25 jours sans synchronisation', async () => {

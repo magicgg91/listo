@@ -1,0 +1,34 @@
+// Actions de l'utilisateur sur les groupes de dépenses : la couche de
+// données que les écrans des dépenses utilisent.
+//
+// Comme pour les listes, les notes, les projets et l'Agenda : chaque action
+// entre dans la file d'attente, s'applique aussitôt à la copie locale
+// (expense-store.js, même effet que le serveur), puis part vers le serveur
+// dès que possible. Les identifiants sont créés ici, sur le téléphone :
+// tout marche hors ligne. Le serveur revérifie chaque opération.
+
+import { uuid } from './api.js';
+import { perform } from './actions.js';
+
+// Nouveau groupe : nom et devise ; j'en suis la première personne.
+// Renvoie son identifiant.
+export async function createExpenseGroup({ name, currency }) {
+  const groupId = uuid();
+  await perform({ type: 'expenseGroup.create', groupId, personId: uuid(), name, ...(currency ? { currency } : {}) });
+  return groupId;
+}
+// Nom, devise (propriétaire) : les champs changés seulement
+export const updateExpenseGroup = (groupId, change) => perform({ type: 'expenseGroup.update', groupId, ...change });
+// Corbeille (propriétaire)
+export const deleteExpenseGroup = (groupId) => perform({ type: 'expenseGroup.delete', groupId });
+export const restoreExpenseGroup = (groupId) => perform({ type: 'expenseGroup.restore', groupId });
+export const purgeExpenseGroups = (groupIds) => perform({ type: 'expenseGroup.purge', groupIds });
+
+// Personnes sans compte (propriétaire, « Peut modifier »)
+export async function addExpensePerson(groupId, name) {
+  const personId = uuid();
+  await perform({ type: 'expensePerson.add', groupId, personId, name });
+  return personId;
+}
+export const renameExpensePerson = (groupId, personId, name) => perform({ type: 'expensePerson.rename', groupId, personId, name });
+export const removeExpensePerson = (groupId, personId) => perform({ type: 'expensePerson.remove', groupId, personId });

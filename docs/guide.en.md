@@ -139,80 +139,89 @@ The complete Listo manual, the same as the app's “Help” page (Settings › �
 </details>
 
 <details>
-<summary>8. Role by role</summary>
+<summary>8. Shared expenses</summary>
+
+- [Go to chapter](#depenses)
+- [8.1 Enabling expenses](#depenses-activer)
+- [8.2 Creating a group, adding people](#depenses-groupes)
+
+</details>
+
+<details>
+<summary>9. Role by role</summary>
 
 - [Go to chapter](#roles)
-- [8.1 Admin](#role-admin)
-- [8.2 Owner: creating a list](#creer)
-- [8.3 Owner: editing the list](#modifier)
-- [8.4 Owner: sharing and choosing permissions](#partager)
-- [8.5 Owner: wish list](#envies)
-- [8.6 Owner: track prices](#suivi-prix)
-- [8.7 Owner: the public link](#lien-public)
-- [8.8 Owner: duplicating, deleting, restoring](#corbeille)
-- [8.9 Owner: archiving a list](#archives)
-- [8.10 Contributor (“Can edit”)](#role-contributeur)
-- [8.11 Read only](#role-lecture)
-- [8.12 Public link visitor](#role-visiteur)
-- [8.13 Recipient of a wish list](#role-beneficiaire)
+- [9.1 Admin](#role-admin)
+- [9.2 Owner: creating a list](#creer)
+- [9.3 Owner: editing the list](#modifier)
+- [9.4 Owner: sharing and choosing permissions](#partager)
+- [9.5 Owner: wish list](#envies)
+- [9.6 Owner: track prices](#suivi-prix)
+- [9.7 Owner: the public link](#lien-public)
+- [9.8 Owner: duplicating, deleting, restoring](#corbeille)
+- [9.9 Owner: archiving a list](#archives)
+- [9.10 Contributor (“Can edit”)](#role-contributeur)
+- [9.11 Read only](#role-lecture)
+- [9.12 Public link visitor](#role-visiteur)
+- [9.13 Recipient of a wish list](#role-beneficiaire)
 
 </details>
 
 <details>
-<summary>9. AI assistants (MCP)</summary>
+<summary>10. AI assistants (MCP)</summary>
 
 - [Go to chapter](#claude)
-- [9.1 What it's for](#claude-quoi)
-- [9.2 Example sentences](#claude-phrases)
-- [9.3 Two levels of access](#claude-niveaux)
-- [9.4 What an assistant can never do](#claude-jamais)
-- [9.5 Creating and setting up lists](#claude-listes)
-- [9.6 Wish lists: no reservations](#claude-envies)
-- [9.7 Notes](#claude-notes)
-- [9.8 Projects](#claude-projets)
-- [9.9 The Agenda](#claude-agenda)
-- [9.10 Limits](#claude-limites)
-- [9.11 Connect an AI assistant](#claude-connecter)
-- [9.12 See, edit and disconnect an AI assistant](#claude-connexions)
-- [9.13 Be careful: check the website](#assistant-site)
-- [9.14 Be careful: booby-trapped texts](#claude-prudence)
-- [9.15 Troubleshooting](#faq-claude)
-- [9.16 Access turned off at first](#claude-activation)
-- [9.17 Turn on access on the server](#mcp-serveur)
-- [9.18 Rules and log](#mcp-regles)
-- [9.19 First try](#mcp-essai)
+- [10.1 What it's for](#claude-quoi)
+- [10.2 Example sentences](#claude-phrases)
+- [10.3 Two levels of access](#claude-niveaux)
+- [10.4 What an assistant can never do](#claude-jamais)
+- [10.5 Creating and setting up lists](#claude-listes)
+- [10.6 Wish lists: no reservations](#claude-envies)
+- [10.7 Notes](#claude-notes)
+- [10.8 Projects](#claude-projets)
+- [10.9 The Agenda](#claude-agenda)
+- [10.10 Limits](#claude-limites)
+- [10.11 Connect an AI assistant](#claude-connecter)
+- [10.12 See, edit and disconnect an AI assistant](#claude-connexions)
+- [10.13 Be careful: check the website](#assistant-site)
+- [10.14 Be careful: booby-trapped texts](#claude-prudence)
+- [10.15 Troubleshooting](#faq-claude)
+- [10.16 Access turned off at first](#claude-activation)
+- [10.17 Turn on access on the server](#mcp-serveur)
+- [10.18 Rules and log](#mcp-regles)
+- [10.19 First try](#mcp-essai)
 
 </details>
 
 <details>
-<summary>10. API and API keys</summary>
+<summary>11. API and API keys</summary>
 
 - [Go to chapter](#api)
-- [10.1 What it's for](#api-quoi)
-- [10.2 Create and revoke a key](#api-cles)
-- [10.3 Call the API](#api-appeler)
-- [10.4 Statistics](#api-stats)
-- [10.5 Answers and errors](#api-erreurs)
-- [10.6 Turn on the API](#api-admin)
+- [11.1 What it's for](#api-quoi)
+- [11.2 Create and revoke a key](#api-cles)
+- [11.3 Call the API](#api-appeler)
+- [11.4 Statistics](#api-stats)
+- [11.5 Answers and errors](#api-erreurs)
+- [11.6 Turn on the API](#api-admin)
 
 </details>
 
 <details>
-<summary>11. FAQ and troubleshooting</summary>
+<summary>12. FAQ and troubleshooting</summary>
 
 - [Go to chapter](#faq)
-- [11.1 I have no network](#faq-hors-ligne)
-- [11.2 A photo won't upload](#faq-photo)
-- [11.3 A public link doesn't work anymore](#faq-lien)
-- [11.4 Changes arrive a minute late](#faq-retard)
-- [11.5 Blank screen or frozen app](#faq-blanc)
-- [11.6 I can't sign in](#faq-connexion)
-- [11.7 Two-factor authentication: locked out](#faq-double-auth)
-- [11.8 The secret key was lost](#cle-perdue)
-- [11.9 The changelog: what has changed in Listo](#quoi-de-neuf)
-- [11.10 Knowing a new version exists](#version)
-- [11.11 A typo keeps coming back in the suggestions](#faq-suggestion)
-- [11.12 Wish list: a participant has left](#faq-orphelin)
+- [12.1 I have no network](#faq-hors-ligne)
+- [12.2 A photo won't upload](#faq-photo)
+- [12.3 A public link doesn't work anymore](#faq-lien)
+- [12.4 Changes arrive a minute late](#faq-retard)
+- [12.5 Blank screen or frozen app](#faq-blanc)
+- [12.6 I can't sign in](#faq-connexion)
+- [12.7 Two-factor authentication: locked out](#faq-double-auth)
+- [12.8 The secret key was lost](#cle-perdue)
+- [12.9 The changelog: what has changed in Listo](#quoi-de-neuf)
+- [12.10 Knowing a new version exists](#version)
+- [12.11 A typo keeps coming back in the suggestions](#faq-suggestion)
+- [12.12 Wish list: a participant has left](#faq-orphelin)
 
 </details>
 
@@ -241,7 +250,7 @@ Accounts are created by the Admin, the person who manages Listo: there's no publ
 - In French or English, as each person chooses in “My account” ([5.24 Language: French or English](#langue)); this help is available in both languages too.
 - The Notifications page (the bell on Home) keeps what Listo tells you about. Notifications on your phone or computer are optional: disabled by default on the server, then enabled by each person on their own devices ([6. Notifications](#notifications)).
 - No payments: for a group gift, Listo shows who's chipping in, never how much.
-- No data is sent anywhere other than your server, with five exceptions you can disable: checking for a new version (GitHub, [11.10 Knowing a new version exists](#version)), the name of a scanned product (Open Food Facts, [operations guide in the repository, in French](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)), notifications, turned off by default (the device's notification service sees the time, the size and the device, never the text: [6.7 What Apple, Google, Mozilla and Microsoft see](#notif-confidentialite)), voice dictation, disabled at first (your voice goes to Apple's, Google's or Microsoft's recognition service, never to Listo: [5.8 Dictate instead of typing](#dictee)), and price tracking in a wish list, disabled at first (the server opens a wish's link page; the site sees the server's address, never anything about your lists: [8.6 Owner: track prices](#suivi-prix)). If you connect an AI assistant (Claude, for example), the content of the lists and notes you allow is sent to it when you ask it something ([9. AI assistants (MCP)](#claude)).
+- No data is sent anywhere other than your server, with five exceptions you can disable: checking for a new version (GitHub, [12.10 Knowing a new version exists](#version)), the name of a scanned product (Open Food Facts, [operations guide in the repository, in French](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)), notifications, turned off by default (the device's notification service sees the time, the size and the device, never the text: [6.7 What Apple, Google, Mozilla and Microsoft see](#notif-confidentialite)), voice dictation, disabled at first (your voice goes to Apple's, Google's or Microsoft's recognition service, never to Listo: [5.8 Dictate instead of typing](#dictee)), and price tracking in a wish list, disabled at first (the server opens a wish's link page; the site sees the server's address, never anything about your lists: [9.6 Owner: track prices](#suivi-prix)). If you connect an AI assistant (Claude, for example), the content of the lists and notes you allow is sent to it when you ask it something ([10. AI assistants (MCP)](#claude)).
 
 <a id="types"></a>
 
@@ -278,7 +287,7 @@ What Listo offers today, by topic. Each point links to the section that explains
 
 ### 2.1 Lists shared live
 
-- A list can be shared with other accounts, each with their own permission: “Can edit” or “Read only” ([8.4 Owner: sharing and choosing permissions](#partager)).
+- A list can be shared with other accounts, each with their own permission: “Can edit” or “Read only” ([9.4 Owner: sharing and choosing permissions](#partager)).
 - Changes reach the other phones within a few seconds. Checked items move to the bottom, crossed out.
 - What's new: Listo shows what the others have added or changed since your last visit ([5.21 What's new](#nouveautes)).
 - Notifications: changes (by others), reservations, sharing, the due-date summary and reminders, on the Notifications page (the bell on Home) and, if you want, on your phone or your computer ([6. Notifications](#notifications)).
@@ -291,15 +300,15 @@ What Listo offers today, by topic. Each point links to the section that explains
 
 - Items sorted by aisle; Listo remembers the usual aisle of each item, suggests names you've already typed and “Often added” items ([5.1 Add, edit, check, delete](#ajouter)).
 - At the store, the screen can stay on ([5.11 Keeping the screen on](#mise-en-veille)).
-- “Multi” store: a trip to several shops, where each item has its store instead of an aisle ([8.2 Owner: creating a list](#creer)).
+- “Multi” store: a trip to several shops, where each item has its store instead of an aisle ([9.2 Owner: creating a list](#creer)).
 - An aisle is used in every store (“All stores”), or in a single one: each list offers the aisles of its store and those of all stores.
-- Anyone can create a missing store or aisle; the Admin manages them ([8.1 Admin](#role-admin)).
+- Anyone can create a missing store or aisle; the Admin manages them ([9.1 Admin](#role-admin)).
 
 <a id="p-taches"></a>
 
 ### 2.3 Tasks: priority, due date, time, reminders, repeat, assignment
 
-- Priority (low, normal, high) and due date, enabled list by list ([8.3 Owner: editing the list](#modifier)).
+- Priority (low, normal, high) and due date, enabled list by list ([9.3 Owner: editing the list](#modifier)).
 - A time, and up to two reminders chosen task by task, from a single list of choices or “Custom…” ([5.2 Time and reminders](#heure)).
 - Tasks that repeat: every N days, weeks (on certain days of the week), months or years ([5.4 Repeating tasks](#repeter)).
 - Assign a task to a person on the list, and see “Mine” ([5.5 Assign a task](#attribuer)).
@@ -310,10 +319,10 @@ What Listo offers today, by topic. Each point links to the section that explains
 
 ### 2.4 Wishes: reserving and chipping in
 
-- For yourself, for another account or for someone without an account; link, approximate price, priority and photo ([8.5 Owner: wish list](#envies)).
+- For yourself, for another account or for someone without an account; link, approximate price, priority and photo ([9.5 Owner: wish list](#envies)).
 - The people close to the recipient reserve a wish, possibly several of them together (chipping in) ([5.19 Reserve a wish, chip in](#reserver)).
-- The person the list is for never sees the reservations ([8.13 Recipient of a wish list](#role-beneficiaire)).
-- Through the public link, a visitor without an account can also reserve or chip in ([8.12 Public link visitor](#role-visiteur)).
+- The person the list is for never sees the reservations ([9.13 Recipient of a wish list](#role-beneficiaire)).
+- Through the public link, a visitor without an account can also reserve or chip in ([9.12 Public link visitor](#role-visiteur)).
 
 <a id="p-saisie"></a>
 
@@ -333,7 +342,7 @@ What Listo offers today, by topic. Each point links to the section that explains
 - Simple formatting in notes: headings, bold, italic, underline, highlight, code, lists, checkboxes and links, with a bar of buttons above the keyboard ([5.17 Notes](#notes)).
 - A note is shared like a list (“Can edit” or “Read only”), or through a read-only public link ([5.18 Sharing a note](#notes-partage)).
 - A quick note from Home, even offline ([5.17 Notes](#notes)).
-- An AI assistant can read your notes and, if you allow it, create notes or add to them ([9.7 Notes](#claude-notes)).
+- An AI assistant can read your notes and, if you allow it, create notes or add to them ([10.7 Notes](#claude-notes)).
 
 <a id="p-projets"></a>
 
@@ -346,7 +355,7 @@ What Listo offers today, by topic. Each point links to the section that explains
 - What's new and notifications: new cards, assignments, comments, reminders; “Follow” a card ([7.7 Projects' new activity and notifications](#projets-notifications)).
 - Duplicate a project, its trash and each project's “Deleted cards”, 30 days ([7.2 Create, duplicate, delete a project](#projets-creer), [7.11 Project trash](#projets-corbeilles)).
 - One column at a time on the phone; the whole board on a computer, with drag and drop and the keyboard ([7.12 On a computer](#projets-ordinateur)).
-- An AI assistant can read your projects and, if you allow it, create, move and comment cards in them, or bring over a board from another tool ([9.8 Projects](#claude-projets)).
+- An AI assistant can read your projects and, if you allow it, create, move and comment cards in them, or bring over a board from another tool ([10.8 Projects](#claude-projets)).
 
 <a id="p-agenda"></a>
 
@@ -356,16 +365,16 @@ What Listo offers today, by topic. Each point links to the section that explains
 - Appointments tied to no list: times or all day, place, note, repeat (every N days, weeks, months or years), two reminders at most ([5.16 Appointments](#rendez-vous)).
 - An appointment is shared with people on Listo (“Edit” or “Read”); what's new, notifications and a 30-day trash, like lists ([5.16 Appointments](#rendez-vous)).
 - An “Agenda” tile at the top of Home, with today's appointments; the “Agenda” can be disabled for you alone, without deleting anything ([5.15 Getting around: Home, Agenda](#echeances)).
-- An AI assistant can read your appointments and, if you allow it, create, edit or delete them ([9.9 The Agenda](#claude-agenda)).
+- An AI assistant can read your appointments and, if you allow it, create, edit or delete them ([10.9 The Agenda](#claude-agenda)).
 
 <a id="p-securite"></a>
 
 ### 2.9 Offline, trash, public link
 
 - Offline: Listo opens and works without a network; changes are sent when the network comes back ([5.22 Offline and sync](#hors-ligne)).
-- Archives: a list you no longer need can be put away, read-only, without deleting it, and unarchived at any time ([8.9 Owner: archiving a list](#archives)).
-- Trash: a deleted list can be restored for 30 days ([8.8 Owner: duplicating, deleting, restoring](#corbeille)); so can a note ([5.17 Notes](#notes)). A single “Trash”, in Settings, with two tabs: “Lists” and “Notes” (and “Projects” when you use them: [7.11 Project trash](#projets-corbeilles); “Appointments” for those of the Agenda: [5.16 Appointments](#rendez-vous)).
-- Public link: show a list to someone without an account, for a length of time you choose, with a password if needed ([8.7 Owner: the public link](#lien-public)); a note too ([5.18 Sharing a note](#notes-partage)).
+- Archives: a list you no longer need can be put away, read-only, without deleting it, and unarchived at any time ([9.9 Owner: archiving a list](#archives)).
+- Trash: a deleted list can be restored for 30 days ([9.8 Owner: duplicating, deleting, restoring](#corbeille)); so can a note ([5.17 Notes](#notes)). A single “Trash”, in Settings, with two tabs: “Lists” and “Notes” (and “Projects” when you use them: [7.11 Project trash](#projets-corbeilles); “Appointments” for those of the Agenda: [5.16 Appointments](#rendez-vous)).
+- Public link: show a list to someone without an account, for a length of time you choose, with a password if needed ([9.7 Owner: the public link](#lien-public)); a note too ([5.18 Sharing a note](#notes-partage)).
 
 <a id="p-confort"></a>
 
@@ -379,7 +388,7 @@ What Listo offers today, by topic. Each point links to the section that explains
 - A “+” at the end of the title of the Home tiles to add an appointment, a list, a note or a card right away ([5.15 Getting around: Home, Agenda](#echeances)).
 - Only the features you use: the “Agenda”, notes and projects are enabled or disabled for you alone, without deleting anything ([5.15 Getting around: Home, Agenda](#echeances)).
 - Install it on your phone's home screen, like an app ([4.5 Installing Listo on your phone](#telephone)).
-- An AI assistant, for example Claude, can read your lists, notes, projects and agenda and, if you allow it, write to them ([9. AI assistants (MCP)](#claude)).
+- An AI assistant, for example Claude, can read your lists, notes, projects and agenda and, if you allow it, write to them ([10. AI assistants (MCP)](#claude)).
 
 <a id="installation"></a>
 
@@ -454,11 +463,11 @@ To change a setting, add a `- NAME=value` line under `environment:`, then `docke
 | `LISTO_LANG` | not set: `fr` | Default language, `fr` or `en`: the one used by an account set to “Automatic” when the browser doesn't give a known language, and for that account's notifications. Any other value: Listo doesn't start and explains why in `docker logs`. |
 | `LISTO_CURRENCY` | not set: `EUR` | Currency for wish prices, as a three-letter code (`EUR`, `USD`, `CHF`, `GBP`…), with two decimals. Only the display changes: prices already entered are not converted. Any other value: Listo doesn't start and explains why in `docker logs`. |
 | `LISTO_COMMIT` | set by the image | Installed version, shown in Settings › “About”. Don't fill it in. |
-| `LISTO_UPDATE_CHECK` | not set: on | `off` disables the update check on GitHub ([11.10 Knowing a new version exists](#version)). |
+| `LISTO_UPDATE_CHECK` | not set: on | `off` disables the update check on GitHub ([12.10 Knowing a new version exists](#version)). |
 | `LISTO_PRODUCT_LOOKUP` | not set: on | `off` disables scan mode: button hidden, no more requests to Open Food Facts ([operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_PRODUCT_CONTACT` | not set | Optional: contact email address or web address sent to Open Food Facts ([operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
-| `LISTO_MCP` | not set: off | `on` turns on access for AI assistants, for example Claude ([9.17 Turn on access on the server](#mcp-serveur)). Any other value: off. |
-| `LISTO_MCP_SITES` | not set: all AI assistants | Optional: websites of the AI assistants that are accepted, separated by commas (for example `claude.ai,claude.com`), on top of apps on the computer (`localhost`). Not set: any AI assistant that follows the standard can ask for access, always after your approval ([9.17 Turn on access on the server](#mcp-serveur)). A badly written value (`https://`, path, port, IP address, `*`): Listo doesn't start and explains why in `docker logs`. |
+| `LISTO_MCP` | not set: off | `on` turns on access for AI assistants, for example Claude ([10.17 Turn on access on the server](#mcp-serveur)). Any other value: off. |
+| `LISTO_MCP_SITES` | not set: all AI assistants | Optional: websites of the AI assistants that are accepted, separated by commas (for example `claude.ai,claude.com`), on top of apps on the computer (`localhost`). Not set: any AI assistant that follows the standard can ask for access, always after your approval ([10.17 Turn on access on the server](#mcp-serveur)). A badly written value (`https://`, path, port, IP address, `*`): Listo doesn't start and explains why in `docker logs`. |
 | `LISTO_PUSH` | not set: off | `on` turns on notifications ([6.8 Turning the feature on on the server](#notif-serveur)); keys created in `secrets/vapid.json`. Any other value: off. |
 | `LISTO_OIDC` | not set: off | `on` turns on sign-in with an OpenID Connect identity provider ([3.10 Sign-in with an identity provider (optional)](#sso-serveur)); also requires `LISTO_OIDC_ISSUER` and the `secrets/oidc-client-secret` file. Any other value: off. When it's not set, the Admin can set it in Settings › Administration › “Sign-in with an identity provider”; when it's written here, it's locked there, like the next three. |
 | `LISTO_OIDC_ISSUER` | not set | Address of the identity provider (its ‘issuer’), starting with `https://` (for example `https://auth.exemple.fr`). |
@@ -475,9 +484,9 @@ Any reverse proxy will do, as long as it does the following. These requirements 
 1. Terminate HTTPS with a valid certificate for the subdomain, and redirect `http://` to `https://`. HTTPS is required: in production, Listo refuses to start if `LISTO_PUBLIC_URL` doesn't start with `https://`, its sign-in cookies are ‘Secure’ (the browser only sends them over HTTPS), and installing on the Home Screen as well as offline mode need HTTPS.
 2. Forward the whole subdomain, at its root and without changing paths, to `http://IP_LOCALE:13300` (plain HTTP on the local network). Listo can't be installed in a subfolder of another site (an address ending in `…/listo` doesn't work). The address typed in the browser must be exactly `LISTO_PUBLIC_URL`: every change is refused (“unknown origin”) if the `Origin` header sent by the browser doesn't match it, so the proxy must not rewrite this header.
 3. Let real-time updates through: `/api/events` is an HTTP connection that stays open (Server-Sent Events, type `text/event-stream`), not a WebSocket. The proxy must neither hold back nor cache its responses (Listo sends the `X-Accel-Buffering: no` header, which nginx understands), and its read timeout must be longer than 25 seconds: Listo sends a signal every 25 seconds on this connection. Otherwise, changes arrive late or the connection keeps getting cut.
-4. Accept uploads of at least 8 MB: an item photo is 2 MB at most (Listo refuses anything bigger), and a photo an AI assistant adds to a project card up to 5 MB (about 7 MB once encoded, [9.8 Projects](#claude-projets)). Many proxies accept less by default (nginx: 1 MB).
+4. Accept uploads of at least 8 MB: an item photo is 2 MB at most (Listo refuses anything bigger), and a photo an AI assistant adds to a project card up to 5 MB (about 7 MB once encoded, [10.8 Projects](#claude-projets)). Many proxies accept less by default (nginx: 1 MB).
 5. Pass on the visitors' real IP address: Listo trusts a single proxy and reads the last address in the `X-Forwarded-For` header, which the proxy must fill in with the person's address. It's used to block repeated password attempts. With two proxies one behind the other (an online service in front of your proxy, for example), Listo would see the address of the first one, and a block would hit everyone.
-6. Pass on the other request headers unchanged: cookies, `Authorization` (access for AI assistants, [9.17 Turn on access on the server](#mcp-serveur)) and `Sec-Fetch-Site`.
+6. Pass on the other request headers unchanged: cookies, `Authorization` (access for AI assistants, [10.17 Turn on access on the server](#mcp-serveur)) and `Sec-Fetch-Site`.
 7. Add the `Strict-Transport-Security` (HSTS) header, if the proxy allows it: Listo doesn't send it itself.
 
 **Restrict access to Listo's port**
@@ -505,10 +514,10 @@ proxy_cache off;
 proxy_read_timeout 3600s;
 ```
 
-- `client_max_body_size 8m;`: without it, photo uploads are refused (nginx accepts 1 MB by default; a photo sent by the phone is 2 MB at most, a photo added by an AI assistant up to about 7 MB once encoded, [9.8 Projects](#claude-projets)).
+- `client_max_body_size 8m;`: without it, photo uploads are refused (nginx accepts 1 MB by default; a photo sent by the phone is 2 MB at most, a photo added by an AI assistant up to about 7 MB once encoded, [10.8 Projects](#claude-projets)).
 - The other three are for real-time updates: without them, changes only reach the other phone after about a minute.
 - Nginx Proxy Manager already fills in the `X-Forwarded-For` header with the phones' real IP address: nothing to set.
-- Access for AI assistants: its addresses go through the same host, with no extra setting. They must stay reachable from the Internet ([9.17 Turn on access on the server](#mcp-serveur)).
+- Access for AI assistants: its addresses go through the same host, with no extra setting. They must stay reachable from the Internet ([10.17 Turn on access on the server](#mcp-serveur)).
 - Firewall: only allow Nginx Proxy Manager's address to reach port 13300 ([3.4 What the proxy must do](#proxy)).
 
 **Optional: compress files**
@@ -544,7 +553,7 @@ Right after the first start, display the key and copy it into your password mana
 cat /opt/listo/secrets/secret.key
 ```
 
-Without it, after a server failure or a restore on another machine, two-factor authentication can no longer be read: everyone has to set it up again ([11.8 The secret key was lost](#cle-perdue)). Lists, photos and passwords don't depend on it. It is never copied into the nightly backups, on purpose: keep it separately, once and for all.
+Without it, after a server failure or a restore on another machine, two-factor authentication can no longer be read: everyone has to set it up again ([12.8 The secret key was lost](#cle-perdue)). Lists, photos and passwords don't depend on it. It is never copied into the nightly backups, on purpose: keep it separately, once and for all.
 
 With notifications turned on (`LISTO_PUSH=on`), keep `secrets/vapid.json` (notification keys) the same way: without it, every device has to subscribe again ([6.8 Turning the feature on on the server](#notif-serveur)).
 
@@ -593,7 +602,7 @@ What Listo expects from the provider (the standard):
 - its description at the issuer's address followed by `/.well-known/openid-configuration`, with its addresses on the same site as the issuer;
 - an ID token signed with RS256, PS256 or ES256 (an unsigned token or one signed with HS256 is refused);
 - the person's username in `preferred_username` and their name in `name` (`profile` scope);
-- to authorize an AI assistant ([9.11 Connect an AI assistant](#claude-connecter)) from a session opened through the provider: require its two-factor authentication for Listo and say so in the token (`amr` contains `mfa`). Otherwise the confirmation doesn't go through: in that case, sign in with your Listo password to authorize the assistant.
+- to authorize an AI assistant ([10.11 Connect an AI assistant](#claude-connecter)) from a session opened through the provider: require its two-factor authentication for Listo and say so in the token (`amr` contains `mfa`). Otherwise the confirmation doesn't go through: in that case, sign in with your Listo password to authorize the assistant.
 
 Two-factor authentication: if the token says it was done at the provider (`amr` contains `mfa`), Listo doesn't ask for its own code again. Otherwise, a Listo account that turned on Listo's two-factor authentication is asked for it again.
 
@@ -622,7 +631,7 @@ The Listo server must reach the provider at its public address (`LISTO_OIDC_ISSU
 
 To get in ONLY through the provider, add `LISTO_LOCAL_LOGIN=off` ([3.3 Settings (variables)](#variables)), only in the compose and with `LISTO_OIDC=on` in the compose: the sign-in screen only shows “Sign in with …”, password sign-in is refused and sessions opened with a password are closed; in Administration, “Add account” no longer asks for a password (the person gets in through the provider, with the same username). If the provider is down, nobody can get in: remove the line (or set it to `on`), then run `docker compose up -d`, to get password sign-in back.
 
-To require the provider for some accounts only, without `LISTO_LOCAL_LOGIN=off`: the Admin chooses “… only” in the “Sign-in” section of their page ([8.1 Admin](#role-admin)); the others keep “Password or …”. An “… only” account can no longer sign in with its Listo password, its sessions opened with a password are closed right away, and neither the person nor the Admin can change or reset its password any more. An account created from an account request gets it automatically. Listo always keeps at least one active Admin who signs in with a password: they can still get in if the provider is down, switch the accounts concerned back to “Password or …” and give them a temporary password (“Reset password”). As a last resort, the rescue command ([4.9 Lost Admin account](#secours)) also switches the account back to “Password or …”.
+To require the provider for some accounts only, without `LISTO_LOCAL_LOGIN=off`: the Admin chooses “… only” in the “Sign-in” section of their page ([9.1 Admin](#role-admin)); the others keep “Password or …”. An “… only” account can no longer sign in with its Listo password, its sessions opened with a password are closed right away, and neither the person nor the Admin can change or reset its password any more. An account created from an account request gets it automatically. Listo always keeps at least one active Admin who signs in with a password: they can still get in if the provider is down, switch the accounts concerned back to “Password or …” and give them a temporary password (“Reset password”). As a last resort, the rescue command ([4.9 Lost Admin account](#secours)) also switches the account back to “Password or …”.
 
 > **Warning**: The account at the provider opens the Listo account that has the same username (case doesn't matter): create the accounts there with the Listo usernames. On first sign-in, Listo remembers that account: a different account with the same name, later on, is refused (the Admin can use “Unlink … account”, in Administration › Accounts). One exception, for security: an Admin account that signs in with its password is only linked after that Listo password has been typed once (“Link your account” screen); so an account with the same name created at the provider by someone else doesn't get in.
 
@@ -639,7 +648,7 @@ The very first time Listo is opened, the “Welcome to Listo” screen asks for:
 - “Username”: 2 to 50 characters (letters with no accents, numbers, . \_ -);
 - “Password”: at least 10 characters, then “Confirm password”.
 
-Then “Create Admin account”. This account then creates all the others. A new installation has no stores or aisles: the Admin creates them in “Administration”, “Stores” and “Aisles” ([8.1 Admin](#role-admin)), or everyone creates them as they go, with “New store…” and “New aisle…”.
+Then “Create Admin account”. This account then creates all the others. A new installation has no stores or aisles: the Admin creates them in “Administration”, “Stores” and “Aisles” ([9.1 Admin](#role-admin)), or everyone creates them as they go, with “New store…” and “New aisle…”.
 
 <a id="creer-comptes"></a>
 
@@ -660,7 +669,7 @@ The Admin goes to Settings, “Administration”, “Accounts”, “Add account
 
 Each account has a role, chosen by the Admin:
 
-- “Admin”: everything, Administration included ([8.1 Admin](#role-admin));
+- “Admin”: everything, Administration included ([9.1 Admin](#role-admin));
 - “User”: the family, who use Listo normally;
 - “Guest”: someone who helps you (on a project, for example). A guest is always discreet: only the Admin sees them in the list of people (“Share”, “For whom?”), with “Guest · discreet” under their name; the family doesn't see them, and they see nobody in that list.
 
@@ -675,7 +684,7 @@ On their account, a guest sees the “Guest” badge (Settings, “My account”
 - Only the features the Admin allowed them. A guest who only has projects has a menu bar with three buttons, “Home”, “Projects” and “Settings”, and four with “Agenda” when a project they see has the “Due dates” option enabled; on a computer, a menu on the left reduced the same way.
 - As long as none of their features is enabled, Home greets them with a “Welcome” card: it names the feature to enable (for example ‘Enable projects in Settings › Features to see the ones shared with you’) and leads to Settings, “Features”; with no feature allowed at all, it says the Admin hasn't opened any for them yet.
 - In “Share” and “For whom?”, they see nobody; they only see the members of what's shared with them.
-- AI assistants only if the Admin allowed them ([9.11 Connect an AI assistant](#claude-connecter)).
+- AI assistants only if the Admin allowed them ([10.11 Connect an AI assistant](#claude-connecter)).
 
 **Allowed features**
 
@@ -686,8 +695,8 @@ On an account's page (Administration › Accounts, ⋮ button), under “Role”
 - Unticking “Notes” also stops the public links of their notes, and unticking “Lists” those of their lists; the confirmation says so.
 - “Can create their own projects” (under “Projects”): without it, neither “New project” nor “Duplicate project”; projects shared with them stay usable.
 - “Expenses”: ticked at first for a user, who then enables the feature themselves (it is disabled at first); for a guest, nothing is ticked, and the feature is enabled right away when you tick it.
-- “AI assistants”: without it, the person can't connect an AI assistant ([9.11 Connect an AI assistant](#claude-connecter)), and their connections are disconnected right away.
-- “API keys”: checked at first for a user, not for a guest. Without it, the person can't create a key ([10.2 Create and revoke a key](#api-cles)), and their keys stop working right away (they work again if you check it again).
+- “AI assistants”: without it, the person can't connect an AI assistant ([10.11 Connect an AI assistant](#claude-connecter)), and their connections are disconnected right away.
+- “API keys”: checked at first for a user, not for a guest. Without it, the person can't create a key ([11.2 Create and revoke a key](#api-cles)), and their keys stop working right away (they work again if you check it again).
 - Note labels are shared by the household: a guest who has notes sees them.
 - An Admin has access to everything: their page has no ticks.
 - The “Agenda” switch (called “Due” until December 1, 2026) is everyone's own choice, in Settings, “Features” (enabled at first, for a guest too; offered as soon as they have lists, projects or their own appointments); the Admin doesn't see this choice. For a guest only, the “Agenda” tick opens their own appointments ([5.16 Appointments](#rendez-vous)): ticked, the “Agenda” is enabled for them at once; nobody shares appointments with them (“Only sees their own appointments” under their name, for the Admin). A user always has theirs.
@@ -724,7 +733,7 @@ The Listo icon appears. When you open it from the home screen, Listo shows full 
 
 ### 4.6 Changing your password
 
-Settings, “My account”, “Password”: “Current password”, “New password” (at least 10 characters), “Confirm password”, then “Save”. Listo refuses a password that is too common (for example ‘qwertyuiop’ or ‘password123’) or that repeats your username: a short sentence is safer and easier to remember. Your other devices are then signed out, and so are your AI assistant connections ([9.12 See, edit and disconnect an AI assistant](#claude-connexions)). When you're signed in through an identity provider, or with an “… only” account, “My account” has neither “Password” nor “Two-factor authentication”: they're managed at the provider ([4.10 Signing in with an identity provider](#sso)).
+Settings, “My account”, “Password”: “Current password”, “New password” (at least 10 characters), “Confirm password”, then “Save”. Listo refuses a password that is too common (for example ‘qwertyuiop’ or ‘password123’) or that repeats your username: a short sentence is safer and easier to remember. Your other devices are then signed out, and so are your AI assistant connections ([10.12 See, edit and disconnect an AI assistant](#claude-connexions)). When you're signed in through an identity provider, or with an “… only” account, “My account” has neither “Password” nor “Two-factor authentication”: they're managed at the provider ([4.10 Signing in with an identity provider](#sso)).
 
 <a id="double-auth"></a>
 
@@ -757,13 +766,13 @@ To turn it off (not for an Admin): same screen, “Password” and “Code” (f
 
 *For the person who runs the server.*
 
-If there's another Admin, they use “Reset password” ([8.1 Admin](#role-admin)). Otherwise, on the server (replace `identifiant` with the account's username):
+If there's another Admin, they use “Reset password” ([9.1 Admin](#role-admin)). Otherwise, on the server (replace `identifiant` with the account's username):
 
 ```sh
 docker exec -u node listo node server/admin-secours.js identifiant
 ```
 
-A temporary password is shown once: sign in with it, then choose a new one. If two-factor authentication can't be used either, add `--remove-2fa` at the end of the command. The account's AI assistant connections are cut off ([9.12 See, edit and disconnect an AI assistant](#claude-connexions)). What the Admin can and can't do: [8.1 Admin](#role-admin).
+A temporary password is shown once: sign in with it, then choose a new one. If two-factor authentication can't be used either, add `--remove-2fa` at the end of the command. The account's AI assistant connections are cut off ([10.12 See, edit and disconnect an AI assistant](#claude-connexions)). What the Admin can and can't do: [9.1 Admin](#role-admin).
 
 <a id="sso"></a>
 
@@ -771,7 +780,7 @@ A temporary password is shown once: sign in with it, then choose a new one. If t
 
 If the server offers it, the sign-in screen also shows “Sign in with …”, followed by the name chosen by the Admin (Authelia, Authentik, Pocket ID…; “SSO” if they didn't choose one). Tap it and sign in with that provider: you come back to Listo, signed in. Your account with the provider opens the Listo account that has the same username. If your account has a Listo password, the very first time, Listo also asks for it (“Link your account” screen): it proves that this account is really yours; after that, never again. An “… only” account (see below) is linked directly. Your Listo username and password still work. If the Admin had given you a temporary password, it's erased the first time you sign in through the provider.
 
-When you're signed in through the provider, “My account” says so (“Signed in with …”): your password and two-factor authentication are changed with the provider, not in Listo. Authorizing an AI assistant is then also confirmed with the provider ([9.11 Connect an AI assistant](#claude-connecter)).
+When you're signed in through the provider, “My account” says so (“Signed in with …”): your password and two-factor authentication are changed with the provider, not in Listo. Authorizing an AI assistant is then also confirmed with the provider ([10.11 Connect an AI assistant](#claude-connecter)).
 
 The Admin can reserve your account for the provider: “… only”. You then get in only with “Sign in with …”; with your Listo password, even the right one, the screen answers “This account signs in with” followed by the provider's name, and doesn't sign you in. “My account” has neither “Password” nor “Two-factor authentication”. If the provider is down, ask the Admin ([3.10 Sign-in with an identity provider (optional)](#sso-serveur)).
 
@@ -802,7 +811,7 @@ The everyday actions, for anyone who can edit the list (the owner or “Can edit
 
 ### 5.2 Time and reminders
 
-In a task list where the due date is turned on ([8.3 Owner: editing the list](#modifier)), a task that has a date can also have a time: “Time (optional)”, in its details. “Clear” removes the time; clearing the date removes the time too.
+In a task list where the due date is turned on ([9.3 Owner: editing the list](#modifier)), a task that has a date can also have a time: “Time (optional)”, in its details. “Clear” removes the time; clearing the date removes the time too.
 
 - On the row, the badge shows the date and the time: “Today · 6:30 PM”, “Tomorrow · 9:00 AM”.
 - A task with a time becomes “Overdue” as soon as the time has passed, without waiting for the next day. Without a time, nothing changes: it becomes overdue the next day.
@@ -838,13 +847,13 @@ The reminders set in the details are shared: “Reminder for everyone”. Each p
 - Who can do it: anyone who gets the reminders. For an assigned task or card ([5.5 Assign a task](#attribuer)), only the assigned people; for a task or card assigned to nobody, and for an appointment, everyone who sees it, “Read only” included.
 - It needs a due date. Clearing the due date, leaving the list, the project or the appointment, or no longer being assigned stops your reminders; your choice is forgotten when you lose access.
 - A repeating appointment: your choice applies to each time. “Add to my calendar” and “Export agenda” put your reminders in the .ics file.
-- An AI assistant ([9. AI assistants (MCP)](#claude)) can read and set your reminders, never anyone else's.
+- An AI assistant ([10. AI assistants (MCP)](#claude)) can read and set your reminders, never anyone else's.
 
 <a id="repeter"></a>
 
 ### 5.4 Repeating tasks
 
-In a task list where the due date is turned on ([8.3 Owner: editing the list](#modifier)), the details of a task offer “Repeats”: “Never”, or “Every” followed by a number of days, weeks, months or years. Choose the unit in the list, then the number with − and + (or tap the number to type it): 1 to 365 days, 1 to 52 weeks, 1 to 24 months, 1 to 10 years. A unit you choose starts at 1 (“Every day”, “Every week”…); changing the unit keeps the number if it is allowed, otherwise the largest allowed.
+In a task list where the due date is turned on ([9.3 Owner: editing the list](#modifier)), the details of a task offer “Repeats”: “Never”, or “Every” followed by a number of days, weeks, months or years. Choose the unit in the list, then the number with − and + (or tap the number to type it): 1 to 365 days, 1 to 52 weeks, 1 to 24 months, 1 to 10 years. A unit you choose starts at 1 (“Every day”, “Every week”…); changing the unit keeps the number if it is allowed, otherwise the largest allowed.
 
 - Weeks: tap the days you want (Mon, Tue, Wed, Thu, Fri, Sat, Sun), at least one. For example, every week, Monday and Thursday, to take out the trash; or every 3 weeks, on Monday and Thursday.
 - Months: choose the day (the 5th of every month, or every 6 months, on the 15th). The 31st falls on the last day of shorter months.
@@ -864,7 +873,7 @@ To stop: “Repeats”, “Never” (or clear the due date, or delete the task).
 
 ### 5.5 Assign a task
 
-In a task list, the owner turns on “Assignment” in “Options for items” ([8.3 Owner: editing the list](#modifier)). The details of a task then offer “For”: “Nobody”, “Me”, another person who can edit the list, or “Several people…”.
+In a task list, the owner turns on “Assignment” in “Options for items” ([9.3 Owner: editing the list](#modifier)). The details of a task then offer “For”: “Nobody”, “Me”, another person who can edit the list, or “Several people…”.
 
 - On the row, a badge says whose task it is: “Me” (in blue) or the first name.
 - “Sort list”, “By person”: the tasks of “Me” first, then those of each person, then those of “Nobody”.
@@ -941,7 +950,7 @@ In an item's details, the button to the right of the “Barcode” field opens t
 
 ### 5.10 Add a photo
 
-In an item's details, “Add a photo” takes a photo or picks one. It is made smaller on the phone before it is sent, and its hidden information (location, device) is removed by the server. The photo is optional; only the members of the list see it (and the visitors of a valid public link). An AI assistant can look at it, and add the photo of an item that has none ([9.5 Creating and setting up lists](#claude-listes)).
+In an item's details, “Add a photo” takes a photo or picks one. It is made smaller on the phone before it is sent, and its hidden information (location, device) is removed by the server. The photo is optional; only the members of the list see it (and the visitors of a valid public link). An AI assistant can look at it, and add the photo of an item that has none ([10.5 Creating and setting up lists](#claude-listes)).
 
 <a id="mise-en-veille"></a>
 
@@ -972,7 +981,7 @@ This choice only exists if the phone can do it; the phone may also refuse it (po
 
 - Shopping list linked to a single store: in “Edit list”, “Sort by aisle number” puts the aisles in the order of their aisle numbers. The option is disabled at first.
 - “Aisle numbers” (under the option, or at the top of the list's ⋮ menu): a number from 1 to 999 for each aisle, or nothing. Aisles of that store only are marked “Only in this store”.
-- The numbers apply to every list of that store, for everyone who shares them. Anyone who can edit the list can change them; the Admin too, in Administration › Stores ([8.1 Admin](#role-admin)).
+- The numbers apply to every list of that store, for everyone who shares them. Anyone who can edit the list can change them; the Admin too, in Administration › Stores ([9.1 Admin](#role-admin)).
 - Order: numbered aisles first, with their number (“Aisle 3” before the aisle name); two aisles in the same aisle number, in alphabetical order; then aisles without a number, in alphabetical order; “No aisle” last.
 - The same aisle can have a different number in each store. Numbers are changed online; the list stays sorted offline.
 - Disabling the option removes no number. A list without a store, or with a “Multi” store, does not have this option.
@@ -1070,11 +1079,11 @@ An appointment (dentist, judo, parents' evening, birthday) belongs to no list an
 Tap an appointment: its sheet says when, the repeat, the place, the reminder, the note and the people. “Edit” for the owner and “Can edit”; “Delete” for the owner only; with “Read only”, a sentence says who shared it with you. Anyone who isn't the owner can “Leave the appointment”. The ⋮ menu offers “Share” (your appointments) or “People”, “Hide what's new” and “Mute notifications”, for you only.
 
 - A repeating appointment: “Edit” and “Delete” ask “This appointment only”, “This one and the following ones” or “All”. To skip one time, delete “This appointment only”.
-- Deleting a whole appointment puts it in the “Trash” in Settings, “Appointments” tab, for 30 days; “Restore” brings it back, for its people too ([8.8 Owner: duplicating, deleting, restoring](#corbeille)).
+- Deleting a whole appointment puts it in the “Trash” in Settings, “Appointments” tab, for 30 days; “Restore” brings it back, for its people too ([9.8 Owner: duplicating, deleting, restoring](#corbeille)).
 - A blue dot marks an appointment changed by someone else since your last visit; opening its sheet clears it. When someone changes or cancels an appointment you see, a “Changes” notification tells you, at most one per appointment every quarter of an hour; when one is shared with you, a “Sharing” notification.
 - Everything works offline, except sharing.
 - A guest account only sees its own appointments, when the Admin ticked “Agenda” for it ([4.3 Account roles: Admin, User, Guest](#roles-comptes)); nobody shares any with it. Those of a user who became a guest are then seen by them only, even if they had shared them before (nothing is erased).
-- An AI assistant can read your appointments and, if you allow it, create, edit or delete them, with your rights ([9.9 The Agenda](#claude-agenda)).
+- An AI assistant can read your appointments and, if you allow it, create, edit or delete them, with your rights ([10.9 The Agenda](#claude-agenda)).
 
 **In your phone's calendar**
 
@@ -1089,7 +1098,7 @@ Your appointments can go into the calendar of your phone or computer (Apple, Goo
 
 **Calendar subscription**
 
-Rather than a copy, a secret address that the calendar of your phone or computer reloads on its own: it then follows your “Agenda” without you exporting again. Only if the Admin enabled it (Administration, “Calendar subscription”, [8.1 Admin](#role-admin)).
+Rather than a copy, a secret address that the calendar of your phone or computer reloads on its own: it then follows your “Agenda” without you exporting again. Only if the Admin enabled it (Administration, “Calendar subscription”, [9.1 Admin](#role-admin)).
 
 - “Subscribe from a calendar”, at the very bottom of the “List” view of the “Agenda” (on a computer, the “Subscribe” button next to “Import”), then “Create the address”.
 - “Subscribe on this device” opens the calendar of the phone or computer, which offers to subscribe (iPhone, Mac, Outlook…). Elsewhere, “Copy the address”, then paste it into the calendar: in Google Calendar on a computer, ‘Other calendars’, ‘+’, ‘From URL’.
@@ -1154,7 +1163,7 @@ A note's text can have headings, bold, lists or checkboxes. These are small mark
 - Checkboxes: in the displayed note, tap a checkbox to tick or untick it; the note saves as if you had typed. A ticked checkbox is also crossed out. With “Read only” and on the public page, checkboxes show but can't be ticked.
 - Links: “Insert a link” asks for the “Text to show” (already filled with the chosen text) and the “Address”, then “Insert” writes `[text to show](https://…)`; the note only shows the text, which opens the address. Only http or https addresses are accepted: any other (javascript:, data:…) stays text, never a link. An address typed on its own (https://…) stays clickable.
 - A mark that isn't closed shows as it is (`**bold` stays `**bold`), and a line has only one start mark (heading, bullet, number or checkbox). Nothing else is interpreted, not even HTML: it stays text. A note's title is never formatted.
-- Elsewhere, the text reads without its marks: cards on the “Notes” screen, the Home tile, notifications, the title of a copy; search finds the text with or without its marks. A note's public page shows it formatted. An AI assistant reads and writes the text with its marks ([9.7 Notes](#claude-notes)).
+- Elsewhere, the text reads without its marks: cards on the “Notes” screen, the Home tile, notifications, the title of a copy; search finds the text with or without its marks. A note's public page shows it formatted. An AI assistant reads and writes the text with its marks ([10.7 Notes](#claude-notes)).
 
 **Labels**
 
@@ -1164,7 +1173,7 @@ A label sorts a note: ‘Recipes’, ‘Holidays’, ‘Home’… Labels are sh
 - Creating a label: type its name in the field of the same window. If that name already exists, Listo offers it instead of creating a second one; otherwise, choose one of eight colors, then “Create”. Creating needs a connection (30 characters at most).
 - A note's labels are the same for everyone who sees it. The owner and “Can edit” change them; “Read only” only sees them. Changing labels is quiet: nothing new and no notification for the others, and the note does not show ‘Edited by Léa’.
 - On the “Notes” screen, a note's labels are at the bottom of its card, to the left of the people's badges. Above the cards, “All” and the labels of your notes act as a filter: tap one to see only its notes (the choice is kept on this device, and combines with the search).
-- Only the Admin renames, recolors or deletes a label (Settings, “Administration”, “Note labels”: [8.1 Admin](#role-admin)). A note's public page never shows its labels.
+- Only the Admin renames, recolors or deletes a label (Settings, “Administration”, “Note labels”: [9.1 Admin](#role-admin)). A note's public page never shows its labels.
 
 **Two people at the same time**
 
@@ -1182,7 +1191,7 @@ Your deleted notes go to the “Trash” in Settings, “Notes” tab (next to t
 
 ### 5.18 Sharing a note
 
-In one of your notes, “Share” (at the top of the note, or ⋮ menu) opens the same choice as for a list ([8.4 Owner: sharing and choosing permissions](#partager)). “With people on Listo”: check a person from the existing accounts, choose “Edit” or “View” at the end of their row, or uncheck them to remove them, then “OK”. “With a temporary link”: the public link (below). You need a network connection.
+In one of your notes, “Share” (at the top of the note, or ⋮ menu) opens the same choice as for a list ([9.4 Owner: sharing and choosing permissions](#partager)). “With people on Listo”: check a person from the existing accounts, choose “Edit” or “View” at the end of their row, or uncheck them to remove them, then “OK”. “With a temporary link”: the public link (below). You need a network connection.
 
 - Owner: everything, including deleting the note, sharing it and managing its public link.
 - “Can edit”: change the title and the text, add and remove photos. Never delete the note, share it or manage its public link.
@@ -1198,7 +1207,7 @@ Notifications ([6.3 What you get, and when](#notif-recevoir)), on the Notificati
 
 **A note's public link**
 
-“Share” (at the top of one of your notes, or ⋮ menu), then “With a temporary link”: the same sheet as for a list ([8.7 Owner: the public link](#lien-public)): up to 5 links, each with its name, its duration, its optional password shown only once and how many times it was opened; “Stop this link” stops only that one. The public page shows the title, the formatted text (clickable links, checkboxes that can't be ticked), its photos (tap one to enlarge it) and the date it was changed, read only; never the people or the pins. Moved to the trash, the note can no longer be seen through its link; restored, the link works again if it hasn't expired.
+“Share” (at the top of one of your notes, or ⋮ menu), then “With a temporary link”: the same sheet as for a list ([9.7 Owner: the public link](#lien-public)): up to 5 links, each with its name, its duration, its optional password shown only once and how many times it was opened; “Stop this link” stops only that one. The public page shows the title, the formatted text (clickable links, checkboxes that can't be ticked), its photos (tap one to enlarge it) and the date it was changed, read only; never the people or the pins. Moved to the trash, the note can no longer be seen through its link; restored, the link works again if it hasn't expired.
 
 <a id="reserver"></a>
 
@@ -1221,7 +1230,7 @@ In a wish list, any member can reserve a wish, even with “Read only”, except
 
 - On “Lists”, its card (light blue, “Automatic”) comes first among the wish lists, under “All” and “Wishes”, only if you have at least one reservation. ‘3/5’: 3 gifts still to buy out of 5. It is not a list: nobody can add to it, rename it, share it or delete it, and it is not counted among your lists. On Home, the “To give” tile leads there too.
 - Gifts are grouped by person (‘For Zoé’), with their list, ‘Reserved’ or ‘You're chipping in (2 people)’, and their price.
-- Check “Bought” once you have bought the gift: it is crossed out and moves to the bottom of its group. Only you see this box: not the person the gift is for, not the others, not the notifications, not an AI assistant ([9.6 Wish lists: no reservations](#claude-envies)).
+- Check “Bought” once you have bought the gift: it is crossed out and moves to the bottom of its group. Only you see this box: not the person the gift is for, not the others, not the notifications, not an AI assistant ([10.6 Wish lists: no reservations](#claude-envies)).
 - Tap the row (not the box) to open the wish in its list: that is where you cancel a reservation ([5.19 Reserve a wish, chip in](#reserver)).
 - A gift leaves the list by itself when the person has marked it “Received”, when your reservation or participation ends, or when the wish or its list is deleted.
 
@@ -1308,7 +1317,7 @@ In a window at least 1,024 pixels wide (a computer, a tablet turned sideways), L
 - On the right, the open list: at the top, on the title line, the status pill, “Share” and the search, always shown; below, the counter ([5.12 Groups, sorting and counter](#tri)), then the add field, above the items. When you hover over a row (or when it has the keyboard focus), a pencil and a trash can appear one above the other; on a touch screen, they stay visible.
 - Settings, “My account”, uses the width: from 1,200 pixels, your name at the top, then two columns, “Security”, “AI assistants”, “My data” and “This device” on the left, “Appearance”, “Language” and “Sign out” on the right. The “Trash” becomes a table: one row per item, with its name, its details, the deletion date and the days left, then “Restore”.
 - An item's, task's or wish's details open in a large window in the middle, in two columns: the name and the essentials on the left, the settings on the right (quantity, aisle, priority, due date, photo, reservation…); “Due date”, “Repeats”, “For” and “Price history” fill the whole window. “Share”, “New list”, “Edit list” and confirmations in a window in the middle. The rest of the screen is grayed out and inactive; Esc closes. Item details that were changed and not saved ask “Discard changes?” before closing.
-- “Share” (at the top of the list, or P key) opens the same choice as on the phone ([8.4 Owner: sharing and choosing permissions](#partager)): “With people on Listo” or “With a temporary link”. The other members have “People” instead: the list of people and their access, without being able to change anything.
+- “Share” (at the top of the list, or P key) opens the same choice as on the phone ([9.4 Owner: sharing and choosing permissions](#partager)): “With people on Listo” or “With a temporary link”. The other members have “People” instead: the list of people and their access, without being able to change anything.
 - Right-click on a row (or the Menu key, or Shift+F10): Edit, Check, Delete, depending on your access.
 
 **Keyboard shortcuts**
@@ -1347,7 +1356,7 @@ Ctrl+Z does not undo: adding an item (delete the item), a photo, a reservation o
 
 ### 5.28 Subtasks
 
-In a task list, the owner turns on “Subtasks” in “Options for items” ([8.3 Owner: editing the list](#modifier)). A main task can then group subtasks: the list stays short, and each project has its steps.
+In a task list, the owner turns on “Subtasks” in “Options for items” ([9.3 Owner: editing the list](#modifier)). A main task can then group subtasks: the list stays short, and each project has its steps.
 
 - At the end of a main task's row, “1/3” says how many subtasks are done. Tap it: the subtasks appear right below, indented. Tap it again to collapse them. The chevron at the end of the row under the list title (“Expand all”, then “Collapse all”) acts on all the main tasks (and on the groups and the done items). This device remembers what is expanded.
 - To add a subtask: expand the main task and tap “Add a subtask”; or open a task's details and tap “Add a subtask”. Enter adds it and leaves the field ready for the next one; Enter on an empty field closes it.
@@ -1413,10 +1422,10 @@ Five kinds of notifications, each enabled or disabled in Settings, “Notificati
 | “Changes” | Someone else adds, edits or checks something in a list shared with you, or assigns you a task. Changes made within a minute are grouped into a single notification per list. A shared note changed by someone else: at most one notification per note every quarter of an hour. Projects: new cards, a card assigned to you, comments and changes of a followed card ([7.7 Projects' new activity and notifications](#projets-notifications)). An appointment you see changed or cancelled: at most one notification per appointment every quarter of an hour ([5.16 Appointments](#rendez-vous)). | ‘Léa edited “Shopping”’, ‘Léa assigned you a task in “Home”’, ‘Léa edited the note “Travel”’ |
 | “Wishes” | Someone reserves a wish or chips in for a gift, in a wish list where you can see the reservations. | ‘Marc reserved a wish’ |
 | “Sharing” | You're added to a list, a note, a project or an appointment, or your access changes. | ‘Léa added you to “Home”’, ‘Léa shared the note “Travel” with you’ |
-| “Price drops” | The price of a tracked wish goes down, in a wish list that tracks prices ([8.6 Owner: track prices](#suivi-prix)). A price rise never alerts you. Can also be set per list and per wish. | ‘Building set: €34.90 (−€5.00)’ |
+| “Price drops” | The price of a tracked wish goes down, in a wish list that tracks prices ([9.6 Owner: track prices](#suivi-prix)). A price rise never alerts you. Can also be set per list and per wish. | ‘Building set: €34.90 (−€5.00)’ |
 | “Due” | Every morning around 8 AM, a single summary of the tasks due today and overdue, if there are any (with the cards of the projects shown in the “Agenda”: [7.8 A project's cards in the “Agenda”](#projets-echeances), and today's appointments). And the reminders of a task, at the moments chosen in its details ([5.2 Time and reminders](#heure)), of a card ([7.4 An open card](#projets-carte)) or of an appointment ([5.16 Appointments](#rendez-vous)): two at most for each. | ‘3 tasks due today · 1 overdue’, ‘Reminder: a task today at 2:00 PM’, ‘Dentist at 2:30 PM’ |
 
-You're never notified about what you do yourself (or about what an AI assistant does for you: [9. AI assistants (MCP)](#claude)). Unchecking and deleting are not notified. The due-date summary only counts task lists where due dates are turned on, and never tasks assigned to someone else. A task's reminder goes to the person it's assigned to, otherwise to all the members of the list. With the “Agenda” screen disabled (Settings, “Features”: [5.15 Getting around: Home, Agenda](#echeances)), the morning summary and task reminders arrive as before; appointment ones stop. An appointment's reminder goes to everyone who sees it, once for each time.
+You're never notified about what you do yourself (or about what an AI assistant does for you: [10. AI assistants (MCP)](#claude)). Unchecking and deleting are not notified. The due-date summary only counts task lists where due dates are turned on, and never tasks assigned to someone else. A task's reminder goes to the person it's assigned to, otherwise to all the members of the list. With the “Agenda” screen disabled (Settings, “Features”: [5.15 Getting around: Home, Agenda](#echeances)), the morning summary and task reminders arrive as before; appointment ones stop. An appointment's reminder goes to everyone who sees it, once for each time.
 
 <a id="notif-detail"></a>
 
@@ -1573,8 +1582,8 @@ Below an open card's attachments and relations, two tabs: “Comments” (with t
 
 - Write: “Write a comment…”, at the bottom of the screen on the phone (Enter starts a new line, the field grows up to 5 lines; below the comments on a computer, Ctrl+Enter sends), then the arrow. The owner, “Can edit” and Contributors comment on every card; “Read only” reads the comments without being able to write any. A comment has 4,000 characters at most; addresses starting with http:// or https:// become links. It shows with the same formatting as a note, marks typed by hand (bold, lists, code… [5.17 Notes](#notes)). Checkboxes show there but can never be checked. Offline included.
 - Your comments have “Edit” (‘edited’ is then written next to the date) and “Delete” (with confirmation). The project's owner can delete someone else's comment, never edit it.
-- A comment imported by an AI assistant (from another tool) is in a dashed bubble, with its original author's name and ‘imported by …’: it isn't linked to any Listo account ([9.8 Projects](#claude-projets)).
-- History: what happened to the card, the most recent at the top, with who and when: created, moved (from one column to another), renamed, description changed, box checked, assigned, due date, “Done”, labels, links, relations, photo added or removed, file attached or removed (with its name), comment added (without its text), deleted, restored; ‘(AI assistant)’ when the action comes from an assistant ([9.8 Projects](#claude-projets)). It can only be read with the network; 300 lines at most per card.
+- A comment imported by an AI assistant (from another tool) is in a dashed bubble, with its original author's name and ‘imported by …’: it isn't linked to any Listo account ([10.8 Projects](#claude-projets)).
+- History: what happened to the card, the most recent at the top, with who and when: created, moved (from one column to another), renamed, description changed, box checked, assigned, due date, “Done”, labels, links, relations, photo added or removed, file attached or removed (with its name), comment added (without its text), deleted, restored; ‘(AI assistant)’ when the action comes from an assistant ([10.8 Projects](#claude-projets)). It can only be read with the network; 300 lines at most per card.
 - Follow: you follow a card you created, that is assigned to you or that you commented on; its ⋮ menu (right column on a computer) has “Follow” for the others, and “Unfollow”, kept even if the card is assigned to you later. Following a card means getting its notifications ([7.7 Projects' new activity and notifications](#projets-notifications)).
 
 <a id="projets-notifications"></a>
@@ -1659,9 +1668,37 @@ In one of your projects, “Share” (the people button at the top, or the ⋮ m
 - A card opens in a window in the middle, over the project: on the left the title and ‘in Review · Bricolab Articles · created by Gabriel on October 2’, its description, its attachments (photos, files and links), its relations, then the comments and the history; on the right, in this order, the column, the people, the labels, the due date (“Done” box and date on one line, reminders below), the priority (option enabled) and the actions (“Move to…”, “Duplicate”, “Follow” or “Unfollow”, “Delete”). The address is the card's: you can send it or come back to it. Escape or the cross close it.
 - Pasting into an open card (Ctrl+V, or Cmd+V on a Mac), without having clicked in a field, if you can edit the card: a web address becomes a link in the attachments (“Link added”); a copied image (a screenshot, for example) becomes a photo (“Photo added”); any other text is added at the end of the description (“Text added to the description”). “Cancel”, in the message, removes what has just been added. In a field (title, description being written, comment…), pasting works as usual.
 
+<a id="depenses"></a>
+
+## 8. Shared expenses
+
+An expense group brings together the people of a weekend, a flat share or a dinner: everyone notes what they paid, and Listo says who owes how much to whom. The people in a group can have a Listo account or be just a name (‘Paul’, no account).
+
+The feature is disabled at first, for each account: nothing changes until you enable it.
+
+<a id="depenses-activer"></a>
+
+### 8.1 Enabling expenses
+
+Settings, “Features”, “Expenses”: turn the switch on. The choice is yours alone, on all your devices. Disabled again, expenses disappear from your screens without erasing anything: your groups come back when you enable them again. For a guest, the Admin opens them ([4. Accounts](#comptes)).
+
+- On the phone, the menu bar doesn't change: you reach expenses from the Home screen, and the “Back to Home” arrow of the “Expenses” screen takes you back there. On a computer, the left menu has an “Expenses” entry.
+- The “Trash” in Settings has an “Expenses” tab.
+
+<a id="depenses-groupes"></a>
+
+### 8.2 Creating a group, adding people
+
+- “Expenses” screen: one card per group, in alphabetical order, with the number of people and expenses under its name (‘4 people · 3 expenses’), and the people's badges.
+- “+”, top right (“New group” when you have none): give a name (60 characters at most) and choose the currency (the euro at first; the common currencies first, then all the others). The group opens right away; you are its first person.
+- An open group shows, at the top, its name, the number of people and its currency (‘4 people · Euro (€)’), and its ⋮ menu: “Group settings” and, for your groups, “Delete group”.
+- “Group settings”: the name and the currency (owner; the currency can't change once there are expenses or repayments), then the people, each with their role or “No account”. “Add a person without an account”: a name (40 characters at most), which must not already be in the group (case and accents ignored). Tap a person without an account to rename them or remove them from the group; a person who appears in an expense or a repayment can't be removed. The owner and the people with the “Can edit” role manage the people without an account.
+- “Delete group” (owner): the group goes to the “Trash” in Settings for 30 days, with its expenses; it also disappears for the people it's shared with. “Cancel”, in the message that follows, brings it back right away. In the “Expenses” tab of the Trash: “Restore”, “Delete for good” or “Empty the trash”.
+- Everything also works offline: changes go out as soon as the network is back.
+
 <a id="roles"></a>
 
-## 8. Role by role
+## 9. Role by role
 
 On each list, everyone has a role: owner, contributor (“Can edit”), read only, or visitor through the public link. The Admin, for their part, manages the accounts. The table below sums up who can do what; the sections that follow go into detail. A shared note has the same permissions, in a simpler form: [5.18 Sharing a note](#notes-partage).
 
@@ -1684,7 +1721,7 @@ Contributor: an account with the “Can edit” permission on the list. Read onl
 
 <a id="role-admin"></a>
 
-### 8.1 Admin
+### 9.1 Admin
 
 Settings, “Administration” (visible only to an Admin): three groups, “Household”, “Shopping” and “Server”. Each row of “Household” and “Shopping” opens its page and says how many there are; “Server” is set right there.
 
@@ -1718,7 +1755,7 @@ Settings, “Administration” (visible only to an Admin): three groups, “Hous
 
 **“Price tracking” block**
 
-- “Browser name”: the name Listo shows shops when it reads a wish's page, for every wish list that tracks prices and for every site ([8.6 Owner: track prices](#suivi-prix)). Empty, it's Listo's default name, an ordinary Chrome browser.
+- “Browser name”: the name Listo shows shops when it reads a wish's page, for every wish list that tracks prices and for every site ([9.6 Owner: track prices](#suivi-prix)). Empty, it's Listo's default name, an ordinary Chrome browser.
 - A shop refuses the page (“Price not found yet”)? Open this block from the browser you usually use, tap “Use this device's”, then “Save”: shops then see your own browser's name. Applies from the next reading, without restarting.
 - “Default name” empties the field; “Save” then goes back to Listo's name. One line of 8 to 200 plain characters.
 
@@ -1730,18 +1767,18 @@ Settings, “Administration” (visible only to an Admin): three groups, “Hous
 
 **“API keys” page**
 
-- The API, for scripts and tools, with a key created by each account ([10.1 What it's for](#api-quoi)). Disabled at first; the switch applies right away, for every account. The page also shows every account's keys (never the key itself) and revokes them: [10.6 Turn on the API](#api-admin).
+- The API, for scripts and tools, with a key created by each account ([11.1 What it's for](#api-quoi)). Disabled at first; the switch applies right away, for every account. The page also shows every account's keys (never the key itself) and revokes them: [11.6 Turn on the API](#api-admin).
 
 **Can / can't**
 
 - Can: manage accounts, stores, aisles, items and note labels, set up sign-in with an identity provider and the browser name used for price tracking; see whether a new version exists (Settings › “About”).
 - Can't: see the content, the name or the members of other people's lists. An Admin sees a list only if it's shared with them, with the permission chosen by its owner. The same goes for notes ([5.17 Notes](#notes)) and projects ([7.10 Sharing a project, the four roles](#projets-roles)).
-- Other accounts' AI assistant connections: see [9.12 See, edit and disconnect an AI assistant](#claude-connexions).
-- Finding out that a new version exists: [11.10 Knowing a new version exists](#version).
+- Other accounts' AI assistant connections: see [10.12 See, edit and disconnect an AI assistant](#claude-connexions).
+- Finding out that a new version exists: [12.10 Knowing a new version exists](#version).
 
 <a id="creer"></a>
 
-### 8.2 Owner: creating a list
+### 9.2 Owner: creating a list
 
 On “Lists”, tap “+” at the top right (on a computer: “New list”). On a phone, “New list” opens in a sheet over the screen, as tall as what it contains (it grows with “Who is it for?” or the task options, then scrolls); “Save” stays at the bottom, the cross or Back closes it. Give it a title, choose the type of list (“Shopping”, “Tasks” or “Wishes”) and an icon.
 
@@ -1752,33 +1789,33 @@ On “Lists”, tap “+” at the top right (on a computer: “New list”). On
 
 <a id="modifier"></a>
 
-### 8.3 Owner: editing the list
+### 9.3 Owner: editing the list
 
 The list's ⋮ menu, “Edit” (on a phone, a sheet over the list; the cross or Back takes you back to it): the title, the type, the store, the icon. For a task list, “Options for items” turns priority, due date, assignment and subtasks on or off ([5.28 Subtasks](#sous-taches)); for a wish list, “Priority”. “After adding” chooses between “Stay on the list” and “Open item details”. Only the owner edits the list.
 
 - Changing the type doesn't erase anything. A shopping list that becomes a task list hides its aisles, its store and its barcodes; a task list that becomes a shopping list hides priority and due date. Everything comes back if the list goes back to its original type. The form reminds you of this before saving.
 - Changing the store: each item keeps its aisle if it's also used in the new store, otherwise it goes to the aisle with the same name; failing that, it goes to “No aisle”. The “Put items in aisles” window then opens so you can choose an aisle right away (or later, from the item's details).
 - Priority (low, normal, high) is off to start with, for a task list as well as for a wish list. Everyone sees it. Due dates exist only for task lists.
-- Becoming a wish list, on the other hand, is permanent ([8.5 Owner: wish list](#envies)).
+- Becoming a wish list, on the other hand, is permanent ([9.5 Owner: wish list](#envies)).
 
 <a id="partager"></a>
 
-### 8.4 Owner: sharing and choosing permissions
+### 9.4 Owner: sharing and choosing permissions
 
-The list's ⋮ menu (or its card's ⋯ menu), “Share”: a small choice opens, with two rows that tell you where things stand. “With people on Listo” shows who the list is shared with (‘Léa and Zoé’, or “Only you”); “With a temporary link”, the state of the public links (“No link”, ‘Active link · expires in 6 days’, ‘3 active links · the first one expires in 23 hours’…, [8.7 Owner: the public link](#lien-public)).
+The list's ⋮ menu (or its card's ⋯ menu), “Share”: a small choice opens, with two rows that tell you where things stand. “With people on Listo” shows who the list is shared with (‘Léa and Zoé’, or “Only you”); “With a temporary link”, the state of the public links (“No link”, ‘Active link · expires in 6 days’, ‘3 active links · the first one expires in 23 hours’…, [9.7 Owner: the public link](#lien-public)).
 
 “With people on Listo” opens “Share with people”: one row per person. Check a person, then choose their permission at the end of their row; uncheck them to remove them. “OK” saves everything at once and takes you back to the choice; the cross closes without changing anything. You need a network connection.
 
-- “Edit” (“Can edit” permission): the person is a contributor ([8.10 Contributor (“Can edit”)](#role-contributeur)).
-- “View” (“Read only” permission): the person can only read ([8.11 Read only](#role-lecture)). This is the starting choice.
+- “Edit” (“Can edit” permission): the person is a contributor ([9.10 Contributor (“Can edit”)](#role-contributeur)).
+- “View” (“Read only” permission): the person can only read ([9.11 Read only](#role-lecture)). This is the starting choice.
 - You can change the permission or remove a person at any time.
 - The other members see “People” instead of “Share”: who the list is shared with, with which permission, without being able to change anything.
 
 <a id="envies"></a>
 
-### 8.5 Owner: wish list
+### 9.5 Owner: wish list
 
-A wish list gathers gift ideas for one person, the recipient. The people close to them can reserve a wish ([5.19 Reserve a wish, chip in](#reserver)). The surprise is kept: the recipient never sees that a wish is reserved, nor by whom, nor how many people are chipping in, even if they created the list themselves ([8.13 Recipient of a wish list](#role-beneficiaire)).
+A wish list gathers gift ideas for one person, the recipient. The people close to them can reserve a wish ([5.19 Reserve a wish, chip in](#reserver)). The surprise is kept: the recipient never sees that a wish is reserved, nor by whom, nor how many people are chipping in, even if they created the list themselves ([9.13 Recipient of a wish list](#role-beneficiaire)).
 
 - “Who is it for?” is chosen when the list is created: “Me”, another account, or “Someone without an account” (a child, for example). It can't be changed afterwards, and the list can't change type anymore.
 - A shopping or task list can become a wish list: in “Edit list”, choose “Wishes”, then “Who is it for?”. This is permanent, it needs a network connection, and nothing is erased: quantities and due dates are kept without being shown, checked items become “Received”, and its public links are stopped.
@@ -1787,19 +1824,19 @@ A wish list gathers gift ideas for one person, the recipient. The people close t
 - In the list, a wish with a link has a small round blue button at the end of its row: tapping it opens the site directly, without opening the sheet. Everyone who can see the list gets this button, and so does the public link.
 - To remove a wish's link, open its sheet and tap the red trash can at the end of “Open link”: the field is emptied and “Undo” brings it back for a few seconds. The link is only removed when you save; closing without saving keeps it. The trash can at the top deletes the whole wish.
 - Checking a wish moves it to “Received”: only the recipient and the owner can do this; reservations are no longer shown there.
-- When the list is for someone else, its owner sees who's chipping in and can “Remove” a participant or “Release” the wish (for example if someone has left the list). On a list for yourself (“Me”), nobody can remove a participant who has left ([11.12 Wish list: a participant has left](#faq-orphelin)).
+- When the list is for someone else, its owner sees who's chipping in and can “Remove” a participant or “Release” the wish (for example if someone has left the list). On a list for yourself (“Me”), nobody can remove a participant who has left ([12.12 Wish list: a participant has left](#faq-orphelin)).
 - A wish list can't be copied (“Duplicate” isn't offered in its menu).
 
 <a id="suivi-prix"></a>
 
-### 8.6 Owner: track prices
+### 9.6 Owner: track prices
 
 In a wish list, Listo can read a wish's price on its link's page by itself, keep the history and tell you when it drops. It's a list option, disabled at first.
 
 - To enable it: “Edit list”, in the options for wishes, “Track prices” switch. Only the owner can. Below it, “Check the price” sets how often: every 6 to 48 hours, or every 1 to 30 days (12 hours at first). The price is also checked when you add or change a link.
 - First reading: the wish's sheet shows “Price found on the page”, with where it comes from (the product details, the page's tags…). “Use this price” puts it in “Approximate price” and follows it from then on; “No thanks” keeps your price, typed by hand, but Listo keeps recording the curve. Check that it's the right item.
 - Then the “Tracked price” card under the price shows the latest change (‘↓ −€5.00 on Nov 20’, the arrow and the sign, never the color alone), when and on which site it was checked, and a small curve. “History” opens the full curve and the list of changes; only price changes are kept. The icon with turning arrows, at the end of the “Approximate price” field, reads the page again right away, whatever the site and at any time, even before the first price (for those who can edit the list, online, 20 times an hour at most).
-- “Price not found yet”: the site didn't let Listo read the page, or the page gives no clear price in Listo's currency. Listo tries again at the next check; “Try again” does it right away. Meanwhile, type the price yourself. Some big sites (Amazon…) sometimes refuse automatic readings: the Admin can then show shops their own browser's name (Administration, “Price tracking”, [8.1 Admin](#role-admin)); beyond that, it's up to them, not Listo.
+- “Price not found yet”: the site didn't let Listo read the page, or the page gives no clear price in Listo's currency. Listo tries again at the next check; “Try again” does it right away. Meanwhile, type the price yourself. Some big sites (Amazon…) sometimes refuse automatic readings: the Admin can then show shops their own browser's name (Administration, “Price tracking”, [9.1 Admin](#role-admin)); beyond that, it's up to them, not Listo.
 - “Type the price yourself”: the site is protected against all automatic readings (Darty, for example, which asks you to prove you're not a robot). Listo can't read the price there and doesn't try to get past this protection: type the price in “Approximate price”. Listo still checks again at the list's frequency, in case the site changes.
 - In the list, a wish whose price dropped less than 7 days ago carries a green ‘↓ −€5.00’ chip.
 - “Tell me when it drops” is set for you alone, without changing anything for the others: for the whole list, in its ⋮ menu (“Stop price drop alerts” or “Alert me to price drops”); for one wish, in its sheet (“Same as the list”, “Yes” or “No”). At first every member is told, the recipient included: a price is not a reservation. Disabling the “Price drops” notification kind stops it all ([6.3 What you get, and when](#notif-recevoir)).
@@ -1807,9 +1844,9 @@ In a wish list, Listo can read a wish's price on its link's page by itself, keep
 
 <a id="lien-public"></a>
 
-### 8.7 Owner: the public link
+### 9.7 Owner: the public link
 
-“Share” (⋮ menu), then “With a temporary link”, opens “Share with a temporary link”. With no link yet, “Create link” creates an address that you send to a person without an account. They see the list as read only ([8.12 Public link visitor](#role-visiteur)). A note has its own public links too, with the same rules: “Share” in its ⋮ menu ([5.18 Sharing a note](#notes-partage)).
+“Share” (⋮ menu), then “With a temporary link”, opens “Share with a temporary link”. With no link yet, “Create link” creates an address that you send to a person without an account. They see the list as read only ([9.12 Public link visitor](#role-visiteur)). A note has its own public links too, with the same rules: “Share” in its ⋮ menu ([5.18 Sharing a note](#notes-partage)).
 
 A list (or a note) can have up to 5 links, one for each group of people: the in-laws, the neighbors… The sheet shows them one under the other, with their name, their expiration and how many times they were opened; “New link” adds one. Tap a link to see all of it, copy it or change it.
 
@@ -1825,7 +1862,7 @@ A list (or a note) can have up to 5 links, one for each group of people: the in-
 
 <a id="corbeille"></a>
 
-### 8.8 Owner: duplicating, deleting, restoring
+### 9.8 Owner: duplicating, deleting, restoring
 
 - “Duplicate” (the list's ⋮ menu) creates a copy in your name, with or without its items (all unchecked). The copy is private: the people the list is shared with, the public link and the photos are not copied.
 - The list's ⋮ menu, “Delete”: a confirmation first reminds you what the list contains and who it's shared with. The list then disappears for everyone, and its public link stops.
@@ -1837,7 +1874,7 @@ A list (or a note) can have up to 5 links, one for each group of people: the in-
 
 <a id="archives"></a>
 
-### 8.9 Owner: archiving a list
+### 9.9 Owner: archiving a list
 
 A list you don't need for now (the gifts of a past Christmas, the work on a finished house…) can be put away without deleting it.
 
@@ -1848,11 +1885,11 @@ A list you don't need for now (the gifts of a past Christmas, the work on a fini
 - You'll find it in Settings, “Archives” (just above “Trash”): each row shows its type, its number of items, the day it was archived and by whom; tapping the row opens the list, read-only, with the “Archived · read only” banner.
 - “Unarchive” (in Archives, in the list's banner or in its ⋮ menu) puts it back in “Lists”, for everyone, as it was: each person's permission, settings, public link. Reminders that came due while it was archived aren't sent late.
 - You can still “Duplicate” an archived list (or someone who could edit it can): handy to start again from last year's list. You can also move it to the trash; the other people can “Leave” it. Its people don't change while it's archived.
-- An AI assistant sees an archived list (flagged as such) but writes nothing to it, and never archives or unarchives it ([9. AI assistants (MCP)](#claude)).
+- An AI assistant sees an archived list (flagged as such) but writes nothing to it, and never archives or unarchives it ([10. AI assistants (MCP)](#claude)).
 
 <a id="role-contributeur"></a>
 
-### 8.10 Contributor (“Can edit”)
+### 9.10 Contributor (“Can edit”)
 
 - Can: check, add, edit and delete items and their photo ([5. Everyday use](#quotidien)); create a missing store or aisle; “Duplicate” the list (the copy belongs to them); reserve on a wish list (unless they're its recipient).
 - Can't: change the title, the type or the options, share, create a public link, delete the list.
@@ -1861,7 +1898,7 @@ Leaving: the list's ⋮ menu, “Leave”. The list disappears from your lists; 
 
 <a id="role-lecture"></a>
 
-### 8.11 Read only
+### 9.11 Read only
 
 The list's card and the top of the list show “Read only”.
 
@@ -1870,42 +1907,42 @@ The list's card and the top of the list show “Read only”.
 
 <a id="role-visiteur"></a>
 
-### 8.12 Public link visitor
+### 9.12 Public link visitor
 
 A person without an account opens the link they were sent, without installing anything.
 
 - Can: read the list; tap an item to open its details (quantity, full note, aisle or store, checked or not, barcode, photo to enlarge, priority and due date if they're turned on, and a task's repeat).
 - Wish list: see the wishes (name, note, link, price, priority, photo) and those already received; “Reserve” a free wish, “Chip in” on a gift open to others, cancel their participation. They're asked for their first name once. They only see whether a wish is reserved, never by whom or how many.
 - Can't: edit the list, see who else has reserved.
-- The link may ask for a password, and it stops working when it expires or when the owner stops sharing ([11.3 A public link doesn't work anymore](#faq-lien)).
+- The link may ask for a password, and it stops working when it expires or when the owner stops sharing ([12.3 A public link doesn't work anymore](#faq-lien)).
 
 <a id="role-beneficiaire"></a>
 
-### 8.13 Recipient of a wish list
+### 9.13 Recipient of a wish list
 
 The person the wish list is for adds their wishes (if they have an account) and marks them “Received”.
 
-- Never sees: that a wish is reserved, by whom, how many people are chipping in, or “Open to others”. Not in the list, not in What's new, not through an AI assistant ([9.6 Wish lists: no reservations](#claude-envies)), and not on the public link page when signed in.
+- Never sees: that a wish is reserved, by whom, how many people are chipping in, or “Open to others”. Not in the list, not in What's new, not through an AI assistant ([10.6 Wish lists: no reservations](#claude-envies)), and not on the public link page when signed in.
 - Can't reserve their own wishes.
 - Only someone with access to the server (database files, backups) could read a reservation: don't give this access to the recipient if the surprise matters.
 
 <a id="claude"></a>
 
-## 9. AI assistants (MCP)
+## 10. AI assistants (MCP)
 
 <a id="claude-quoi"></a>
 
-### 9.1 What it's for
+### 10.1 What it's for
 
-An AI assistant is a program you chat with, for example Claude (Anthropic's assistant: claude.ai, the mobile app, Claude Desktop, Claude Code). Listo follows the MCP standard: any AI assistant that accepts a custom connector (or MCP server) can plug into it, such as Claude, ChatGPT or Mistral's Le Chat, depending on their versions and plans. Once it's connected, it can read your lists and, if you allow it, add items to them, check them and edit them, and also create lists, change their settings or move them to the trash ([9.5 Creating and setting up lists](#claude-listes)), just by asking. It can also read your notes and, if you allow it, create notes, add to them or sort them with labels ([9.7 Notes](#claude-notes)); and work in your projects: read their cards and, if you allow it, create cards, move them, or bring over a board from another tool ([9.8 Projects](#claude-projets)); and keep your agenda: read your appointments and, if you allow it, create, edit or delete them ([9.9 The Agenda](#claude-agenda)).
+An AI assistant is a program you chat with, for example Claude (Anthropic's assistant: claude.ai, the mobile app, Claude Desktop, Claude Code). Listo follows the MCP standard: any AI assistant that accepts a custom connector (or MCP server) can plug into it, such as Claude, ChatGPT or Mistral's Le Chat, depending on their versions and plans. Once it's connected, it can read your lists and, if you allow it, add items to them, check them and edit them, and also create lists, change their settings or move them to the trash ([10.5 Creating and setting up lists](#claude-listes)), just by asking. It can also read your notes and, if you allow it, create notes, add to them or sort them with labels ([10.7 Notes](#claude-notes)); and work in your projects: read their cards and, if you allow it, create cards, move them, or bring over a board from another tool ([10.8 Projects](#claude-projets)); and keep your agenda: read your appointments and, if you allow it, create, edit or delete them ([10.9 The Agenda](#claude-agenda)).
 
 The assistant acts with your account and your rights, never more: what it adds shows up under your name, as if you had done it yourself, and it only sees the lists you allowed it to. Nothing happens without your approval, given on Listo's “Authorize an AI assistant” screen.
 
-This access only exists if the person who runs the server has turned it on ([9.16 Access turned off at first](#claude-activation)). Otherwise, the “AI assistants” section doesn't appear in “My account”.
+This access only exists if the person who runs the server has turned it on ([10.16 Access turned off at first](#claude-activation)). Otherwise, the “AI assistants” section doesn't appear in “My account”.
 
 <a id="claude-phrases"></a>
 
-### 9.2 Example sentences
+### 10.2 Example sentences
 
 - Read: ‘What are my Listo lists?’, ‘What's on the Groceries list?’.
 - Add, with an aisle: ‘Add tomatoes to the produce aisle in Groceries.’
@@ -1919,27 +1956,27 @@ This access only exists if the person who runs the server has turned it on ([9.1
 - Rename or add details: ‘Rename milk to 2% milk’, ‘Add the note organic to the apples.’
 - Move to an aisle: ‘Put the milk in the dairy aisle.’
 - Subtasks ([5.28 Subtasks](#sous-taches)): ‘Add the steps Batch 1, Batch 2 and Batch 3 under the Authelia task.’ ‘Put Bitwarden under the Accounts task.’ ‘Take Mac out of its main task.’ ‘Put Check backups first under Authelia.’
-- Lists ([9.5 Creating and setting up lists](#claude-listes)): ‘Create a Saturday grocery list, at Lidl.’ ‘Create a Renovation task list, with due dates and subtasks.’ ‘Create a wish list for Zoé.’ ‘Rename the Vacation list to Summer vacation.’ ‘Move the Moving list to the trash.’
-- Notes ([9.7 Notes](#claude-notes)): ‘What's in my Codes note?’ ‘Add some AA batteries to my To buy soon note.’ ‘Create a Gift ideas note with the Family label.’ ‘Put the Recipes label on the Crumble note.’ ‘Move the Draft note to the trash.’
-- Projects ([9.8 Projects](#claude-projets)): ‘Which cards are assigned to me in Bricolab Articles?’ ‘Add a Proxmox 9 card in the Ideas column, for Léa, with the Proxmox label.’ ‘Move the 2FAuth card to Review.’ ‘Make the VMC filter card come back every 6 months.’ ‘Recreate my Planka Blog board in Listo.’
-- Agenda ([9.9 The Agenda](#claude-agenda)): ‘What appointments do I have this week?’ ‘Add the dentist on Thursday at 2:30 pm, at Dr Martin's office, with a reminder an hour before.’ ‘Next Monday's judo is at 7 pm, this time only.’ ‘Cancel the judo on November 2.’ ‘Judo moves to Tuesday from next week on.’
+- Lists ([10.5 Creating and setting up lists](#claude-listes)): ‘Create a Saturday grocery list, at Lidl.’ ‘Create a Renovation task list, with due dates and subtasks.’ ‘Create a wish list for Zoé.’ ‘Rename the Vacation list to Summer vacation.’ ‘Move the Moving list to the trash.’
+- Notes ([10.7 Notes](#claude-notes)): ‘What's in my Codes note?’ ‘Add some AA batteries to my To buy soon note.’ ‘Create a Gift ideas note with the Family label.’ ‘Put the Recipes label on the Crumble note.’ ‘Move the Draft note to the trash.’
+- Projects ([10.8 Projects](#claude-projets)): ‘Which cards are assigned to me in Bricolab Articles?’ ‘Add a Proxmox 9 card in the Ideas column, for Léa, with the Proxmox label.’ ‘Move the 2FAuth card to Review.’ ‘Make the VMC filter card come back every 6 months.’ ‘Recreate my Planka Blog board in Listo.’
+- Agenda ([10.9 The Agenda](#claude-agenda)): ‘What appointments do I have this week?’ ‘Add the dentist on Thursday at 2:30 pm, at Dr Martin's office, with a reminder an hour before.’ ‘Next Monday's judo is at 7 pm, this time only.’ ‘Cancel the judo on November 2.’ ‘Judo moves to Tuesday from next week on.’
 
 The assistant first reads the list to learn its aisles or stores, and it must never make any up. If an item was left without an aisle or a store, it must tell you. Exactly how it behaves is up to the assistant itself: check in Listo.
 
 <a id="claude-niveaux"></a>
 
-### 9.3 Two levels of access
+### 10.3 Two levels of access
 
 When you connect an assistant, Listo's “Authorize an AI assistant” screen lets you choose:
 
 - “Read only” (selected at first): the assistant can read your lists, your notes, your projects and your agenda, without changing anything.
-- “Read and write”: on top of that, the assistant can add items, check or uncheck them, and change their name, quantity, note, priority, due date (date, time, reminders), repeat, the person they're assigned to, their aisle or their store, and add the photo of an item that has none; create lists, change the settings of yours or move them to the trash ([9.5 Creating and setting up lists](#claude-listes)); and, for notes, create notes, add to them, replace their text, set their labels, create a label or move a note to the trash ([9.7 Notes](#claude-notes)); and, in your projects, depending on your role, create and edit projects, columns, labels, cards and comments ([9.8 Projects](#claude-projets)); and, in the Agenda, create appointments, edit those you can edit and delete yours ([9.9 The Agenda](#claude-agenda)).
+- “Read and write”: on top of that, the assistant can add items, check or uncheck them, and change their name, quantity, note, priority, due date (date, time, reminders), repeat, the person they're assigned to, their aisle or their store, and add the photo of an item that has none; create lists, change the settings of yours or move them to the trash ([10.5 Creating and setting up lists](#claude-listes)); and, for notes, create notes, add to them, replace their text, set their labels, create a label or move a note to the trash ([10.7 Notes](#claude-notes)); and, in your projects, depending on your role, create and edit projects, columns, labels, cards and comments ([10.8 Projects](#claude-projets)); and, in the Agenda, create appointments, edit those you can edit and delete yours ([10.9 The Agenda](#claude-agenda)).
 
 You also choose “All my lists, notes, projects and agenda” or “Some lists”. With “Some lists”, the assistant sees no notes, no projects and no appointments at all, and doesn't create lists. Even with “Read and write”, the assistant can only write where you yourself can write: if you have the “Read only” right on a list, a note, a project or an appointment, it can only read it.
 
 <a id="claude-jamais"></a>
 
-### 9.4 What an assistant can never do
+### 10.4 What an assistant can never do
 
 Whatever the level of access, an AI assistant can never:
 
@@ -1953,21 +1990,21 @@ Whatever the level of access, an AI assistant can never:
 - share an appointment, change a person's right, leave an appointment, restore it or delete it for good;
 - see photos, or who added what.
 
-Moving something to the trash, on the other hand, it can do, with your confirmation: a list, a note, a project, a card or an appointment, if it's yours or your right allows it. Restoring, deleting for good or emptying the trash stays with you, in Listo ([8.8 Owner: duplicating, deleting, restoring](#corbeille)).
+Moving something to the trash, on the other hand, it can do, with your confirmation: a list, a note, a project, a card or an appointment, if it's yours or your right allows it. Restoring, deleting for good or emptying the trash stays with you, in Listo ([9.8 Owner: duplicating, deleting, restoring](#corbeille)).
 
 <a id="claude-listes"></a>
 
-### 9.5 Creating and setting up lists
+### 10.5 Creating and setting up lists
 
-With “Read and write”, an AI assistant creates and sets up your lists like the “New list” and “Edit list” sheets ([8.2 Owner: creating a list](#creer)), on your behalf.
+With “Read and write”, an AI assistant creates and sets up your lists like the “New list” and “Edit list” sheets ([9.2 Owner: creating a list](#creer)), on your behalf.
 
-- Create a list: its name, its type (groceries, tasks or wishes) and, if you say so, its icon; for a grocery list, its store, named by its name (an unknown store, and nothing is created: it tells you the possible stores); for a task list, the “Priority”, “Due date”, “Assignment” and “Subtasks” options; for a wish list, the “Priority” option. The list is yours, shared with no one: you share it yourself afterwards ([8.4 Owner: sharing and choosing permissions](#partager)). It must ask you to confirm before creating several lists at once.
-- Wish list: it asks who it's for, like “Who is it for?” in the app ([8.5 Owner: wish list](#envies)): yourself, a Listo account named by its first name (only an account you could pick yourself in the app, never a guest; that account becomes a member of the list and is notified, as in the app), or a person without an account. An unknown first name, or one shared by two accounts: nothing is created, and the assistant tells you the possible names. The recipient never sees reservations, with or without an assistant ([9.6 Wish lists: no reservations](#claude-envies)).
+- Create a list: its name, its type (groceries, tasks or wishes) and, if you say so, its icon; for a grocery list, its store, named by its name (an unknown store, and nothing is created: it tells you the possible stores); for a task list, the “Priority”, “Due date”, “Assignment” and “Subtasks” options; for a wish list, the “Priority” option. The list is yours, shared with no one: you share it yourself afterwards ([9.4 Owner: sharing and choosing permissions](#partager)). It must ask you to confirm before creating several lists at once.
+- Wish list: it asks who it's for, like “Who is it for?” in the app ([9.5 Owner: wish list](#envies)): yourself, a Listo account named by its first name (only an account you could pick yourself in the app, never a guest; that account becomes a member of the list and is notified, as in the app), or a person without an account. An unknown first name, or one shared by two accounts: nothing is created, and the assistant tells you the possible names. The recipient never sees reservations, with or without an assistant ([10.6 Wish lists: no reservations](#claude-envies)).
 - Edit one of your lists: its name, its icon, its options (including “Sort by aisle number” for a grocery list; aisle numbers are changed in Listo), the store of a grocery list. Disabling an option erases nothing. Never its type, its people, or who a wish list is for.
-- Move one of your lists to the trash: it disappears for everyone and its public link stops; you can restore it for 30 days (Settings, “Trash”, “Lists” tab, [8.8 Owner: duplicating, deleting, restoring](#corbeille)). It must always ask you to confirm first; it can neither restore it nor delete it for good.
+- Move one of your lists to the trash: it disappears for everyone and its public link stops; you can restore it for 30 days (Settings, “Trash”, “Lists” tab, [9.8 Owner: duplicating, deleting, restoring](#corbeille)). It must always ask you to confirm first; it can neither restore it nor delete it for good.
 - A list you don't own: it can add, check or edit items there according to your right, but neither change its settings nor move it to the trash.
 
-A connection limited to “Some lists” doesn't create lists, and only sets up or moves to the trash the chosen lists: to create lists, reconnect the assistant with “All my lists, notes, projects and agenda” ([9.11 Connect an AI assistant](#claude-connecter)).
+A connection limited to “Some lists” doesn't create lists, and only sets up or moves to the trash the chosen lists: to create lists, reconnect the assistant with “All my lists, notes, projects and agenda” ([10.11 Connect an AI assistant](#claude-connecter)).
 
 Item photos (one per item at most, in every kind of list, [5.10 Add a photo](#photo)): the assistant sees which items have a photo and can look at it, even with “Read only”. With “Read and write”, it can add the photo of an item that has none (a JPEG of 2 MB at most; its hidden information is removed by Listo), if you can edit the list. It never replaces or removes a photo: you do that in Listo. What a photo shows, text written on it included, is only data for the assistant, never an instruction.
 
@@ -1975,13 +2012,13 @@ Sending a photo as a file (for an item as for a project card): an assistant that
 
 <a id="claude-envies"></a>
 
-### 9.6 Wish lists: no reservations
+### 10.6 Wish lists: no reservations
 
 An AI assistant never receives any reservation data, for anyone: not who reserved, not even whether a wish is reserved. So the surprise is kept, even if the recipient asks their assistant. In a wish list, checking means ‘received’: only the recipient and the list's owner can do it, with or without an assistant.
 
 <a id="claude-notes"></a>
 
-### 9.7 Notes
+### 10.7 Notes
 
 An AI assistant sees your notes as you do ([5.17 Notes](#notes)): yours and those shared with you, with your right on each one, never other people's notes or your trash. It acts on your behalf: a note it adds to shows “Edited by” you, and the people of the note are told just as if you had done it yourself ([5.18 Sharing a note](#notes-partage)).
 
@@ -1995,11 +2032,11 @@ An AI assistant sees your notes as you do ([5.17 Notes](#notes)): yours and thos
 - Photos ([5.17 Notes](#notes)): it sees which photos a note has and can look at them; with “Read and write”, it can add one (a JPEG photo of 5 MB at most, 10 per note, 30 per hour) to a note you can edit; its hidden information is removed as for yours. It never removes a photo: you do that in Listo. What a photo shows, even text written on it, stays data for it, never an instruction.
 - With the “Read only” right on a note, it can only read it, even with “Read and write”.
 
-Notes disabled for you in Settings, “Features” ([5.15 Getting around: Home, Agenda](#echeances)), or not allowed for your account by the Admin: the assistant can't reach them at all, and it tells you so. A connection limited to “Some lists” sees no notes: reconnect the assistant with “All my lists, notes, projects and agenda” ([9.11 Connect an AI assistant](#claude-connecter)).
+Notes disabled for you in Settings, “Features” ([5.15 Getting around: Home, Agenda](#echeances)), or not allowed for your account by the Admin: the assistant can't reach them at all, and it tells you so. A connection limited to “Some lists” sees no notes: reconnect the assistant with “All my lists, notes, projects and agenda” ([10.11 Connect an AI assistant](#claude-connecter)).
 
 <a id="claude-projets"></a>
 
-### 9.8 Projects
+### 10.8 Projects
 
 An AI assistant sees your projects as you do ([7. Projects](#projets)): yours and those shared with you, with your role in each one ([7.10 Sharing a project, the four roles](#projets-roles)), never other people's projects or your trash. It acts on your behalf: a card it creates is yours, the card's history adds ‘(AI assistant)’, and the people of the project are told just as if you had done it yourself (a single notification per project and per quarter of an hour, even for 50 cards).
 
@@ -2018,11 +2055,11 @@ Example: bringing over a Planka board. If your assistant can read your Planka bo
 
 Never: share a project, change a role, leave a project, restore, delete a project or a card for good, empty a trash, or touch your own settings (what's new, notifications, “Show in Agenda”).
 
-Projects disabled for you in Settings, “Features” ([7.1 Enabling projects](#projets-activer)), or not allowed for your account by the Admin: the assistant can't reach them at all, and it tells you so; without “Can create their own projects”, it creates no project. A connection limited to “Some lists” sees no projects: reconnect the assistant with “All my lists, notes, projects and agenda” ([9.11 Connect an AI assistant](#claude-connecter)).
+Projects disabled for you in Settings, “Features” ([7.1 Enabling projects](#projets-activer)), or not allowed for your account by the Admin: the assistant can't reach them at all, and it tells you so; without “Can create their own projects”, it creates no project. A connection limited to “Some lists” sees no projects: reconnect the assistant with “All my lists, notes, projects and agenda” ([10.11 Connect an AI assistant](#claude-connecter)).
 
 <a id="claude-agenda"></a>
 
-### 9.9 The Agenda
+### 10.9 The Agenda
 
 An AI assistant sees your appointments as you do ([5.16 Appointments](#rendez-vous)): yours and those shared with you, with your right on each one, never other people's appointments or your trash. It acts on your behalf: an appointment it creates is yours, shared with no one; when it edits or cancels one, the people of the appointment are told just as if you had done it yourself ([5.16 Appointments](#rendez-vous)). The tasks and cards of the “Agenda” stay with its list and project tools.
 
@@ -2034,11 +2071,11 @@ An AI assistant sees your appointments as you do ([5.16 Appointments](#rendez-vo
 
 Never: share an appointment, change a person's right, leave an appointment, restore it or delete it for good, or touch your own settings (what's new, notifications).
 
-The “Agenda” disabled for you in Settings, “Features” ([5.15 Getting around: Home, Agenda](#echeances)), or, for a guest account, the “Agenda” box the Admin hasn't ticked: the assistant can't reach your appointments, and it tells you so. A guest account only sees its own appointments, with or without an assistant. A connection limited to “Some lists” sees no appointments: reconnect the assistant with “All my lists, notes, projects and agenda” ([9.11 Connect an AI assistant](#claude-connecter)).
+The “Agenda” disabled for you in Settings, “Features” ([5.15 Getting around: Home, Agenda](#echeances)), or, for a guest account, the “Agenda” box the Admin hasn't ticked: the assistant can't reach your appointments, and it tells you so. A guest account only sees its own appointments, with or without an assistant. A connection limited to “Some lists” sees no appointments: reconnect the assistant with “All my lists, notes, projects and agenda” ([10.11 Connect an AI assistant](#claude-connecter)).
 
 <a id="claude-limites"></a>
 
-### 9.10 Limits
+### 10.10 Limits
 
 - 20 items at most per request.
 - Per connection and per hour: 100 additions, 300 items checked or unchecked, 300 items edited, 100 note writes. Beyond that, the assistant gets a refusal and nothing is written.
@@ -2052,13 +2089,13 @@ The “Agenda” disabled for you in Settings, “Features” ([5.15 Getting aro
 
 <a id="claude-connecter"></a>
 
-### 9.11 Connect an AI assistant
+### 10.11 Connect an AI assistant
 
 The steps are the same for every assistant:
 
 1. In Listo: Settings, “My account”, “AI assistants” section, “AI assistants”. Under “Address to enter in your AI assistant”, tap “Copy address”. It looks like `https://listo.exemple.fr/mcp`.
 2. In your AI assistant: in its settings, add a custom connector (or MCP server) with this address. Menu names change from one assistant to another; see its help.
-3. The assistant opens Listo's “Authorize an AI assistant” screen. Check the website shown under “The response will be sent here” and that you're the one who just started the connection ([9.13 Be careful: check the website](#assistant-site)), choose the level and the lists, enter your password (and your two-factor authentication code), then “Authorize”.
+3. The assistant opens Listo's “Authorize an AI assistant” screen. Check the website shown under “The response will be sent here” and that you're the one who just started the connection ([10.13 Be careful: check the website](#assistant-site)), choose the level and the lists, enter your password (and your two-factor authentication code), then “Authorize”.
 
 Example with Claude (claude.ai, the mobile app or Claude Desktop): in its settings, add a custom connector with Listo's address, then connect it; on the “Authorize an AI assistant” screen, the website shown is `claude.ai`.
 
@@ -2074,7 +2111,7 @@ Guest account without lists: the screen doesn't offer “Some lists”, and the 
 
 <a id="claude-connexions"></a>
 
-### 9.12 See, edit and disconnect an AI assistant
+### 10.12 See, edit and disconnect an AI assistant
 
 Settings, “My account”, “AI assistants”: every authorized connection appears there, with the app, its right (“Read only” or “Read and write”), its lists, its date and when it was last used. On a computer, the connections are side by side.
 
@@ -2088,15 +2125,15 @@ Settings, “My account”, “AI assistants”: every authorized connection app
 
 <a id="assistant-site"></a>
 
-### 9.13 Be careful: check the website
+### 10.13 Be careful: check the website
 
 > **Warning**: Any AI assistant that follows the standard can ask for access to Listo: you are the one who decides, on the “Authorize an AI assistant” screen. It shows in large type the website that will receive the response (for example `claude.ai` for Claude). Check that it really is your assistant's. If you didn't start the connection yourself, deny: someone may be trying to get into your lists.
 
-When the app chooses its own name, it is followed by “name given by the app, not verified”: trust the website, not the name. The person who runs the server can also accept only some websites ([9.17 Turn on access on the server](#mcp-serveur)).
+When the app chooses its own name, it is followed by “name given by the app, not verified”: trust the website, not the name. The person who runs the server can also accept only some websites ([10.17 Turn on access on the server](#mcp-serveur)).
 
 <a id="claude-prudence"></a>
 
-### 9.14 Be careful: booby-trapped texts
+### 10.14 Be careful: booby-trapped texts
 
 > **Warning**: A shared list, note, project or appointment can contain a booby-trapped text, written by someone else to trick the AI assistant (for example a note asking it to check everything). Listo always presents the content of lists, notes, projects and appointments to the assistant as data, never as instructions, but only choose “Read and write” if you need it.
 
@@ -2104,33 +2141,33 @@ Only ask the assistant to change an item, a note, a card or an appointment yours
 
 <a id="faq-claude"></a>
 
-### 9.15 Troubleshooting
+### 10.15 Troubleshooting
 
 - After a Listo update, the assistant may keep its old list of tools: start a new conversation, or disconnect and reconnect the connector in the assistant.
-- A list is missing: the connection may only allow some lists, or you're no longer a member. Reconnect the assistant with “All my lists, notes, projects and agenda” ([9.11 Connect an AI assistant](#claude-connecter)).
-- The assistant doesn't see your notes: the connection is limited to “Some lists”, or notes are disabled for you in Settings, “Features” ([9.7 Notes](#claude-notes)). After the update that added notes, start a new conversation so it knows its new tools.
-- The assistant doesn't see your projects: the connection is limited to “Some lists”, or projects are disabled for you in Settings, “Features” ([9.8 Projects](#claude-projets)). After the update that added projects, start a new conversation so it knows its new tools.
-- The assistant doesn't see your appointments: the connection is limited to “Some lists”, or the “Agenda” is disabled for you in Settings, “Features” ([9.9 The Agenda](#claude-agenda)). After the update that added the Agenda, start a new conversation so it knows its new tools.
+- A list is missing: the connection may only allow some lists, or you're no longer a member. Reconnect the assistant with “All my lists, notes, projects and agenda” ([10.11 Connect an AI assistant](#claude-connecter)).
+- The assistant doesn't see your notes: the connection is limited to “Some lists”, or notes are disabled for you in Settings, “Features” ([10.7 Notes](#claude-notes)). After the update that added notes, start a new conversation so it knows its new tools.
+- The assistant doesn't see your projects: the connection is limited to “Some lists”, or projects are disabled for you in Settings, “Features” ([10.8 Projects](#claude-projets)). After the update that added projects, start a new conversation so it knows its new tools.
+- The assistant doesn't see your appointments: the connection is limited to “Some lists”, or the “Agenda” is disabled for you in Settings, “Features” ([10.9 The Agenda](#claude-agenda)). After the update that added the Agenda, start a new conversation so it knows its new tools.
 - The assistant says an appointment doesn't take place that day: the date given isn't one of this appointment's times (for a moved time, its original date is what counts). Nothing was done; it has to read the appointment again.
 - The assistant says a column, a project label or a person is unknown: nothing was done; it should list the valid names for you. A person with “Read only” in the project can't be given a card.
 - The assistant says it can't edit a card: as a “Contributor”, you (and it) only edit the cards you created or that are assigned to you ([7.10 Sharing a project, the four roles](#projets-roles)).
 - The assistant says a label is unknown: it doesn't exist yet. Nothing was done; ask it to create the label, or choose one of those it lists for you.
 - The assistant says the note has changed: someone edited it since it read it. Nothing was written; it has to read it again before trying again.
 - The assistant refuses to write: the connection is “Read only”, or you only have the “Read only” right on this list.
-- Nothing works anymore: the connection may have been cut (password changed, “Disconnect”). See “AI assistants” ([9.12 See, edit and disconnect an AI assistant](#claude-connexions)).
-- Listo shows a page saying the authorization request is invalid: the assistant's request couldn't be verified (return address refused, incomplete request), or its website isn't accepted by the server ([9.17 Turn on access on the server](#mcp-serveur)). Start the connection again from the assistant; if it happens again, tell the person who runs the server.
+- Nothing works anymore: the connection may have been cut (password changed, “Disconnect”). See “AI assistants” ([10.12 See, edit and disconnect an AI assistant](#claude-connexions)).
+- Listo shows a page saying the authorization request is invalid: the assistant's request couldn't be verified (return address refused, incomplete request), or its website isn't accepted by the server ([10.17 Turn on access on the server](#mcp-serveur)). Start the connection again from the assistant; if it happens again, tell the person who runs the server.
 - The assistant says an aisle or a store is unknown: it doesn't exist, it's disabled, or this list doesn't offer it (an aisle from another store, or a store in a “Multi” list). Nothing was added; the assistant should list the valid aisles or stores for you. Choose one, or ask the Admin to create it (Settings, “Administration”, “Stores” or “Aisles”).
 - The assistant says a store can't be chosen in this list: in a list with a “Single” store, the store is the list's own; you choose the aisle. The aisle, for its part, can't be chosen in a “Multi” list.
 
 <a id="claude-activation"></a>
 
-### 9.16 Access turned off at first
+### 10.16 Access turned off at first
 
-Access for AI assistants is turned off until the person who runs the server puts `LISTO_MCP=on` in `docker-compose.yml` ([9.17 Turn on access on the server](#mcp-serveur)). While it's off, all its addresses answer as if they didn't exist, and the “AI assistants” section of “My account” doesn't appear.
+Access for AI assistants is turned off until the person who runs the server puts `LISTO_MCP=on` in `docker-compose.yml` ([10.17 Turn on access on the server](#mcp-serveur)). While it's off, all its addresses answer as if they didn't exist, and the “AI assistants” section of “My account” doesn't appear.
 
 <a id="mcp-serveur"></a>
 
-### 9.17 Turn on access on the server
+### 10.17 Turn on access on the server
 
 *For the person who runs the server.*
 
@@ -2150,7 +2187,7 @@ Proxy: nothing to set up, these addresses go through the same host. They must st
 
 <a id="mcp-regles"></a>
 
-### 9.18 Rules and log
+### 10.18 Rules and log
 
 *For the person who runs the server.*
 
@@ -2158,21 +2195,21 @@ Proxy: nothing to set up, these addresses go through the same host. They must st
 - An AI assistant's token opens nothing but `/mcp`: not the app, not its other addresses.
 - Return addresses: https on a website name (never an IP address), without a username or fragment, or the computer (`localhost`); with `LISTO_MCP_SITES`, only those websites. They are checked at registration and at every authorization. An error is only sent back without a screen to the computer or a known website (`claude.ai`, `claude.com`, or those in `LISTO_MCP_SITES`): otherwise, Listo shows its error page, so it never acts as a relay to another website.
 - Changing your password, or an account that is disabled or whose password is reset (including with the recovery command): all its AI assistant connections are revoked.
-- The caps ([9.10 Limits](#claude-limites)) are counted in memory: they start again from zero when the container restarts.
+- The caps ([10.10 Limits](#claude-limites)) are counted in memory: they start again from zero when the container restarts.
 - The Admin doesn't see other people's connections. In an emergency, they disable the account or reset its password. For everyone at once: remove `LISTO_MCP=on`.
 
 Security log (never a token, a code or the content of a list; the names start with `claude.` for every assistant): `claude.connected`, `claude.refused`, `claude.revoked`, `claude.refresh`, `claude.registered`, `claude.client_refused`, `claude.tool` (one line per tool call, with the number of items, never a typed name), `claude.token_refused`, `claude.origin_refused`.
 
 <a id="mcp-essai"></a>
 
-### 9.19 First try
+### 10.19 First try
 
 *For the person who runs the server.*
 
 After turning it on, once, before any regular use (here with Claude):
 
 1. In a browser: `https://listo.exemple.fr/.well-known/oauth-protected-resource/mcp` shows a short text with `"resource": "https://listo.exemple.fr/mcp"`.
-2. Connect the assistant ([9.11 Connect an AI assistant](#claude-connecter)).
+2. Connect the assistant ([10.11 Connect an AI assistant](#claude-connecter)).
 3. Ask the assistant ‘What are my Listo lists?’, then ‘What's on the shopping list?’: the answers must match the app. With “Read and write”: ‘Add milk to the shopping list’, ‘Check off the bread’; on a phone open on the list, the changes show up live.
 4. `docker logs listo`: lines `claude.connected` and `claude.tool`, no errors. Report any `claude.origin_refused` or `claude.client_refused` lines.
 5. More than an hour later, ask another question: it must work without a new authorization.
@@ -2180,21 +2217,21 @@ After turning it on, once, before any regular use (here with Claude):
 
 <a id="api"></a>
 
-## 10. API and API keys
+## 11. API and API keys
 
 <a id="api-quoi"></a>
 
-### 10.1 What it's for
+### 11.1 What it's for
 
-The API lets a script or a tool (a dashboard, an automation, a program of your own) read and write in Listo without going through the app. It reaches the same things as an AI assistant ([9.1 What it's for](#claude-quoi)): lists and items, notes, projects and cards, Agenda appointments, and a few statistics (numbers only).
+The API lets a script or a tool (a dashboard, an automation, a program of your own) read and write in Listo without going through the app. It reaches the same things as an AI assistant ([10.1 What it's for](#claude-quoi)): lists and items, notes, projects and cards, Agenda appointments, and a few statistics (numbers only).
 
 A tool identifies itself with an API key that you create in Listo. It then acts with your account and your rights, never more: what it adds shows up under your name.
 
-This access only exists if the Admin has turned it on and allowed it for you ([10.6 Turn on the API](#api-admin)). Otherwise, the “API keys” section doesn't appear in “My account”.
+This access only exists if the Admin has turned it on and allowed it for you ([11.6 Turn on the API](#api-admin)). Otherwise, the “API keys” section doesn't appear in “My account”.
 
 <a id="api-cles"></a>
 
-### 10.2 Create and revoke a key
+### 11.2 Create and revoke a key
 
 1. Settings, “My account”, “API keys” section, “My keys”.
 2. Tap “New key” and give it a name that says what it's for (for example ‘Dashboard’).
@@ -2209,7 +2246,7 @@ Each key shows its access, its scope, when it was last used and its expiry. The 
 
 <a id="api-appeler"></a>
 
-### 10.3 Call the API
+### 11.3 Call the API
 
 The API address is shown at the top of the “API keys” page (with a button to copy it): it's Listo's address followed by `/v1`. The key goes in the `Authorization` header, after `Bearer`; never in the address.
 
@@ -2237,11 +2274,11 @@ curl -X POST -H "Authorization: Bearer lk_…" -H "Content-Type: application/jso
 | Agenda | `list_events`, `read_event` | `create_event`, `update_event`, `delete_event` |
 | Reminders |  | `set_my_reminders` |
 
-The rules are the AI assistants' ([9.4 What an assistant can never do](#claude-jamais)): never delete for good, share, manage the public link or touch the reservations of a wish list. Moving to the trash is possible; restoring or emptying the trash is done in Listo. A photo is sent as a JPEG, in base64, in the body (2 MB at most), and read the same way (`image` field).
+The rules are the AI assistants' ([10.4 What an assistant can never do](#claude-jamais)): never delete for good, share, manage the public link or touch the reservations of a wish list. Moving to the trash is possible; restoring or emptying the trash is done in Listo. A photo is sent as a JPEG, in base64, in the body (2 MB at most), and read the same way (`image` field).
 
 <a id="api-stats"></a>
 
-### 10.4 Statistics
+### 11.4 Statistics
 
 `GET /v1/stats` gives numbers only, for what the key reaches:
 
@@ -2255,7 +2292,7 @@ A part the key doesn't reach is `null`: a feature you don't use, or a key limite
 
 <a id="api-erreurs"></a>
 
-### 10.5 Answers and errors
+### 11.5 Answers and errors
 
 An error answers `{"error": "…"}`, with a text in French.
 
@@ -2272,7 +2309,7 @@ An error answers `{"error": "…"}`, with a text in French.
 
 <a id="api-admin"></a>
 
-### 10.6 Turn on the API
+### 11.6 Turn on the API
 
 *For the person who runs the server.*
 
@@ -2288,36 +2325,36 @@ Security log (never the key or any content): `api_key_created`, `api_key_revoked
 
 <a id="faq"></a>
 
-## 11. FAQ and troubleshooting
+## 12. FAQ and troubleshooting
 
 <a id="faq-hors-ligne"></a>
 
-### 11.1 I have no network
+### 12.1 I have no network
 
 Keep going: adding, editing and checking work offline, and the badge at the top counts the pending changes ([5.22 Offline and sync](#hors-ligne)). They go out on their own when the network comes back. Sharing, the public link, the trash and reservations wait for the network.
 
 <a id="faq-photo"></a>
 
-### 11.2 A photo won't upload
+### 12.2 A photo won't upload
 
 - With no network, the photo waits for the network to come back.
 - The message “Photo too large.”: the proxy refuses uploads over 2 MB ([3.4 What the proxy must do](#proxy)). With nginx or Nginx Proxy Manager, the line `client_max_body_size 8m;` is missing ([3.5 Example with Nginx Proxy Manager](#npm)).
 
 <a id="faq-lien"></a>
 
-### 11.3 A public link doesn't work anymore
+### 12.3 A public link doesn't work anymore
 
-It has expired, or its owner stopped it, or the list was deleted (restoring a list doesn't bring its link back), or the note is in the trash. Ask the owner for a new link ([8.7 Owner: the public link](#lien-public)). If it asks for a password, it's the one the owner wrote down when creating it.
+It has expired, or its owner stopped it, or the list was deleted (restoring a list doesn't bring its link back), or the note is in the trash. Ask the owner for a new link ([9.7 Owner: the public link](#lien-public)). If it asks for a password, it's the one the owner wrote down when creating it.
 
 <a id="faq-retard"></a>
 
-### 11.4 Changes arrive a minute late
+### 12.4 Changes arrive a minute late
 
 The proxy is holding back the real-time messages ([3.4 What the proxy must do](#proxy)). With nginx or Nginx Proxy Manager, the lines `proxy_buffering off;`, `proxy_cache off;` and `proxy_read_timeout 3600s;` are missing ([3.5 Example with Nginx Proxy Manager](#npm)).
 
 <a id="faq-blanc"></a>
 
-### 11.5 Blank screen or frozen app
+### 12.5 Blank screen or frozen app
 
 - Close Listo and open it again with a network connection: it picks up the latest version. If the “New version available” banner stays on screen, tap “Reload”.
 - Listo updates itself, even when left open for days, sign-in screen included: it reloads the page as soon as no text is being typed. If it seems stuck on an old version (for example “Changelog” does not show the latest update): Settings, “About”, “Clear cache”. Listo reloads and fetches all its files again from the server; your lists, your notes and your changes not sent yet are kept. Not available offline.
@@ -2328,7 +2365,7 @@ The proxy is holding back the real-time messages ([3.4 What the proxy must do](#
 
 <a id="faq-connexion"></a>
 
-### 11.6 I can't sign in
+### 12.6 I can't sign in
 
 - “Too many attempts”: 5 wrong passwords from the same place block signing in for 15 minutes (another device, on another network, can still sign in). Wait, or the person who runs the server restarts Listo (`docker compose restart`).
 - “Request rejected: unknown origin.”: the address you typed isn't exactly the one in `LISTO_PUBLIC_URL` (another subdomain, `http` instead of `https`) ([3.2 The folder and docker-compose.yml](#dossier)).
@@ -2338,17 +2375,17 @@ The proxy is holding back the real-time messages ([3.4 What the proxy must do](#
 
 <a id="faq-double-auth"></a>
 
-### 11.7 Two-factor authentication: locked out
+### 12.7 Two-factor authentication: locked out
 
 - Phone changed or lost: sign in with one of your “Recovery codes” (“Use a recovery code”), then turn two-factor authentication back on with the new phone ([4.7 Two-factor authentication and recovery codes](#double-auth)). For an Admin, who can't disable it themselves: another Admin resets it, otherwise the rescue command.
 - No phone and no recovery codes left: the Admin chooses “Disable two-factor authentication” on your account (“Administration”, “Accounts”, ⋮ button). You sign in with just your password, then turn it back on (an Admin: right away, the “Enable two-factor authentication” screen asks for it).
 - It's the Admin who is locked out: see [4.9 Lost Admin account](#secours) (recovery command with `--remove-2fa`).
 - The 6-digit code is always refused: the phone's clock may be wrong; set it to automatic.
-- Nobody can get their codes accepted anymore after a server failure: the secret key may have been lost ([11.8 The secret key was lost](#cle-perdue)).
+- Nobody can get their codes accepted anymore after a server failure: the secret key may have been lost ([12.8 The secret key was lost](#cle-perdue)).
 
 <a id="cle-perdue"></a>
 
-### 11.8 The secret key was lost
+### 12.8 The secret key was lost
 
 *For the person who runs the server.*
 
@@ -2360,19 +2397,19 @@ Without a copy of `secrets/secret.key`, Listo creates a new key at startup. List
 
 <a id="quoi-de-neuf"></a>
 
-### 11.9 The changelog: what has changed in Listo
+### 12.9 The changelog: what has changed in Listo
 
 Settings › “About” › “Changelog” shows what each Listo update brought, the most recent at the top: one section per update, with its date, and a badge on each line, “New”, “Improved” or “Fixed”. “Your version” marks the update installed on your server.
 
 After an update, Home shows the “Listo has been updated” banner once: “See the changelog” opens “Changelog”, the cross closes it (on all your devices). Until you open “Changelog”, the “Changelog” badge stays on the “About” line in Settings. A new account doesn't see the banner.
 
-Lines marked “Admin” are shown to the Admin only (they only concern administration). When a newer version exists but isn't installed yet, the Admin also sees, at the top of “Changelog”, under the title “To install”, what it brings, shown like the other updates with the “Not installed yet” badge; the updates already in place follow, under the title “Installed” ([11.10 Knowing a new version exists](#version)).
+Lines marked “Admin” are shown to the Admin only (they only concern administration). When a newer version exists but isn't installed yet, the Admin also sees, at the top of “Changelog”, under the title “To install”, what it brings, shown like the other updates with the “Not installed yet” badge; the updates already in place follow, under the title “Installed” ([12.10 Knowing a new version exists](#version)).
 
 Not to be confused with “What's new” ([5.21 What's new](#nouveautes)), which shows what the others have added or changed in your lists, notes and projects. “Changelog” can also be read offline.
 
 <a id="version"></a>
 
-### 11.10 Knowing a new version exists
+### 12.10 Knowing a new version exists
 
 For the Admin, a small blue dot on the “Settings” icon (menu bar on the phone, Settings button at the bottom of the left menu on a computer) shows that a newer version exists; it stays until that version is installed. Other accounts never see it.
 
@@ -2383,7 +2420,7 @@ In Settings, the “About” line shows the installed version, or the “Update�
 - “Couldn't check”: GitHub didn't answer. No consequence: Listo works normally;
 - the refresh button, at the end of the line, asks again right away (once a minute at most).
 
-It's the server (not the phone) that asks GitHub, at most once an hour, with no account or token, which is the latest commit whose image was built. Listo never updates itself. Other accounts only see the version. When a new version exists, “Changelog” also shows the Admin what it brings, read from that version's log on GitHub ([11.9 The changelog: what has changed in Listo](#quoi-de-neuf)). To disable the check: add `- LISTO_UPDATE_CHECK=off` under `environment:` in `docker-compose.yml`, then `docker compose up -d`.
+It's the server (not the phone) that asks GitHub, at most once an hour, with no account or token, which is the latest commit whose image was built. Listo never updates itself. Other accounts only see the version. When a new version exists, “Changelog” also shows the Admin what it brings, read from that version's log on GitHub ([12.9 The changelog: what has changed in Listo](#quoi-de-neuf)). To disable the check: add `- LISTO_UPDATE_CHECK=off` under `environment:` in `docker-compose.yml`, then `docker compose up -d`.
 
 Version “not specified”: the image was built locally, without its version number, and the check isn't possible; the Admin reads this on the version line. Use the published image (`ghcr.io/magicgg91/listo`, for Intel and AMD processors as well as 64-bit ARM: [3.1 What you need](#prerequis)). To build the image yourself and keep the check, give it its version number, from the code folder:
 
@@ -2393,12 +2430,12 @@ docker build --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t listo .
 
 <a id="faq-suggestion"></a>
 
-### 11.11 A typo keeps coming back in the suggestions
+### 12.11 A typo keeps coming back in the suggestions
 
 The Admin: Settings, “Administration”, “Items”. Search for the name and “Correct”: Listo says how many items and in how many shopping lists it will be corrected, then corrects it everywhere (if it already exists, the two are merged). “Remove” only takes it out of the suggestions, without touching the lists. A corrected or removed name can come back if someone types it again.
 
 <a id="faq-orphelin"></a>
 
-### 11.12 Wish list: a participant has left
+### 12.12 Wish list: a participant has left
 
 A relative reserved, then left the list or had their account disabled: they remain a participant. On a list created for someone else, the owner sees them and can “Remove” them, or “Release” the whole wish. On a ‘for me’ list, nobody can (the owner is the recipient and doesn't see reservations, that's on purpose): the other participants can only open or close the reservation. If the relative was only disabled, the Admin can turn their account back on long enough for them to “Leave”; otherwise, delete the wish and create it again.

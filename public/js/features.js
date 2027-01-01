@@ -91,7 +91,7 @@ export const FEATURE_ROUTES = {
   lists: ['lists', 'list', 'newList', 'editList', 'gifts'],
   notes: ['notes', 'newNote', 'note'],
   projects: ['projects', 'project', 'projectCard', 'projectSettings', 'projectSettingsTab', 'projectTrash'],
-  expenses: ['expenses'],
+  expenses: ['expenses', 'expenseGroup', 'expenseSettings'],
   dictation: [], // une façon d'écrire, aucun écran à elle
 };
 

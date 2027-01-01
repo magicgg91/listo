@@ -47,8 +47,11 @@ export const ROUTES = [
   // onglets) ; #/projets/<id>/reglages/etiquettes, « Étiquettes »
   { name: 'projects', path: '/projets' },
   // Dépenses (cadrage des dépenses à partager, 1er janvier 2027) : l'écran
-  // des groupes (fonction « Dépenses » désactivée : app.js mène au premier écran)
+  // des groupes, un groupe ouvert et ses réglages (fonction « Dépenses »
+  // désactivée : app.js mène au premier écran)
   { name: 'expenses', path: '/depenses' },
+  { name: 'expenseSettings', path: '/depenses/:id/reglages' },
+  { name: 'expenseGroup', path: '/depenses/:id' },
   { name: 'projectSettings', path: '/projets/:id/reglages' },
   { name: 'projectSettingsTab', path: '/projets/:id/reglages/:tab' },
   { name: 'projectTrash', path: '/projets/:id/corbeille' },

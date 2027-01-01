@@ -8,6 +8,21 @@
           "kind": "new",
           "fr": "Dépenses à partager : un groupe par week-end, colocation ou repas, avec ses personnes, même sans compte. À activer dans Réglages › Fonctions.",
           "en": "Shared expenses: one group per weekend, flat share or dinner, with its people, even without an account. Enable it in Settings › Features."
+        },
+        {
+          "kind": "new",
+          "fr": "Chaque dépense se partage en parts égales, en montants ou en parts ; les soldes disent qui doit combien à qui, et « Remboursé » note un virement.",
+          "en": "Each expense is split in equal shares, amounts or parts; the balances say who owes whom, and “Repaid” records a transfer."
+        },
+        {
+          "kind": "new",
+          "fr": "Un groupe se partage comme un projet, ou par un lien public en lecture seule. Il a sa tuile sur l'Accueil, ses nouveautés et ses notifications.",
+          "en": "A group is shared like a project, or by a read-only public link. It has its tile on Home, its news and its notifications."
+        },
+        {
+          "kind": "new",
+          "fr": "Les assistants IA lisent vos groupes et y ajoutent des dépenses ; l'export et l'import de vos données les reprennent.",
+          "en": "AI assistants read your groups and add expenses to them; exporting and importing your data includes them."
         }
       ]
     },

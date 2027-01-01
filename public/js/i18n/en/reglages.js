@@ -148,6 +148,8 @@ export default {
   'reglages.fonctions.notes.detail': 'Free-form texts, to keep for yourself or to share.',
   'reglages.fonctions.projets': 'Projects',
   'reglages.fonctions.projets.detail': 'Boards of cards sorted into columns (ideas, in progress, done…), to share.',
+  'reglages.fonctions.depenses': 'Expenses',
+  'reglages.fonctions.depenses.detail': 'Shared expenses of a group (weekend, flat share, dinner): who owes how much to whom.',
   'reglages.fonctions.saisie': 'Input',
   'reglages.fonctions.dictee': 'Voice dictation',
   'reglages.fonctions.dictee.detail': 'A mic button to dictate in lists and create a quick note. Your voice is transcribed by Apple or Google; Listo only keeps the text.',
@@ -165,6 +167,9 @@ export default {
   'reglages.fonctions.detail.listesNotes': 'Agenda, Lists, Notes',
   'reglages.fonctions.detail.listesProjets': 'Agenda, Lists, Projects',
   'reglages.fonctions.detail.tout': 'Agenda, Lists, Notes, Projects',
+  // “Expenses” offered too: after the others, or alone
+  'reglages.fonctions.detail.avecDepenses': '{features}, Expenses',
+  'reglages.fonctions.detail.depenses': 'Expenses',
 
   // Raccourcis à une touche (ordinateur)
   'reglages.touches.activees': 'Single-key shortcuts enabled',

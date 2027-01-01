@@ -57,6 +57,7 @@ export default {
   'navigation.role.invite': 'Guest',
   // Projects
   'navigation.projets': 'Projects',
+  'navigation.depenses': 'Expenses',
   'navigation.projets.nombre': { one: 'Projects, {count} project', other: 'Projects, {count} projects' },
   'navigation.projets.nombre.nouveautes': { one: 'Projects, {count} project, new activity', other: 'Projects, {count} projects, new activity' },
   'navigation.projets.libelle': 'My projects',

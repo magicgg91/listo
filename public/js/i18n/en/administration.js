@@ -121,6 +121,9 @@ export default {
   'administration.fonctions.projets': 'Projects',
   'administration.fonctions.projets.detail': 'Their projects and those shared with them.',
   'administration.fonctions.projets.detail.invite': 'The projects shared with them.',
+  'administration.fonctions.depenses': 'Expenses',
+  'administration.fonctions.depenses.detail': 'Their shared expense groups and the ones shared with them.',
+  'administration.fonctions.depenses.detail.invite': 'The expense groups shared with them.',
   'administration.fonctions.creer': 'Can create their own projects',
   'administration.fonctions.creer.detail': 'New project, Duplicate project.',
   'administration.fonctions.ia': 'AI assistants',
@@ -150,6 +153,8 @@ export default {
   'administration.acces.notes': 'Notes',
   'administration.acces.projets': 'Projects',
   'administration.acces.aucune': 'no features',
+  // Guest who only has “Expenses”
+  'administration.acces.depenses': 'Expenses',
   'administration.acces.sansNotesProjets': 'no notes or projects',
   'administration.acces.sansNotes': 'no notes',
   'administration.acces.sansProjets': 'no projects',

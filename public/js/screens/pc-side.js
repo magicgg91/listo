@@ -48,7 +48,7 @@ import { LIST_TYPES, TYPE_LABELS, TYPE_ICONS, typeOf, isListType } from '../list
 import { computeSummaries, loadListSort, newsBadge, listCountsByType, notesHaveNews } from '../store.js';
 import { liveNotes } from '../notes.js';
 import { app, onDataChange, openingScreen, shownFeatures, canCreateProjects } from '../app.js';
-import { notesOn, projectsOn } from '../features.js';
+import { notesOn, projectsOn, expensesOn } from '../features.js';
 import { cardCount, projectUnread } from '../project-view.js';
 import { projectsInOrder, openNewProject } from './projects.js';
 import { drawWhenIdle, watchNewDay, watchMinute } from '../ui.js';
@@ -169,7 +169,10 @@ export function createPcSide() {
   const projectsCount = h('span', { class: 'pc-nav__count', 'aria-hidden': 'true' });
   const projectsNews = h('span', { class: 'news-badge news-badge--dot', 'aria-hidden': 'true', hidden: true });
   const projectsLink = fixedLink('projects', 'kanban', t('navigation.projets'), projectsNews, projectsCount);
-  const main = h('div', { class: 'pc-side__main' }, homeLink, deadlinesLink, listsLink, notesLink, projectsLink);
+  // « Dépenses » (cadrage des dépenses à partager, 1er janvier 2027) :
+  // seulement quand la fonction est utilisée (désactivée au départ)
+  const expensesLink = fixedLink('expenses', 'euro', t('navigation.depenses'));
+  const main = h('div', { class: 'pc-side__main' }, homeLink, deadlinesLink, listsLink, notesLink, projectsLink, expensesLink);
 
   // Bouton du bas : « Nouvelle liste », ou « Nouvelle note » sur les écrans
   // des notes (même touche N)
@@ -261,7 +264,12 @@ export function createPcSide() {
     // propres projets » (case de l'Admin, docs/cadrage-comptes.md, étape 2)
     const inBoard = onProjects && BOARD_SCREENS.includes(selected.name);
     newProject.hidden = !onProjects || inBoard || !canCreateProjects();
-    newList.hidden = !listsUsed || onProjects || (notesUsed && NOTE_SCREENS.includes(selected.name));
+    // Dépenses : ni « Nouvelle liste » ni « Nouvelle note »
+    const expensesUsed = expensesOn(app.data.features);
+    expensesLink.hidden = !expensesUsed;
+    markCurrent(expensesLink, selected.name === 'expenses');
+    const onExpenses = expensesUsed && selected.name === 'expenses';
+    newList.hidden = !listsUsed || onProjects || onExpenses || (notesUsed && NOTE_SCREENS.includes(selected.name));
     newNote.hidden = onProjects || !(notesUsed && NOTE_SCREENS.includes(selected.name));
     newNoteRow.hidden = newNote.hidden;
   };

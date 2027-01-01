@@ -49,7 +49,7 @@ const shown = (features, role = 'user', projects = []) => screenFeatures(data(fe
 // --- Règles partagées ---
 
 test('règle : « Échéances » activée au départ, en tête de Réglages › Fonctions, sans case de l\'Admin ; ses écrans', () => {
-  assert.deepEqual(FEATURES, ['deadlines', 'lists', 'notes', 'projects', 'dictation']);
+  assert.deepEqual(FEATURES, ['deadlines', 'lists', 'notes', 'projects', 'expenses', 'dictation']);
   assert.equal(defaultFeatures().deadlines, true);
   assert.deepEqual(PERSONAL_FEATURES, ['deadlines', 'dictation']);
   assert.ok(!PERMISSIONS.includes('deadlines'), 'pas de case « Échéances » dans « Fonctions autorisées »');
@@ -148,7 +148,7 @@ test('bandeau du bas : toutes les combinaisons (Accueil, Échéances, Notes, Pro
   assert.match(tabbar, /name === 'deadlines' \? \[lateBadge, todayBadge\] : name === 'settings' \? updateDot : null/);
   // Invité « projets seulement », Accueil désactivé : deux boutons (la
   // pastille de 16.54 sert déjà là)
-  const guest = shown({ deadlines: true, lists: false, notes: false, projects: true, dictation: false }, 'guest', [{ id: 'p', deadlinesEnabled: false }]);
+  const guest = shown({ deadlines: true, lists: false, notes: false, projects: true, expenses: false, dictation: false }, 'guest', [{ id: 'p', deadlinesEnabled: false }]);
   assert.deepEqual(tabScreens({ enabled: false, start: 'projects' }, guest), ['projects', 'settings']);
 });
 
@@ -174,7 +174,7 @@ test('premier écran : « Échéances » ni proposé ni ouvert quand il est dés
   assert.equal(firstScreen({ enabled: true, start: 'deadlines' }, off), 'home');
   // Invité sans Listes, « Échéances » choisi puis désactivé : le premier
   // écran possible (« Projets »)
-  const guest = shown({ deadlines: false, lists: false, notes: false, projects: true, dictation: false }, 'guest', [{ id: 'p', deadlinesEnabled: true }]);
+  const guest = shown({ deadlines: false, lists: false, notes: false, projects: true, expenses: false, dictation: false }, 'guest', [{ id: 'p', deadlinesEnabled: true }]);
   assert.equal(firstScreen({ enabled: false, start: 'deadlines' }, guest), 'projects');
   // Le routeur mène toute adresse d'un écran non montré au premier écran
   const app = code('public/js/app.js');
@@ -235,8 +235,8 @@ test('copie locale : l\'opération s\'applique hors ligne (mêmes règles), gard
 
 test('migration 52 : colonne deadlines_enabled, 1 pour tous (Admin, Utilisateur, Invité), 0 ou 1 seulement ; rien d\'autre ne change', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 79);
-  assert.equal(schemaVersion(db), 79);
+  assert.equal(MIGRATIONS.length, 80);
+  assert.equal(schemaVersion(db), 80);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.equal(db.prepare('SELECT deadlines_enabled FROM users WHERE id = ?').pluck().get(id), 1);
   for (const bad of [2, -1, null]) assert.throws(() => db.prepare('UPDATE users SET deadlines_enabled = ? WHERE id = ?').run(bad, id), /CHECK|NOT NULL/);
@@ -251,9 +251,9 @@ test('migration 52 : colonne deadlines_enabled, 1 pour tous (Admin, Utilisateur,
   old.close();
   const migrated = openDatabase(file);
   t.after(() => migrated.close());
-  assert.equal(schemaVersion(migrated), 79);
+  assert.equal(schemaVersion(migrated), 80);
   const after = migrated.prepare('SELECT * FROM users ORDER BY id').all();
-  assert.deepEqual(after.map(({ deadlines_enabled, dictation_enabled, agenda_allowed, api_allowed, home_options, changelog_seen, changelog_dismissed, home_layouts, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ deadlines_enabled, dictation_enabled, agenda_allowed, api_allowed, home_options, changelog_seen, changelog_dismissed, home_layouts, expenses_allowed, expenses_enabled, ...rest }) => rest), before);
   assert.deepEqual(after.map((row) => row.deadlines_enabled), [1, 1, 1]);
   // Seul server/features.js lit ou écrit la colonne de la table users
   // (projects.deadlines_enabled, l'option « Échéances » d'un projet,
@@ -309,7 +309,7 @@ test('opération : chacun son seul réglage ; /api/me et la synchronisation le d
   assert.equal(page.status, 200, page.text);
   const described = page.body.users.find((user) => user.id === lea.id);
   assert.equal(described.used.deadlines, undefined);
-  assert.deepEqual(Object.keys(described.used).sort(), ['lists', 'notes', 'projects']);
+  assert.deepEqual(Object.keys(described.used).sort(), ['expenses', 'lists', 'notes', 'projects']);
   // Les assistants IA et le lien public n'en savent rien
   for (const file of ['server/mcp-tools.js', 'server/mcp.js', 'server/mcp-notes.js', 'server/mcp-projects.js', 'server/routes/public.js', 'server/shares.js', 'server/note-shares.js']) {
     assert.doesNotMatch(read(file), /users\.deadlines_enabled|'deadlines_enabled'|features\.deadlines|featuresFor\([^)]*\)\.deadlines|account\.features/, file);
@@ -374,7 +374,8 @@ test('Réglages › Fonctions : la ligne « Échéances » (nom, phrase, interru
   // Aucun curseur mis tout seul : le focus revient seulement à l'interrupteur qui l'avait
   assert.equal((screen.match(/\.focus\(/g) ?? []).length, 1);
   const settings = code('public/js/screens/settings.js');
-  assert.match(settings, /const featuresDetail = \(\) => t\(FEATURE_DETAIL\[offeredFeatures\(allowedNow\(\), app\.user\?\.role\)\.join\(','\)\]\);/);
+  // « Dépenses » (1er janvier 2027) hors de la table : nommée à la suite
+  assert.match(settings, /const others = offered\.filter\(\(name\) => name !== 'expenses'\);\n {2}const base = t\(FEATURE_DETAIL\[others\.join\(','\)\]\);/);
   // Chaque combinaison possible a son texte, dans les deux langues
   const table = settings.slice(settings.indexOf('const FEATURE_DETAIL = {'), settings.indexOf('const featuresDetail'));
   const keys = [...table.matchAll(/'(reglages\.fonctions\.detail[^']*)'/g)].map((m) => m[1]);
@@ -384,7 +385,7 @@ test('Réglages › Fonctions : la ligne « Échéances » (nom, phrase, interru
   for (const role of ['admin', 'user', 'guest']) {
     for (const lists of [true, false]) {
       for (const notes of [true, false]) {
-        for (const projects of [true, false]) combos.add(offeredFeatures(normalizeAllowed({ lists, notes, projects }, role), role).join(','));
+        for (const projects of [true, false]) combos.add(offeredFeatures(normalizeAllowed({ lists, notes, projects }, role), role).filter((name) => name !== 'expenses').join(','));
       }
     }
   }

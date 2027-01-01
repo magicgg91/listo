@@ -17,6 +17,7 @@
 const PARENTS = {
   list: 'lists',
   gifts: 'lists',
+  expenses: 'home',
   note: 'notes',
   newNote: 'notes',
   project: 'projects',

@@ -27,6 +27,7 @@ import comptes from './fr/comptes.js';
 import connexion from './fr/connexion.js';
 import corbeille from './fr/corbeille.js';
 import demarrage from './fr/demarrage.js';
+import depenses from './fr/depenses.js';
 import dictee from './fr/dictee.js';
 import donnees from './fr/donnees.js';
 import echeances from './fr/echeances.js';
@@ -66,6 +67,6 @@ import reseau from './fr/reseau.js';
 import scan from './fr/scan.js';
 import version from './fr/version.js';
 
-export const PARTS = { accueil, agenda, administration, aide, ajout, alertes, allees, annulation, archives, application, autorisation, claude, cles, compte, comptes, connexion, corbeille, demarrage, dictee, donnees, echeances, export: exportData, fenetres, format, formulaire, icones, import: importData, inbox, lienpublic, liens, liste, listes, menu, mots, navigation, notes, notifications, offrir, ops, partage, photo, photos, prix, projets, push, raccourcis, rappels, recherche, reference, references, reglages, regles, repetition, reseau, scan, version };
+export const PARTS = { accueil, agenda, administration, aide, ajout, alertes, allees, annulation, archives, application, autorisation, claude, cles, compte, comptes, connexion, corbeille, demarrage, depenses, dictee, donnees, echeances, export: exportData, fenetres, format, formulaire, icones, import: importData, inbox, lienpublic, liens, liste, listes, menu, mots, navigation, notes, notifications, offrir, ops, partage, photo, photos, prix, projets, push, raccourcis, rappels, recherche, reference, references, reglages, regles, repetition, reseau, scan, version };
 
 export default Object.assign({}, ...Object.values(PARTS));

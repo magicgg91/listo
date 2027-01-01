@@ -1849,6 +1849,21 @@ export const MIGRATIONS = [
       CREATE INDEX aisle_lanes_aisle ON aisle_lanes(aisle_id);
     `);
   },
+
+  // --- Migration 80 : la fonction « Dépenses » (1er janvier 2027) ---
+  // Carte « Dépenses 1/10 : fonction et interrupteur » (cadrage des
+  // dépenses à partager, maquette validée le même jour).
+  // - expenses_enabled : interrupteur « Dépenses » de la personne
+  //   (Réglages › Fonctions), désactivé au départ pour tous les comptes ;
+  // - expenses_allowed : case « Dépenses » de l'Admin (page du compte) :
+  //   1 pour un Admin et un Utilisateur (ignorée pour un Admin), 0 pour un
+  //   invité déjà créé (rien ne change pour lui tant que l'Admin ne l'a pas
+  //   cochée ; un nouvel invité reçoit 0, public/js/access.js).
+  `
+  ALTER TABLE users ADD COLUMN expenses_enabled INTEGER NOT NULL DEFAULT 0 CHECK (expenses_enabled IN (0, 1));
+  ALTER TABLE users ADD COLUMN expenses_allowed INTEGER NOT NULL DEFAULT 1 CHECK (expenses_allowed IN (0, 1));
+  UPDATE users SET expenses_allowed = 0 WHERE guest = 1;
+  `,
 ];
 
 // Migration 78 : la table card_events recréée pour accepter les types

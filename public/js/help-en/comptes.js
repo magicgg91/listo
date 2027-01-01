@@ -57,6 +57,7 @@ export default {
           "“Notes” and “Projects”: for a user, ticked at first; they enable them themselves. For a guest, nothing is ticked at first; a ticked feature (“Lists”, “Notes” or “Projects”) is enabled for them right away, and they can disable it later.",
           "Unticking “Notes” also stops the public links of their notes, and unticking “Lists” those of their lists; the confirmation says so.",
           "“Can create their own projects” (under “Projects”): without it, neither “New project” nor “Duplicate project”; projects shared with them stay usable.",
+          "“Expenses”: ticked at first for a user, who then enables the feature themselves (it is disabled at first); for a guest, nothing is ticked, and the feature is enabled right away when you tick it.",
           "“AI assistants”: without it, the person can't connect an AI assistant ([[claude-connecter]]), and their connections are disconnected right away.",
           "“API keys”: checked at first for a user, not for a guest. Without it, the person can't create a key ([[api-cles]]), and their keys stop working right away (they work again if you check it again).",
           "Note labels are shared by the household: a guest who has notes sees them.",

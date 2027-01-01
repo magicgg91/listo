@@ -32,6 +32,7 @@ import { renderDeadlines } from './screens/deadlines.js';
 import { renderNotes } from './screens/notes.js';
 import { renderNote } from './screens/note.js';
 import { renderProjects } from './screens/projects.js';
+import { renderExpenses } from './screens/expenses.js';
 import { renderProject } from './screens/project.js';
 import { renderProjectCard, openProjectCardPanel } from './screens/project-card.js';
 import { renderProjectSettings } from './screens/project-settings.js';
@@ -1040,6 +1041,8 @@ function show(route) {
     // largeur ; une carte s'ouvre dans une fenêtre par-dessus son projet
     // (qui n'est pas redessiné en la fermant)
     case 'projects': mount((onLeave) => renderProjects(onLeave)); break;
+    // Dépenses (cadrage des dépenses à partager) : l'écran des groupes
+    case 'expenses': mount((onLeave) => renderExpenses(onLeave)); break;
     case 'project':
       if (isDesktop() && mountedOnPc && mountedBoard === params.id) pcSide?.select(route);
       else mount((onLeave) => renderProject(params.id, onLeave), { board: params.id });

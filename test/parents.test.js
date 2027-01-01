@@ -27,6 +27,8 @@ const route = (name, params = {}) => ({ name, params });
 const TABLE = [
   [route('list', { id: 'l1' }), route('lists')],
   [route('gifts'), route('lists')],
+  // Dépenses (1er janvier 2027) : pas de bouton en bas, on y vient par l'Accueil
+  [route('expenses'), route('home')],
   [route('note', { id: 'n1' }), route('notes')],
   [route('newNote'), route('notes')],
   [route('project', { id: 'p1' }), route('projects')],

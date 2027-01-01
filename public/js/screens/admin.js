@@ -190,7 +190,12 @@ const GUEST_ACCESS = {
 const USER_ACCESS = { 'notes,projects': 'administration.acces.sansNotesProjets', notes: 'administration.acces.sansNotes', projects: 'administration.acces.sansProjets' };
 function accessPart(user) {
   if (user.role === 'admin' || !user.allowed) return null;
-  if (user.role === 'guest') return t(GUEST_ACCESS[['lists', 'notes', 'projects'].filter((name) => user.allowed[name]).join(',')]);
+  if (user.role === 'guest') {
+    const key = ['lists', 'notes', 'projects'].filter((name) => user.allowed[name]).join(',');
+    // « Dépenses » seule : nommée (pas « aucune fonction »)
+    if (!key && user.allowed.expenses) return t('administration.acces.depenses');
+    return t(GUEST_ACCESS[key]);
+  }
   const missing = ['notes', 'projects'].filter((name) => !user.allowed[name]).join(',');
   return missing ? t(USER_ACCESS[missing]) : null;
 }
@@ -488,6 +493,7 @@ const PERMISSION_TEXT = {
   notes: { title: 'administration.fonctions.notes', user: 'administration.fonctions.notes.detail', guest: 'administration.fonctions.notes.detail.invite' },
   projects: { title: 'administration.fonctions.projets', user: 'administration.fonctions.projets.detail', guest: 'administration.fonctions.projets.detail.invite' },
   projectsCreate: { title: 'administration.fonctions.creer', user: 'administration.fonctions.creer.detail', guest: 'administration.fonctions.creer.detail' },
+  expenses: { title: 'administration.fonctions.depenses', user: 'administration.fonctions.depenses.detail', guest: 'administration.fonctions.depenses.detail.invite' },
   mcp: { title: 'administration.fonctions.ia', user: 'administration.fonctions.ia.detail', guest: 'administration.fonctions.ia.detail' },
   api: { title: 'administration.fonctions.api', user: 'administration.fonctions.api.detail', guest: 'administration.fonctions.api.detail' },
 };

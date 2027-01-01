@@ -86,16 +86,18 @@ export function roleChangeProblem(from, to) {
 // - notes, projects : Notes, Projets (avec un interrupteur de la personne) ;
 // - projectsCreate : « Peut créer ses propres projets » (permission, sans
 //   interrupteur : « Nouveau projet », « Dupliquer le projet ») ;
+// - expenses : Dépenses (avec un interrupteur de la personne, désactivé au
+//   départ ; migration 80, 1er janvier 2027) ;
 // - mcp : « Assistants IA » (permission, sans interrupteur) ;
 // - agenda : les rendez-vous de l'Agenda (docs/cadrage-agenda.md, étape 2,
 //   migration 55) : invité seulement, comme « Listes ». Cochée, elle
 //   allume aussitôt l'interrupteur « Agenda » de l'invité (deadlines,
 //   features.js). Un Admin et un Utilisateur ont toujours les rendez-vous,
 //   avec leur interrupteur « Agenda ».
-export const PERMISSIONS = ['lists', 'agenda', 'notes', 'projects', 'projectsCreate', 'mcp', 'api'];
+export const PERMISSIONS = ['lists', 'agenda', 'notes', 'projects', 'projectsCreate', 'expenses', 'mcp', 'api'];
 // Celles qui ont aussi l'interrupteur de la personne (Réglages › Fonctions),
 // du même nom (« Agenda » : son interrupteur est « deadlines », AGENDA_SWITCH)
-export const SWITCHED_PERMISSIONS = ['lists', 'notes', 'projects'];
+export const SWITCHED_PERMISSIONS = ['lists', 'notes', 'projects', 'expenses'];
 // Interrupteur allumé quand l'Admin coche « Agenda » pour un invité
 export const AGENDA_SWITCH = 'deadlines';
 // Cases d'un invité seulement (un Admin et un Utilisateur les ont toujours)

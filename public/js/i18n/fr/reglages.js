@@ -150,6 +150,8 @@ export default {
   'reglages.fonctions.notes.detail': 'Des textes libres, à garder pour soi ou à partager.',
   'reglages.fonctions.projets': 'Projets',
   'reglages.fonctions.projets.detail': 'Des tableaux de cartes rangées en colonnes (idées, en cours, fait…), à partager.',
+  'reglages.fonctions.depenses': 'Dépenses',
+  'reglages.fonctions.depenses.detail': 'Les dépenses à partager d\'un groupe (week-end, colocation, repas) : qui doit combien à qui.',
   'reglages.fonctions.saisie': 'Saisie',
   'reglages.fonctions.dictee': 'Dictée vocale',
   'reglages.fonctions.dictee.detail': 'Un bouton micro pour dicter dans les listes et créer une note rapide. Votre voix est transcrite par Apple ou Google ; Listo ne garde que le texte.',
@@ -167,6 +169,9 @@ export default {
   'reglages.fonctions.detail.listesNotes': 'Agenda, Listes, Notes',
   'reglages.fonctions.detail.listesProjets': 'Agenda, Listes, Projets',
   'reglages.fonctions.detail.tout': 'Agenda, Listes, Notes, Projets',
+  // « Dépenses » proposée en plus : à la suite des autres, ou seule
+  'reglages.fonctions.detail.avecDepenses': '{features}, Dépenses',
+  'reglages.fonctions.detail.depenses': 'Dépenses',
 
   // Raccourcis à une touche (ordinateur)
   'reglages.touches.activees': 'Raccourcis à une touche activés',

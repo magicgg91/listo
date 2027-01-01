@@ -47,7 +47,7 @@ const pass = (name) => `MotDePasse-${name}`;
 // --- Règles partagées (public/js/features.js) ---
 
 test('règle : « Dictée vocale » désactivée au départ, groupe « Saisie », sans case de l\'Admin, proposée avec les Listes ou les Notes', () => {
-  assert.deepEqual(FEATURES, ['deadlines', 'lists', 'notes', 'projects', 'dictation']);
+  assert.deepEqual(FEATURES, ['deadlines', 'lists', 'notes', 'projects', 'expenses', 'dictation']);
   assert.equal(defaultFeatures().dictation, false);
   assert.ok(PERSONAL_FEATURES.includes('dictation'));
   assert.ok(!PERMISSIONS.includes('dictation'), 'aucune case « Dictée vocale » pour l\'Admin');
@@ -91,8 +91,8 @@ test('règle : « Dictée vocale » désactivée au départ, groupe « Saisie »
 
 test('migration 53 : colonne dictation_enabled, 0 pour tous (désactivée au départ), 0 ou 1 seulement ; rien d\'autre ne change', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 79);
-  assert.equal(schemaVersion(db), 79);
+  assert.equal(MIGRATIONS.length, 80);
+  assert.equal(schemaVersion(db), 80);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.equal(db.prepare('SELECT dictation_enabled FROM users WHERE id = ?').pluck().get(id), 0);
   for (const bad of [2, -1, null]) assert.throws(() => db.prepare('UPDATE users SET dictation_enabled = ? WHERE id = ?').run(bad, id), /CHECK|NOT NULL/);
@@ -107,9 +107,9 @@ test('migration 53 : colonne dictation_enabled, 0 pour tous (désactivée au dé
   old.close();
   const migrated = openDatabase(file);
   t.after(() => migrated.close());
-  assert.equal(schemaVersion(migrated), 79);
+  assert.equal(schemaVersion(migrated), 80);
   const after = migrated.prepare('SELECT * FROM users ORDER BY id').all();
-  assert.deepEqual(after.map(({ dictation_enabled, agenda_allowed, api_allowed, home_options, changelog_seen, changelog_dismissed, home_layouts, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ dictation_enabled, agenda_allowed, api_allowed, home_options, changelog_seen, changelog_dismissed, home_layouts, expenses_allowed, expenses_enabled, ...rest }) => rest), before);
   assert.deepEqual(after.map((row) => row.dictation_enabled), [0, 0, 0]);
   // Seul server/features.js lit ou écrit la colonne
   const serverFiles = fs.readdirSync(path.join(ROOT, 'server'), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => `server/${f}`);
@@ -151,7 +151,7 @@ test('opération en ligne : chacun son seul réglage ; /api/me et la synchronisa
   assert.equal(page.status, 200, page.text);
   const described = page.body.users.find((user) => user.id === f.leaId);
   assert.equal(described.used.dictation, undefined);
-  assert.deepEqual(Object.keys(described.used).sort(), ['lists', 'notes', 'projects']);
+  assert.deepEqual(Object.keys(described.used).sort(), ['expenses', 'lists', 'notes', 'projects']);
   // Ni les assistants IA ni le lien public n'en savent rien
   for (const file of ['server/mcp-tools.js', 'server/mcp.js', 'server/mcp-notes.js', 'server/mcp-projects.js', 'server/routes/public.js', 'server/shares.js', 'server/note-shares.js', 'server/notify.js', 'server/inbox.js']) {
     assert.doesNotMatch(read(file), /dictation|dictee/i, file);

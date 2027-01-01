@@ -62,6 +62,7 @@ export default {
   'navigation.role.invite': 'Invité',
   // Projets (docs/cadrage-projets.md, 3.2 et 3.4)
   'navigation.projets': 'Projets',
+  'navigation.depenses': 'Dépenses',
   'navigation.projets.nombre': { one: 'Projets, {count} projet', other: 'Projets, {count} projets' },
   'navigation.projets.nombre.nouveautes': { one: 'Projets, {count} projet, nouveautés', other: 'Projets, {count} projets, nouveautés' },
   'navigation.projets.libelle': 'Mes projets',

@@ -65,7 +65,7 @@ async function family(t, { mcp = false } = {}) {
 // ensuite, pour qu'il puisse agir tout de suite). allowed : ses fonctions
 // autorisées (étapes 2 et 3) ; ici, par défaut, toutes cochées (allumées
 // aussitôt pour lui, Listes comprises), pour essayer les règles de l'étape 1
-const ALL_ALLOWED = { lists: true, notes: true, projects: true, projectsCreate: true, mcp: true, api: true };
+const ALL_ALLOWED = { lists: true, notes: true, projects: true, projectsCreate: true, expenses: true, mcp: true, api: true };
 async function addGuest(h, name, display, allowed = ALL_ALLOWED) {
   const res = await h.gabriel.post('/api/admin/users', { username: LOGINS[name], displayName: display, role: 'guest', password: pass(name), allowed });
   assert.equal(res.status, 201, res.text);
@@ -130,10 +130,10 @@ test('migration 47 : colonne guest à 0 pour tous, rien d\'autre ne change ; la 
   migrate(db);
   t.after(() => db.close());
   assert.equal(schemaVersion(db), MIGRATIONS.length);
-  assert.equal(MIGRATIONS.length, 79);
+  assert.equal(MIGRATIONS.length, 80);
   const after = db.prepare('SELECT * FROM users ORDER BY id').all();
   // (migrations 47 et 48 : guest, puis les fonctions autorisées, tout à 1)
-  assert.deepEqual(after.map(({ guest, notes_allowed, projects_allowed, projects_create, mcp_allowed, lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, api_allowed, home_options, changelog_seen, changelog_dismissed, home_layouts, ...rest }) => rest), before);
+  assert.deepEqual(after.map(({ guest, notes_allowed, projects_allowed, projects_create, mcp_allowed, lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, api_allowed, home_options, changelog_seen, changelog_dismissed, home_layouts, expenses_allowed, expenses_enabled, ...rest }) => rest), before);
   // (migration 49 : les Listes, lues pour un invité seulement : 1 pour la famille)
   assert.deepEqual(after.map((row) => [row.lists_allowed, row.lists_enabled]), [[1, 1], [1, 1]]);
   assert.deepEqual(after.map((row) => [row.notes_allowed, row.projects_allowed, row.projects_create, row.mcp_allowed]), [[1, 1, 1, 1], [1, 1, 1, 1]]);
@@ -145,7 +145,7 @@ test('migration 47 : colonne guest à 0 pour tous, rien d\'autre ne change ; la 
   assert.throws(() => db.prepare('UPDATE users SET guest = 2 WHERE id = 2').run(), /CHECK/);
   // Relancer les migrations ne refait rien
   migrate(db);
-  assert.equal(schemaVersion(db), 79);
+  assert.equal(schemaVersion(db), 80);
 });
 
 // --- Une seule lecture du rôle ---
@@ -586,7 +586,7 @@ test('changements de rôle : Admin seulement ; Utilisateur ↔ Invité ; jamais 
   assert.equal(h.app.db.prepare('SELECT guest, role FROM users WHERE id = ?').get(h.ids.zoe).guest, 1);
   assert.equal(h.app.db.prepare('SELECT COUNT(*) FROM public_shares WHERE list_id = ? AND revoked_at IS NULL').pluck().get(zlist), 0);
   // Fonctions inchangées : elle garde ses Listes (autorisées, allumées ; étape 3)
-  assert.deepEqual((await h.zoe.get('/api/me')).body.user.features, { deadlines: true, lists: true, notes: true, projects: false, dictation: false });
+  assert.deepEqual((await h.zoe.get('/api/me')).body.user.features, { deadlines: true, lists: true, notes: true, projects: false, expenses: false, dictation: false });
   assert.deepEqual(h.app.db.prepare('SELECT lists_allowed, lists_enabled FROM users WHERE id = ?').get(h.ids.zoe), { lists_allowed: 1, lists_enabled: 1 });
   assert.equal((await h.zoe.get('/api/me')).body.user.role, 'guest');
   // Invité → Admin : jamais directement (route et base)

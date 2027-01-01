@@ -685,6 +685,7 @@ Sur la page d'un compte (Administration › Comptes, bouton ⋮), sous « Rôle 
 - « Notes » et « Projets » : pour un utilisateur, cochées au départ ; il les active lui-même. Pour un invité, rien n'est coché au départ ; une fonction cochée (« Listes », « Notes » ou « Projets ») s'active aussitôt pour lui, et il peut la désactiver ensuite.
 - Décocher « Notes » arrête aussi les liens publics de ses notes, et décocher « Listes » ceux de ses listes ; la confirmation le dit.
 - « Peut créer ses propres projets » (sous « Projets ») : sans elle, ni « Nouveau projet », ni « Dupliquer le projet » ; les projets qu'on lui partage restent utilisables.
+- « Dépenses » : cochée au départ pour un utilisateur, qui active ensuite la fonction lui-même (elle est désactivée au départ) ; pour un invité, rien n'est coché, et la fonction s'active aussitôt quand vous la cochez.
 - « Assistants IA » : sans elle, la personne ne peut pas relier d'assistant IA ([9.11 Connecter un assistant IA](#claude-connecter)), et ses connexions sont déconnectées tout de suite.
 - « Clés d'API » : cochée au départ pour un utilisateur, pas pour un invité. Sans elle, la personne ne peut pas créer de clé ([10.2 Créer et révoquer une clé](#api-cles)), et ses clés cessent de marcher tout de suite (elles remarchent si vous la cochez de nouveau).
 - Les étiquettes des notes sont communes au foyer : un invité qui a les notes les voit.

@@ -143,6 +143,8 @@ test('barre : bouton « Plus » (menu, état ouvert, point bleu lu), panneau aux
     assert.doesNotMatch(css, /\.tabplus__(item|ico|name) \{/, file);
   }
   assert.doesNotMatch(read('public/js/screens/expenses.js'), /goParent|topbar__back/);
+  // « À jour » et la cloche dans l'en-tête du téléphone, comme Notes ou Projets
+  assert.match(read('public/js/screens/expenses.js'), /h\('header', \{ class: 'topbar topbar--plain topbar--status' \},\s*h\('div', \{ class: 'topbar__main' \}, h\('h1', \{ class: 'topbar__title' \}, t\('depenses\.titre'\)\)\),\s*syncPill\(\(\) => refreshData\(\{ full: true \}\), \{ inBar: true \}\),\s*topBell\(onLeave\),/);
   for (const key of ['navigation.plus', 'navigation.plus.point', 'navigation.depenses']) assert.ok(fr[key] && en[key], key);
 });
 

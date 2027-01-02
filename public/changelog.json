@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "version": 307,
+      "date": "2027-01-02",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Dépenses : la fenêtre « Nouvelle dépense » est plus compacte et s'enregistre avec la disquette en haut, sans faire défiler.",
+          "en": "Expenses: the “New expense” window is more compact and saves with the floppy disk at the top, without scrolling."
+        },
+        {
+          "kind": "fix",
+          "fr": "Dépenses : l'écran affiche « À jour » sur le téléphone, comme les autres.",
+          "en": "Expenses: the screen shows “Up to date” on the phone, like the others."
+        }
+      ]
+    },
+    {
       "version": 305,
       "date": "2027-01-02",
       "items": [

@@ -294,6 +294,7 @@ html[data-keyboard] .toast--low { bottom: var(--space-3); }
    remplace. Sans effet ailleurs. */
 @media (forced-colors: active) {
   .input:focus, .addbar__field:focus-within, .searchfield:focus-within { outline: 2px solid Highlight; outline-offset: 1px; }
+  .exp-payer:focus-within { outline: 2px solid Highlight; outline-offset: 1px; }
 }
 /* Titre d'un écran qui reçoit le focus après un changement d'écran (app.js,
    pour les lecteurs d'écran ; marqué data-screen-focus jusqu'à ce qu'il le

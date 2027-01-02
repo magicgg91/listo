@@ -1715,11 +1715,11 @@ Settings, “Features”, “Expenses”: turn the switch on. The choice is your
 
 In an open group, “+” at the top right (on a computer, “New expense” or the N key) opens the “New expense” window. The owner, “Can edit” and “Contributor” add expenses; with “Read only”, you only see them.
 
-- “Title” (100 characters at most), “Amount” in the group's currency (‘184’ or ‘184.50’), “Date” (today at first).
+- “Title” (100 characters at most), “Amount” in the group's currency (‘184’ or ‘184.50’), “Date” (today at first), each written in its field.
 - “Paid by”: you at first, or another person in the group. “Several people”: one amount per person; “Left to split” says what is missing to reach the total.
 - “For whom”, three ways to share. “Equal shares”: everyone is ticked at first; untick the people who are not included. “Amounts”: one amount per person (the current equal shares at first); “Left to split” must come down to zero. “Parts”: a counter per person, 1 at first (‘2 parts’ for someone who counts double; 0: not included).
 - Each person's share shows live on the right. Cents that cannot be split are given one by one, in the order of the people in the group: the calculation gives the same result everywhere, and the shares always add up to the total.
-- “Add expense” is refused, with the reason, while something is missing (a title, an amount, amounts that do not add up to the total).
+- On a phone, the floppy disk at the top, next to the cross, adds the expense (on a computer, “Add expense” at the bottom). It is refused, with the reason, while something is missing (a title, an amount, amounts that do not add up to the total).
 
 The group shows at the top the total of the expenses and your share, then the expenses by day, newest first: the title, who paid (‘Paid by Hugo’), the amount and your share (“not you” when you are not included). Tap an expense to edit or delete it: the owner and “Can edit” for all of them, “Contributor” for the ones they added.
 

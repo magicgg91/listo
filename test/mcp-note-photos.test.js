@@ -118,10 +118,13 @@ test('add_note_photo : droits comme le texte, métadonnées retirées, jamais de
   assert.match(toolError(await (await f.as('lea')).tool('add_note_photo', { note_id: f.noteId, data: b64(Buffer.from('<svg/>')) })), /Rien n'a été écrit/);
   assert.equal(f.photos().length, 3, 'rien de plus');
   assert.equal(fs.readdirSync(f.app.notePhotosDir).length, 3, 'aucun fichier pour un refus');
-  // Pas d'outil pour retirer une photo
-  const names = (await (await f.as('lea')).rpc('tools/list')).body.result.tools.map((tool) => tool.name);
-  assert.ok(names.includes('add_note_photo') && names.includes('read_note_photo'));
-  assert.equal(names.some((name) => /remove_note|delete_note_photo/.test(name)), false);
+  // Retirer une photo (choix du 2 janvier 2027) : droit de modifier la note
+  const [first] = f.photos();
+  assert.match(toolError(await (await f.as('marc')).tool('remove_note_photo', { note_id: f.noteId, photo_id: first.id })), /lecture seule/i);
+  assert.equal(toolError(await (await f.as('paul')).tool('remove_note_photo', { note_id: f.noteId, photo_id: first.id })), NOT_FOUND);
+  assert.equal(data(await (await f.as('lea')).tool('remove_note_photo', { note_id: f.noteId, photo_id: first.id })).status, 'removed');
+  assert.equal(f.photos().length, 2);
+  assert.match(toolError(await (await f.as('lea')).tool('remove_note_photo', { note_id: f.noteId, photo_id: first.id })), /Photo introuvable/);
 });
 
 test('add_note_photo : 10 par note, plafond par heure', async (t) => {

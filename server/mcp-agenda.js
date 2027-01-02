@@ -17,8 +17,8 @@
 //   et la date de la fois visée ; propriétaire et « Peut modifier » ;
 // - delete_event : propriétaire seulement, mêmes portées ; « all » met le
 //   rendez-vous à la corbeille (restaurable 30 jours dans Listo).
-// Jamais : partager, changer un droit, quitter, restaurer, effacer pour de
-// bon, ni toucher aux réglages propres à une personne (sourdines, vu).
+// Jamais : partager, changer un droit, effacer pour de bon. Quitter,
+// restaurer, réglages à soi et import .ics : server/mcp-common.js.
 //
 // Règles :
 // - contrôles dans cet ordre, à chaque appel (comme les projets) : Agenda
@@ -189,7 +189,7 @@ export const AGENDA_TOOLS = [
   {
     name: 'delete_event',
     title: 'Supprimer un rendez-vous',
-    description: `Supprime un rendez-vous de l'Agenda Listo (propriétaire seulement). Sans répétition, ou avec scope all : le rendez-vous entier va à la corbeille ; il disparaît pour toutes ses personnes et son propriétaire peut le restaurer dans Listo pendant ${APPOINTMENT_TRASH_DAYS} jours (Réglages › Corbeille, onglet « Rendez-vous »). scope this : seulement la fois de occurrence_date est annulée. scope following : la série s'arrête la veille de occurrence_date (les fois d'avant restent). occurrence_date est obligatoire avec this et following. Jamais d'effacement définitif. Demandez toujours confirmation à la personne avant. ${EVENT_DELETES_PER_HOUR} suppressions par heure au plus. ${WRITE_NOTE}`,
+    description: `Supprime un rendez-vous de l'Agenda Listo (propriétaire seulement). Sans répétition, ou avec scope all : le rendez-vous entier va à la corbeille ; il disparaît pour toutes ses personnes et son propriétaire peut le restaurer pendant ${APPOINTMENT_TRASH_DAYS} jours (restore_from_trash, ou Réglages › Corbeille, onglet « Rendez-vous », dans Listo). scope this : seulement la fois de occurrence_date est annulée. scope following : la série s'arrête la veille de occurrence_date (les fois d'avant restent). occurrence_date est obligatoire avec this et following. Jamais d'effacement définitif. Demandez toujours confirmation à la personne avant. ${EVENT_DELETES_PER_HOUR} suppressions par heure au plus. ${WRITE_NOTE}`,
     inputSchema: {
       type: 'object',
       properties: { event_id: EVENT_ID_SCHEMA, scope: SCOPE_SCHEMA('de supprimer'), occurrence_date: OCCURRENCE_SCHEMA },

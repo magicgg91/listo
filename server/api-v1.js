@@ -8,7 +8,8 @@
 //
 // Les opérations sont celles des outils du MCP (server/mcp-tools.js), avec
 // les mêmes contrôles et les mêmes interdits (jamais supprimer pour de bon,
-// partager, gérer le lien public ni toucher aux réservations) :
+// partager, gérer le lien public, la sécurité du compte ni l'administration ;
+// une réservation n'est jamais écrite au journal) :
 //   GET  /v1                 les opérations : nom, description, écriture ou
 //                            non, arguments (schéma JSON)
 //   POST /v1/<opération>     corps JSON : les arguments ; réponse : les
@@ -38,6 +39,7 @@ import { emptyState, loadSync } from '../public/js/store.js';
 import { deadlineEntries, entryGroup, countedInDeadlines, agendaAppointments } from '../public/js/deadlines.js';
 import { occurrencesBetween } from '../public/js/appointments.js';
 import { addDays } from '../public/js/format.js';
+import { UNLOGGED_TOOLS } from './mcp-list-actions.js';
 
 export const CALLS_PER_HOUR = 600;
 export const MISSES_PER_HOUR = 60;
@@ -147,7 +149,8 @@ export function apiV1Routes(ctx) {
       if (error instanceof ParamsError) return fail(res, 400, error.message);
       throw error;
     }
-    ctx.audit('api_call', {
+    // Réservations : aucune ligne (server/mcp-list-actions.js)
+    if (!UNLOGGED_TOOLS.has(name)) ctx.audit('api_call', {
       key: req.api.key.id, user: req.api.user.username, tool: name, results: out.count,
       ...out.log, ...(out.error ? { error: true } : {}), duration_ms: Date.now() - started,
     });

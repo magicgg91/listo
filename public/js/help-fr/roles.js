@@ -186,7 +186,7 @@ export default {
           'On la retrouve dans Réglages, « Archives » (juste au-dessus de « Corbeille ») : chaque ligne donne son type, son nombre d\'éléments, le jour où elle a été archivée et par qui ; toucher la ligne ouvre la liste, en lecture seule, avec le bandeau « Archivée · lecture seule ».',
           '« Désarchiver » (dans les Archives, dans le bandeau de la liste ou dans son menu ⋮) la remet dans « Listes », pour tout le monde, telle qu\'elle était : droits de chacun, réglages, lien public. Les rappels passés pendant l\'archivage ne sont pas envoyés en retard.',
           'On peut encore « Dupliquer » une liste archivée (vous, ou une personne qui pouvait la modifier) : pratique pour repartir d\'une liste de l\'an dernier. Vous pouvez aussi la mettre à la corbeille ; les autres personnes peuvent la « Quitter ». Ses personnes ne changent pas tant qu\'elle est archivée.',
-          'Un assistant IA voit une liste archivée (marquée comme telle) mais n\'y écrit rien, et ne l\'archive ni ne la désarchive jamais ([[claude]]).',
+          'Un assistant IA voit une liste archivée (marquée comme telle) mais n\'y écrit rien ; il peut l\'archiver ou la désarchiver pour vous, si vous êtes son propriétaire ([[claude]]).',
         ] },
       ],
     },

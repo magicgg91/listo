@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addUser, login } from './helpers.js';
-import { uuid, PASSWORD, MARIE_PASSWORD, household, connect, claude, data, PROJECT_TOOL_NAMES, AGENDA_TOOL_NAMES, EXPENSE_TOOL_NAMES } from './mcp-helpers.js';
+import { uuid, PASSWORD, MARIE_PASSWORD, household, connect, claude, data, ALL_TOOL_NAMES } from './mcp-helpers.js';
 import { TOOLS, LIST_TOOLS } from '../server/mcp-tools.js';
 import { LIST_ADMIN_TOOLS } from '../server/mcp-lists.js';
 
@@ -51,15 +51,21 @@ test('Claude du bénéficiaire : list_lists et read_list strictement identiques 
   assert.equal(await outputs(), before, 'rien de changé pour Claude au nom du bénéficiaire');
 });
 
-test('Claude du gestionnaire et d\'un proche : jamais de réservation non plus ; aucun outil de réservation', async (t) => {
+test('Claude du gestionnaire et d\'un proche : read_list ne donne jamais les réservations ; seuls reserve_item et cancel_reservation y touchent (2 janvier 2027)', async (t) => {
   const { h, paul, ids } = await setup(t);
   await paul.post(`/api/items/${ids.velo}/reservation`, {});
   const c = claude(h, (await connect(h, h.gabriel, PASSWORD)).access_token);
   const text = JSON.stringify((await c.tool('read_list', { list_id: ids.noel, include_checked: true })).body) + JSON.stringify((await c.tool('list_lists')).body);
   assert.equal(/reserv|réserv|Paul|paul/i.test(text), false);
   // Les outils des notes (24 novembre 2026) et des projets (25 novembre 2026) n'ont rien des réservations non plus
-  assert.deepEqual(TOOLS.map((tool) => tool.name), ['list_lists', 'read_list', 'add_items', 'set_checked', 'update_items', 'create_list', 'update_list', 'trash_list', 'read_item_photo', 'add_item_photo', 'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', 'read_note_photo', 'add_note_photo', ...PROJECT_TOOL_NAMES, ...AGENDA_TOOL_NAMES, ...EXPENSE_TOOL_NAMES, 'start_photo_upload', 'set_my_reminders']);
-  assert.equal(/reserv|réserv|cadeau acheté|gift/i.test(JSON.stringify(TOOLS.slice(LIST_TOOLS.length))), false);
+  assert.deepEqual(TOOLS.map((tool) => tool.name), ALL_TOOL_NAMES);
+  // Réserver et retirer sa réservation (choix du 2 janvier 2027) : les deux
+  // seuls outils qui en parlent, parmi ceux des listes
+  const speaks = TOOLS.filter((tool) => LIST_TOOLS.includes(tool.name) && /réserv/i.test(tool.name + tool.description)).map((tool) => tool.name);
+  assert.deepEqual(speaks, ['read_list', 'reserve_item', 'cancel_reservation']);
+  // (« gifts » : seulement le nom de la tuile « À offrir » de l'Accueil,
+  // update_my_account, qu'on affiche ou qu'on masque)
+  assert.equal(/reserv|réserv|cadeau acheté|gift/i.test(JSON.stringify(TOOLS.slice(LIST_TOOLS.length)).replaceAll('gifts', '')), false);
   // Création et réglages des listes (3 décembre 2026) : rien des
   // réservations ni de « Acheté » (« gift » n'y est que le nom d'une icône)
   assert.equal(/reserv|réserv|acheté|bought/i.test(JSON.stringify(LIST_ADMIN_TOOLS)), false);

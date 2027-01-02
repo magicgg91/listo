@@ -526,7 +526,7 @@ test('résumé du matin et rappels : jamais les tâches d\'un invité sans Liste
 
 // --- Assistants IA ---
 
-test('assistants IA : les dix outils des listes refusés sans Listes (message clair), les autres selon leur fonction ; l\'autorisation ne propose pas « Certaines listes »', async (t) => {
+test('assistants IA : tous les outils des listes refusés sans Listes (message clair), les autres selon leur fonction ; l\'autorisation ne propose pas « Certaines listes »', async (t) => {
   const h = await family(t, { mcp: true });
   await addGuest(h, 'max', 'Max', { lists: true, notes: true, mcp: true });
   const { listId, itemId } = await sharedList(h, ['max']);
@@ -544,6 +544,18 @@ test('assistants IA : les dix outils des listes refusés sans Listes (message cl
     trash_list: { list_id: listId },
     read_item_photo: { list_id: listId, item_id: itemId },
     add_item_photo: { list_id: listId, item_id: itemId, data: 'AAAA' },
+    remove_item_photo: { list_id: listId, item_id: itemId },
+    delete_items: { list_id: listId, item_ids: [itemId] },
+    remove_checked: { list_id: listId },
+    uncheck_all: { list_id: listId },
+    duplicate_list: { list_id: listId, name: 'Copie' },
+    archive_list: { list_id: listId, archived: true },
+    hide_frequent_item: { list_id: listId, name: 'Vis' },
+    set_aisle_numbers: { list_id: listId, lanes: [{ aisle: 'Bazar', lane: 1 }] },
+    check_price: { list_id: listId, item_id: itemId },
+    answer_found_price: { list_id: listId, item_id: itemId, accept: true },
+    reserve_item: { list_id: listId, item_id: itemId },
+    cancel_reservation: { list_id: listId, item_id: itemId },
   };
   assert.deepEqual(Object.keys(args), LIST_TOOLS);
   for (const [state, message] of [['éteintes', MCP_LISTS_OFF], ['non autorisées', MCP_LISTS_NOT_ALLOWED]]) {

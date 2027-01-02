@@ -104,13 +104,30 @@ export const data = (res) => res.body.result.structuredContent;
 export const PROJECT_TOOL_NAMES = [
   'list_projects', 'read_project', 'read_card', 'read_card_photo', 'add_card_photo', 'read_card_file', 'add_card_file', 'remove_card_file', 'create_project', 'update_project', 'trash_project', 'create_columns', 'update_columns',
   'delete_column', 'create_labels', 'update_labels', 'delete_label', 'create_cards', 'update_cards', 'move_cards', 'add_comments', 'delete_cards',
-  'set_relations',
+  'set_relations', 'update_comment', 'delete_comment', 'check_card_task', 'duplicate_card', 'duplicate_project', 'remove_card_photo',
 ];
 
 // Les cinq outils de l'Agenda, dans l'ordre de tools/list (section 11 du
 // cadrage docs/cadrage-agenda.md)
 export const AGENDA_TOOL_NAMES = ['list_events', 'read_event', 'create_event', 'update_event', 'delete_event'];
 
-// Les quatre outils des dépenses à partager, dans l'ordre de tools/list
-// (partie 9 du cadrage des dépenses)
-export const EXPENSE_TOOL_NAMES = ['list_expense_groups', 'read_expense_group', 'add_expense', 'add_repayment'];
+// Les outils des dépenses à partager, dans l'ordre de tools/list : les
+// quatre de la partie 9 du cadrage des dépenses, puis ceux du 2 janvier
+// 2027 (« Assistants IA 1/7 » : modifier, supprimer, groupes, personnes)
+export const EXPENSE_TOOL_NAMES = [
+  'list_expense_groups', 'read_expense_group', 'add_expense', 'add_repayment',
+  'update_expense', 'delete_expense', 'update_repayment', 'delete_repayment', 'create_expense_group', 'update_expense_group', 'trash_expense_group', 'manage_expense_person',
+];
+
+// Tous les outils, dans l'ordre de tools/list (test/mcp.test.js et
+// test/mcp-update.test.js)
+export const LIST_ACTION_NAMES = [
+  'remove_item_photo', 'delete_items', 'remove_checked', 'uncheck_all', 'duplicate_list', 'archive_list', 'hide_frequent_item', 'set_aisle_numbers', 'check_price', 'answer_found_price', 'reserve_item', 'cancel_reservation',
+];
+export const ALL_TOOL_NAMES = [
+  'list_lists', 'read_list', 'add_items', 'set_checked', 'update_items', 'create_list', 'update_list', 'trash_list', 'read_item_photo', 'add_item_photo', ...LIST_ACTION_NAMES,
+  'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', 'read_note_photo', 'add_note_photo', 'check_note_task', 'remove_note_photo',
+  ...PROJECT_TOOL_NAMES, ...AGENDA_TOOL_NAMES, ...EXPENSE_TOOL_NAMES, 'start_photo_upload', 'set_my_reminders',
+  'list_trash', 'restore_from_trash', 'leave_shared', 'set_my_settings', 'import_calendar',
+  'read_inbox', 'mark_inbox_read', 'delete_inbox', 'read_my_account', 'update_my_account',
+];

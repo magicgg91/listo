@@ -41,15 +41,17 @@ export default {
         { table: {
           head: ['Domaine', 'Lire', 'Écrire (clé « Lecture et écriture »)'],
           rows: [
-            ['Listes', '`list_lists`, `read_list`, `read_item_photo`', '`add_items`, `set_checked`, `update_items`, `create_list`, `update_list`, `trash_list`, `add_item_photo`'],
-            ['Notes', '`list_notes`, `read_note`, `read_note_photo`', '`create_note`, `append_to_note`, `replace_note_text`, `set_note_labels`, `create_label`, `delete_note`, `add_note_photo`'],
-            ['Projets', '`list_projects`, `read_project`, `read_card`, `read_card_photo`', '`create_project`, `update_project`, `trash_project`, colonnes, étiquettes, `create_cards`, `update_cards`, `move_cards`, `add_comments`, `delete_cards`, `set_relations`, `add_card_photo`'],
-            ['Agenda', '`list_events`, `read_event`', '`create_event`, `update_event`, `delete_event`'],
-            ['Dépenses', '`list_expense_groups`, `read_expense_group`', '`add_expense`, `add_repayment`'],
+            ['Listes', '`list_lists`, `read_list`, `read_item_photo`', '`add_items`, `set_checked`, `update_items`, `delete_items`, `remove_checked`, `uncheck_all`, `create_list`, `update_list`, `duplicate_list`, `archive_list`, `trash_list`, `hide_frequent_item`, `set_aisle_numbers`, `check_price`, `answer_found_price`, `reserve_item`, `cancel_reservation`, `add_item_photo`, `remove_item_photo`'],
+            ['Notes', '`list_notes`, `read_note`, `read_note_photo`', '`create_note`, `append_to_note`, `replace_note_text`, `check_note_task`, `set_note_labels`, `create_label`, `delete_note`, `add_note_photo`, `remove_note_photo`'],
+            ['Projets', '`list_projects`, `read_project`, `read_card`, `read_card_photo`', '`create_project`, `update_project`, `duplicate_project`, `trash_project`, colonnes, étiquettes, `create_cards`, `update_cards`, `move_cards`, `duplicate_card`, `check_card_task`, `add_comments`, `update_comment`, `delete_comment`, `delete_cards`, `set_relations`, `add_card_photo`, `remove_card_photo`'],
+            ['Agenda', '`list_events`, `read_event`', '`create_event`, `update_event`, `delete_event`, `import_calendar`'],
+            ['Dépenses', '`list_expense_groups`, `read_expense_group`', '`add_expense`, `update_expense`, `delete_expense`, `add_repayment`, `update_repayment`, `delete_repayment`, `create_expense_group`, `update_expense_group`, `trash_expense_group`, `manage_expense_person`'],
             ['Rappels', '', '`set_my_reminders`'],
+            ['Commun', '`list_trash`', '`restore_from_trash`, `leave_shared`, `set_my_settings`'],
+            ['Compte', '`read_inbox`, `read_my_account`', '`mark_inbox_read`, `delete_inbox`, `update_my_account`'],
           ],
         } },
-        'Les règles sont celles des assistants IA ([[claude-jamais]]) : jamais supprimer pour de bon, partager, gérer le lien public ni toucher aux réservations d\'une liste d\'envies. Mettre à la corbeille est possible ; restaurer ou vider la corbeille se fait dans Listo. Une photo s\'envoie en JPEG, en base64, dans le corps (2 Mo au plus) et se lit de même (champ `image`).',
+        'Les règles sont celles des assistants IA ([[claude-jamais]]) : jamais effacer pour de bon, vider la corbeille, partager, gérer un lien public ni toucher à la sécurité du compte. Mettre à la corbeille et restaurer sont possibles ; une réservation n\'est jamais lue, seulement faite ou retirée (`reserve_item`, `cancel_reservation`). Une photo s\'envoie en JPEG, en base64, dans le corps (2 Mo au plus) et se lit de même (champ `image`).',
       ],
     },
     {

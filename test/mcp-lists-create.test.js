@@ -24,6 +24,7 @@ import {
   LIST_ADMIN_TOOLS, LIST_ADMIN_TOOL_NAMES, CREATE_NEEDS_ALL_LISTS, BENEFICIARY_REQUIRED, BENEFICIARY_ONLY_WISHES,
   LISTS_CREATED_PER_HOUR, LIST_UPDATES_PER_HOUR, LISTS_TRASHED_PER_HOUR,
 } from '../server/mcp-lists.js';
+import { LIST_ACTION_TOOL_NAMES } from '../server/mcp-list-actions.js';
 import { INSTRUCTIONS } from '../server/mcp.js';
 
 const OWNER_ONLY = 'Seul le propriétaire de la liste peut faire cela.';
@@ -97,7 +98,9 @@ test('outils : create_list, update_list, trash_list juste après update_items ; 
   assert.deepEqual(LIST_ADMIN_TOOL_NAMES, ['create_list', 'update_list', 'trash_list']);
   assert.deepEqual(LIST_TOOLS.slice(5, 8), LIST_ADMIN_TOOL_NAMES);
   // Puis les photos des éléments (server/mcp-item-photos.js, 8 décembre 2026)
-  assert.deepEqual(LIST_TOOLS.slice(8), ['read_item_photo', 'add_item_photo']);
+  assert.deepEqual(LIST_TOOLS.slice(8, 11), ['read_item_photo', 'add_item_photo', 'remove_item_photo']);
+  // Puis les actions sur les listes (server/mcp-list-actions.js, 2 janvier 2027)
+  assert.deepEqual(LIST_TOOLS.slice(11), LIST_ACTION_TOOL_NAMES);
   for (const tool of LIST_ADMIN_TOOLS) {
     assert.equal(tool.annotations.readOnlyHint, false, tool.name);
     assert.equal(tool.annotations.destructiveHint, tool.name === 'trash_list', tool.name);
@@ -110,11 +113,11 @@ test('outils : create_list, update_list, trash_list juste après update_items ; 
   assert.equal('type' in byName.update_list.inputSchema.properties, false);
   assert.equal('for_account' in byName.update_list.inputSchema.properties, false);
   assert.match(byName.trash_list.description, /Demandez toujours confirmation à la personne avant/);
-  assert.match(byName.trash_list.description, /Jamais d'effacement définitif, de restauration ni de corbeille vidée par un assistant/);
+  assert.match(byName.trash_list.description, /ou restore_from_trash\. Jamais d'effacement définitif ni de corbeille vidée par un assistant/);
   assert.match(byName.create_list.description, /Demandez confirmation avant de créer plus d'une liste à la fois/);
   // Consignes du serveur
   assert.doesNotMatch(INSTRUCTIONS, /créer, renommer, supprimer ou partager une liste/);
-  assert.match(INSTRUCTIONS, /mettre à la corbeille, oui \(avec confirmation de la personne\) ; jamais restaurer, supprimer définitivement ni vider la corbeille/);
+  assert.match(INSTRUCTIONS, /mettre à la corbeille, oui \(avec confirmation de la personne\) ; list_trash la lit et restore_from_trash restaure ; jamais supprimer définitivement ni vider la corbeille/);
   assert.match(INSTRUCTIONS, /Demandez confirmation avant de créer plus d'une liste à la fois, et toujours avant trash_list\. Le partage d'une liste se fait seulement dans Listo/);
   assert.match(INSTRUCTIONS, /Lists can be created \(create_list\), edited by their owner \(update_list\) and moved to the trash by their owner \(trash_list, ask first\)/);
 });

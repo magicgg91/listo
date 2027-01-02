@@ -49,7 +49,7 @@ export const PHOTO_UPLOAD_TOOLS = [
   {
     name: 'start_photo_upload',
     title: 'Préparer l\'envoi d\'une photo',
-    description: `Prépare l'envoi d'une photo par fichier, sans la recopier en base64 : à préférer à add_card_photo, add_note_photo et add_item_photo quand vous pouvez envoyer un fichier (par exemple avec curl). Donnez card_id (une carte d'un projet), OU note_id (une note), OU list_id et item_id (un élément de liste qui n'a pas encore de photo). Mêmes contrôles et mêmes limites que add_card_photo, add_note_photo et add_item_photo. La réponse donne upload.url, upload.headers (dont le jeton, dans Authorization) et upload.max_bytes ; envoyez ensuite le fichier JPEG tel quel, comme corps d'une requête PUT à cette adresse, avec ces en-têtes (exemple dans upload.example). Le jeton sert une seule fois et expire après ${UPLOAD_TTL_MS / 60000} minutes ; ne le montrez pas à la personne. JPEG seulement : convertissez d'abord une autre image (une capture PNG, par exemple). La réponse de l'envoi est du JSON : photo (réussite) ou error (rien n'a été écrit). Exige une connexion « Lecture et écriture ».`,
+    description: `Prépare l'envoi d'une photo par fichier, sans la recopier en base64 : à préférer à add_card_photo, add_note_photo et add_item_photo quand vous pouvez envoyer un fichier (par exemple avec curl). Donnez card_id (une carte d'un projet), OU note_id (une note), OU list_id et item_id (un élément de liste ; s'il a déjà une photo, replace: true la remplace). Mêmes contrôles et mêmes limites que add_card_photo, add_note_photo et add_item_photo. La réponse donne upload.url, upload.headers (dont le jeton, dans Authorization) et upload.max_bytes ; envoyez ensuite le fichier JPEG tel quel, comme corps d'une requête PUT à cette adresse, avec ces en-têtes (exemple dans upload.example). Le jeton sert une seule fois et expire après ${UPLOAD_TTL_MS / 60000} minutes ; ne le montrez pas à la personne. JPEG seulement : convertissez d'abord une autre image (une capture PNG, par exemple). La réponse de l'envoi est du JSON : photo (réussite) ou error (rien n'a été écrit). Exige une connexion « Lecture et écriture ».`,
     inputSchema: {
       type: 'object',
       properties: {
@@ -57,6 +57,7 @@ export const PHOTO_UPLOAD_TOOLS = [
         note_id: { type: 'string', description: 'Identifiant de la note (donné par list_notes).' },
         list_id: { type: 'string', description: 'Identifiant de la liste (donné par list_lists), avec item_id.' },
         item_id: { type: 'string', description: 'Identifiant de l\'élément (donné par read_list), avec list_id.' },
+        replace: { type: 'boolean', description: 'Élément qui a déjà une photo : true la remplace.' },
       },
       additionalProperties: false,
     },
@@ -87,7 +88,8 @@ export function createPhotoUploads(ctx, { ParamsError, cards, notes, items, list
     }
     if (typeof args.list_id !== 'string' || !args.list_id) throw new ParamsError('list_id : texte attendu.');
     if (typeof args.item_id !== 'string' || !args.item_id) throw new ParamsError('item_id : texte attendu.');
-    return { kind: 'item', listId: args.list_id, itemId: args.item_id };
+    if (args.replace !== undefined && typeof args.replace !== 'boolean') throw new ParamsError('replace : vrai ou faux attendu.');
+    return { kind: 'item', listId: args.list_id, itemId: args.item_id, replace: args.replace === true };
   }
 
   // Les contrôles de l'outil de base, sans fichier ; { error } ou { data }
@@ -96,7 +98,7 @@ export function createPhotoUploads(ctx, { ParamsError, cards, notes, items, list
     if (target.kind === 'note') return notes.target(access, target.noteId);
     const refusal = listsRefusalText(access.user.id);
     if (refusal) return { error: refusal };
-    return items.target(access, { list_id: target.listId, item_id: target.itemId });
+    return items.target(access, { list_id: target.listId, item_id: target.itemId, replace: target.replace });
   }
 
   const MAX_BYTES = { card: CARD_PHOTO_MAX_BYTES, note: NOTE_PHOTO_MAX_BYTES, item: MAX_PHOTO_BYTES };
@@ -169,7 +171,7 @@ export function createPhotoUploads(ctx, { ParamsError, cards, notes, items, list
       out = notes.store(access, target.noteId, bytes);
     } else {
       const refusal = listsRefusalText(access.user.id);
-      out = refusal ? { error: refusal } : items.store(access, { list_id: target.listId, item_id: target.itemId }, bytes);
+      out = refusal ? { error: refusal } : items.store(access, { list_id: target.listId, item_id: target.itemId, replace: target.replace }, bytes);
     }
     if (out.error) return { status: 400, body: { error: out.error }, access, log: { error: true } };
     return { status: 200, body: out.data, access, log: out.log ?? {} };

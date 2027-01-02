@@ -140,7 +140,7 @@ export const LIST_ADMIN_TOOLS = [
   {
     name: 'trash_list',
     title: 'Mettre une liste à la corbeille',
-    description: `Met une liste Listo à la corbeille (propriétaire de la liste seulement) : elle disparaît pour toutes ses personnes et son lien public s'arrête ; son propriétaire peut la restaurer dans Listo pendant ${PURGE_AFTER_DAYS} jours (Réglages › Corbeille, onglet « Listes »), avec ses éléments. Jamais d'effacement définitif, de restauration ni de corbeille vidée par un assistant. La réponse donne le nombre d'éléments et de personnes concernés. Demandez toujours confirmation à la personne avant. ${LISTS_TRASHED_PER_HOUR} par heure au plus. ${WRITE_NOTE}`,
+    description: `Met une liste Listo à la corbeille (propriétaire de la liste seulement) : elle disparaît pour toutes ses personnes et son lien public s'arrête ; son propriétaire peut la restaurer dans Listo pendant ${PURGE_AFTER_DAYS} jours (Réglages › Corbeille, onglet « Listes »), avec ses éléments, ou restore_from_trash. Jamais d'effacement définitif ni de corbeille vidée par un assistant. La réponse donne le nombre d'éléments et de personnes concernés. Demandez toujours confirmation à la personne avant. ${LISTS_TRASHED_PER_HOUR} par heure au plus. ${WRITE_NOTE}`,
     inputSchema: {
       type: 'object',
       properties: { list_id: LIST_ID },

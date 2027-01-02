@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { login, createClient, ORIGIN } from './helpers.js';
-import { uuid, SECOND, PASSWORD, MARIE_PASSWORD, METADATA, household, raw, connect, claude, data, PROJECT_TOOL_NAMES, AGENDA_TOOL_NAMES, EXPENSE_TOOL_NAMES } from './mcp-helpers.js';
+import { uuid, SECOND, PASSWORD, MARIE_PASSWORD, METADATA, household, raw, connect, claude, data, ALL_TOOL_NAMES } from './mcp-helpers.js';
 import { PROTOCOL_VERSIONS, CALLS_PER_MINUTE } from '../server/mcp.js';
 import { DATA_NOTICE } from '../server/mcp-tools.js';
 import { hashToken } from '../server/auth.js';
@@ -136,7 +136,7 @@ test('tools/list : huit outils des listes, huit des notes, dix-sept des projets 
   const h = await household(t);
   const { access_token: token } = await connect(h, h.gabriel, PASSWORD);
   const { tools } = (await claude(h, token).rpc('tools/list')).body.result;
-  assert.deepEqual(tools.map((tool) => tool.name), ['list_lists', 'read_list', 'add_items', 'set_checked', 'update_items', 'create_list', 'update_list', 'trash_list', 'read_item_photo', 'add_item_photo', 'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', 'read_note_photo', 'add_note_photo', ...PROJECT_TOOL_NAMES, ...AGENDA_TOOL_NAMES, ...EXPENSE_TOOL_NAMES, 'start_photo_upload', 'set_my_reminders']);
+  assert.deepEqual(tools.map((tool) => tool.name), ALL_TOOL_NAMES);
   const hints = Object.fromEntries(tools.map((tool) => [tool.name, tool.annotations]));
   for (const name of ['list_lists', 'read_list']) assert.equal(hints[name].readOnlyHint, true, name);
   for (const name of ['add_items', 'set_checked', 'update_items']) {

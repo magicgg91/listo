@@ -59,6 +59,10 @@ export default {
   'navigation.role.invite': 'Guest',
   // Projects
   'navigation.projets': 'Projects',
+  // Menu bar (2 January 2027): “More” (the screens that do not fit in the
+  // bar); spoken name of “More” when a screen inside has a badge
+  'navigation.plus': 'More',
+  'navigation.plus.point': 'More, something new inside',
   'navigation.depenses': 'Expenses',
   'navigation.depenses.nombre': { one: 'Expenses, {count} group', other: 'Expenses, {count} groups' },
   'navigation.depenses.nombre.nouveautes': { one: 'Expenses, {count} group, new activity', other: 'Expenses, {count} groups, new activity' },

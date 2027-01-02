@@ -65,7 +65,7 @@ test('partager : chaque compte devient une personne du groupe, avec son droit ; 
   for (const line of lines) assert.doesNotMatch(line, /Annecy|Léa|Hugo|Zoé/);
 });
 
-test('partager : propriétaire seulement ; comptes inconnus, sans les dépenses, nom déjà pris, invité', async (t) => {
+test('partager : propriétaire seulement ; comptes inconnus, nom déjà pris, invité', async (t) => {
   const h = await setup(t);
   assert.equal((await h.lea.request('PUT', h.url, { userIds: [h.ids.hugo], access: { [h.ids.hugo]: 'modification' } })).status, 200);
   // Hugo peut modifier, mais ne partage pas
@@ -75,11 +75,6 @@ test('partager : propriétaire seulement ; comptes inconnus, sans les dépenses,
   const unknown = await h.lea.request('PUT', h.url, { userIds: [h.ids.hugo, 9999] });
   assert.equal(unknown.status, 400);
   assert.match(h.app.logs.slice(before).find((line) => line.includes('share_unknown_user')), new RegExp(`user="lea\\.login" group="${h.groupId}" count=1$`));
-  // Marc n'a pas les dépenses autorisées (l'Admin ne les a pas ouvertes)
-  h.app.db.prepare('UPDATE users SET expenses_allowed = 0 WHERE id = ?').run(h.ids.marc);
-  const marc = await h.lea.request('PUT', h.url, { userIds: [h.ids.hugo, h.ids.marc] });
-  assert.equal(marc.status, 400);
-  assert.match(marc.body.error, /Marc/);
   // Une personne sans compte porte déjà ce prénom
   await ok(h.lea, { type: 'expensePerson.rename', groupId: h.groupId, personId: h.paul, name: 'zoé' });
   assert.equal((await h.lea.request('PUT', h.url, { userIds: [h.ids.hugo, h.ids.zoe] })).status, 409);
@@ -102,6 +97,28 @@ test('partager : propriétaire seulement ; comptes inconnus, sans les dépenses,
   await ok(max, { type: 'expenseGroup.create', groupId: maxGroup, personId: uuid(), name: 'Max' });
   const refused = await max.request('PUT', `/api/expense-groups/${maxGroup}/members`, { userIds: [h.ids.lea] });
   assert.equal(refused.status, 403);
+});
+
+test('partager avec un compte qui n\'utilise pas les dépenses (il était là) : il compte dans le groupe, ne le voit qu\'une fois les dépenses ouvertes et activées', async (t) => {
+  const h = await setup(t);
+  // Marc : l'Admin ne lui a pas ouvert les dépenses
+  h.app.db.prepare('UPDATE users SET expenses_allowed = 0 WHERE id = ?').run(h.ids.marc);
+  const res = await h.lea.request('PUT', h.url, { userIds: [h.ids.marc], access: { [h.ids.marc]: 'contribution' } });
+  assert.equal(res.status, 200, res.text);
+  const group = await groupOf(h.lea, h.groupId);
+  assert.deepEqual(group.members.map((m) => m.displayName), ['Léa', 'Marc']);
+  const marc = group.people.find((p) => p.userId === h.ids.marc).id;
+  await ok(h.lea, { type: 'expense.create', groupId: h.groupId, expenseId: uuid(), fields: { title: 'Resto', date: '2026-12-12', total: 6000, split: 'equal', paid: [{ personId: h.me, amount: 6000 }], shares: [h.me, h.paul, marc].map((personId) => ({ personId, value: 1 })) } });
+  assert.equal(balances(await groupOf(h.lea, h.groupId)).get(marc), -2000);
+  // Marc ne voit rien : ni le groupe, ni sa notification de partage
+  const before = (await h.marc.get('/api/sync')).body;
+  assert.equal((before.expenseGroups ?? []).length, 0);
+  assert.equal((before.expenseGroupIds ?? []).length, 0);
+  assert.equal(JSON.stringify((await h.marc.get('/api/inbox')).body).includes('Annecy'), false);
+  // Ouvertes par l'Admin et activées par Marc : il voit le groupe, avec son droit
+  h.app.db.prepare('UPDATE users SET expenses_allowed = 1 WHERE id = ?').run(h.ids.marc);
+  await ok(h.marc, { type: 'account.features', expenses: true });
+  assert.equal((await groupOf(h.marc, h.groupId)).access, 'contributor');
 });
 
 test('rôles : contributeur ajoute et modifie les siennes ; lecture seule ne change rien', async (t) => {

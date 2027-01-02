@@ -111,9 +111,9 @@ test('bandeau du bas : Accueil affiché ou coupé × notes utilisées ou coupée
   assert.match(css, /\.tabbar\[data-current="2"\] \.tabbar__pill \{ transform: translateX\(200%\); \}/);
   // Le bandeau ôte toutes les anciennes classes tabbar--N avant d'en poser une
   const tabbar = code('public/js/tabbar.js');
-  assert.match(tabbar, /for \(let count = 1; count <= TABS\.length; count\+\+\) nav\.classList\.remove\(`tabbar--\$\{count\}`\);/);
+  assert.match(tabbar, /for \(let n = 1; n <= BAR_MAX; n\+\+\) nav\.classList\.remove\(`tabbar--\$\{n\}`\);/);
   // (fonctions utilisées et règle d'« Échéances » : shownFeatures, app.js)
-  assert.match(tabbar, /const names = tabScreens\(app\.data\.home, shownFeatures\(\)\);/);
+  assert.match(tabbar, /const layout = barLayout\(app\.data\.home, shownFeatures\(\)\);/);
 });
 
 test('premier écran : « Notes » choisi puis notes coupées → « Listes » (le choix gardé revient avec les notes)', () => {

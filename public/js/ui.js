@@ -598,6 +598,56 @@ export function openMenu(items, { label = t('fenetres.menu'), onClose, anchor = 
   return close;
 }
 
+// Panneau « Plus » de la barre de menu du téléphone (tabbar.js, décisions
+// du propriétaire du 2 janvier 2027, maquette design/barre-plus/) : une
+// case par écran rangé dedans (icône sur fond bleu clair, nom dessous),
+// juste au-dessus de la barre, calé à droite. Les cases ont toujours la
+// taille de cinq par rangée : avec moins d'écrans, le panneau se réduit
+// (--cols). Même couche qu'un menu (voile, Échap et geste Retour, focus
+// rendu au bouton « Plus ») ; au clavier, le premier choix prend le focus
+// et les flèches passent d'une case à l'autre. items : { icon, label,
+// speak?, marks?, current?, onSelect } ; anchor : le bouton « Plus » ; dock :
+// la barre (le panneau se pose au-dessus).
+export function openTabPanel(items, { label, anchor, dock, onClose }) {
+  let closePanel;
+  let panel;
+  anchor.setAttribute('aria-expanded', 'true');
+  const { close } = overlay((close) => {
+    closePanel = close;
+    panel = h('div', { class: 'tabplus' }, items.map((item) => h('button', {
+      class: 'tabplus__item',
+      type: 'button',
+      role: 'menuitem',
+      'aria-current': item.current ? 'page' : null,
+      speak: item.speak ?? null,
+      onClick: () => {
+        closePanel();
+        setTimeout(() => item.onSelect(), 0);
+      },
+    }, h('span', { class: 'tabplus__ico' }, icon(item.icon), item.marks ?? null), h('span', { class: 'tabplus__name' }, item.label))));
+    panel.style.setProperty('--cols', String(Math.min(items.length, 5)));
+    panel.addEventListener('keydown', (event) => {
+      const choices = [...panel.querySelectorAll('.tabplus__item')];
+      const index = choices.indexOf(document.activeElement);
+      const go = { ArrowRight: index + 1, ArrowDown: index + 1, ArrowLeft: index - 1, ArrowUp: index - 1, Home: 0, End: choices.length - 1 }[event.key];
+      if (event.key === 'Tab') {
+        closePanel();
+        return;
+      }
+      if (go === undefined) return;
+      event.preventDefault();
+      const nextChoice = choices[(go + choices.length) % choices.length];
+      nextChoice.focus();
+    });
+    return panel;
+  }, { role: 'menu', label, onClose: () => { anchor.setAttribute('aria-expanded', 'false'); onClose?.(); } });
+  const box = host.getBoundingClientRect();
+  panel.style.bottom = `${Math.round(box.bottom - dock.getBoundingClientRect().top + 10)}px`;
+  const firstChoice = lastInputWasKeyboard ? panel.querySelector('.tabplus__item') : null;
+  if (firstChoice) firstChoice.focus();
+  return close;
+}
+
 // Message temporaire en bas de l'écran, avec une action facultative
 // (« Annuler »). Un seul message à la fois. Il est lu par les lecteurs
 // d'écran grâce à la zone d'annonce (js/announce.js) : un message qui

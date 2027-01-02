@@ -48,7 +48,7 @@ export function homeFromRow(row) {
   // de départ, comme les colonnes d'avant)
   if (row.home_layouts) {
     const layouts = parsed(row.home_layouts);
-    return normalizeHome({ enabled: row.home_enabled === 1, start: row.home_start, tabbar: layouts?.tabbar, ...(layouts?.phone ?? {}), pc: layouts?.pc });
+    return normalizeHome({ enabled: row.home_enabled === 1, start: row.home_start, tabbar: layouts?.tabbar, bar: layouts?.bar, ...(layouts?.phone ?? {}), pc: layouts?.pc });
   }
   // Pas encore de home_layouts : les colonnes d'avant (l'ordinateur reprend
   // la disposition du téléphone, home-tiles.js, pcFromPhone)
@@ -74,7 +74,7 @@ export function createHome(db) {
 
   // Modifie le réglage de la personne. change : { enabled?, start?, order?,
   // hidden?, projectsTile?, widths?, agendaTile?, listsTile?, notesTile?,
-  // giftsTile?, tabbar? }. « Compte » masquée est vérifiée sur le résultat
+  // giftsTile?, tabbar?, bar? }. « Compte » masquée est vérifiée sur le résultat
   // (avec le réglage actuel : la barre de menu sur l'Accueil, demandée ou
   // déjà là). Renvoie { problem } (nom du texte de refus) si la
   // modification n'est pas valable (rien n'est écrit), sinon { changed }.

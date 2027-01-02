@@ -192,7 +192,7 @@ export const defaultGiftsTile = () => ({ count: 3 });
 // Réglage de départ (aucun choix fait) : la disposition du téléphone au
 // premier niveau, celle de l'ordinateur dans « pc »
 export function defaultHome() {
-  return { enabled: true, start: DEFAULT_START, tabbar: false, ...normalizeLayout(null, 'phone'), pc: normalizeLayout(null, 'pc') };
+  return { enabled: true, start: DEFAULT_START, tabbar: false, bar: null, ...normalizeLayout(null, 'phone'), pc: normalizeLayout(null, 'pc') };
 }
 
 // Les parties « à la carte » du réglage (gardées ensemble dans
@@ -200,7 +200,9 @@ export function defaultHome() {
 // (tabbar, 3 décembre 2026 : gardée au même endroit, sans migration)
 // (et les tuiles Projets en plus, projectsTiles, 10 décembre 2026 : au
 // même endroit, sans migration)
-export const HOME_OPTIONS = ['widths', 'agendaTile', 'listsTile', 'notesTile', 'giftsTile', 'tabbar', 'projectsTiles'];
+// (et l'ordre des boutons de la barre de menu, bar, 2 janvier 2027 : dans
+// users.home_layouts, sans migration)
+export const HOME_OPTIONS = ['widths', 'agendaTile', 'listsTile', 'notesTile', 'giftsTile', 'tabbar', 'projectsTiles', 'bar'];
 // Ce qui fait la disposition d'un appareil (10 décembre 2026 ; gaps :
 // l'ordinateur seulement)
 export const LAYOUT_KEYS = ['order', 'hidden', 'projectsTile', 'projectsTiles', 'widths', 'agendaTile', 'listsTile', 'notesTile', 'giftsTile', 'listTiles', 'noteTiles', 'gaps'];
@@ -371,6 +373,11 @@ function optionInvalid(key, value, device = 'phone') {
       return !sameKeys(value, ['count']) || !TILE_COUNTS.includes(value.count);
     case 'tabbar':
       return typeof value !== 'boolean';
+    // Ordre des boutons de la barre de menu : null (l'ordre de départ) ou
+    // tous les boutons voulus, chacun une fois, « Plus » compris
+    case 'bar':
+      return value !== null && (!Array.isArray(value) || value.length > BAR_ITEMS.length
+        || !value.every((name) => BAR_ITEMS.includes(name)) || !unique(value) || !value.includes(MORE));
     // Tuiles Projets en plus : envoyées toutes ensemble (celles qui restent)
     case 'projectsTiles':
       return !isObject(value) || !Object.keys(value).every((name) => EXTRA_PROJECTS_TILES.includes(name) && !projectsTileInvalid(value[name]));
@@ -425,6 +432,7 @@ export function homeChangeProblem(change, current = null) {
   }
   if (projectsTile !== undefined && projectsTileInvalid(projectsTile)) return 'ops.accueilTuileProjetsInvalide';
   if (change.tabbar !== undefined && optionInvalid('tabbar', change.tabbar)) return 'ops.accueilBarreInvalide';
+  if (change.bar !== undefined && optionInvalid('bar', change.bar)) return 'ops.accueilBarreInvalide';
   if (change.projectsTiles !== undefined && optionInvalid('projectsTiles', change.projectsTiles)) return 'ops.accueilTuileProjetsInvalide';
   if (options.some((key) => optionInvalid(key, change[key], device))) return 'ops.accueilTuileInvalide';
   // Une liste ou une note sur deux tuiles du même appareil (lu sur la
@@ -556,9 +564,10 @@ export function normalizeHome(value) {
   const enabled = typeof raw.enabled === 'boolean' ? raw.enabled : true;
   const start = START_SCREENS.includes(raw.start) ? raw.start : DEFAULT_START;
   const tabbar = raw.tabbar === true;
-  if (raw.device === 'pc') return { enabled, start, tabbar, device: 'pc', ...normalizeLayout(raw, 'pc', tabbar) };
+  const bar = normalizeBar(raw.bar);
+  if (raw.device === 'pc') return { enabled, start, tabbar, bar, device: 'pc', ...normalizeLayout(raw, 'pc', tabbar) };
   return {
-    enabled, start, tabbar,
+    enabled, start, tabbar, bar,
     ...normalizeLayout(raw, 'phone', tabbar),
     pc: normalizeLayout(isObject(raw.pc) ? raw.pc : pcFromPhone(raw), 'pc', tabbar),
   };
@@ -570,7 +579,7 @@ export function normalizeHome(value) {
 export function deviceHome(home, device = 'phone') {
   const value = normalizeHome(home);
   if (device !== 'pc' || value.device === 'pc') return value;
-  return { enabled: value.enabled, start: value.start, tabbar: value.tabbar, device: 'pc', ...value.pc };
+  return { enabled: value.enabled, start: value.start, tabbar: value.tabbar, bar: value.bar, device: 'pc', ...value.pc };
 }
 
 // Applique une modification valable à un réglage (renvoie un nouveau
@@ -602,6 +611,7 @@ export function applyHomeChange(home, change) {
     enabled: change.enabled ?? current.enabled,
     start: change.start ?? current.start,
     tabbar,
+    bar: change.bar !== undefined ? change.bar : current.bar,
     ...merged(layoutOf(current), 'phone'),
     pc: merged(current.pc, 'pc'),
   });
@@ -616,6 +626,7 @@ export function homeToKeep(home) {
   const value = normalizeHome(home);
   const kept = {};
   if (value.tabbar) kept.tabbar = true;
+  if (value.bar) kept.bar = value.bar;
   const phone = layoutToKeep(layoutOf(value), 'phone');
   if (phone) kept.phone = phone;
   const derived = normalizeLayout(pcFromPhone(value), 'pc', value.tabbar);
@@ -737,10 +748,73 @@ export function firstScreen(home, features) {
 // (« Projets » est coupé au départ : cinq) ; sans « Accueil » quand il est
 // coupé, sans « Notes » ni « Projets » quand la fonction est coupée (cinq,
 // quatre ou trois)
-export const TAB_SCREENS = ['home', 'deadlines', 'lists', 'notes', 'projects', 'settings'];
+// Depuis le 2 janvier 2027, « Dépenses » aussi (avant « Réglages ») ;
+// l'ordre et la place de chacun (barre ou « Plus ») : barLayout.
+export const TAB_SCREENS = ['home', 'deadlines', 'lists', 'notes', 'projects', 'expenses', 'settings'];
 export function tabScreens(home, features) {
   const shown = firstScreen(home, features) === 'home';
   return TAB_SCREENS.filter((name) => (shown || name !== 'home') && screenAllowed(name, features));
+}
+
+// Barre de menu choisie (décisions du propriétaire du 2 janvier 2027,
+// maquette design/barre-plus/) : six boutons au plus, « Plus » compris.
+// Les écrans qui n'y tiennent pas, ou que la personne y a mis, s'ouvrent
+// dans le panneau de « Plus ». Réglage (Réglages › Accueil, section
+// « Barre de menu ») : bar, l'ordre de tous les boutons, « Plus » (MORE)
+// compris : au-dessus de « Plus », la barre ; dessous, le panneau. null :
+// l'ordre de départ (TAB_SCREENS ; les derniers écrans qui ne tiennent pas
+// passent dans « Plus »). Le même sur tous les appareils ; l'ordinateur
+// n'a pas de barre (menu de gauche).
+export const MORE = 'more';
+export const BAR_ITEMS = [...TAB_SCREENS, MORE];
+export const BAR_MAX = 6;
+
+// Ordre gardé complet et valable, ou null (ordre de départ) : boutons
+// inconnus et doublons écartés ; sans « Plus » : l'ordre de départ ; un
+// écran absent (une fonction arrivée depuis) va à la fin, dans « Plus »
+export function normalizeBar(value) {
+  if (!Array.isArray(value)) return null;
+  const known = BAR_ITEMS.filter((name) => value.includes(name)).sort((a, b) => value.indexOf(a) - value.indexOf(b));
+  if (!known.includes(MORE)) return null;
+  return [...known, ...TAB_SCREENS.filter((name) => !known.includes(name))];
+}
+
+// Boutons de la barre et écrans du panneau « Plus » : { bar, more } (more
+// vide : pas de bouton « Plus »). Seulement les écrans ouverts à la
+// personne (tabScreens). Tout tient (six au plus) et rien n'est mis dans
+// « Plus » : pas de « Plus ». Sinon cinq écrans au plus dans la barre (le
+// sixième bouton est « Plus ») : ceux en trop passent en tête du panneau ;
+// jamais une barre vide (le premier écran du panneau y remonte).
+export function barLayout(home, features) {
+  const allowed = tabScreens(home, features);
+  const chosen = normalizeHome(home).bar;
+  if (!chosen) {
+    if (allowed.length <= BAR_MAX) return { bar: allowed, more: [] };
+    return { bar: allowed.slice(0, BAR_MAX - 1), more: allowed.slice(BAR_MAX - 1) };
+  }
+  const cut = chosen.indexOf(MORE);
+  let bar = chosen.slice(0, cut).filter((name) => allowed.includes(name));
+  let more = chosen.slice(cut + 1).filter((name) => allowed.includes(name));
+  if (!bar.length && more.length) [bar, more] = [[more[0]], more.slice(1)];
+  if (!more.length && bar.length <= BAR_MAX) return { bar, more };
+  if (bar.length > BAR_MAX - 1) [bar, more] = [bar.slice(0, BAR_MAX - 1), [...bar.slice(BAR_MAX - 1), ...more]];
+  return { bar, more };
+}
+
+// Lignes de la section « Barre de menu » (Réglages › Accueil) : les
+// boutons dans l'ordre affiché, « Plus » compris (toujours là : on le
+// déplace comme les autres)
+export function barRows(home, features) {
+  const { bar, more } = barLayout(home, features);
+  return [...bar, MORE, ...more];
+}
+
+// Ordre complet à enregistrer quand la personne change l'ordre des lignes
+// (rows : les lignes dans leur nouvel ordre) : les écrans qui ne sont pas
+// montrés (fonction désactivée, Accueil désactivé) gardent leur place
+export function barOrderChange(home, rows) {
+  const current = normalizeHome(home).bar ?? BAR_ITEMS;
+  return mergeTileOrder(current, rows);
 }
 
 // Tuiles d'une fonction utilisée, dans l'ordre choisi, masquées comprises

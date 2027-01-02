@@ -9,12 +9,12 @@
 // « Dépenses » est utilisée (Réglages › Fonctions, et pour un invité la
 // case de l'Admin ; sinon app.js mène au premier écran).
 //
-// Téléphone : pas de bouton dans le bandeau du bas (question 1 du
-// cadrage) : on y vient par l'Accueil, et « ‹ » y ramène (parents.js).
+// Téléphone : un écran de la barre de menu depuis le 2 janvier 2027 (dans
+// la barre ou dans « Plus », tabbar.js), sans « ‹ », comme « Projets ».
 // Ordinateur : l'entrée « Dépenses » du menu de gauche (pc-side.js).
 
 import { h, icon, iconButton, asMenuButton, avatar, replace } from '../dom.js';
-import { navigate, pathFor, goParent, backLabelNow } from '../router.js';
+import { navigate, pathFor } from '../router.js';
 import { namesList } from '../format.js';
 import { app, onDataChange, refreshData, isDesktop } from '../app.js';
 import { syncPill, drawWhenIdle, offlineBanner, openMenu, onPc } from '../ui.js';
@@ -95,8 +95,7 @@ export function renderExpenses(onLeave) {
       content);
   }
   return h('div', { class: 'screen' },
-    h('header', { class: 'topbar' },
-      iconButton('chev-l', t(backLabelNow()), goParent),
+    h('header', { class: 'topbar topbar--plain' },
       h('div', { class: 'topbar__main' }, h('h1', { class: 'topbar__title' }, t('depenses.titre'))),
       iconButton('plus', t('depenses.nouveau'), () => openNewGroup(), 'icon-btn--accent')),
     content);

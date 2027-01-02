@@ -143,8 +143,8 @@ test('bandeau du bas : toutes les combinaisons (Accueil, Échéances, Notes, Pro
   // Le bandeau lit ce qui est montré (shownFeatures) ; ses pastilles sont
   // dans le bouton « Échéances », absent du bandeau quand il est désactivé
   const tabbar = code('public/js/tabbar.js');
-  assert.match(tabbar, /const names = tabScreens\(app\.data\.home, shownFeatures\(\)\);/);
-  assert.match(tabbar, /replace\(nav, pill, names\.map\(\(name\) => buttons\.get\(name\)\)\);/);
+  assert.match(tabbar, /const layout = barLayout\(app\.data\.home, shownFeatures\(\)\);/);
+  assert.match(tabbar, /replace\(nav, pill, shown\.map\(\(name\) => buttons\.get\(name\)\), inMore\.length \? more : null\);/);
   assert.match(tabbar, /name === 'deadlines' \? \[lateBadge, todayBadge\] : name === 'settings' \? updateDot : null/);
   // Invité « projets seulement », Accueil désactivé : deux boutons (la
   // pastille de 16.54 sert déjà là)

@@ -128,12 +128,14 @@ test('serveur : l\'Utilisateur allume et éteint « Dépenses » ; l\'invité at
 
 // --- Écrans ---
 
-test('écrans : #/depenses, parent l\'Accueil ; pas de bouton dans le bandeau du bas ; entrée du menu de gauche selon la fonction ; textes fr/en', () => {
+test('écrans : #/depenses, parent l\'Accueil ; un bouton de la barre de menu (dans la barre ou dans « Plus ») ; entrée du menu de gauche selon la fonction ; textes fr/en', () => {
   assert.ok(ROUTES.some((route) => route.name === 'expenses' && route.path === '/depenses'));
   assert.match(read('public/js/parents.js'), /\n {2}expenses: 'home',\n/);
   assert.match(read('public/js/app.js'), /case 'expenses': mount\(\(onLeave\) => renderExpenses\(onLeave\)\); break;/);
-  // Question 1 du cadrage : pas de septième bouton
-  assert.doesNotMatch(read('public/js/tabbar.js'), /expenses|depenses/);
+  // Depuis le 2 janvier 2027 (barre de menu avec « Plus ») : un bouton de la
+  // barre, sans « ‹ » sur le téléphone
+  assert.match(read('public/js/tabbar.js'), /\['expenses', 'euro', \(\) => t\('navigation\.depenses'\)\],/);
+  assert.doesNotMatch(read('public/js/screens/expenses.js'), /goParent/);
   const side = read('public/js/screens/pc-side.js');
   assert.match(side, /const expensesLink = fixedLink\('expenses', 'euro', t\('navigation\.depenses'\), expensesNews, expensesCount\);/);
   assert.match(side, /expensesLink\.hidden = !expensesUsed;/);

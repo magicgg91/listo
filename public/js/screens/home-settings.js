@@ -55,7 +55,8 @@ import { goParent } from '../router.js';
 import { app, onDataChange, shownFeatures, isDesktop } from '../app.js';
 import * as actions from '../actions.js';
 import { announce } from '../announce.js';
-import { drawWhenIdle, openSheet } from '../ui.js';
+import { drawWhenIdle, openSheet, openMenu } from '../ui.js';
+import { TABS } from '../tabbar.js';
 import { projectsTileShown } from '../projects-tile.js';
 import { screenAllowed } from '../features.js';
 import { projectsInOrder } from './projects.js';
@@ -64,6 +65,7 @@ import {
   pcTileSpans, pcRows, PC_COLUMNS, PC_WIDTHS, baseTile, projectsTileNames, projectsTileChoice, projectsChoicesTaken, addProjectsTileChange,
   TILE_WIDTHS, AGENDA_NEXT, TILE_COUNTS, LISTS_TILE_MAX, LIST_TILE_COUNTS, TILE_KIND_MAX,
   tilesOfKind, kindTileChoice, kindIdsTaken, addKindTileChange, kindTileContentChange, removeTileChange, tileRemovable,
+  barLayout, barRows, barOrderChange, BAR_MAX, MORE,
 } from '../home-tiles.js';
 import { agendaTileShown } from '../agenda-tile.js';
 import { listsTileShown, chosenListIds, toggleChosenList } from '../lists-tile.js';
@@ -139,6 +141,143 @@ export function renderHomeSettings(onLeave = () => {}) {
     disabled,
     onClick: onToggle,
   });
+
+  // « Barre de menu » (décisions du propriétaire du 2 janvier 2027,
+  // maquette design/barre-plus/) : tous les boutons de la barre du
+  // téléphone dans l'ordre, « Plus » compris ; au-dessus de « Plus », la
+  // barre ; dessous, le panneau de « Plus » (home-tiles.js, barLayout : six
+  // boutons au plus, « Plus » compris). Une ligne se déplace en glissant sa
+  // poignée ; toucher la poignée ouvre un menu (Monter, Descendre, Mettre
+  // dans « Plus » ou dans la barre), aussi au clavier et au lecteur
+  // d'écran. Vaut pour tous les appareils ; l'ordinateur n'a pas de barre.
+  const barInfo = (name) => (name === MORE ? ['more', t('navigation.plus')] : TABS.filter(([tab]) => tab === name).map(([, iconName, label]) => [iconName, label()])[0]);
+  // Envoie le nouvel ordre des lignes et l'annonce (le focus revient sur
+  // la poignée de la ligne déplacée)
+  const sendBar = (home, features, rows, name, spoken = null) => {
+    const change = barOrderChange(home, rows);
+    actions.setHome({ bar: change });
+    focusAfterDraw = [`[data-bar="${name}"]`];
+    const after = barRows({ ...home, bar: change }, features);
+    announce(spoken ?? t('reglages.accueil.position', { name: barInfo(name)[1], position: after.indexOf(name) + 1, total: after.length }));
+  };
+  const moved = (rows, from, to) => {
+    const next = [...rows];
+    next.splice(to, 0, next.splice(from, 1)[0]);
+    return next;
+  };
+  // Menu de la poignée d'une ligne
+  const openBarMenu = (home, features, name, anchor) => {
+    const rows = barRows(home, features);
+    const at = rows.indexOf(name);
+    const cut = rows.indexOf(MORE);
+    // (jamais une barre vide : « Plus » ne monte pas en tête, le seul
+    // écran de la barre ne la quitte pas)
+    const allowed = (next) => next[0] !== MORE;
+    const up = at > 0 ? moved(rows, at, at - 1) : null;
+    const down = at < rows.length - 1 ? moved(rows, at, at + 1) : null;
+    const items = [
+      { icon: 'arrow-up', label: t('reglages.accueil.barreMenu.monter'), disabled: !up || !allowed(up), onSelect: () => sendBar(home, features, up, name) },
+      { icon: 'arrow-down', label: t('reglages.accueil.barreMenu.descendre'), disabled: !down || !allowed(down), onSelect: () => sendBar(home, features, down, name) },
+    ];
+    if (name !== MORE && at < cut) {
+      const next = moved(rows, at, cut);
+      items.push({ lead: icon('more', 'icon--turned'), label: t('reglages.accueil.barreMenu.versPlus'), disabled: !allowed(next), onSelect: () => sendBar(home, features, next, name, t('reglages.accueil.barreMenu.dansPlus', { name: barInfo(name)[1] })) });
+    }
+    if (name !== MORE && at > cut) {
+      items.push({ icon: 'arrow-up', label: t('reglages.accueil.barreMenu.versBarre'), onSelect: () => sendBar(home, features, moved(rows, at, cut), name, t('reglages.accueil.barreMenu.dansBarre', { name: barInfo(name)[1] })) });
+    }
+    openMenu(items, { label: t('reglages.accueil.barreMenu.menu', { name: barInfo(name)[1] }), anchor });
+  };
+  // Glisser une poignée : la ligne suit le doigt (ou la souris) et passe
+  // devant ou derrière ses voisines à mi-hauteur (comme les colonnes d'un
+  // projet) ; au lâcher, l'ordre est envoyé s'il a changé (un toucher sans
+  // déplacement ouvre le menu)
+  const startBarDrag = (event, row, home, features) => {
+    if (event.button !== 0) return;
+    const handle = event.currentTarget;
+    handle.setPointerCapture?.(event.pointerId);
+    const list = row.parentElement;
+    const names = () => [...list.querySelectorAll('[data-row]')].map((el) => el.dataset.row);
+    const startOrder = names().join();
+    let originY = event.clientY;
+    let started = false;
+    const follow = (y) => {
+      if (!started && Math.abs(y - originY) < 6) return;
+      if (!started) {
+        started = true;
+        row.classList.add('is-dragging');
+      }
+      row.style.transform = `translateY(${y - originY}px)`;
+      const box = row.getBoundingClientRect();
+      const next = row.nextElementSibling;
+      const prev = row.previousElementSibling;
+      if (next) {
+        const nextBox = next.getBoundingClientRect();
+        if (box.bottom > nextBox.top + nextBox.height / 2) {
+          list.insertBefore(next, row);
+          originY += nextBox.height;
+          row.style.transform = `translateY(${y - originY}px)`;
+          return;
+        }
+      }
+      if (prev) {
+        const prevBox = prev.getBoundingClientRect();
+        if (box.top < prevBox.top + prevBox.height / 2) {
+          list.insertBefore(row, prev);
+          originY -= prevBox.height;
+          row.style.transform = `translateY(${y - originY}px)`;
+        }
+      }
+    };
+    const onMove = (moveEvent) => follow(moveEvent.clientY);
+    const finish = () => {
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', finish);
+      handle.removeEventListener('pointercancel', finish);
+      row.style.transform = '';
+      row.classList.remove('is-dragging');
+      if (!started) return;
+      // (le clic qui suit le lâcher n'ouvre pas le menu)
+      handle.dataset.dragged = '1';
+      setTimeout(() => { delete handle.dataset.dragged; }, 400);
+      const order = names();
+      if (order.join() !== startOrder) sendBar(home, features, order, row.dataset.row);
+    };
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', finish);
+    handle.addEventListener('pointercancel', finish);
+  };
+  const barPart = (home, features) => {
+    const rows = barRows(home, features);
+    const { bar, more } = barLayout(home, features);
+    const count = bar.length + (more.length ? 1 : 0);
+    return [
+      h('div', { class: 'group-title' },
+        h('h2', { class: 'section-title' }, t('reglages.accueil.barreMenu')),
+        h('span', { class: 'group-title__aside' }, t('reglages.accueil.barreMenu.nombre', { count, max: BAR_MAX }))),
+      h('div', { class: 'group bar-order' }, rows.map((name) => {
+        const [iconName, label] = barInfo(name);
+        const grip = h('button', {
+          class: 'icon-btn col-row__grip',
+          type: 'button',
+          'data-bar': name,
+          'aria-haspopup': 'menu',
+          'aria-label': t('reglages.accueil.barreMenu.deplacer', { name: label }),
+          onClick: () => {
+            if (!grip.dataset.dragged) openBarMenu(home, features, name, grip);
+          },
+        }, icon('grip'));
+        const inMore = rows.indexOf(name) > rows.indexOf(MORE);
+        const row = h('div', { class: `col-row${name === MORE ? ' bar-row--more' : inMore ? ' bar-row--in' : ''}`, 'data-row': name },
+          grip,
+          h('span', { class: 'bar-row__ico', 'aria-hidden': 'true' }, icon(iconName)),
+          h('span', { class: 'col-row__name' }, label),
+          name === MORE && more.length ? h('span', { class: 'col-row__count' }, t('reglages.accueil.barreMenu.dedans', { count: more.length })) : null);
+        grip.addEventListener('pointerdown', (event) => startBarDrag(event, row, home, features));
+        return row;
+      })),
+    ];
+  };
 
   // « Afficher l'Accueil »
   const enabledPart = (home) => [
@@ -1088,7 +1227,7 @@ export function renderHomeSettings(onLeave = () => {}) {
     // boutons qui avait le focus le retrouve, sans faire défiler l'écran ;
     // un bouton seulement, jamais un champ)
     const inPanel = Boolean(active && active.tagName === 'BUTTON' && panel?.el.contains(active));
-    replace(body, enabledPart(home), home.enabled ? tilesPart(home, features) : startPart(home, features));
+    replace(body, enabledPart(home), barPart(home, features), home.enabled ? tilesPart(home, features) : startPart(home, features));
     if (!focusAfterDraw && inPanel && active.isConnected) {
       active.focus({ preventScroll: true });
       return;

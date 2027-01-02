@@ -13,7 +13,7 @@ export default {
       blocks: [
         'Réglages, « Fonctions », « Dépenses » : activez l\'interrupteur. Le choix vaut pour vous seul, sur tous vos appareils. Désactivées de nouveau, les dépenses disparaissent de vos écrans sans rien effacer : vos groupes reviennent quand vous les réactivez. Pour un invité, c\'est l\'Admin qui les ouvre ([[comptes]]).',
         { ul: [
-          'Sur le téléphone, la barre de menu ne change pas : on vient aux dépenses par l\'Accueil, et la flèche « Retour à l\'Accueil » de l\'écran « Dépenses » y ramène. Sur ordinateur, le menu de gauche a une entrée « Dépenses ».',
+          'Sur le téléphone, « Dépenses » est un bouton de la barre de menu, dans la barre ou dans « Plus » quand tout n\'y tient pas ([[echeances]]), et la tuile « Dépenses » de l\'Accueil y mène aussi. Sur ordinateur, le menu de gauche a une entrée « Dépenses ».',
           'L\'Accueil a une tuile « Dépenses », en bas, sur toute la largeur : vos groupes (cinq au plus), chacun avec votre solde dans sa devise, en vert précédé de « + » quand on vous doit, en rouge précédé de « − » quand vous devez. Une ligne ouvre le groupe ; le titre ouvre l\'écran « Dépenses » ; sans groupe, « Aucun groupe ». Son « + » ajoute une dépense : dans votre seul groupe, ou dans celui que vous choisissez quand vous en avez plusieurs ; sans groupe où ajouter des dépenses, il crée un groupe. Comme les autres tuiles, elle se masque, se déplace et change de largeur dans Réglages, « Accueil ».',
           'La « Corbeille » des Réglages a un onglet « Dépenses ».',
         ] },
@@ -69,6 +69,7 @@ export default {
         'Le propriétaire partage un groupe avec d\'autres comptes de Listo : menu ⋮ du groupe, « Partager », ou « Partager avec un compte » dans « Réglages du groupe ». Cochez les personnes, choisissez le droit de chacune, puis « OK ». Il faut être en ligne.',
         { ul: [
           'Chaque compte ajouté devient une personne du groupe, sous son prénom, et voit le groupe, ses dépenses et les soldes.',
+          'Un compte marqué « N\'utilise pas les dépenses » se coche quand même : il compte dans les dépenses et les soldes comme les autres, mais ne voit le groupe, ses nouveautés et ses notifications qu\'une fois les dépenses activées pour lui (pour un invité, ouvertes d\'abord par l\'Admin).',
           '« Peut modifier » : toutes les dépenses, les remboursements et les personnes sans compte. « Contributeur » : ajouter des dépenses et des remboursements, modifier les siens. « Lecture seule » : voir, sans rien changer.',
           'Seul le propriétaire partage, change les droits, renomme ou supprime le groupe. Un compte invité ne partage pas ses groupes : l\'Admin le fait pour lui.',
           '« Quitter le groupe » (menu ⋮ ou réglages) : le groupe disparaît de vos écrans ; vos dépenses y restent, sous votre prénom. Une personne dont le solde n\'est pas nul ne peut pas partir ni être retirée : réglez d\'abord ce qu\'elle doit ou ce qu\'on lui doit.',

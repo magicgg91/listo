@@ -13,7 +13,7 @@ export default {
       blocks: [
         'Settings, “Features”, “Expenses”: turn the switch on. The choice is yours alone, on all your devices. Disabled again, expenses disappear from your screens without erasing anything: your groups come back when you enable them again. For a guest, the Admin opens them ([[comptes]]).',
         { ul: [
-          'On the phone, the menu bar doesn\'t change: you reach expenses from the Home screen, and the “Back to Home” arrow of the “Expenses” screen takes you back there. On a computer, the left menu has an “Expenses” entry.',
+          'On the phone, “Expenses” is a menu bar button, in the bar or in “More” when not everything fits ([[echeances]]), and the “Expenses” tile on Home leads there too. On a computer, the left menu has an “Expenses” entry.',
           'The Home screen has an “Expenses” tile, at the bottom, full width: your groups (five at most), each with your balance in its currency, in green with a plus sign when you are owed, in red with a minus sign when you owe. A row opens the group; the title opens the “Expenses” screen; with no group, “No groups”. Its “+” adds an expense: in your only group, or in the one you pick when you have several; with no group you can add expenses to, it creates a group. Like the other tiles, it can be hidden, moved and resized in Settings, “Home”.',
           'The “Trash” in Settings has an “Expenses” tab.',
         ] },
@@ -69,6 +69,7 @@ export default {
         'The owner shares a group with other Listo accounts: the group\'s ⋮ menu, “Share”, or “Share with an account” in “Group settings”. Tick the people, choose each one\'s access, then “OK”. You need to be online.',
         { ul: [
           'Each account added becomes a person of the group, under their first name, and sees the group, its expenses and the balances.',
+          'An account marked “Does not use expenses” can still be ticked: it counts in the expenses and balances like the others, but only sees the group, its news and its notifications once expenses are enabled for it (for a guest, opened first by the Admin).',
           '“Can edit”: all expenses, repayments and people without an account. “Contributor”: add expenses and repayments, edit their own. “Read only”: view, without changing anything.',
           'Only the owner shares, changes access, renames or deletes the group. A guest account does not share its groups: the Admin does it for them.',
           '“Leave group” (⋮ menu or settings): the group disappears from your screens; your expenses stay in it, under your first name. A person whose balance is not zero cannot leave or be removed: first settle what they owe or what they are owed.',

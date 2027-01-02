@@ -1,6 +1,27 @@
 {
   "entries": [
     {
+      "version": 304,
+      "date": "2027-01-02",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Dépenses : un groupe se partage aussi avec une personne qui n'utilise pas les dépenses ; elle compte dans les soldes et le verra dès qu'elle les aura activées.",
+          "en": "Expenses: a group can also be shared with someone who does not use expenses; they count in the balances and will see it once they enable expenses."
+        },
+        {
+          "kind": "new",
+          "fr": "Barre de menu : quand tous les écrans n'y tiennent pas, « Plus » ouvre les autres dans un petit panneau. Dépenses y a son bouton.",
+          "en": "Menu bar: when not all screens fit, “More” opens the others in a small panel. Expenses has its button there."
+        },
+        {
+          "kind": "new",
+          "fr": "L'ordre des boutons de la barre de menu se choisit dans Réglages › Accueil, ainsi que ce qui va dans « Plus ».",
+          "en": "The order of the menu bar buttons, and what goes into “More”, can be chosen in Settings › Home."
+        }
+      ]
+    },
+    {
       "version": 303,
       "date": "2027-01-01",
       "items": [

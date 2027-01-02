@@ -363,7 +363,6 @@ export default {
   'ops.remboursementPersonne': 'Choisissez qui a remboursé et à qui, parmi les personnes du groupe.',
   'ops.remboursementMemePersonne': 'Une personne ne peut pas se rembourser elle-même.',
   'ops.personneSoldeNonNul': '{name} a encore un solde dans ce groupe : réglez-le avant de retirer son compte.',
-  'ops.personneSansDepenses': '{name} n\'a pas les dépenses : c\'est l\'Admin qui les autorise.',
   'ops.personneNomDejaPrisPartage': 'Le groupe a déjà une personne « {name} » : renommez-la avant de partager avec ce compte.',
   'ops.proprietaireNePeutPasQuitterGroupe': 'Le propriétaire ne peut pas quitter son groupe.',
 };

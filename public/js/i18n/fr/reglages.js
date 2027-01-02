@@ -63,6 +63,19 @@ export default {
   // « Barre de menu sur l'Accueil » (3 décembre 2026, docs/cadrage-barre-retour.md)
   'reglages.accueil.barre': 'Barre de menu sur l\'Accueil',
   'reglages.accueil.barre.detail': 'Les boutons Agenda, Listes, Notes… aussi sur l\'Accueil.',
+  // Section « Barre de menu » (2 janvier 2027) : ordre des boutons de la barre
+  // du téléphone, « Plus » compris ; menu de la poignée d'une ligne ; annonces
+  'reglages.accueil.barreMenu': 'Barre de menu',
+  'reglages.accueil.barreMenu.nombre': { one: '{count} bouton sur {max}', other: '{count} boutons sur {max}' },
+  'reglages.accueil.barreMenu.dedans': { one: '{count} écran', other: '{count} écrans' },
+  'reglages.accueil.barreMenu.deplacer': 'Déplacer « {name} »',
+  'reglages.accueil.barreMenu.menu': 'Place de « {name} »',
+  'reglages.accueil.barreMenu.monter': 'Monter',
+  'reglages.accueil.barreMenu.descendre': 'Descendre',
+  'reglages.accueil.barreMenu.versPlus': 'Mettre dans « Plus »',
+  'reglages.accueil.barreMenu.versBarre': 'Mettre dans la barre',
+  'reglages.accueil.barreMenu.dansPlus': '« {name} » dans « Plus »',
+  'reglages.accueil.barreMenu.dansBarre': '« {name} » dans la barre',
   'reglages.accueil.offrir.detail': 'Seulement quand vous avez réservé un cadeau',
   'reglages.accueil.compte.detail': 'Toujours affichée : elle mène aux réglages',
   'reglages.accueil.compte.facultative': 'Facultative : la barre de menu mène aux réglages',

@@ -1,14 +1,19 @@
 // Barre de menu du téléphone (« bandeau du bas » jusqu'au 3 décembre 2026 ;
 // décision du 11 novembre 2026) : en style verre, et la loupe ronde qui
 // flotte juste au-dessus, à droite.
-// Cinq boutons depuis le 23 novembre 2026 (étape 2), dans cet ordre :
-// « Accueil », « Agenda » (« Échéances » jusqu'au 1er décembre 2026),
-// « Listes », « Notes », « Réglages » (la classe
-// tabbar--N suit le nombre de boutons). Six quand la personne a allumé
-// « Projets » (Réglages › Fonctions ; docs/cadrage-projets.md, 3.2,
-// proposition A retenue le 25 novembre 2026) : « Projets » entre « Notes »
-// et « Réglages » (tabbar--6, libellés en 11 px ; le nom lu reste entier si
-// un texte agrandi coupe le libellé).
+// Ordre de départ : « Accueil », « Agenda » (« Échéances » jusqu'au 1er
+// décembre 2026), « Listes », « Notes », « Projets » et « Dépenses » (selon
+// Réglages › Fonctions), « Réglages » (la classe tabbar--N suit le nombre
+// de boutons ; à six, libellés en 11 px, le nom lu reste entier si un
+// texte agrandi coupe le libellé).
+// Depuis le 2 janvier 2027 (décisions du propriétaire, maquette
+// design/barre-plus/) : six boutons au plus, « Plus » compris ; les écrans
+// qui n'y tiennent pas, ou que la personne y a mis, s'ouvrent dans un petit
+// panneau en cases au-dessus de « Plus » (ui.js, openTabPanel). L'ordre se
+// choisit dans Réglages › Accueil, section « Barre de menu »
+// (home-tiles.js, barLayout). « Plus » est marqué quand l'écran affiché est
+// dans son panneau, et porte un point bleu quand un écran rangé dedans a
+// une pastille.
 //
 // - Elle existe sur Échéances, Listes (et « À offrir », avec « Listes »
 //   marqué), Notes, Projets et Réglages ; sur l'Accueil seulement si la
@@ -56,8 +61,8 @@ import { navigate, goBackTo } from './router.js';
 import { app, onDataChange, shownFeatures } from './app.js';
 import { deadlineBadges, deadlinesLabel, badgeText } from './deadlines.js';
 import { updateShown, onUpdateChange, settingsName } from './update-dot.js';
-import { watchNewDay, watchMinute } from './ui.js';
-import { tabScreens, tabsOnHome } from './home-tiles.js';
+import { watchNewDay, watchMinute, openTabPanel } from './ui.js';
+import { barLayout, tabsOnHome, BAR_MAX, MORE } from './home-tiles.js';
 import { t } from './i18n.js';
 import { saveTypeFilter } from './store.js';
 
@@ -69,6 +74,7 @@ export const TABS = [
   ['lists', 'tasks', () => t('navigation.listes')],
   ['notes', 'note', () => t('navigation.notes')],
   ['projects', 'kanban', () => t('navigation.projets')],
+  ['expenses', 'euro', () => t('navigation.depenses')],
   ['settings', 'sliders', () => t('navigation.reglages')],
 ];
 
@@ -158,42 +164,83 @@ function createTabBar() {
       onClick: () => goToTab(name),
     }, h('span', { class: 'tabbar__ico' }, icon(iconName), name === 'deadlines' ? [lateBadge, todayBadge] : name === 'settings' ? updateDot : null), h('span', { class: 'tabbar__label' }, label())));
   }
+  // « Plus » (2 janvier 2027) : dernier bouton, seulement quand des écrans
+  // n'ont pas de place dans la barre (ou que la personne les y a mis) ; il
+  // ouvre le panneau de ces écrans (ui.js, openTabPanel). Un point bleu
+  // quand l'un d'eux a une pastille ; marqué quand l'écran affiché y est.
+  const moreDot = h('span', { class: 'update-dot', 'aria-hidden': 'true', hidden: true });
+  const more = h('button', {
+    class: 'tabbar__tab tabbar__tab--more',
+    type: 'button',
+    'data-tab': MORE,
+    'aria-haspopup': 'menu',
+    'aria-expanded': 'false',
+    onClick: () => openMore(),
+  }, h('span', { class: 'tabbar__ico' }, icon('more'), moreDot), h('span', { class: 'tabbar__label' }, t('navigation.plus')));
   const nav = h('nav', { class: 'tabbar glass', 'aria-label': t('navigation.libelle') }, pill);
   const loupe = loupeButton();
   const el = h('div', { class: 'tabdock' }, nav, loupe.el);
 
-  // Boutons posés dans le bandeau (cinq, ou quatre sans « Accueil ») ;
-  // reposés seulement quand le réglage change. Renvoie vrai s'ils ont changé.
+  // Boutons posés dans la barre et écrans du panneau « Plus »
+  // (home-tiles.js, barLayout : réglage du compte, copie locale) ; reposés
+  // seulement quand le réglage change. Renvoie vrai s'ils ont changé.
   let shown = [];
-  let current = null; // bouton de l'écran affiché
+  let inMore = [];
+  let current = null; // écran affiché
+  let open = false; // panneau « Plus » ouvert
   const arrange = () => {
-    // (réglage du compte, copie locale ; home-tiles.js)
-    const names = tabScreens(app.data.home, shownFeatures());
-    if (names.join() === shown.join()) return false;
-    shown = names;
-    for (let count = 1; count <= TABS.length; count++) nav.classList.remove(`tabbar--${count}`);
-    nav.classList.add(`tabbar--${names.length}`);
-    replace(nav, pill, names.map((name) => buttons.get(name)));
+    const layout = barLayout(app.data.home, shownFeatures());
+    if (layout.bar.join() === shown.join() && layout.more.join() === inMore.join()) return false;
+    shown = layout.bar;
+    inMore = layout.more;
+    const count = shown.length + (inMore.length ? 1 : 0);
+    for (let n = 1; n <= BAR_MAX; n++) nav.classList.remove(`tabbar--${n}`);
+    nav.classList.add(`tabbar--${count}`);
+    replace(nav, pill, shown.map((name) => buttons.get(name)), inMore.length ? more : null);
     return true;
   };
   arrange();
-  // Place de la pastille sous le bouton de l'écran affiché
-  const placeOf = () => String(Math.max(shown.indexOf(current), 0));
+  // Place de la pastille : sous le bouton de l'écran affiché, ou sous
+  // « Plus » (écran rangé dedans, ou panneau ouvert)
+  const placeOf = () => String(open || inMore.includes(current) ? shown.length : Math.max(shown.indexOf(current), 0));
+  const mark = () => {
+    for (const [tab, button] of buttons) {
+      if (tab === current) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+    if (inMore.includes(current)) more.setAttribute('aria-current', 'page');
+    else more.removeAttribute('aria-current');
+    pill.hidden = !open && !shown.includes(current) && !inMore.includes(current);
+  };
 
-  // Pastilles d'« Échéances »
+  // Pastilles d'« Échéances », point de « Réglages », et le point de
+  // « Plus » quand l'un des deux est rangé dedans
+  let counts = { late: 0, today: 0 };
+  const moreMarked = () => (inMore.includes('deadlines') && (counts.late > 0 || counts.today > 0))
+    || (inMore.includes('settings') && updateShown());
+  const drawMore = () => {
+    const marked = moreMarked();
+    moreDot.hidden = !marked;
+    speakAs(more, marked ? t('navigation.plus.point') : null);
+  };
   const drawBadge = () => {
-    const counts = app.data.loaded ? deadlineBadges(app.data, undefined, app.user?.id ?? null) : { late: 0, today: 0 };
+    counts = app.data.loaded ? deadlineBadges(app.data, undefined, app.user?.id ?? null) : { late: 0, today: 0 };
     lateBadge.hidden = counts.late === 0;
     lateBadge.textContent = badgeText(counts.late);
     todayBadge.hidden = counts.today === 0;
     todayBadge.textContent = badgeText(counts.today);
     speakAs(buttons.get('deadlines'), deadlinesLabel(counts));
+    drawMore();
   };
   onDataChange(() => {
     drawBadge();
-    // Accueil coupé ou rétabli : boutons reposés, pastille remise en place
-    // sans glisser
-    if (arrange() && nav.dataset.current) nav.dataset.current = placeOf();
+    // Réglage changé (Accueil, fonctions, ordre des boutons) : boutons
+    // reposés, pastille remise en place sans glisser
+    if (arrange()) {
+      mark();
+      drawMore();
+      if (nav.dataset.current) nav.dataset.current = placeOf();
+    }
   });
   watchNewDay(drawBadge);
   watchMinute(drawBadge);
@@ -203,23 +250,55 @@ function createTabBar() {
   const drawUpdate = () => {
     updateDot.hidden = !updateShown();
     speakAs(buttons.get('settings'), updateShown() ? settingsName() : null);
+    drawMore();
   };
   onUpdateChange(drawUpdate);
   drawUpdate();
 
+  // Panneau « Plus » : une case par écran rangé dedans, avec ses pastilles
+  // (les mêmes, dessinées à l'ouverture) ; la pastille glisse sous « Plus »
+  // le temps qu'il est ouvert ; la loupe est cachée
+  function openMore() {
+    if (open) return;
+    const marks = (name) => {
+      if (name === 'deadlines') {
+        return [counts.late ? h('span', { class: 'tabbar__badge tabbar__badge--late', 'aria-hidden': 'true' }, badgeText(counts.late)) : null,
+          counts.today ? h('span', { class: 'tabbar__badge tabbar__badge--today', 'aria-hidden': 'true' }, badgeText(counts.today)) : null];
+      }
+      return name === 'settings' && updateShown() ? h('span', { class: 'update-dot', 'aria-hidden': 'true' }) : null;
+    };
+    const speak = (name) => {
+      if (name === 'deadlines' && (counts.late || counts.today)) return deadlinesLabel(counts);
+      return name === 'settings' && updateShown() ? settingsName() : null;
+    };
+    const items = inMore.map((name) => {
+      const [, iconName, label] = TABS.find(([tab]) => tab === name);
+      return { icon: iconName, label: label(), speak: speak(name), marks: marks(name), current: name === current, onSelect: () => goToTab(name) };
+    });
+    open = true;
+    el.classList.add('tabdock--more');
+    nav.dataset.current = placeOf();
+    openTabPanel(items, {
+      label: t('navigation.plus'),
+      anchor: more,
+      dock: nav,
+      onClose: () => {
+        open = false;
+        el.classList.remove('tabdock--more');
+        mark();
+        nav.dataset.current = placeOf();
+      },
+    });
+  }
+
   return {
     el,
     loupe,
-    // Écran affiché : bouton marqué, pastille déplacée
+    // Écran affiché : bouton marqué (ou « Plus »), pastille déplacée
     select(name) {
       current = name;
       arrange();
-      const index = shown.indexOf(name);
-      for (const [tab, button] of buttons) {
-        if (tab === name) button.setAttribute('aria-current', 'page');
-        else button.removeAttribute('aria-current');
-      }
-      pill.hidden = index < 0;
+      mark();
       // Le bandeau vient d'être reposé dans le nouvel écran : la pastille
       // part de son ancienne place à l'image suivante (sinon, pas de glissement)
       const next = placeOf();

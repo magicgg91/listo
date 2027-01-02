@@ -104,7 +104,7 @@ export const data = (res) => res.body.result.structuredContent;
 export const PROJECT_TOOL_NAMES = [
   'list_projects', 'read_project', 'read_card', 'read_card_photo', 'add_card_photo', 'read_card_file', 'add_card_file', 'remove_card_file', 'create_project', 'update_project', 'trash_project', 'create_columns', 'update_columns',
   'delete_column', 'create_labels', 'update_labels', 'delete_label', 'create_cards', 'update_cards', 'move_cards', 'add_comments', 'delete_cards',
-  'set_relations',
+  'set_relations', 'update_comment', 'delete_comment', 'check_card_task', 'duplicate_card', 'duplicate_project', 'remove_card_photo',
 ];
 
 // Les cinq outils de l'Agenda, dans l'ordre de tools/list (section 11 du

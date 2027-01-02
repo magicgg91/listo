@@ -142,13 +142,13 @@ test('outils des projets : les dix-sept de la section 12.2 et les deux des photo
   const { tools } = (await c.rpc('tools/list')).body.result;
   const mine = tools.filter((tool) => PROJECT_TOOL_NAMES.includes(tool.name));
   assert.deepEqual(mine.map((tool) => tool.name), PROJECT_TOOL_NAMES);
-  assert.equal(PROJECT_TOOLS.length, 23);
+  assert.equal(PROJECT_TOOLS.length, 29);
   for (const tool of mine) {
     assert.equal(tool.annotations.readOnlyHint, READ_TOOLS.includes(tool.name), tool.name);
     assert.equal(tool.annotations.openWorldHint, false);
     assert.equal(tool.inputSchema.additionalProperties, false);
   }
-  for (const name of ['trash_project', 'delete_cards', 'delete_column', 'delete_label', 'remove_card_file']) assert.equal(mine.find((tool) => tool.name === name).annotations.destructiveHint, true, name);
+  for (const name of ['trash_project', 'delete_cards', 'delete_column', 'delete_label', 'remove_card_file', 'delete_comment', 'remove_card_photo']) assert.equal(mine.find((tool) => tool.name === name).annotations.destructiveHint, true, name);
   // Ni partage, ni effacement définitif (choix du 2 janvier 2027 : la
   // restauration, la duplication et « quitter » sont ouvertes)
   for (const tool of tools) assert.doesNotMatch(tool.name, /share|purge|empty|member/);
@@ -178,6 +178,9 @@ test('ordre des contrôles : projets coupés (tous les outils, aux deux niveaux,
     move_cards: { moves: [{ card_id: f.cards.lea, column: 'Relecture' }] }, add_comments: { comments: [{ card_id: f.cards.lea, text: 'Vu' }] },
     delete_cards: { card_ids: [f.cards.lea] },
     set_relations: { relations: [{ card_id: f.cards.lea, other_card_id: f.cards.hugo, type: 'related' }] },
+    update_comment: { card_id: f.cards.lea, comment_id: uuid(), text: 'Vu' }, delete_comment: { card_id: f.cards.lea, comment_id: uuid() },
+    check_card_task: { card_id: f.cards.lea, task: 1, checked: true }, duplicate_card: { card_id: f.cards.lea },
+    duplicate_project: { project_id: f.projectId }, remove_card_photo: { card_id: f.cards.lea, photo_id: f.photoId },
   };
   assert.deepEqual(Object.keys(args), PROJECT_TOOL_NAMES);
   const before = f.snapshot();
@@ -888,4 +891,68 @@ test('rappels (4 décembre 2026) : due.reminders, mots et objets, deux au plus, 
   assert.ok(rpcError(await lea.tool('update_cards', { cards: [{ card_id: f.cards.lea, due: { date: '2026-10-21', time: '10:00', reminders: ['1h'], remind_before: 60 } }] })), 'les deux champs : refus');
   assert.match(toolError(await lea.tool('update_cards', { cards: [{ card_id: f.cards.lea, due: { date: '2026-10-21', reminders: ['1h'] } }] })) ?? '', /demande une heure/);
   assert.equal(f.snapshot(), before, 'rien n\'a été écrit');
+});
+
+// --- Choix du 2 janvier 2027 (« Assistants IA 5/7 ») ---
+
+test('commentaires : modifier le sien seulement ; supprimer le sien, ou celui d\'un autre pour la propriétaire', async (t) => {
+  const f = await family(t);
+  const hugo = await f.as('hugo');
+  const lea = await f.as('lea');
+  data(await hugo.tool('add_comments', { comments: [{ card_id: f.cards.lea, text: 'Premier avis' }] }));
+  const [comment] = data(await lea.tool('read_card', { card_id: f.cards.lea })).card.comments;
+  assert.ok(comment.comment_id);
+  assert.equal(data(await hugo.tool('update_comment', { card_id: f.cards.lea, comment_id: comment.comment_id, text: 'Avis corrigé' })).status, 'updated');
+  const row = () => f.app.db.prepare('SELECT * FROM card_comments WHERE id = ?').get(comment.comment_id);
+  assert.equal(row().body, 'Avis corrigé');
+  assert.equal(row().edited, 1);
+  // Jamais le commentaire d'un autre, même pour la propriétaire
+  assert.match(toolError(await lea.tool('update_comment', { card_id: f.cards.lea, comment_id: comment.comment_id, text: 'Non' })), /Rien n'a été écrit/);
+  assert.equal(row().body, 'Avis corrigé');
+  assert.match(toolError(await (await f.as('marc')).tool('delete_comment', { card_id: f.cards.lea, comment_id: comment.comment_id })), /Rien n'a été écrit/);
+  assert.equal(data(await lea.tool('delete_comment', { card_id: f.cards.lea, comment_id: comment.comment_id })).status, 'deleted');
+  assert.ok(row().deleted_at);
+  assert.match(toolError(await lea.tool('delete_comment', { card_id: f.cards.lea, comment_id: comment.comment_id })), /Commentaire introuvable/);
+});
+
+test('check_card_task : une case de la description, texte vérifié ; Contributeur sur une carte qui n\'est pas la sienne refusé', async (t) => {
+  const f = await family(t);
+  const zoe = await f.as('zoe');
+  const out = data(await zoe.tool('check_card_task', { card_id: f.cards.lea, task: 1, checked: true, text: 'publier' }));
+  assert.equal(out.status, 'updated');
+  assert.deepEqual(out.tasks.map((task) => task.checked), [true, true]);
+  assert.match(f.card(f.cards.lea).description, /- \[x\] publier/);
+  assert.equal(data(await zoe.tool('check_card_task', { card_id: f.cards.lea, task: 0, checked: true })).status, 'unchanged');
+  assert.match(toolError(await zoe.tool('check_card_task', { card_id: f.cards.lea, task: 0, checked: false, text: 'publier' })), /elle dit « relire »/);
+  assert.match(toolError(await zoe.tool('check_card_task', { card_id: f.cards.lea, task: 5, checked: true })), /2 case\(s\)/);
+  assert.match(toolError(await (await f.as('hugo')).tool('check_card_task', { card_id: f.cards.lea, task: 0, checked: false })), /Rien n'a été écrit/);
+  assert.match(f.card(f.cards.lea).description, /- \[x\] relire/);
+});
+
+test('duplicate_card et duplicate_project : copies au compte ; Lecture seule refusée ; projets à créer selon l\'Admin', async (t) => {
+  const f = await family(t);
+  const zoe = await f.as('zoe');
+  const before = f.countCards();
+  const copy = data(await zoe.tool('duplicate_card', { card_id: f.cards.lea, title: 'Copie de travail' }));
+  assert.equal(copy.title, 'Copie de travail');
+  assert.equal(f.countCards(), before + 1);
+  assert.equal(f.card(copy.card_id).created_by, f.people.zoe.id);
+  assert.match(toolError(await (await f.as('marc')).tool('duplicate_card', { card_id: f.cards.lea })), /lecture seule/i);
+  // Projet : même Lecture seule peut le dupliquer (comme l'application)
+  const marc = await f.as('marc');
+  const dup = data(await marc.tool('duplicate_project', { project_id: f.projectId, name: 'Mon modèle' }));
+  assert.equal(dup.name, 'Mon modèle');
+  assert.equal(dup.columns, 3);
+  assert.equal(f.app.db.prepare('SELECT owner_id FROM projects WHERE id = ?').pluck().get(dup.project_id), f.people.marc.id);
+  assert.equal(f.app.db.prepare('SELECT COUNT(*) FROM cards WHERE project_id = ?').pluck().get(dup.project_id), 0);
+});
+
+test('remove_card_photo : droit de modifier la carte ; photo déjà retirée refusée', async (t) => {
+  const f = await family(t);
+  const photos = () => f.app.db.prepare('SELECT COUNT(*) FROM card_photos WHERE card_id = ?').pluck().get(f.cards.lea);
+  assert.equal(photos(), 1);
+  assert.match(toolError(await (await f.as('hugo')).tool('remove_card_photo', { card_id: f.cards.lea, photo_id: f.photoId })), /Rien n'a été écrit/);
+  assert.equal(data(await (await f.as('zoe')).tool('remove_card_photo', { card_id: f.cards.lea, photo_id: f.photoId })).status, 'removed');
+  assert.equal(photos(), 0);
+  assert.match(toolError(await (await f.as('zoe')).tool('remove_card_photo', { card_id: f.cards.lea, photo_id: f.photoId })), /Photo introuvable/);
 });

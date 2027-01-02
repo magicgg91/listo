@@ -126,6 +126,6 @@ export const LIST_ACTION_NAMES = [
 ];
 export const ALL_TOOL_NAMES = [
   'list_lists', 'read_list', 'add_items', 'set_checked', 'update_items', 'create_list', 'update_list', 'trash_list', 'read_item_photo', 'add_item_photo', ...LIST_ACTION_NAMES,
-  'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', 'read_note_photo', 'add_note_photo',
+  'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', 'read_note_photo', 'add_note_photo', 'check_note_task', 'remove_note_photo',
   ...PROJECT_TOOL_NAMES, ...AGENDA_TOOL_NAMES, ...EXPENSE_TOOL_NAMES, 'start_photo_upload', 'set_my_reminders',
 ];

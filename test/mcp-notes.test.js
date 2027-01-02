@@ -452,3 +452,24 @@ test('textes : consignes du serveur, écran d\'autorisation et aide (français e
   assert.match(section(GUIDE, 'claude-phrases'), /piles AA/);
   assert.match(section(GUIDE_EN, 'claude-phrases'), /AA batteries/);
 });
+
+// Choix du 2 janvier 2027 (« Assistants IA 4/7 ») : cocher une case sans
+// réécrire la note
+test('check_note_task : une case par son numéro, le reste du texte intact ; texte vérifié ; « Lecture seule » refusée', async (t) => {
+  const f = await family(t);
+  const body = 'Avant de partir\n- [ ] Passeports\nNote libre\n- [x] Valises\n- [ ] Clés';
+  await f.ops(f.marie, [{ type: 'note.update', noteId: f.notes.courses, baseVersion: f.row(f.notes.courses).version, body }]);
+  const paul = await f.as('paul', { scope: 'write' });
+  const out = data(await paul.tool('check_note_task', { note_id: f.notes.courses, task: 2, checked: true, text: 'Clés' }));
+  assert.equal(out.status, 'updated');
+  assert.deepEqual(out.tasks.map((task) => [task.text, task.checked]), [['Passeports', false], ['Valises', true], ['Clés', true]]);
+  assert.equal(f.row(f.notes.courses).body, 'Avant de partir\n- [ ] Passeports\nNote libre\n- [x] Valises\n- [x] Clés');
+  assert.equal(data(await paul.tool('check_note_task', { note_id: f.notes.courses, task: 1, checked: true })).status, 'unchanged');
+  assert.equal(data(await paul.tool('check_note_task', { note_id: f.notes.courses, task: 1, checked: false })).tasks[1].checked, false);
+  const before = f.row(f.notes.courses);
+  assert.match(toolError(await paul.tool('check_note_task', { note_id: f.notes.courses, task: 0, checked: true, text: 'Valises' })), /elle dit « Passeports »/);
+  assert.match(toolError(await paul.tool('check_note_task', { note_id: f.notes.courses, task: 3, checked: true })), /3 case\(s\)/);
+  assert.match(toolError(await (await f.as('zoe', { scope: 'write' })).tool('check_note_task', { note_id: f.notes.courses, task: 0, checked: true })), /lecture seule/i);
+  assert.equal(toolError(await (await f.as('zoe')).tool('check_note_task', { note_id: f.notes.courses, task: 0, checked: true })), READ_ONLY_GRANT);
+  assert.deepEqual(f.row(f.notes.courses), before, 'rien n\'est écrit');
+});

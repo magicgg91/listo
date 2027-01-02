@@ -49,6 +49,7 @@
 import crypto from 'node:crypto';
 import { NOTE_TITLE_MAX, NOTE_BODY_MAX, NOTE_TRASH_DAYS, PHOTOS_PER_NOTE_MAX, NOTE_PHOTO_MAX_BYTES, noteTitle, noteExcerpt, sortNotes } from '../public/js/notes.js';
 import { cleanJpeg, MAX_PHOTO_SIDE } from './photos.js';
+import { taskLines, toggleTask } from '../public/js/note-format.js';
 import { labelKey, noteMatches, sortLabels, LABEL_COLORS, DEFAULT_LABEL_COLOR, LABELS_PER_NOTE_MAX, LABEL_NAME_MAX } from '../public/js/labels.js';
 import { createFeatures } from './features.js';
 import { OpError } from './lists.js';
@@ -222,7 +223,7 @@ export const NOTE_TOOLS = [
   {
     name: 'add_note_photo',
     title: 'Ajouter une photo à une note',
-    description: `Joint une photo à une note, au nom du compte. data : le fichier JPEG encodé en base64 (sans préfixe « data: »), ${NOTE_PHOTO_MAX_BYTES / (1024 * 1024)} Mo au plus, ${MAX_PHOTO_SIDE} pixels de côté au plus ; JPEG seulement (une autre image : convertissez-la d'abord). Si vous pouvez envoyer un fichier, préférez start_photo_upload avec note_id. Listo contrôle le fichier et retire ses métadonnées (EXIF, position). ${PHOTOS_PER_NOTE_MAX} photos au plus par note. Droits : ceux de modifier la note (propriétaire ou « Peut modifier »). Un assistant ne retire jamais une photo : la personne le fait dans Listo. La réponse donne l'identifiant de la photo. ${NOTE_PHOTO_ADDS_PER_HOUR} photos par heure au plus. Exige une connexion « Lecture et écriture ».`,
+    description: `Joint une photo à une note, au nom du compte. data : le fichier JPEG encodé en base64 (sans préfixe « data: »), ${NOTE_PHOTO_MAX_BYTES / (1024 * 1024)} Mo au plus, ${MAX_PHOTO_SIDE} pixels de côté au plus ; JPEG seulement (une autre image : convertissez-la d'abord). Si vous pouvez envoyer un fichier, préférez start_photo_upload avec note_id. Listo contrôle le fichier et retire ses métadonnées (EXIF, position). ${PHOTOS_PER_NOTE_MAX} photos au plus par note. Droits : ceux de modifier la note (propriétaire ou « Peut modifier »). remove_note_photo retire une photo. La réponse donne l'identifiant de la photo. ${NOTE_PHOTO_ADDS_PER_HOUR} photos par heure au plus. Exige une connexion « Lecture et écriture ».`,
     inputSchema: {
       type: 'object',
       properties: {
@@ -233,6 +234,36 @@ export const NOTE_TOOLS = [
       additionalProperties: false,
     },
     annotations: { title: 'Ajouter une photo à une note', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
+  // Choix du 2 janvier 2027 (« Assistants IA 4/7 »)
+  {
+    name: 'check_note_task',
+    title: 'Cocher une case d\'une note',
+    description: 'Coche (checked: true) ou décoche (checked: false) une case à cocher d\'une note (ligne « - [ ] … » ou « - [x] … »), sans réécrire le reste du texte, comme un toucher sur la case dans Listo. task : le numéro de la case dans la note, en comptant depuis 0 dans l\'ordre du texte (seules les lignes de case comptent) ; text (facultatif) : le texte de cette case, tel que read_note le montre, vérifié avant d\'écrire (une autre case à ce numéro : refus, rien n\'est écrit). La réponse donne la nouvelle version et les cases. Droits : ceux de modifier la note. Exige une connexion « Lecture et écriture ».',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        note_id: NOTE_ID_SCHEMA,
+        task: { type: 'integer', minimum: 0, description: 'Numéro de la case (0 pour la première).' },
+        checked: { type: 'boolean', description: 'true : cochée ; false : décochée.' },
+        text: { type: 'string', description: 'Texte de la case attendu (vérification).' },
+      },
+      required: ['note_id', 'task', 'checked'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Cocher une case d\'une note', readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: 'remove_note_photo',
+    title: 'Retirer une photo d\'une note',
+    description: 'Retire une photo jointe à une note (photo_id donné par read_note), pour tout le monde, comme dans Listo. Demandez toujours confirmation à la personne avant. Droits : ceux de modifier la note. Exige une connexion « Lecture et écriture ».',
+    inputSchema: {
+      type: 'object',
+      properties: { note_id: NOTE_ID_SCHEMA, photo_id: { type: 'string', description: 'Identifiant de la photo (donné par read_note).' } },
+      required: ['note_id', 'photo_id'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Retirer une photo d\'une note', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
   },
 ];
 
@@ -668,6 +699,53 @@ export function createMcpNoteTools(ctx, { ParamsError, clip, READ_ONLY_GRANT }) 
     const out = handler(access, args);
     return out.error ? out : { ...out, notice: NOTE_DATA_NOTICE };
   };
+  // check_note_task : une case seulement (toggleTask, comme l'écran), sur
+  // la version actuelle relue dans le même tour
+  function checkNoteTask(access, args) {
+    const noteId = noteIdOf(args.note_id);
+    if (!Number.isSafeInteger(args.task) || args.task < 0) throw new ParamsError('task : entier positif ou nul attendu.');
+    if (typeof args.checked !== 'boolean') throw new ParamsError('checked : vrai ou faux attendu.');
+    if (args.text !== undefined && typeof args.text !== 'string') throw new ParamsError('text : texte attendu.');
+    const refused = gate(access, { write: true });
+    if (refused) return { error: refused };
+    const { user } = access;
+    const target = editableNote(user, noteId);
+    if (target.error) return { error: target.error };
+    const { note } = target;
+    const tasks = taskLines(note.body);
+    const task = tasks[args.task];
+    if (!task) return { error: `Cette note a ${tasks.length} case(s) à cocher (numéros 0 à ${Math.max(0, tasks.length - 1)}). ${NOTHING_WRITTEN}` };
+    if (args.text !== undefined && args.text.trim() !== task.text.trim()) {
+      return { error: `La case n° ${args.task} n'a pas ce texte : elle dit « ${clip(task.text, 100)} ». Relisez la note avec read_note. ${NOTHING_WRITTEN}` };
+    }
+    const out = (version, body) => ({ note_id: note.id, version, tasks: taskLines(body).map((t) => ({ task: t.index, text: clip(t.text, 200), checked: t.checked })) });
+    if (task.checked === args.checked) return { data: { ...out(note.version, note.body), status: 'unchanged' }, count: 0, log: { updated: 0 } };
+    const limited = takeWrite(access, { save: true });
+    if (limited) return { error: limited };
+    const body = toggleTask(note.body, task.start);
+    const saved = apply(user, { type: 'note.update', noteId: note.id, baseVersion: note.version, body });
+    if (saved.error) return { error: `${saved.error} ${NOTHING_WRITTEN}` };
+    return { data: { ...out(saved.version, body), status: 'updated' }, count: 1, log: { updated: 1 } };
+  }
+
+  // remove_note_photo : l'opération note.photo.delete de l'application
+  function removeNotePhoto(access, args) {
+    const noteId = noteIdOf(args.note_id);
+    if (typeof args.photo_id !== 'string' || !args.photo_id) throw new ParamsError('photo_id : texte attendu.');
+    const refused = gate(access, { write: true });
+    if (refused) return { error: refused };
+    const { user } = access;
+    const target = editableNote(user, noteId);
+    if (target.error) return { error: target.error };
+    const photoId = args.photo_id.toLowerCase();
+    if (!ctx.notes.photosOfNote(target.note.id).some((photo) => photo.id === photoId)) return { error: `${inFrench('ops.photoNoteIntrouvable')} ${NOTHING_WRITTEN}` };
+    const limited = takeWrite(access, { save: false });
+    if (limited) return { error: limited };
+    const done = apply(user, { type: 'note.photo.delete', noteId: target.note.id, photoId });
+    if (done.error) return { error: `${done.error} ${NOTHING_WRITTEN}` };
+    return { data: { note_id: target.note.id, photo_id: photoId, status: 'removed' }, count: 1, log: { removed: 1 } };
+  }
+
   const handlers = Object.fromEntries(Object.entries({
     list_notes: listNotes,
     read_note: readNote,
@@ -679,6 +757,8 @@ export function createMcpNoteTools(ctx, { ParamsError, clip, READ_ONLY_GRANT }) 
     delete_note: deleteNote,
     read_note_photo: readNotePhoto,
     add_note_photo: addNotePhoto,
+    check_note_task: checkNoteTask,
+    remove_note_photo: removeNotePhoto,
   }).map(([name, handler]) => [name, withNotice(handler)]));
 
   // Ménage des plafonds horaires

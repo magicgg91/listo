@@ -19,6 +19,7 @@ import { namesList } from '../format.js';
 import { app, onDataChange, refreshData, isDesktop } from '../app.js';
 import { syncPill, drawWhenIdle, offlineBanner, openMenu, onPc } from '../ui.js';
 import { t } from '../i18n.js';
+import { topBell } from '../bell.js';
 import { liveExpenseGroups, expenseGroupUnread } from '../expense-store.js';
 import { openNewGroup, groupMenuItems, groupCounts, groupPeople, myBalance, balanceBadge } from './expense-parts.js';
 
@@ -95,8 +96,12 @@ export function renderExpenses(onLeave) {
       content);
   }
   return h('div', { class: 'screen' },
-    h('header', { class: 'topbar topbar--plain' },
+    // « À jour » et la cloche (Accueil coupé) comme sur les autres écrans
+    // de la barre (2 janvier 2027)
+    h('header', { class: 'topbar topbar--plain topbar--status' },
       h('div', { class: 'topbar__main' }, h('h1', { class: 'topbar__title' }, t('depenses.titre'))),
+      syncPill(() => refreshData({ full: true }), { inBar: true }),
+      topBell(onLeave),
       iconButton('plus', t('depenses.nouveau'), () => openNewGroup(), 'icon-btn--accent')),
     content);
 }

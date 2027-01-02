@@ -151,7 +151,7 @@ test('outils des projets : les dix-sept de la section 12.2 et les deux des photo
   for (const name of ['trash_project', 'delete_cards', 'delete_column', 'delete_label', 'remove_card_file', 'delete_comment', 'remove_card_photo']) assert.equal(mine.find((tool) => tool.name === name).annotations.destructiveHint, true, name);
   // Ni partage, ni effacement définitif (choix du 2 janvier 2027 : la
   // restauration, la duplication et « quitter » sont ouvertes)
-  for (const tool of tools) assert.doesNotMatch(tool.name, /share|purge|empty|member/);
+  for (const tool of tools) assert.doesNotMatch(tool.name, /share\b|share_|purge|empty|member/);
   const text = JSON.stringify(mine);
   for (const secret of ['Bricolab', 'Léa', 'Hugo', 'Sécurité', '4711', 'Idées']) assert.equal(text.includes(secret), false, secret);
   assert.match(mine.find((tool) => tool.name === 'create_cards').description, /Demandez confirmation à la personne avant de créer plus de 20 cartes/);

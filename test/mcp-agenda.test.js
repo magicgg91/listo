@@ -129,7 +129,9 @@ test('outils de l\'Agenda : les cinq de la section 11, annotations, schémas fer
     assert.equal(tool.inputSchema.additionalProperties, false);
   }
   assert.equal(mine.find((tool) => tool.name === 'delete_event').annotations.destructiveHint, true);
-  for (const tool of tools) assert.doesNotMatch(tool.name, /share|restore|purge|leave|member|mute/);
+  // Restaurer, quitter et les réglages à soi : outils communs (choix du 2
+  // janvier 2027, server/mcp-common.js) ; jamais partager ni effacer
+  for (const tool of tools) assert.doesNotMatch(tool.name, /share\b|share_|purge|member/);
   const text = JSON.stringify(mine);
   for (const secret of ['Judo', 'Léa', 'Gymnase', '4711', 'login-']) assert.equal(text.includes(secret), false, secret);
   assert.match(mine.find((tool) => tool.name === 'delete_event').description, /Demandez toujours confirmation/);

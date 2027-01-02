@@ -80,6 +80,7 @@ import { OWN_REMINDER_TOOLS, createMcpOwnReminderTools } from './mcp-own-reminde
 import { ITEM_NOT_FOUND as ITEM_PHOTO_ITEM_NOT_FOUND } from './mcp-item-photos.js';
 import { PHOTO_UPLOAD_TOOLS, createPhotoUploads } from './mcp-photo-upload.js';
 import { createFeatures, LISTS_OFF as FEATURE_LISTS_OFF } from './features.js';
+import { COMMON_TOOLS, createMcpCommonTools } from './mcp-common.js';
 
 // Refus communs avec l'application (READ_ONLY, SUBTASKS_OFF… : noms de
 // textes) : Claude les reçoit toujours en français (décision du propriétaire)
@@ -354,6 +355,7 @@ export const TOOLS = [
   // Rappels propres à chacun (server/mcp-own-reminders.js, 14 décembre
   // 2026) : set_my_reminders
   ...OWN_REMINDER_TOOLS,
+  ...COMMON_TOOLS,
 ];
 
 // Argument invalide : erreur JSON-RPC -32602 (Invalid params) ; la classe
@@ -1292,12 +1294,16 @@ export function createMcpTools(ctx) {
     ParamsError, READ_ONLY_GRANT,
     texts: { LISTS_OFF, LISTS_NOT_ALLOWED, LIST_NOT_FOUND, ITEM_NOT_FOUND: ITEM_PHOTO_ITEM_NOT_FOUND, PROJECTS_OFF, PROJECTS_NOT_ALLOWED, PROJECTS_NEED_ALL_LISTS, CARD_NOT_FOUND, AGENDA_OFF, AGENDA_NOT_ALLOWED, AGENDA_NEED_ALL_LISTS },
   });
+  // Outils communs : corbeille, quitter, réglages à soi, import .ics
+  // (server/mcp-common.js)
+  const common = createMcpCommonTools(ctx, { ParamsError, clip, READ_ONLY_GRANT, LISTS_OFF, LISTS_NOT_ALLOWED });
   const uploads = createPhotoUploads(ctx, { ParamsError, cards: projects.cardPhotos, notes: notes.notePhotos, items: itemPhotos.itemPhotos, listsRefusalText });
   const handlers = {
     list_lists: listLists, read_list: readList, add_items: addItems, set_checked: setChecked, update_items: updateItems,
     ...itemPhotos.handlers, ...listAdmin.handlers, ...listActions.handlers, ...notes.handlers, ...projects.handlers, ...agenda.handlers, ...expenses.handlers,
     start_photo_upload: uploads.start,
     ...ownReminders.handlers,
+    ...common.handlers,
   };
 
   // Appelle un outil. Renvoie { result, count, log } (result : la réponse
@@ -1348,6 +1354,7 @@ export function createMcpTools(ctx) {
     expenses.prune();
     uploads.prune();
     ownReminders.prune();
+    common.prune();
   }
 
   return { call, prune, uploads };

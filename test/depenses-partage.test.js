@@ -75,9 +75,10 @@ test('partager : propriétaire seulement ; comptes inconnus, nom déjà pris, in
   const unknown = await h.lea.request('PUT', h.url, { userIds: [h.ids.hugo, 9999] });
   assert.equal(unknown.status, 400);
   assert.match(h.app.logs.slice(before).find((line) => line.includes('share_unknown_user')), new RegExp(`user="lea\\.login" group="${h.groupId}" count=1$`));
-  // Une personne sans compte porte déjà ce prénom
-  await ok(h.lea, { type: 'expensePerson.rename', groupId: h.groupId, personId: h.paul, name: 'zoé' });
-  assert.equal((await h.lea.request('PUT', h.url, { userIds: [h.ids.hugo, h.ids.zoe] })).status, 409);
+  // Un autre compte porte déjà ce prénom (une personne sans compte, elle,
+  // deviendrait ce compte : test/depenses-nombre.test.js)
+  const hugo2 = await addUser(h.app.db, { username: 'hugo2.login', password: pass('hugo2'), displayName: 'Hugo' });
+  assert.equal((await h.lea.request('PUT', h.url, { userIds: [h.ids.hugo, hugo2] })).status, 409);
   // Mauvais droits, mauvaise liste
   assert.equal((await h.lea.request('PUT', h.url, { userIds: [h.ids.hugo], access: { [h.ids.hugo]: 'owner' } })).status, 400);
   assert.equal((await h.lea.request('PUT', h.url, { userIds: 'tous' })).status, 400);

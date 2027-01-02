@@ -136,6 +136,7 @@ export function createExpenseService(ctx, { OpError }) {
     dropState: db.prepare('DELETE FROM expense_group_state WHERE group_id = ? AND user_id = ?'),
     personOfAccount: db.prepare('SELECT * FROM expense_people WHERE group_id = ? AND user_id = ?'),
     detachPerson: db.prepare('UPDATE expense_people SET user_id = NULL, name = ? WHERE id = ?'),
+    linkPerson: db.prepare('UPDATE expense_people SET user_id = ?, name = ? WHERE id = ?'),
     newsEnabled: db.prepare('SELECT news_enabled FROM users WHERE id = ?').pluck(),
     // Mes réglages à moi
     setSeen: db.prepare(`INSERT INTO expense_group_state (group_id, user_id, last_seen_version) VALUES (:id, :userId, :version)
@@ -466,6 +467,31 @@ export function createExpenseService(ctx, { OpError }) {
       bump(row, user);
       return {};
     },
+
+    // « C'est… » (carte « nombre de personnes », 2 janvier 2027) : une
+    // personne sans compte devient un compte avec qui le groupe est partagé
+    // (propriétaire, « Peut modifier »). Elle prend son prénom et garde ses
+    // dépenses ; la personne que le partage avait créée pour ce compte
+    // disparaît. Refusé si ce compte a déjà servi (dépense, remboursement :
+    // les soldes changeraient) ; jamais le propriétaire (sa personne vient
+    // avec le groupe).
+    'expensePerson.link'(user, op) {
+      const { row, role, rights } = groupFor(user, op.groupId);
+      if (!rights.people) throw deny(role);
+      const person = personOf(row, op.personId);
+      if (person.user_id !== null) throw new OpError(409, 'ops.personneDejaUnCompte', { name: person.name });
+      const userId = op.userId;
+      const member = Number.isInteger(userId) && userId !== row.owner_id ? q.members.all(row.id).find((m) => m.id === userId) : null;
+      const target = member ? q.personOfAccount.get(row.id, userId) : null;
+      if (!target) throw new OpError(404, 'ops.compteHorsGroupe');
+      if (q.personUsed.get({ id: target.id })) throw new OpError(409, 'ops.compteDejaUtilise', { name: member.display_name });
+      db.transaction(() => {
+        q.removePerson.run(target.id);
+        q.linkPerson.run(userId, member.display_name, person.id);
+      })();
+      bump(row, user);
+      return {};
+    },
   };
 
   // Écrit qui a payé et pour qui (après avoir vidé les anciennes lignes)
@@ -699,6 +725,10 @@ export function createExpenseService(ctx, { OpError }) {
     const added = [...wanted].filter((id) => !before.has(id));
     const removed = [...before.keys()].filter((id) => !wanted.has(id));
     const changedRights = [...rights].filter(([id, value]) => before.has(id) && before.get(id) !== value);
+    // Une personne sans compte qui porte déjà le prénom du compte devient ce
+    // compte (comme « C'est… », carte « nombre de personnes », 2 janvier
+    // 2027) : ses dépenses restent, aucune personne n'est ajoutée
+    const linked = new Map();
     for (const id of added) {
       if (!directory.canSee(user, id)) {
         journal.push(['share_unknown_user', { user: user.username, group: row.id, count: directory.unseenCount(user, added) }]);
@@ -710,16 +740,19 @@ export function createExpenseService(ctx, { OpError }) {
       // était là) : il compte dans le groupe, mais ne le voit, ni ses
       // nouveautés ni ses notifications, qu'une fois les dépenses ouvertes
       // et activées pour lui (syncFor, visibleTo, expensesRefusal)
-      if (nameTaken(row, name)) throw new OpError(409, 'ops.personneNomDejaPrisPartage', { name });
+      const same = q.people.all(row.id).find((person) => person.user_id === null && nameKey(person.name) === nameKey(name));
+      if (same && ![...linked.values()].includes(same.id)) linked.set(id, same.id);
+      else if (nameTaken(row, name)) throw new OpError(409, 'ops.personneNomDejaPrisPartage', { name });
     }
-    if (q.countPeople.get(row.id) + added.length > PEOPLE_MAX) throw new OpError(409, 'ops.personnesLimite', { max: PEOPLE_MAX });
+    if (q.countPeople.get(row.id) + added.length - linked.size > PEOPLE_MAX) throw new OpError(409, 'ops.personnesLimite', { max: PEOPLE_MAX });
     const leaving = removed.map((id) => [id, checkLeaving(row, id)]);
     if (!added.length && !removed.length && !changedRights.length) return {};
     const now = nowIso();
     db.transaction(() => {
       for (const id of added) {
         q.addMember.run(row.id, id, rights.get(id) ?? 'lecture', now);
-        q.addPerson.run({ id: crypto.randomUUID(), groupId: row.id, userId: id, name: q.user.get(id).display_name, position: q.nextPosition.get(row.id), now });
+        if (linked.has(id)) q.linkPerson.run(id, q.user.get(id).display_name, linked.get(id));
+        else q.addPerson.run({ id: crypto.randomUUID(), groupId: row.id, userId: id, name: q.user.get(id).display_name, position: q.nextPosition.get(row.id), now });
         q.setSeen.run({ id: row.id, userId: id, version: row.version + 1 }); // rien n'est une nouveauté pour elle
       }
       for (const [id, person] of leaving) detach(row, id, person);

@@ -21,8 +21,10 @@ import { PEOPLE_MAX } from '../expenses.js';
 import { myExpenseRights } from '../expense-store.js';
 import {
   liveGroup, currencyName, currencyLocked, groupPeople, personLabel, personSub, openGroupName, openGroupCurrency, openPersonSheet, askDeleteGroup,
-  mayShareGroup, askLeaveGroup,
+  mayShareGroup, askLeaveGroup, countStepper, freePeople, nextPersonName,
 } from './expense-parts.js';
+import * as expenseActions from '../expense-actions.js';
+import { announce } from '../announce.js';
 import { topbar } from './settings.js';
 import { openExpenseShare, openExpenseLinks, expenseLinkSummary } from './share-panel.js';
 
@@ -33,6 +35,35 @@ function valueRow(label, value, { iconName, onClick }) {
     h('span', { class: 'row__title' }, value));
   if (!onClick) return h('div', { class: 'row' }, body);
   return h('button', { class: 'row', type: 'button', onClick }, body, icon(iconName));
+}
+
+// « Nombre de personnes » (carte du 2 janvier 2027) : « + » ajoute
+// « Personne N » ; « − » retire les dernières personnes sans compte qui ne
+// figurent dans aucune dépense ni aucun remboursement, et s'arrête là
+async function setPeopleCount(groupId, count) {
+  let group = liveGroup(groupId);
+  if (!group) return;
+  while (group && group.people.length < Math.min(count, PEOPLE_MAX)) {
+    await expenseActions.addExpensePerson(groupId, nextPersonName(group));
+    group = liveGroup(groupId);
+  }
+  let free = group ? freePeople(group) : [];
+  while (group && group.people.length > count && free.length) {
+    await expenseActions.removeExpensePerson(groupId, free[free.length - 1].id);
+    group = liveGroup(groupId);
+    free = group ? freePeople(group) : [];
+  }
+  if (group) announce(t('depenses.nombrePersonnes', { count: group.people.length }));
+}
+function countRow(group) {
+  const count = group.people.length;
+  const stepper = countStepper({
+    count, min: count - freePeople(group).length, max: PEOPLE_MAX, label: t('depenses.personnes.nombre'),
+    onChange: (value) => setPeopleCount(group.id, value),
+  });
+  return h('div', { class: 'row exp-count' },
+    h('span', { class: 'row__body' }, h('span', { class: 'row__title', 'aria-hidden': 'true' }, t('depenses.personnes.nombre'))),
+    stepper.el);
 }
 
 export function renderExpenseSettings(groupId, onLeave) {
@@ -51,13 +82,16 @@ export function renderExpenseSettings(groupId, onLeave) {
     const key = JSON.stringify([group.name, group.currency, group.access, group.people, group.members, group.publicLink ?? null, currencyLocked(group)]);
     if (key === drawn) return;
     drawn = key;
+    // Après « − » ou « + », le focus reste sur le bouton touché (un bouton,
+    // jamais un champ)
+    const kept = document.activeElement?.closest?.('.exp-count .stepper__btn') ? document.activeElement.getAttribute('aria-label') : null;
     replace(scroll,
       h('h2', { class: 'section-title' }, t('depenses.reglages.groupe')),
       h('div', { class: 'group' },
         valueRow(t('depenses.nom'), group.name, { iconName: 'pencil', onClick: rights.rename ? () => openGroupName(groupId) : null }),
         valueRow(t('depenses.devise'), currencyName(group.currency), { iconName: 'chev-r', onClick: rights.rename ? () => openGroupCurrency(groupId) : null })),
       h('h2', { class: 'section-title' }, t('depenses.personnes')),
-      h('div', { class: 'group' }, groupPeople(group).map((person, i) => {
+      h('div', { class: 'group' }, rights.people ? countRow(group) : null, groupPeople(group).map((person, i) => {
         const inner = [
           avatar(person.name, { second: i % 2 === 1 }),
           h('span', { class: 'row__body' },
@@ -71,9 +105,6 @@ export function renderExpenseSettings(groupId, onLeave) {
       mayShareGroup(group) ? h('div', { class: 'kset__danger' },
         h('button', { class: 'btn btn--secondary btn--block', type: 'button', 'aria-haspopup': 'dialog', onClick: () => openExpenseShare(groupId) },
           icon('users', 'icon--sm'), t('depenses.partager'))) : null,
-      rights.people ? h('div', { class: 'kset__danger' },
-        h('button', { class: 'btn btn--secondary btn--block', type: 'button', disabled: group.people.length >= PEOPLE_MAX, onClick: () => openPersonSheet(groupId) },
-          icon('user', 'icon--sm'), t('depenses.personne.ajouter'))) : null,
       mayShareGroup(group) ? [
         h('h2', { class: 'section-title' }, t('depenses.lien.titre')),
         h('div', { class: 'group' },
@@ -88,6 +119,10 @@ export function renderExpenseSettings(groupId, onLeave) {
       rights.trash ? h('div', { class: 'kset__danger' },
         h('button', { class: 'btn btn--danger btn--block', type: 'button', onClick: () => askDeleteGroup(group, () => navigate('expenses', {}, { replace: true })) },
           icon('trash', 'icon--sm'), t('depenses.reglages.supprimer'))) : null);
+    if (kept) {
+      const target = [...scroll.querySelectorAll('.exp-count .stepper__btn')].find((button) => button.getAttribute('aria-label') === kept);
+      target?.focus();
+    }
   };
   const idle = drawWhenIdle(scroll, draw);
   onLeave(onDataChange(idle.request));

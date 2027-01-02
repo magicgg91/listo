@@ -3597,3 +3597,15 @@ span.nf-task__box::after { display: none; }
 .bar-row--more .bar-row__ico { color: var(--color-text-2); }
 .bar-row--in .col-row__name { font-weight: 500; }
 .icon--turned { transform: rotate(90deg); }
+
+/* 17.08 Nombre de personnes d'un groupe de dépenses (2 janvier 2027,
+   maquette design/nombre-personnes) : « Personnes » avec son compteur,
+   un prénom par personne (le vôtre, non modifiable, en gris) ; ligne
+   « Nombre de personnes » des réglages du groupe */
+.exp-people__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.exp-people__names { display: grid; gap: 8px; margin-top: 10px; }
+.exp-people__name { display: flex; align-items: center; gap: 10px; }
+.exp-people__name .input { flex: 1; min-width: 0; }
+.exp-people__me { display: flex; flex: 1; align-items: center; min-height: 52px; padding: 0 14px; color: var(--color-text-2); }
+.exp-count { justify-content: space-between; }
+.exp-count .stepper { height: 48px; }

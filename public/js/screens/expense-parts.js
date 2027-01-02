@@ -3,14 +3,15 @@
 // devises, fenêtres « Nouveau groupe », « Nom du groupe », « Devise »,
 // « Personne sans compte », suppression d'un groupe.
 
-import { h, icon, field, errorNote } from '../dom.js';
+import { h, icon, iconButton, avatar, field, errorNote, replace } from '../dom.js';
 import { navigate } from '../router.js';
 import { app } from '../app.js';
 import { openSheet, toast, confirmDialog } from '../ui.js';
+import { announce } from '../announce.js';
 import { errorMessage } from '../api.js';
 import { t, getLocale, intlTag, formatDate } from '../i18n.js';
 import {
-  GROUP_NAME_MAX, PERSON_NAME_MAX, DEFAULT_CURRENCY, COMMON_CURRENCIES, cleanGroupName, cleanPersonName, currencyCodes, nameTaken, peopleInOrder, personOfUser,
+  GROUP_NAME_MAX, PERSON_NAME_MAX, PEOPLE_MAX, DEFAULT_CURRENCY, COMMON_CURRENCIES, cleanGroupName, cleanPersonName, currencyCodes, nameTaken, nameKey, peopleInOrder, personOfUser,
 } from '../expenses.js';
 import { myExpenseRights } from '../expense-store.js';
 import { balances, formatAmount } from '../expense-calc.js';
@@ -102,12 +103,88 @@ function sheetForm({ fields, error, submitLabel, onSubmit, close }) {
       h('button', { class: 'btn btn--primary', type: 'submit' }, submitLabel)));
 }
 
-// --- Nouveau groupe : nom et devise (l'euro au départ) ---
+// --- Nombre de personnes (carte du 2 janvier 2027) ---
+// Prénom de départ d'une personne ajoutée par le nombre : « Personne 3 »…
+export const numberedName = (n) => t('depenses.personne.numero', { n });
+// Prénom de la personne suivante d'un groupe : « Personne N », N le rang
+// qu'elle aura, ou le suivant libre si ce nom est déjà pris
+export function nextPersonName(group) {
+  let n = (group.people ?? []).length + 1;
+  while (nameTaken(group, numberedName(n))) n += 1;
+  return numberedName(n);
+}
+// Personnes que « − » peut retirer : sans compte, dans aucune dépense ni
+// aucun remboursement ; la dernière d'abord
+export const freePeople = (group) => peopleInOrder(group).filter((p) => p.userId === null && !personUsed(group, p.id));
+// « − » et « + » (kit : .stepper) ; le nombre s'écrit aussi au clavier.
+// Renvoie { el, set } : set(count) met le compteur à jour sur place (le
+// focus reste où il est)
+export function countStepper({ count, min, max, label, onChange }) {
+  let current = count;
+  const input = h('input', { class: 'stepper__input', type: 'text', inputmode: 'numeric', 'aria-label': label });
+  input.addEventListener('change', () => {
+    const value = Number.parseInt(input.value, 10);
+    if (Number.isInteger(value) && value !== current) onChange(Math.max(min, Math.min(max, value)));
+    else input.value = String(current);
+  });
+  const minus = iconButton('minus', t('depenses.personnes.moins'), () => {
+    if (current > min) onChange(current - 1);
+  });
+  const plus = iconButton('plus', t('depenses.personnes.plus'), () => {
+    if (current < max) onChange(current + 1);
+  });
+  minus.className = 'stepper__btn';
+  plus.className = 'stepper__btn';
+  const set = (value) => {
+    current = value;
+    input.value = String(value);
+    for (const [button, off] of [[minus, value <= min], [plus, value >= max]]) {
+      if (off) button.setAttribute('aria-disabled', 'true');
+      else button.removeAttribute('aria-disabled');
+    }
+  };
+  set(count);
+  return { el: h('span', { class: 'stepper', role: 'group', 'aria-label': label }, minus, input, plus), set };
+}
+
+// --- Nouveau groupe : nom, devise (l'euro au départ), personnes (vous
+// compris, 2 au départ : un prénom par personne, déjà rempli, modifiable) ---
 export function openNewGroup() {
   const input = h('input', { class: 'input', type: 'text', maxlength: String(GROUP_NAME_MAX), autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'done' });
   const name = field(t('depenses.nouveau.nom'), input);
   const select = currencySelect(DEFAULT_CURRENCY);
   const currency = field(t('depenses.devise'), select);
+  const me = app.user?.displayName ?? '';
+  // Les autres personnes (leur prénom, tel qu'écrit)
+  const others = [numberedName(2)];
+  const namesBox = h('div', { class: 'exp-people__names' });
+  const setCount = (count) => {
+    while (others.length + 1 < count) others.push(numberedName(others.length + 2));
+    others.length = Math.max(0, count - 1);
+    stepper.set(count);
+    drawPeople();
+    announce(t('depenses.nombrePersonnes', { count }));
+  };
+  const stepper = countStepper({ count: others.length + 1, min: 1, max: PEOPLE_MAX, label: t('depenses.personnes'), onChange: setCount });
+  const drawPeople = () => {
+    replace(namesBox,
+      h('div', { class: 'exp-people__name' }, avatar(me), h('span', { class: 'exp-people__me' }, t('depenses.personne.vous', { name: me }))),
+      others.map((value, i) => {
+        const line = h('input', { class: 'input', type: 'text', maxlength: String(PERSON_NAME_MAX), autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done', value, 'aria-label': t('depenses.personne.prenomDe', { n: i + 2 }) });
+        let face = avatar(value || '?', { second: i % 2 === 0 });
+        line.addEventListener('input', () => {
+          others[i] = line.value;
+          const next = avatar(line.value || '?', { second: i % 2 === 0 });
+          face.replaceWith(next);
+          face = next;
+        });
+        return h('div', { class: 'exp-people__name' }, face, line);
+      }));
+  };
+  drawPeople();
+  const people = h('div', { class: 'field exp-people' },
+    h('div', { class: 'exp-people__head' }, h('span', { class: 'field__label', 'aria-hidden': 'true' }, t('depenses.personnes')), stepper.el),
+    namesBox);
   const error = errorNote();
   let busy = false;
   const create = async (event) => {
@@ -118,9 +195,20 @@ export function openNewGroup() {
       name.setError(t('depenses.nomInvalide'));
       return;
     }
+    // Prénoms : chacun valable, aucun en double (vous compris)
+    const names = others.map((other) => cleanPersonName(other));
+    if (names.some((other) => !other)) {
+      error.show(t('depenses.personne.nomInvalide'));
+      return;
+    }
+    const keys = [me, ...names].map(nameKey);
+    if (new Set(keys).size !== keys.length) {
+      error.show(t('depenses.personne.nomPris'));
+      return;
+    }
     busy = true;
     try {
-      const groupId = await expenseActions.createExpenseGroup({ name: value, currency: select.value });
+      const groupId = await expenseActions.createExpenseGroup({ name: value, currency: select.value, people: names });
       sheet.close();
       navigate('expenseGroup', { id: groupId });
     } catch (err) {
@@ -131,7 +219,7 @@ export function openNewGroup() {
   };
   const sheet = openSheet({
     title: t('depenses.nouveau.titre'),
-    content: sheetForm({ fields: [name.field, currency.field], error, submitLabel: t('depenses.nouveau.creer'), onSubmit: create, close: () => sheet.close() }),
+    content: sheetForm({ fields: [name.field, currency.field, people], error, submitLabel: t('depenses.nouveau.creer'), onSubmit: create, close: () => sheet.close() }),
     pc: 'modal',
     size: 'sm',
   });
@@ -201,10 +289,51 @@ export function openPersonSheet(groupId, personId = null) {
   const input = h('input', { class: 'input', type: 'text', maxlength: String(PERSON_NAME_MAX), autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done', value: person?.name ?? '' });
   const name = field(t('depenses.personne.nom'), input);
   const error = errorNote();
+  // « C'est… » (carte « nombre de personnes ») : une personne sans compte
+  // peut devenir un compte avec qui le groupe est partagé et qui n'a encore
+  // servi nulle part ; seulement s'il y en a un
+  const accounts = person ? linkableAccounts(group) : [];
+  let linkTo = null;
+  const chooseId = `cest-${person?.id ?? 'new'}`;
+  const rows = [{ id: null, name: t('depenses.personne.sansCompteChoix') }, ...accounts.map((a) => ({ id: a.userId, name: a.name }))].map((choice, i) => {
+    const row = h('button', { class: 'row radio-row', type: 'button', role: 'radio', 'aria-checked': 'false' },
+      h('span', { class: 'radio' }), choice.id === null ? null : avatar(choice.name, { second: i % 2 === 0 }), choice.name);
+    row.dataset.id = String(choice.id);
+    row.addEventListener('click', () => {
+      linkTo = choice.id;
+      paint();
+    });
+    return row;
+  });
+  const typed = { value: person?.name ?? '' };
+  const paint = () => {
+    for (const row of rows) {
+      const on = row.dataset.id === String(linkTo);
+      row.classList.toggle('is-on', on);
+      row.setAttribute('aria-checked', String(on));
+      row.querySelector('.radio').classList.toggle('is-on', on);
+      row.querySelector('.icon-end')?.remove();
+      if (on) row.append(icon('check', 'icon-end'));
+    }
+    // Un compte choisi : le prénom est le sien
+    const account = accounts.find((a) => a.userId === linkTo);
+    if (account && !input.disabled) typed.value = input.value;
+    input.value = account ? account.name : typed.value;
+    input.disabled = Boolean(account);
+  };
+  const choose = accounts.length ? h('div', { class: 'field' },
+    h('span', { class: 'field__label', id: chooseId }, t('depenses.personne.cest')),
+    h('div', { class: 'group', role: 'radiogroup', 'aria-labelledby': chooseId }, rows)) : null;
+  if (choose) paint();
   const save = async (event) => {
     event?.preventDefault();
     const current = liveGroup(groupId);
     if (!current) return;
+    if (linkTo !== null) {
+      await expenseActions.linkExpensePerson(groupId, person.id, linkTo);
+      sheet.close();
+      return;
+    }
     const value = cleanPersonName(input.value);
     if (!value) {
       name.setError(t('depenses.personne.nomInvalide'));
@@ -224,11 +353,18 @@ export function openPersonSheet(groupId, personId = null) {
   } }, icon('trash', 'icon--sm'), t('depenses.personne.retirer')) : null;
   const sheet = openSheet({
     title: person ? person.name : t('depenses.personne.ajouter'),
-    content: [sheetForm({ fields: name.field, error, submitLabel: person ? t('depenses.enregistrer') : t('depenses.personne.ajouterBouton'), onSubmit: save, close: () => sheet.close() }), remove],
+    content: [sheetForm({ fields: [name.field, choose], error, submitLabel: person ? t('depenses.enregistrer') : t('depenses.personne.ajouterBouton'), onSubmit: save, close: () => sheet.close() }), remove],
     pc: 'modal',
     size: 'sm',
   });
   return sheet;
+}
+
+// Comptes que « C'est… » propose : ceux avec qui le groupe est partagé
+// (jamais le propriétaire) et dont la personne n'a encore servi nulle part
+export function linkableAccounts(group) {
+  const owner = (group.members ?? []).find((m) => m.role === 'owner')?.id ?? null;
+  return peopleInOrder(group).filter((p) => p.userId !== null && p.userId !== owner && !personUsed(group, p.id));
 }
 
 // Une personne figure-t-elle dans une dépense ou un remboursement ?

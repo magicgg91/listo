@@ -64,6 +64,11 @@ export default {
   'navigation.role.invite': 'Invité',
   // Projets (docs/cadrage-projets.md, 3.2 et 3.4)
   'navigation.projets': 'Projets',
+  // Barre de menu (2 janvier 2027) : « Plus » (les écrans qui n'ont pas de
+  // place dans la barre) ; nom lu de « Plus » quand un écran rangé dedans a
+  // une pastille
+  'navigation.plus': 'Plus',
+  'navigation.plus.point': 'Plus, avec du nouveau',
   'navigation.depenses': 'Dépenses',
   'navigation.depenses.nombre': { one: 'Dépenses, {count} groupe', other: 'Dépenses, {count} groupes' },
   'navigation.depenses.nombre.nouveautes': { one: 'Dépenses, {count} groupe, nouveautés', other: 'Dépenses, {count} groupes, nouveautés' },

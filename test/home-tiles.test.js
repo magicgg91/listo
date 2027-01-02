@@ -58,7 +58,7 @@ test('réglage de départ : Accueil affiché, toutes les tuiles dans l\'ordre d\
   // colonnes ; aucune tuile « Une liste », « Une note », aucun emplacement
   // vide ; test/accueil-appareils.test.js)
   const { pc, ...phone } = defaultHome();
-  const { enabled, start, tabbar, ...layout } = phone;
+  const { enabled, start, tabbar, bar, ...layout } = phone;
   assert.deepEqual(pc, { ...layout, widths: { deadlines: 2, lists: 1, notes: 1, gifts: 2, account: 1, projects: 2, expenses: 2 } });
   assert.deepEqual(phone, {
     listTiles: {}, noteTiles: {}, gaps: [],
@@ -68,6 +68,7 @@ test('réglage de départ : Accueil affiché, toutes les tuiles dans l\'ordre d\
     listsTile: { mode: 'types', listIds: [] }, notesTile: { count: 3 }, giftsTile: { count: 3 },
     // (3 décembre 2026 : pas de barre de menu sur l'Accueil au départ ; test/barre-accueil.test.js)
     tabbar: false,
+    bar: null,
   });
   for (const value of [null, undefined, 'abîmé', 42, {}]) assert.deepEqual(normalizeHome(value), defaultHome());
   assert.equal(firstScreen(null), 'home');
@@ -292,7 +293,7 @@ test('ni les assistants IA, ni le lien public, ni l\'administration ne voient ce
   assert.match(read('server/home.js'), /UPDATE users SET home_enabled = \?, home_start = \?, home_layouts = \?,\s*home_tiles = NULL, home_projects = 'cards', home_project_id = NULL, home_options = NULL WHERE id = \?/);
   for (const file of ['server/mcp-tools.js', 'server/mcp.js', 'server/routes/public.js', 'server/routes/admin-users.js', 'server/lists.js', 'server/list-fields.js', 'server/list-handlers.js', 'server/auth.js']) assert.doesNotMatch(read(file), /home_options|home_layouts/, file);
   // Le compte vient toujours de la session (user.id), jamais de l'opération
-  assert.match((read('server/lists.js') + read('server/list-fields.js') + read('server/list-handlers.js')), /const change = \{\s*enabled: op\.enabled, start: op\.start, order: op\.order, hidden: op\.hidden, projectsTile: op\.projectsTile,\s*widths: op\.widths, agendaTile: op\.agendaTile, listsTile: op\.listsTile, notesTile: op\.notesTile, giftsTile: op\.giftsTile,\s*tabbar: op\.tabbar, projectsTiles: op\.projectsTiles,(\s*\/\/[^\n]*)*\s*device: op\.device, listTiles: op\.listTiles, noteTiles: op\.noteTiles, gaps: op\.gaps,\s*\};/);
+  assert.match((read('server/lists.js') + read('server/list-fields.js') + read('server/list-handlers.js')), /const change = \{\s*enabled: op\.enabled, start: op\.start, order: op\.order, hidden: op\.hidden, projectsTile: op\.projectsTile,\s*widths: op\.widths, agendaTile: op\.agendaTile, listsTile: op\.listsTile, notesTile: op\.notesTile, giftsTile: op\.giftsTile,\s*tabbar: op\.tabbar, projectsTiles: op\.projectsTiles,(\s*\/\/[^\n]*)*\s*bar: op\.bar,(\s*\/\/[^\n]*)*\s*device: op\.device, listTiles: op\.listTiles, noteTiles: op\.noteTiles, gaps: op\.gaps,\s*\};/);
   assert.match((read('server/lists.js') + read('server/list-fields.js') + read('server/list-handlers.js')), /const \{ problem, changed \} = home\.setHome\(user\.id, change, \{ checkProject: \(projectId\) => projects\.projectFor\(user, projectId\), checkLists, checkListTile, checkNote \}\);/);
 });
 
@@ -384,9 +385,9 @@ test('barre de menu : cinq boutons, ou quatre sans « Accueil » quand il est co
   // Mêmes boutons, dans le même ordre, que TABS
   const tabs = [...tabbar.slice(tabbar.indexOf('export const TABS')).matchAll(/^  \['(\w+)', '[\w-]+', \(\) => t\(/gm)].map((m) => m[1]);
   assert.deepEqual(tabs, TAB_SCREENS);
-  assert.match(tabbar, /const names = tabScreens\(app\.data\.home, shownFeatures\(\)\);/);
-  assert.match(tabbar, /nav\.classList\.add\(`tabbar--\$\{names\.length\}`\);/);
-  assert.match(tabbar, /if \(arrange\(\) && nav\.dataset\.current\) nav\.dataset\.current = placeOf\(\);/);
+  assert.match(tabbar, /const layout = barLayout\(app\.data\.home, shownFeatures\(\)\);/);
+  assert.match(tabbar, /nav\.classList\.add\(`tabbar--\$\{count\}`\);/);
+  assert.match(tabbar, /if \(arrange\(\)\) \{\s*mark\(\);\s*drawMore\(\);\s*if \(nav\.dataset\.current\) nav\.dataset\.current = placeOf\(\);/);
   // Sur l'Accueil, seulement quand la personne l'a choisi (3 décembre 2026)
   assert.match(tabbar, /export const hasTabs = \(routeName\) => \(routeName === 'home' \? tabsOnHome\(app\.data\.home, shownFeatures\(\)\) : tabOf\(routeName\) !== null\);/);
   // Le kit a bien les deux largeurs de pastille
@@ -458,7 +459,7 @@ test('écran Réglages › Accueil : interrupteurs reliés, « Retirer » de Com
   // (deux Accueils, 10 décembre 2026 : tout changement de la disposition
   // passe par send, qui envoie aussi device: 'pc' pour l'ordinateur ;
   // directement : Afficher l'Accueil, barre de menu, premier écran, et send)
-  assert.equal((screen.match(/actions\.setHome\(/g) ?? []).length, 4);
+  assert.equal((screen.match(/actions\.setHome\(/g) ?? []).length, 5);
   assert.ok((screen.match(/\bsend\(/g) ?? []).length >= 10);
   assert.doesNotMatch(screen, /\bput\(|\bpost\(|fetch\(/);
   // Textes

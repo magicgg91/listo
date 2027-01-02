@@ -254,7 +254,7 @@ test('écran : cocher seulement avec le droit, par l\'opération de la liste (fi
 
 test('bandeau du bas : cinq boutons (Accueil, Échéances, Listes, Notes, Réglages ; six avec Projets), même place partout, pas sur l\'Accueil, loupe seulement là où l\'écran la branche', () => {
   const tabbar = read('public/js/tabbar.js');
-  assert.match(tabbar, /\['home', 'home', \(\) => t\('navigation\.accueil'\)\],\s*\['deadlines', 'calendar', \(\) => t\('navigation\.echeances'\)\],\s*\['lists', 'tasks', \(\) => t\('navigation\.listes'\)\],\s*\['notes', 'note', \(\) => t\('navigation\.notes'\)\],\s*\['projects', 'kanban', \(\) => t\('navigation\.projets'\)\],\s*\['settings', 'sliders', \(\) => t\('navigation\.reglages'\)\],/);
+  assert.match(tabbar, /\['home', 'home', \(\) => t\('navigation\.accueil'\)\],\s*\['deadlines', 'calendar', \(\) => t\('navigation\.echeances'\)\],\s*\['lists', 'tasks', \(\) => t\('navigation\.listes'\)\],\s*\['notes', 'note', \(\) => t\('navigation\.notes'\)\],\s*\['projects', 'kanban', \(\) => t\('navigation\.projets'\)\],\s*\['expenses', 'euro', \(\) => t\('navigation\.depenses'\)\],\s*\['settings', 'sliders', \(\) => t\('navigation\.reglages'\)\],/);
   assert.equal(fr['navigation.accueil'], 'Accueil');
   assert.equal(fr['navigation.listes'], 'Listes');
   assert.equal(fr['navigation.echeances'], 'Agenda');
@@ -269,7 +269,7 @@ test('bandeau du bas : cinq boutons (Accueil, Échéances, Listes, Notes, Régla
   assert.match(tabbar, /const TAB_OF = \{ gifts: 'lists' \};/);
   // Largeur de la pastille selon le nombre de boutons (cinq, ou quatre sans
   // « Accueil » quand il est coupé : test/home-tiles.test.js)
-  assert.match(tabbar, /nav\.classList\.add\(`tabbar--\$\{names\.length\}`\);/);
+  assert.match(tabbar, /nav\.classList\.add\(`tabbar--\$\{count\}`\);/);
   // La loupe est retirée à chaque écran ; « Mes listes » et « Échéances » la rebranchent, pas « Réglages »
   const app = read('public/js/app.js');
   assert.match(app, /if \(bar\) tabBar\(\)\.loupe\.set\(null\);\s*const content = /);
@@ -283,7 +283,7 @@ test('bandeau du bas : cinq boutons (Accueil, Échéances, Listes, Notes, Régla
   // Pas sur ordinateur ni dans une liste
   assert.match(app, /const tabs = tabsOf \?\? app\.route\?\.name;\s*const bar = !pc && Boolean\(app\.user\) && withSide && hasTabs\(tabs\);/);
   // Bouton de l'écran affiché : aria-current ET pastille (jamais la couleur seule)
-  assert.match(tabbar, /if \(tab === name\) button\.setAttribute\('aria-current', 'page'\);/);
+  assert.match(tabbar, /if \(tab === current\) button\.setAttribute\('aria-current', 'page'\);/);
   // Réglages sur téléphone : plus de bouton Retour
   assert.match(read('public/js/screens/settings.js'), /topbar\(t\('reglages\.titre'\)\),/);
   assert.equal(fr['reglages.titre'], 'Réglages');

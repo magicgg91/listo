@@ -13,7 +13,7 @@ export default {
       blocks: [
         'Réglages, « Fonctions », « Dépenses » : activez l\'interrupteur. Le choix vaut pour vous seul, sur tous vos appareils. Désactivées de nouveau, les dépenses disparaissent de vos écrans sans rien effacer : vos groupes reviennent quand vous les réactivez. Pour un invité, c\'est l\'Admin qui les ouvre ([[comptes]]).',
         { ul: [
-          'Sur le téléphone, la barre de menu ne change pas : on vient aux dépenses par l\'Accueil, et la flèche « Retour à l\'Accueil » de l\'écran « Dépenses » y ramène. Sur ordinateur, le menu de gauche a une entrée « Dépenses ».',
+          'Sur le téléphone, « Dépenses » est un bouton de la barre de menu, dans la barre ou dans « Plus » quand tout n\'y tient pas ([[echeances]]), et la tuile « Dépenses » de l\'Accueil y mène aussi. Sur ordinateur, le menu de gauche a une entrée « Dépenses ».',
           'L\'Accueil a une tuile « Dépenses », en bas, sur toute la largeur : vos groupes (cinq au plus), chacun avec votre solde dans sa devise, en vert précédé de « + » quand on vous doit, en rouge précédé de « − » quand vous devez. Une ligne ouvre le groupe ; le titre ouvre l\'écran « Dépenses » ; sans groupe, « Aucun groupe ». Son « + » ajoute une dépense : dans votre seul groupe, ou dans celui que vous choisissez quand vous en avez plusieurs ; sans groupe où ajouter des dépenses, il crée un groupe. Comme les autres tuiles, elle se masque, se déplace et change de largeur dans Réglages, « Accueil ».',
           'La « Corbeille » des Réglages a un onglet « Dépenses ».',
         ] },

@@ -650,6 +650,9 @@ export function createListHandlers(deps) {
         enabled: op.enabled, start: op.start, order: op.order, hidden: op.hidden, projectsTile: op.projectsTile,
         widths: op.widths, agendaTile: op.agendaTile, listsTile: op.listsTile, notesTile: op.notesTile, giftsTile: op.giftsTile,
         tabbar: op.tabbar, projectsTiles: op.projectsTiles,
+        // Ordre des boutons de la barre de menu (2 janvier 2027) : null ou
+        // tous les boutons, « Plus » compris (400 sinon)
+        bar: op.bar,
         // Deux Accueils, tuiles « Une liste », « Une note », emplacements
         // vides (10 décembre 2026)
         device: op.device, listTiles: op.listTiles, noteTiles: op.noteTiles, gaps: op.gaps,

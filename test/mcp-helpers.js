@@ -111,6 +111,10 @@ export const PROJECT_TOOL_NAMES = [
 // cadrage docs/cadrage-agenda.md)
 export const AGENDA_TOOL_NAMES = ['list_events', 'read_event', 'create_event', 'update_event', 'delete_event'];
 
-// Les quatre outils des dépenses à partager, dans l'ordre de tools/list
-// (partie 9 du cadrage des dépenses)
-export const EXPENSE_TOOL_NAMES = ['list_expense_groups', 'read_expense_group', 'add_expense', 'add_repayment'];
+// Les outils des dépenses à partager, dans l'ordre de tools/list : les
+// quatre de la partie 9 du cadrage des dépenses, puis ceux du 2 janvier
+// 2027 (« Assistants IA 1/7 » : modifier, supprimer, groupes, personnes)
+export const EXPENSE_TOOL_NAMES = [
+  'list_expense_groups', 'read_expense_group', 'add_expense', 'add_repayment',
+  'update_expense', 'delete_expense', 'update_repayment', 'delete_repayment', 'create_expense_group', 'update_expense_group', 'trash_expense_group', 'manage_expense_person',
+];

@@ -71,7 +71,7 @@ function assertNoAccounts(out, people) {
   for (const p of Object.values(people)) assert.doesNotMatch(text, new RegExp(`"(id|created_by|createdBy)":${p.id}[,}]`));
 }
 
-test('outils des dépenses : les quatre, annotations, schémas fermés ; repris par l\'API /v1 ; consignes du serveur', () => {
+test('outils des dépenses : la liste, annotations, schémas fermés ; repris par l\'API /v1 ; consignes du serveur', () => {
   assert.deepEqual(EXPENSE_TOOLS.map((tool) => tool.name), NAMES);
   for (const tool of EXPENSE_TOOLS) {
     assert.equal(tool.inputSchema.additionalProperties, false, tool.name);
@@ -113,20 +113,32 @@ test('lire : mes groupes (total, mon solde), puis un groupe entier ; noms seulem
 
 test('ordre des contrôles : dépenses désactivées, « Certaines listes », portée, droit ; rien d\'écrit après un refus', async (t) => {
   const f = await family(t);
+  const expenseId = f.app.db.prepare('SELECT id FROM expenses').pluck().get();
   const args = {
     list_expense_groups: {},
     read_expense_group: { group_id: f.groupId },
     add_expense: { group_id: f.groupId, title: 'Taxi', total: 20 },
     add_repayment: { group_id: f.groupId, from: 'Marc', to: 'Léa', amount: 30 },
+    update_expense: { group_id: f.groupId, expense_id: expenseId, title: 'Dîner' },
+    delete_expense: { group_id: f.groupId, expense_id: expenseId },
+    update_repayment: { group_id: f.groupId, repayment_id: uuid(), amount: 5 },
+    delete_repayment: { group_id: f.groupId, repayment_id: uuid() },
+    create_expense_group: { name: 'Vacances' },
+    update_expense_group: { group_id: f.groupId, name: 'Annecy 2027' },
+    trash_expense_group: { group_id: f.groupId },
+    manage_expense_person: { group_id: f.groupId, action: 'add', name: 'Nina' },
   };
+  assert.deepEqual(Object.keys(args), NAMES);
+  const WRITES = NAMES.filter((name) => !name.startsWith('list_') && !name.startsWith('read_'));
   const before = f.snapshot();
   const some = await f.as('lea', { lists: [f.listId] });
   for (const name of NAMES) assert.equal(toolError(await some.tool(name, args[name])), EXPENSES_NEED_ALL_LISTS, name);
   const reader = await f.as('lea', { scope: 'read' });
-  for (const name of ['add_expense', 'add_repayment']) assert.equal(toolError(await reader.tool(name, args[name])), READ_ONLY_GRANT, name);
-  // Zoé, en lecture seule dans le groupe
+  for (const name of WRITES) assert.equal(toolError(await reader.tool(name, args[name])), READ_ONLY_GRANT, name);
+  // Zoé, en lecture seule dans le groupe (créer son propre groupe reste possible)
   const zoe = await f.as('zoe');
-  for (const name of ['add_expense', 'add_repayment']) assert.match(toolError(await zoe.tool(name, args[name])), /lecture seule/i, name);
+  for (const name of ['add_expense', 'add_repayment', 'update_expense', 'delete_expense']) assert.match(toolError(await zoe.tool(name, args[name])), /lecture seule/i, name);
+  for (const name of ['update_expense_group', 'trash_expense_group', 'manage_expense_person']) assert.ok(toolError(await zoe.tool(name, args[name])), name);
   // Dépenses désactivées par Léa : rien, même en lecture
   const writer = await f.as('lea');
   await f.one('lea', { type: 'account.features', expenses: false });
@@ -186,4 +198,98 @@ test('noter un remboursement : les soldes suivent ; la même personne des deux c
     refused = toolError(await lea.tool('add_repayment', { group_id: f.groupId, from: 'Paul', to: 'Léa', amount: 0.01 }));
   }
   assert.match(refused ?? '', /par heure au plus/);
+});
+
+// Choix du 2 janvier 2027 (« Assistants IA 1/7 ») : modifier et supprimer
+// dépenses et remboursements, créer, modifier et mettre à la corbeille un
+// groupe, gérer ses personnes ; toujours par les opérations de
+// l'application (mêmes droits), jamais d'effacement définitif.
+
+test('modifier une dépense : seulement les champs donnés ; total et payeur unique suivent ; passer en montants demande shares ; droits du Contributeur', async (t) => {
+  const f = await family(t);
+  const lea = await f.as('lea');
+  const [resto] = data(await lea.tool('read_expense_group', { group_id: f.groupId })).expenses;
+  const out = data(await lea.tool('update_expense', { group_id: f.groupId, expense_id: resto.expense_id, title: 'Dîner', total: 120 }));
+  assert.equal(out.status, 'updated');
+  assert.equal(out.expense.title, 'Dîner');
+  assert.equal(out.expense.date, '2026-12-12');
+  assert.deepEqual(out.expense.paid, [{ person: 'Léa', amount: 120 }]);
+  assert.deepEqual(out.expense.shares.map((s) => [s.person, s.amount]), [['Léa', 40], ['Paul', 40], ['Marc', 40]]);
+  assertNoAccounts(out, f.people);
+  const before = f.snapshot();
+  assert.match(toolError(await lea.tool('update_expense', { group_id: f.groupId, expense_id: resto.expense_id, split: 'amounts' })), /shares/);
+  assert.match(toolError(await lea.tool('update_expense', { group_id: f.groupId, expense_id: uuid(), title: 'X' })), /Dépense introuvable/);
+  assert.equal((await lea.tool('update_expense', { group_id: f.groupId, expense_id: resto.expense_id })).body.error.code, -32602);
+  // Marc, contributeur : pas la dépense de Léa
+  const marc = await f.as('marc');
+  assert.ok(toolError(await marc.tool('update_expense', { group_id: f.groupId, expense_id: resto.expense_id, title: 'Y' })));
+  assert.equal(f.snapshot(), before);
+  // Retour en parts égales : tout le monde
+  const equal = data(await lea.tool('update_expense', { group_id: f.groupId, expense_id: resto.expense_id, split: 'parts', shares: [{ person: 'Léa', parts: 2 }, { person: 'Paul', parts: 1 }] }));
+  assert.deepEqual(equal.expense.shares.map((s) => [s.person, s.amount, s.parts]), [['Léa', 80, 2], ['Paul', 40, 1]]);
+  const back = data(await lea.tool('update_expense', { group_id: f.groupId, expense_id: resto.expense_id, split: 'equal' }));
+  assert.deepEqual(back.expense.shares.map((s) => s.person), ['Léa', 'Paul', 'Marc', 'Zoé']);
+});
+
+test('supprimer une dépense, modifier et supprimer un remboursement : les soldes suivent', async (t) => {
+  const f = await family(t);
+  const lea = await f.as('lea');
+  const [resto] = data(await lea.tool('read_expense_group', { group_id: f.groupId })).expenses;
+  const repaid = data(await lea.tool('add_repayment', { group_id: f.groupId, from: 'Marc', to: 'Léa', amount: 30 }));
+  const changed = data(await lea.tool('update_repayment', { group_id: f.groupId, repayment_id: repaid.repayment_id, amount: 10, date: '2026-12-20' }));
+  assert.deepEqual([changed.repayment.amount, changed.repayment.date, changed.repayment.from], [10, '2026-12-20', 'Marc']);
+  assert.match(toolError(await lea.tool('update_repayment', { group_id: f.groupId, repayment_id: repaid.repayment_id, to: 'Marc' })), /Rien n'a été écrit/);
+  const gone = data(await lea.tool('delete_repayment', { group_id: f.groupId, repayment_id: repaid.repayment_id }));
+  assert.equal(gone.status, 'deleted');
+  assert.match(toolError(await lea.tool('delete_repayment', { group_id: f.groupId, repayment_id: repaid.repayment_id })), /Remboursement introuvable/);
+  const deleted = data(await lea.tool('delete_expense', { group_id: f.groupId, expense_id: resto.expense_id }));
+  assert.deepEqual(deleted.people.map((p) => p.balance), [0, 0, 0, 0]);
+  assert.equal(f.app.db.prepare('SELECT COUNT(*) FROM expenses').pluck().get(), 0);
+  assert.match(EXPENSE_TOOLS.find((tool) => tool.name === 'delete_expense').description, /Demandez toujours confirmation/);
+});
+
+test('groupes : créer avec ses personnes, renommer, devise, corbeille (jamais d\'effacement) ; noms en double refusés sans rien créer', async (t) => {
+  const f = await family(t);
+  const marc = await f.as('marc');
+  const before = f.snapshot();
+  assert.match(toolError(await marc.tool('create_expense_group', { name: 'Ski', people: ['Nina', 'nina'] })), /même nom/);
+  assert.match(toolError(await marc.tool('create_expense_group', { name: 'Ski', people: ['Marc'] })), /même nom/);
+  assert.equal(f.snapshot(), before);
+  const made = data(await marc.tool('create_expense_group', { name: 'Ski', currency: 'chf', people: ['Nina', 'Théo'] }));
+  assert.deepEqual([made.name, made.currency, made.people.map((p) => [p.name, p.has_account])], ['Ski', 'CHF', [['Marc', true], ['Nina', false], ['Théo', false]]]);
+  assertNoAccounts(made, f.people);
+  const renamed = data(await marc.tool('update_expense_group', { group_id: made.group_id, name: 'Ski 2027', currency: 'EUR' }));
+  assert.deepEqual([renamed.name, renamed.currency], ['Ski 2027', 'EUR']);
+  // La devise d'un groupe qui a des dépenses ne change plus
+  const lea = await f.as('lea');
+  assert.ok(toolError(await lea.tool('update_expense_group', { group_id: f.groupId, currency: 'USD' })));
+  // Seul le propriétaire met à la corbeille
+  assert.ok(toolError(await marc.tool('trash_expense_group', { group_id: f.groupId })));
+  const trashed = data(await lea.tool('trash_expense_group', { group_id: f.groupId }));
+  assert.equal(trashed.status, 'trashed');
+  assert.equal(f.app.db.prepare('SELECT COUNT(*) FROM expense_groups WHERE id = ? AND deleted_at IS NOT NULL').pluck().get(f.groupId), 1);
+  assert.equal(toolError(await lea.tool('read_expense_group', { group_id: f.groupId })), EXPENSE_GROUP_NOT_FOUND);
+});
+
+test('personnes : ajouter, renommer, retirer (sans dépense), « C\'est… » vers un compte du partage ; un compte ne se renomme pas', async (t) => {
+  const f = await family(t);
+  const lea = await f.as('lea');
+  const added = data(await lea.tool('manage_expense_person', { group_id: f.groupId, action: 'add', name: 'Nina' }));
+  assert.deepEqual(added.people.map((p) => p.name), ['Léa', 'Paul', 'Marc', 'Zoé', 'Nina']);
+  data(await lea.tool('manage_expense_person', { group_id: f.groupId, action: 'rename', person: 'nina', name: 'Nine' }));
+  assert.ok(toolError(await lea.tool('manage_expense_person', { group_id: f.groupId, action: 'rename', person: 'Marc', name: 'Marco' })));
+  assert.ok(toolError(await lea.tool('manage_expense_person', { group_id: f.groupId, action: 'remove', person: 'Paul' })), 'Paul a une dépense');
+  const removed = data(await lea.tool('manage_expense_person', { group_id: f.groupId, action: 'remove', person: 'Nine' }));
+  assert.deepEqual(removed.people.map((p) => p.name), ['Léa', 'Paul', 'Marc', 'Zoé']);
+  // « C'est… » : Paul devient Zoé (compte du partage, sans dépense) ; ses dépenses restent
+  assert.match(toolError(await lea.tool('manage_expense_person', { group_id: f.groupId, action: 'link', person: 'Paul', account: 'Hugo' })), /Comptes possibles : Marc, Zoé/);
+  const linked = data(await lea.tool('manage_expense_person', { group_id: f.groupId, action: 'link', person: 'Paul', account: 'zoé' }));
+  assert.deepEqual(linked.people.map((p) => [p.name, p.has_account]), [['Léa', true], ['Zoé', true], ['Marc', true]]);
+  const group = data(await lea.tool('read_expense_group', { group_id: f.groupId }));
+  assert.deepEqual(group.expenses[0].shares.map((s) => s.person), ['Léa', 'Zoé', 'Marc']);
+  assertNoAccounts(linked, f.people);
+  assert.equal((await lea.tool('manage_expense_person', { group_id: f.groupId, action: 'add' })).body.error.code, -32602);
+  // Marc, contributeur : pas les personnes
+  const marc = await f.as('marc');
+  assert.ok(toolError(await marc.tool('manage_expense_person', { group_id: f.groupId, action: 'add', name: 'Léo' })));
 });

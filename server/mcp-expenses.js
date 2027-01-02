@@ -8,12 +8,18 @@
 //   tout régler » (virements proposés), dépenses et remboursements.
 // Écriture (connexion « Lecture et écriture » seulement, portée lists:write) :
 // - add_expense : une dépense (qui a payé, pour qui, parts égales,
-//   montants ou parts) ;
-// - add_repayment : un remboursement (« X a remboursé tant à Y »).
-// Jamais : modifier ou supprimer une dépense ou un remboursement, créer,
-// renommer ou supprimer un groupe, ajouter ou retirer une personne,
-// partager, changer un droit, gérer le lien public, ni toucher aux réglages
-// propres à une personne (sourdines, vu).
+//   montants ou parts) ; update_expense, delete_expense ;
+// - add_repayment : un remboursement (« X a remboursé tant à Y ») ;
+//   update_repayment, delete_repayment ;
+// - create_expense_group (nom, devise, personnes sans compte),
+//   update_expense_group (nom, devise), trash_expense_group (corbeille,
+//   restaurable dans Listo) ;
+// - manage_expense_person : ajouter, renommer ou retirer une personne sans
+//   compte, ou en faire un compte du groupe (« C'est… »).
+// (Choix du 2 janvier 2027 : tout ce que fait l'application, sauf partager,
+// changer un droit, le lien public et l'effacement définitif.)
+// Jamais : partager, changer un droit, gérer le lien public, effacer pour
+// de bon.
 //
 // Règles :
 // - contrôles dans cet ordre, à chaque appel (comme l'Agenda) : dépenses
@@ -44,7 +50,7 @@
 
 import crypto from 'node:crypto';
 import { EXPENSE_TITLE_MAX, SPLITS, PARTS_MAX, AMOUNT_MAX, expenseShares, balances, transfers, groupTotals, parseAmount, isExpenseDate } from '../public/js/expense-calc.js';
-import { GROUP_NAME_MAX, PERSON_NAME_MAX, currencyDigits, nameKey, peopleInOrder, personOfUser, expenseRights } from '../public/js/expenses.js';
+import { GROUP_NAME_MAX, PERSON_NAME_MAX, PEOPLE_MAX, EXPENSE_TRASH_DAYS, currencyDigits, nameKey, peopleInOrder, personOfUser, expenseRights, cleanPersonName } from '../public/js/expenses.js';
 import { createFeatures, EXPENSES_NOT_ALLOWED as FEATURE_EXPENSES_NOT_ALLOWED } from './features.js';
 import { GROUP_NOT_FOUND } from './expenses.js';
 import { OpError, serverToday } from './lists.js';
@@ -70,6 +76,32 @@ const GROUP_ID_SCHEMA = { type: 'string', description: 'Identifiant du groupe (g
 const PERSON_SCHEMA = (what) => ({ type: 'string', description: `${what} : le nom d'une personne du groupe, tel que read_expense_group le donne (majuscules et accents ignorés).` });
 const AMOUNT_SCHEMA = (what) => ({ type: ['number', 'string'], description: `${what}, dans la devise du groupe : un nombre (12.5) ou un texte (« 12,50 »), plus grand que zéro, avec au plus les décimales de la devise.` });
 const DATE_SCHEMA = { type: 'string', description: 'Date (AAAA-MM-JJ, de 2000 à 2100) ; aujourd\'hui par défaut.' };
+
+const PAID_SCHEMA = {
+  type: 'array', minItems: 1,
+  description: 'Plusieurs personnes ont payé : chacune avec son montant (la somme fait le total). Pas avec paid_by.',
+  items: {
+    type: 'object',
+    properties: { person: PERSON_SCHEMA('Qui'), amount: AMOUNT_SCHEMA('Montant payé') },
+    required: ['person', 'amount'],
+    additionalProperties: false,
+  },
+};
+const SPLIT_SCHEMA = { type: 'string', enum: SPLITS, description: 'equal (parts égales, par défaut), amounts (un montant par personne) ou parts (un nombre de parts par personne).' };
+const SHARES_SCHEMA = {
+  type: 'array', minItems: 1,
+  description: 'Pour qui : les personnes concernées, chacune une fois ; amount en mode amounts, parts en mode parts, rien de plus en parts égales.',
+  items: {
+    type: 'object',
+    properties: {
+      person: PERSON_SCHEMA('Qui'),
+      amount: AMOUNT_SCHEMA('Sa part (mode amounts)'),
+      parts: { type: 'integer', minimum: 1, maximum: PARTS_MAX, description: 'Son nombre de parts (mode parts).' },
+    },
+    required: ['person'],
+    additionalProperties: false,
+  },
+};
 
 // Description des outils : aucune donnée d'un compte, toujours la même
 // liste, dans le même ordre
@@ -105,31 +137,9 @@ export const EXPENSE_TOOLS = [
         total: AMOUNT_SCHEMA('Montant total'),
         date: DATE_SCHEMA,
         paid_by: PERSON_SCHEMA('Qui a payé le tout'),
-        paid: {
-          type: 'array', minItems: 1,
-          description: 'Plusieurs personnes ont payé : chacune avec son montant (la somme fait le total). Pas avec paid_by.',
-          items: {
-            type: 'object',
-            properties: { person: PERSON_SCHEMA('Qui'), amount: AMOUNT_SCHEMA('Montant payé') },
-            required: ['person', 'amount'],
-            additionalProperties: false,
-          },
-        },
-        split: { type: 'string', enum: SPLITS, description: 'equal (parts égales, par défaut), amounts (un montant par personne) ou parts (un nombre de parts par personne).' },
-        shares: {
-          type: 'array', minItems: 1,
-          description: 'Pour qui : les personnes concernées, chacune une fois ; amount en mode amounts, parts en mode parts, rien de plus en parts égales.',
-          items: {
-            type: 'object',
-            properties: {
-              person: PERSON_SCHEMA('Qui'),
-              amount: AMOUNT_SCHEMA('Sa part (mode amounts)'),
-              parts: { type: 'integer', minimum: 1, maximum: PARTS_MAX, description: 'Son nombre de parts (mode parts).' },
-            },
-            required: ['person'],
-            additionalProperties: false,
-          },
-        },
+        paid: PAID_SCHEMA,
+        split: SPLIT_SCHEMA,
+        shares: SHARES_SCHEMA,
       },
       required: ['group_id', 'title', 'total'],
       additionalProperties: false,
@@ -153,6 +163,124 @@ export const EXPENSE_TOOLS = [
       additionalProperties: false,
     },
     annotations: { title: 'Noter un remboursement', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
+  {
+    name: 'update_expense',
+    title: 'Modifier une dépense',
+    description: `Modifie une dépense (expense_id donné par read_expense_group) : seulement les champs donnés changent, les autres restent ceux de la dépense (au moins un). Mêmes champs et mêmes règles qu'add_expense : title, total, date, paid_by ou paid, split et shares. Si total change et qu'une seule personne a payé, elle a payé le nouveau total ; en mode amounts, les montants de shares doivent faire le nouveau total. Changer split demande shares, sauf pour revenir en parts égales (toutes les personnes). Droits : propriétaire et « Peut modifier », toutes les dépenses ; Contributeur, celles qu'il a ajoutées. La réponse donne la dépense telle qu'elle est enregistrée et les soldes. ${EXPENSE_WRITES_PER_HOUR} dépenses et remboursements par heure au plus. ${WRITE_NOTE}`,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        group_id: GROUP_ID_SCHEMA,
+        expense_id: { type: 'string', description: 'Identifiant de la dépense (expense_id, donné par read_expense_group).' },
+        title: { type: 'string', description: `Titre (1 à ${EXPENSE_TITLE_MAX} caractères, une ligne).` },
+        total: AMOUNT_SCHEMA('Montant total'),
+        date: { type: 'string', description: 'Date (AAAA-MM-JJ, de 2000 à 2100).' },
+        paid_by: PERSON_SCHEMA('Qui a payé le tout'),
+        paid: PAID_SCHEMA,
+        split: SPLIT_SCHEMA,
+        shares: SHARES_SCHEMA,
+      },
+      required: ['group_id', 'expense_id'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Modifier une dépense', readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: 'delete_expense',
+    title: 'Supprimer une dépense',
+    description: `Supprime une dépense (expense_id donné par read_expense_group), pour toutes les personnes du groupe ; elle n'est pas restaurable. Demandez toujours confirmation à la personne avant, en citant le titre et le montant. Droits : propriétaire et « Peut modifier », toutes les dépenses ; Contributeur, celles qu'il a ajoutées. La réponse donne les soldes du groupe. ${WRITE_NOTE}`,
+    inputSchema: {
+      type: 'object',
+      properties: { group_id: GROUP_ID_SCHEMA, expense_id: { type: 'string', description: 'Identifiant de la dépense (expense_id, donné par read_expense_group).' } },
+      required: ['group_id', 'expense_id'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Supprimer une dépense', readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+  },
+  {
+    name: 'update_repayment',
+    title: 'Modifier un remboursement',
+    description: `Modifie un remboursement (repayment_id donné par read_expense_group) : from, to, amount, date ; seulement les champs donnés changent (au moins un). Droits : propriétaire et « Peut modifier », tous les remboursements ; Contributeur, ceux qu'il a notés. La réponse donne le remboursement et les soldes. ${WRITE_NOTE}`,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        group_id: GROUP_ID_SCHEMA,
+        repayment_id: { type: 'string', description: 'Identifiant du remboursement (repayment_id, donné par read_expense_group).' },
+        from: PERSON_SCHEMA('Qui a remboursé'),
+        to: PERSON_SCHEMA('Qui a été remboursé'),
+        amount: AMOUNT_SCHEMA('Montant remboursé'),
+        date: { type: 'string', description: 'Date (AAAA-MM-JJ, de 2000 à 2100).' },
+      },
+      required: ['group_id', 'repayment_id'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Modifier un remboursement', readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: 'delete_repayment',
+    title: 'Supprimer un remboursement',
+    description: `Supprime un remboursement (repayment_id donné par read_expense_group), pour toutes les personnes du groupe ; il n'est pas restaurable. Demandez toujours confirmation à la personne avant. Mêmes droits qu'update_repayment. La réponse donne les soldes du groupe. ${WRITE_NOTE}`,
+    inputSchema: {
+      type: 'object',
+      properties: { group_id: GROUP_ID_SCHEMA, repayment_id: { type: 'string', description: 'Identifiant du remboursement (repayment_id, donné par read_expense_group).' } },
+      required: ['group_id', 'repayment_id'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Supprimer un remboursement', readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+  },
+  {
+    name: 'create_expense_group',
+    title: 'Créer un groupe de dépenses',
+    description: `Crée un groupe de dépenses au nom du compte : il en est le propriétaire et sa première personne ; il n'est partagé avec personne (la personne partage elle-même dans Listo). name (1 à ${GROUP_NAME_MAX} caractères) ; currency (facultatif, code ISO 4217 comme EUR, USD ou GBP ; EUR par défaut) ; people (facultatif) : les noms des autres personnes, sans compte (1 à ${PERSON_NAME_MAX} caractères chacun, tous différents, ${PEOPLE_MAX - 1} au plus). Une valeur invalide refuse l'appel et rien n'est créé. La réponse donne group_id et les personnes. Demandez confirmation avant de créer plus d'un groupe à la fois. ${WRITE_NOTE}`,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', description: `Nom du groupe (1 à ${GROUP_NAME_MAX} caractères).` },
+        currency: { type: 'string', description: 'Devise : code ISO 4217 (EUR par défaut).' },
+        people: { type: 'array', items: { type: 'string' }, maxItems: PEOPLE_MAX - 1, description: 'Noms des autres personnes, sans compte.' },
+      },
+      required: ['name'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Créer un groupe de dépenses', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
+  {
+    name: 'update_expense_group',
+    title: 'Modifier un groupe de dépenses',
+    description: `Renomme un groupe ou change sa devise (propriétaire seulement) : name (1 à ${GROUP_NAME_MAX} caractères), currency (code ISO 4217) ; au moins un des deux. La devise d'un groupe qui a déjà des dépenses ou des remboursements ne change plus. ${WRITE_NOTE}`,
+    inputSchema: {
+      type: 'object',
+      properties: { group_id: GROUP_ID_SCHEMA, name: { type: 'string', description: `Nouveau nom (1 à ${GROUP_NAME_MAX} caractères).` }, currency: { type: 'string', description: 'Nouvelle devise : code ISO 4217.' } },
+      required: ['group_id'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Modifier un groupe de dépenses', readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: 'trash_expense_group',
+    title: 'Mettre un groupe de dépenses à la corbeille',
+    description: `Met le groupe entier à la corbeille (propriétaire seulement) : il disparaît pour toutes ses personnes ; son propriétaire peut le restaurer pendant ${EXPENSE_TRASH_DAYS} jours (restore_from_trash, ou Réglages › Corbeille dans Listo). Jamais d'effacement définitif. Demandez toujours confirmation à la personne avant. ${WRITE_NOTE}`,
+    inputSchema: { type: 'object', properties: { group_id: GROUP_ID_SCHEMA }, required: ['group_id'], additionalProperties: false },
+    annotations: { title: 'Mettre un groupe de dépenses à la corbeille', readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+  },
+  {
+    name: 'manage_expense_person',
+    title: 'Gérer une personne d\'un groupe de dépenses',
+    description: `Change une personne d'un groupe (propriétaire et « Peut modifier »), une action par appel. action add : ajoute une personne sans compte (name, 1 à ${PERSON_NAME_MAX} caractères, différent des autres ; ${PEOPLE_MAX} personnes au plus). action rename : renomme une personne sans compte (person, name). action remove : retire une personne sans compte qui n'a aucune dépense ni aucun remboursement (person) ; demandez confirmation avant. action link (« C'est… ») : la personne sans compte (person) devient un compte avec qui le groupe est déjà partagé (account : son prénom) ; ses dépenses restent, et la personne du compte, si elle n'avait rien, disparaît. Un compte (has_account dans read_expense_group) ne se renomme ni ne se retire ici : c'est le partage, fait dans Listo. La réponse donne les personnes du groupe. ${WRITE_NOTE}`,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        group_id: GROUP_ID_SCHEMA,
+        action: { type: 'string', enum: ['add', 'rename', 'remove', 'link'], description: 'add, rename, remove ou link.' },
+        person: PERSON_SCHEMA('La personne (rename, remove, link)'),
+        name: { type: 'string', description: `Nom (add, rename ; 1 à ${PERSON_NAME_MAX} caractères).` },
+        account: { type: 'string', description: 'Prénom d\'un compte avec qui le groupe est partagé (link).' },
+      },
+      required: ['group_id', 'action'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Gérer une personne d\'un groupe de dépenses', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
 ];
 
@@ -362,6 +490,46 @@ export function createMcpExpenseTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
 
   // --- Écriture ---
 
+  // Qui a payé, d'après paid ou paid_by ; null si aucun des deux
+  function paidIn(group, args, total) {
+    if (args.paid) return args.paid.map((entry, i) => ({ personId: personIn(group, entry.person, `paid[${i}].person`).id, amount: amountIn(entry.amount, group.currency, `paid[${i}].amount`) }));
+    if (args.paid_by !== undefined) return [{ personId: personIn(group, args.paid_by, 'paid_by').id, amount: total }];
+    return null;
+  }
+  // Pour qui, d'après shares et le mode ; null sans shares
+  function sharesIn(group, list, split) {
+    if (!list) return null;
+    return list.map((entry, i) => {
+      const personId = personIn(group, entry.person, `shares[${i}].person`).id;
+      if (split === 'equal') {
+        if (entry.amount !== undefined || entry.parts !== undefined) refuse(`shares[${i}] : ni amount ni parts en parts égales. ${NOTHING_WRITTEN}`);
+        return { personId, value: 1 };
+      }
+      if (split === 'amounts') {
+        if (entry.amount === undefined || entry.parts !== undefined) refuse(`shares[${i}] : amount attendu (et pas parts) en mode amounts. ${NOTHING_WRITTEN}`);
+        return { personId, value: amountIn(entry.amount, group.currency, `shares[${i}].amount`) };
+      }
+      if (entry.parts === undefined || entry.amount !== undefined) refuse(`shares[${i}] : parts attendu (et pas amount) en mode parts. ${NOTHING_WRITTEN}`);
+      if (!Number.isInteger(entry.parts) || entry.parts < 1 || entry.parts > PARTS_MAX) refuse(`shares[${i}].parts : nombre entier de 1 à ${PARTS_MAX} attendu. ${NOTHING_WRITTEN}`);
+      return { personId, value: entry.parts };
+    });
+  }
+  const everyone = (group) => peopleInOrder(group).map((person) => ({ personId: person.id, value: 1 }));
+  // Une dépense ou un remboursement du groupe ; sinon refus
+  function entryIn(list, value, key, missing) {
+    const id = text(value, key).toLowerCase();
+    const found = list.find((entry) => entry.id === id);
+    if (!found) refuse(`${missing} ${NOTHING_WRITTEN}`);
+    return found;
+  }
+  const EXPENSE_NOT_FOUND = 'Dépense introuvable dans ce groupe.';
+  const REPAYMENT_NOT_FOUND = 'Remboursement introuvable dans ce groupe.';
+  const writeGate = (access) => {
+    const refused = gate(access, { write: true });
+    if (refused) refuse(refused);
+  };
+  const peopleOut = (group) => peopleInOrder(group).map((person) => ({ name: clip(person.name, PERSON_NAME_MAX), has_account: person.userId !== null }));
+
   function addExpense(access, args) {
     text(args.group_id, 'group_id');
     const title = text(args.title, 'title');
@@ -378,34 +546,17 @@ export function createMcpExpenseTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
     if (!expenseRights(role).addEntries) refuse(`${inFrench('ops.groupeDepensesLectureSeule')} ${NOTHING_WRITTEN}`);
     const total = amountIn(args.total, group.currency, 'total');
     // Qui a payé
-    let paid;
-    if (args.paid) paid = args.paid.map((entry, i) => ({ personId: personIn(group, entry.person, `paid[${i}].person`).id, amount: amountIn(entry.amount, group.currency, `paid[${i}].amount`) }));
-    else if (args.paid_by !== undefined) paid = [{ personId: personIn(group, args.paid_by, 'paid_by').id, amount: total }];
-    else {
+    let paid = paidIn(group, args, total);
+    if (!paid) {
       const me = personOfUser(group, user.id);
       if (!me) refuse(`paid_by : le compte n'est pas une personne de ce groupe ; dites qui a payé. ${NOTHING_WRITTEN}`);
       paid = [{ personId: me.id, amount: total }];
     }
     // Pour qui
-    let shares;
-    if (!args.shares) {
+    let shares = sharesIn(group, args.shares, split);
+    if (!shares) {
       if (split !== 'equal') refuse(`shares : obligatoire en mode ${split}. ${NOTHING_WRITTEN}`);
-      shares = peopleInOrder(group).map((person) => ({ personId: person.id, value: 1 }));
-    } else {
-      shares = args.shares.map((entry, i) => {
-        const personId = personIn(group, entry.person, `shares[${i}].person`).id;
-        if (split === 'equal') {
-          if (entry.amount !== undefined || entry.parts !== undefined) refuse(`shares[${i}] : ni amount ni parts en parts égales. ${NOTHING_WRITTEN}`);
-          return { personId, value: 1 };
-        }
-        if (split === 'amounts') {
-          if (entry.amount === undefined || entry.parts !== undefined) refuse(`shares[${i}] : amount attendu (et pas parts) en mode amounts. ${NOTHING_WRITTEN}`);
-          return { personId, value: amountIn(entry.amount, group.currency, `shares[${i}].amount`) };
-        }
-        if (entry.parts === undefined || entry.amount !== undefined) refuse(`shares[${i}] : parts attendu (et pas amount) en mode parts. ${NOTHING_WRITTEN}`);
-        if (!Number.isInteger(entry.parts) || entry.parts < 1 || entry.parts > PARTS_MAX) refuse(`shares[${i}].parts : nombre entier de 1 à ${PARTS_MAX} attendu. ${NOTHING_WRITTEN}`);
-        return { personId, value: entry.parts };
-      });
+      shares = everyone(group);
     }
     checkRoom(access);
     const expenseId = crypto.randomUUID();
@@ -440,6 +591,162 @@ export function createMcpExpenseTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
     return { data: { repayment_id: repaymentId, status: 'added', repayment: repaymentOut(after, saved), ...balancesOut(after, user) }, count: 1, log: { added: 1 } };
   }
 
+  function updateExpense(access, args) {
+    text(args.group_id, 'group_id');
+    text(args.expense_id, 'expense_id');
+    const changes = ['title', 'total', 'date', 'paid_by', 'paid', 'split', 'shares'].filter((key) => args[key] !== undefined);
+    if (!changes.length) throw new ParamsError('Au moins un champ à changer : title, total, date, paid_by, paid, split ou shares.');
+    if (args.title !== undefined) text(args.title, 'title');
+    if (args.date !== undefined) dateArg(args.date);
+    if (args.paid_by !== undefined && args.paid !== undefined) throw new ParamsError('paid_by et paid : un seul des deux.');
+    if (args.paid !== undefined) arrayArg(args.paid, 'paid');
+    if (args.shares !== undefined) arrayArg(args.shares, 'shares');
+    if (args.split !== undefined && !SPLITS.includes(args.split)) throw new ParamsError(`split : ${SPLITS.join(', ')} attendu.`);
+    writeGate(access);
+    const { user } = access;
+    const { group } = groupOf(user, args.group_id);
+    const current = entryIn(group.expenses, args.expense_id, 'expense_id', EXPENSE_NOT_FOUND);
+    const total = args.total !== undefined ? amountIn(args.total, group.currency, 'total') : current.total;
+    let paid = paidIn(group, args, total);
+    if (!paid) paid = current.paid.length === 1 ? [{ personId: current.paid[0].personId, amount: total }] : current.paid.map((p) => ({ personId: p.personId, amount: p.amount }));
+    const split = args.split ?? current.split;
+    let shares = sharesIn(group, args.shares, split);
+    if (!shares) {
+      if (split === current.split) shares = current.shares.map((x) => ({ personId: x.personId, value: x.value }));
+      else if (split === 'equal') shares = everyone(group);
+      else refuse(`shares : obligatoire pour passer en mode ${split}. ${NOTHING_WRITTEN}`);
+    }
+    const fields = { title: args.title ?? current.title, date: args.date ?? current.date, total, split, paid, shares };
+    checkRoom(access);
+    apply(user, { type: 'expense.update', groupId: group.id, expenseId: current.id, fields });
+    count(access);
+    const after = groupOf(user, group.id).group;
+    const saved = after.expenses.find((expense) => expense.id === current.id);
+    return { data: { expense_id: current.id, status: 'updated', expense: expenseOut(after, saved), ...balancesOut(after, user) }, count: 1, log: { updated: 1 } };
+  }
+
+  function deleteExpense(access, args) {
+    text(args.group_id, 'group_id');
+    text(args.expense_id, 'expense_id');
+    writeGate(access);
+    const { user } = access;
+    const { group } = groupOf(user, args.group_id);
+    const current = entryIn(group.expenses, args.expense_id, 'expense_id', EXPENSE_NOT_FOUND);
+    apply(user, { type: 'expense.delete', groupId: group.id, expenseId: current.id });
+    const after = groupOf(user, group.id).group;
+    return { data: { expense_id: current.id, status: 'deleted', ...balancesOut(after, user) }, count: 1, log: { deleted: 1 } };
+  }
+
+  function updateRepayment(access, args) {
+    text(args.group_id, 'group_id');
+    text(args.repayment_id, 'repayment_id');
+    if (!['from', 'to', 'amount', 'date'].some((key) => args[key] !== undefined)) throw new ParamsError('Au moins un champ à changer : from, to, amount ou date.');
+    if (args.date !== undefined) dateArg(args.date);
+    writeGate(access);
+    const { user } = access;
+    const { group } = groupOf(user, args.group_id);
+    const current = entryIn(group.repayments, args.repayment_id, 'repayment_id', REPAYMENT_NOT_FOUND);
+    const fields = {
+      from: args.from !== undefined ? personIn(group, args.from, 'from').id : current.from,
+      to: args.to !== undefined ? personIn(group, args.to, 'to').id : current.to,
+      amount: args.amount !== undefined ? amountIn(args.amount, group.currency, 'amount') : current.amount,
+      date: args.date ?? current.date,
+    };
+    checkRoom(access);
+    apply(user, { type: 'repayment.update', groupId: group.id, repaymentId: current.id, fields });
+    count(access);
+    const after = groupOf(user, group.id).group;
+    const saved = after.repayments.find((r) => r.id === current.id);
+    return { data: { repayment_id: current.id, status: 'updated', repayment: repaymentOut(after, saved), ...balancesOut(after, user) }, count: 1, log: { updated: 1 } };
+  }
+
+  function deleteRepayment(access, args) {
+    text(args.group_id, 'group_id');
+    text(args.repayment_id, 'repayment_id');
+    writeGate(access);
+    const { user } = access;
+    const { group } = groupOf(user, args.group_id);
+    const current = entryIn(group.repayments, args.repayment_id, 'repayment_id', REPAYMENT_NOT_FOUND);
+    apply(user, { type: 'repayment.delete', groupId: group.id, repaymentId: current.id });
+    const after = groupOf(user, group.id).group;
+    return { data: { repayment_id: current.id, status: 'deleted', ...balancesOut(after, user) }, count: 1, log: { deleted: 1 } };
+  }
+
+  function createGroup(access, args) {
+    const name = text(args.name, 'name');
+    if (args.currency !== undefined) text(args.currency, 'currency');
+    const people = args.people === undefined ? [] : args.people;
+    if (!Array.isArray(people) || people.some((p) => typeof p !== 'string')) throw new ParamsError('people : liste de noms attendue.');
+    if (people.length > PEOPLE_MAX - 1) throw new ParamsError(`people : ${PEOPLE_MAX - 1} noms au plus.`);
+    writeGate(access);
+    const { user } = access;
+    // Noms vérifiés avant d'écrire : un refus, et rien n'est créé
+    const me = ctx.db.prepare('SELECT display_name FROM users WHERE id = ?').get(user.id)?.display_name ?? '';
+    const names = people.map((value, i) => {
+      const clean = cleanPersonName(value);
+      if (!clean) refuse(`people[${i}] : nom de 1 à ${PERSON_NAME_MAX} caractères attendu. ${NOTHING_WRITTEN}`);
+      return clean;
+    });
+    const keys = [nameKey(me), ...names.map(nameKey)];
+    if (new Set(keys).size !== keys.length) refuse(`people : deux personnes ne peuvent pas porter le même nom (le compte s'appelle « ${clip(me, PERSON_NAME_MAX)} »). ${NOTHING_WRITTEN}`);
+    const groupId = crypto.randomUUID();
+    apply(user, { type: 'expenseGroup.create', groupId, personId: crypto.randomUUID(), name, ...(args.currency !== undefined ? { currency: args.currency.toUpperCase() } : {}) });
+    for (const person of names) apply(user, { type: 'expensePerson.add', groupId, personId: crypto.randomUUID(), name: person });
+    const { group } = groupOf(user, groupId);
+    return { data: { group_id: groupId, status: 'created', name: clip(group.name, GROUP_NAME_MAX), currency: group.currency, people: peopleOut(group) }, count: 1, log: { created: 1, people: names.length } };
+  }
+
+  function updateGroup(access, args) {
+    text(args.group_id, 'group_id');
+    if (args.name === undefined && args.currency === undefined) throw new ParamsError('Au moins un champ à changer : name ou currency.');
+    if (args.name !== undefined) text(args.name, 'name');
+    if (args.currency !== undefined) text(args.currency, 'currency');
+    writeGate(access);
+    const { user } = access;
+    const { group } = groupOf(user, args.group_id);
+    apply(user, { type: 'expenseGroup.update', groupId: group.id, ...(args.name !== undefined ? { name: args.name } : {}), ...(args.currency !== undefined ? { currency: args.currency.toUpperCase() } : {}) });
+    const after = groupOf(user, group.id).group;
+    return { data: { group_id: group.id, status: 'updated', name: clip(after.name, GROUP_NAME_MAX), currency: after.currency }, count: 1, log: { updated: 1 } };
+  }
+
+  function trashGroup(access, args) {
+    text(args.group_id, 'group_id');
+    writeGate(access);
+    const { user } = access;
+    const { group } = groupOf(user, args.group_id);
+    apply(user, { type: 'expenseGroup.delete', groupId: group.id });
+    return { data: { group_id: group.id, status: 'trashed', restorable_days: EXPENSE_TRASH_DAYS, people: group.people.length, expenses: group.expenses.length }, count: 1, log: { trashed: 1 } };
+  }
+
+  function managePerson(access, args) {
+    text(args.group_id, 'group_id');
+    const action = args.action;
+    if (!['add', 'rename', 'remove', 'link'].includes(action)) throw new ParamsError('action : add, rename, remove ou link attendu.');
+    const needs = { add: ['name'], rename: ['person', 'name'], remove: ['person'], link: ['person', 'account'] }[action];
+    for (const key of ['person', 'name', 'account']) {
+      if (needs.includes(key)) text(args[key], key);
+      else if (args[key] !== undefined) throw new ParamsError(`${key} : pas avec l'action ${action}.`);
+    }
+    writeGate(access);
+    const { user } = access;
+    const { group } = groupOf(user, args.group_id);
+    if (action === 'add') apply(user, { type: 'expensePerson.add', groupId: group.id, personId: crypto.randomUUID(), name: args.name });
+    else {
+      const person = personIn(group, args.person, 'person');
+      if (action === 'rename') apply(user, { type: 'expensePerson.rename', groupId: group.id, personId: person.id, name: args.name });
+      else if (action === 'remove') apply(user, { type: 'expensePerson.remove', groupId: group.id, personId: person.id });
+      else {
+        // Un compte avec qui le groupe est partagé (jamais le propriétaire), par son prénom
+        const accounts = (group.members ?? []).filter((m) => m.role !== 'owner');
+        const account = accounts.find((m) => nameKey(m.displayName) === nameKey(args.account));
+        if (!account) refuse(`account : aucun compte de ce nom avec qui le groupe est partagé. ${accounts.length ? `Comptes possibles : ${accounts.map((m) => clip(m.displayName, NAME_MAX)).join(', ')}.` : 'Le groupe n\'est partagé avec aucun compte : la personne le partage d\'abord dans Listo.'} ${NOTHING_WRITTEN}`);
+        apply(user, { type: 'expensePerson.link', groupId: group.id, personId: person.id, userId: account.id });
+      }
+    }
+    const after = groupOf(user, group.id).group;
+    return { data: { group_id: group.id, status: 'done', action, people: peopleOut(after) }, count: 1, log: { [action]: 1 } };
+  }
+
   // Chaque réponse porte la ligne fixe des dépenses ; un refus devient une
   // erreur d'outil, sans rien d'écrit
   const wrap = (handler) => (access, args) => {
@@ -458,6 +765,14 @@ export function createMcpExpenseTools(ctx, { ParamsError, clip, READ_ONLY_GRANT 
     read_expense_group: readGroup,
     add_expense: addExpense,
     add_repayment: addRepayment,
+    update_expense: updateExpense,
+    delete_expense: deleteExpense,
+    update_repayment: updateRepayment,
+    delete_repayment: deleteRepayment,
+    create_expense_group: createGroup,
+    update_expense_group: updateGroup,
+    trash_expense_group: trashGroup,
+    manage_expense_person: managePerson,
   }).map(([name, handler]) => [name, wrap(handler)]));
 
   // Ménage des plafonds horaires

@@ -129,4 +129,5 @@ export const ALL_TOOL_NAMES = [
   'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', 'read_note_photo', 'add_note_photo', 'check_note_task', 'remove_note_photo',
   ...PROJECT_TOOL_NAMES, ...AGENDA_TOOL_NAMES, ...EXPENSE_TOOL_NAMES, 'start_photo_upload', 'set_my_reminders',
   'list_trash', 'restore_from_trash', 'leave_shared', 'set_my_settings', 'import_calendar',
+  'read_inbox', 'mark_inbox_read', 'delete_inbox', 'read_my_account', 'update_my_account',
 ];

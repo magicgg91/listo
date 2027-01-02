@@ -63,7 +63,9 @@ test('Claude du gestionnaire et d\'un proche : read_list ne donne jamais les ré
   // seuls outils qui en parlent, parmi ceux des listes
   const speaks = TOOLS.filter((tool) => LIST_TOOLS.includes(tool.name) && /réserv/i.test(tool.name + tool.description)).map((tool) => tool.name);
   assert.deepEqual(speaks, ['read_list', 'reserve_item', 'cancel_reservation']);
-  assert.equal(/reserv|réserv|cadeau acheté|gift/i.test(JSON.stringify(TOOLS.slice(LIST_TOOLS.length))), false);
+  // (« gifts » : seulement le nom de la tuile « À offrir » de l'Accueil,
+  // update_my_account, qu'on affiche ou qu'on masque)
+  assert.equal(/reserv|réserv|cadeau acheté|gift/i.test(JSON.stringify(TOOLS.slice(LIST_TOOLS.length)).replaceAll('gifts', '')), false);
   // Création et réglages des listes (3 décembre 2026) : rien des
   // réservations ni de « Acheté » (« gift » n'y est que le nom d'une icône)
   assert.equal(/reserv|réserv|acheté|bought/i.test(JSON.stringify(LIST_ADMIN_TOOLS)), false);

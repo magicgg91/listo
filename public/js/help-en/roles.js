@@ -186,7 +186,7 @@ export default {
           "You'll find it in Settings, “Archives” (just above “Trash”): each row shows its type, its number of items, the day it was archived and by whom; tapping the row opens the list, read-only, with the “Archived · read only” banner.",
           "“Unarchive” (in Archives, in the list's banner or in its ⋮ menu) puts it back in “Lists”, for everyone, as it was: each person's permission, settings, public link. Reminders that came due while it was archived aren't sent late.",
           "You can still “Duplicate” an archived list (or someone who could edit it can): handy to start again from last year's list. You can also move it to the trash; the other people can “Leave” it. Its people don't change while it's archived.",
-          "An AI assistant sees an archived list (flagged as such) but writes nothing to it, and never archives or unarchives it ([[claude]]).",
+          "An AI assistant sees an archived list (flagged as such) but writes nothing to it; it can archive or unarchive it for you, if you are its owner ([[claude]]).",
         ] },
       ],
     },

@@ -15,9 +15,11 @@
 // Photos jointes (16 décembre 2026, migration 73) : read_note les décrit ;
 // read_note_photo en montre une (une image) ; add_note_photo en ajoute une
 // (JPEG en base64 ; aussi par fichier, start_photo_upload avec note_id,
-// server/mcp-photo-upload.js). Jamais de retrait ni de remplacement.
-// Jamais : effacer une note pour de bon, la restaurer, la partager, gérer
-// son lien public, renommer, recolorer ou supprimer une étiquette.
+// server/mcp-photo-upload.js) ; remove_note_photo la retire, check_note_task
+// coche une case (2 janvier 2027).
+// Jamais : effacer une note pour de bon, la partager, gérer son lien
+// public, renommer, recolorer ou supprimer une étiquette (l'Admin, dans
+// Listo). Restaurer, quitter, épingler : server/mcp-common.js.
 //
 // Règles :
 // - mêmes droits que l'application, relus à chaque appel par LA fonction
@@ -196,7 +198,7 @@ export const NOTE_TOOLS = [
   {
     name: 'delete_note',
     title: 'Mettre une note à la corbeille',
-    description: `Met une note Listo à la corbeille (propriétaire de la note seulement) : elle disparaît pour toutes les personnes de la note, et son propriétaire peut la restaurer dans Listo pendant ${NOTE_TRASH_DAYS} jours (Réglages › Corbeille des notes). Jamais d'effacement définitif. Demandez toujours confirmation à la personne avant. Exige une connexion « Lecture et écriture ».`,
+    description: `Met une note Listo à la corbeille (propriétaire de la note seulement) : elle disparaît pour toutes les personnes de la note, et son propriétaire peut la restaurer pendant ${NOTE_TRASH_DAYS} jours (restore_from_trash, ou Réglages › Corbeille des notes, dans Listo). Jamais d'effacement définitif. Demandez toujours confirmation à la personne avant. Exige une connexion « Lecture et écriture ».`,
     inputSchema: {
       type: 'object',
       properties: { note_id: NOTE_ID_SCHEMA },

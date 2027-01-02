@@ -27,16 +27,18 @@
 //   règles et mêmes droits que l'application (modifier la carte) ;
 // - add_card_photo : une photo JPEG en base64, contrôlée comme celles du
 //   téléphone (cleanJpeg : JPEG seulement, métadonnées retirées ; 5 Mo,
-//   4 096 pixels de côté, 10 par carte), droit de modifier la carte ; jamais
-//   de retrait de photo par un assistant (la personne le fait dans Listo) ;
+//   4 096 pixels de côté, 10 par carte), droit de modifier la carte ;
+//   remove_card_photo la retire (2 janvier 2027) ;
 // - add_card_file (un texte, ou un fichier en base64, 5 Mo au plus par un
 //   assistant ; 20 fichiers par carte) et remove_card_file (retirer un
 //   fichier, avec la confirmation de la personne) : droit de modifier la
 //   carte, mêmes chemins que l'application (addCardFile, opération
 //   file.delete).
-// Jamais : partager, changer un rôle, quitter, supprimer définitivement
-// (carte ou projet), vider une corbeille, restaurer, toucher aux réglages
-// propres à une personne, dupliquer (create_project suffit).
+// - update_comment, delete_comment, check_card_task, duplicate_card,
+//   duplicate_project (2 janvier 2027) : les opérations de l'application.
+// Jamais : partager, changer un rôle, supprimer définitivement (carte ou
+// projet), vider une corbeille. Quitter, restaurer, réglages à soi :
+// server/mcp-common.js.
 //
 // Règles (12.1) :
 // - contrôles dans cet ordre, à chaque appel : projets désactivés pour le
@@ -344,7 +346,7 @@ export const PROJECT_TOOLS = [
   {
     name: 'trash_project',
     title: 'Mettre un projet à la corbeille',
-    description: `Met le projet entier à la corbeille (propriétaire seulement) : il disparaît pour toutes ses personnes ; son propriétaire peut le restaurer dans Listo pendant ${PROJECT_TRASH_DAYS} jours (Réglages › Corbeille, onglet « Projets »), avec ses colonnes, cartes et commentaires. Jamais d'effacement définitif. La réponse donne le nombre de cartes et de personnes concernées. Demandez toujours confirmation à la personne avant. ${TRASHES_PER_HOUR} par heure au plus. ${WRITE_NOTE}`,
+    description: `Met le projet entier à la corbeille (propriétaire seulement) : il disparaît pour toutes ses personnes ; son propriétaire peut le restaurer pendant ${PROJECT_TRASH_DAYS} jours (restore_from_trash, ou Réglages › Corbeille, onglet « Projets », dans Listo), avec ses colonnes, cartes et commentaires. Jamais d'effacement définitif. La réponse donne le nombre de cartes et de personnes concernées. Demandez toujours confirmation à la personne avant. ${TRASHES_PER_HOUR} par heure au plus. ${WRITE_NOTE}`,
     inputSchema: {
       type: 'object',
       properties: { project_id: PROJECT_ID },
@@ -548,7 +550,7 @@ export const PROJECT_TOOLS = [
   {
     name: 'delete_cards',
     title: 'Supprimer des cartes',
-    description: `Met 1 à ${BATCH_MAX} cartes dans les « Cartes supprimées » de leur projet (restaurables ${PROJECT_TRASH_DAYS} jours dans Listo) ; jamais d'effacement définitif. Droits : propriétaire et « Peut modifier », toutes les cartes ; Contributeur, seulement celles qu'il a créées ; une carte hors des droits refuse l'appel entier. Demandez confirmation à la personne avant. ${WRITE_NOTE}`,
+    description: `Met 1 à ${BATCH_MAX} cartes dans les « Cartes supprimées » de leur projet (restaurables ${PROJECT_TRASH_DAYS} jours : restore_from_trash, ou dans Listo) ; jamais d'effacement définitif. Droits : propriétaire et « Peut modifier », toutes les cartes ; Contributeur, seulement celles qu'il a créées ; une carte hors des droits refuse l'appel entier. Demandez confirmation à la personne avant. ${WRITE_NOTE}`,
     inputSchema: {
       type: 'object',
       properties: { card_ids: { type: 'array', minItems: 1, maxItems: BATCH_MAX, items: { type: 'string' } } },

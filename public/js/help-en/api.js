@@ -41,15 +41,17 @@ export default {
         { table: {
           head: ['Area', 'Read', 'Write (“Read and write” key)'],
           rows: [
-            ['Lists', '`list_lists`, `read_list`, `read_item_photo`', '`add_items`, `set_checked`, `update_items`, `create_list`, `update_list`, `trash_list`, `add_item_photo`'],
-            ['Notes', '`list_notes`, `read_note`, `read_note_photo`', '`create_note`, `append_to_note`, `replace_note_text`, `set_note_labels`, `create_label`, `delete_note`, `add_note_photo`'],
-            ['Projects', '`list_projects`, `read_project`, `read_card`, `read_card_photo`', '`create_project`, `update_project`, `trash_project`, columns, labels, `create_cards`, `update_cards`, `move_cards`, `add_comments`, `delete_cards`, `set_relations`, `add_card_photo`'],
-            ['Agenda', '`list_events`, `read_event`', '`create_event`, `update_event`, `delete_event`'],
-            ['Expenses', '`list_expense_groups`, `read_expense_group`', '`add_expense`, `add_repayment`'],
+            ['Lists', '`list_lists`, `read_list`, `read_item_photo`', '`add_items`, `set_checked`, `update_items`, `delete_items`, `remove_checked`, `uncheck_all`, `create_list`, `update_list`, `duplicate_list`, `archive_list`, `trash_list`, `hide_frequent_item`, `set_aisle_numbers`, `check_price`, `answer_found_price`, `reserve_item`, `cancel_reservation`, `add_item_photo`, `remove_item_photo`'],
+            ['Notes', '`list_notes`, `read_note`, `read_note_photo`', '`create_note`, `append_to_note`, `replace_note_text`, `check_note_task`, `set_note_labels`, `create_label`, `delete_note`, `add_note_photo`, `remove_note_photo`'],
+            ['Projects', '`list_projects`, `read_project`, `read_card`, `read_card_photo`', '`create_project`, `update_project`, `duplicate_project`, `trash_project`, columns, labels, `create_cards`, `update_cards`, `move_cards`, `duplicate_card`, `check_card_task`, `add_comments`, `update_comment`, `delete_comment`, `delete_cards`, `set_relations`, `add_card_photo`, `remove_card_photo`'],
+            ['Agenda', '`list_events`, `read_event`', '`create_event`, `update_event`, `delete_event`, `import_calendar`'],
+            ['Expenses', '`list_expense_groups`, `read_expense_group`', '`add_expense`, `update_expense`, `delete_expense`, `add_repayment`, `update_repayment`, `delete_repayment`, `create_expense_group`, `update_expense_group`, `trash_expense_group`, `manage_expense_person`'],
             ['Reminders', '', '`set_my_reminders`'],
+            ['Shared', '`list_trash`', '`restore_from_trash`, `leave_shared`, `set_my_settings`'],
+            ['Account', '`read_inbox`, `read_my_account`', '`mark_inbox_read`, `delete_inbox`, `update_my_account`'],
           ],
         } },
-        'The rules are the AI assistants\' ([[claude-jamais]]): never delete for good, share, manage the public link or touch the reservations of a wish list. Moving to the trash is possible; restoring or emptying the trash is done in Listo. A photo is sent as a JPEG, in base64, in the body (2 MB at most), and read the same way (`image` field).',
+        'The rules are the AI assistants\' ([[claude-jamais]]): never delete for good, empty the trash, share, manage a public link or touch account security. Moving to the trash and restoring are possible; a reservation is never read, only made or removed (`reserve_item`, `cancel_reservation`). A photo is sent as a JPEG, in base64, in the body (2 MB at most), and read the same way (`image` field).',
       ],
     },
     {

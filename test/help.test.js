@@ -162,7 +162,8 @@ test('contenu : les parties demandées sont là (types, possibilités, assistant
   assert.match(text, /« Lecture seule » \(choisi au départ\)/);
   assert.match(text, /« Lecture et écriture » : en plus/);
   assert.match(text, /100 ajouts, 300 éléments cochés ou décochés, 300 éléments modifiés/);
-  assert.match(text, /Un assistant IA ne reçoit jamais aucune donnée de réservation/);
+  // (réserver et retirer sa réservation ouverts le 2 janvier 2027 ; jamais les lire)
+  assert.match(text, /Il ne lit jamais les réservations d'une liste : ni qui a réservé, ni si un souhait est réservé\./);
   assert.match(text, /`- LISTO_MCP_SITES=claude\.ai,claude\.com`/);
   assert.match(text, /Si vous n'avez pas lancé la connexion vous-même, refusez : quelqu'un essaie peut-être d'accéder à vos listes\./);
   assert.match(text, /ChatGPT ou Le Chat de Mistral/);

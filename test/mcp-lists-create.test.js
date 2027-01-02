@@ -113,11 +113,11 @@ test('outils : create_list, update_list, trash_list juste après update_items ; 
   assert.equal('type' in byName.update_list.inputSchema.properties, false);
   assert.equal('for_account' in byName.update_list.inputSchema.properties, false);
   assert.match(byName.trash_list.description, /Demandez toujours confirmation à la personne avant/);
-  assert.match(byName.trash_list.description, /Jamais d'effacement définitif, de restauration ni de corbeille vidée par un assistant/);
+  assert.match(byName.trash_list.description, /ou restore_from_trash\. Jamais d'effacement définitif ni de corbeille vidée par un assistant/);
   assert.match(byName.create_list.description, /Demandez confirmation avant de créer plus d'une liste à la fois/);
   // Consignes du serveur
   assert.doesNotMatch(INSTRUCTIONS, /créer, renommer, supprimer ou partager une liste/);
-  assert.match(INSTRUCTIONS, /mettre à la corbeille, oui \(avec confirmation de la personne\) ; jamais restaurer, supprimer définitivement ni vider la corbeille/);
+  assert.match(INSTRUCTIONS, /mettre à la corbeille, oui \(avec confirmation de la personne\) ; list_trash la lit et restore_from_trash restaure ; jamais supprimer définitivement ni vider la corbeille/);
   assert.match(INSTRUCTIONS, /Demandez confirmation avant de créer plus d'une liste à la fois, et toujours avant trash_list\. Le partage d'une liste se fait seulement dans Listo/);
   assert.match(INSTRUCTIONS, /Lists can be created \(create_list\), edited by their owner \(update_list\) and moved to the trash by their owner \(trash_list, ask first\)/);
 });

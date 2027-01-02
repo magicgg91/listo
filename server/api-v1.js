@@ -8,7 +8,8 @@
 //
 // Les opérations sont celles des outils du MCP (server/mcp-tools.js), avec
 // les mêmes contrôles et les mêmes interdits (jamais supprimer pour de bon,
-// partager, gérer le lien public ni toucher aux réservations) :
+// partager, gérer le lien public, la sécurité du compte ni l'administration ;
+// une réservation n'est jamais écrite au journal) :
 //   GET  /v1                 les opérations : nom, description, écriture ou
 //                            non, arguments (schéma JSON)
 //   POST /v1/<opération>     corps JSON : les arguments ; réponse : les

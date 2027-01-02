@@ -11,11 +11,16 @@
 //   l'échéance, le rayon ou le magasin (liste « multi ») de 1 à 20 éléments
 //   existants (300 par heure et par connexion).
 // Photos des éléments (décision du 8 décembre 2026, server/mcp-item-photos.js) :
-// read_item_photo (lecture), add_item_photo (écriture ; seulement un élément
-// qui n'a pas de photo, jamais de remplacement ni de retrait).
+// read_item_photo (lecture), add_item_photo (écriture ; replace pour
+// remplacer) et remove_item_photo (choix du 2 janvier 2027).
+// Actions sur les listes (2 janvier 2027, server/mcp-list-actions.js) :
+// delete_items, remove_checked, uncheck_all, duplicate_list, archive_list,
+// hide_frequent_item, set_aisle_numbers, check_price, answer_found_price,
+// reserve_item et cancel_reservation (jamais dans le journal).
 // Listes (décision du 3 décembre 2026, server/mcp-lists.js) : create_list,
 // update_list, trash_list (écriture ; propriétaire pour les réglages et la
-// corbeille ; jamais de restauration ni d'effacement définitif).
+// corbeille ; restaurer : restore_from_trash, server/mcp-common.js ; jamais
+// d'effacement définitif).
 // Notes (décision du 24 novembre 2026, server/mcp-notes.js) : list_notes et
 // read_note (lecture) ; create_note, append_to_note, replace_note_text,
 // set_note_labels, create_label, delete_note (écriture ; corbeille seulement).
@@ -28,10 +33,13 @@
 // Agenda (étape 3 du cadrage docs/cadrage-agenda.md, server/mcp-agenda.js) :
 // list_events, read_event (lecture) ; create_event, update_event,
 // delete_event (écriture ; corbeille seulement, jamais de partage).
-// Jamais, quel que soit le niveau : supprimer un élément, modifier son lien
-// ou son prix, partager une liste, changer son type ou le bénéficiaire
-// d'une liste d'envies, gérer les personnes, le lien public, restaurer,
-// effacer pour de bon ou vider la corbeille, un compte ou l'administration.
+// Communs (server/mcp-common.js) : list_trash, restore_from_trash,
+// leave_shared, set_my_settings, import_calendar ; compte
+// (server/mcp-account.js) : Nouveautés et réglages du compte.
+// Jamais, quel que soit le niveau : partager une liste, changer son type ou
+// le bénéficiaire d'une liste d'envies, gérer les personnes, le lien
+// public, effacer pour de bon ou vider la corbeille, la sécurité du compte,
+// l'administration, l'export complet.
 //
 // Règles :
 // - une liste est visible si elle fait partie de la connexion (toutes, ou
@@ -81,6 +89,7 @@ import { ITEM_NOT_FOUND as ITEM_PHOTO_ITEM_NOT_FOUND } from './mcp-item-photos.j
 import { PHOTO_UPLOAD_TOOLS, createPhotoUploads } from './mcp-photo-upload.js';
 import { createFeatures, LISTS_OFF as FEATURE_LISTS_OFF } from './features.js';
 import { COMMON_TOOLS, createMcpCommonTools } from './mcp-common.js';
+import { ACCOUNT_TOOLS, createMcpAccountTools } from './mcp-account.js';
 
 // Refus communs avec l'application (READ_ONLY, SUBTASKS_OFF… : noms de
 // textes) : Claude les reçoit toujours en français (décision du propriétaire)
@@ -355,7 +364,9 @@ export const TOOLS = [
   // Rappels propres à chacun (server/mcp-own-reminders.js, 14 décembre
   // 2026) : set_my_reminders
   ...OWN_REMINDER_TOOLS,
+  // Outils communs et du compte (choix du 2 janvier 2027)
   ...COMMON_TOOLS,
+  ...ACCOUNT_TOOLS,
 ];
 
 // Argument invalide : erreur JSON-RPC -32602 (Invalid params) ; la classe
@@ -1297,6 +1308,8 @@ export function createMcpTools(ctx) {
   // Outils communs : corbeille, quitter, réglages à soi, import .ics
   // (server/mcp-common.js)
   const common = createMcpCommonTools(ctx, { ParamsError, clip, READ_ONLY_GRANT, LISTS_OFF, LISTS_NOT_ALLOWED });
+  // Nouveautés et réglages du compte (server/mcp-account.js)
+  const account = createMcpAccountTools(ctx, { ParamsError, clip, READ_ONLY_GRANT });
   const uploads = createPhotoUploads(ctx, { ParamsError, cards: projects.cardPhotos, notes: notes.notePhotos, items: itemPhotos.itemPhotos, listsRefusalText });
   const handlers = {
     list_lists: listLists, read_list: readList, add_items: addItems, set_checked: setChecked, update_items: updateItems,
@@ -1304,6 +1317,7 @@ export function createMcpTools(ctx) {
     start_photo_upload: uploads.start,
     ...ownReminders.handlers,
     ...common.handlers,
+    ...account.handlers,
   };
 
   // Appelle un outil. Renvoie { result, count, log } (result : la réponse
@@ -1355,6 +1369,7 @@ export function createMcpTools(ctx) {
     uploads.prune();
     ownReminders.prune();
     common.prune();
+    account.prune();
   }
 
   return { call, prune, uploads };

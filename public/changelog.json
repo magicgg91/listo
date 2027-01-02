@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "version": 308,
+      "date": "2027-01-02",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Assistants IA : ils peuvent maintenant faire presque tout ce que vous faites dans Listo, avec votre accord : supprimer des éléments, réserver un souhait pour vous, gérer les dépenses, restaurer depuis la corbeille, régler votre compte et lire vos notifications.",
+          "en": "AI assistants: they can now do almost everything you do in Listo, with your consent: delete items, reserve a wish for you, manage expenses, restore from the trash, set up your account and read your notifications."
+        },
+        {
+          "kind": "better",
+          "fr": "Assistants IA : partager, gérer un lien public, effacer pour de bon et la sécurité du compte restent réservés à vous.",
+          "en": "AI assistants: sharing, managing a public link, deleting for good and account security stay with you only."
+        }
+      ]
+    },
+    {
       "version": 307,
       "date": "2027-01-02",
       "items": [

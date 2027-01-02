@@ -51,7 +51,7 @@ test('Claude du bénéficiaire : list_lists et read_list strictement identiques 
   assert.equal(await outputs(), before, 'rien de changé pour Claude au nom du bénéficiaire');
 });
 
-test('Claude du gestionnaire et d\'un proche : jamais de réservation non plus ; aucun outil de réservation', async (t) => {
+test('Claude du gestionnaire et d\'un proche : read_list ne donne jamais les réservations ; seuls reserve_item et cancel_reservation y touchent (2 janvier 2027)', async (t) => {
   const { h, paul, ids } = await setup(t);
   await paul.post(`/api/items/${ids.velo}/reservation`, {});
   const c = claude(h, (await connect(h, h.gabriel, PASSWORD)).access_token);
@@ -59,6 +59,10 @@ test('Claude du gestionnaire et d\'un proche : jamais de réservation non plus ;
   assert.equal(/reserv|réserv|Paul|paul/i.test(text), false);
   // Les outils des notes (24 novembre 2026) et des projets (25 novembre 2026) n'ont rien des réservations non plus
   assert.deepEqual(TOOLS.map((tool) => tool.name), ALL_TOOL_NAMES);
+  // Réserver et retirer sa réservation (choix du 2 janvier 2027) : les deux
+  // seuls outils qui en parlent, parmi ceux des listes
+  const speaks = TOOLS.filter((tool) => LIST_TOOLS.includes(tool.name) && /réserv/i.test(tool.name + tool.description)).map((tool) => tool.name);
+  assert.deepEqual(speaks, ['read_list', 'reserve_item', 'cancel_reservation']);
   assert.equal(/reserv|réserv|cadeau acheté|gift/i.test(JSON.stringify(TOOLS.slice(LIST_TOOLS.length))), false);
   // Création et réglages des listes (3 décembre 2026) : rien des
   // réservations ni de « Acheté » (« gift » n'y est que le nom d'une icône)

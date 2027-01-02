@@ -38,6 +38,7 @@ import { sitesOf } from './oauth-clients.js';
 import { translate } from '../public/js/i18n.js';
 import { oncePer } from './audit.js';
 import { UPLOAD_PATH } from './mcp-photo-upload.js';
+import { UNLOGGED_TOOLS } from './mcp-list-actions.js';
 
 // Versions acceptées, de la plus ancienne à la plus récente
 export const PROTOCOL_VERSIONS = ['2025-03-26', '2025-06-18', '2025-11-25'];
@@ -269,8 +270,9 @@ export function mcpRoutes(ctx) {
           const { name, arguments: args = {} } = params;
           const { result, count, log } = tools.call(req.mcp, name, args);
           // Journal : qui, quel outil, combien de résultats (créés, ignorés,
-          // cochés pour les écritures) ; jamais le contenu ni un nom saisi
-          audit('claude.tool', {
+          // cochés pour les écritures) ; jamais le contenu ni un nom saisi.
+          // Réservations : aucune ligne (server/mcp-list-actions.js)
+          if (!UNLOGGED_TOOLS.has(name)) audit('claude.tool', {
             connection: req.mcp.grant.id, user: req.mcp.user.username, client: req.mcp.grant.clientHost,
             tool: name, results: count, ...log, ...(result.isError ? { error: true } : {}), duration_ms: Date.now() - started,
           });

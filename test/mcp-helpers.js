@@ -122,7 +122,7 @@ export const EXPENSE_TOOL_NAMES = [
 // Tous les outils, dans l'ordre de tools/list (test/mcp.test.js et
 // test/mcp-update.test.js)
 export const LIST_ACTION_NAMES = [
-  'remove_item_photo', 'delete_items', 'remove_checked', 'uncheck_all', 'duplicate_list', 'archive_list', 'hide_frequent_item', 'set_aisle_numbers', 'check_price', 'answer_found_price',
+  'remove_item_photo', 'delete_items', 'remove_checked', 'uncheck_all', 'duplicate_list', 'archive_list', 'hide_frequent_item', 'set_aisle_numbers', 'check_price', 'answer_found_price', 'reserve_item', 'cancel_reservation',
 ];
 export const ALL_TOOL_NAMES = [
   'list_lists', 'read_list', 'add_items', 'set_checked', 'update_items', 'create_list', 'update_list', 'trash_list', 'read_item_photo', 'add_item_photo', ...LIST_ACTION_NAMES,

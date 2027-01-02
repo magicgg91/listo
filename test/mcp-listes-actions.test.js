@@ -178,3 +178,45 @@ test('prix d\'un souhait suivi : vérifier tout de suite (le relevé arrive dans
   const lea = await f.as('lea');
   assert.equal(toolError(await lea.tool('check_price', args)), LIST_NOT_FOUND);
 });
+
+// Réservations (partie 3/7) : règle critique de server/reservations.js
+test('réserver et retirer sa réservation pour un proche ; le bénéficiaire reçoit la même réponse avec ou sans réservation ; aucune ligne de journal', async (t) => {
+  const f = await family(t);
+  const noel = uuid();
+  const velo = uuid();
+  assert.ok((await f.people.gabriel.client.post('/api/ops', { ops: [
+    { id: uuid(), type: 'list.create', listId: noel, name: 'Noël de Léa', listType: 'wishes', forUserId: f.people.lea.id },
+    { id: uuid(), type: 'item.create', listId: noel, itemId: velo, name: 'Vélo' },
+  ] })).body.results.every((r) => r.status === 200));
+  assert.equal((await f.people.gabriel.client.request('PUT', `/api/lists/${noel}/members`, { userIds: [f.people.lea.id, f.people.marc.id], access: { [f.people.lea.id]: 'modification', [f.people.marc.id]: 'lecture' } })).status, 200);
+  const args = { list_id: noel, item_id: velo };
+  const lea = await f.as('lea');
+  // Réponses (sans le numéro de requête JSON-RPC, qui avance à chaque appel)
+  const beneficiary = async () => JSON.stringify([
+    (await lea.tool('reserve_item', args)).body.result, (await lea.tool('reserve_item', { ...args, open: true })).body.result, (await lea.tool('cancel_reservation', args)).body.result,
+    (await lea.tool('read_list', { list_id: noel, include_checked: true })).body.result,
+  ]);
+  const before = await beneficiary();
+  assert.match(before, /Vous ne réservez pas les souhaits de votre propre liste/);
+  // Marc (lecture seule dans la liste) réserve, ouvert ; Gabriel participe
+  const marc = await f.as('marc');
+  const reserved = data(await marc.tool('reserve_item', { ...args, open: true }));
+  assert.deepEqual([reserved.status, reserved.open], ['reserved', true]);
+  const gabriel = await f.as('gabriel');
+  assert.equal(data(await gabriel.tool('reserve_item', args)).status, 'joined');
+  assert.match(toolError(await gabriel.tool('reserve_item', args)), /Rien n'a été écrit/);
+  assert.equal(f.app.db.prepare('SELECT COUNT(*) FROM reservations WHERE item_id = ?').pluck().get(velo), 2);
+  assert.equal(await beneficiary(), before, 'identique avec ou sans réservation');
+  // Retirer : sa propre participation seulement
+  assert.equal(data(await marc.tool('cancel_reservation', args)).status, 'cancelled');
+  assert.match(toolError(await marc.tool('cancel_reservation', args)), /Rien n'a été écrit/);
+  assert.equal(f.app.db.prepare('SELECT COUNT(*) FROM reservations WHERE item_id = ?').pluck().get(velo), 1);
+  assert.equal(await beneficiary(), before);
+  // Un souhait d'une autre liste, une connexion en lecture seule ou hors de ses listes
+  assert.match(toolError(await marc.tool('reserve_item', { list_id: noel, item_id: f.ids.lait })), /Introuvable/);
+  assert.equal(toolError(await (await f.as('marc', { scope: 'read' })).tool('reserve_item', args)), READ_ONLY_GRANT);
+  assert.equal(toolError(await (await f.as('gabriel', { lists: [f.ids.envies] })).tool('reserve_item', args)), LIST_NOT_FOUND);
+  // Journal de sécurité : aucune ligne pour ces outils
+  assert.equal(f.app.logs.some((line) => /reserve_item|cancel_reservation/.test(JSON.stringify(line))), false);
+  assert.ok(f.app.logs.some((line) => /read_list/.test(JSON.stringify(line))), 'les autres outils restent au journal');
+});

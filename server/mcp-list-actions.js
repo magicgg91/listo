@@ -12,7 +12,19 @@
 // - hide_frequent_item : retirer un article de « Souvent ajoutés » ;
 // - set_aisle_numbers : numéros d'allée des rayons du magasin de la liste ;
 // - check_price : « Vérifier » le prix d'un souhait suivi, tout de suite ;
-// - answer_found_price : « Utiliser ce prix » / « Non merci ».
+// - answer_found_price : « Utiliser ce prix » / « Non merci » ;
+// - reserve_item, cancel_reservation : réserver un souhait (ou participer
+//   à une réservation ouverte) et retirer sa participation, sur la liste
+//   d'envies d'un autre (jamais le bénéficiaire).
+//
+// Réservations (règle critique de server/reservations.js) : le service de
+// l'application fait tout, et refuse le bénéficiaire AVANT de lire quoi que
+// ce soit des réservations, toujours avec le même message : l'outil rend
+// donc au bénéficiaire exactement la même réponse, qu'un souhait soit
+// réservé ou non. Ici, rien n'est lu des réservations ; la réponse donne
+// seulement le résultat de l'action du compte (pas les autres
+// participants). Aucun journal de sécurité (lisible par l'Admin, qui peut
+// être le bénéficiaire) : log vide.
 //
 // Règles :
 // - contrôles dans cet ordre : listes utilisées par le compte (listsRefusal,
@@ -144,8 +156,31 @@ export const LIST_ACTION_TOOLS = [
     },
     annotations: { title: 'Répondre au prix trouvé', readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
+  {
+    name: 'reserve_item',
+    title: 'Réserver un souhait',
+    description: `Réserve un souhait d'une liste d'envies pour le compte (identifiants donnés par list_lists et read_list), comme « Réserver » dans Listo : un souhait libre devient réservé par le compte (open: true l'ouvre à d'autres participants, « Ouvert à d'autres » ; fermé par défaut) ; un souhait déjà réservé et ouvert : le compte y participe. Le bénéficiaire de la liste ne le sait jamais. Le bénéficiaire lui-même ne réserve pas les souhaits de sa liste. Un souhait déjà reçu (coché) ou réservé et fermé : refusé. Demandez d'abord à la personne. ${WRITE_NOTE} Un membre en lecture seule de la liste peut réserver.`,
+    inputSchema: {
+      type: 'object',
+      properties: { list_id: LIST_ID, item_id: ITEM_ID, open: { type: 'boolean', description: 'Souhait libre : true l\'ouvre à d\'autres participants (false par défaut).' } },
+      required: ['list_id', 'item_id'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Réserver un souhait', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
+  {
+    name: 'cancel_reservation',
+    title: 'Retirer sa réservation',
+    description: `Retire la participation du compte à la réservation d'un souhait, comme « Ne plus participer » dans Listo ; le dernier participant qui part rend le souhait libre. Seulement sa propre participation, jamais celle d'un autre. Demandez d'abord à la personne. ${WRITE_NOTE}`,
+    inputSchema: { type: 'object', properties: { list_id: LIST_ID, item_id: ITEM_ID }, required: ['list_id', 'item_id'], additionalProperties: false },
+    annotations: { title: 'Retirer sa réservation', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
 ];
 export const LIST_ACTION_TOOL_NAMES = LIST_ACTION_TOOLS.map((tool) => tool.name);
+// Outils jamais écrits dans le journal de sécurité (server/mcp.js,
+// server/api-v1.js) : comme les réservations de l'application, rien ne
+// doit y paraître (l'Admin, qui le lit, peut être le bénéficiaire)
+export const UNLOGGED_TOOLS = new Set(['reserve_item', 'cancel_reservation']);
 
 export function createMcpListActionTools(ctx, { ParamsError, clip, READ_ONLY_GRANT, LIST_NOT_FOUND }) {
   const inGrant = (grant, listId) => grant.allLists || grant.listIds.includes(listId);
@@ -361,6 +396,41 @@ export function createMcpListActionTools(ctx, { ParamsError, clip, READ_ONLY_GRA
     return done(outcome, { list_id: found.listId, item_id: found.itemId, status: accept ? 'accepted' : 'declined' }, { answered: 1 });
   }
 
+  // Réservations : portée, liste de la connexion, souhait de CETTE liste
+  // (sinon le refus « introuvable » du service, le même pour tous) ; puis le
+  // service de l'application (membre, liste d'envies, bénéficiaire refusé
+  // avant toute lecture des réservations)
+  const itemListOf = ctx.db.prepare('SELECT list_id FROM items WHERE id = ? AND deleted_at IS NULL').pluck();
+  function reservation(access, args, action) {
+    const listId = idOf(args.list_id, 'list_id');
+    const itemId = idOf(args.item_id, 'item_id');
+    const open = boolOf(args.open, 'open', { optional: true });
+    if (!access.grant.scope.includes('lists:write')) return { error: READ_ONLY_GRANT };
+    if (!inGrant(access.grant, listId)) return { error: LIST_NOT_FOUND };
+    const notFound = `${inFrench('liens.envies.introuvable')} ${NOTHING_WRITTEN}`;
+    if (itemListOf.get(itemId) !== listId) return { error: notFound };
+    let result;
+    try {
+      result = action(itemId, open);
+    } catch (err) {
+      if (err instanceof OpError) return { error: `${inFrench(err.key, err.params)} ${NOTHING_WRITTEN}` };
+      throw err;
+    }
+    return { result, listId, itemId };
+  }
+  function reserveItem(access, args) {
+    const done = reservation(access, args, (itemId, open) => ctx.reservations.reserve(access.user, itemId, open === undefined ? {} : { open }));
+    if (done.error) return done;
+    const state = done.result.reservation;
+    const joined = (state?.participants.length ?? 0) > 1;
+    return { data: { list_id: done.listId, item_id: done.itemId, status: joined ? 'joined' : 'reserved', open: state?.open === true }, count: 1, log: {} };
+  }
+  function cancelReservation(access, args) {
+    const done = reservation(access, args, (itemId) => ctx.reservations.leave(access.user, itemId));
+    if (done.error) return done;
+    return { data: { list_id: done.listId, item_id: done.itemId, status: 'cancelled' }, count: 1, log: {} };
+  }
+
   function prune() {
     for (const grantId of [...deletes.keys()]) recent(grantId);
   }
@@ -376,6 +446,8 @@ export function createMcpListActionTools(ctx, { ParamsError, clip, READ_ONLY_GRA
       set_aisle_numbers: setAisleNumbers,
       check_price: checkPrice,
       answer_found_price: answerPrice,
+      reserve_item: reserveItem,
+      cancel_reservation: cancelReservation,
     },
     prune,
   };

@@ -38,6 +38,7 @@ import { emptyState, loadSync } from '../public/js/store.js';
 import { deadlineEntries, entryGroup, countedInDeadlines, agendaAppointments } from '../public/js/deadlines.js';
 import { occurrencesBetween } from '../public/js/appointments.js';
 import { addDays } from '../public/js/format.js';
+import { UNLOGGED_TOOLS } from './mcp-list-actions.js';
 
 export const CALLS_PER_HOUR = 600;
 export const MISSES_PER_HOUR = 60;
@@ -147,7 +148,8 @@ export function apiV1Routes(ctx) {
       if (error instanceof ParamsError) return fail(res, 400, error.message);
       throw error;
     }
-    ctx.audit('api_call', {
+    // Réservations : aucune ligne (server/mcp-list-actions.js)
+    if (!UNLOGGED_TOOLS.has(name)) ctx.audit('api_call', {
       key: req.api.key.id, user: req.api.user.username, tool: name, results: out.count,
       ...out.log, ...(out.error ? { error: true } : {}), duration_ms: Date.now() - started,
     });

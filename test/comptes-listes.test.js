@@ -554,6 +554,8 @@ test('assistants IA : tous les outils des listes refusés sans Listes (message c
     set_aisle_numbers: { list_id: listId, lanes: [{ aisle: 'Bazar', lane: 1 }] },
     check_price: { list_id: listId, item_id: itemId },
     answer_found_price: { list_id: listId, item_id: itemId, accept: true },
+    reserve_item: { list_id: listId, item_id: itemId },
+    cancel_reservation: { list_id: listId, item_id: itemId },
   };
   assert.deepEqual(Object.keys(args), LIST_TOOLS);
   for (const [state, message] of [['éteintes', MCP_LISTS_OFF], ['non autorisées', MCP_LISTS_NOT_ALLOWED]]) {

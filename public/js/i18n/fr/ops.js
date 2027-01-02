@@ -345,6 +345,10 @@ export default {
   'ops.personneCompteNonRenommable': 'Une personne qui a un compte garde son prénom.',
   'ops.personneCompteRetraitPartage': 'Une personne qui a un compte se retire par le partage du groupe.',
   'ops.personneUtilisee': 'Impossible de retirer {name} : son nom figure dans des dépenses ou des remboursements.',
+  // « C'est… » : une personne sans compte devient un compte du groupe (2 janvier 2027)
+  'ops.personneDejaUnCompte': '{name} est déjà un compte.',
+  'ops.compteHorsGroupe': 'Ce compte ne fait pas partie du groupe.',
+  'ops.compteDejaUtilise': '{name} figure déjà dans des dépenses ou des remboursements.',
   'ops.depenseIntrouvable': 'Dépense introuvable dans ce groupe.',
   'ops.depensePasLaVotre': 'En Contributeur, vous modifiez seulement les dépenses que vous avez ajoutées.',
   'ops.depenseExisteDeja': 'Cette dépense existe déjà.',

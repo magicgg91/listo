@@ -54,7 +54,7 @@ export const expenseGroupUnread = (state, id) => state.expenseMine?.[id]?.unread
 
 export const EXPENSE_OP_TYPES = [
   'expenseGroup.create', 'expenseGroup.update', 'expenseGroup.delete', 'expenseGroup.restore', 'expenseGroup.purge',
-  'expensePerson.add', 'expensePerson.rename', 'expensePerson.remove',
+  'expensePerson.add', 'expensePerson.rename', 'expensePerson.remove', 'expensePerson.link',
   'expense.create', 'expense.update', 'expense.delete',
   'repayment.create', 'repayment.update', 'repayment.delete',
   'expenseGroup.state',
@@ -136,6 +136,18 @@ export function applyExpenseOp(state, op, { user, now }) {
       const person = group.people.find((p) => p.id === op.personId);
       if (!person || person.userId !== null || personUsed(group, person.id)) return;
       state.expenseGroups.set(group.id, touched(group, { people: group.people.filter((p) => p.id !== person.id) }));
+      return;
+    }
+    // « C'est… » : la personne sans compte prend le compte (prénom compris),
+    // la personne que le partage avait créée pour lui disparaît
+    case 'expensePerson.link': {
+      if (!live || !rights.people) return;
+      const person = group.people.find((p) => p.id === op.personId);
+      const member = (group.members ?? []).find((m) => m.id === op.userId && m.role !== 'owner');
+      const target = member ? group.people.find((p) => p.userId === member.id) : null;
+      if (!person || person.userId !== null || !target || personUsed(group, target.id)) return;
+      const people = group.people.filter((p) => p.id !== target.id).map((p) => (p.id === person.id ? { ...p, userId: member.id, name: member.displayName } : p));
+      state.expenseGroups.set(group.id, touched(group, { people }));
       return;
     }
     case 'expense.create': {

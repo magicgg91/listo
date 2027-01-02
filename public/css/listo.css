@@ -3575,25 +3575,34 @@ span.nf-task__box::after { display: none; }
    maquette design/barre-plus) : six boutons au plus, « Plus » compris
    (.tabbar__tab--more, trois points horizontaux, point bleu .update-dot
    quand un écran rangé dedans a une pastille). Panneau .tabplus (ui.js,
-   openTabPanel) juste au-dessus de la barre, calé à droite : cases
-   .tabplus__item à la taille de cinq par rangée (--cols : le nombre de
-   cases, cinq au plus), icône sur fond bleu clair, nom dessous en 12 px ;
-   la loupe est cachée pendant ce temps (.tabdock--more). Réglages ›
+   openTabPanel) juste au-dessus de la barre, calé à droite, du même verre
+   que la barre : ses boutons sont ceux de la barre (.tabbar__tab, même
+   classe de taille .tabbar--N), de la largeur d'un bouton de la barre
+   (--case, mesurée), sans cadre ni fond d'icône ; celui de l'écran affiché
+   sur le fond bleu clair de la barre (--cols : le nombre de cases, cinq au
+   plus ; demande du 2 janvier 2027) ; la loupe est cachée pendant ce temps (.tabdock--more). Réglages ›
    Accueil, section « Barre de menu » : lignes .col-row du kit (16.44)
    avec l'icône de l'écran (.bar-row__ico) ; la ligne « Plus » sur fond
    neutre (.bar-row--more). */
 .tabbar__tab--more .tabbar__ico > .icon, .bar-row--more .bar-row__ico .icon { transform: rotate(90deg); }
 .tabbar__tab--more[aria-expanded="true"] { color: var(--color-accent-ink); }
 .tabdock--more > .loupe { visibility: hidden; }
-.tabplus { --case: calc((100% - 2 * var(--space-2) - 50px) / 5); position: absolute; right: var(--space-2); z-index: 11; display: grid; grid-template-columns: repeat(var(--cols, 1), 1fr); gap: 8px; box-sizing: border-box; width: calc(var(--case) * var(--cols, 1) + 8px * (var(--cols, 1) - 1) + 18px); padding: 8px; border: 1px solid var(--color-border); border-radius: 22px; background: var(--color-surface); box-shadow: var(--shadow-pop); animation: fade-in 160ms var(--ease); }
-.tabplus__item { position: relative; display: flex; min-width: 0; min-height: 72px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 0 6px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); color: var(--color-text); font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
-.tabplus__item[aria-current="page"] { border-color: var(--color-accent); color: var(--color-accent-ink); font-weight: 700; }
-.tabplus__ico { position: relative; display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--color-accent-soft); color: var(--color-accent-ink); }
-.tabplus__ico .update-dot { top: -2px; right: -2px; }
-.tabplus__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tabplus__item:active .tabplus__ico { transform: scale(0.9); }
+.tabplus { position: absolute; right: var(--space-2); z-index: 11; display: grid; grid-template-columns: repeat(var(--cols, 1), var(--case, 64px)); padding: 5px; border-radius: 22px; animation: fade-in 160ms var(--ease); }
+.tabplus .tabbar__tab[aria-current="page"] { border-radius: var(--radius-md); background: var(--color-accent-soft); }
 .bar-row__ico { display: grid; flex: none; place-items: center; width: 28px; color: var(--color-accent-ink); }
 .bar-row--more { background: var(--color-neutral-soft); }
 .bar-row--more .bar-row__ico { color: var(--color-text-2); }
 .bar-row--in .col-row__name { font-weight: 500; }
 .icon--turned { transform: rotate(90deg); }
+
+/* 17.08 Nombre de personnes d'un groupe de dépenses (2 janvier 2027,
+   maquette design/nombre-personnes) : « Personnes » avec son compteur,
+   un prénom par personne (le vôtre, non modifiable, en gris) ; ligne
+   « Nombre de personnes » des réglages du groupe */
+.exp-people__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.exp-people__names { display: grid; gap: 8px; margin-top: 10px; }
+.exp-people__name { display: flex; align-items: center; gap: 10px; }
+.exp-people__name .input { flex: 1; min-width: 0; }
+.exp-people__me { display: flex; flex: 1; align-items: center; min-height: 52px; padding: 0 14px; color: var(--color-text-2); }
+.exp-count { justify-content: space-between; }
+.exp-count .stepper { height: 48px; }

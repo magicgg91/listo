@@ -345,6 +345,10 @@ export default {
   'ops.personneCompteNonRenommable': 'A person with an account keeps their first name.',
   'ops.personneCompteRetraitPartage': 'A person with an account is removed through the group\'s sharing.',
   'ops.personneUtilisee': '{name} can\'t be removed: their name appears in expenses or repayments.',
+  // “Is…”: a person without an account becomes an account of the group (2 January 2027)
+  'ops.personneDejaUnCompte': '{name} is already an account.',
+  'ops.compteHorsGroupe': 'This account is not part of the group.',
+  'ops.compteDejaUtilise': '{name} already appears in expenses or repayments.',
   'ops.depenseIntrouvable': 'Expense not found in this group.',
   'ops.depensePasLaVotre': 'As a Contributor, you only edit the expenses you added.',
   'ops.depenseExisteDeja': 'This expense already exists.',

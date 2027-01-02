@@ -300,8 +300,12 @@ html[data-keyboard] .toast--low { bottom: var(--space-3); }
    perde) : ce n'est pas un bouton, aucun contour */
 .app h1[data-screen-focus]:focus { outline: none; }
 
-/* Zone qui défile : en colonne, pour qu'un message « vide » soit centré */
+/* Zone qui défile : en colonne, pour qu'un message « vide » soit centré.
+   Ses blocs gardent leur hauteur : c'est la zone qui défile, jamais un bloc
+   qui s'écrase quand l'écran déborde (un bloc .group coupe ce qui dépasse :
+   réglages d'un groupe de dépenses, 2 janvier 2027) */
 .scroll { display: flex; flex-direction: column; }
+.scroll > * { flex-shrink: 0; }
 
 /* Choix dans une longue liste (rayons, magasins) : seule la liste défile,
    le titre et le bouton restent visibles */

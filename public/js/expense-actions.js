@@ -11,11 +11,14 @@ import { uuid, post } from './api.js';
 import { app, refreshData } from './app.js';
 import { perform } from './actions.js';
 
-// Nouveau groupe : nom et devise ; j'en suis la première personne.
+// Nouveau groupe : nom et devise ; j'en suis la première personne. people :
+// les prénoms des autres personnes, sans compte (« Personne 2 »… au départ ;
+// carte « nombre de personnes », 2 janvier 2027), ajoutées dans l'ordre.
 // Renvoie son identifiant.
-export async function createExpenseGroup({ name, currency }) {
+export async function createExpenseGroup({ name, currency, people = [] }) {
   const groupId = uuid();
   await perform({ type: 'expenseGroup.create', groupId, personId: uuid(), name, ...(currency ? { currency } : {}) });
+  for (const person of people) await perform({ type: 'expensePerson.add', groupId, personId: uuid(), name: person });
   return groupId;
 }
 // Nom, devise (propriétaire) : les champs changés seulement
@@ -41,6 +44,8 @@ export async function addExpensePerson(groupId, name) {
 }
 export const renameExpensePerson = (groupId, personId, name) => perform({ type: 'expensePerson.rename', groupId, personId, name });
 export const removeExpensePerson = (groupId, personId) => perform({ type: 'expensePerson.remove', groupId, personId });
+// « C'est… » : la personne sans compte devient ce compte du groupe
+export const linkExpensePerson = (groupId, personId, userId) => perform({ type: 'expensePerson.link', groupId, personId, userId });
 
 // Dépenses : fields { title, date, total, split, paid, shares } (voir
 // expense-calc.js). Renvoie l'identifiant de la nouvelle dépense.

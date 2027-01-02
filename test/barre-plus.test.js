@@ -120,7 +120,7 @@ test('serveur : ordre refusé s\'il est abîmé, gardé sinon, remis au départ 
 
 // --- Écrans ---
 
-test('barre : bouton « Plus » (menu, état ouvert, point bleu lu), panneau en cases, Dépenses écran de la barre sans « ‹ »', () => {
+test('barre : bouton « Plus » (menu, état ouvert, point bleu lu), panneau aux boutons de la barre, Dépenses écran de la barre sans « ‹ »', () => {
   const tabbar = code('public/js/tabbar.js');
   assert.match(tabbar, /\['expenses', 'euro', \(\) => t\('navigation\.depenses'\)\],\s*\['settings',/);
   assert.match(tabbar, /'aria-haspopup': 'menu'/);
@@ -130,9 +130,17 @@ test('barre : bouton « Plus » (menu, état ouvert, point bleu lu), panneau en 
   assert.match(ui, /export function openTabPanel\(items, \{ label, anchor, dock, onClose \}\)/);
   assert.match(ui, /panel\.style\.setProperty\('--cols', String\(Math\.min\(items\.length, 5\)\)\)/);
   assert.doesNotMatch(ui, /innerHTML/);
-  // Les cases ont la taille de cinq cases par ligne, quel que soit leur nombre
+  // Les boutons du panneau sont ceux de la barre : mêmes classes, même
+  // taille de police (.tabbar--N), largeur d'un bouton de la barre, sans
+  // cadre ni fond d'icône (demande du 2 janvier 2027)
+  assert.match(ui, /class: 'tabplus__item tabbar__tab',/);
+  assert.match(ui, /h\('span', \{ class: 'tabbar__ico' \}, icon\(item\.icon\), item\.marks \?\? null\), h\('span', \{ class: 'tabbar__label' \}, item\.label\)/);
+  assert.match(ui, /class: `tabplus glass\$\{size \? ` \$\{size\}` : ''\}`/);
+  assert.match(ui, /panel\.style\.setProperty\('--case', `\$\{Math\.round\(anchor\.getBoundingClientRect\(\)\.width\)\}px`\)/);
   for (const file of ['public/css/listo.css', 'design/listo.css']) {
-    assert.match(read(file), /--case: calc\(\(100% - 2 \* var\(--space-2\) - 50px\) \/ 5\)/, file);
+    const css = read(file);
+    assert.match(css, /grid-template-columns: repeat\(var\(--cols, 1\), var\(--case, 64px\)\)/, file);
+    assert.doesNotMatch(css, /\.tabplus__(item|ico|name) \{/, file);
   }
   assert.doesNotMatch(read('public/js/screens/expenses.js'), /goParent|topbar__back/);
   for (const key of ['navigation.plus', 'navigation.plus.point', 'navigation.depenses']) assert.ok(fr[key] && en[key], key);

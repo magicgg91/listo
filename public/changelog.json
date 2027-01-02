@@ -1,6 +1,32 @@
 {
   "entries": [
     {
+      "version": 305,
+      "date": "2027-01-02",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Dépenses : choisissez le nombre de personnes en créant un groupe, ou plus tard dans ses réglages ; chacune reçoit un nom à changer quand vous voulez.",
+          "en": "Expenses: choose the number of people when creating a group, or later in its settings; each one gets a name you can change whenever you like."
+        },
+        {
+          "kind": "new",
+          "fr": "Dépenses : une personne sans compte peut devenir un compte avec qui le groupe est partagé, en gardant ses dépenses.",
+          "en": "Expenses: a person without an account can become an account the group is shared with, keeping their expenses."
+        },
+        {
+          "kind": "fix",
+          "fr": "Réglages d'un groupe de dépenses : les blocs ne sont plus coupés quand l'écran déborde.",
+          "en": "Expense group settings: blocks are no longer cut off when the screen overflows."
+        },
+        {
+          "kind": "better",
+          "fr": "Barre de menu : les boutons rangés dans « Plus » ont le même aspect que ceux de la barre.",
+          "en": "Menu bar: the buttons in “More” look the same as those in the bar."
+        }
+      ]
+    },
+    {
       "version": 304,
       "date": "2027-01-02",
       "items": [

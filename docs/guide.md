@@ -1715,11 +1715,11 @@ Réglages, « Fonctions », « Dépenses » : activez l'interrupteur. Le choix v
 
 Dans un groupe ouvert, « + » en haut à droite (sur ordinateur, « Nouvelle dépense » ou la touche N) ouvre la fenêtre « Nouvelle dépense ». Le propriétaire, « Peut modifier » et « Contributeur » ajoutent des dépenses ; en « Lecture seule », on les voit seulement.
 
-- « Titre » (100 caractères au plus), « Montant » dans la devise du groupe (“184” ou “184,50”), « Date » (aujourd'hui au départ).
+- « Titre » (100 caractères au plus), « Montant » dans la devise du groupe (“184” ou “184,50”), « Date » (aujourd'hui au départ), chacun écrit dans son champ.
 - « Payé par » : vous au départ, ou une autre personne du groupe. « Plusieurs personnes » : un montant par personne ; « Reste à répartir » dit ce qui manque pour faire le total.
 - « Pour qui », trois façons de partager. « Parts égales » : toutes les personnes sont cochées au départ ; décochez celles qui ne sont pas concernées. « Montants » : un montant par personne (les parts égales du moment au départ) ; « Reste à répartir » doit tomber à zéro. « Parts » : un compteur par personne, 1 au départ (“2 parts” pour qui compte double ; 0 : pas concerné).
 - La part de chacun s'affiche en direct à droite. Les centimes qui ne se partagent pas sont donnés un par un, dans l'ordre des personnes du groupe : le calcul donne le même résultat partout, et la somme des parts fait toujours le total.
-- « Ajouter la dépense » est refusé, avec la raison, tant qu'il manque quelque chose (un titre, un montant, des montants qui ne font pas le total).
+- Sur le téléphone, la disquette en haut, à côté de la croix, ajoute la dépense (sur ordinateur, « Ajouter la dépense » en bas). C'est refusé, avec la raison, tant qu'il manque quelque chose (un titre, un montant, des montants qui ne font pas le total).
 
 Le groupe montre en haut le total des dépenses et votre part, puis les dépenses par jour, de la plus récente à la plus ancienne : le titre, qui a payé (“Payé par Hugo”), le montant et votre part (« sans vous » quand vous n'êtes pas concerné). Touchez une dépense pour la modifier ou la supprimer : le propriétaire et « Peut modifier » pour toutes, « Contributeur » pour celles qu'il a ajoutées.
 

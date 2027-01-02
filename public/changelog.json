@@ -18,6 +18,11 @@
           "kind": "fix",
           "fr": "Réglages d'un groupe de dépenses : les blocs ne sont plus coupés quand l'écran déborde.",
           "en": "Expense group settings: blocks are no longer cut off when the screen overflows."
+        },
+        {
+          "kind": "better",
+          "fr": "Barre de menu : les boutons rangés dans « Plus » ont le même aspect que ceux de la barre.",
+          "en": "Menu bar: the buttons in “More” look the same as those in the bar."
         }
       ]
     },

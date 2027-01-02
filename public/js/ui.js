@@ -614,8 +614,11 @@ export function openTabPanel(items, { label, anchor, dock, onClose }) {
   anchor.setAttribute('aria-expanded', 'true');
   const { close } = overlay((close) => {
     closePanel = close;
-    panel = h('div', { class: 'tabplus' }, items.map((item) => h('button', {
-      class: 'tabplus__item',
+    // Mêmes boutons que la barre (classes, taille de police, largeur d'un
+    // bouton) : aucun cadre ni fond d'icône en plus (2 janvier 2027)
+    const size = [...dock.classList].find((name) => /^tabbar--\d$/.test(name));
+    panel = h('div', { class: `tabplus glass${size ? ` ${size}` : ''}` }, items.map((item) => h('button', {
+      class: 'tabplus__item tabbar__tab',
       type: 'button',
       role: 'menuitem',
       'aria-current': item.current ? 'page' : null,
@@ -624,8 +627,9 @@ export function openTabPanel(items, { label, anchor, dock, onClose }) {
         closePanel();
         setTimeout(() => item.onSelect(), 0);
       },
-    }, h('span', { class: 'tabplus__ico' }, icon(item.icon), item.marks ?? null), h('span', { class: 'tabplus__name' }, item.label))));
+    }, h('span', { class: 'tabbar__ico' }, icon(item.icon), item.marks ?? null), h('span', { class: 'tabbar__label' }, item.label))));
     panel.style.setProperty('--cols', String(Math.min(items.length, 5)));
+    panel.style.setProperty('--case', `${Math.round(anchor.getBoundingClientRect().width)}px`);
     panel.addEventListener('keydown', (event) => {
       const choices = [...panel.querySelectorAll('.tabplus__item')];
       const index = choices.indexOf(document.activeElement);

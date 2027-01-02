@@ -118,3 +118,14 @@ export const EXPENSE_TOOL_NAMES = [
   'list_expense_groups', 'read_expense_group', 'add_expense', 'add_repayment',
   'update_expense', 'delete_expense', 'update_repayment', 'delete_repayment', 'create_expense_group', 'update_expense_group', 'trash_expense_group', 'manage_expense_person',
 ];
+
+// Tous les outils, dans l'ordre de tools/list (test/mcp.test.js et
+// test/mcp-update.test.js)
+export const LIST_ACTION_NAMES = [
+  'remove_item_photo', 'delete_items', 'remove_checked', 'uncheck_all', 'duplicate_list', 'archive_list', 'hide_frequent_item', 'set_aisle_numbers', 'check_price', 'answer_found_price',
+];
+export const ALL_TOOL_NAMES = [
+  'list_lists', 'read_list', 'add_items', 'set_checked', 'update_items', 'create_list', 'update_list', 'trash_list', 'read_item_photo', 'add_item_photo', ...LIST_ACTION_NAMES,
+  'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', 'read_note_photo', 'add_note_photo',
+  ...PROJECT_TOOL_NAMES, ...AGENDA_TOOL_NAMES, ...EXPENSE_TOOL_NAMES, 'start_photo_upload', 'set_my_reminders',
+];

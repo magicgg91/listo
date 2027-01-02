@@ -23,7 +23,7 @@ import { aisleFits, cleanLane } from '../../public/js/aisles.js';
 const MAX_LANES = 500; // rayons par envoi, bien au-delà d'un vrai magasin
 
 // Enregistre les numéros ; renvoie { lanes: { [aisleId]: numéro } } du magasin
-function saveLanes(ctx, storeId, body, who) {
+export function saveLanes(ctx, storeId, body, who) {
   const { db } = ctx;
   const store = db.prepare('SELECT id, name, is_multi FROM stores WHERE id = ?').get(storeId);
   if (!store || store.is_multi === 1) throw new OpError(400, 'references.allee.magasinSimple');

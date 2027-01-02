@@ -341,11 +341,24 @@ export function createPriceWatch(ctx, { request = fetchPage, random = Math.rando
 
   // « Vérifier » (route, en ligne) : tout de suite, pour qui peut modifier
   // le souhait ; la liste doit suivre les prix et le souhait avoir un lien
-  async function checkNow(user, itemId) {
+  // Contrôles de « Vérifier » (qui peut modifier le souhait, souhait suivi,
+  // plafond du compte), faits tout de suite ; lance la lecture
+  function launchCheck(user, itemId) {
     const row = itemFor(user, itemId, { edit: true });
     if (row.price_watch !== 1 || row.archived_at || !row.link) throw new OpError(409, 'ops.prixPasSuivi');
     if (!manualChecks.take(user.id)) throw new OpError(429, 'ops.prixTropDeVerifications');
-    await check({ id: row.id, list_id: row.list_id, link: row.link, price_every: row.price_every });
+    return { row, work: check({ id: row.id, list_id: row.list_id, link: row.link, price_every: row.price_every }) };
+  }
+  // Assistants IA (server/mcp-list-actions.js) : la lecture continue seule,
+  // le résultat arrive dans read_list
+  function startCheck(user, itemId) {
+    const { row, work } = launchCheck(user, itemId);
+    work.catch(() => {});
+    return { listId: row.list_id };
+  }
+  async function checkNow(user, itemId) {
+    const { row, work } = launchCheck(user, itemId);
+    await work;
     const state = q.state.get(row.id);
     return { listId: row.list_id, price: state && state.link === row.link ? describe(state, q.history.all(row.id)) : null };
   }
@@ -403,7 +416,7 @@ export function createPriceWatch(ctx, { request = fetchPage, random = Math.rando
   }
 
   return {
-    tick, check, checkNow, forUser, forList, wantsAlert, follow, setAlert, start, stop,
+    tick, check, checkNow, startCheck, forUser, forList, wantsAlert, follow, setAlert, start, stop,
     browser, setBrowser, browserView,
     // Ménage de chaque heure (server/app.js)
     prune() {

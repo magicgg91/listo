@@ -11,9 +11,10 @@
 //   une photo à un élément qui n'en a pas ; droit de modifier la liste ;
 //   30 par heure et par connexion, plus le plafond de 60 envois par heure
 //   du compte, commun avec l'application.
-// Jamais (décision du 8 décembre 2026) : remplacer une photo existante (le
-// refus le dit : la personne la change ou la retire dans Listo), ni retirer
-// une photo.
+// - remove_item_photo (écriture, 2 janvier 2027) : retire la photo d'un
+//   élément, comme « Retirer la photo » de l'application.
+// Remplacer une photo existante : add_item_photo avec replace: true
+// (2 janvier 2027 ; avant, jamais). Sans replace, le refus le dit.
 //
 // Règles :
 // - contrôles dans cet ordre : listes utilisées par le compte (listsRefusal,
@@ -48,7 +49,7 @@ const MB = MAX_PHOTO_BYTES / (1024 * 1024);
 const NOTHING_WRITTEN = 'Rien n\'a été écrit.';
 export const ITEM_NOT_FOUND = 'Élément introuvable dans cette liste.';
 export const ITEM_PHOTO_NOT_FOUND = 'Cet élément n\'a pas de photo.';
-export const ITEM_HAS_PHOTO = `Cet élément a déjà une photo : un assistant IA ne la remplace jamais. La personne peut la changer ou la retirer elle-même dans Listo. ${NOTHING_WRITTEN}`;
+export const ITEM_HAS_PHOTO = `Cet élément a déjà une photo : pour la remplacer, rappelez avec replace: true (après accord de la personne). ${NOTHING_WRITTEN}`;
 
 const ID_ARGS = {
   list_id: { type: 'string', description: 'Identifiant de la liste (donné par list_lists).' },
@@ -66,14 +67,21 @@ export const ITEM_PHOTO_TOOLS = [
   {
     name: 'add_item_photo',
     title: 'Ajouter une photo à un élément',
-    description: `Ajoute la photo d'un élément de liste (courses, tâches ou envies), au nom du compte. Un élément a une seule photo au plus : s'il en a déjà une (photo: true dans read_list), l'appel est refusé ; seule la personne peut la changer ou la retirer, dans Listo. data : le fichier JPEG encodé en base64 (sans préfixe « data: »), ${MB} Mo au plus, ${MAX_PHOTO_SIDE} pixels de côté au plus ; JPEG seulement (une autre image : convertissez-la d'abord). Listo contrôle le fichier et retire ses métadonnées (EXIF, position). Tous les membres de la liste la voient, et le visiteur d'un lien public de la liste. ${ITEM_PHOTO_ADDS_PER_HOUR} photos par heure au plus. Exige une connexion « Lecture et écriture » et le droit de modifier la liste.`,
+    description: `Ajoute la photo d'un élément de liste (courses, tâches ou envies), au nom du compte. Un élément a une seule photo au plus : s'il en a déjà une (photo: true dans read_list), l'appel est refusé, sauf avec replace: true, qui la remplace (demandez d'abord confirmation à la personne). data : le fichier JPEG encodé en base64 (sans préfixe « data: »), ${MB} Mo au plus, ${MAX_PHOTO_SIDE} pixels de côté au plus ; JPEG seulement (une autre image : convertissez-la d'abord). Listo contrôle le fichier et retire ses métadonnées (EXIF, position). Tous les membres de la liste la voient, et le visiteur d'un lien public de la liste. ${ITEM_PHOTO_ADDS_PER_HOUR} photos par heure au plus. Exige une connexion « Lecture et écriture » et le droit de modifier la liste.`,
     inputSchema: {
       type: 'object',
-      properties: { ...ID_ARGS, data: { type: 'string', description: `Le fichier JPEG en base64, ${MB} Mo au plus.` } },
+      properties: { ...ID_ARGS, data: { type: 'string', description: `Le fichier JPEG en base64, ${MB} Mo au plus.` }, replace: { type: 'boolean', description: 'true : remplace la photo existante.' } },
       required: ['list_id', 'item_id', 'data'],
       additionalProperties: false,
     },
     annotations: { title: 'Ajouter une photo à un élément', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
+  {
+    name: 'remove_item_photo',
+    title: 'Retirer la photo d\'un élément',
+    description: `Retire la photo d'un élément de liste, pour tout le monde (comme « Retirer la photo » dans Listo). Demandez toujours confirmation à la personne avant. Exige une connexion « Lecture et écriture » et le droit de modifier la liste.`,
+    inputSchema: { type: 'object', properties: { ...ID_ARGS }, required: ['list_id', 'item_id'], additionalProperties: false },
+    annotations: { title: 'Retirer la photo d\'un élément', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
   },
 ];
 export const ITEM_PHOTO_TOOL_NAMES = ITEM_PHOTO_TOOLS.map((tool) => tool.name);
@@ -148,7 +156,7 @@ export function createMcpItemPhotoTools(ctx, { ParamsError, clip, READ_ONLY_GRAN
     const { read, item } = found;
     if (read.list.archivedAt) return { error: `${inFrench(ARCHIVED)} ${NOTHING_WRITTEN}` };
     if (!read.list.canEdit) return { error: `${inFrench(READ_ONLY)} ${NOTHING_WRITTEN}` };
-    if (item.photoAt) return { error: ITEM_HAS_PHOTO };
+    if (item.photoAt && args.replace !== true) return { error: ITEM_HAS_PHOTO };
     if (recent(adds, access.grant.id).length >= ITEM_PHOTO_ADDS_PER_HOUR) {
       return { error: `Trop de photos ajoutées par cette connexion : ${ITEM_PHOTO_ADDS_PER_HOUR} par heure au plus. ${NOTHING_WRITTEN} Réessayez plus tard.` };
     }
@@ -183,6 +191,7 @@ export function createMcpItemPhotoTools(ctx, { ParamsError, clip, READ_ONLY_GRAN
 
   function addItemPhoto(access, args) {
     if (typeof args.data !== 'string') throw new ParamsError('data : texte attendu.');
+    if (args.replace !== undefined && typeof args.replace !== 'boolean') throw new ParamsError('replace : vrai ou faux attendu.');
     // Base64 seulement (un préfixe « data:image/jpeg;base64, » est toléré),
     // sans espaces ni retours à la ligne comptés
     const base64 = args.data.replace(/^data:image\/jpe?g;base64,/i, '').replace(/\s+/g, '');
@@ -191,6 +200,22 @@ export function createMcpItemPhotoTools(ctx, { ParamsError, clip, READ_ONLY_GRAN
     if (base64.length > ITEM_PHOTO_BASE64_MAX) return { error: `Photo trop lourde : ${MB} Mo au plus. ${NOTHING_WRITTEN}` };
     if (!base64 || base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) throw new ParamsError('data : fichier JPEG encodé en base64 attendu.');
     return storeItemPhoto(access, args, Buffer.from(base64, 'base64'));
+  }
+
+  // remove_item_photo : comme DELETE /api/items/:id/photo
+  function removeItemPhoto(access, args) {
+    idOf(args.list_id, 'list_id');
+    idOf(args.item_id, 'item_id');
+    if (!access.grant.scope.includes('lists:write')) return { error: READ_ONLY_GRANT };
+    const found = find(access, args);
+    if (found.error) return found;
+    const { read, item } = found;
+    if (read.list.archivedAt) return { error: `${inFrench(ARCHIVED)} ${NOTHING_WRITTEN}` };
+    if (!read.list.canEdit) return { error: `${inFrench(READ_ONLY)} ${NOTHING_WRITTEN}` };
+    if (!item.photoAt) return { data: { list_id: read.list.id, item_id: item.id, status: 'unchanged' }, count: 0, log: { removed: 0 } };
+    ctx.photos.remove(item.id);
+    ctx.lists.setPhotoDate(item.id, null, access.user);
+    return { data: { list_id: read.list.id, item_id: item.id, status: 'removed' }, count: 1, log: { removed: 1 } };
   }
 
   // Ménage des plafonds horaires
@@ -207,5 +232,5 @@ export function createMcpItemPhotoTools(ctx, { ParamsError, clip, READ_ONLY_GRAN
     store: storeItemPhoto,
   };
 
-  return { handlers: { read_item_photo: readItemPhoto, add_item_photo: addItemPhoto }, prune, itemPhotos };
+  return { handlers: { read_item_photo: readItemPhoto, add_item_photo: addItemPhoto, remove_item_photo: removeItemPhoto }, prune, itemPhotos };
 }

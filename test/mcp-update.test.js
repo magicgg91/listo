@@ -16,7 +16,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { addUser, login, databaseAt, tempDir } from './helpers.js';
-import { uuid, SECOND, PASSWORD, MARIE_PASSWORD, CALLBACK, household, connect, claude, data, raw, PROJECT_TOOL_NAMES, AGENDA_TOOL_NAMES, EXPENSE_TOOL_NAMES } from './mcp-helpers.js';
+import { uuid, SECOND, PASSWORD, MARIE_PASSWORD, CALLBACK, household, connect, claude, data, raw, ALL_TOOL_NAMES } from './mcp-helpers.js';
 import { TOOLS, UPDATE_MAX, UPDATES_PER_HOUR, READ_ONLY_GRANT, LIST_NOT_FOUND } from '../server/mcp-tools.js';
 import { INSTRUCTIONS } from '../server/mcp.js';
 import { SCOPES, GRANT_SCOPES, parseScope } from '../server/oauth.js';
@@ -52,7 +52,8 @@ test('deux niveaux : « Lecture seule » n\'écrit rien (appel direct refusé) ;
   separateApp(h);
   const writer = claude(h, (await connect(h, h.gabriel, PASSWORD, { scope: 'write' })).access_token);
   // Puis les outils des notes (test/mcp-notes.test.js) et des projets (test/mcp-projects.test.js)
-  const all = ['list_lists', 'read_list', ...WRITE_TOOLS, 'create_list', 'update_list', 'trash_list', 'read_item_photo', 'add_item_photo', 'list_notes', 'read_note', 'create_note', 'append_to_note', 'replace_note_text', 'set_note_labels', 'create_label', 'delete_note', 'read_note_photo', 'add_note_photo', ...PROJECT_TOOL_NAMES, ...AGENDA_TOOL_NAMES, ...EXPENSE_TOOL_NAMES, 'start_photo_upload', 'set_my_reminders'];
+  const all = ALL_TOOL_NAMES;
+  assert.deepEqual(all.slice(2, 5), WRITE_TOOLS);
   assert.deepEqual(await names(readOnly), all, 'outils décrits à tous ; l\'écriture est refusée à l\'appel');
   assert.deepEqual(await names(writer), all);
   assert.deepEqual(TOOLS.map((tool) => tool.name), all);
@@ -155,7 +156,7 @@ test('update_items : tout est vérifié avant d\'écrire ; une seule erreur refu
     assert.deepEqual(snapshot(), before, 'rien n\'est modifié');
   }
   // Champs interdits, aucun champ à modifier, plus de 20 éléments, mauvais types : erreur d'arguments
-  for (const extra of [{ link: 'https://exemple.fr' }, { price: 3 }, { checked: true }, { deleted: true }, { delete: true }, { list_id: h.ids.courses }, { aisle_id: 'x' }, { store_id: 'x' }]) {
+  for (const extra of [{ checked: true }, { deleted: true }, { delete: true }, { list_id: h.ids.courses }, { aisle_id: 'x' }, { store_id: 'x' }]) {
     assert.equal(rpcError(await c.tool('update_items', { list_id: h.ids.courses, items: [{ id: h.ids.lait, name: 'X', ...extra }] }))?.code, -32602, JSON.stringify(extra));
   }
   for (const items of [[], [{ id: h.ids.lait }], Array.from({ length: UPDATE_MAX + 1 }, () => good), [{ name: 'X' }], [{ id: h.ids.lait, name: 3 }], [{ id: h.ids.lait, due_date: 20261224 }]]) {
@@ -207,7 +208,7 @@ test('update_items : listes d\'envies — quantité refusée (règle de l\'appli
   assert.equal(toolError(await c.tool('update_items', { list_id: ids.noel, items: [{ id: ids.velo, quantity: '2' }] })), 'Pas de quantité dans une liste d\'envies.');
   assert.equal(toolError(await c.tool('update_items', { list_id: ids.noel, items: [{ id: ids.velo, due_date: '2026-12-24' }] })), DUE_NOT_HERE);
   const res = await c.tool('update_items', { list_id: ids.noel, items: [{ id: ids.velo, name: 'Vélo rouge', note: 'taille 24', priority: 'high' }] });
-  assert.deepEqual(data(res).results, [{ id: ids.velo, status: 'updated', name: 'Vélo rouge', note: 'taille 24', priority: 'high' }]);
+  assert.deepEqual(data(res).results, [{ id: ids.velo, status: 'updated', name: 'Vélo rouge', note: 'taille 24', link: 'https://exemple.fr/velo', price: 249.9, priority: 'high' }]);
   assert.doesNotMatch(JSON.stringify(res.body), /reserv|particip|Paul|open|quantity|due_date/i);
   // Lien et prix intacts ; la réservation aussi ; la destinataire ne voit rien de la réservation
   const after = row(h, ids.velo);
@@ -331,7 +332,7 @@ test('textes : deux niveaux, outils par niveau, interdits permanents, données j
   assert.equal(fr['claude.acces.lecture'], 'Lecture seule');
   assert.equal(fr['claude.acces.ecriture'], 'Lecture et écriture');
   const tool = TOOLS.find((t) => t.name === 'update_items');
-  assert.deepEqual(Object.keys(tool.inputSchema.properties.items.items.properties), ['id', 'name', 'quantity', 'note', 'priority', 'due_date', 'repeat', 'due_time', 'reminders', 'remind', 'assigned_to', 'together', 'turn', 'aisle', 'store', 'parent_id', 'after_id']);
+  assert.deepEqual(Object.keys(tool.inputSchema.properties.items.items.properties), ['id', 'name', 'quantity', 'link', 'price', 'note', 'priority', 'due_date', 'repeat', 'due_time', 'reminders', 'remind', 'assigned_to', 'together', 'turn', 'aisle', 'store', 'parent_id', 'after_id']);
   assert.equal(tool.inputSchema.properties.items.items.additionalProperties, false);
   assert.match(tool.description, /une seule erreur .* refuse l'appel entier et rien n'est modifié/);
   assert.match(tool.description, /Ne supprime jamais rien\. 300 éléments modifiés par heure au plus\. Exige une connexion « Lecture et écriture » et le droit de modifier la liste\./);
